@@ -170,7 +170,13 @@ converted magnitudes. Whether it is affected was **not** tested.
 
 ## Consequences
 
-- T5 and T6 can start in a densely recorded region. Nothing here unblocks them for Nepal or Turkiye.
+- The method can be used by T5 and T6 in a densely recorded region. Nothing here unblocks them for
+  Nepal or Turkiye.
+- **The Californian results above may not inform T5.** They fit completeness models to earthquakes from
+  2017 and 2019, and the T5 design reserves every Californian event at or after 2007-01-01, from any
+  catalogue, for one registered test (`docs/FORECASTER_DESIGN.md` § 8.1). No field, curve offset,
+  setting or threshold from this record may choose, tune or accept anything in T5. A field for T5 must
+  be re-estimated on earlier data, and a T5 registration must list this exposure.
 - `contracts/catalog.v0.json` gains three optional properties and one enum. Older payloads validate;
   a consumer pinned to the older schema will reject cells that carry the new properties.
 - ETAS-I (ADR-0066) uses the same curve. It discards events below it. Discarding recorded events
@@ -183,6 +189,8 @@ converted magnitudes. Whether it is affected was **not** tested.
   change in Mc out, or add a margin they have tested, instead of relying on the interval.
 
 ## Failure criterion
+
+(In California, use years before 2007 until the registered T5 test has been read.)
 
 If a held-out comparison like the one above, in two further dense regions or years, does not repeat
 the California gain with an interval above zero, this estimator is describing 2017 and should be
