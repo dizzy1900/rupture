@@ -6,14 +6,14 @@ checks the schema, records the file's sha256, and classifies each declared test-
 path against the registration's add-commit.
 
 The first six registrations are ETAS vintage replays (ADR-0072). All are **weak**, because the
-sequences happened years before they were registered, and all are **closed**:
+sequences happened years before they were registered, and all are **superseded** (ADR-0056 decision 4):
 
 | Registration | State |
 |---|---|
-| `vintage-replay-etas-turkiye-30d` | scored once, 2026-12-24: **inconclusive** (unstable fit) |
-| `vintage-replay-etas-nepal-30d` | scored once, 2026-12-24: **inconclusive** |
-| `vintage-replay-etas-california-30d` | withdrawn unscored |
-| `vintage-replay-etas-california-1d`, `-turkiye-1d`, `-nepal-1d` | withdrawn unscored |
+| `vintage-replay-etas-turkiye-30d` | scored once, 2026-12-24: **inconclusive** (unstable fit); superseded |
+| `vintage-replay-etas-nepal-30d` | scored once, 2026-12-24: **inconclusive**; superseded |
+| `vintage-replay-etas-california-30d` | superseded, withdrawn unscored |
+| `vintage-replay-etas-california-1d`, `-turkiye-1d`, `-nepal-1d` | superseded, withdrawn unscored |
 
 A review found that their failure criterion treated "interval contains zero" as "no effect", and
 that the 30-day schedules put most targets in a window where both arms have the same inputs. The
