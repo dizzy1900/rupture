@@ -1,0 +1,22 @@
+{
+  "source": "earthquakenpp",
+  "licence": "public-domain: USGS-authored or produced data (usgs.gov copyrights-and-credits); processing by EarthquakeNPP (MIT repository)",
+  "adapter_version": "0.1.0",
+  "rule": "never edited by hand; regenerate with the adapter and re-record provenance",
+  "files": {
+    "comcat-19920628T1100-300rows.csv": {
+      "source_url": "https://raw.githubusercontent.com/ss15859/EarthquakeNPP/26d18048e1ca8ff2b02c7016b993de48ed0760f5/Datasets/ComCat/ComCat_catalog.csv",
+      "retrieved_at": "2026-12-24T19:27:08.665189+00:00",
+      "sha256": "f8226799f2dedf05dd344d739e41de5d44e30a231b98ac7f4dfeaea8ef755197",
+      "size": 28438,
+      "n_events": 300,
+      "query": {
+        "commit": "26d18048e1ca8ff2b02c7016b993de48ed0760f5",
+        "upstream_sha256": "5380f71c826e0026634f4e044e18fcbc3e755dd041a031fbc72853e29a748c98",
+        "first_data_row": 40945,
+        "n_rows": 300
+      },
+      "notes": "training period; 300 consecutive rows from 1992-06-28 11:00 UTC (Landers)"
+    }
+  }
+}
