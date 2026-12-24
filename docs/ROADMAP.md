@@ -377,8 +377,8 @@ be described as the thing this track claims to build.
 
 **The claim.** Three specific holes in the field's open evaluation toolchain are why several classes
 of prediction claim cannot currently be adjudicated at all, and closing them is a
-contribution independent of whether any Rupture model ever works: pyCSEP has no alarm-forecast
-class, test power is essentially never reported, and no one has computed how much predictability is
+contribution independent of whether any Rupture model ever works: pyCSEP has no alarm type
+and no clustering-aware reference for the Molchan diagram it plots, test power is essentially never reported, and no one has computed how much predictability is
 theoretically left.
 
 **Why now, and not before.** The alarm gap is longstanding and simply unfilled. The power problem

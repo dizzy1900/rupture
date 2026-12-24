@@ -440,12 +440,13 @@ geodesist can write without writing code: a claim, its region, magnitude range, 
 fraction, null model and decision thresholds, in a form the harness executes and scores. The
 review recommends this as the primary deliverable for Path B, and we agree.
 
-**It does not exist yet.** There is no hypothesis-card schema in `contracts/`, no runner, and no
-alarm-based scorer anywhere in the tree — `Evaluator` scores rate grids only, and pycsep has no
-alarm-forecast class either. Adjudicating an alarm claim needs a Molchan trajectory, an area skill
-score, probability gain against a clustering-aware reference, and the alarm fraction reported with
-it. Building that is one of the clearest paper-sized contributions available here, and upstreaming
-it to pyCSEP is worth more than keeping it.
+**The card does not exist yet**: there is no hypothesis-card schema in `contracts/`. What a card
+would be scored with does. `rupture.scoring` takes an alarm set and gives a Molchan trajectory, an
+area skill score and the probability gain against a clustering-aware reference, with the alarm
+fraction and the test's power (ADR-0063). pyCSEP 0.8.0 plots a Molchan diagram with an area skill
+score for a rate grid, but it has no alarm type, no choice of reference, no probability gain and no
+power. Upstreaming those is worth more than keeping them, and is one of the clearest paper-sized
+contributions available here.
 
 ## The review bar
 
@@ -612,8 +613,9 @@ contribution to this repository and to the field. That needs mechanism, so:
 | `make clean` | caches, plus `git clean -fdX reports` — the *ignored* files only; committed evidence and model cards are left alone |
 
 The gate names are the `GATES` tuple in `src/rupture/validation/registry.py`, which as of this
-commit holds **nine**: `schema`, `catalog`, `etas`, `eval`, `hazard`, `cascade`, `risk`,
-`aftershock`, `challengers`. That tuple is the single source of truth; if this file and the tuple
+commit holds **thirteen**: `schema`, `catalog`, `etas`, `eval`, `hazard`, `cascade`, `risk`,
+`aftershock`, `challengers`, `alarm`, `asof`, `prereg`, `observe`. That tuple is the single source
+of truth; if this file and the tuple
 disagree, the tuple is right and this file is stale.
 
 **Adding a gate.** Write `src/rupture/validation/<name>.py` exposing `run(repo_root: Path) ->
@@ -626,7 +628,7 @@ skip with a **printed** reason; a silent skip is a bug. `GateStatus` is one of `
 `SKIPPED`, `NOT_IMPLEMENTED`.
 
 **What CI runs, and when.** The **offline job** runs on every push, on any branch, and on every
-pull request: ruff, `mypy --strict`, import-linter, the offline suite, the eight offline gates and
+pull request: ruff, `mypy --strict`, import-linter, the offline suite, the twelve offline gates and
 `make underwriting-check`. A feature branch pushed before its pull request exists gets the same
 signal as one pushed after; the concurrency group cancels superseded runs. The
 **`hazard-integration` job** pulls the pinned `openquake/engine:3.26.2` image and runs
@@ -680,12 +682,11 @@ useful outside Rupture, upstream it.
 Under-claiming applies to this file too. These are the things it describes that are not yet true,
 or that it could not verify:
 
-- **The hypothesis card, the alarm scorer and the null-model review board are proposed, not
-  built.** There is no card schema in `contracts/`, no runner, no Molchan or area-skill
-  implementation, and no standing review board — the sign-off described above is a norm this
-  document is establishing, not a mechanism the tooling enforces. Until a scorer exists, an
-  alarm-based claim cannot be adjudicated in this repository at all.
-- **The pre-registration ancestry check checks registrations, not scoring runs.**
+- **The hypothesis card and the null-model review board are proposed, not built.** There is no card
+  schema in `contracts/` and no standing review board — the sign-off described above is a norm this
+  document is establishing, not a mechanism the tooling enforces. The alarm scorer is built
+  (ADR-0063); no external claim has been scored with it.
+- **Pre-registration is required for experiments on the alarm arm only.**
   `make validate-prereg` enforces ADR-0056 on every `experiments/<id>/preregistration.yaml`, and
   `rupture alarm score` and `rupture alarm one-neuron` refuse to run without a passing one. The
   rate-forecast schedules, the challenger runs and a direct call to `rupture.scoring` do not.
@@ -695,11 +696,6 @@ or that it could not verify:
   standard being set, not a comparator you can currently run.
 - **No `as_of` reader, no `available_time` field, no latency gate.** The entire Path C weekend
   programme above is greenfield.
-- **CLAUDE.md § Make targets says the `GATES` tuple holds ten and names a `language` gate.** The
-  tuple holds nine and there is no `src/rupture/validation/language.py`; the banned-word gate was
-  removed with the positioning it enforced. CLAUDE.md's own rule is that the tuple wins, so the
-  count in that section is stale. Flagged rather than silently corrected, because CLAUDE.md is not
-  this document's to edit.
 - **Parts of the tree still carry the old positioning.** `README.md`, `CLAUDE.md` and the documents
   under `docs/` were rewritten in the re-aim, but the creed sentence survives where it is a *data
   value* rather than prose: `pyproject.toml`'s `description` field still reads "rupture does not

@@ -14,10 +14,10 @@ the gates and the deployment unit. That system keeps running. The re-architectur
 ports around it and retires nothing.
 
 Current as of 2026-09-04. Where this document and the tree disagree, the tree is right:
-`src/rupture/validation/registry.py` is the authority on gates (its `GATES` tuple currently holds
-**nine** — `schema`, `catalog`, `etas`, `eval`, `hazard`, `cascade`, `risk`, `aftershock`,
-`challengers`; the `language` gate was removed with the banned-word rule on 2026-09-04, and any
-document still saying "ten" is stale), `src/rupture/cli.py` on CLI nouns, `ls contracts/` on the
+`src/rupture/validation/registry.py` is the authority on gates (its `GATES` tuple holds
+**thirteen** as of 2026-12-24 — `schema`, `catalog`, `etas`, `eval`, `hazard`, `cascade`, `risk`,
+`aftershock`, `challengers`, `alarm`, `asof`, `prereg`, `observe`; the `language` gate was removed
+with the banned-word rule on 2026-09-04), `src/rupture/cli.py` on CLI nouns, `ls contracts/` on the
 published contract surface, and `RELEASE_STATUS.md` on what has actually run.
 
 Decisions are recorded in `docs/adr/`. Most of Part I now has one: ADR-0054 (latency-aware
@@ -103,10 +103,11 @@ prediction programme must be able to state and score are not that object:
   shear stress on velocity-strengthening creeping patches), and it exists in nature.
 
 CSEP's consistency tests score the rate-grid form and its simulated-catalogue analogue. They were
-not built to adjudicate alarm-based or precursor claims, and pyCSEP has no alarm-forecast class at
-all. The adjudication machinery for alarms exists and is mature — Molchan diagram and area skill
-score (Zechar & Jordan 2008), conditional nulls (Luen & Stark 2008) — but it lives outside the
-software the field runs. So the scoring gap is an architecture gap: a project that can only
+not built to adjudicate alarm-based or precursor claims. pyCSEP 0.8.0 can plot a Molchan diagram with an area skill score,
+but only for a rate grid and only against cell count: it has no alarm type, no choice of reference,
+no probability gain and no power. The adjudication machinery for alarms exists and is mature — Molchan diagram and area skill
+score (Zechar & Jordan 2008), conditional nulls (Luen & Stark 2008) — but most of it lives
+outside the software the field runs. So the scoring gap is an architecture gap: a project that can only
 represent rate grids can only ever make CSEP-shaped claims, and it cannot referee anybody else's.
 
 The review sharpens this in a way the thesis did not. The binding requirement on alarm scoring is
@@ -446,10 +447,10 @@ The supporting types:
 ```python
 # domain/latency.py
 class RevisionPolicy(StrEnum):
-    IMMUTABLE = "immutable"          # a value, once published, never changes
-    SUPERSEDED = "superseded"        # a later product tier replaces this one wholesale
-    AMENDED = "amended"              # individual records are edited in place upstream
-    AMENDED_WITH_DELETION = "amended_with_deletion"   # records may also disappear
+    IMMUTABLE = "immutable"  # a value, once published, never changes
+    SUPERSEDED = "superseded"  # a later product tier replaces this one wholesale
+    AMENDED = "amended"  # individual records are edited in place upstream
+    AMENDED_WITH_DELETION = "amended_with_deletion"  # records may also disappear
 
 
 class ProductTier(RuptureModel):
@@ -798,8 +799,9 @@ class HypothesisBase(RuptureModel):
     feature_hash: str
     parameter_snapshot_hash: str
     preregistration_commit: str | None = Field(
-        default=None, description="Git sha of the pre-registration; None only for exploratory runs, "
-        "which are refused by the scorer (§ 5)."
+        default=None,
+        description="Git sha of the pre-registration; None only for exploratory runs, "
+        "which are refused by the scorer (§ 5).",
     )
     vintage_manifest_hash: str
     vintage_quality: Literal["observed", "reconstructed"]
@@ -808,7 +810,7 @@ class HypothesisBase(RuptureModel):
 
 class RateForecast(HypothesisBase):
     kind: Literal[HypothesisKind.RATE_FORECAST]
-    grid: ForecastGrid                      # the existing domain model, unchanged
+    grid: ForecastGrid  # the existing domain model, unchanged
 
 
 class SimulatedCatalogues(HypothesisBase):
@@ -824,8 +826,9 @@ class AlarmSet(HypothesisBase):
     alarm: tuple[bool, ...]
     alarm_fraction: float = Field(ge=0.0, le=1.0, description="Declared before the window opens.")
     alarm_function: tuple[float, ...] | None = Field(
-        default=None, description="The continuous function the threshold was applied to, kept so a "
-        "Molchan trajectory can be traced over all thresholds rather than one."
+        default=None,
+        description="The continuous function the threshold was applied to, kept so a "
+        "Molchan trajectory can be traced over all thresholds rather than one.",
     )
     threshold: float | None = None
 
@@ -839,7 +842,7 @@ class HazardFunction(HypothesisBase):
 
 class StateEstimate(HypothesisBase):
     kind: Literal[HypothesisKind.STATE_ESTIMATE]
-    quantity: StateQuantity          # SHEAR_STRESS_PROXY | SLIP_RATE | COUPLING | TIME_TO_FAILURE
+    quantity: StateQuantity  # SHEAR_STRESS_PROXY | SLIP_RATE | COUPLING | TIME_TO_FAILURE
     patch_ids: tuple[str, ...]
     mean: tuple[float, ...]
     sd: tuple[float, ...]
@@ -1043,9 +1046,7 @@ The expensive, unglamorous half, and it is already built and green:
 Almost nothing, and that is deliberate.
 
 - **The banned-word gate is already gone.** `GATES` no longer contains `language` and
-  `src/rupture/validation/language.py` does not exist. Documents still saying "ten gates" or "the
-  word predict is banned" are stale — `CLAUDE.md` § Make targets is the remaining case, and it is
-  named in § 11.
+  `src/rupture/validation/language.py` does not exist.
 - **The claim that `ForecastGrid` is the output type** is retired. It becomes one arm of five.
 - **Nothing is deleted from `contracts/`.** A version is never withdrawn (ADR-0014). New hypothesis
   arms get new versioned schemas; `forecast-grid.v0.json` stays exactly as published.
@@ -1274,9 +1275,10 @@ the pre-registration check is cheap for a third party to run.
 
 Deployment is unchanged: one plain Docker image from `infra/docker/Dockerfile`; portable job
 manifests in `infra/jobs/*.yaml` with an `aws:` annotation block any other platform can ignore;
-`.github/workflows/ci.yml` running the eight offline gates — `schema` (as `make schema-check`),
-`catalog`, `etas`, `eval`, `cascade`, `risk`, `aftershock`, `challengers` — plus
-`underwriting-check` on every push and pull request, with the ninth, `validate-hazard`, in the
+`.github/workflows/ci.yml` running the twelve offline gates — `schema` (as `make schema-check`),
+`catalog`, `etas`, `eval`, `cascade`, `risk`, `aftershock`, `challengers`, `alarm`, `asof`,
+`prereg`, `observe` — plus `underwriting-check` on every push and pull request, with the
+thirteenth, `validate-hazard`, in the
 `hazard-integration` job on `main`. The workflow's last step compares the `GATES` tuple against the
 gates it claims to cover and fails if they disagree.
 
@@ -1319,9 +1321,6 @@ Under-claiming, as the ledger does.
   snapshot series Rupture holds, because Rupture holds none.
 - **The central latency claim is a hypothesis with a failure criterion**, not a result. No
   as-of-minus-final delta has been computed for any model.
-- **`CLAUDE.md` says ten gates and lists `language`.** `GATES` holds nine. The tuple is right, and
-  CLAUDE.md's own rule says so. It also says the challenger noun is "not mounted on `rupture`";
-  `src/rupture/cli.py` mounts it. Both are recorded in `RELEASE_STATUS.md` § Known gaps.
 - **`docs/ROADMAP.md` and `docs/RESEARCH_LANDSCAPE.md` now exist** and this document defers to them
   where they overlap: the landscape owns the evidence and the status register (ADR-0058), the
   roadmap owns the programme and its failure criteria, and this document owns the ports. Where a

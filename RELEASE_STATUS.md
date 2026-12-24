@@ -138,8 +138,12 @@ is not new information about ETAS; what is new is that the alarm arm can express
 
 ### What the alarm arm did not do
 
-- **It is not upstreamed.** ADR-0061 says the point of writing it is to offer it to pyCSEP, which
-  has no alarm-forecast class. Nothing has been offered. The import-linter contract that keeps
+- **It is not upstreamed.** ADR-0061 says the point of writing it is to offer it to pyCSEP, whose
+  0.8.0 release plots a Molchan diagram and an area skill score for a rate grid but has no alarm
+  type, no choice of reference (its alarmed fraction is a share of cells), no probability gain and
+  no power, and floors the score at 0.5. An earlier version of this ledger and several documents
+  said it could not score alarms at all; corrected 2026-12-24. Nothing has been offered. The
+  import-linter contract that keeps
   `rupture.scoring` free of everything but `rupture.domain` is the preparation, not the delivery.
 - **It scores no external claim.** The whole argument for this arm is that it is where somebody
   else's precursor claim can be adjudicated. No external claim has been submitted or scored, and
@@ -514,7 +518,7 @@ A pass means a test did not reject at α = 0.05. It is not a skill claim.
 | C3 ground failure (Nowicki Jessee 2018, Zhu 2017) | validated | against the real USGS product for Gorkha: liquefaction r = 0.45, landslide r = 0.16, both biased low |
 | C3 cascade exposure + discriminator client | working | serac has published no slope-unit export yet, so terrain screens report **not applied** |
 | C4 aftershock service | validated | Gorkha and Kahramanmaraş at +1 h, +1 d, +7 d. **Under-forecasts the first day 3–12×** |
-| Gates | validated | **11 gates** (`registry.GATES`): nine after the `language` gate was removed on 2026-09-04, plus `alarm` (ADR-0063) and `asof` (ADR-0064) on 2026-09-10, both in the CI offline job; the timings below were measured when there were ten and have not been re-measured. `make validate-rupture` is green in 1 min 38 s to 2 min 51 s on an arm64 laptop, with `validate-hazard` **SKIPPED** for the printed reason (amd64-only image on an arm64 host) and the rest PASSED; `promote` refuses without a named approver. Eight run in the CI offline job on every push and pull request, alongside `make underwriting-check`; `validate-hazard` runs in the Docker job on `main`. A CI step compares the workflow's gate list against `GATES` and fails if a gate is registered without one. **`validate-risk` does not start OpenQuake** — it checks rupture's native GSIMs against OpenQuake's own committed expected values instead (ADR-0020), because the container is amd64-only and gates must run offline from a fresh clone. A reader of the brief expecting "OpenQuake runs" inside the risk gate should read that as satisfied only by `validate-hazard`, in CI |
+| Gates | validated | **13 gates** (`registry.GATES`): nine after the `language` gate was removed on 2026-09-04, plus `alarm` (ADR-0063), `asof` (ADR-0064), `prereg` (ADR-0056) and `observe` (ADR-0067), all in the CI offline job; the timings below were measured when there were ten and have not been re-measured. `make validate-rupture` is green in 1 min 38 s to 2 min 51 s on an arm64 laptop, with `validate-hazard` **SKIPPED** for the printed reason (amd64-only image on an arm64 host) and the rest PASSED; `promote` refuses without a named approver. Twelve run in the CI offline job on every push and pull request, alongside `make underwriting-check`; `validate-hazard` runs in the Docker job on `main`. A CI step compares the workflow's gate list against `GATES` and fails if a gate is registered without one. **`validate-risk` does not start OpenQuake** — it checks rupture's native GSIMs against OpenQuake's own committed expected values instead (ADR-0020), because the container is amd64-only and gates must run offline from a fresh clone. A reader of the brief expecting "OpenQuake runs" inside the risk gate should read that as satisfied only by `validate-hazard`, in CI |
 | Evidence and figures | validated | `reports/CHALLENGER_EVALUATION.md` carries six figures — per-window information gain, cumulative pass rates, and honest-against-leaked — rendered from the committed schedule JSON by `python -m rupture.reporting.challenger_plots`, which loads no model and issues no forecast |
 
 ## Known gaps
@@ -523,11 +527,12 @@ Documentation drift found while re-aiming the project, recorded rather than sile
 each of these belongs to a file another owner is editing:
 
 - ~~**CLAUDE.md § Make targets is stale.**~~ **Closed 2026-09-10.** It named `language` in the
-  `GATES` list and disagreed with its own CI paragraph on the count. Both now say ten and neither
-  names `language`; the tuple is still the single source of truth.
-- **CLAUDE.md § CLI verbs is wrong about the challenger pipeline.** It says the noun is "**Not
-  mounted on `rupture`**" and must be reached through `python -m`. `src/rupture/cli.py:70` does
-  `app.add_typer(challenger.app, name="challenger")`, and `rupture challenger --help` works.
+  `GATES` list and disagreed with its own CI paragraph on the count. The count drifted again when
+  `prereg` and `observe` arrived; on 2026-12-24 README, CLAUDE.md, CONTRIBUTING.md and
+  `docs/ARCHITECTURE.md` were set to the tuple's thirteen, and a unit test now fails when one of
+  them leaves a registered gate out.
+- ~~**CLAUDE.md § CLI verbs is wrong about the challenger pipeline.**~~ **Closed 2026-12-24.** It
+  said the noun was not mounted on `rupture`; it is.
 - **ADR-0057 accepts operating a prospective board and `docs/ROADMAP.md` has no track for it.**
   The ADR is `accepted` and carries a twelve-month failure criterion; the roadmap's § 8 explains
   the decision and its § 13 item 11 records that nothing schedules, staffs or costs it. Until a
