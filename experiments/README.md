@@ -5,9 +5,23 @@ ancestry is the timestamp (ADR-0056). The `validate-prereg` gate reads every suc
 checks the schema, records the file's sha256, and classifies each declared test-data
 path against the registration's add-commit.
 
-The first six registrations are the ETAS vintage replays (ADR-0072), `vintage-replay-etas-*`.
-All six are **weak**: the sequences happened years before they were registered. Zero
-registrations would also be a **pass**, not a skip.
+The first six registrations are ETAS vintage replays (ADR-0072). All are **weak**, because the
+sequences happened years before they were registered, and all are **closed**:
+
+| Registration | State |
+|---|---|
+| `vintage-replay-etas-turkiye-30d` | scored once, 2026-12-24: **inconclusive** (unstable fit) |
+| `vintage-replay-etas-nepal-30d` | scored once, 2026-12-24: **inconclusive** |
+| `vintage-replay-etas-california-30d` | withdrawn unscored |
+| `vintage-replay-etas-california-1d`, `-turkiye-1d`, `-nepal-1d` | withdrawn unscored |
+
+A review found that their failure criterion treated "interval contains zero" as "no effect", and
+that the 30-day schedules put most targets in a window where both arms have the same inputs. The
+files stay as written, because a registration is never edited. Replacements named
+`vintage-replay-etas-*-after-1d` are drafted and not registered. They wait for ETAS expected rates
+that do not depend on simulation.
+
+Zero registrations would also be a **pass**, not a skip.
 
 Names starting with `_` are ignored (templates, notes). `README.md` is not an experiment.
 Do not put a fake experiment here to "have an example" — the YAML below is a template

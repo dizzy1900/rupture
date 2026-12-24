@@ -3,15 +3,24 @@
 Two arms issue the same windows from the same model. The **final** arm fits and conditions on
 the catalogue as it reads today; the **as-of** arm fits on what the source held strictly before
 the fit cutoff and conditions each window on what it held strictly before the issue time. Both
-are scored on the same target events, so the difference is the skill that came from values
-nobody had yet. That is the number T1 exists for (``docs/ROADMAP.md``).
+are scored on the same target events. Every delta is final minus as-of, in nats per target event:
+positive means today's catalogue flatters the model.
 
-A third arm guards the reading. ETAS expected counts come from simulation, so two issuances from
-*identical* data differ. The **null** arm re-issues the final arm under a different seed, and its
-difference from the final arm is what this measurement reports when there is nothing to find.
+**What the delta is.** Two things at once: events not published yet, and values revised since. The
+**published-only** arm separates them. It is the final arm given only the events the as-of arm
+also has, so final minus published-only is the cost of the missing events, and the rest is the
+cost of revised values and the refit. Plain ETAS reads a missing event as one that did not happen,
+and both arms share one Mc, so this is what vintage costs *plain ETAS with a constant Mc*, not
+what it costs an operator who corrects for incompleteness.
 
-The sign convention is fixed here: every delta is final minus as-of, in nats per target event.
-Positive means today's catalogue flatters the model.
+**What the noise is.** ETAS expected counts come from simulation. Each arm is issued at every seed
+in the plan, the log rates and totals are averaged over seeds, and the spread of the per-seed
+deltas is reported as a Monte Carlo standard error. It decides nothing by itself. Where a fit's
+offspring variance is infinite (:func:`fit_summary`), that error is not a reliable bound and more
+seeds do not make it one.
+
+Version 1.0.0 (commit 23dde09) compared the delta with one re-issue at another seed and scored two
+registrations, ``reports/replay/``. A single draw is not a noise estimate, so 1.1.0 dropped it.
 """
 
 from __future__ import annotations
@@ -22,6 +31,7 @@ from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from enum import StrEnum
 from typing import Any
 
 import numpy as np
@@ -42,7 +52,10 @@ from rupture.domain import (
 from rupture.ports.observation_source import ObservationSource
 from rupture.scoring.blocks import block_length_sensitivity
 
-REPLAY_VERSION = "1.0.0"
+REPLAY_VERSION = "1.1.0"
+EQUIVALENCE_MARGIN = 0.10
+"""Nats per target event below which a vintage effect is called practically nothing."""
+
 RATE_FLOOR_FRACTION = 1e-6
 """Relative rate floor, the value ADR-0032 fixed for the ensemble. A target in a cell that no
 simulation reached would otherwise score minus infinity in one arm and decide the whole table."""
@@ -65,8 +78,7 @@ class ReplayPlan:
     mc: float
     auxiliary_years: float
     n_simulations: int
-    seed: int
-    null_seed: int
+    seeds: tuple[int, ...]
     evaluation_simulations: int = 500
 
     def issues(self) -> list[datetime]:
@@ -135,7 +147,7 @@ def _pooling(
 
 def _tests(grid: ForecastGrid, target: Catalog, plan: ReplayPlan) -> dict[str, bool | None]:
     scored = PyCSEPEvaluator().evaluate(
-        grid, target, TESTS, n_simulations=plan.evaluation_simulations, seed=plan.seed
+        grid, target, TESTS, n_simulations=plan.evaluation_simulations, seed=plan.seeds[0]
     )
     return {r.test_name.value: r.passed for r in scored}
 
@@ -167,7 +179,19 @@ def _fit(catalog: Catalog, region: Region, plan: ReplayPlan) -> tuple[MizrahiETA
 
 
 def fit_summary(fit: FitResult) -> dict[str, Any]:
+    """The fit, and whether simulating it can converge.
+
+    Offspring numbers grow as ``exp(alpha * m)`` with ``alpha = a - rho * gamma`` while magnitudes
+    thin as ``exp(-beta * m)``. From ``alpha >= beta / 2`` the variance of the offspring number is
+    infinite unless a maximum magnitude is set, and a simulated mean is then ruled by rare huge
+    cascades however many simulations are run.
+    """
+    p = fit.parameters
+    alpha = p["a"] - p["rho"] * p["gamma"]
     return {
+        "productivity_exponent": alpha,
+        "beta": p["beta"],
+        "offspring_variance_finite": alpha < p["beta"] / 2.0,
         "n_events": fit.n_events,
         "mc": fit.mc,
         "converged": fit.converged,
@@ -194,42 +218,65 @@ class _Window:
     b_value: float
 
 
-def _score_window(w: _Window) -> dict[str, Any]:
-    def issue_grid(model: MizrahiETAS, history: Catalog, seed: int) -> ForecastGrid:
-        return model.forecast(
-            history, w.issue, w.plan.horizon, n_simulations=w.plan.n_simulations, seed=seed
-        )
+def _mean_terms(grids: Sequence[ForecastGrid], target: Catalog) -> tuple[Any, float]:
+    """Seed-averaged log rates and total. Averaging both keeps the gain linear in the seeds."""
+    rates = np.mean([log_rates(g, target) for g in grids], axis=0)
+    return rates, float(np.mean([g.counts().sum() for g in grids]))
 
-    final_grid = issue_grid(w.final_model, w.final_history, w.plan.seed)
-    null_grid = issue_grid(w.final_model, w.final_history, w.plan.null_seed)
-    as_of_grid = issue_grid(w.as_of_model, w.as_of_history, w.plan.seed)
-    n_final, n_null, n_as_of = (
-        float(g.counts().sum()) for g in (final_grid, null_grid, as_of_grid)
+
+def _score_window(w: _Window) -> dict[str, Any]:
+    def issue_grids(model: MizrahiETAS, history: Catalog) -> list[ForecastGrid]:
+        return [
+            model.forecast(
+                history, w.issue, w.plan.horizon, n_simulations=w.plan.n_simulations, seed=seed
+            )
+            for seed in w.plan.seeds
+        ]
+
+    published = {e.source_event_id for e in w.as_of_history.events}
+    published_history = w.final_history.model_copy(
+        update={
+            "events": tuple(e for e in w.final_history.events if e.source_event_id in published)
+        }
     )
-    lr_final, lr_null, lr_as_of = (
-        log_rates(g, w.targets) for g in (final_grid, null_grid, as_of_grid)
-    )
-    lr_closing = log_rates(as_of_grid, w.closing_targets)
-    n_ref, per_bin = _uniform_log_rate(final_grid, w.reference_rate, w.b_value)
-    ref = _reference_log_rates(final_grid, w.targets, per_bin)
-    ref_closing = _reference_log_rates(as_of_grid, w.closing_targets, per_bin)
+    final_grids = issue_grids(w.final_model, w.final_history)
+    as_of_grids = issue_grids(w.as_of_model, w.as_of_history)
+    published_grids = issue_grids(w.final_model, published_history)
+    lr_final, n_final = _mean_terms(final_grids, w.targets)
+    lr_as_of, n_as_of = _mean_terms(as_of_grids, w.targets)
+    lr_published, n_published = _mean_terms(published_grids, w.targets)
+    lr_closing, _ = _mean_terms(as_of_grids, w.closing_targets)
+    n_ref, per_bin = _uniform_log_rate(final_grids[0], w.reference_rate, w.b_value)
+    ref = _reference_log_rates(final_grids[0], w.targets, per_bin)
+    ref_closing = _reference_log_rates(as_of_grids[0], w.closing_targets, per_bin)
     return {
         "issue_time": w.issue.isoformat(),
         "window_end": (w.issue + w.plan.horizon).isoformat(),
         "inputs": input_difference(w.final_history, w.as_of_history),
         "n_targets": len(lr_final),
         "n_targets_as_catalogued_at_window_end": len(lr_closing),
-        "expected": {"final": n_final, "as_of": n_as_of, "null": n_null},
+        "expected": {"final": n_final, "as_of": n_as_of, "published_only": n_published},
+        # Each seed's share of the pooled delta: summed log-rate ratio less the count difference.
+        "delta_nats_by_seed": [
+            float(np.sum(log_rates(f, w.targets) - log_rates(a, w.targets)))
+            - float(f.counts().sum() - a.counts().sum())
+            for f, a in zip(final_grids, as_of_grids, strict=True)
+        ],
         "delta": {"pooling": _pooling(lr_final, n_final, list(lr_as_of), n_as_of)},
-        "null_delta": {"pooling": _pooling(lr_final, n_final, list(lr_null), n_null)},
+        "missing_events_delta": {
+            "pooling": _pooling(lr_final, n_final, list(lr_published), n_published)
+        },
+        "revised_values_delta": {
+            "pooling": _pooling(lr_published, n_published, list(lr_as_of), n_as_of)
+        },
         "final_skill": {"pooling": _pooling(lr_final, n_final, ref, n_ref)},
         "as_of_skill": {"pooling": _pooling(lr_as_of, n_as_of, ref, n_ref)},
         "as_of_skill_on_window_end_targets": {
             "pooling": _pooling(lr_closing, n_as_of, ref_closing, n_ref)
         },
         "tests": {
-            "final": _tests(final_grid, w.targets, w.plan),
-            "as_of": _tests(as_of_grid, w.targets, w.plan),
+            "final": _tests(final_grids[0], w.targets, w.plan),
+            "as_of": _tests(as_of_grids[0], w.targets, w.plan),
         },
     }
 
@@ -243,7 +290,7 @@ def run_replay(
     *,
     workers: int = 1,
 ) -> dict[str, Any]:
-    """Fit both arms, issue every window three times, and return per-window scoring terms.
+    """Fit both arms, issue every window from each, and return per-window scoring terms.
 
     ``final`` must already carry the homogenised ``mw`` the region's policy gives it; the as-of
     arm's events go through ``homogenise``, which must be the same rule. ``workers`` changes
@@ -304,7 +351,8 @@ def run_replay(
 
 SERIES = (
     "delta",
-    "null_delta",
+    "missing_events_delta",
+    "revised_values_delta",
     "final_skill",
     "as_of_skill",
     "as_of_skill_on_window_end_targets",
@@ -320,6 +368,45 @@ def usable_block_lengths(n_windows: int, wanted: Sequence[int]) -> list[int]:
     return [length for length in wanted if length <= max(1, n_windows // 2)]
 
 
+class Outcome(StrEnum):
+    """What a registered replay may conclude. Only one of the three is evidence of no effect."""
+
+    EFFECT_SHOWN = "effect shown"
+    PRACTICALLY_NULL = "practically null"
+    INCONCLUSIVE = "inconclusive"
+
+
+def outcome(intervals: Sequence[tuple[float, float]], margin: float) -> Outcome:
+    """The verdict over every registered block length.
+
+    An interval that contains zero says the effect was not found. It says the effect is not there
+    only if the whole interval is inside ``margin``, and that is a separate, narrower claim.
+    """
+    if all(lower > 0.0 for lower, _ in intervals) or all(upper < 0.0 for _, upper in intervals):
+        return Outcome.EFFECT_SHOWN
+    if all(-margin < lower and upper < margin for lower, upper in intervals):
+        return Outcome.PRACTICALLY_NULL
+    return Outcome.INCONCLUSIVE
+
+
+def simulation_noise(windows: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """Seed-to-seed spread of the pooled delta. Descriptive; it is not part of the verdict."""
+    by_seed = np.asarray([w["delta_nats_by_seed"] for w in windows], dtype=np.float64)
+    n_targets = sum(int(w["n_targets"]) for w in windows)
+    pooled = by_seed.sum(axis=0) / n_targets
+    several = len(pooled) > 1
+    return {
+        "delta_by_seed": [float(v) for v in pooled],
+        "standard_deviation": float(np.std(pooled, ddof=1)) if several else None,
+        "standard_error_of_mean": (
+            float(np.std(pooled, ddof=1) / math.sqrt(len(pooled))) if several else None
+        ),
+        "window_standard_deviation_nats": (
+            [float(v) for v in np.std(by_seed, axis=1, ddof=1)] if several else None
+        ),
+    }
+
+
 def summarise(
     replay: dict[str, Any],
     *,
@@ -327,11 +414,12 @@ def summarise(
     n_resamples: int = 20_000,
     seed: int = 23,
     family_size: int = 1,
+    margin: float = EQUIVALENCE_MARGIN,
 ) -> dict[str, Any]:
-    """Pooled statistics with block-bootstrap intervals, and the pre-registered verdict.
+    """Pooled statistics with block-bootstrap intervals, and the outcome.
 
-    ``family_size`` is how many replays were registered together; the delta is also given with
-    intervals at the Bonferroni level for that many, since one excursion in several is cheap.
+    ``family_size`` is how many primary replays were registered together. The outcome is read off
+    the intervals at the Bonferroni level for that many; the plain 95 % ones are also reported.
     """
     windows = replay["windows"]
     lengths = usable_block_lengths(len(windows), block_lengths)
@@ -350,30 +438,26 @@ def summarise(
                 for r in results
             ],
         }
-    delta = out["delta"]
-    excludes_zero = all(i["lower"] > 0.0 or i["upper"] < 0.0 for i in delta["intervals"])
-    noise = abs(out["null_delta"]["nats_per_event"])
-    widest = max(i["upper"] - i["lower"] for i in delta["intervals"])
-    out["minimum_detectable_delta"] = _MDE_PER_INTERVAL_WIDTH * widest
     rows = [{"issue_time": w["issue_time"], **w["delta"]} for w in windows]
     level = 1.0 - 0.05 / family_size
+    decisive = block_length_sensitivity(
+        rows, lengths=lengths, n_resamples=n_resamples, seed=seed, level=level
+    )
     out["family_wise"] = {
         "level": level,
         "intervals": [
-            {"block_length": r.block_length, "lower": r.lower, "upper": r.upper}
-            for r in block_length_sensitivity(
-                rows, lengths=lengths, n_resamples=n_resamples, seed=seed, level=level
-            )
+            {"block_length": r.block_length, "lower": r.lower, "upper": r.upper} for r in decisive
         ],
     }
-    out["delta_excludes_zero_at_every_block_length"] = excludes_zero
-    out["delta_exceeds_simulation_noise"] = abs(delta["nats_per_event"]) > noise
-    out["vintage_effect_shown"] = excludes_zero and out["delta_exceeds_simulation_noise"]
-    flips = [
+    out["margin"] = margin
+    out["outcome"] = outcome([(r.lower, r.upper) for r in decisive], margin).value
+    widest = max(i["upper"] - i["lower"] for i in out["delta"]["intervals"])
+    out["minimum_detectable_delta"] = _MDE_PER_INTERVAL_WIDTH * widest
+    out["simulation_noise"] = simulation_noise(windows)
+    out["consistency_verdicts_flipped"] = [
         f"{w['issue_time'][:10]}:{test}"
         for w in windows
         for test, verdict in w["tests"]["final"].items()
         if verdict != w["tests"]["as_of"][test]
     ]
-    out["consistency_verdicts_flipped"] = flips
     return out

@@ -53,9 +53,9 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 
 | Proposed | Present in `src/`? |
 |---|---|
-| `ObservationSource[T].available_as_of(t)` | **2026-09-27: two catalogue-shaped feeds implement it; nothing reconstructs a past state.** `catalogs.usgs_feed` and `catalogs.fdsn_events` implement the port by filtering the current payload with `Catalog.as_of`; NGL GNSS has the same method returning positions, not a `Catalog` (ADR-0067; see § Observation feeds). What follows is the 2026-09-10 text: **the port exists, nothing implements it** (ADR-0064 decision 5). `src/rupture/ports/observation_source.py` declares it; the catalogue adapters fetch the present and stamp the reported vintage, which measures exposure and cannot reconstruct a past state. Declared without an adapter on purpose, so the next person does not encode a vintage query as a `retrieved_at` filter |
+| `ObservationSource[T].available_as_of(t)` | **2026-12-24: `catalogs.comcat_history` restores ComCat's past states from March 2013 on** (ADR-0072, § Past vintages from ComCat). Nothing does so for ISC or GCMT, so the merged protocol catalogues still cannot be rebuilt. What follows is the 2026-09-27 text: **two catalogue-shaped feeds implement it; nothing reconstructs a past state.** `catalogs.usgs_feed` and `catalogs.fdsn_events` implement the port by filtering the current payload with `Catalog.as_of`; NGL GNSS has the same method returning positions, not a `Catalog` (ADR-0067; see § Observation feeds). What follows is the 2026-09-10 text: **the port exists, nothing implements it** (ADR-0064 decision 5). `src/rupture/ports/observation_source.py` declares it; the catalogue adapters fetch the present and stamp the reported vintage, which measures exposure and cannot reconstruct a past state. Declared without an adapter on purpose, so the next person does not encode a vintage query as a `retrieved_at` filter |
 | `available_time` distinct from `valid_time` on every observation | **yes, 2026-09-10** (ADR-0064). `Event.available_time`, populated from ComCat's `updated`; `Catalog.as_of(t, policy)`; `assert_available_before` as rule 4. The sentence to the left was true and is now measured: **69 of the 217 events a 2019-07-01 fit trains on carry a record last modified after that cutoff, and 130 of 130 scored targets were last modified after the window they were scored in.** The new assertion is **not wired into the pipelines** — see below |
-| `Vintage` / a vintaged data store / `catalog.as_of(t)` | **partly.** `catalog.as_of(t, policy)` and `VintageSummary` exist; **there is no vintaged store.** One vintage is held, so the exposure is measurable and past values are not reconstructible |
+| `Vintage` / a vintaged data store / `catalog.as_of(t)` | **partly.** `catalog.as_of(t, policy)` and `VintageSummary` exist; **there is no vintaged store.** Past values are reconstructible for ComCat events since March 2013 (ADR-0072) and for nothing else. A daily snapshot command is drafted and not scheduled |
 | `CompletenessField`, Mc(x, t) as a field | **the type only, 2026-09-27.** `rupture.domain.CompletenessField` is Mc(x) on a declared `[start, end)` window — a grid of cells, each with a named estimator and either an Mc (optionally with an interval that must contain it) or `mc = None` when unknown — and `Catalog.completeness_field` carries it, published in `contracts/catalog.v0.json`. **Nothing produces one**: no estimator bins space, every catalogue in the tree has `completeness_field = null`, `Catalog.labelled_scalar_only()` is therefore true everywhere, and `validate-catalog` does not yet require the field (ADR-0060 decision 2). It has no time argument, so it is Mc(x), not Mc(x, t). The time filters (`before`, `between`, `as_of`) carry the field over unchanged, as they already do the scalar estimates, so nothing yet checks a field's window against a forecast cutoff. Mc remains a scalar per region, estimated from the catalogue itself |
 | `Hypothesis` sum type (`RateForecast` \| `SimulatedCatalogues` \| `AlarmSet` \| `HazardFunction` \| `StateEstimate`) | **partly, 2026-09-10.** `HypothesisArm` names all five (`src/rupture/domain/hypothesis.py`) and `AlarmSet` is a real domain type with a real scorer. The other four arms have no type of their own; `ForecastGrid` is still the only other output shape |
 | `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry and still reports no power**, so the 116 scored windows are unchanged |
@@ -211,6 +211,9 @@ rule, not this fixture's results.
 
 ### What this did not do, and cannot
 
+*The first and fourth points below were true on 2026-09-10 and have since changed for ComCat; see
+§ Past vintages from ComCat.*
+
 - **The skill difference is not computed and cannot be from a single vintage.** ComCat's
   `updated` proves a record is *not* the one that existed at *t*; it does not say what that record
   said. The events were in the catalogue at the time with values nobody kept.
@@ -227,6 +230,71 @@ rule, not this fixture's results.
   with a lead time in months.
 - **ISC and GCMT carry no vintage**, so their events are `None` and any strict-policy filter
   empties them. That is reported as 0 % coverage, not hidden.
+
+## Past vintages from ComCat (2026-12-24)
+
+ComCat keeps the earlier versions of its own records, from March 2013. ADR-0072 establishes what
+that history covers, and `catalogs.comcat_history` turns it into the catalogue as it stood before
+any instant, with revised events restored and not dropped. That made it possible to ask T1's
+question: how much of ETAS's skill comes from values nobody had yet?
+
+### There is no answer yet
+
+Two replays were scored. **Both are inconclusive.** Delta is the information gain of plain ETAS on
+today's catalogue minus that of the same ETAS on the catalogue of the day, in nats per target event,
+over six 30-day windows. Intervals are 95 % moving-block bootstrap, the widest of three block
+lengths. Registrations at `23dde09` (weak: the data predates them), reports in `reports/replay/`.
+
+| Replay | Targets | Delta | Widest interval | Smallest delta it could detect | Same arm, other seed |
+|---|---|---|---|---|---|
+| Türkiye, from 2023-02-01 | 391 | −0.054 | [−3.284, +0.335] | 2.59 | **+32.0** |
+| Nepal, from 2015-04-01 | 147 | +0.327 | [−0.370, +0.773] | 0.82 | −0.15 |
+| California, 30-day | | not scored | | | |
+| All three, daily windows | | not scored | | | |
+
+The design aimed at 0.10. Neither replay could see an effect several times that size.
+
+**Türkiye's number is not usable, because its forecasts did not converge.** The fit (147 ComCat
+events since 2013) has a branching ratio of 3.9. Its productivity exponent is 1.92 against a beta
+of 2.01, with no maximum magnitude, and from beta/2 upwards the number of offspring has infinite
+variance. A mean over 200 simulations is then ruled by rare runaway cascades. In the window issued
+2023-05-02 the final arm expects 71.6 events, and the same arm at the other seed expects
+**12,495.9**. More simulations would not reliably fix this. The published Türkiye baseline is a
+different fit (405 events, merged catalogue, branching ratio 1.04) and this says nothing about it
+beyond the warning already recorded under § Known gaps.
+
+**Nepal does not have that problem** (exponent 0.87, beta 2.01, branching ratio 0.81). It is
+inconclusive for want of information. The first window has identical inputs in both arms, so its
+delta is zero by construction, and it holds 81 of the 147 targets. Of the other 66, 54 are in the
+second.
+
+**T1's failure criterion is not met.** As it was worded when these were registered, both deltas
+would have counted towards abandoning the track, since both lie inside their intervals. A review
+pointed out that a test too weak to see anything passes that wording every time. The criterion now
+needs the whole interval within ±0.10 nats/event (`docs/ROADMAP.md` § T1). **The change was made
+after these two results were seen.** On the new wording neither counts for either side.
+
+### What was stopped, and what replaces it
+
+The other four registrations (California 30-day, and daily windows for all three regions) were
+withdrawn unscored. The daily Türkiye and Nepal runs had started and were stopped before writing
+any result. All six files stay in the tree unedited; `experiments/README.md` lists their state.
+
+Replacements are drafted and **not registered**. They pool only windows issued after the first
+mainshock, distinguish "no effect" from "could not tell", and need ETAS expected rates computed
+without simulation, which does not exist in this tree yet.
+
+### What limits any replay on this history
+
+- It covers plain ETAS with a constant Mc. Plain ETAS reads an unpublished event as one that never
+  happened, so a delta mixes missing events with revised values. The harness now reports the split.
+- For Nepal and Türkiye the Mc was fitted on data up to August 2026. Both arms share it.
+- The availability stamp can run early, and ComCat may have dropped versions. The two errors push
+  the delta in opposite directions, and ADR-0072 gives the size of each where it can be measured.
+- These are ComCat-only catalogues. The deltas must not be read against the protocol scores.
+
+The two scored reports were written by harness version 1.0.0 and are reproduced by checking out
+`23dde09`. Later versions of the command refuse to run them again.
 
 ## Clustering (2026-09-10)
 
