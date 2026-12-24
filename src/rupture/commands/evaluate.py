@@ -11,7 +11,11 @@ from typing import Annotated
 import typer
 
 from rupture.adapters.evaluation.pycsep import PyCSEPEvaluator
-from rupture.adapters.forecasting.etas_mizrahi import MODEL_ID, MizrahiETAS
+from rupture.adapters.forecasting.etas_mizrahi import (
+    MODEL_NAMES,
+    MizrahiETAS,
+    incompleteness_for,
+)
 from rupture.adapters.storage.run_log import JsonlTracker
 from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.commands._stub import EXIT_NOT_IMPLEMENTED
@@ -127,7 +131,7 @@ def schedule(  # noqa: PLR0917 - typer options
     auxiliary_years: Annotated[float, typer.Option("--auxiliary-years")] = 2.0,
 ) -> None:
     """Rolling pseudo-prospective issue-and-evaluate; aggregates pass rates per test."""
-    if model not in {"etas", MODEL_ID}:
+    if model not in MODEL_NAMES:
         typer.echo(f"rupture evaluate schedule: model {model!r} not available", err=True)
         raise typer.Exit(EXIT_NOT_IMPLEMENTED)
     if refit not in {"yearly", "none"}:
@@ -146,7 +150,9 @@ def schedule(  # noqa: PLR0917 - typer options
         forecasts_dir=data_dir / "forecasts",
         reports_dir=reports,
         refit="yearly" if refit == "yearly" else "none",
-        model=MizrahiETAS(auxiliary_years=auxiliary_years),
+        model=MizrahiETAS(
+            auxiliary_years=auxiliary_years, incompleteness=incompleteness_for(model)
+        ),
         evaluator=PyCSEPEvaluator(),
         tracker=JsonlTracker(JsonlTracker.default_path(data_dir, region)),
         tests=_tests(tests) if tests else list(DEFAULT_TESTS),

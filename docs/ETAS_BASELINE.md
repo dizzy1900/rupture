@@ -46,16 +46,19 @@ and `point_process_log_likelihood` assembles them:
 ```
 lambda(t, x, y) = mu + sum_{j: t_j < t} (xi_j + 1) g(t - t_j, r_ij, m_j)
 
-LL = sum_i (zeta_i + 1) log lambda(t_i, x_i, y_i)  -  mu * area * T  -  sum_j (xi_j + 1) G_j
+LL = sum_i log lambda(t_i, x_i, y_i)  -  mu * area * T  -  sum_j (xi_j + 1) G_j
 ```
+
+That is the form at constant completeness, where every `xi_j` is 0. ETAS-I fits have no
+log-likelihood: the field is `null` and the note says why (ADR-0073).
 
 `diagnostics.log_likelihood_terms` carries the three terms separately (`observed_term`,
 `background_integral`, `triggering_integral`) with `n_targets` and `n_sources`, so a reader can see
 which part of a fit moved. What the number is conditional on — the auxiliary catalogue, fixed
 `beta` (no magnitude term), and no spatial boundary correction, matching the package's own EM
 objective — is in ADR-0046; two values are comparable when the region, `mc`, `delta_m` and window
-agree, and not otherwise. At an EM optimum `background_integral + triggering_integral` equals the
-completeness-weighted target count, which is the sharpest check on the assembly and is asserted in
+agree, and not otherwise. For plain ETAS at an EM optimum, `background_integral + triggering_integral` equals the
+target count, which is the sharpest check on the assembly and is asserted in
 `tests/unit/forecasting/test_etas_log_likelihood.py`.
 
 If the value cannot be computed (a variant the formula does not cover, or a non-finite term) it is
@@ -82,7 +85,7 @@ windows without a logged refit at a declared boundary.
 
 ## Issuance semantics
 
-`forecast(history, issue_time, horizon, *, n_simulations=100, seed=None)`:
+`forecast(history, issue_time, horizon, *, n_simulations=100, seed=None, superpose=1)`:
 
 1. Requires a loaded fit with `fit_cutoff ≤ issue_time` (otherwise `LeakageError`: the parameters
    would have seen data after the issue time).
@@ -184,6 +187,14 @@ and `baselines/etas/<region>/fit_result.json` is one field behind it. Each colum
 `background_integral + triggering_integral = targets` to within 1e-5 relative, the EM-optimum
 identity.
 
+**Reproduced on 2026-12-24.** Both catalogues were rebuilt from the live providers and refitted with
+the `dvc.yaml` commands. Türkiye and Nepal came back **exactly**: the same training-slice hashes,
+event counts, iteration counts, parameter snapshot hashes and log-likelihoods as the table above.
+The provider catalogues did change (the whole-catalogue hashes are different), but no revision
+touched an event these fits train on. The rebuilt `fit_result.json` files now carry
+`log_likelihood`. California was not rebuilt or refitted, so its column still rests on the
+2026-09-03 run.
+
 Two diagnostics deserve a reader's attention rather than a footnote.
 
 **Türkiye's branching ratio is 1.04**, at or just above criticality: on the fitted parameters an
@@ -197,15 +208,26 @@ attempt under the default 1800 s cap stopped after 6 iterations and was persiste
 `converged=false`; the adapter refused to issue from it, which is what the cap is for. The
 converged fit used `--max-seconds 21600`.
 
+## ETAS-I
+
+`--model etas-i` fits, issues and schedules the variant for short-term aftershock incompleteness:
+`Mc(t)` rises after a large event (Helmstetter et al. 2006, a southern Californian law applied
+elsewhere by assumption), and each recorded source answers for the aftershocks of the events the
+network missed. ADR-0066 covers the fit. ADR-0073 derives issuance, checks it on synthetic
+catalogues, and says why `log_likelihood()` still refuses. Fits go to `baselines/etas-i/<region>/`.
+Plain ETAS is still the default everywhere.
+
+`superpose=k` draws `k` continuations per simulator call. It has the same distribution as the
+default loop and is several times faster, but a different random stream, so the default stays 1.
+
 ## Known limitations
 
 - **Uniform background in the fit, smoothed in the forecast.** The inversion estimates a spatially
   constant μ; the package's forecast (and rupture's analytic form of it) places background near
   past background events. flETAS (`free_background`) would fit a spatially varying μ and is not
   enabled in Prompt 1.
-- **Constant Mc.** `mc` is one number per fit. Time- or space-varying completeness (`mc='var'`)
-  is supported by the package and not wired here; the protocol's regions assume the published
-  regional Mc.
+- **Constant Mc in plain ETAS.** `mc` is one number per fit. ETAS-I is the variant with a declared
+  `Mc(t)`; see below. Completeness varying in space is not wired.
 - **Sparse regions.** With few primary-window targets the background-location law rests on a
   handful of points and the branching ratio carries wide uncertainty; the diagnostics report
   `n_target_events` and `at_bound` so a reviewer can see it. A fit with zero primary-window
@@ -218,8 +240,7 @@ converged fit used `--max-seconds 21600`.
   it ranks fits of the same region, `mc` and window against each other and nothing else. It is not
   a model-selection score against a challenger: paired comparison is the evaluator's T- and W-tests
   on gridded rates (ADR-0010).
-- **The three published fits were scored after the fact.** Their persisted `fit_result.json` still
-  has `log_likelihood: null`; the values in the table above are hash-certified recomputations, not
-  a refit. See § Published fits.
+- **California's log-likelihood was scored after the fact**, by a hash-certified recomputation. The
+  2026-12-24 refits confirmed the other two. See § Published fits.
 - **Test fixture magnitudes are reported, not homogenised Mw.** `tests/fixtures/forecasting/`
   labels them `reported-as-mw:<type>`; production goes through `rupture catalog build`.

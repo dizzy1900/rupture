@@ -148,7 +148,7 @@ is not new information about ETAS; what is new is that the alarm arm can express
 - **It did not give the consistency tests their power figures.** `power.minimum_detectable_information_gain`
   exists and is tested, and nothing calls it from the pyCSEP path. Every one of the 116 scored
   windows and every challenger information gain still ships without power, exactly as before.
-- **It did not build ETAS-I**, the reference ADR-0059 requires whenever sub-completeness events
+- **It did not build ETAS-I** (since built: ADR-0066, ADR-0073), the reference ADR-0059 requires whenever sub-completeness events
   enter a score. The alarm arm inherits plain ETAS.
 - **It does not enforce vintage.** ADR-0054 is unbuilt, so every alarm score carries a note saying
   a revised magnitude is indistinguishable from a timely one. The scorer refuses a reference fitted
@@ -297,6 +297,9 @@ fit is committed, the only committed test that runs an ETAS-I inversion is the d
 where ETAS-I and plain ETAS coincide, and the two log-likelihoods are on different target sets and
 are not comparable. The claim "the first ETAS-I fit in the repository exists" was withdrawn in
 review.
+
+*Superseded 2026-12-24 (ADR-0073): issuance now works, and only the likelihood is still refused. The
+paragraph below is the state as of 2026-09-10.*
 
 **ETAS-I cannot issue a forecast or be scored.** `forecast()`, `issuance_state()` and
 `log_likelihood()` all refuse under it, because the issuance path fixes every source's

@@ -49,11 +49,13 @@ from rupture.adapters.forecasting.leakage import (
     assert_issue_after_fit,
 )
 from rupture.domain import (
+    HELMSTETTER_2006,
     Catalog,
     FitResult,
     ForecastGrid,
     Region,
     StaiCoefficients,
+    snap_mc_up,
     snapshot_hash,
     stai_mc_current,
     utc_now,
@@ -113,11 +115,17 @@ PARAMETERS_FILE = "parameters.json"
 DIAGNOSTICS_FILE = "diagnostics.json"
 
 EARTH_RADIUS_KM = 6.3781e3  # the package's value
+MC_TOLERANCE = 1e-6  # magnitude units; below this a completeness is "at the reference magnitude"
 EM_TOLERANCE = 0.001  # the package's convergence criterion (summed absolute parameter change)
 LL_NOTE = (
     "space-time ETAS log-likelihood of the primary window at the fitted theta, conditional on "
     "the auxiliary catalogue; magnitudes excluded (fixed beta); no spatial boundary correction, "
     "matching the package's own EM objective. See point_process_log_likelihood and ADR-0046."
+)
+LL_REFUSED_INCOMPLETE = (
+    "no log-likelihood under ETAS-I: standing recorded events in for the ones the network missed "
+    "makes the expected number of recorded events come out too low, because a recorded event "
+    "raises Mc(t) for its own aftershocks and a missed one does not (ADR-0073)"
 )
 
 
@@ -140,6 +148,18 @@ def _aware(ts: pd.Timestamp | datetime) -> datetime:
 
 def _to_float(value: Any) -> float:
     return float(np.asarray(value, dtype=np.float64))
+
+
+def _check_draws(n_simulations: int, superpose: int, horizon: timedelta) -> None:
+    if n_simulations < 1:
+        msg = "n_simulations must be >= 1"
+        raise ValueError(msg)
+    if superpose < 1 or n_simulations % superpose != 0:
+        msg = f"superpose={superpose} must be positive and divide n_simulations={n_simulations}"
+        raise ValueError(msg)
+    if horizon <= timedelta(0):
+        msg = "horizon must be positive"
+        raise ValueError(msg)
 
 
 def gr_bin_probabilities(
@@ -191,6 +211,29 @@ class LogLikelihood:
         }
 
 
+def _alpha(theta: Mapping[str, Any]) -> float:
+    """The net productivity exponent: expected aftershocks of magnitude m grow as exp(alpha m)."""
+    return float(theta["a"]) - float(theta["rho"]) * float(theta["gamma"])
+
+
+def refuse_unless_correction_exists(theta: Mapping[str, Any], beta: float) -> None:
+    """Refuse the responsibility factor where the expectation it stands for does not exist.
+
+    ``xi + 1 = exp((beta - alpha) * (Mc - m_ref))`` is the ratio of the triggering expected from
+    *all* events above ``m_ref`` to that expected from the recorded ones. Both are integrals of
+    ``exp((alpha - beta) m)`` up to infinity and are finite only for ``alpha < beta``. Beyond that
+    the package's formula still evaluates — to a number *below* 1, as if missing events removed
+    aftershocks.
+    """
+    alpha = _alpha(theta)
+    if alpha >= beta:
+        msg = (
+            f"the ETAS-I responsibility factor is undefined at these parameters: alpha = a - "
+            f"rho*gamma = {alpha:.4f} is not below beta = {beta:.4f} (ADR-0073)"
+        )
+        raise ValueError(msg)
+
+
 def point_process_log_likelihood(calc: Any) -> LogLikelihood:
     """Space-time ETAS log-likelihood of the primary window, at ``calc.theta``.
 
@@ -212,9 +255,7 @@ def point_process_log_likelihood(calc: Any) -> LogLikelihood:
     the package's completeness corrections for triggering by unobserved events and for a
     target-time completeness above the reference magnitude (both are exactly 1 when ``mc`` is a
     constant equal to ``m_ref``, which is how this adapter configures every **plain-ETAS** fit --
-    and is exactly what an ETAS-I fit does not have, which is why
-    :meth:`MizrahiETAS.log_likelihood` refuses under ETAS-I rather than returning this number
-    for a variable-completeness fit).
+    and is exactly what an ETAS-I fit does not have, which is why this is never called for one).
 
     Conditioning, stated because it bounds what the number may be compared with:
 
@@ -513,12 +554,7 @@ class MizrahiETAS:
         calc.prepare()
         em_converged, em_reason = self._invert_capped(calc)
         theta = calc.theta
-        try:
-            loglik: LogLikelihood | None = point_process_log_likelihood(calc)
-            loglik_note = LL_NOTE
-        except (ValueError, KeyError, FloatingPointError) as exc:
-            loglik, loglik_note = None, f"log-likelihood not computed: {exc}"
-            log.warning("ETAS log-likelihood not computed for %s: %s", region.id, exc)
+        loglik, loglik_note = self._score_fit(calc, region.id)
         runtime_s = time.perf_counter() - t0
 
         parameters = self._parameters_from(theta, calc.beta)
@@ -601,6 +637,16 @@ class MizrahiETAS:
         self.load_fit(result, region)
         return result
 
+    def _score_fit(self, calc: Any, region_id: str) -> tuple[LogLikelihood | None, str]:
+        """The likelihood of a finished inversion and its note; ``None`` with the reason if none."""
+        if self.incompleteness is not None:
+            return None, LL_REFUSED_INCOMPLETE
+        try:
+            return point_process_log_likelihood(calc), LL_NOTE
+        except (ValueError, KeyError, FloatingPointError) as exc:
+            log.warning("ETAS log-likelihood not computed for %s: %s", region_id, exc)
+            return None, f"log-likelihood not computed: {exc}"
+
     def _invert_capped(self, calc: Any) -> tuple[bool, str]:
         """The package's EM loop (``ETASParameterCalculation.invert``) with iteration/time caps.
 
@@ -639,25 +685,6 @@ class MizrahiETAS:
         return converged, reason
 
     # ------------------------------------------------------------------ forecast
-    def _refuse_if_incomplete(self, what: str) -> None:
-        """Refuse any plain-ETAS-only path when this instance is configured for ETAS-I.
-
-        Three methods share one reason. The issuance path fixes every source's responsibility
-        factor ``xi_plus_1`` at 1 and simulates above a single scalar cut, and the log-likelihood
-        expression is derived assuming the completeness factors are exactly 1 — all of which hold
-        only when ``mc`` is a constant equal to ``m_ref``. Under ETAS-I none of them does, so a
-        number from any of these paths would be a plain-ETAS quantity carrying an ETAS-I label.
-        Fitting is what ADR-0066 delivered; issuing and scoring are not.
-        """
-        if self.incompleteness is None:
-            return
-        msg = (
-            f"{what}() is refused under ETAS-I: it assumes a constant completeness equal to "
-            "m_ref, which is exactly what ETAS-I does not have. ETAS-I can be fitted but not yet "
-            "issued or scored. See ADR-0066."
-        )
-        raise NotImplementedError(msg)
-
     def forecast(
         self,
         history: Catalog,
@@ -666,6 +693,7 @@ class MizrahiETAS:
         *,
         n_simulations: int = 100,
         seed: int | None = None,
+        superpose: int = 1,
     ) -> ForecastGrid:
         """Issue expected counts for ``[issue_time, issue_time + horizon)`` from the loaded fit.
 
@@ -678,21 +706,21 @@ class MizrahiETAS:
         background component and the magnitude distribution are analytic. With ``seed`` set the
         result is reproducible (the package draws from numpy's global RNG, which is seeded here).
 
-        **ETAS-I cannot issue from here yet and says so rather than issuing something wrong.**
-        Two pieces of this path are plain-ETAS assumptions written into the code: the issuance
-        state sets every source's responsibility factor ``xi_plus_1`` to 1, which is exactly the
-        correction ETAS-I exists to apply, and the continuation is simulated above a single scalar
-        cut. Fitting is the part that is built (ADR-0066); issuing is not, and a number produced
-        by mixing the two would be an ETAS-I label on a plain-ETAS forecast.
+        ``superpose`` draws that many continuations per call to the package by repeating every
+        source and multiplying the background rate. Continuations are independent and branching is
+        Poisson, so their superposition has exactly the law of separate runs and only the sum over
+        runs is ever used; it is several times faster and gives different draws for one ``seed``.
+        The default of 1 is the path every published number came from.
+
+        Under ETAS-I (ADR-0073) the history is reduced to the events above their own Mc(t), and
+        each carries its responsibility factor ``xi + 1`` for the unrecorded events around it. The
+        continuation itself is simulated above the one scalar cut ``m_ref`` with a factor of 1,
+        and that is not an approximation: simulated events are the whole process, not a recorded
+        subset of it. The counts are therefore of events that *occur*; a target window containing
+        its own large mainshock will record fewer.
         """
-        self._refuse_if_incomplete("forecast")
         fit, region, lattice = self._require_fit()
-        if n_simulations < 1:
-            msg = "n_simulations must be >= 1"
-            raise ValueError(msg)
-        if horizon <= timedelta(0):
-            msg = "horizon must be positive"
-            raise ValueError(msg)
+        _check_draws(n_simulations, superpose, horizon)
         assert_issue_after_fit(issue_time, fit.fit_cutoff)
         assert_all_before(history, issue_time, what="forecast history")
         self._check_history_contents(history, fit.mc)
@@ -713,14 +741,18 @@ class MizrahiETAS:
         dropped_outside_cells = 0
         if seed is not None:
             np.random.seed(seed)  # the package draws from numpy's global legacy RNG
-        for _ in range(n_simulations):
+        sources, theta = state.sources, state.calc.theta
+        if superpose > 1:
+            sources = sources.loc[sources.index.repeat(superpose)].reset_index(drop=True)
+            theta = {**theta, "log10_mu": theta["log10_mu"] + math.log10(superpose)}
+        for _ in range(n_simulations // superpose):
             cont = sim.simulate_catalog_continuation(
-                state.sources,
+                sources,
                 auxiliary_start=state.calc.auxiliary_start,
                 auxiliary_end=start_naive,
                 polygon=polygon_lat_lon,
                 simulation_end=end_naive,
-                parameters=state.calc.theta,
+                parameters=theta,
                 mc=mc_lower,
                 m_max=(self.m_max + delta_m / 2.0) if self.m_max is not None else None,
                 beta_main=state.calc.beta,
@@ -804,12 +836,10 @@ class MizrahiETAS:
         Leakage: the reconstructed window ends at ``fit.fit_cutoff`` and the slice is asserted to
         end strictly before it, exactly as in :meth:`fit`.
 
-        Refused under ETAS-I. :func:`point_process_log_likelihood` derives its expression on the
-        assumption that the completeness factors are exactly 1, which holds only when ``mc`` is a
-        constant equal to ``m_ref``. Under ETAS-I it is neither, so the number this returns would
-        be a plain-ETAS likelihood wearing an ETAS-I fit's parameters.
+        Refused under ETAS-I, which has no likelihood here (ADR-0073).
         """
-        self._refuse_if_incomplete("log_likelihood")
+        if self.incompleteness is not None:
+            raise NotImplementedError(LL_REFUSED_INCOMPLETE)
         if self._fit is None or self._region is None:
             msg = "no fit loaded: call fit() or load_fit() first"
             raise RuntimeError(msg)
@@ -858,13 +888,10 @@ class MizrahiETAS:
         one expectation step with the stored theta yields the background probabilities that
         define the background-location law.
 
-        Refused under ETAS-I for the same reason :meth:`forecast` is, and it is the method the
-        reason is *about*: the state it builds fixes every source's ``xi_plus_1`` at 1, and that
-        factor is precisely the responsibility correction ETAS-I exists to apply. Guarding
-        ``forecast`` alone left this reachable, so a caller could obtain a plain-ETAS state from
-        an ETAS-I fit and never be told.
+        Under ETAS-I every source carries ``xi_plus_1 = exp((beta - alpha)(Mc(t_j) - m_ref))``,
+        the same factor the inversion and the likelihood use, evaluated at the fitted parameters.
+        Under plain ETAS it is 1.
         """
-        self._refuse_if_incomplete("issuance_state")
         fit, region, _ = self._require_fit()
         assert_all_before(history, issue_time, what="issuance history")
         theta: dict[str, Any] = {k: fit.parameters[k] for k in THETA_KEYS}
@@ -890,7 +917,7 @@ class MizrahiETAS:
         calc.inversion_done = True
 
         sources = calc.source_events.copy()
-        sources["xi_plus_1"] = 1
+        sources["xi_plus_1"] = self._responsibility(calc, sources)
         sources = pd.merge(
             sources,
             calc.catalog[["latitude", "longitude", "time", "magnitude"]],
@@ -930,6 +957,26 @@ class MizrahiETAS:
         )
 
     # ------------------------------------------------------------------ internals
+    def _responsibility(self, calc: Any, sources: pd.DataFrame) -> npt.NDArray[np.float64] | int:
+        """``xi + 1`` per source: how much triggering each recorded event answers for."""
+        if self.incompleteness is None:
+            return 1
+        above_ref = sources["source_completeness_above_ref"].to_numpy(dtype=np.float64)
+        if np.any(above_ref > MC_TOLERANCE):
+            refuse_unless_correction_exists(calc.theta, float(calc.beta))
+            if self.m_max is not None:
+                msg = (
+                    "ETAS-I issuance does not support m_max: the package's responsibility factor "
+                    "is derived for an unbounded magnitude law (ADR-0073)"
+                )
+                raise ValueError(msg)
+        return np.asarray(
+            etas_inversion.responsibility_factor(
+                etas_inversion.parameter_dict2array(calc.theta), calc.beta, above_ref
+            ),
+            dtype=np.float64,
+        )
+
     def _require_fit(self) -> tuple[FitResult, Region, Lattice]:
         if self._fit is None or self._region is None or self._lattice is None:
             msg = "no fit loaded: call fit() or load_fit() first"
@@ -1030,8 +1077,7 @@ class MizrahiETAS:
             background_mc=mc,
             coefficients=self.incompleteness,
         )
-        snapped: npt.NDArray[np.float64] = np.ceil(raw / delta_m - 1e-9) * delta_m
-        return snapped
+        return snap_mc_up(raw, delta_m)
 
     def _metadata(
         self,
@@ -1095,13 +1141,33 @@ class MizrahiETAS:
 
 
 # ---------------------------------------------------------------------- persistence
-def fit_dir(baselines_dir: Path, region_id: str) -> Path:
-    return Path(baselines_dir) / "etas" / region_id
+MODEL_NAMES: dict[str, str] = {
+    "etas": MODEL_ID,
+    MODEL_ID: MODEL_ID,
+    "etas-i": MODEL_ID_INCOMPLETE,
+    MODEL_ID_INCOMPLETE: MODEL_ID_INCOMPLETE,
+}
+"""What ``--model`` accepts. ETAS-I uses the default, southern Californian, Mc(t) law."""
 
 
-def archive_dir(baselines_dir: Path, region_id: str, cutoff: datetime) -> Path:
-    """Per-cutoff archive: ``baselines/etas/<region>/fits/<YYYYMMDDTHHMMSSZ>/``."""
-    return fit_dir(baselines_dir, region_id) / "fits" / f"{cutoff:%Y%m%dT%H%M%SZ}"
+def incompleteness_for(name: str) -> StaiCoefficients | None:
+    """The ``incompleteness=`` argument a ``--model`` name stands for."""
+    return HELMSTETTER_2006 if MODEL_NAMES[name] == MODEL_ID_INCOMPLETE else None
+
+
+BASELINE_DIRS: dict[str, str] = {MODEL_ID: "etas", MODEL_ID_INCOMPLETE: "etas-i"}
+
+
+def fit_dir(baselines_dir: Path, region_id: str, model_id: str = MODEL_ID) -> Path:
+    """``baselines/etas/<region>/``, or ``baselines/etas-i/<region>/`` for ETAS-I (ADR-0073)."""
+    return Path(baselines_dir) / BASELINE_DIRS[model_id] / region_id
+
+
+def archive_dir(
+    baselines_dir: Path, region_id: str, cutoff: datetime, model_id: str = MODEL_ID
+) -> Path:
+    """Per-cutoff archive: ``baselines/<model>/<region>/fits/<YYYYMMDDTHHMMSSZ>/``."""
+    return fit_dir(baselines_dir, region_id, model_id) / "fits" / f"{cutoff:%Y%m%dT%H%M%SZ}"
 
 
 def _refuse_foreign_model(directory: Path, model_id: str) -> None:
@@ -1113,7 +1179,7 @@ def _refuse_foreign_model(directory: Path, model_id: str) -> None:
     if existing is not None and existing != model_id:
         msg = (
             f"{path} holds a {existing!r} fit; refusing to overwrite it with a {model_id!r} one. "
-            "Plain ETAS and ETAS-I share a baselines directory (ADR-0066)."
+            "Each model has its own baselines directory (ADR-0073)."
         )
         raise ValueError(msg)
 
@@ -1132,12 +1198,10 @@ def save_fit(fit: FitResult, baselines_dir: Path, *, canonical: bool = True) -> 
     The schedule uses the returned :class:`FitResult` directly, so nothing depends on a refit
     being at the top level.
     """
-    out = fit_dir(baselines_dir, fit.region_id)
-    archive = archive_dir(baselines_dir, fit.region_id, fit.fit_cutoff)
-    # ``fit_dir`` keys on the region alone, so plain ETAS and ETAS-I of the same region resolve to
-    # the same directory (ADR-0066 gave them different ``model_id`` values but not different
-    # paths). Refuse the collision instead of silently replacing one baseline with the other;
-    # separating the two on disk is a layout change with DVC outputs attached to it.
+    out = fit_dir(baselines_dir, fit.region_id, fit.model_id)
+    archive = archive_dir(baselines_dir, fit.region_id, fit.fit_cutoff, fit.model_id)
+    # The two models resolve to different directories; a file of the wrong model in one of them
+    # was put there by hand, and is refused rather than replaced.
     for directory in (out, archive):
         _refuse_foreign_model(directory, fit.model_id)
     out.mkdir(parents=True, exist_ok=True)
@@ -1181,8 +1245,8 @@ def save_fit(fit: FitResult, baselines_dir: Path, *, canonical: bool = True) -> 
     return out
 
 
-def load_fit(baselines_dir: Path, region_id: str) -> FitResult:
-    path = fit_dir(baselines_dir, region_id) / FIT_RESULT_FILE
+def load_fit(baselines_dir: Path, region_id: str, model_id: str = MODEL_ID) -> FitResult:
+    path = fit_dir(baselines_dir, region_id, model_id) / FIT_RESULT_FILE
     if not path.exists():
         msg = f"no persisted fit at {path}; run `rupture forecast fit` first"
         raise FileNotFoundError(msg)
