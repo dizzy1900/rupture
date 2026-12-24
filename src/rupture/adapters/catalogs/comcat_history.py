@@ -68,13 +68,31 @@ One request every 0.75 s is 400 in that window, which leaves room for whoever sh
 LIST_LIMIT = 20_000
 
 HISTORY_START = datetime(2013, 3, 1, tzinfo=UTC)
-"""First month from which ComCat kept versions as they arrived, measured in ADR-0072.
+"""First whole month in which ComCat kept versions as they arrived, measured in ADR-0072.
 
-Sampled events before February 2013 carry nothing older than a bulk load of late 2014 or after;
-from March 2013 the first stored version is typically minutes old. So for an earlier event, no
-version before an instant means the version was not kept. For a later one it means the event had
-not been published: its late first versions are analyst-reviewed additions, not lost automatics.
+No version in any committed bundle is stamped before 6 February 2013, so an earlier event carries
+nothing from its own time; from March 2013 the first stored version is typically minutes old. So
+for an earlier event, no version before an instant means the version was not kept. For a later one
+it is read as "not published yet", which is an inference: ComCat does not say whether it dropped
+an earlier version, and for ``us`` origins nothing stored can settle it (ADR-0072, "Which way the
+errors push").
 """
+
+INDEX_TIME_LIVE_FROM = datetime(2021, 2, 1, tzinfo=UTC)
+"""From here ``indexTime`` was written as products arrived. Older ones were re-indexed in
+November 2020, so theirs says nothing about when they were first served."""
+
+
+class AvailabilityClock(StrEnum):
+    """Which stamp counts as the moment a version became readable (ADR-0072 decision 3)."""
+
+    UPDATED = "updated"
+    """The producer's ``updateTime``. Can run early: ComCat may have served it later."""
+
+    INDEXED = "indexed"
+    """The later of ``updateTime`` and ``indexTime`` where the latter is live. Can run late: a
+    version re-indexed after it was first served looks newer than it was."""
+
 
 _ORIGIN_KEYS = (
     "magnitude",
@@ -118,6 +136,16 @@ class OriginVersion:
     preferred_weight: float
     properties: dict[str, str]
 
+    def available_time(self, clock: AvailabilityClock = AvailabilityClock.UPDATED) -> datetime:
+        """When this version became readable, by ``clock``."""
+        if (
+            clock is AvailabilityClock.INDEXED
+            and self.index_time is not None
+            and self.update_time >= INDEX_TIME_LIVE_FROM
+        ):
+            return max(self.update_time, self.index_time)
+        return self.update_time
+
 
 @dataclass(frozen=True, slots=True)
 class EventHistory:
@@ -137,11 +165,13 @@ class EventHistory:
         ms = self.summary.get("time")
         return None if ms is None else _from_ms(ms)
 
-    def preferred_before(self, instant: datetime) -> tuple[Standing, OriginVersion | None]:
+    def preferred_before(
+        self, instant: datetime, clock: AvailabilityClock = AvailabilityClock.UPDATED
+    ) -> tuple[Standing, OriginVersion | None]:
         """The version ComCat would have preferred strictly before ``instant``, and why if none."""
         latest: dict[tuple[str, str], OriginVersion] = {}
         for v in self.versions:
-            if v.update_time < instant:
+            if v.available_time(clock) < instant:
                 latest[v.source, v.code] = v
         if not latest:
             return self._absence(), None
@@ -267,7 +297,7 @@ def write_bundle(records: Iterable[dict[str, Any]]) -> bytes:
 
 
 # ---------------------------------------------------------------------- versions -> events
-def _event_from_version(history: EventHistory, v: OriginVersion) -> Event:
+def _event_from_version(history: EventHistory, v: OriginVersion, clock: AvailabilityClock) -> Event:
     p = v.properties
     mag_type = normalise_magnitude_type(p.get("magnitude-type"))
     value = float(p["magnitude"])
@@ -276,7 +306,7 @@ def _event_from_version(history: EventHistory, v: OriginVersion) -> Event:
     return Event(
         id=f"usgs-comcat:{history.event_id}",
         origin_time=_parse_time(p["eventtime"]),
-        available_time=v.update_time,
+        available_time=v.available_time(clock),
         latitude=float(p["latitude"]),
         longitude=float(p["longitude"]),
         horizontal_uncertainty_km=_non_negative(p.get("horizontal-error")),
@@ -350,6 +380,7 @@ class ComCatHistorySource:
         *,
         region_id: str | None = None,
         notes: str | None = None,
+        clock: AvailabilityClock = AvailabilityClock.UPDATED,
     ) -> None:
         seen = Counter(h.event_id for h in histories)
         repeated = sorted(k for k, n in seen.items() if n > 1)
@@ -359,18 +390,27 @@ class ComCatHistorySource:
         self.histories = tuple(histories)
         self.region_id = region_id
         self.notes = notes
+        self.clock = clock
 
     # ------------------------------------------------------------------ constructors
     @classmethod
     def from_fixtures(
-        cls, fixtures_root: Path, name: str, *, region_id: str | None = None
+        cls,
+        fixtures_root: Path,
+        name: str,
+        *,
+        region_id: str | None = None,
+        clock: AvailabilityClock = AvailabilityClock.UPDATED,
     ) -> ComCatHistorySource:
         """Read one committed bundle; its sha256 is checked against ``provenance.json``."""
         directory = fixtures_root / FIXTURE_SUBDIR
         for f in load_fixture_dir(directory, adapter_version=ADAPTER_VERSION):
             if f.path.name == name:
                 return cls(
-                    read_bundle(f.content), region_id=region_id, notes=f"offline fixture {name}"
+                    read_bundle(f.content),
+                    region_id=region_id,
+                    notes=f"offline fixture {name}",
+                    clock=clock,
                 )
         msg = f"{name} is not listed in {directory / 'provenance.json'}"
         raise FileNotFoundError(msg)
@@ -393,9 +433,9 @@ class ComCatHistorySource:
         events: list[Event] = []
         tally: Counter[Standing] = Counter()
         for history in self.histories:
-            standing, version = history.preferred_before(instant)
+            standing, version = history.preferred_before(instant, self.clock)
             if version is not None:
-                events.append(_event_from_version(history, version))
+                events.append(_event_from_version(history, version, self.clock))
             elif standing is Standing.HISTORY_UNAVAILABLE:
                 current = _event_from_summary(history)
                 origin = history.first_origin_time()
@@ -413,7 +453,10 @@ class ComCatHistorySource:
             sources=(SOURCE_ID,),
             built_at=utc_now(),
             builder_version=ADAPTER_VERSION,
-            notes=f"restored from stored versions ({policy.value}); {counts}; {self.notes or ''}",
+            notes=(
+                f"restored from stored versions ({policy.value}, {self.clock.value} clock); "
+                f"{counts}; {self.notes or ''}"
+            ),
         )
 
     def vintage(self, reference_time: datetime | None = None) -> VintageSummary:
@@ -423,7 +466,7 @@ class ComCatHistorySource:
 
     def standings(self, instant: datetime) -> dict[str, Standing]:
         """Why each covered event is or is not present strictly before ``instant``."""
-        return {h.event_id: h.preferred_before(instant)[0] for h in self.histories}
+        return {h.event_id: h.preferred_before(instant, self.clock)[0] for h in self.histories}
 
 
 # ---------------------------------------------------------------------- fetching
