@@ -1,0 +1,5446 @@
+{
+ "label": "DEMONSTRATION of the harness: real NGL noise, one hypothetical fault patch, injected slip. Not a claim about any earthquake, any real fault, or any published precursor.",
+ "demo_version": "1.0.0",
+ "arm": "daily",
+ "licence": "CC-BY-4.0: https://geodesy.unr.edu/Disclaimer.php applies the data products policy at https://nbmg.unr.edu/Copyright.html, which grants it (both read 2026-12-24)",
+ "citation": "Blewitt, G., W. C. Hammond, and C. Kreemer (2018), Harnessing the GPS data explosion for interdisciplinary science, Eos, 99, https://doi.org/10.1029/2018EO104623",
+ "synthetic_noise": false,
+ "declared_fpr_per_origin": 0.05,
+ "target_power": 0.8,
+ "components": [
+  "e",
+  "n"
+ ],
+ "window_epochs": 90,
+ "step_days": 1.0,
+ "stride_epochs": 1,
+ "bootstrap_resamples": 1000,
+ "calibration": [
+  "2008-01-01T00:00:00+00:00",
+  "2014-01-01T00:00:00+00:00"
+ ],
+ "evaluation": [
+  "2014-01-01T00:00:00+00:00",
+  "2020-01-01T00:00:00+00:00"
+ ],
+ "hypothetical_fault": {
+  "centre_lat_lon": [
+   40.6,
+   -111.95
+  ],
+  "centre_depth_km": 10.0,
+  "top_depth_km": 4.254666676607665,
+  "strike_dip_rake": [
+   180.0,
+   50.0,
+   -90.0
+  ],
+  "length_width_km": [
+   30.0,
+   15.0
+  ],
+  "rigidity_pa": 30000000000.0
+ },
+ "stations": [
+  {
+   "id": "COON",
+   "distance_km": 15.571949129424562,
+   "horizontal_mm_at_mw6": 2.4518348133751617,
+   "epochs_present": 0.9587040839607575
+  },
+  {
+   "id": "P116",
+   "distance_km": 19.23765832450141,
+   "horizontal_mm_at_mw6": 5.708912599062286,
+   "epochs_present": 0.9819758156513804
+  },
+  {
+   "id": "ZLC1",
+   "distance_km": 20.687983245324283,
+   "horizontal_mm_at_mw6": 7.337654861861259,
+   "epochs_present": 0.9571070043349305
+  },
+  {
+   "id": "RBUT",
+   "distance_km": 23.391494900200424,
+   "horizontal_mm_at_mw6": 2.3757083983258402,
+   "epochs_present": 0.9942961441934748
+  },
+  {
+   "id": "P117",
+   "distance_km": 24.85384505314625,
+   "horizontal_mm_at_mw6": 5.056686455062376,
+   "epochs_present": 0.9876796714579056
+  },
+  {
+   "id": "P088",
+   "distance_km": 27.046396965522504,
+   "horizontal_mm_at_mw6": 4.931986523671387,
+   "epochs_present": 0.998631074606434
+  },
+  {
+   "id": "ALUT",
+   "distance_km": 27.903604108923172,
+   "horizontal_mm_at_mw6": 7.373751277017541,
+   "epochs_present": 0.971937029431896
+  },
+  {
+   "id": "LMUT",
+   "distance_km": 37.69299369900442,
+   "horizontal_mm_at_mw6": 0.973014784677694,
+   "epochs_present": 0.9680584074834588
+  },
+  {
+   "id": "P115",
+   "distance_km": 42.739128540827565,
+   "horizontal_mm_at_mw6": 2.842118614724082,
+   "epochs_present": 0.999543691535478
+  },
+  {
+   "id": "P114",
+   "distance_km": 48.901318328444546,
+   "horizontal_mm_at_mw6": 2.5774441931337972,
+   "epochs_present": 1.0
+  },
+  {
+   "id": "P118",
+   "distance_km": 50.8073113531455,
+   "horizontal_mm_at_mw6": 2.9716592398370056,
+   "epochs_present": 0.9988592288386949
+  },
+  {
+   "id": "NAIU",
+   "distance_km": 51.867286036661,
+   "horizontal_mm_at_mw6": 0.4701211977073216,
+   "epochs_present": 0.9653205566963268
+  },
+  {
+   "id": "P016",
+   "distance_km": 67.70005279825746,
+   "horizontal_mm_at_mw6": 0.4228114376707501,
+   "epochs_present": 0.999543691535478
+  },
+  {
+   "id": "P110",
+   "distance_km": 103.5162217892011,
+   "horizontal_mm_at_mw6": 0.09651146761410669,
+   "epochs_present": 0.9938398357289527
+  },
+  {
+   "id": "P108",
+   "distance_km": 112.43249264765858,
+   "horizontal_mm_at_mw6": 0.026782875773788357,
+   "epochs_present": 1.0
+  },
+  {
+   "id": "P122",
+   "distance_km": 119.48947226376997,
+   "horizontal_mm_at_mw6": 0.053886309401206506,
+   "epochs_present": 0.9796942733287702
+  },
+  {
+   "id": "P101",
+   "distance_km": 135.3705711379295,
+   "horizontal_mm_at_mw6": 0.10363211027656043,
+   "epochs_present": 0.999771845767739
+  },
+  {
+   "id": "P057",
+   "distance_km": 140.40177761922405,
+   "horizontal_mm_at_mw6": 0.07447234177286055,
+   "epochs_present": 0.999087383070956
+  }
+ ],
+ "rows": [
+  {
+   "network": "all stations",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 4.798648383323887e+17,
+   "mdm_interval_n_m": [
+    4.1493930669930835e+17,
+    5.244088606542434e+17
+   ],
+   "mdm_mw": 5.720745952371879,
+   "mdm_interval_mw": [
+    5.678656384646235,
+    5.746446680746756
+   ],
+   "mdm_slip_m": 0.03554554358017694,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.03948620361560418,
+   "realised_fpr_interval": [
+    0.017602283539486202,
+    0.08135109419600381
+   ],
+   "false_alarm_episodes_per_year": 1.5638677450047573,
+   "white_noise_realised_fpr": 0.17649857278782113,
+   "white_noise_threshold_over_empirical": 0.4954921733264969,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04138915318744053
+    ],
+    [
+     4.75,
+     0.0461465271170314
+    ],
+    [
+     5.0,
+     0.05946717411988582
+    ],
+    [
+     5.25,
+     0.09847764034253093
+    ],
+    [
+     5.5,
+     0.26403425309229306
+    ],
+    [
+     5.75,
+     0.8644148430066603
+    ],
+    [
+     6.0,
+     0.9966698382492863
+    ],
+    [
+     6.25,
+     0.9990485252140818
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations",
+   "ramp_days": 10.0,
+   "lead_days": 1.0,
+   "mdm_n_m": 6.454888971608579e+17,
+   "mdm_interval_n_m": [
+    5.616102231227955e+17,
+    7.097428854329691e+17
+   ],
+   "mdm_mw": 5.806592517674806,
+   "mdm_interval_mw": [
+    5.766290003172106,
+    5.834067365191985
+   ],
+   "mdm_slip_m": 0.047813992382285765,
+   "released_fraction_at_evaluation": 0.7272382108364936,
+   "realised_fpr": 0.03998096144693003,
+   "realised_fpr_interval": [
+    0.017134697762970014,
+    0.08186577820085673
+   ],
+   "false_alarm_episodes_per_year": 1.912303664921466,
+   "white_noise_realised_fpr": 0.17515468824369348,
+   "white_noise_threshold_over_empirical": 0.5094291185761639,
+   "response_median": 0.9999999999999999,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2101,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.355555555555554,
+   "independent_evaluation_windows": 23.344444444444445,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04236078058067587
+    ],
+    [
+     4.75,
+     0.04521656354117087
+    ],
+    [
+     5.0,
+     0.05188005711565921
+    ],
+    [
+     5.25,
+     0.0809138505473584
+    ],
+    [
+     5.5,
+     0.17991432651118516
+    ],
+    [
+     5.75,
+     0.6311280342693956
+    ],
+    [
+     6.0,
+     0.9952403617325083
+    ],
+    [
+     6.25,
+     0.9985721085197525
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations",
+   "ramp_days": 10.0,
+   "lead_days": 3.0,
+   "mdm_n_m": 1.2281185309348572e+18,
+   "mdm_interval_n_m": [
+    1.0749027224637097e+18,
+    1.3433936999927555e+18
+   ],
+   "mdm_mw": 5.992826856288513,
+   "mdm_interval_mw": [
+    5.954246108565377,
+    6.018802204860631
+   ],
+   "mdm_slip_m": 0.09097174303221164,
+   "released_fraction_at_evaluation": 0.37547646374366467,
+   "realised_fpr": 0.041448308718437354,
+   "realised_fpr_interval": [
+    0.018580276322058123,
+    0.08007384468794661
+   ],
+   "false_alarm_episodes_per_year": 1.7401143401619819,
+   "white_noise_realised_fpr": 0.16579323487374942,
+   "white_noise_threshold_over_empirical": 0.5420183070919757,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2099,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.333333333333332,
+   "independent_evaluation_windows": 23.322222222222223,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.042401143401619816
+    ],
+    [
+     4.75,
+     0.04478323010957599
+    ],
+    [
+     5.0,
+     0.049070986183897096
+    ],
+    [
+     5.25,
+     0.058599333015721775
+    ],
+    [
+     5.5,
+     0.09671272034302049
+    ],
+    [
+     5.75,
+     0.24392567889471176
+    ],
+    [
+     6.0,
+     0.8199142448785136
+    ],
+    [
+     6.25,
+     0.9980943306336351
+    ],
+    [
+     6.5,
+     0.9995235826584088
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations",
+   "ramp_days": 10.0,
+   "lead_days": 5.0,
+   "mdm_n_m": 2.465376744121983e+18,
+   "mdm_interval_n_m": [
+    2.2027639552958682e+18,
+    2.6947576743252137e+18
+   ],
+   "mdm_mw": 6.194588863312436,
+   "mdm_interval_mw": [
+    6.161978640889178,
+    6.2203464782755
+   ],
+   "mdm_slip_m": 0.18262049956459134,
+   "released_fraction_at_evaluation": 0.18242552380635635,
+   "realised_fpr": 0.04721030042918455,
+   "realised_fpr_interval": [
+    0.023354792560801155,
+    0.08110395803528847
+   ],
+   "false_alarm_episodes_per_year": 1.5675965665236051,
+   "white_noise_realised_fpr": 0.14544587505960896,
+   "white_noise_threshold_over_empirical": 0.5995182679904637,
+   "response_median": 0.9999999999999998,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2097,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.31111111111111,
+   "independent_evaluation_windows": 23.3,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.047687172150691466
+    ],
+    [
+     4.75,
+     0.047687172150691466
+    ],
+    [
+     5.0,
+     0.04911778731521221
+    ],
+    [
+     5.25,
+     0.05340963280877444
+    ],
+    [
+     5.5,
+     0.06723891273247497
+    ],
+    [
+     5.75,
+     0.11778731521220792
+    ],
+    [
+     6.0,
+     0.3152122079160706
+    ],
+    [
+     6.25,
+     0.9198855507868383
+    ],
+    [
+     6.5,
+     0.9985693848354793
+    ],
+    [
+     6.75,
+     0.9995231282784931
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations",
+   "ramp_days": 10.0,
+   "lead_days": 7.0,
+   "mdm_n_m": 6.33099559733446e+18,
+   "mdm_interval_n_m": [
+    5.74153739877687e+18,
+    6.80983201015595e+18
+   ],
+   "mdm_mw": 6.467648007671292,
+   "mdm_interval_mw": [
+    6.439352132028985,
+    6.488757599037094
+   ],
+   "mdm_slip_m": 0.46896263683958966,
+   "released_fraction_at_evaluation": 0.07647692160987248,
+   "realised_fpr": 0.04916467780429594,
+   "realised_fpr_interval": [
+    0.029105011933174236,
+    0.08306682577565631
+   ],
+   "false_alarm_episodes_per_year": 1.2204057279236276,
+   "white_noise_realised_fpr": 0.12840095465393794,
+   "white_noise_threshold_over_empirical": 0.6636695119421904,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2095,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.288888888888888,
+   "independent_evaluation_windows": 23.27777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.050596658711217185
+    ],
+    [
+     4.75,
+     0.052028639618138424
+    ],
+    [
+     5.0,
+     0.052028639618138424
+    ],
+    [
+     5.25,
+     0.05298329355608592
+    ],
+    [
+     5.5,
+     0.058711217183770883
+    ],
+    [
+     5.75,
+     0.07064439140811456
+    ],
+    [
+     6.0,
+     0.11646778042959427
+    ],
+    [
+     6.25,
+     0.29069212410501194
+    ],
+    [
+     6.5,
+     0.8778042959427208
+    ],
+    [
+     6.75,
+     0.9995226730310263
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, network common mode removed",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 2.532639295399975e+17,
+   "mdm_interval_n_m": [
+    2.2277084128588416e+17,
+    3.0291966815726054e+17
+   ],
+   "mdm_mw": 5.535715560617771,
+   "mdm_interval_mw": [
+    5.4985722299677,
+    5.587551648260989
+   ],
+   "mdm_slip_m": 0.01876029107703685,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.049476688867745006,
+   "realised_fpr_interval": [
+    0.018553758325404377,
+    0.08801141769743102
+   ],
+   "false_alarm_episodes_per_year": 1.5638677450047573,
+   "white_noise_realised_fpr": 0.09990485252140818,
+   "white_noise_threshold_over_empirical": 0.7142301211207797,
+   "response_median": 0.9333843403232733,
+   "signal_removed_by_filter": 0.06661565967672667,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05756422454804948
+    ],
+    [
+     4.75,
+     0.06374881065651761
+    ],
+    [
+     5.0,
+     0.08610846812559467
+    ],
+    [
+     5.25,
+     0.19790675547098002
+    ],
+    [
+     5.5,
+     0.6936251189343482
+    ],
+    [
+     5.75,
+     0.9933396764985728
+    ],
+    [
+     6.0,
+     0.9966698382492863
+    ],
+    [
+     6.25,
+     0.9985727878211227
+    ],
+    [
+     6.5,
+     0.9995242626070409
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, network common mode removed",
+   "ramp_days": 10.0,
+   "lead_days": 1.0,
+   "mdm_n_m": 3.4472287862160435e+17,
+   "mdm_interval_n_m": [
+    3.0667561315332954e+17,
+    4.0850942810324243e+17
+   ],
+   "mdm_mw": 5.624980071792107,
+   "mdm_interval_mw": [
+    5.591119494837079,
+    5.67413472279187
+   ],
+   "mdm_slip_m": 0.025535028046044767,
+   "released_fraction_at_evaluation": 0.7272382108364936,
+   "realised_fpr": 0.050928129462160875,
+   "realised_fpr_interval": [
+    0.01950261780104713,
+    0.08570918610185622
+   ],
+   "false_alarm_episodes_per_year": 1.390766301761066,
+   "white_noise_realised_fpr": 0.10090433127082342,
+   "white_noise_threshold_over_empirical": 0.728053521081486,
+   "response_median": 0.9342888347716017,
+   "signal_removed_by_filter": 0.06571116522839826,
+   "n_evaluation_origins": 2101,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.355555555555554,
+   "independent_evaluation_windows": 23.344444444444445,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05711565920990005
+    ],
+    [
+     4.75,
+     0.06092336982389338
+    ],
+    [
+     5.0,
+     0.07567824845311756
+    ],
+    [
+     5.25,
+     0.1385054735840076
+    ],
+    [
+     5.5,
+     0.4478819609709662
+    ],
+    [
+     5.75,
+     0.9833412660637791
+    ],
+    [
+     6.0,
+     0.9966682532127559
+    ],
+    [
+     6.25,
+     0.9985721085197525
+    ],
+    [
+     6.5,
+     0.9995240361732508
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, network common mode removed",
+   "ramp_days": 10.0,
+   "lead_days": 3.0,
+   "mdm_n_m": 6.632789319302391e+17,
+   "mdm_interval_n_m": [
+    5.940296012294419e+17,
+    7.881720744353546e+17
+   ],
+   "mdm_mw": 5.814464135199014,
+   "mdm_interval_mw": [
+    5.7825387246342554,
+    5.864414028935077
+   ],
+   "mdm_slip_m": 0.049131772735573266,
+   "released_fraction_at_evaluation": 0.37547646374366467,
+   "realised_fpr": 0.05383515959980943,
+   "realised_fpr_interval": [
+    0.021438780371605525,
+    0.08243211052882324
+   ],
+   "false_alarm_episodes_per_year": 1.2180800381133874,
+   "white_noise_realised_fpr": 0.09480705097665555,
+   "white_noise_threshold_over_empirical": 0.7571279801967292,
+   "response_median": 0.9345274932482125,
+   "signal_removed_by_filter": 0.06547250675178751,
+   "n_evaluation_origins": 2099,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.333333333333332,
+   "independent_evaluation_windows": 23.322222222222223,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05383515959980943
+    ],
+    [
+     4.75,
+     0.05574082896617437
+    ],
+    [
+     5.0,
+     0.06336350643163412
+    ],
+    [
+     5.25,
+     0.08623153882801333
+    ],
+    [
+     5.5,
+     0.1810385898046689
+    ],
+    [
+     5.75,
+     0.6098141972367794
+    ],
+    [
+     6.0,
+     0.9961886612672701
+    ],
+    [
+     6.25,
+     0.9985707479752263
+    ],
+    [
+     6.5,
+     0.9995235826584088
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, network common mode removed",
+   "ramp_days": 10.0,
+   "lead_days": 5.0,
+   "mdm_n_m": 1.42252328955955e+18,
+   "mdm_interval_n_m": [
+    1.268008586354235e+18,
+    1.616358826324473e+18
+   ],
+   "mdm_mw": 6.035372923598062,
+   "mdm_interval_mw": [
+    6.002081462928286,
+    6.072358519388841
+   ],
+   "mdm_slip_m": 0.10537209552292963,
+   "released_fraction_at_evaluation": 0.18242552380635635,
+   "realised_fpr": 0.05484024797329518,
+   "realised_fpr_interval": [
+    0.028111587982832642,
+    0.08394134477825464
+   ],
+   "false_alarm_episodes_per_year": 0.8708869814020028,
+   "white_noise_realised_fpr": 0.08869814020028613,
+   "white_noise_threshold_over_empirical": 0.7798161953117124,
+   "response_median": 0.9331690335049985,
+   "signal_removed_by_filter": 0.06683096649500153,
+   "n_evaluation_origins": 2097,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.31111111111111,
+   "independent_evaluation_windows": 23.3,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.055793991416309016
+    ],
+    [
+     4.75,
+     0.05722460658082976
+    ],
+    [
+     5.0,
+     0.05913209346685742
+    ],
+    [
+     5.25,
+     0.0681926561754888
+    ],
+    [
+     5.5,
+     0.09155937052932761
+    ],
+    [
+     5.75,
+     0.20362422508345254
+    ],
+    [
+     6.0,
+     0.7029089175011922
+    ],
+    [
+     6.25,
+     0.9980925131139723
+    ],
+    [
+     6.5,
+     0.9990462565569862
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, network common mode removed",
+   "ramp_days": 10.0,
+   "lead_days": 7.0,
+   "mdm_n_m": 3.6232540636318966e+18,
+   "mdm_interval_n_m": [
+    3.279891830608238e+18,
+    3.956440582049927e+18
+   ],
+   "mdm_mw": 6.306065858638686,
+   "mdm_interval_mw": [
+    6.277239680737747,
+    6.331536431909471
+   ],
+   "mdm_slip_m": 0.268389189898659,
+   "released_fraction_at_evaluation": 0.07647692160987248,
+   "realised_fpr": 0.059665871121718374,
+   "realised_fpr_interval": [
+    0.03817422434367543,
+    0.0892601431980907
+   ],
+   "false_alarm_episodes_per_year": 0.5230310262529833,
+   "white_noise_realised_fpr": 0.08591885441527446,
+   "white_noise_threshold_over_empirical": 0.8576686804736076,
+   "response_median": 0.9341416770704073,
+   "signal_removed_by_filter": 0.0658583229295927,
+   "n_evaluation_origins": 2095,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.288888888888888,
+   "independent_evaluation_windows": 23.27777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.06014319809069212
+    ],
+    [
+     4.75,
+     0.06014319809069212
+    ],
+    [
+     5.0,
+     0.06014319809069212
+    ],
+    [
+     5.25,
+     0.06300715990453461
+    ],
+    [
+     5.5,
+     0.07589498806682578
+    ],
+    [
+     5.75,
+     0.10167064439140812
+    ],
+    [
+     6.0,
+     0.1937947494033413
+    ],
+    [
+     6.25,
+     0.6219570405727923
+    ],
+    [
+     6.5,
+     0.9966587112171837
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, common mode of stations beyond 60 km removed",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 2.5795538297569936e+17,
+   "mdm_interval_n_m": [
+    2.1897847145697094e+17,
+    2.921450615659875e+17
+   ],
+   "mdm_mw": 5.541029730065635,
+   "mdm_interval_mw": [
+    5.493600946614787,
+    5.5770656995825085
+   ],
+   "mdm_slip_m": 0.019107806146348102,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.046622264509990484,
+   "realised_fpr_interval": [
+    0.021872026641294017,
+    0.08802331113225499
+   ],
+   "false_alarm_episodes_per_year": 1.2163415794481447,
+   "white_noise_realised_fpr": 0.08801141769743102,
+   "white_noise_threshold_over_empirical": 0.7318240667115832,
+   "response_median": 1.005207560266723,
+   "signal_removed_by_filter": -0.005207560266722977,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05233111322549953
+    ],
+    [
+     4.75,
+     0.060418648905804
+    ],
+    [
+     5.0,
+     0.08039961941008564
+    ],
+    [
+     5.25,
+     0.18839200761179828
+    ],
+    [
+     5.5,
+     0.6736441484300666
+    ],
+    [
+     5.75,
+     0.9928639391056137
+    ],
+    [
+     6.0,
+     0.9966698382492863
+    ],
+    [
+     6.25,
+     0.9985727878211227
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, common mode of stations beyond 60 km removed",
+   "ramp_days": 10.0,
+   "lead_days": 1.0,
+   "mdm_n_m": 3.545329968924181e+17,
+   "mdm_interval_n_m": [
+    3.004422315162386e+17,
+    3.956816283106193e+17
+   ],
+   "mdm_mw": 5.633104441205301,
+   "mdm_interval_mw": [
+    5.585173986010511,
+    5.664897257487525
+   ],
+   "mdm_slip_m": 0.026261703473512452,
+   "released_fraction_at_evaluation": 0.7272382108364936,
+   "realised_fpr": 0.0447405997144217,
+   "realised_fpr_interval": [
+    0.02284626368396002,
+    0.0871132793907663
+   ],
+   "false_alarm_episodes_per_year": 1.216920514040933,
+   "white_noise_realised_fpr": 0.08614945264159923,
+   "white_noise_threshold_over_empirical": 0.7355721335165405,
+   "response_median": 1.0052080680601925,
+   "signal_removed_by_filter": -0.005208068060192472,
+   "n_evaluation_origins": 2101,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.355555555555554,
+   "independent_evaluation_windows": 23.344444444444445,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04854831032841504
+    ],
+    [
+     4.75,
+     0.054259876249405044
+    ],
+    [
+     5.0,
+     0.06949071870537839
+    ],
+    [
+     5.25,
+     0.12327463112803427
+    ],
+    [
+     5.5,
+     0.43693479295573534
+    ],
+    [
+     5.75,
+     0.9738219895287958
+    ],
+    [
+     6.0,
+     0.9966682532127559
+    ],
+    [
+     6.25,
+     0.9985721085197525
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, common mode of stations beyond 60 km removed",
+   "ramp_days": 10.0,
+   "lead_days": 3.0,
+   "mdm_n_m": 6.826397538569298e+17,
+   "mdm_interval_n_m": [
+    5.89339720586565e+17,
+    7.593703243053599e+17
+   ],
+   "mdm_mw": 5.822794384019151,
+   "mdm_interval_mw": [
+    5.7802438085724255,
+    5.853635747461099
+   ],
+   "mdm_slip_m": 0.05056590769310591,
+   "released_fraction_at_evaluation": 0.37547646374366467,
+   "realised_fpr": 0.04478323010957599,
+   "realised_fpr_interval": [
+    0.02429728442115293,
+    0.081955693187232
+   ],
+   "false_alarm_episodes_per_year": 1.2180800381133874,
+   "white_noise_realised_fpr": 0.08242020009528347,
+   "white_noise_threshold_over_empirical": 0.7643093153165958,
+   "response_median": 1.0050772844624698,
+   "signal_removed_by_filter": -0.0050772844624698,
+   "n_evaluation_origins": 2099,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.333333333333332,
+   "independent_evaluation_windows": 23.322222222222223,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.046688899475940925
+    ],
+    [
+     4.75,
+     0.04859456884230586
+    ],
+    [
+     5.0,
+     0.05574082896617437
+    ],
+    [
+     5.25,
+     0.07479752262982373
+    ],
+    [
+     5.5,
+     0.16531681753215818
+    ],
+    [
+     5.75,
+     0.5917103382563126
+    ],
+    [
+     6.0,
+     0.9928537398761315
+    ],
+    [
+     6.25,
+     0.9985707479752263
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, common mode of stations beyond 60 km removed",
+   "ramp_days": 10.0,
+   "lead_days": 5.0,
+   "mdm_n_m": 1.433749987420864e+18,
+   "mdm_interval_n_m": [
+    1.2543100405533384e+18,
+    1.5920436990326566e+18
+   ],
+   "mdm_mw": 6.037648951399334,
+   "mdm_interval_mw": [
+    5.998936599161717,
+    6.0679699894990415
+   ],
+   "mdm_slip_m": 0.10620370277191585,
+   "released_fraction_at_evaluation": 0.18242552380635635,
+   "realised_fpr": 0.04816404387219838,
+   "realised_fpr_interval": [
+    0.02575107296137339,
+    0.08156890796375772
+   ],
+   "false_alarm_episodes_per_year": 0.8708869814020028,
+   "white_noise_realised_fpr": 0.07773009060562709,
+   "white_noise_threshold_over_empirical": 0.8035727759069554,
+   "response_median": 1.0050059798371311,
+   "signal_removed_by_filter": -0.005005979837131136,
+   "n_evaluation_origins": 2097,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.31111111111111,
+   "independent_evaluation_windows": 23.3,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04816404387219838
+    ],
+    [
+     4.75,
+     0.05007153075822604
+    ],
+    [
+     5.0,
+     0.05245588936576061
+    ],
+    [
+     5.25,
+     0.060085836909871244
+    ],
+    [
+     5.5,
+     0.08536003814973772
+    ],
+    [
+     5.75,
+     0.20219360991893182
+    ],
+    [
+     6.0,
+     0.6895565092989986
+    ],
+    [
+     6.25,
+     0.9971387696709585
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, common mode of stations beyond 60 km removed",
+   "ramp_days": 10.0,
+   "lead_days": 7.0,
+   "mdm_n_m": 3.64304208315629e+18,
+   "mdm_interval_n_m": [
+    3.260527696793337e+18,
+    4.1219532823503867e+18
+   ],
+   "mdm_mw": 6.307642792059895,
+   "mdm_interval_mw": [
+    6.275525262470468,
+    6.34340204349158
+   ],
+   "mdm_slip_m": 0.26985496912268814,
+   "released_fraction_at_evaluation": 0.07647692160987248,
+   "realised_fpr": 0.06062052505966587,
+   "realised_fpr_interval": [
+    0.03532219570405728,
+    0.08497613365155131
+   ],
+   "false_alarm_episodes_per_year": 0.5230310262529833,
+   "white_noise_realised_fpr": 0.07398568019093078,
+   "white_noise_threshold_over_empirical": 0.8888460845662451,
+   "response_median": 1.004876790574115,
+   "signal_removed_by_filter": -0.004876790574114942,
+   "n_evaluation_origins": 2095,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.288888888888888,
+   "independent_evaluation_windows": 23.27777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.06205250596658711
+    ],
+    [
+     4.75,
+     0.06252983293556086
+    ],
+    [
+     5.0,
+     0.06348448687350836
+    ],
+    [
+     5.25,
+     0.06539379474940334
+    ],
+    [
+     5.5,
+     0.07159904534606205
+    ],
+    [
+     5.75,
+     0.0945107398568019
+    ],
+    [
+     6.0,
+     0.1947494033412888
+    ],
+    [
+     6.25,
+     0.6367541766109786
+    ],
+    [
+     6.5,
+     0.9942720763723151
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "nearest 5 stations",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 5.0439216948917555e+17,
+   "mdm_interval_n_m": [
+    4.2787558928281664e+17,
+    5.836672160066925e+17
+   ],
+   "mdm_mw": 5.735178890456314,
+   "mdm_interval_mw": [
+    5.6875450068463005,
+    5.77744353341088
+   ],
+   "mdm_slip_m": 0.037362382925124116,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.060894386298763085,
+   "realised_fpr_interval": [
+    0.025689819219790674,
+    0.1137012369172217
+   ],
+   "false_alarm_episodes_per_year": 1.5638677450047573,
+   "white_noise_realised_fpr": 0.142721217887726,
+   "white_noise_threshold_over_empirical": 0.6471039310122253,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.06279733587059944
+    ],
+    [
+     4.75,
+     0.06612749762131304
+    ],
+    [
+     5.0,
+     0.08325404376784015
+    ],
+    [
+     5.25,
+     0.1170313986679353
+    ],
+    [
+     5.5,
+     0.280209324452902
+    ],
+    [
+     5.75,
+     0.8344433872502379
+    ],
+    [
+     6.0,
+     0.9971455756422455
+    ],
+    [
+     6.25,
+     0.9990485252140818
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "nearest 5 stations",
+   "ramp_days": 10.0,
+   "lead_days": 1.0,
+   "mdm_n_m": 6.79013704530156e+17,
+   "mdm_interval_n_m": [
+    5.809964818477098e+17,
+    7.882091917549312e+17
+   ],
+   "mdm_mw": 5.821252359821522,
+   "mdm_interval_mw": [
+    5.776115668387872,
+    5.864427663409108
+   ],
+   "mdm_slip_m": 0.050297311446678226,
+   "released_fraction_at_evaluation": 0.7272382108364936,
+   "realised_fpr": 0.05997144217039505,
+   "realised_fpr_interval": [
+    0.02570204664445502,
+    0.11376725368871965
+   ],
+   "false_alarm_episodes_per_year": 1.5646120894811995,
+   "white_noise_realised_fpr": 0.13564969062351262,
+   "white_noise_threshold_over_empirical": 0.6697551862238794,
+   "response_median": 0.9999999999999999,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2101,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.355555555555554,
+   "independent_evaluation_windows": 23.344444444444445,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.062351261304140884
+    ],
+    [
+     4.75,
+     0.06520704426463589
+    ],
+    [
+     5.0,
+     0.07615421227986673
+    ],
+    [
+     5.25,
+     0.10233222275107091
+    ],
+    [
+     5.5,
+     0.20180866254164684
+    ],
+    [
+     5.75,
+     0.6178010471204188
+    ],
+    [
+     6.0,
+     0.99428843407901
+    ],
+    [
+     6.25,
+     0.9990480723465016
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "nearest 5 stations",
+   "ramp_days": 10.0,
+   "lead_days": 3.0,
+   "mdm_n_m": 1.3235780266584714e+18,
+   "mdm_interval_n_m": [
+    1.1189868882753312e+18,
+    1.5076663139394624e+18
+   ],
+   "mdm_mw": 6.01449969908043,
+   "mdm_interval_mw": [
+    5.965883331809466,
+    6.052203487613718
+   ],
+   "mdm_slip_m": 0.0980428167895164,
+   "released_fraction_at_evaluation": 0.37547646374366467,
+   "realised_fpr": 0.05812291567413054,
+   "realised_fpr_interval": [
+    0.02523820867079563,
+    0.11101715102429727
+   ],
+   "false_alarm_episodes_per_year": 1.91412577417818,
+   "white_noise_realised_fpr": 0.12958551691281564,
+   "white_noise_threshold_over_empirical": 0.6904178655358895,
+   "response_median": 0.9999999999999999,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2099,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.333333333333332,
+   "independent_evaluation_windows": 23.322222222222223,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05907575035731301
+    ],
+    [
+     4.75,
+     0.05955216769890424
+    ],
+    [
+     5.0,
+     0.06479275845640782
+    ],
+    [
+     5.25,
+     0.07670319199618866
+    ],
+    [
+     5.5,
+     0.11291090995712244
+    ],
+    [
+     5.75,
+     0.24487851357789422
+    ],
+    [
+     6.0,
+     0.7670319199618866
+    ],
+    [
+     6.25,
+     0.9980943306336351
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "nearest 5 stations",
+   "ramp_days": 10.0,
+   "lead_days": 5.0,
+   "mdm_n_m": 2.6792277036317225e+18,
+   "mdm_interval_n_m": [
+    2.3298371023897354e+18,
+    3.0978707900458455e+18
+   ],
+   "mdm_mw": 6.218673083485073,
+   "mdm_interval_mw": [
+    6.178217038049852,
+    6.260708866461091
+   ],
+   "mdm_slip_m": 0.1984613113801276,
+   "released_fraction_at_evaluation": 0.18242552380635635,
+   "realised_fpr": 0.06103958035288507,
+   "realised_fpr_interval": [
+    0.027181688125894134,
+    0.11301859799713877
+   ],
+   "false_alarm_episodes_per_year": 1.5675965665236051,
+   "white_noise_realised_fpr": 0.11254172627563186,
+   "white_noise_threshold_over_empirical": 0.7650037512088241,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2097,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.31111111111111,
+   "independent_evaluation_windows": 23.3,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.06151645207439199
+    ],
+    [
+     4.75,
+     0.06294706723891273
+    ],
+    [
+     5.0,
+     0.0653314258464473
+    ],
+    [
+     5.25,
+     0.07010014306151645
+    ],
+    [
+     5.5,
+     0.09012875536480687
+    ],
+    [
+     5.75,
+     0.1268478779208393
+    ],
+    [
+     6.0,
+     0.3152122079160706
+    ],
+    [
+     6.25,
+     0.8731521220791607
+    ],
+    [
+     6.5,
+     0.9990462565569862
+    ],
+    [
+     6.75,
+     0.9995231282784931
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "nearest 5 stations",
+   "ramp_days": 10.0,
+   "lead_days": 7.0,
+   "mdm_n_m": 6.775848708566557e+18,
+   "mdm_interval_n_m": [
+    5.863866561512146e+18,
+    7.630718211343342e+18
+   ],
+   "mdm_mw": 6.487309133657029,
+   "mdm_interval_mw": [
+    6.4454560526100515,
+    6.521710277425918
+   ],
+   "mdm_slip_m": 0.5019147191530783,
+   "released_fraction_at_evaluation": 0.07647692160987248,
+   "realised_fpr": 0.06587112171837708,
+   "realised_fpr_interval": [
+    0.03293556085918854,
+    0.11361575178997613
+   ],
+   "false_alarm_episodes_per_year": 1.2204057279236276,
+   "white_noise_realised_fpr": 0.09355608591885442,
+   "white_noise_threshold_over_empirical": 0.8452740107895224,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2095,
+   "n_untestable_origins": 1,
+   "independent_calibration_windows": 23.27777777777778,
+   "independent_evaluation_windows": 23.27777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.06634844868735083
+    ],
+    [
+     4.75,
+     0.06682577565632458
+    ],
+    [
+     5.0,
+     0.06825775656324583
+    ],
+    [
+     5.25,
+     0.06968973747016706
+    ],
+    [
+     5.5,
+     0.07398568019093078
+    ],
+    [
+     5.75,
+     0.08591885441527446
+    ],
+    [
+     6.0,
+     0.11885441527446301
+    ],
+    [
+     6.25,
+     0.2897374701670644
+    ],
+    [
+     6.5,
+     0.8295942720763723
+    ],
+    [
+     6.75,
+     0.9990453460620525
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "stations beyond 60 km only",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 1.0824686369252872e+19,
+   "mdm_interval_n_m": [
+    9.70170519615506e+18,
+    1.1787340134103196e+19
+   ],
+   "mdm_mw": 6.622943548072298,
+   "mdm_interval_mw": [
+    6.591232049111914,
+    6.647610543775247
+   ],
+   "mdm_slip_m": 0.8018286199446572,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.04771371769383698,
+   "realised_fpr_interval": [
+    0.02583250497017894,
+    0.08352385685884689
+   ],
+   "false_alarm_episodes_per_year": 1.4522862823061629,
+   "white_noise_realised_fpr": 0.1341948310139165,
+   "white_noise_threshold_over_empirical": 0.6891698017494897,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2012,
+   "n_untestable_origins": 90,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 22.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04771371769383698
+    ],
+    [
+     4.75,
+     0.04771371769383698
+    ],
+    [
+     5.0,
+     0.048707753479125246
+    ],
+    [
+     5.25,
+     0.05019880715705766
+    ],
+    [
+     5.5,
+     0.05268389662027833
+    ],
+    [
+     5.75,
+     0.06411530815109344
+    ],
+    [
+     6.0,
+     0.08250497017892644
+    ],
+    [
+     6.25,
+     0.1694831013916501
+    ],
+    [
+     6.5,
+     0.4716699801192843
+    ],
+    [
+     6.75,
+     0.981610337972167
+    ],
+    [
+     7.0,
+     0.9995029821073559
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "stations beyond 60 km only",
+   "ramp_days": 10.0,
+   "lead_days": 1.0,
+   "mdm_n_m": 1.474184192556271e+19,
+   "mdm_interval_n_m": [
+    1.3342373303905649e+19,
+    1.6184038137952827e+19
+   ],
+   "mdm_mw": 6.712367833345142,
+   "mdm_interval_mw": [
+    6.6834887250234285,
+    6.739391262124043
+   ],
+   "mdm_slip_m": 1.091988290782423,
+   "released_fraction_at_evaluation": 0.7272382108364936,
+   "realised_fpr": 0.05022376926902039,
+   "realised_fpr_interval": [
+    0.02634261561412234,
+    0.08106663351566383
+   ],
+   "false_alarm_episodes_per_year": 1.4530084535057184,
+   "white_noise_realised_fpr": 0.12978617603182496,
+   "white_noise_threshold_over_empirical": 0.7054879312043199,
+   "response_median": 0.9999999999999999,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2011,
+   "n_untestable_origins": 90,
+   "independent_calibration_windows": 23.355555555555554,
+   "independent_evaluation_windows": 22.344444444444445,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05022376926902039
+    ],
+    [
+     4.75,
+     0.05072103431128792
+    ],
+    [
+     5.0,
+     0.05171556439582297
+    ],
+    [
+     5.25,
+     0.052212829438090504
+    ],
+    [
+     5.5,
+     0.05370462456489309
+    ],
+    [
+     5.75,
+     0.05818000994530084
+    ],
+    [
+     6.0,
+     0.07458975634012929
+    ],
+    [
+     6.25,
+     0.13177523620089507
+    ],
+    [
+     6.5,
+     0.31725509696668325
+    ],
+    [
+     6.75,
+     0.8781700646444555
+    ],
+    [
+     7.0,
+     0.9995027349577325
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "stations beyond 60 km only",
+   "ramp_days": 10.0,
+   "lead_days": 3.0,
+   "mdm_n_m": 2.8311350661793235e+19,
+   "mdm_interval_n_m": [
+    2.5767135261033366e+19,
+    3.085723834229579e+19
+   ],
+   "mdm_mw": 6.901307059288762,
+   "mdm_interval_mw": [
+    6.874044091490713,
+    6.92623803668456
+   ],
+   "mdm_slip_m": 2.097137086058758,
+   "released_fraction_at_evaluation": 0.37547646374366467,
+   "realised_fpr": 0.047784967645594825,
+   "realised_fpr_interval": [
+    0.02687904430064709,
+    0.07665505226480836
+   ],
+   "false_alarm_episodes_per_year": 1.6362618218018914,
+   "white_noise_realised_fpr": 0.11249377799900448,
+   "white_noise_threshold_over_empirical": 0.7335489965874472,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2009,
+   "n_untestable_origins": 90,
+   "independent_calibration_windows": 23.333333333333332,
+   "independent_evaluation_windows": 22.322222222222223,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.047784967645594825
+    ],
+    [
+     4.75,
+     0.047784967645594825
+    ],
+    [
+     5.0,
+     0.04828272772523644
+    ],
+    [
+     5.25,
+     0.04878048780487805
+    ],
+    [
+     5.5,
+     0.04927824788451966
+    ],
+    [
+     5.75,
+     0.053260328521652564
+    ],
+    [
+     6.0,
+     0.05823792931806869
+    ],
+    [
+     6.25,
+     0.07914385266301642
+    ],
+    [
+     6.5,
+     0.1493280238924838
+    ],
+    [
+     6.75,
+     0.4156296665007466
+    ],
+    [
+     7.0,
+     0.9596814335490294
+    ],
+    [
+     7.25,
+     0.9995022399203584
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "stations beyond 60 km only",
+   "ramp_days": 10.0,
+   "lead_days": 5.0,
+   "mdm_n_m": 5.964937816807157e+19,
+   "mdm_interval_n_m": [
+    5.462626843040922e+19,
+    6.478434035859352e+19
+   ],
+   "mdm_mw": 7.117070613735643,
+   "mdm_interval_mw": [
+    7.091601022987107,
+    7.140980027393772
+   ],
+   "mdm_slip_m": 4.41847245689419,
+   "released_fraction_at_evaluation": 0.18242552380635635,
+   "realised_fpr": 0.04982561036372696,
+   "realised_fpr_interval": [
+    0.025398604882909827,
+    0.07224713502740408
+   ],
+   "false_alarm_episodes_per_year": 1.4559043348281016,
+   "white_noise_realised_fpr": 0.09616342800199303,
+   "white_noise_threshold_over_empirical": 0.7681204479211553,
+   "response_median": 0.9999999999999999,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2007,
+   "n_untestable_origins": 90,
+   "independent_calibration_windows": 23.31111111111111,
+   "independent_evaluation_windows": 22.3,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04982561036372696
+    ],
+    [
+     4.75,
+     0.04982561036372696
+    ],
+    [
+     5.0,
+     0.04982561036372696
+    ],
+    [
+     5.25,
+     0.050323866467364226
+    ],
+    [
+     5.5,
+     0.050323866467364226
+    ],
+    [
+     5.75,
+     0.050323866467364226
+    ],
+    [
+     6.0,
+     0.05281514698555057
+    ],
+    [
+     6.25,
+     0.05879422022919781
+    ],
+    [
+     6.5,
+     0.08221225710014948
+    ],
+    [
+     6.75,
+     0.16791230692575984
+    ],
+    [
+     7.0,
+     0.49377179870453414
+    ],
+    [
+     7.25,
+     0.979571499750872
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "stations beyond 60 km only",
+   "ramp_days": 10.0,
+   "lead_days": 7.0,
+   "mdm_n_m": 1.4998414658663295e+20,
+   "mdm_interval_n_m": [
+    1.3674528768080165e+20,
+    1.601010460800111e+20
+   ],
+   "mdm_mw": 7.384030237531304,
+   "mdm_interval_mw": [
+    7.357274912821503,
+    7.402929446369236
+   ],
+   "mdm_slip_m": 11.109936784195034,
+   "released_fraction_at_evaluation": 0.07647692160987248,
+   "realised_fpr": 0.04488778054862843,
+   "realised_fpr_interval": [
+    0.02543640897755611,
+    0.06784289276807978
+   ],
+   "false_alarm_episodes_per_year": 1.6395261845386535,
+   "white_noise_realised_fpr": 0.06832917705735661,
+   "white_noise_threshold_over_empirical": 0.8493436860691319,
+   "response_median": 0.9999999999999999,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2005,
+   "n_untestable_origins": 90,
+   "independent_calibration_windows": 23.288888888888888,
+   "independent_evaluation_windows": 22.27777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04488778054862843
+    ],
+    [
+     4.75,
+     0.04488778054862843
+    ],
+    [
+     5.0,
+     0.04488778054862843
+    ],
+    [
+     5.25,
+     0.04488778054862843
+    ],
+    [
+     5.5,
+     0.04488778054862843
+    ],
+    [
+     5.75,
+     0.04488778054862843
+    ],
+    [
+     6.0,
+     0.045386533665835414
+    ],
+    [
+     6.25,
+     0.04937655860349127
+    ],
+    [
+     6.5,
+     0.055860349127182046
+    ],
+    [
+     6.75,
+     0.07231920199501247
+    ],
+    [
+     7.0,
+     0.15261845386533665
+    ],
+    [
+     7.25,
+     0.44738154613466335
+    ],
+    [
+     7.5,
+     0.9670822942643391
+    ]
+   ]
+  },
+  {
+   "network": "all stations",
+   "ramp_days": 30.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 5.19968300442892e+17,
+   "mdm_interval_n_m": [
+    4.2816509214734976e+17,
+    5.802283520484215e+17
+   ],
+   "mdm_mw": 5.743984578625291,
+   "mdm_interval_mw": [
+    5.687740837884212,
+    5.775732630785809
+   ],
+   "mdm_slip_m": 0.03851617040317719,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.03092293054234063,
+   "realised_fpr_interval": [
+    0.006660323501427212,
+    0.06993339676498572
+   ],
+   "false_alarm_episodes_per_year": 0.6950523311132255,
+   "white_noise_realised_fpr": 0.24785918173168411,
+   "white_noise_threshold_over_empirical": 0.33120167878149226,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.03139866793529972
+    ],
+    [
+     4.75,
+     0.03377735490009515
+    ],
+    [
+     5.0,
+     0.0390104662226451
+    ],
+    [
+     5.25,
+     0.056612749762131306
+    ],
+    [
+     5.5,
+     0.21217887725975262
+    ],
+    [
+     5.75,
+     0.8163653663177926
+    ],
+    [
+     6.0,
+     1.0
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations",
+   "ramp_days": 30.0,
+   "lead_days": 3.0,
+   "mdm_n_m": 6.956973941427109e+17,
+   "mdm_interval_n_m": [
+    5.733222881092041e+17,
+    7.746772157919496e+17
+   ],
+   "mdm_mw": 5.828280251089414,
+   "mdm_interval_mw": [
+    5.772265883637548,
+    5.859413855347084
+   ],
+   "mdm_slip_m": 0.051533140306867474,
+   "released_fraction_at_evaluation": 0.7272382108364936,
+   "realised_fpr": 0.030967127203430204,
+   "realised_fpr_interval": [
+    0.006669842782277275,
+    0.07101000476417339
+   ],
+   "false_alarm_episodes_per_year": 0.6960457360647928,
+   "white_noise_realised_fpr": 0.24392567889471176,
+   "white_noise_threshold_over_empirical": 0.3362420120737962,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2099,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.333333333333332,
+   "independent_evaluation_windows": 23.322222222222223,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.03239637922820391
+    ],
+    [
+     4.75,
+     0.03334921391138637
+    ],
+    [
+     5.0,
+     0.03763696998570748
+    ],
+    [
+     5.25,
+     0.046688899475940925
+    ],
+    [
+     5.5,
+     0.12482134349690328
+    ],
+    [
+     5.75,
+     0.5850404954740352
+    ],
+    [
+     6.0,
+     1.0
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations",
+   "ramp_days": 30.0,
+   "lead_days": 7.0,
+   "mdm_n_m": 1.0420344753890305e+18,
+   "mdm_interval_n_m": [
+    8.642295653141426e+17,
+    1.1571311839402941e+18
+   ],
+   "mdm_mw": 5.945254725133403,
+   "mdm_interval_mw": [
+    5.891086079635991,
+    5.975588398466696
+   ],
+   "mdm_slip_m": 0.07718773891770596,
+   "released_fraction_at_evaluation": 0.47020854015962626,
+   "realised_fpr": 0.03341288782816229,
+   "realised_fpr_interval": [
+    0.0076372315035799524,
+    0.07208830548926014
+   ],
+   "false_alarm_episodes_per_year": 0.8717183770883055,
+   "white_noise_realised_fpr": 0.23914081145584726,
+   "white_noise_threshold_over_empirical": 0.3438656982555964,
+   "response_median": 1.0000000000000004,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2095,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.288888888888888,
+   "independent_evaluation_windows": 23.27777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.03341288782816229
+    ],
+    [
+     4.75,
+     0.03389021479713604
+    ],
+    [
+     5.0,
+     0.037231503579952266
+    ],
+    [
+     5.25,
+     0.04343675417661098
+    ],
+    [
+     5.5,
+     0.07446300715990453
+    ],
+    [
+     5.75,
+     0.28305489260143196
+    ],
+    [
+     6.0,
+     0.9231503579952267
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations",
+   "ramp_days": 30.0,
+   "lead_days": 14.0,
+   "mdm_n_m": 2.1735830558474179e+18,
+   "mdm_interval_n_m": [
+    1.854313562638377e+18,
+    2.4441371663710674e+18
+   ],
+   "mdm_mw": 6.15811749325548,
+   "mdm_interval_mw": [
+    6.11212211653147,
+    6.192083716738898
+   ],
+   "mdm_slip_m": 0.1610061522849939,
+   "released_fraction_at_evaluation": 0.20712188712870017,
+   "realised_fpr": 0.034003831417624523,
+   "realised_fpr_interval": [
+    0.009566570881226064,
+    0.07616139846743294
+   ],
+   "false_alarm_episodes_per_year": 1.0495689655172413,
+   "white_noise_realised_fpr": 0.2246168582375479,
+   "white_noise_threshold_over_empirical": 0.38265796567160304,
+   "response_median": 0.9999999999999999,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2088,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.211111111111112,
+   "independent_evaluation_windows": 23.2,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.034003831417624523
+    ],
+    [
+     4.75,
+     0.034961685823754786
+    ],
+    [
+     5.0,
+     0.03639846743295019
+    ],
+    [
+     5.25,
+     0.03975095785440613
+    ],
+    [
+     5.5,
+     0.05316091954022988
+    ],
+    [
+     5.75,
+     0.09865900383141762
+    ],
+    [
+     6.0,
+     0.36446360153256707
+    ],
+    [
+     6.25,
+     0.9655172413793104
+    ],
+    [
+     6.5,
+     0.9990421455938697
+    ],
+    [
+     6.75,
+     0.9995210727969349
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations",
+   "ramp_days": 30.0,
+   "lead_days": 21.0,
+   "mdm_n_m": 5.325608894544221e+18,
+   "mdm_interval_n_m": [
+    4.648828573584168e+18,
+    5.910987100371637e+18
+   ],
+   "mdm_mw": 6.4175795128529325,
+   "mdm_interval_mw": [
+    6.378229021192525,
+    6.447773341055406
+   ],
+   "mdm_slip_m": 0.3944895477440164,
+   "released_fraction_at_evaluation": 0.07647692160987248,
+   "realised_fpr": 0.041806823642479576,
+   "realised_fpr_interval": [
+    0.014896684286400768,
+    0.08316914944738103
+   ],
+   "false_alarm_episodes_per_year": 1.4041326285439693,
+   "white_noise_realised_fpr": 0.17924074963959635,
+   "white_noise_threshold_over_empirical": 0.4776276180527481,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2081,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.133333333333333,
+   "independent_evaluation_windows": 23.122222222222224,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.0422873618452667
+    ],
+    [
+     4.75,
+     0.0422873618452667
+    ],
+    [
+     5.0,
+     0.04276790004805382
+    ],
+    [
+     5.25,
+     0.04517059106198943
+    ],
+    [
+     5.5,
+     0.048053820278712155
+    ],
+    [
+     5.75,
+     0.06391158097068717
+    ],
+    [
+     6.0,
+     0.11388755406054782
+    ],
+    [
+     6.25,
+     0.35800096107640555
+    ],
+    [
+     6.5,
+     0.9509851033157136
+    ],
+    [
+     6.75,
+     0.9995194617972128
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, network common mode removed",
+   "ramp_days": 30.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 2.369650034182812e+17,
+   "mdm_interval_n_m": [
+    1.9405164681518646e+17,
+    2.7415342887836717e+17
+   ],
+   "mdm_mw": 5.516456140815166,
+   "mdm_interval_mw": [
+    5.458611555148391,
+    5.558662454693458
+   ],
+   "mdm_slip_m": 0.01755296321616898,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.029971455756422453,
+   "realised_fpr_interval": [
+    0.008087535680304472,
+    0.06898192197906755
+   ],
+   "false_alarm_episodes_per_year": 0.8688154138915319,
+   "white_noise_realised_fpr": 0.11179828734538534,
+   "white_noise_threshold_over_empirical": 0.5605067010928984,
+   "response_median": 0.927674126321719,
+   "signal_removed_by_filter": 0.07232587367828103,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.03377735490009515
+    ],
+    [
+     4.75,
+     0.03853472882968601
+    ],
+    [
+     5.0,
+     0.05708848715509039
+    ],
+    [
+     5.25,
+     0.17174119885823025
+    ],
+    [
+     5.5,
+     0.7483349191246432
+    ],
+    [
+     5.75,
+     1.0
+    ],
+    [
+     6.0,
+     1.0
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, network common mode removed",
+   "ramp_days": 30.0,
+   "lead_days": 3.0,
+   "mdm_n_m": 3.251363155458615e+17,
+   "mdm_interval_n_m": [
+    2.6043729625321354e+17,
+    3.726117998591358e+17
+   ],
+   "mdm_mw": 5.608043653324186,
+   "mdm_interval_mw": [
+    5.543802118694504,
+    5.647504402668286
+   ],
+   "mdm_slip_m": 0.02408417152191567,
+   "released_fraction_at_evaluation": 0.7272382108364936,
+   "realised_fpr": 0.03001429252024774,
+   "realised_fpr_interval": [
+    0.009051929490233444,
+    0.06955693187232015
+   ],
+   "false_alarm_episodes_per_year": 0.8700571700809909,
+   "white_noise_realised_fpr": 0.1110052405907575,
+   "white_noise_threshold_over_empirical": 0.5539315956773617,
+   "response_median": 0.9279051731724293,
+   "signal_removed_by_filter": 0.07209482682757073,
+   "n_evaluation_origins": 2099,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.333333333333332,
+   "independent_evaluation_windows": 23.322222222222223,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.031919961886612676
+    ],
+    [
+     4.75,
+     0.034778465936160075
+    ],
+    [
+     5.0,
+     0.04764173415912339
+    ],
+    [
+     5.25,
+     0.09623630300142925
+    ],
+    [
+     5.5,
+     0.46736541210100047
+    ],
+    [
+     5.75,
+     1.0
+    ],
+    [
+     6.0,
+     1.0
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, network common mode removed",
+   "ramp_days": 30.0,
+   "lead_days": 7.0,
+   "mdm_n_m": 4.9734094406976806e+17,
+   "mdm_interval_n_m": [
+    3.9529570946577766e+17,
+    5.687762309632751e+17
+   ],
+   "mdm_mw": 5.731102809608931,
+   "mdm_interval_mw": [
+    5.664614733694791,
+    5.769960959351769
+   ],
+   "mdm_slip_m": 0.03684006993109393,
+   "released_fraction_at_evaluation": 0.47020854015962626,
+   "realised_fpr": 0.031503579952267304,
+   "realised_fpr_interval": [
+    0.009534606205250607,
+    0.0720763723150358
+   ],
+   "false_alarm_episodes_per_year": 1.0460620525059665,
+   "white_noise_realised_fpr": 0.11121718377088305,
+   "white_noise_threshold_over_empirical": 0.5557400699372841,
+   "response_median": 0.9274332352158661,
+   "signal_removed_by_filter": 0.07256676478413393,
+   "n_evaluation_origins": 2095,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.288888888888888,
+   "independent_evaluation_windows": 23.27777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.032458233890214794
+    ],
+    [
+     4.75,
+     0.03293556085918854
+    ],
+    [
+     5.0,
+     0.03675417661097852
+    ],
+    [
+     5.25,
+     0.06252983293556086
+    ],
+    [
+     5.5,
+     0.20238663484486874
+    ],
+    [
+     5.75,
+     0.8615751789976134
+    ],
+    [
+     6.0,
+     1.0
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, network common mode removed",
+   "ramp_days": 30.0,
+   "lead_days": 14.0,
+   "mdm_n_m": 1.0710506909183556e+18,
+   "mdm_interval_n_m": [
+    8.87928069799819e+17,
+    1.2655778985786806e+18
+   ],
+   "mdm_mw": 5.953206683800854,
+   "mdm_interval_mw": [
+    5.898918523616438,
+    6.001525921278375
+   ],
+   "mdm_slip_m": 0.07933708821617448,
+   "released_fraction_at_evaluation": 0.20712188712870017,
+   "realised_fpr": 0.03879310344827586,
+   "realised_fpr_interval": [
+    0.011973180076628353,
+    0.07854406130268199
+   ],
+   "false_alarm_episodes_per_year": 1.3994252873563218,
+   "white_noise_realised_fpr": 0.10296934865900383,
+   "white_noise_threshold_over_empirical": 0.5954216950374367,
+   "response_median": 0.9289767139197531,
+   "signal_removed_by_filter": 0.07102328608024688,
+   "n_evaluation_origins": 2088,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.211111111111112,
+   "independent_evaluation_windows": 23.2,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.040229885057471264
+    ],
+    [
+     4.75,
+     0.040229885057471264
+    ],
+    [
+     5.0,
+     0.042624521072796934
+    ],
+    [
+     5.25,
+     0.04837164750957854
+    ],
+    [
+     5.5,
+     0.08045977011494253
+    ],
+    [
+     5.75,
+     0.2672413793103448
+    ],
+    [
+     6.0,
+     0.9228927203065134
+    ],
+    [
+     6.25,
+     0.9976053639846744
+    ],
+    [
+     6.5,
+     0.9985632183908046
+    ],
+    [
+     6.75,
+     0.9995210727969349
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, network common mode removed",
+   "ramp_days": 30.0,
+   "lead_days": 21.0,
+   "mdm_n_m": 2.7469967512594227e+18,
+   "mdm_interval_n_m": [
+    2.416239816058236e+18,
+    3.227320819586718e+18
+   ],
+   "mdm_mw": 6.225905430534485,
+   "mdm_interval_mw": [
+    6.188760024387149,
+    6.27256142642478
+   ],
+   "mdm_slip_m": 0.20348124083403132,
+   "released_fraction_at_evaluation": 0.07647692160987248,
+   "realised_fpr": 0.048053820278712155,
+   "realised_fpr_interval": [
+    0.017299375300336376,
+    0.08698942815953867
+   ],
+   "false_alarm_episodes_per_year": 1.4041326285439693,
+   "white_noise_realised_fpr": 0.09947140797693417,
+   "white_noise_threshold_over_empirical": 0.7024661061931785,
+   "response_median": 0.9323190663455373,
+   "signal_removed_by_filter": 0.0676809336544627,
+   "n_evaluation_origins": 2081,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.133333333333333,
+   "independent_evaluation_windows": 23.122222222222224,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.0490148966842864
+    ],
+    [
+     4.75,
+     0.04997597308986065
+    ],
+    [
+     5.0,
+     0.052378664103796255
+    ],
+    [
+     5.25,
+     0.0557424315233061
+    ],
+    [
+     5.5,
+     0.06631427198462278
+    ],
+    [
+     5.75,
+     0.09466602594906295
+    ],
+    [
+     6.0,
+     0.26141278231619414
+    ],
+    [
+     6.25,
+     0.8596828447861605
+    ],
+    [
+     6.5,
+     0.9975973089860644
+    ],
+    [
+     6.75,
+     0.9990389235944258
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, common mode of stations beyond 60 km removed",
+   "ramp_days": 30.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 2.3922588758675085e+17,
+   "mdm_interval_n_m": [
+    1.9003253866760125e+17,
+    2.8516392519650746e+17
+   ],
+   "mdm_mw": 5.5192054497308085,
+   "mdm_interval_mw": [
+    5.452551980122532,
+    5.57006305601087
+   ],
+   "mdm_slip_m": 0.0177204361175371,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.032825880114176975,
+   "realised_fpr_interval": [
+    0.007611798287345386,
+    0.08612036156041863
+   ],
+   "false_alarm_episodes_per_year": 1.0425784966698384,
+   "white_noise_realised_fpr": 0.11132254995242626,
+   "white_noise_threshold_over_empirical": 0.5792308447302829,
+   "response_median": 1.005385869323127,
+   "signal_removed_by_filter": -0.005385869323127013,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.03425309229305423
+    ],
+    [
+     4.75,
+     0.04138915318744053
+    ],
+    [
+     5.0,
+     0.06470028544243578
+    ],
+    [
+     5.25,
+     0.17174119885823025
+    ],
+    [
+     5.5,
+     0.7335870599429115
+    ],
+    [
+     5.75,
+     1.0
+    ],
+    [
+     6.0,
+     1.0
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, common mode of stations beyond 60 km removed",
+   "ramp_days": 30.0,
+   "lead_days": 3.0,
+   "mdm_n_m": 3.216433937794772e+17,
+   "mdm_interval_n_m": [
+    2.5839614801425043e+17,
+    3.8394781368484685e+17
+   ],
+   "mdm_mw": 5.604916423914245,
+   "mdm_interval_mw": [
+    5.541524023478974,
+    5.656181465951797
+   ],
+   "mdm_slip_m": 0.023825436576257568,
+   "released_fraction_at_evaluation": 0.7272382108364936,
+   "realised_fpr": 0.031919961886612676,
+   "realised_fpr_interval": [
+    0.00857551214864221,
+    0.08384945212005716
+   ],
+   "false_alarm_episodes_per_year": 1.0440686040971892,
+   "white_noise_realised_fpr": 0.1095759885659838,
+   "white_noise_threshold_over_empirical": 0.5868471727816912,
+   "response_median": 1.0054334653632595,
+   "signal_removed_by_filter": -0.005433465363259504,
+   "n_evaluation_origins": 2099,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.333333333333332,
+   "independent_evaluation_windows": 23.322222222222223,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.03525488327775131
+    ],
+    [
+     4.75,
+     0.03858980466888995
+    ],
+    [
+     5.0,
+     0.05288232491662696
+    ],
+    [
+     5.25,
+     0.11148165793234874
+    ],
+    [
+     5.5,
+     0.5007146260123868
+    ],
+    [
+     5.75,
+     0.991900905192949
+    ],
+    [
+     6.0,
+     1.0
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, common mode of stations beyond 60 km removed",
+   "ramp_days": 30.0,
+   "lead_days": 7.0,
+   "mdm_n_m": 4.855287263408704e+17,
+   "mdm_interval_n_m": [
+    3.940452470009934e+17,
+    5.777875294517924e+17
+   ],
+   "mdm_mw": 5.724143286711607,
+   "mdm_interval_mw": [
+    5.663697395590327,
+    5.77451210940753
+   ],
+   "mdm_slip_m": 0.035965090840064474,
+   "released_fraction_at_evaluation": 0.47020854015962626,
+   "realised_fpr": 0.03389021479713604,
+   "realised_fpr_interval": [
+    0.009534606205250607,
+    0.08306682577565631
+   ],
+   "false_alarm_episodes_per_year": 1.0460620525059665,
+   "white_noise_realised_fpr": 0.10692124105011933,
+   "white_noise_threshold_over_empirical": 0.5960009430955066,
+   "response_median": 1.0054256986394554,
+   "signal_removed_by_filter": -0.005425698639455412,
+   "n_evaluation_origins": 2095,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.288888888888888,
+   "independent_evaluation_windows": 23.27777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.03579952267303103
+    ],
+    [
+     4.75,
+     0.04009546539379475
+    ],
+    [
+     5.0,
+     0.04677804295942721
+    ],
+    [
+     5.25,
+     0.07732696897374702
+    ],
+    [
+     5.5,
+     0.24391408114558472
+    ],
+    [
+     5.75,
+     0.867780429594272
+    ],
+    [
+     6.0,
+     1.0
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, common mode of stations beyond 60 km removed",
+   "ramp_days": 30.0,
+   "lead_days": 14.0,
+   "mdm_n_m": 1.0697284895676781e+18,
+   "mdm_interval_n_m": [
+    8.691950483336283e+17,
+    1.2447705232929672e+18
+   ],
+   "mdm_mw": 5.952849041543734,
+   "mdm_interval_mw": [
+    5.892744829032488,
+    5.996726196990187
+   ],
+   "mdm_slip_m": 0.07923914737538357,
+   "released_fraction_at_evaluation": 0.20712188712870017,
+   "realised_fpr": 0.040229885057471264,
+   "realised_fpr_interval": [
+    0.014367816091954023,
+    0.08382423371647509
+   ],
+   "false_alarm_episodes_per_year": 1.2244971264367814,
+   "white_noise_realised_fpr": 0.1010536398467433,
+   "white_noise_threshold_over_empirical": 0.6250994870413292,
+   "response_median": 1.0054276442904266,
+   "signal_removed_by_filter": -0.005427644290426636,
+   "n_evaluation_origins": 2088,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.211111111111112,
+   "independent_evaluation_windows": 23.2,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04118773946360153
+    ],
+    [
+     4.75,
+     0.042624521072796934
+    ],
+    [
+     5.0,
+     0.044061302681992334
+    ],
+    [
+     5.25,
+     0.05651340996168582
+    ],
+    [
+     5.5,
+     0.08141762452107279
+    ],
+    [
+     5.75,
+     0.296455938697318
+    ],
+    [
+     6.0,
+     0.9171455938697318
+    ],
+    [
+     6.25,
+     0.9980842911877394
+    ],
+    [
+     6.5,
+     0.9990421455938697
+    ],
+    [
+     6.75,
+     0.9995210727969349
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations, common mode of stations beyond 60 km removed",
+   "ramp_days": 30.0,
+   "lead_days": 21.0,
+   "mdm_n_m": 2.83531615970472e+18,
+   "mdm_interval_n_m": [
+    2.397660956411133e+18,
+    3.153152844585048e+18
+   ],
+   "mdm_mw": 6.235067662084308,
+   "mdm_interval_mw": [
+    6.186525180846079,
+    6.2658300153756565
+   ],
+   "mdm_slip_m": 0.21002341923738665,
+   "released_fraction_at_evaluation": 0.07647692160987248,
+   "realised_fpr": 0.044209514656415184,
+   "realised_fpr_interval": [
+    0.019690052859202316,
+    0.08795050456511291
+   ],
+   "false_alarm_episodes_per_year": 1.228616049975973,
+   "white_noise_realised_fpr": 0.09466602594906295,
+   "white_noise_threshold_over_empirical": 0.701072523184808,
+   "response_median": 1.0053482573388626,
+   "signal_removed_by_filter": -0.005348257338862572,
+   "n_evaluation_origins": 2081,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.133333333333333,
+   "independent_evaluation_windows": 23.122222222222224,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.044209514656415184
+    ],
+    [
+     4.75,
+     0.044209514656415184
+    ],
+    [
+     5.0,
+     0.04661220567035079
+    ],
+    [
+     5.25,
+     0.04997597308986065
+    ],
+    [
+     5.5,
+     0.06198942815953868
+    ],
+    [
+     5.75,
+     0.08938010571840461
+    ],
+    [
+     6.0,
+     0.24747717443536763
+    ],
+    [
+     6.25,
+     0.8404613166746756
+    ],
+    [
+     6.5,
+     0.9975973089860644
+    ],
+    [
+     6.75,
+     0.9995194617972128
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "nearest 5 stations",
+   "ramp_days": 30.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 5.556631588496706e+17,
+   "mdm_interval_n_m": [
+    4.525779067402689e+17,
+    6.427290281563749e+17
+   ],
+   "mdm_mw": 5.763207735654664,
+   "mdm_interval_mw": [
+    5.703795566272569,
+    5.805351943193669
+   ],
+   "mdm_slip_m": 0.04116023398886449,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.04281636536631779,
+   "realised_fpr_interval": [
+    0.011405803996194112,
+    0.0956232159847764
+   ],
+   "false_alarm_episodes_per_year": 0.8688154138915319,
+   "white_noise_realised_fpr": 0.2335870599429115,
+   "white_noise_threshold_over_empirical": 0.4105569589140076,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.044243577545195055
+    ],
+    [
+     4.75,
+     0.0461465271170314
+    ],
+    [
+     5.0,
+     0.051855375832540435
+    ],
+    [
+     5.25,
+     0.07897240723120837
+    ],
+    [
+     5.5,
+     0.21788772597526165
+    ],
+    [
+     5.75,
+     0.7668886774500476
+    ],
+    [
+     6.0,
+     1.0
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "nearest 5 stations",
+   "ramp_days": 30.0,
+   "lead_days": 3.0,
+   "mdm_n_m": 7.42283357894483e+17,
+   "mdm_interval_n_m": [
+    6.029014205566785e+17,
+    8.58429281407838e+17
+   ],
+   "mdm_mw": 5.847046482475767,
+   "mdm_interval_mw": [
+    5.786830871434312,
+    5.889136348793425
+   ],
+   "mdm_slip_m": 0.05498395243662837,
+   "released_fraction_at_evaluation": 0.7272382108364936,
+   "realised_fpr": 0.04287756074321105,
+   "realised_fpr_interval": [
+    0.011434016198189614,
+    0.09767746545974272
+   ],
+   "false_alarm_episodes_per_year": 0.8700571700809909,
+   "white_noise_realised_fpr": 0.22629823725583612,
+   "white_noise_threshold_over_empirical": 0.4203466505499228,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2099,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.333333333333332,
+   "independent_evaluation_windows": 23.322222222222223,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04430681276798475
+    ],
+    [
+     4.75,
+     0.04764173415912339
+    ],
+    [
+     5.0,
+     0.05145307289185326
+    ],
+    [
+     5.25,
+     0.06669842782277274
+    ],
+    [
+     5.5,
+     0.13959028108623153
+    ],
+    [
+     5.75,
+     0.5116722248689852
+    ],
+    [
+     6.0,
+     0.9985707479752263
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "nearest 5 stations",
+   "ramp_days": 30.0,
+   "lead_days": 7.0,
+   "mdm_n_m": 1.0965587205283377e+18,
+   "mdm_interval_n_m": [
+    9.043323302796556e+17,
+    1.2684347477071114e+18
+   ],
+   "mdm_mw": 5.960021262020036,
+   "mdm_interval_mw": [
+    5.904218704892004,
+    6.002178753767636
+   ],
+   "mdm_slip_m": 0.08122657189098798,
+   "released_fraction_at_evaluation": 0.47020854015962626,
+   "realised_fpr": 0.04821002386634845,
+   "realised_fpr_interval": [
+    0.014319809069212411,
+    0.10168257756563245
+   ],
+   "false_alarm_episodes_per_year": 1.0460620525059665,
+   "white_noise_realised_fpr": 0.21909307875894987,
+   "white_noise_threshold_over_empirical": 0.4386580322954191,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2095,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.288888888888888,
+   "independent_evaluation_windows": 23.27777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04964200477326969
+    ],
+    [
+     4.75,
+     0.050596658711217185
+    ],
+    [
+     5.0,
+     0.051551312649164675
+    ],
+    [
+     5.25,
+     0.06062052505966587
+    ],
+    [
+     5.5,
+     0.09832935560859188
+    ],
+    [
+     5.75,
+     0.2911694510739857
+    ],
+    [
+     6.0,
+     0.8902147971360382
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "nearest 5 stations",
+   "ramp_days": 30.0,
+   "lead_days": 14.0,
+   "mdm_n_m": 2.2852183612216428e+18,
+   "mdm_interval_n_m": [
+    1.8776747613264166e+18,
+    2.6389246497690757e+18
+   ],
+   "mdm_mw": 6.172618469908114,
+   "mdm_interval_mw": [
+    6.115746912509419,
+    6.214284659879757
+   ],
+   "mdm_slip_m": 0.16927543416456614,
+   "released_fraction_at_evaluation": 0.20712188712870017,
+   "realised_fpr": 0.05076628352490421,
+   "realised_fpr_interval": [
+    0.017217432950191593,
+    0.1082375478927203
+   ],
+   "false_alarm_episodes_per_year": 1.0495689655172413,
+   "white_noise_realised_fpr": 0.19923371647509577,
+   "white_noise_threshold_over_empirical": 0.4859187838854797,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2088,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.211111111111112,
+   "independent_evaluation_windows": 23.2,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05268199233716475
+    ],
+    [
+     4.75,
+     0.05411877394636015
+    ],
+    [
+     5.0,
+     0.05459770114942529
+    ],
+    [
+     5.25,
+     0.05699233716475096
+    ],
+    [
+     5.5,
+     0.07088122605363985
+    ],
+    [
+     5.75,
+     0.11398467432950192
+    ],
+    [
+     6.0,
+     0.35488505747126436
+    ],
+    [
+     6.25,
+     0.9420498084291188
+    ],
+    [
+     6.5,
+     0.9995210727969349
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "nearest 5 stations",
+   "ramp_days": 30.0,
+   "lead_days": 21.0,
+   "mdm_n_m": 5.697891844320686e+18,
+   "mdm_interval_n_m": [
+    4.768867272412018e+18,
+    6.546162393844525e+18
+   ],
+   "mdm_mw": 6.437142800889131,
+   "mdm_interval_mw": [
+    6.3856101568499195,
+    6.477324516573824
+   ],
+   "mdm_slip_m": 0.422066062542273,
+   "released_fraction_at_evaluation": 0.07647692160987248,
+   "realised_fpr": 0.05862566074002883,
+   "realised_fpr_interval": [
+    0.02114368092263335,
+    0.11293849111004324
+   ],
+   "false_alarm_episodes_per_year": 1.7551657856799616,
+   "white_noise_realised_fpr": 0.15088899567515618,
+   "white_noise_threshold_over_empirical": 0.6092035811206938,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2081,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.133333333333333,
+   "independent_evaluation_windows": 23.122222222222224,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05862566074002883
+    ],
+    [
+     4.75,
+     0.05862566074002883
+    ],
+    [
+     5.0,
+     0.05862566074002883
+    ],
+    [
+     5.25,
+     0.06054781355117732
+    ],
+    [
+     5.5,
+     0.06535319557904853
+    ],
+    [
+     5.75,
+     0.07976934166266218
+    ],
+    [
+     6.0,
+     0.12686208553580008
+    ],
+    [
+     6.25,
+     0.3546371936568957
+    ],
+    [
+     6.5,
+     0.9308024987986545
+    ],
+    [
+     6.75,
+     0.9995194617972128
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "stations beyond 60 km only",
+   "ramp_days": 30.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 1.0542327396037474e+19,
+   "mdm_interval_n_m": [
+    9.44147782076638e+18,
+    1.1786250624528339e+19
+   ],
+   "mdm_mw": 6.615290999513842,
+   "mdm_interval_mw": [
+    6.583359984840808,
+    6.647583781171759
+   ],
+   "mdm_slip_m": 0.7809131404472203,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.05019880715705766,
+   "realised_fpr_interval": [
+    0.016401590457256462,
+    0.09444582504970178
+   ],
+   "false_alarm_episodes_per_year": 1.4522862823061629,
+   "white_noise_realised_fpr": 0.20029821073558648,
+   "white_noise_threshold_over_empirical": 0.5308360154760172,
+   "response_median": 0.9999999999999999,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2012,
+   "n_untestable_origins": 90,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 22.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05069582504970179
+    ],
+    [
+     4.75,
+     0.051192842942345926
+    ],
+    [
+     5.0,
+     0.05168986083499006
+    ],
+    [
+     5.25,
+     0.05467196819085487
+    ],
+    [
+     5.5,
+     0.05864811133200795
+    ],
+    [
+     5.75,
+     0.0720675944333996
+    ],
+    [
+     6.0,
+     0.09791252485089463
+    ],
+    [
+     6.25,
+     0.18439363817097415
+    ],
+    [
+     6.5,
+     0.4860834990059642
+    ],
+    [
+     6.75,
+     0.9900596421471173
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "stations beyond 60 km only",
+   "ramp_days": 30.0,
+   "lead_days": 3.0,
+   "mdm_n_m": 1.4236871890969215e+19,
+   "mdm_interval_n_m": [
+    1.268325302649374e+19,
+    1.594191018047291e+19
+   ],
+   "mdm_mw": 6.702276384733976,
+   "mdm_interval_mw": [
+    6.6688204377089715,
+    6.735026905272857
+   ],
+   "mdm_slip_m": 1.0545831030347568,
+   "released_fraction_at_evaluation": 0.7272382108364936,
+   "realised_fpr": 0.04927824788451966,
+   "realised_fpr_interval": [
+    0.015418118466898965,
+    0.09508461921353907
+   ],
+   "false_alarm_episodes_per_year": 1.4544549527127923,
+   "white_noise_realised_fpr": 0.19761075161772026,
+   "white_noise_threshold_over_empirical": 0.5360051015585947,
+   "response_median": 0.9999999999999998,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2009,
+   "n_untestable_origins": 90,
+   "independent_calibration_windows": 23.333333333333332,
+   "independent_evaluation_windows": 22.322222222222223,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05027376804380289
+    ],
+    [
+     4.75,
+     0.05027376804380289
+    ],
+    [
+     5.0,
+     0.0507715281234445
+    ],
+    [
+     5.25,
+     0.05276256844201095
+    ],
+    [
+     5.5,
+     0.05624688899950224
+    ],
+    [
+     5.75,
+     0.06520657043305127
+    ],
+    [
+     6.0,
+     0.08909905425584869
+    ],
+    [
+     6.25,
+     0.13837730214036834
+    ],
+    [
+     6.5,
+     0.3240418118466899
+    ],
+    [
+     6.75,
+     0.9094076655052264
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "stations beyond 60 km only",
+   "ramp_days": 30.0,
+   "lead_days": 7.0,
+   "mdm_n_m": 2.123720694777191e+19,
+   "mdm_interval_n_m": [
+    1.9230939846527746e+19,
+    2.403771155174226e+19
+   ],
+   "mdm_mw": 6.8180649327258,
+   "mdm_interval_mw": [
+    6.789333672944798,
+    6.853928746275988
+   ],
+   "mdm_slip_m": 1.5731264405756968,
+   "released_fraction_at_evaluation": 0.47020854015962626,
+   "realised_fpr": 0.05236907730673317,
+   "realised_fpr_interval": [
+    0.017456359102244388,
+    0.0957730673316708
+   ],
+   "false_alarm_episodes_per_year": 1.457356608478803,
+   "white_noise_realised_fpr": 0.19501246882793016,
+   "white_noise_threshold_over_empirical": 0.5541298131770185,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2005,
+   "n_untestable_origins": 90,
+   "independent_calibration_windows": 23.288888888888888,
+   "independent_evaluation_windows": 22.27777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.05236907730673317
+    ],
+    [
+     4.75,
+     0.05286783042394015
+    ],
+    [
+     5.0,
+     0.05336658354114713
+    ],
+    [
+     5.25,
+     0.05486284289276808
+    ],
+    [
+     5.5,
+     0.059351620947630926
+    ],
+    [
+     5.75,
+     0.06683291770573566
+    ],
+    [
+     6.0,
+     0.08179551122194513
+    ],
+    [
+     6.25,
+     0.11271820448877805
+    ],
+    [
+     6.5,
+     0.21845386533665836
+    ],
+    [
+     6.75,
+     0.6084788029925187
+    ],
+    [
+     7.0,
+     0.999002493765586
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "stations beyond 60 km only",
+   "ramp_days": 30.0,
+   "lead_days": 14.0,
+   "mdm_n_m": 4.720847004372583e+19,
+   "mdm_interval_n_m": [
+    4.2381848843762e+19,
+    5.339013789049331e+19
+   ],
+   "mdm_mw": 7.0493466172142245,
+   "mdm_interval_mw": [
+    7.0181199321499586,
+    7.084974028339975
+   ],
+   "mdm_slip_m": 3.4969237069426544,
+   "released_fraction_at_evaluation": 0.20712188712870017,
+   "realised_fpr": 0.04704704704704705,
+   "realised_fpr_interval": [
+    0.018018018018018018,
+    0.08760010010010008
+   ],
+   "false_alarm_episodes_per_year": 1.4624624624624625,
+   "white_noise_realised_fpr": 0.1916916916916917,
+   "white_noise_threshold_over_empirical": 0.5664242215166644,
+   "response_median": 0.9999999999999999,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 1998,
+   "n_untestable_origins": 90,
+   "independent_calibration_windows": 23.211111111111112,
+   "independent_evaluation_windows": 22.2,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04704704704704705
+    ],
+    [
+     4.75,
+     0.04704704704704705
+    ],
+    [
+     5.0,
+     0.047547547547547545
+    ],
+    [
+     5.25,
+     0.04804804804804805
+    ],
+    [
+     5.5,
+     0.05005005005005005
+    ],
+    [
+     5.75,
+     0.052552552552552555
+    ],
+    [
+     6.0,
+     0.05805805805805806
+    ],
+    [
+     6.25,
+     0.07157157157157157
+    ],
+    [
+     6.5,
+     0.10960960960960961
+    ],
+    [
+     6.75,
+     0.23023023023023023
+    ],
+    [
+     7.0,
+     0.6616616616616616
+    ],
+    [
+     7.25,
+     0.998998998998999
+    ],
+    [
+     7.5,
+     0.9994994994994995
+    ]
+   ]
+  },
+  {
+   "network": "stations beyond 60 km only",
+   "ramp_days": 30.0,
+   "lead_days": 21.0,
+   "mdm_n_m": 1.2048438369507212e+20,
+   "mdm_interval_n_m": [
+    1.0912523630676106e+20,
+    1.3509082083945631e+20
+   ],
+   "mdm_mw": 7.320620506988666,
+   "mdm_interval_mw": [
+    7.291950131442449,
+    7.353750560368471
+   ],
+   "mdm_slip_m": 8.924769162597935,
+   "released_fraction_at_evaluation": 0.07647692160987248,
+   "realised_fpr": 0.053741838272225013,
+   "realised_fpr_interval": [
+    0.025615268709191362,
+    0.08789552988448016
+   ],
+   "false_alarm_episodes_per_year": 1.6510547463586138,
+   "white_noise_realised_fpr": 0.14917127071823205,
+   "white_noise_threshold_over_empirical": 0.6619909639238797,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 1991,
+   "n_untestable_origins": 90,
+   "independent_calibration_windows": 23.133333333333333,
+   "independent_evaluation_windows": 22.122222222222224,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.053741838272225013
+    ],
+    [
+     4.75,
+     0.053741838272225013
+    ],
+    [
+     5.0,
+     0.053741838272225013
+    ],
+    [
+     5.25,
+     0.05424409844299347
+    ],
+    [
+     5.5,
+     0.05424409844299347
+    ],
+    [
+     5.75,
+     0.055750878955298844
+    ],
+    [
+     6.0,
+     0.057759919638372674
+    ],
+    [
+     6.25,
+     0.06077348066298342
+    ],
+    [
+     6.5,
+     0.07232546459065796
+    ],
+    [
+     6.75,
+     0.09944751381215469
+    ],
+    [
+     7.0,
+     0.2144650929181316
+    ],
+    [
+     7.25,
+     0.6037167252636866
+    ],
+    [
+     7.5,
+     0.9939728779507785
+    ]
+   ]
+  },
+  {
+   "network": "station count: nearest 1",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 3.0867107644341806e+18,
+   "mdm_interval_n_m": [
+    2.826001717058813e+18,
+    3.327261562648121e+18
+   ],
+   "mdm_mw": 6.259663957653817,
+   "mdm_interval_mw": [
+    6.234114947591267,
+    6.281391295309133
+   ],
+   "mdm_slip_m": 0.2286452418099393,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.012297372833985467,
+   "realised_fpr_interval": [
+    0.003912800447177194,
+    0.03130240357741755
+   ],
+   "false_alarm_episodes_per_year": 1.4291503633314702,
+   "white_noise_realised_fpr": 0.15651201788708777,
+   "white_noise_threshold_over_empirical": 0.48029645506662866,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 1789,
+   "n_untestable_origins": 403,
+   "independent_calibration_windows": 22.366666666666667,
+   "independent_evaluation_windows": 19.877777777777776,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.012856344326439352
+    ],
+    [
+     4.75,
+     0.012856344326439352
+    ],
+    [
+     5.0,
+     0.014533258803801007
+    ],
+    [
+     5.25,
+     0.0184460592509782
+    ],
+    [
+     5.5,
+     0.02850754611514813
+    ],
+    [
+     5.75,
+     0.05813303521520403
+    ],
+    [
+     6.0,
+     0.18725544997205143
+    ],
+    [
+     6.25,
+     0.771939631078815
+    ],
+    [
+     6.5,
+     0.9960871995528228
+    ],
+    [
+     6.75,
+     0.9977641140301845
+    ],
+    [
+     7.0,
+     0.9988820570150923
+    ],
+    [
+     7.25,
+     0.9994410285075461
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "station count: nearest 2",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 1.0415278556105373e+18,
+   "mdm_interval_n_m": [
+    8.881169635116918e+17,
+    1.186143528464892e+18
+   ],
+   "mdm_mw": 5.945113926415562,
+   "mdm_interval_mw": [
+    5.898980110265802,
+    5.982758162471233
+   ],
+   "mdm_slip_m": 0.07715021152670647,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.05614406779661017,
+   "realised_fpr_interval": [
+    0.024337923728813583,
+    0.10223781779661016
+   ],
+   "false_alarm_episodes_per_year": 1.5476694915254237,
+   "white_noise_realised_fpr": 0.21239406779661016,
+   "white_noise_threshold_over_empirical": 0.5011111052933113,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 1888,
+   "n_untestable_origins": 214,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 20.977777777777778,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.057733050847457626
+    ],
+    [
+     4.75,
+     0.059322033898305086
+    ],
+    [
+     5.0,
+     0.06673728813559322
+    ],
+    [
+     5.25,
+     0.0847457627118644
+    ],
+    [
+     5.5,
+     0.13771186440677965
+    ],
+    [
+     5.75,
+     0.3606991525423729
+    ],
+    [
+     6.0,
+     0.9115466101694916
+    ],
+    [
+     6.25,
+     0.9989406779661016
+    ],
+    [
+     6.5,
+     0.9994703389830508
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "station count: nearest 3",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 3.8008329047215654e+17,
+   "mdm_interval_n_m": [
+    3.374215930923957e+17,
+    4.244731054438526e+17
+   ],
+   "mdm_mw": 5.653252518145906,
+   "mdm_interval_mw": [
+    5.618781914371476,
+    5.68523345240966
+   ],
+   "mdm_slip_m": 0.028154317812752336,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.08404255319148936,
+   "realised_fpr_interval": [
+    0.03722074468085108,
+    0.15002659574468083
+   ],
+   "false_alarm_episodes_per_year": 1.7485372340425531,
+   "white_noise_realised_fpr": 0.09574468085106383,
+   "white_noise_threshold_over_empirical": 0.9297051586944086,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 1880,
+   "n_untestable_origins": 222,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 20.88888888888889,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.09042553191489362
+    ],
+    [
+     4.75,
+     0.09414893617021276
+    ],
+    [
+     5.0,
+     0.11861702127659575
+    ],
+    [
+     5.25,
+     0.17287234042553193
+    ],
+    [
+     5.5,
+     0.4154255319148936
+    ],
+    [
+     5.75,
+     0.9558510638297872
+    ],
+    [
+     6.0,
+     0.9973404255319149
+    ],
+    [
+     6.25,
+     0.9989361702127659
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "station count: nearest 5",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 5.0439216948917555e+17,
+   "mdm_interval_n_m": [
+    4.2787558928281664e+17,
+    5.836672160066925e+17
+   ],
+   "mdm_mw": 5.735178890456314,
+   "mdm_interval_mw": [
+    5.6875450068463005,
+    5.77744353341088
+   ],
+   "mdm_slip_m": 0.037362382925124116,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.060894386298763085,
+   "realised_fpr_interval": [
+    0.025689819219790674,
+    0.1137012369172217
+   ],
+   "false_alarm_episodes_per_year": 1.5638677450047573,
+   "white_noise_realised_fpr": 0.142721217887726,
+   "white_noise_threshold_over_empirical": 0.6471039310122253,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.06279733587059944
+    ],
+    [
+     4.75,
+     0.06612749762131304
+    ],
+    [
+     5.0,
+     0.08325404376784015
+    ],
+    [
+     5.25,
+     0.1170313986679353
+    ],
+    [
+     5.5,
+     0.280209324452902
+    ],
+    [
+     5.75,
+     0.8344433872502379
+    ],
+    [
+     6.0,
+     0.9971455756422455
+    ],
+    [
+     6.25,
+     0.9990485252140818
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "station count: nearest 8",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 5.753301921391422e+17,
+   "mdm_interval_n_m": [
+    4.918774144919749e+17,
+    6.325800761101473e+17
+   ],
+   "mdm_mw": 5.773278110333434,
+   "mdm_interval_mw": [
+    5.727904587694298,
+    5.80074367276977
+   ],
+   "mdm_slip_m": 0.04261705126956609,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.03518612952575217,
+   "realised_fpr_interval": [
+    0.011728709841917389,
+    0.0744773074961754
+   ],
+   "false_alarm_episodes_per_year": 1.6763131055583886,
+   "white_noise_realised_fpr": 0.21468638449770525,
+   "white_noise_threshold_over_empirical": 0.4179639666959896,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 1961,
+   "n_untestable_origins": 141,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 21.788888888888888,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.03671596124426313
+    ],
+    [
+     4.75,
+     0.038755736868944415
+    ],
+    [
+     5.0,
+     0.046914839367669554
+    ],
+    [
+     5.25,
+     0.0764915859255482
+    ],
+    [
+     5.5,
+     0.19734829168791432
+    ],
+    [
+     5.75,
+     0.7429882712901581
+    ],
+    [
+     6.0,
+     0.9959204487506375
+    ],
+    [
+     6.25,
+     0.998470168281489
+    ],
+    [
+     6.5,
+     0.9994900560938297
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "station count: nearest 12",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 4.8582095213069594e+17,
+   "mdm_interval_n_m": [
+    4.212864864636846e+17,
+    5.330377762718282e+17
+   ],
+   "mdm_mw": 5.724317493871855,
+   "mdm_interval_mw": [
+    5.683051685705771,
+    5.751171992315454
+   ],
+   "mdm_slip_m": 0.035986737194866364,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.04138915318744053,
+   "realised_fpr_interval": [
+    0.01807802093244529,
+    0.0794719314938154
+   ],
+   "false_alarm_episodes_per_year": 1.9113939105613702,
+   "white_noise_realised_fpr": 0.1807802093244529,
+   "white_noise_threshold_over_empirical": 0.4910305603289749,
+   "response_median": 1.0,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.043292102759276876
+    ],
+    [
+     4.75,
+     0.04709800190294957
+    ],
+    [
+     5.0,
+     0.05851569933396765
+    ],
+    [
+     5.25,
+     0.09847764034253093
+    ],
+    [
+     5.5,
+     0.2597526165556613
+    ],
+    [
+     5.75,
+     0.8568030447193149
+    ],
+    [
+     6.0,
+     0.9966698382492863
+    ],
+    [
+     6.25,
+     0.9990485252140818
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "station count: nearest 18",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 4.798648383323887e+17,
+   "mdm_interval_n_m": [
+    4.1493930669930835e+17,
+    5.244088606542434e+17
+   ],
+   "mdm_mw": 5.720745952371879,
+   "mdm_interval_mw": [
+    5.678656384646235,
+    5.746446680746756
+   ],
+   "mdm_slip_m": 0.03554554358017694,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.03948620361560418,
+   "realised_fpr_interval": [
+    0.017602283539486202,
+    0.08135109419600381
+   ],
+   "false_alarm_episodes_per_year": 1.5638677450047573,
+   "white_noise_realised_fpr": 0.17649857278782113,
+   "white_noise_threshold_over_empirical": 0.4954921733264969,
+   "response_median": 1.0000000000000002,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04138915318744053
+    ],
+    [
+     4.75,
+     0.0461465271170314
+    ],
+    [
+     5.0,
+     0.05946717411988582
+    ],
+    [
+     5.25,
+     0.09847764034253093
+    ],
+    [
+     5.5,
+     0.26403425309229306
+    ],
+    [
+     5.75,
+     0.8644148430066603
+    ],
+    [
+     6.0,
+     0.9966698382492863
+    ],
+    [
+     6.25,
+     0.9990485252140818
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations; template ramp linear, injected exponential",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 5.775650403747265e+17,
+   "mdm_interval_n_m": [
+    4.9807767580816774e+17,
+    6.484288860895176e+17
+   ],
+   "mdm_mw": 5.774400598535241,
+   "mdm_interval_mw": [
+    5.731531384522925,
+    5.80790823565153
+   ],
+   "mdm_slip_m": 0.04278259558331308,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.039961941008563276,
+   "realised_fpr_interval": [
+    0.011893434823977164,
+    0.08091103710751663
+   ],
+   "false_alarm_episodes_per_year": 1.390104662226451,
+   "white_noise_realised_fpr": 0.19647954329210277,
+   "white_noise_threshold_over_empirical": 0.4368826268155398,
+   "response_median": 0.6688179758553797,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.04138915318744053
+    ],
+    [
+     4.75,
+     0.04519505233111323
+    ],
+    [
+     5.0,
+     0.054709800190294956
+    ],
+    [
+     5.25,
+     0.07944814462416747
+    ],
+    [
+     5.5,
+     0.19410085632730734
+    ],
+    [
+     5.75,
+     0.7331113225499524
+    ],
+    [
+     6.0,
+     0.9990485252140818
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations; template ramp twice too long",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 6.413512710808378e+17,
+   "mdm_interval_n_m": [
+    5.4739191233392934e+17,
+    7.291392931874312e+17
+   ],
+   "mdm_mw": 5.804730639863157,
+   "mdm_interval_mw": [
+    5.758865584306504,
+    5.8418736686124895
+   ],
+   "mdm_slip_m": 0.047507501561543534,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.03948620361560418,
+   "realised_fpr_interval": [
+    0.012844909609895337,
+    0.07614176974310179
+   ],
+   "false_alarm_episodes_per_year": 1.2163415794481447,
+   "white_noise_realised_fpr": 0.22645099904852523,
+   "white_noise_threshold_over_empirical": 0.3921653350005173,
+   "response_median": 0.7449021990513351,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.03948620361560418
+    ],
+    [
+     4.75,
+     0.04186489058039962
+    ],
+    [
+     5.0,
+     0.04709800190294957
+    ],
+    [
+     5.25,
+     0.06993339676498572
+    ],
+    [
+     5.5,
+     0.1669838249286394
+    ],
+    [
+     5.75,
+     0.6565176022835395
+    ],
+    [
+     6.0,
+     0.9990485252140818
+    ],
+    [
+     6.25,
+     1.0
+    ],
+    [
+     6.5,
+     1.0
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  },
+  {
+   "network": "all stations; template patch 20 km north and 5 km deeper",
+   "ramp_days": 10.0,
+   "lead_days": 0.0,
+   "mdm_n_m": 8.239086306860773e+17,
+   "mdm_interval_n_m": [
+    7.227337484289556e+17,
+    9.124957240795694e+17
+   ],
+   "mdm_mw": 5.877252701496264,
+   "mdm_interval_mw": [
+    5.839318889865748,
+    5.9068205586971825
+   ],
+   "mdm_slip_m": 0.061030268939709434,
+   "released_fraction_at_evaluation": 1.0,
+   "realised_fpr": 0.030447193149381543,
+   "realised_fpr_interval": [
+    0.009514747859181731,
+    0.06279733587059944
+   ],
+   "false_alarm_episodes_per_year": 1.2163415794481447,
+   "white_noise_realised_fpr": 0.15413891531874405,
+   "white_noise_threshold_over_empirical": 0.4876978250714927,
+   "response_median": 1.2766510411776566,
+   "signal_removed_by_filter": null,
+   "n_evaluation_origins": 2102,
+   "n_untestable_origins": 0,
+   "independent_calibration_windows": 23.366666666666667,
+   "independent_evaluation_windows": 23.355555555555554,
+   "curve_mw_probability": [
+    [
+     4.5,
+     0.031874405328258804
+    ],
+    [
+     4.75,
+     0.03330161750713606
+    ],
+    [
+     5.0,
+     0.038058991436726926
+    ],
+    [
+     5.25,
+     0.048525214081826834
+    ],
+    [
+     5.5,
+     0.10466222645099905
+    ],
+    [
+     5.75,
+     0.4352997145575642
+    ],
+    [
+     6.0,
+     0.9871550903901046
+    ],
+    [
+     6.25,
+     0.9976213130352045
+    ],
+    [
+     6.5,
+     0.9990485252140818
+    ],
+    [
+     6.75,
+     1.0
+    ],
+    [
+     7.0,
+     1.0
+    ],
+    [
+     7.25,
+     1.0
+    ],
+    [
+     7.5,
+     1.0
+    ]
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "source_url": "https://geodesy.unr.edu/NGLStationPages/steps.txt",
+   "retrieved_at": "2026-12-24T19:27:41.340502+00:00",
+   "sha256": "5246041312c8a972c7e2f538cb7a42ad4d0ba930fe8637f173ef4325f9840d09",
+   "size": 7272955
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P117.tenv3",
+   "retrieved_at": "2026-12-24T19:52:20+00:00",
+   "sha256": "6fbe91ae703b9449a9e7efa1808053be8abe410586cb1caab17367604c7f0907",
+   "size": 1524492,
+   "station": "P117",
+   "original_data_doi": [
+    "10.7283/T57P8WCM"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P116.tenv3",
+   "retrieved_at": "2026-12-24T19:52:20+00:00",
+   "sha256": "202d3218b5671cddd1eb13eaa0dcc5e0e5419e1b916e0e32948eb6960ee1975f",
+   "size": 1445136,
+   "station": "P116",
+   "original_data_doi": [
+    "10.7283/T5028PHJ"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P088.tenv3",
+   "retrieved_at": "2026-12-24T19:52:21+00:00",
+   "sha256": "b98d6f553226ba00dac4c219f8b5be7fb4b492a48e3288475e5dae8652799ecd",
+   "size": 1509804,
+   "station": "P088",
+   "original_data_doi": [
+    "10.7283/T5NG4NKJ"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/RBUT.tenv3",
+   "retrieved_at": "2026-12-24T19:52:21+00:00",
+   "sha256": "dd80922e5c91a3367c2f6367aee11919453c225aa8857da7a720334eef387d32",
+   "size": 1670148,
+   "station": "RBUT",
+   "original_data_doi": [
+    "10.7283/T5222S1V"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/COON.tenv3",
+   "retrieved_at": "2026-12-24T19:52:21+00:00",
+   "sha256": "e2a7935ee7634ce6e798d29cae86aaf3168de48b36245c4efaf9b76632aef73d",
+   "size": 2156076,
+   "station": "COON",
+   "original_data_doi": [
+    "10.7283/T56D5RB9",
+    "10.7283/T5B56H21",
+    "10.7283/T5FX77S1"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/ZLC1.tenv3",
+   "retrieved_at": "2026-12-24T19:52:22+00:00",
+   "sha256": "da65b88964c8e90b9e413c8133d5e56d96f61d95887a31b9f3ab7e704be882a9",
+   "size": 1692384,
+   "station": "ZLC1",
+   "original_data_doi": []
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P118.tenv3",
+   "retrieved_at": "2026-12-24T19:52:22+00:00",
+   "sha256": "a0b73b967760a1c5ba9e9af4c24938831aa113d488ec6d4cac2590503a8e3715",
+   "size": 1568352,
+   "station": "P118",
+   "original_data_doi": [
+    "10.7283/T59W0CFZ"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P114.tenv3",
+   "retrieved_at": "2026-12-24T19:52:23+00:00",
+   "sha256": "9e552f9d556b5bc08b2da573f1e9050d5c7bfce32759094b8bcee560390a4731",
+   "size": 1592424,
+   "station": "P114",
+   "original_data_doi": [
+    "10.7283/T5TB14VZ"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P115.tenv3",
+   "retrieved_at": "2026-12-24T19:52:23+00:00",
+   "sha256": "d9e279a98f5699ed142afa792631f9ab2c8997cb8b6cf0306c954d2863d2165e",
+   "size": 1468392,
+   "station": "P115",
+   "original_data_doi": [
+    "10.7283/T5QR4V34"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/ALUT.tenv3",
+   "retrieved_at": "2026-12-24T19:52:24+00:00",
+   "sha256": "08e7550ab073b66a0df47f225055200adf95a284eeb102a947fbcabddbb9f65b",
+   "size": 1262148,
+   "station": "ALUT",
+   "original_data_doi": [
+    "10.7283/T5319T5P"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/LMUT.tenv3",
+   "retrieved_at": "2026-12-24T19:52:24+00:00",
+   "sha256": "22475c808756edbe1e6ffe3e8246c2bd093f873b6c7d54e923b0781c03169a66",
+   "size": 2030412,
+   "station": "LMUT",
+   "original_data_doi": [
+    "10.7283/T50G3HFT",
+    "10.7283/T5474843",
+    "10.7283/T58050WV"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/NAIU.tenv3",
+   "retrieved_at": "2026-12-24T19:52:24+00:00",
+   "sha256": "3901c08b40c684b32f37d9c1c82c1277e052198f66d020d51601635f95d06daa",
+   "size": 1746036,
+   "station": "NAIU",
+   "original_data_doi": [
+    "10.7283/T5SJ1HWQ"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P016.tenv3",
+   "retrieved_at": "2026-12-24T19:52:25+00:00",
+   "sha256": "d961e7d3bc2f0a93bb61cbab0edea0ce3fa7192dce181616550e99e646303837",
+   "size": 1539180,
+   "station": "P016",
+   "original_data_doi": [
+    "10.7283/T5NV9G67"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P057.tenv3",
+   "retrieved_at": "2026-12-24T19:52:25+00:00",
+   "sha256": "02ae71c3d3559e8545ddd04400404ad2ff5d52f00c63bdc61f4f0447f084fb74",
+   "size": 1523472,
+   "station": "P057",
+   "original_data_doi": [
+    "10.7283/T5JH3J4H"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P101.tenv3",
+   "retrieved_at": "2026-12-24T19:52:26+00:00",
+   "sha256": "1d5593a39b9880c459a0500c29b57ed55b9ca0de236377a28d68a560517e9f45",
+   "size": 1584876,
+   "station": "P101",
+   "original_data_doi": [
+    "10.7283/T5JD4TQS"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P108.tenv3",
+   "retrieved_at": "2026-12-24T19:52:26+00:00",
+   "sha256": "505d38ab0a0f12d33262752ed17aa51902b969e819ceaf44e8d31b4cf5274515",
+   "size": 1544076,
+   "station": "P108",
+   "original_data_doi": [
+    "10.7283/T5JM27K8"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P110.tenv3",
+   "retrieved_at": "2026-12-24T19:52:27+00:00",
+   "sha256": "14cd6001bf8144e718dd7898bf769de8da3a053b211d621c0629c719c5ac2cf5",
+   "size": 1567536,
+   "station": "P110",
+   "original_data_doi": [
+    "10.7283/T5930R33"
+   ]
+  },
+  {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P122.tenv3",
+   "retrieved_at": "2026-12-24T19:52:28+00:00",
+   "sha256": "0bd9c95e845d7d317b53398e645bc15f27faf5c1b941e4f1bb3b73777bbe5da3",
+   "size": 1605684,
+   "station": "P122",
+   "original_data_doi": [
+    "10.7283/T5125QNX"
+   ]
+  }
+ ]
+}

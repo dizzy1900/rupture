@@ -7,6 +7,7 @@ it. Two years are far too short for a result, and the fault is hypothetical.
 from __future__ import annotations
 
 import io
+import json
 import zipfile
 from datetime import timedelta
 from pathlib import Path
@@ -22,7 +23,7 @@ from rupture.geodesy.detector import DetectorConfig
 from rupture.geodesy.okada import RectangularFault, local_east_north_km
 from rupture.geodesy.ramp import Ramp
 from rupture.geodesy.series import NetworkSeries, network_from_positions
-from rupture.pipelines.detectability_demo import parse_steps, tenv3_coordinates
+from rupture.pipelines.detectability_demo import LABEL, parse_steps, tenv3_coordinates
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "geodesy" / "ngl_wasatch"
 
@@ -109,3 +110,19 @@ def test_steps_table_keeps_equipment_and_earthquake_rows() -> None:
     )
     steps = parse_steps(text, {"P117"})
     assert [d.date().isoformat() for d in steps["P117"]] == ["2012-08-08", "2020-03-18"]
+
+
+@pytest.mark.parametrize("arm", ["daily", "five-minute"])
+def test_committed_evidence_says_what_it_is(arm: str) -> None:
+    root = Path(__file__).resolve().parents[3]
+    path = root / "reports" / "detectability" / f"demo-wasatch-{arm}.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    assert report["label"] == LABEL
+    assert report["label"].startswith("DEMONSTRATION")
+    assert report["synthetic_noise"] is False
+    assert report["licence"].startswith("CC-BY-4.0")
+    assert all(len(s["sha256"]) == 64 and s["retrieved_at"] for s in report["sources"])
+    for row in report["rows"]:
+        low, high = row["mdm_interval_mw"]
+        assert low <= row["mdm_mw"] <= high
+        assert (row["signal_removed_by_filter"] is None) == ("common mode" not in row["network"])

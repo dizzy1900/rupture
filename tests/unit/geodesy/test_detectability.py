@@ -63,38 +63,29 @@ def _measure(series: NetworkSeries, config: DetectorConfig = CONFIG, **kwargs: o
 # ------------------------------------------------------------------ the null is uninjected
 
 
-def _check_threshold_ignores_the_injected_moment(threshold_for) -> None:
-    """The property under test, as a function so that a wrong implementation can be put to it."""
-    clean = threshold_for(None)
-    for moment in (1e17, 1e19, 1e21):
-        assert threshold_for(moment) == pytest.approx(clean, rel=1e-12)
+def _assert_threshold_is_the_uninjected_one(threshold: float, series: NetworkSeries) -> None:
+    clean = null_distribution(series, CONFIG, _unit(series), CAL, declared_fpr=0.05)
+    assert threshold == pytest.approx(clean.threshold_n_m, rel=1e-12)
 
 
-def test_the_null_does_not_move_when_a_signal_is_injected() -> None:
-    """Detection rates measured by literal injection must use the uninjected null.
+def test_the_threshold_in_use_comes_from_the_uninjected_series() -> None:
+    """Fails if the harness ever computes its null on the injected series.
 
-    ``contaminated`` is the bug: a null computed on the series that carries the signal, with the
-    guard bypassed. The property must reject it, otherwise the first half proves nothing.
+    The second half is that bug, committed on purpose: the same assertion is put to a null from a
+    series that carries the signal, with the guard stripped, and must reject it.
     """
     series = _network()
-    unit = _unit(series)
-
-    def harness(moment: float | None) -> float:
-        # A caller sweeping moments holds an injected copy; the harness is given the clean one.
-        if moment is not None:
-            inject(series, unit, RAMP, moment_n_m=moment, origin_index=600)
-        return null_distribution(series, CONFIG, unit, CAL, declared_fpr=0.05).threshold_n_m
-
-    def contaminated(moment: float | None) -> float:
-        used = series
-        if moment is not None:
-            used = inject(series, unit, RAMP, moment_n_m=moment, origin_index=600)
-            used = replace(used, injections=())  # what removing the guard would do
-        return null_distribution(used, CONFIG, unit, CAL, declared_fpr=0.05).threshold_n_m
-
-    _check_threshold_ignores_the_injected_moment(harness)
-    with pytest.raises(AssertionError):
-        _check_threshold_ignores_the_injected_moment(contaminated)
+    _assert_threshold_is_the_uninjected_one(_measure(series).threshold_n_m, series)
+    for moment in (3e18, 1e20):
+        dirty = inject(series, _unit(series), RAMP, moment_n_m=moment, origin_index=600)
+        unguarded = replace(dirty, injections=())
+        wrong = null_distribution(unguarded, CONFIG, _unit(series), CAL, declared_fpr=0.05)
+        assert (
+            wrong.threshold_n_m
+            > null_distribution(series, CONFIG, _unit(series), CAL, declared_fpr=0.05).threshold_n_m
+        )
+        with pytest.raises(AssertionError):
+            _assert_threshold_is_the_uninjected_one(wrong.threshold_n_m, series)
 
 
 def test_a_null_from_an_injected_series_is_refused() -> None:

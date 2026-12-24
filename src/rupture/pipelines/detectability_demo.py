@@ -104,6 +104,8 @@ class Arm:
     max_horizontal_sigma_m: float
     ramps: tuple[tuple[float, tuple[float, ...]], ...]
     """``(ramp duration in days, lead times in days)``."""
+    station_counts: tuple[int, ...]
+    """Sizes of the nearest-first networks run at zero lead and the first ramp."""
 
 
 DAILY = Arm(
@@ -112,16 +114,18 @@ DAILY = Arm(
     stride=1,
     max_horizontal_sigma_m=0.005,
     ramps=((10.0, (0.0, 1.0, 3.0, 5.0, 7.0)), (30.0, (0.0, 3.0, 7.0, 14.0, 21.0))),
+    station_counts=(1, 2, 3, 5, 8, 12, 18),
 )
 FIVE_MINUTE = Arm(
     name="five-minute",
     window_epochs=576,
-    stride=6,
+    stride=36,
     max_horizontal_sigma_m=0.05,
     ramps=(
         (6.0 / 24.0, (0.0, 1.0 / 24.0, 2.0 / 24.0, 4.0 / 24.0)),
         (24.0 / 24.0, (0.0, 3.0 / 24.0, 6.0 / 24.0, 12.0 / 24.0)),
     ),
+    station_counts=(1, 2, 3, 5, 8, 12),
 )
 DAILY_START, DAILY_SPLIT, DAILY_END = (datetime(y, 1, 1, tzinfo=UTC) for y in (2008, 2014, 2020))
 FIVE_MINUTE_YEAR = 2018
@@ -235,7 +239,7 @@ def load_five_minute(cache: Path) -> tuple[NetworkSeries, list[dict[str, Any]]]:
     ), sources
 
 
-def _row(result: Detectability, **labels: Any) -> dict[str, Any]:
+def _row(result: Detectability, *, filtered: bool, **labels: Any) -> dict[str, Any]:
     mdm = result.minimum_detectable_moment_n_m
     low, high = (
         result.minimum_detectable_moment_interval.lower,
@@ -257,7 +261,8 @@ def _row(result: Detectability, **labels: Any) -> dict[str, Any]:
         "white_noise_realised_fpr": result.white_noise_realised_fpr,
         "white_noise_threshold_over_empirical": result.white_noise_threshold_n_m
         / result.threshold_n_m,
-        "signal_removed_median": 1.0 - result.response_median,
+        "response_median": result.response_median,
+        "signal_removed_by_filter": 1.0 - result.response_median if filtered else None,
         "n_evaluation_origins": result.n_evaluation_origins,
         "n_untestable_origins": result.n_untestable_origins,
         "independent_calibration_windows": result.n_independent_calibration_windows,
@@ -325,11 +330,36 @@ def run(arm: Arm, cache: Path, *, n_resamples: int) -> dict[str, Any]:
                             stride=arm.stride,
                             n_resamples=n_resamples,
                         ),
+                        filtered=common is not None,
                         network=name,
                         ramp_days=duration,
                         lead_days=lead,
                     )
                 )
+    for count in arm.station_counts:
+        ramp = Ramp(arm.ramps[0][0], RampShape.EXPONENTIAL)
+        chosen_ids = everyone[:count]
+        rows.append(
+            _row(
+                measure_detectability(
+                    series.select(chosen_ids),
+                    DetectorConfig(template=ramp, window_epochs=arm.window_epochs),
+                    injected_ramp=ramp,
+                    injected_unit_displacement=unit[
+                        [series.station_ids.index(s) for s in chosen_ids]
+                    ],
+                    calibration=calibration,
+                    evaluation=evaluation,
+                    declared_fpr=DECLARED_FPR,
+                    stride=arm.stride,
+                    n_resamples=n_resamples,
+                ),
+                filtered=False,
+                network=f"station count: nearest {count}",
+                ramp_days=arm.ramps[0][0],
+                lead_days=0.0,
+            )
+        )
     rows.extend(_mismatch(series, arm, unit, east, north, calibration, evaluation, n_resamples))
     return {
         "label": LABEL,
@@ -412,6 +442,7 @@ def _mismatch(  # noqa: PLR0917 - private
                 stride=arm.stride,
                 n_resamples=n_resamples,
             ),
+            filtered=False,
             network=f"all stations; {name}",
             ramp_days=duration,
             lead_days=0.0,
