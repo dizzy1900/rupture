@@ -54,7 +54,7 @@ everything here is a rate and a probability.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from enum import StrEnum
 
@@ -320,7 +320,26 @@ class AftershockForecaster:
     generic_regime: str | None = None
     generic_likelihood_start: timedelta = timedelta(0)
 
+    # ------------------------------------------------------------------ selection
+    @property
+    def model_id(self) -> str:
+        """The model id a forecast issued by this configuration carries."""
+        base = MizrahiETAS.model_id
+        return base if self.rate_model is RateModel.ETAS else f"{base}{RESCALED_MODEL_SUFFIX}"
+
+    def with_rate_model(self, rate_model: RateModel | None) -> AftershockForecaster:
+        """This configuration under another rate model; ``None`` leaves it as it is."""
+        if rate_model is None or rate_model is self.rate_model:
+            return self
+        return replace(self, rate_model=rate_model)
+
     # ------------------------------------------------------------------ generic prior
+    def generic_parameters(self, region: Region) -> GenericRJParameters:
+        """The generic table row for ``region``, or a ``KeyError`` when it has no regime."""
+        if self.generic_regime is not None:
+            return _generic_named(self.generic_regime)
+        return generic_for_region(region)
+
     def posterior_for(
         self, *, history: Catalog, region: Region, mainshock: Mainshock, issue_time: datetime
     ) -> APosterior:
@@ -330,11 +349,7 @@ class AftershockForecaster:
         catalogue is claimed complete; with no Mc on the region it falls back to the target
         threshold, which counts fewer events and so leans further on the prior.
         """
-        parameters = (
-            generic_for_region(region)
-            if self.generic_regime is None
-            else _generic_named(self.generic_regime)
-        )
+        parameters = self.generic_parameters(region)
         floor = region.mc.mc if region.mc is not None else region.target_min_magnitude
         prior = generic_prior(parameters, mainshock_magnitude=mainshock.magnitude)
         observation = sequence_observation(
@@ -418,7 +433,7 @@ class AftershockForecaster:
         model = self.model_for(region)
         model.load_fit(fit, region)
         usable = history.earthquakes().at_least(fit.mc)
-        grid = model.forecast(
+        source = grid = model.forecast(
             usable,
             issue_time,
             horizon,
@@ -467,6 +482,7 @@ class AftershockForecaster:
             id=(
                 f"aftershock-{_slug(mainshock.event_id)}-{issue_time:%Y%m%dT%H%M%SZ}-"
                 f"{format_horizon(horizon)}"
+                + ("" if self.rate_model is RateModel.ETAS else f"-{self.rate_model.value}")
             ),
             mainshock_event_id=mainshock.event_id,
             mainshock_time=mainshock.origin_time,
@@ -475,13 +491,14 @@ class AftershockForecaster:
             issue_time=issue_time,
             horizon=horizon,
             elapsed=elapsed,
-            model_id=(
-                model.model_id
-                if self.rate_model is RateModel.ETAS
-                else f"{model.model_id}+{self.rate_model.value}"
-            ),
+            # A rescaled grid is a different forecast from the ETAS grid it came from, and the
+            # summary of it is too: it carries the composite's model id and snapshot hash, never
+            # the ETAS fit's. Under plain ETAS nothing was rescaled and both are the fit's own.
+            model_id=model.model_id if grid is source else grid.model_id,
             model_version=model.model_version,
-            parameter_snapshot_hash=fit.parameter_snapshot_hash,
+            parameter_snapshot_hash=(
+                fit.parameter_snapshot_hash if grid is source else grid.parameter_snapshot_hash
+            ),
             n_sequence_events=len(sequence),
             probabilities=probabilities,
             forecast_grid_id=grid.id,

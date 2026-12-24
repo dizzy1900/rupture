@@ -19,7 +19,7 @@ runner = CliRunner()
 def test_the_verbs_are_mounted_on_the_root_application() -> None:
     result = runner.invoke(root_app, ["aftershock", "--help"])
     assert result.exit_code == 0
-    for verb in ("forecast", "refit", "validate", "serve"):
+    for verb in ("forecast", "refit", "validate", "compare", "serve"):
         assert verb in result.output
 
 
@@ -74,3 +74,33 @@ def test_the_combined_surface_does_not_take_per_request_refit_flags() -> None:
     result = runner.invoke(cli.app, ["serve", "--allow-refit"])
     assert result.exit_code == 1
     assert "RUPTURE_AFTERSHOCK_ALLOW_REFIT" in result.output
+
+
+def test_refit_names_the_selected_rate_model(repo_root: Path) -> None:
+    args = ["refit", "--sequence", "gorkha", "--dry-run", "--root", str(repo_root)]
+    assert "rate model etas" in runner.invoke(cli.app, args).output
+    chosen = runner.invoke(cli.app, [*args, "--rate-model", "etas-rj-generic"])
+    assert chosen.exit_code == 0, chosen.output
+    assert "rate model etas-rj-generic" in chosen.output
+
+
+def test_compare_shows_the_window_where_the_untouched_prior_loses(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Kahramanmaras +1d/1d: obs/ETAS 2.83, obs/generic 5.29, obs/updated 2.28."""
+    result = runner.invoke(
+        cli.app,
+        [
+            "compare",
+            "--sequence",
+            "kahramanmaras",
+            "--root",
+            str(repo_root),
+            "--out",
+            str(tmp_path),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    text = (tmp_path / "kahramanmaras-generic-comparison.md").read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if line.startswith("| +1d | 1d |"))
+    assert "| 2.83 | 5.29 | 2.28 |" in row

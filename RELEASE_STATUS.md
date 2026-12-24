@@ -337,11 +337,21 @@ posterior is the prior, with many events it is the sequence's own maximum likeli
 Measured on the committed Gorkha and Kahramanmaraş evidence, refitting nothing: **day-1
 observed/expected improves from 2.8–12.8× under-forecast to 1.4–6.4×.** Two honest qualifications
 from review: the generic prior *alone* is worse than ETAS in one of the four windows
-(Kahramanmaraş +1d, obs/ETAS 2.83 against obs/generic 5.29), and **no entry point selects the new
-path** — `service.py`, `refit.py`, `evaluation.py`, `commands/aftershock.py` and
-`validation/aftershock.py` all construct a bare forecaster, so the running system is unchanged. The
-capability exists; the service does not use it. The ledger claim that "the service now has" it was
-corrected to this.
+(Kahramanmaraş +1d, obs/ETAS 2.83 against obs/generic 5.29), and at the time no entry point
+selected the new path.
+
+**2026-12-24: the path is selectable, and plain ETAS is still the default.** The HTTP service, the
+`forecast` / `validate` / `refit` / `serve` verbs and `RUPTURE_AFTERSHOCK_RATE_MODEL` take a rate
+model, and a generic-path forecast is labelled `etas-mizrahi+rj-generic` with the composite's
+snapshot hash (it previously carried the ETAS fit's). Run through the service's own evaluation at
+the published settings, against the same observations at alpha = 0.05 over 18 windows: N-test
+passes go from 5 to 6 and consistent magnitude rungs from 53 to 60 of 72. It is still too low in
+every day-one window, and it **breaks** three things ETAS got right: the Gorkha +7 d / 7 d N-test
+(8.0 expected, 2 observed) and the Kahramanmaraş M ≥ 4.8 rung at +1 d for 7 d and 30 d. The
+windows nest inside two sequences, so these are not 18 independent results. The ETAS column was
+rerun and matched the committed counts exactly. `docs/AFTERSHOCK.md` § 8 proposes making it the
+default for the first day only after a pre-registered test on unseen sequences; no such test
+exists.
 
 A rescaled grid now also carries honest provenance: review found `rescaled_to_total` returning
 Reasenberg–Jones counts under ETAS's `model_id` and ETAS's `parameter_snapshot_hash` — the hash the
@@ -519,8 +529,9 @@ The scientific gaps, unchanged by the re-aim:
 - **The loss numbers are not underwriting-grade.** 27 % of the loss rests on fragility functions
   with no published source; all component value shares are assumed; the replacement-value interval
   is judgement. The central cost figure is sourced (IRENA 2024).
-- **The aftershock service under-forecasts the first day by 3–12×** because it has no generic
-  multi-sequence parameters.
+- **By default the aftershock service under-forecasts the first day by 3–12×**, because the default
+  rate model uses no generic multi-sequence parameters. The selectable generic-prior model reduces
+  that to 1.4–6.4× on the two committed sequences (§ Generic Reasenberg–Jones parameters).
 - **Ground failure runs on shaking alone.** Slope, lithology, land cover and topographic index were
   not sourced. The Gorkha correlations above are what that costs.
 - **No PSHA has been run for any region.** Türkiye's ESHM20 is fetched and unused; California and

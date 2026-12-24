@@ -7,7 +7,7 @@ rupture does not predict earthquakes.
 | **Component** | C4, operational aftershock forecasts (layer F1) |
 | **Version** | 0 (Prompt 2) |
 | **Date** | 2026-09-03 |
-| **Model** | `etas-mizrahi` — the `etas` package of Mizrahi et al. at pinned commit `097f08b` (ADR-0009), fitted per aftershock zone with a moving cutoff |
+| **Model** | default `etas-mizrahi` — the `etas` package of Mizrahi et al. at pinned commit `097f08b` (ADR-0009), fitted per aftershock zone with a moving cutoff |
 | **Code** | `src/rupture/services/aftershock/` |
 | **Design record** | ADR-0028 |
 | **Documentation** | `docs/AFTERSHOCK.md` |
@@ -136,8 +136,11 @@ Full tables, including every rung and every CSEP test, in `reports/aftershock/`.
 structural: in the first hours the ETAS fit is dominated by a decade of mostly isolated background
 seismicity in the zone, so the estimated aftershock productivity is that of a quiet region.
 Operational practice solves this with generic parameters estimated across many sequences
-(Reasenberg & Jones 1989; van der Elst & Page 2018) and updated towards the sequence; rupture has
-no multi-sequence parameter set and this is the largest known gap. Short-term aftershock
+(Reasenberg & Jones 1989; van der Elst & Page 2018) and updated towards the sequence. The service
+offers that as the `etas-rj-generic` rate model (`model_id` `etas-mizrahi+rj-generic`), which
+reduces day-one observed/expected from 2.8–12.8 to 1.4–6.4 on the two committed sequences. It is
+**not the default**, it is still too low in every day-one window, and it over-forecasts Gorkha's
++7 d / 7 d window where ETAS does not; see `docs/AFTERSHOCK.md` § 8. Short-term aftershock
 incompleteness pushes the same way, and the Gorkha +1 h and +1 d fits sit on the Omori bound
 `p = 2.0`, decaying the triggered rate away almost immediately.
 

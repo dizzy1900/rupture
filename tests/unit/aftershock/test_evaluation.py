@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -219,3 +220,11 @@ def test_write_report_writes_both_files(tmp_path) -> None:
     assert md_path.name == "gorkha.md"
     assert '"sequence_id": "gorkha"' in json_path.read_text(encoding="utf-8")
     assert md_path.read_text(encoding="utf-8").startswith("# Aftershock forecast validation")
+
+
+def test_a_generic_run_cannot_overwrite_the_committed_etas_report(tmp_path) -> None:
+    """``generic_validation`` reads ``<sequence>.json`` as the "before" column."""
+    generic = replace(_outcome(), rate_model="etas-rj-generic", model_id="etas-mizrahi+rj-generic")
+    json_path, md_path = write_report(generic, tmp_path)
+    assert json_path.name == "gorkha-etas-rj-generic.json"
+    assert "model: `etas-mizrahi+rj-generic`" in md_path.read_text(encoding="utf-8")

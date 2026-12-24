@@ -232,9 +232,9 @@ mostly isolated background seismicity in the zone plus a handful of sequence eve
 almost nothing from which to estimate aftershock productivity, and the fitted productivity is that
 of a quiet region. Operational aftershock forecasting solves this with *generic* parameters
 estimated across many sequences (Reasenberg & Jones 1989; van der Elst & Page 2018) and updated
-towards the sequence as data arrive. rupture has no multi-sequence parameter set, so the early
-forecasts are what a regional ETAS fit gives, and that is too low. See ADR-0028, "Alternatives
-considered".
+towards the sequence as data arrive. The default rate model does not use any, so its early
+forecasts are what a regional ETAS fit gives, and that is too low. A generic-prior rate model is
+available and is measured in § 8. See also ADR-0028, "Alternatives considered".
 
 Two further contributions, both in the same direction: short-term aftershock incompleteness means
 the observed counts are themselves an undercount of what occurred, so the true discrepancy is
@@ -411,8 +411,8 @@ fail when a forecast scores badly — a gate that did would be a gate against re
 ## 7. Limitations
 
 1. **Early forecasts are too low**, by a factor of roughly 3–12 in the first day, for the
-   structural reason in § 4.1. A generic multi-sequence parameter set is the known fix and is not
-   implemented.
+   structural reason in § 4.1. The generic-prior rate model (§ 8) reduces this to 1.4–6.4 on the
+   two committed sequences and does not remove it; it is selectable and is not the default.
 2. **No time-varying Mc.** The fitting Mc is the region's long-run value (4.4 / 4.3). Real
    completeness after a M7.8 is far higher for hours to days (Helmstetter, Kagan & Jackson 2006),
    so early target counts are themselves undercounts and the fit is trained on an incomplete
@@ -440,6 +440,63 @@ fail when a forecast scores badly — a gate that did would be a gate against re
     slices are byte-exact ComCat responses with recorded provenance and digests, and
     `--catalog`/`--region` takes a built catalogue directory when one exists.
 
+## 8. The generic-prior rate model
+
+The service can take the *level* of a forecast from the Page et al. (2016) generic
+Reasenberg-Jones prior, updated on the sequence so far, while ETAS keeps the grid's spatial pattern
+and magnitude shape (`rupture.services.aftershock.generic`). **The default is still plain ETAS.**
+
+| Where | How |
+|---|---|
+| HTTP, one request | `"rate_model": "etas-rj-generic"` in the body |
+| HTTP, service-wide | `RUPTURE_AFTERSHOCK_RATE_MODEL=etas-rj-generic`, or `serve --surface aftershock --rate-model ...` |
+| CLI | `--rate-model etas-rj-generic` on `forecast`, `validate` and `refit` |
+
+The response's `model_id` is `etas-mizrahi+rj-generic`, its `parameter_snapshot_hash` is the
+composite's rather than the ETAS fit's, its `id` carries a suffix, and `notes` gives the regime,
+the parameters and the number of events in the update. `refit` writes the same ETAS fit either way
+and records which model it is for. A zone whose tectonic setting has no generic regime is refused.
+
+Measured on the committed windows (`rupture aftershock validate --rate-model etas-rj-generic`, 100
+continuations; reports in `reports/aftershock/<sequence>-etas-rj-generic.md`). A rerun of the
+plain-ETAS validation returned the committed expected counts exactly, so the "ETAS" column is
+reproduced, not only quoted. "Prior alone" is the generic prior with no update; no rate model
+issues it, and it comes from `rupture aftershock compare`.
+
+| sequence | issue | horizon | observed | ETAS | prior alone | updated | obs/ETAS | obs/prior | obs/updated |
+|---|---|---|---|---|---|---|---|---|---|
+| Gorkha | +1 h | 1 d | 43 | 3.37 | 25.6 | 24.5 | 12.75 | 1.68 | 1.75 |
+| Gorkha | +1 d | 1 d | 11 | 2.78 | 6.30 | 7.69 | 3.96 | 1.75 | 1.43 |
+| Kahramanmaraş | +1 h | 1 d | 166 | 13.6 | 32.2 | 25.9 | 12.17 | 5.15 | 6.40 |
+| Kahramanmaraş | +1 d | 1 d | 42 | 14.8 | 7.93 | 18.4 | 2.83 | **5.29** | 2.28 |
+
+Day-one observed/expected goes from 2.8–12.8 to 1.4–6.4. The forecast is still too low in all four.
+**The prior alone is worse than ETAS at Kahramanmaraş +1 d** (5.29 against 2.83); it is the update
+on the sequence's 208 events that recovers it. At +1 h on the same sequence the update makes the
+prior slightly worse, which is what an incomplete early catalogue would do (§ 4.1).
+
+Over all 18 windows, against the same observations at alpha = 0.05:
+
+| | ETAS | updated generic |
+|---|---|---|
+| N-test passes | 5 of 18 | 6 of 18 |
+| magnitude rungs consistent | 53 of 72 | 60 of 72 |
+
+What it breaks: Gorkha +7 d / 7 d now fails the N-test by over-forecasting (8.0 expected, 2
+observed; ETAS expected 3.4), and the Kahramanmaraş M ≥ 4.8 rung at +1 d becomes inconsistent for
+7 d and 30 d (35 and 59 expected, 22 and 33 observed). The M, S and CL verdicts do not change in
+any window, as they should not: the rescale moves only the level.
+
+### Should it be the default? Proposal, not a decision
+
+**Yes for the first day of a sequence, but only after a pre-registered test on sequences not used
+here.** For issues at +1 h and +1 d the updated count is closer than ETAS in all 12 windows. At
++7 d it is closer in four of the five windows where anything was observed and worse in one, by
+which time the ETAS fit has the sequence's own events. The evidence is two M7.8 continental
+sequences in one tectonic regime with nested windows, already inspected, so it cannot also choose
+the default or a switch-over time. The test should name its sequences, include a subduction and a
+stable-region case, and fix the switch-over in advance.
+
 ## References
 
 - Wells, D. L. & Coppersmith, K. J. (1994). New empirical relationships among magnitude, rupture
@@ -448,6 +505,9 @@ fail when a forecast scores badly — a gate that did would be a gate against re
   aftershocks removed, Poissonian? *BSSA* 64(5), 1363–1367.
 - Reasenberg, P. A. & Jones, L. M. (1989). Earthquake hazard after a mainshock in California.
   *Science* 243, 1173–1176.
+- Page, M. T., van der Elst, N., Hardebeck, J., Felzer, K. & Michael, A. J. (2016). Three
+  ingredients for improved global aftershock forecasts. *BSSA* 106(5), 2290–2301,
+  doi:10.1785/0120160073.
 - van der Elst, N. J. & Page, M. T. (2018). Nonparametric aftershock forecasts based on similar
   sequences in the past. *SRL* 89(1), 145–152.
 - Helmstetter, A., Kagan, Y. Y. & Jackson, D. D. (2006). Comparison of short-term and
