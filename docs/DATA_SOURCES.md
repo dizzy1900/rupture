@@ -58,8 +58,8 @@ conversions and their citations are also summarised in `GLOSSARY.md` § Magnitud
 
 ## Fixtures
 
-Small, **real** slices are committed under `data/fixtures/` (the catalogue lane, 1.3 MB in total;
-the largest file is 330 kB) and under `tests/fixtures/` (the Prompt 2 lanes: `cascade` 1.6 MB,
+Small, **real** slices are committed under `data/fixtures/` (the catalogue lane, 3.3 MB in total;
+the largest file is 1.2 MB) and under `tests/fixtures/` (the Prompt 2 lanes: `cascade` 1.6 MB,
 `risk` 1.1 MB, `forecasting` 1.1 MB, `aftershock` 920 kB, `models` and `hazard` 68 kB and 64 kB).
 Each is a byte-exact service response or a verbatim subset, cut by the adapter, with the query
 recorded. Every fixture directory carries a `provenance.json`; the Prompt 2 ones are listed with

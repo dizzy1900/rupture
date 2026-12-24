@@ -52,11 +52,19 @@ def test_the_make_fragment_registers_the_target() -> None:
     assert "rupture validate prereg" in text
 
 
-def test_zero_experiments_passes_with_a_finding() -> None:
-    result = run(REPO_ROOT)
+def test_zero_experiments_passes_with_a_finding(tmp_path: Path) -> None:
+    _run_git(tmp_path, "init", "-b", "main")
+    result = run(tmp_path)
     assert result.status is GateStatus.PASSED
     assert result.ok
     assert "no experiments registered" in result.findings
+
+
+def test_this_repositorys_registrations_pass_and_are_labelled_weak() -> None:
+    """All six vintage replays use sequences that happened years before they were registered."""
+    result = run(REPO_ROOT)
+    assert result.status is GateStatus.PASSED
+    assert sum("weak_data_predates" in f for f in result.findings) >= 6
 
 
 def test_discover_ignores_readme_and_underscore_names(tmp_path: Path) -> None:
