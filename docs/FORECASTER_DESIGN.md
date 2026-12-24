@@ -1,8 +1,9 @@
 # Forecaster design for track T5 — RP-ETAS-I
 
-**Status: a design, written 2026-12-24 (UTC). Nothing in it has been built, fitted or scored.** No
-compute job was run to write it. Every number below carries one of four labels, and a number
-without a label is a defect in this document:
+**Status: a design, written 2026-12-24 (UTC) and revised the same day after an adversarial review
+(§ 16). Nothing in it has been built, fitted or scored.** No compute job was run to write it or to
+revise it. Every number below carries one of four labels, and a number without a label is a defect
+in this document:
 
 - **[repo]** — measured in this repository's committed or in-progress evidence; the file is named.
 - **[source]** — stated by a source opened while writing this document (§ 15 lists them with URLs).
@@ -13,47 +14,74 @@ without a label is a defect in this document:
 
 Roadmap track T5 (`ROADMAP.md` § 5) asks for a catalogue forecaster that beats **ETAS-I**, not
 ETAS. Three designs were proposed for it. This document judges them, chooses one, and specifies it
-far enough for an engineer and a seismologist to start work and to know when to stop.
+far enough for an engineer and a seismologist to start work and to know when to stop. The review
+did not change which design is chosen. It changed what is built first, what the challenger has to
+beat, which data may be touched before the registered read, and what may be written if it wins.
 
 ## 0. The decision in one page
 
-**Chosen: RP-ETAS-I** — ETAS-I in which every earthquake's aftershock productivity is a latent
-random variable, estimated online from the aftershocks it has produced so far (corrected for the
-ones the network could not have recorded) and partially pooled over its neighbourhood. It adds
-**four** parameters to ETAS-I, contains ETAS-I exactly when two of them are zero, has a closed-form
-compensator and simulates by branching without thinning.
+**Recommendation: build the reference ladder and three simple adaptive comparators now. Build
+RP-ETAS-I only if a gate at stage S2 says there is room for it. On the productivity exponents
+published for California the room is at or below this design's own relevance threshold.**
 
-**Why this one.** All three proposals expect about the same thing: a gain over a properly specified
-ETAS-I of roughly 0.02 nats per event, with zero well inside the range **[judgement, all three
-authors]**. The expected gain therefore does not separate them. What separates them is what a null
-would mean and what it would cost:
+**Chosen challenger: RP-ETAS-I** — a hard-threshold ETAS-I in which every earthquake's aftershock
+productivity is a latent random variable, estimated online from the aftershocks it has produced so
+far (corrected for the ones the network could not have recorded) and partially pooled over its
+neighbourhood. It adds **four** parameters to **E2**, the strengthened ETAS-I defined in § 4.3, and
+equals E2 exactly when two of them are zero. E2 is this repository's model. It is not ETAS-I as
+published by Mizrahi et al. (2021) and it is not the ADR-0066 fit; § 4.5 lists what separates
+them. The compensator is closed form and the model simulates by branching without thinning.
 
-- RP-ETAS-I tests **one mechanism with one headline parameter**, whose physical basis (scatter in
-  productivity between earthquakes of the same magnitude) does not shrink as the catalogue grows
-  and is not removed by a completeness field. It makes a sign prediction that can fail (the fitted
-  productivity exponent α must rise toward β), and it has two controls that kill it cleanly.
-- It can be shown wrong in about **one laptop-day** once the scoring engine exists (§ 11).
-- Its null is a bound on a named physical quantity, which is a publishable negative. The other two
-  designs' nulls are bounds on a list.
+**Why this one of the three.** All three proposals expect about the same thing: a gain over a
+properly specified ETAS-I of roughly 0.02 nats per event, with zero well inside the range
+**[judgement, all three authors]**. What separates them is how early each can be stopped and what
+a null would mean:
 
-**Taken from the other two, each for a stated reason** (§ 3.3): the strengthened baseline, the
-oracle ceiling test, the common predictable scoring domain and the issuance mixture from the
-"nested corrections" design; the synthetic negative and confound controls, the engine-equivalence
-rung and the summed-exponential mean-rate calculation from the "licensed relaxations" design.
+- RP-ETAS-I tests **one mechanism with one headline parameter**, and its ceiling can be computed
+  from the baseline's own fit (§ 3.1). It can therefore be stopped **before any of it is written**.
+- After that gate, a three-arm synthetic experiment and one score on a training fold decide it,
+  for about 50–100 core-hours (§ 11). The first version of this document said "one laptop-day".
+  That was wrong.
+- Its null bounds the forecast value of per-source productivity state. Whether that is also a
+  bound on *physical* productivity scatter depends on a synthetic control that has not been run
+  (§ 11, Part A, arm A3).
 
-**Rejected** (§ 3.4): magnitude-dependent Omori parameters, a parent-dependent magnitude law, kernel
-shape perturbations, hinge terms in the productivity law, soft detection with imputed sources as
-part of the core, per-sequence aftershock-zone kernels, the 161-weight network, and any large
-neural history encoder. Posterior averaging over global parameters and cross-region priors are
-rejected on arithmetic.
+The first version gave one more reason: a sign prediction for the productivity exponent α. It is
+withdrawn (§ 4.7).
 
-**What the reader should expect.** The most likely outcome is that the build stops at stage S2 or
-S3 with a measured upper bound **[judgement: roughly three chances in four]**. That is a
-deliverable under principle 7. The stages before it (S0–S2) produce the ETAS-versus-ETAS-I
-measurement on dense catalogues that the roadmap already calls worth publishing on its own.
+**What an adversarial review changed** (§ 16 gives each objection and what was done with it):
 
-**Five things this design needs decided before work starts** are in § 13. One of them is that the
+1. **One calendar cut.** No fit, score, oracle, curve check or gate uses any Californian event at
+   or after 2007-01-01 before the registered read, from any catalogue. The first version scored
+   and fitted on SCEDC_20's 2005–2014, which lies inside ComCat_25's test period and contains
+   El Mayor–Cucapah. That was a leak across catalogue names (§ 8.1).
+2. **A simpler change to ETAS-I gets the first chance.** Three adaptive comparators with no
+   per-event state are built before the filter. RP-ETAS-I must beat the best of them, not a
+   baseline frozen for 13 years (§ 4.3).
+3. **A ceiling gate before the filter is written.** At the exponents published for California
+   (α/β = 0.41–0.46, branching ratio 0.93–0.95) the known-parentage ceiling on learnable parents
+   is 0.014–0.022 nats per event **[arith]**, against a relevance threshold of 0.02 and before
+   anything is subtracted (§ 3.1). Stage S2 measures α/β on ComCat_25 and stops level 1 if the
+   ceiling is below the threshold.
+4. **Power is stated through the whole chain of gates** (§ 8.3). If the between-window spread is
+   0.10 nats per event, a true gain of 0.02 reaches a registered positive claim about 2 times in
+   100 and a true gain of 0.05 about 78 times in 100 **[arith]**.
+5. **Pooling may not make the simulated process supercritical** (§ 4.4). At published branching
+   ratios that leaves it 3–5 % of upward room.
+6. **"Beats ETAS-I" is a sentence this design may not write** unless the published
+   detection-probability model is scored beside it and beaten. Otherwise the claim is "beats a
+   hard-threshold ETAS-I variant" (§ 8.2).
+
+**What the reader should expect.** The most likely outcome is that the build stops at the S2
+ceiling gate or in S3, with a measured bound **[judgement: about four chances in five, roughly
+half of them at the S2 gate]**. That is a deliverable under principle 7. Stages S0–S2 produce the
+ETAS-versus-ETAS-I measurement on a dense catalogue that the roadmap already calls worth publishing
+on its own, and an adaptive reference that every later catalogue challenger will have to beat.
+
+**Eight things this design needs decided before work starts** are in § 13. One is that the
 roadmap's success criterion cannot be met as written with data this repository is licensed to use.
+Another is that this design and the dense-benchmark draft registration would read the same test
+period.
 
 ## 1. What is known, and how well
 
@@ -74,6 +102,8 @@ roadmap's success criterion cannot be met as written with data this repository i
 | The events on which ETAS and ETAS-I differ sit in 1.0–1.8 effective 30-day windows per validation period (ComCat_25 1.57, SCEDC_20 1.19, WHITE_06 1.03) | `rupture-wt-dense/docs/evidence/dense_benchmark_discrimination.json`, `kish_removed` | [repo] |
 | Effective 30-day windows over **all** validation events: ComCat_25 58.7 of 110, SCEDC_20 15.8 of 110, WHITE_06 30.3 of 37 | same, `kish` | [repo] |
 | SCEDC_20/25/30 are one file at three cuts. 85 % of SCEDC_25 events (1985–2006) match a ComCat_25 event. QTM (SanJac_10, SaltonSea_10) carries no licence statement that was found | `DENSE_BENCHMARK.md` §§ 2, 4 | [repo] |
+| ComCat_25's validation period (1998–2007) holds 24 independent M ≥ 5 sequences and 2 at M ≥ 6; training plus validation hold 113 and 20 | same file, `sequences`, rule 100 km / 30 d | [repo] |
+| Several figures above describe data at or after 2007-01-01: SCEDC_20's published validation period is 2005–2014, and every WHITE_06 development event is from 2009–2017. They were counted, not modelled. Under the calendar cut of § 8.1 **none of them is used for a gate, a threshold or a planning figure below**; § 16.3 records the exposure | `DENSE_BENCHMARK.md` § 1; this document | [repo] |
 
 One further check was made by reading, because all three designs named it as blocking. In the
 pinned `etas` 3.0.0 at commit `097f08b6`, every line of `inversion.py` that uses `zeta_plus_1`
@@ -91,19 +121,21 @@ model against an incompleteness-aware ETAS other than the papers that introduce 
 | Finding | Status | Scope that travels with it |
 |---|---|---|
 | EarthquakeNPP: five neural point processes on California catalogues, none beats ETAS overall. Daily tests from 10,000 simulated catalogues, pass rates for number / spatial / pseudo-likelihood: ETAS 95.8 / 92.0 / 97.6 % (ComCat), 92.6 / 88.3 / 95.9 % (SCEDC), 88.3 / 86.6 / 90.8 % (White); DSTPP on SCEDC 27.4 / 6.1 / 0.8 % [source] | `negative-result` | Baseline is plain ETAS. The largest relative losses are in the El Mayor–Cucapah and Ridgecrest sequences. Three of the five models were left out of catalogue-based testing because simulating them was impractical |
-| Mizrahi, Nandan & Wiemer (2021): California, 244 consecutive 30-day windows, 100,000 simulations each, targets M ≥ 3.1. The detection-probability model gains 0.97 **per window** over ETAS; a variant that keeps ETAS's parameters and only adds small triggers with inflated productivity gains 0.94; a variant with better parameters and no small triggers is not significantly better [source] | `single-study` | 0.97 × 244 / (49,246 / 5.62) ≈ **0.027 nats per event** [arith from their figures]. No intervals reported. At M ≥ 3.5 and above almost no variant beats another. One inversion took 23 h on one core |
-| Mizrahi et al. (flETAS): the best of 64 ensembles of free-background and free-productivity models gains 0.12 nats/event over standard ETAS in Southern California (M ≥ 2.0, five years from 2017) and 0.45 in Italy [source] | `single-study` | No intervals. Not against ETAS-I; incompleteness not treated. Free productivity alone did not beat ETAS. Per-event productivity was used in the inversion only: forecasts used one fitted law, so sequence-specific productivity never reached a forecast |
+| Mizrahi, Nandan & Wiemer (2021): California, 244 consecutive 30-day windows, 100,000 simulations each, targets M ≥ 3.1, **every model retrained at the start of each window**. The detection-probability model (PETAI) gains 0.97 **per window** over ETAS; a variant that keeps ETAS's parameters and only adds small triggers with inflated productivity gains 0.94; a variant with better parameters and no small triggers is not significantly better. For the first two the authors report p-values "of virtually 0" against their null [source] | `single-study` | 0.97 × 244 / (49,246 / 5.62) ≈ **0.027 nats per event** [arith from their figures]. That figure is for M ≥ 3.1 targets in 30-day simulated windows, against a null fitted at constant Mc 3.1 that has no M 2.5–3.1 sources at all. It is **not** the gain of ETAS-I over ETAS where both share a reference magnitude, and it anchors no threshold for a continuously updated score. No intervals reported. At M ≥ 3.5 and above almost no variant beats another. One inversion took 23 h on one core |
+| The same paper's parameter table, California 1970–2019, for constant Mc, time-varying Mc and PETAI in that order: productivity exponent a − ργ of 1.03, 0.95, 1.09 against β of 2.33, 2.32, 2.37; branching ratio 0.94, 0.95, 0.93; log10 c (days) −2.97, −2.52, −2.85; ω −0.05, −0.02, −0.06; log10 τ (days) 4.03, 3.57, 3.92 [source: Table 1, read through a summarising fetch that reconstructed the column headers] | `single-study` | α/β = **0.44, 0.41, 0.46** [arith]. Handling incompleteness did not move α toward β in this analysis. The fetch also reports the authors suspecting ρ is overestimated, which would bias a − ργ low; unverified against the PDF. Between 33 % and 40 % of this Omori kernel's mass falls within one day [arith, numerical integration] |
+| Mizrahi et al. (flETAS): the best of 64 ensembles of free-background and free-productivity models gains 0.12 nats/event over standard ETAS in Southern California (M ≥ 2.0, five years from 2017) and 0.45 in Italy. Parameters were re-estimated every 7 days in Southern California and every day in Italy [source] | `single-study` | No intervals. Not against ETAS-I; incompleteness not treated. Free productivity alone did not beat ETAS. Per-event productivity was used in the inversion only: forecasts used one fitted law, so sequence-specific productivity never reached a forecast. Both published comparisons refit as they go; a baseline frozen for 13 years is weaker than either |
 | Marsan & Helmstetter (2017): among directly triggered aftershocks in southern California, productivity at fixed magnitude scatters beyond Poisson with a coefficient of variation of about 1.0–1.1, lognormal in shape [source: abstract record only] | `single-study` | A descriptive result. No forecast test |
 | Page et al. (2016): regional mean productivity varies by almost a factor of 10; sequence-specific updating is proposed in a Bayesian form [source: abstract only] | `single-study` | Global, M ≥ 5-class sequences. No ETAS-I |
 | van der Elst & Hainzl (2026), ETAS-positive: nearly unbiased parameters from highly incomplete synthetic catalogues; in southern California α approaches b [source: abstract only] | `single-study` | A parameter-recovery result. No forecast-skill test reported |
-| Han, Mizrahi & Wiemer (EGU 2026 abstract): residual-based productivity updates give, in the authors' words, a "modest positive information gain" on average; some sequences flip from under- to over-estimation; event-specific elliptic kernels improve pseudo-prospective forecasts [source: abstract only] | `unverified` | A conference abstract with no numbers. The closest prior art to this design, and a warning about it |
+| Han, Mizrahi & Wiemer (EGU 2026 abstract): residual-based productivity updates give, in the authors' words, a "modest positive information gain" on average; some sequences flip from under- to over-estimation; event-specific elliptic kernels improve pseudo-prospective forecasts **and reduce bias in ETAS parameters, mainly the productivity law** [source: abstract only] | `unverified` | A conference abstract with no numbers. The closest prior art to this design, and two warnings about it: adaptive productivity gained little, and a spatial-kernel error biases the very parameter this design's first version treated as its signature |
+| Hainzl et al. (2008), electronic supplement: in simulations with true α = 1 and extended ruptures, fits that use space with isotropic kernels clearly underestimate α, less so when the spatial scale grows correctly with magnitude [source: supplement page, read through a summarising fetch] | `single-study` | Synthetic. An isotropic kernel biases α low; so repairing the kernel, or absorbing its error some other way, raises α with no productivity scatter at all |
 | Stockman, Lawson & Werner (2023): a neural point process matches ETAS at input threshold M3 and is not degraded at M1.2 where ETAS is [source: abstract only] | `single-study` | Baseline is plain ETAS. This is the claim T5 exists to test |
 | HoTPP benchmark: marked temporal point process models often underperform simple baselines over long horizons and show mode collapse in generated sequences [source: abstract only] | `preprint` | Not seismic. Bears on rollout, which is what CSEP catalogue tests measure |
 
 Works relayed by the workflow that produced the three designs but **not opened here** are not used
 as evidence in this document. They are named in § 15 so the next reader can open them.
 
-### 1.3 Three consequences that shape everything below
+### 1.3 Five consequences that shape everything below
 
 1. **The reference baseline is mis-specified on exactly the catalogues that matter.** The declared
    curve discards events the dense networks recorded. A model that beats ETAS-I with that curve has
@@ -112,10 +144,18 @@ as evidence in this document. They are named in § 15 so the next reader can ope
 2. **Where an effect lives decides whether it can be detected.** Anything that acts only while
    Mc(t) is raised rests on one or two effective windows per validation period. No per-dataset
    interval on such an effect is valid. An effect that acts on every moderately large parent in the
-   catalogue rests on tens of effective windows.
+   catalogue rests on more: tens of sequences, though fewer than a count of effective windows over
+   all events suggests (§ 8.3).
 3. **What carried the published ETAS-I gain was state, not parameters** (the trigger-only variant
    in Mizrahi et al.). A challenger that changes what the model knows about the current sequence is
    aimed at the right place; one that re-shapes a kernel is not.
+4. **A catalogue's name is not a firewall.** ComCat_25 and SCEDC hold largely the same Californian
+   earthquakes, and WHITE_06 records part of the same region in the same years. A model scored on
+   one catalogue's validation years has seen another catalogue's test earthquakes. The cut has to be a calendar date applied
+   to all of them (§ 8.1).
+5. **Published comparisons refit as they go.** Both Mizrahi et al. papers retrain every window
+   [source]. A challenger that updates online has to be compared with a baseline that also adapts,
+   or any slow drift in rate or productivity is counted as the challenger's skill.
 
 ## 2. The three designs
 
@@ -138,35 +178,72 @@ positive — and pays for it twice: each block spends the same small pool of ind
 and three of its six blocks (magnitude-dependent c, the parent-dependent magnitude law, early
 productivity) have the same signature as missed aftershocks, by its own account. NEST-I's author
 expects most of any gain to be a baseline repair. RP-ETAS-I is the narrowest, and its ceiling can
-be computed: the information a gamma-mixed offspring count carries over a Poisson one, summed over
-a Gutenberg–Richter population with branching ratio 0.8 and coefficient of variation 1.05, is
-0.007 nats per event at α/β = 0.40, 0.044 at 0.61, 0.10 at 0.78 and 0.19 at 1.0, counting only
-parents expected to have five or more direct aftershocks [arith; reproduces the proposer's
-figures independently]. Those are upper limits under known parentage, before subtracting what
-ETAS-I already tracks through secondary triggering. Counting every parent, the same calculation
-gives 0.11 to 0.23 [arith]: most of the information is in parents too small to learn one at a
-time, which is the case for pooling them (level 2). **Verdict: no design is ahead on expected gain;
-RP-ETAS-I is the only one whose ceiling is stated.**
+be computed. The table gives the information a gamma-mixed offspring count carries over a Poisson
+one with the same mean, averaged over a capped Gutenberg–Richter population (b = 1,
+`m_max = m_ref + 6.45`, coefficient of variation 1.05), in nats per event [arith, recomputed for
+the revision; the reviewer's independent figures agree to within 0.004]:
 
-**How cheaply it can be shown wrong.** RP-ETAS-I: one parameter to profile, two controls, a
-synthetic ceiling; about a laptop-day after the engine. NEST-I: the oracle ceiling is the best
-single idea in the three proposals — it can kill a whole frozen-parameter family with a handful of
-fits and no simulator. ETAS-L: its licence table needs the score code, the simulator hooks and 200
-calibration simulations per block before the first verdict, and a failed licence removes one block
-of six. **Verdict: RP-ETAS-I, with NEST-I's oracle test added to it.**
+| α/β | Branching ratio | Ceiling, parents expected to have ≥ 5 direct aftershocks | Share of events that are such parents | Ceiling, every parent | Where the values come from |
+|---|---|---|---|---|---|
+| 0.41 | 0.95 | 0.014 | 0.5 % | 0.15 | Mizrahi et al. (2021), California 1970–2019, time-varying Mc — the method closest to ADR-0066 [source] |
+| 0.44 | 0.94 | 0.019 | 0.6 % | 0.15 | same table, constant Mc |
+| 0.46 | 0.93 | 0.022 | 0.7 % | 0.15 | same table, detection-probability model |
+| 0.41–0.46 | 0.80 | 0.009–0.016 | 0.3–0.5 % | 0.11 | the same exponents at the branching ratio the first version assumed |
+| 0.61 | 0.80 | 0.050 | 1.1 % | 0.14 | an interpolation point from the proposer's brief |
+| 0.78 | 0.80 | 0.12 | 1.5 % | 0.18 | the ADR-0066 fixture's exponent [repo] |
+| 0.78 | 0.968 | 0.15 | 1.8 % | 0.23 | the same, at the fixture's own branching ratio |
+| 1.00 | 0.80 | 0.24 | 1.1 % | 0.27 | α = β |
 
-**Identifiability.** RP-ETAS-I has one new degree of freedom in its core and a prediction about a
-second (α). Its known confounds are named and each has a control (§ 4.7). NEST-I's productivity
-state and background state trade off against each other, and its magnitude-dependent decay trades
-off against the completeness curve. ETAS-L is the hardest: time-varying background against
-productivity, anisotropy against secondary triggering, and three incompleteness aliases, managed
-by a Bonferroni-corrected licence whose null distribution itself has to be simulated.
-**Verdict: RP-ETAS-I.**
+The first version quoted 0.007, 0.044, 0.10 and 0.19 for the 0.80 rows. The recomputation is up to
+a quarter higher, a matter of magnitude cap and bin width that changes no conclusion.
+
+Every entry is an upper limit under known parentage, before subtracting what ETAS-I already tracks
+through secondary triggering and what a simple adaptive correction tracks (§ 4.3). **The planning
+base case is the top three rows**, the only published fits to decades of Californian data that
+were opened: there the ceiling on learnable parents is 0.014–0.022, at or below the 0.02 relevance
+threshold before anything is subtracted. The 0.78 rows come from a 1,425-event, two-year fixture
+dominated by Ridgecrest, whose fit has a branching ratio of 0.968 [repo: ADR-0066]. The first
+version leaned on them; they are an outlier. Which row ComCat_25 at Mc 2.5 with a training-fitted
+curve sits on is **untested**, and the published evidence is not unanimous (§ 16, rebuttal 1).
+Stage S2 measures it before any filter is written. The every-parent column is larger in every row
+because most of the information is in parents too small to learn one at a time. With parentage
+latent, the single child of a small parent cannot be attributed to it, so that column is reachable
+only by pooling — and the simple regional comparator C3 already pools. **Verdict: no design is
+ahead on expected gain; RP-ETAS-I is the only one whose ceiling can be stated, and at the published
+values the ceiling is at the threshold.**
+
+**How cheaply it can be shown wrong.** RP-ETAS-I: one number from the baseline's fit (the S2 gate)
+can stop it before it is written; after that, a three-arm synthetic experiment and one score on a
+training fold, about 50–100 core-hours (§ 11). NEST-I: the oracle ceiling is the best single idea
+in the three proposals — it can kill a whole frozen-parameter family with a handful of fits and no
+simulator. ETAS-L: its licence table needs the score code, the simulator hooks and 200 calibration
+simulations per block before the first verdict, and a failed licence removes one block of six.
+**Verdict: RP-ETAS-I, with NEST-I's oracle test added to it.** The first version's "about a
+laptop-day" was wrong by a factor of two to four in core-hours, and three of its stop rules could
+not fire at plausible variances (§ 16).
+
+**Identifiability.** RP-ETAS-I has one new degree of freedom in its core. The first version also
+claimed a prediction about a second — that the fitted α rises toward β — and listed no confound
+for it. That was wrong on three counts. With parentage known, a Poisson fit of the mean is
+consistent for α whatever the scatter in `W`, so scatter alone implies no bias; any bias has to
+come through latent parentage, and its sign was never derived. α is reported to be biased low by
+isotropic kernels fitted to extended ruptures [source: Hainzl et al. 2008 supplement] and to be
+corrected by event-specific elliptic kernels [source: EGU26-12197 abstract], so a rise has a known
+confound. And one published analysis reports α approaching b after handling incompleteness alone
+[source: van der Elst & Hainzl abstract]. The α shift is now a reported quantity whose sign Part A
+of § 11 measures on three synthetic truths. The design's other confounds are named and each has a
+control (§ 4.7). NEST-I's productivity state and background state trade off against each other,
+and its magnitude-dependent decay trades off against the completeness curve. ETAS-L is the
+hardest: time-varying background against productivity, anisotropy against secondary triggering,
+and three incompleteness aliases, managed by a Bonferroni-corrected licence whose null distribution
+itself has to be simulated. **Verdict: RP-ETAS-I, by a smaller margin than the first version
+claimed.**
 
 **Compute.** All three fit on the laptop. ETAS-L budgets 100–200 laptop-hours for a 13-rung ladder
 on nine datasets. NEST-I budgets 168 fits. RP-ETAS-I's filter is sequential in time, which rules
 out naive automatic differentiation over 10⁹ pair terms and is handled in § 6; its ladder is short.
-**Verdict: RP-ETAS-I, narrowly; none needs paid compute.**
+**Verdict: RP-ETAS-I, narrowly; none needs paid compute to be built.** Scoring the published
+detection-probability model beside it may (§ 9), and that decides what a win may be called.
 
 **CSEP tests in large sequences.** All three are cluster processes and simulate by branching, which
 is the property the neural models in EarthquakeNPP lacked. Two things matter beyond that. First,
@@ -181,16 +258,26 @@ freeze as the declared fallback.**
 
 ### 3.2 The choice
 
-RP-ETAS-I is chosen. It is not the design with the most ways to win; it is the design whose result,
-either way, is a statement about one physical quantity, obtained cheaply, with the fewest ways to
-be an artefact. Given that the most probable outcome of T5 is a null — the roadmap says so — the
-design that produces the most interpretable null is the right one to build first.
+RP-ETAS-I is chosen as the challenger. It is not the design with the most ways to win; it is the
+design whose result is a statement about one mechanism, that can be stopped earliest, with the
+fewest ways to be an artefact. Given that the most probable outcome of T5 is a null — the roadmap
+says so — the design that produces the most interpretable null soonest is the right one to put
+first.
+
+The review (§ 16) removed one of the reasons first given for it, the sign prediction, and weakened
+another: what a null means physically now depends on Part A's third arm. Neither change favours
+ETAS-L or NEST-I. Both spread the same few independent sequences over more parameters, so the
+power arithmetic of § 8.3 is worse for them, and neither has a ceiling that a baseline fit can
+check. What the review did change is the order of work. The reference ladder and three simple
+adaptive comparators are built first, and on the published Californian values the likeliest
+outcome is that they are the whole deliverable.
 
 ### 3.3 What is taken from the other two, and why each part earns its place
 
 From NEST-I:
 
-1. **The strengthened baseline as the adversary of record** (E2 in § 4.3). This repository's own
+1. **The strengthened baseline as the adversary of record** (E2 in § 4.3; since the review, with
+   three adaptive versions of it standing beside it). This repository's own
    one positive result was a smoothed spatial field correcting a baseline, and the dense analysis
    shows the declared curve is wrong for these catalogues. Without this rung a win is a repair.
 2. **The oracle ceiling test** (§ 11, part C). It bounds from above what any frozen-parameter member
@@ -318,7 +405,10 @@ The **scoring domain** is
 
 Because `𝒟` is fixed by the past, any model's intensity restricted to it is a proper density for
 the events that fall in it. Every model in the ladder is scored on `𝒟` and only on `𝒟`. Recorded
-events below `Mc(t, x)` are neither targets nor sources in the primary analysis.
+events below `Mc(t, x)` are neither targets nor sources in the primary analysis. That throws away
+events the network did record: by the acceptance contract of § 4.3, up to half of the number
+expected below the fitted curve. The published detection-probability model keeps them as sources,
+which is one reason § 8.2 requires it beside any sentence that says "beats ETAS-I".
 
 Version 1 uses Mc(t) only, with a curve **fitted per catalogue on training data** (§ 4.3).
 Version 2 swaps in the T2 field Mc(x, t) for every model at once. Version 1 is the weaker version
@@ -326,20 +416,29 @@ the roadmap allows and is labelled so wherever it is reported.
 
 ### 4.3 The reference ladder
 
+Four references, three adaptive comparators and one external model. The challenger's claim is
+measured against the comparators (§ 5.5). The references say what kind of ETAS-I was beaten.
+
 **E0 — plain ETAS.** The pinned package's fit at constant `m_ref`, scored on `𝒟`. Reported beside
 every result. Never the comparator.
 
-**E1 — recorded-event ETAS-I.** The plug-in rate of proposed ADR-0073's issuance, used as a
-predictive intensity:
+**E1p — package ETAS-I, the ADR-0059 reference of record.** The ADR-0066 inversion with the
+declared Helmstetter curve, exactly as the pinned package fits it and **not refitted to anything**,
+scored on `𝒟` with the issuance weights of proposed ADR-0073:
+
+```
+Λ_E1p(t, x) = μ0/|A| + Σ_{j: t_j < t, j ∈ 𝒟}  e^{(β−α)Δ_j} κ(m_j) h(t − t_j) s(|x − x_j|; m_j)
+```
+
+with `Δ_j = Mc(t_j, x_j) − m_ref`. It exists only where the package's fit has `α < β`. Where it
+does not, proposed ADR-0073 refuses the weight and E1p is reported as unavailable, in those words.
+
+**E1 — recorded-event ETAS-I.** The same form with the source weight generalised to the capped
+magnitude law that every model here shares. With `u = β − α`:
 
 ```
 Λ_E1(t, x) = μ0/|A| + Σ_{j: t_j < t, j ∈ 𝒟}  w_j κ(m_j) h(t − t_j) s(|x − x_j|; m_j)
-```
 
-with the source weight generalised to a capped magnitude law, `u = β − α`,
-`Δ_j = Mc(t_j, x_j) − m_ref`:
-
-```
 w_j = ξ_j + 1 = (1 − e^{−uD}) / (e^{−uΔ_j} − e^{−uD})        →  D/(D − Δ_j)   as u → 0
                                                               →  e^{uΔ_j}       as D → ∞, u > 0
 ```
@@ -348,9 +447,12 @@ This is the ratio of `∫ e^{αm} f(m) dm` over `[m_ref, m_max]` to the same int
 `[Mc, m_max]`. It is finite for any sign of `u` provided `Δ_j < D`. Proposed ADR-0073 refuses both
 a cap and `α ≥ β` because its factor was derived without a cap; this form removes the reason for
 both refusals and **must be adopted by an ADR and checked on synthetic catalogues before use**
-(§ 13, stage S0).
+(§ 13, stage S0). E1's parameters start from E1p's and are then polished on E1's own
+recorded-event score (§ 6). After that polish E1 is no longer the package's ETAS-I inversion, and
+`E1 − E1p` is reported so the size of the step is visible.
 
-**E2 — ETAS-I★, the comparator of record.** E1 with three repairs, none of which is a claim:
+**E2 — ETAS-I★, the strengthened hard-threshold reference.** E1 with three repairs, none of which
+is a claim:
 
 ```
 Λ_E2(t, x) = μ(x) + Σ_j  w_j^η κ(m_j) h(t − t_j) s(|x − x_j|; m_j)
@@ -360,16 +462,57 @@ both refusals and **must be adopted by an ADR and checked on synthetic catalogue
 - `K_σ` is a Gaussian kernel density over **training-period** events weighted by their background
   probability under E1, normalised on `A`, leave-one-out during fitting. Parameters `w_b`, `σ`.
 - `η` is a calibration exponent on the source weight (null value 1). With `μ0` and `κ0` refitted it
-  absorbs the plug-in's known compensator bias, so a challenger cannot win by fixing it.
+  absorbs the plug-in's known compensator bias, so a challenger cannot win by fixing it. With
+  `η ≠ 1` the weight is a calibration and no longer the expectation that proposed ADR-0073's
+  argument rests on.
 - The Mc(t) curve `Mc(t) = M − a_c − b_c log10(t days)` has its two coefficients fitted to each
-  catalogue on training data. Its construction belongs to the T2 owner and to the dense-benchmark
-  work, which lists it as blocking. This design fixes only the acceptance contract: fitted on
-  training data alone; on the validation period, the b-value of events above the curve inside
-  raised episodes within 0.1 of the quiet-time b-value; and the recovery ratio below the curve
-  (as defined in `DENSE_BENCHMARK.md` § 3) at or below 0.5. The two thresholds are proposed
-  defaults for the T2 owner to confirm before any fit.
+  catalogue. Its construction belongs to the T2 owner and to the dense-benchmark work, which lists
+  it as blocking. This design fixes only the acceptance contract: fitted on **D-fit** and accepted
+  on **D-score**, both inside the training period (§ 8.1); the b-value of events above the curve
+  inside raised episodes within 0.1 of the quiet-time b-value; and the recovery ratio below the
+  curve (as defined in `DENSE_BENCHMARK.md` § 3) at or below 0.5, pooled over every raised episode
+  in D-score. The validation period neither accepts nor chooses a curve: the events that would
+  inform the choice sit in 1.6 effective windows there [repo], which cannot tell one curve from
+  another. The two thresholds are proposed defaults for the T2 owner to confirm before any fit.
 
-E2 − E1 is reported as a **baseline repair**, in those words, and never as a forecasting gain.
+E2 is a repository-specific model. `E2 − E1` is reported as a **baseline repair**, in those words,
+and never as a forecasting gain.
+
+**Three adaptive comparators.** E2's parameters are frozen at the end of its fitting period — in
+the registered experiment, at the end of 2006 for a 13-year test. RP-ETAS-I updates continuously.
+Against a frozen baseline, any drift in rate or productivity, and any benefit of simply reacting
+to the recent past, would be scored as evidence for latent productivity. Each model below is E2
+plus one adaptive device with **no per-event state**. They are built before the filter.
+
+- **C1 — periodic refit.** E2 with `μ0` and `κ0` re-estimated at every 30-day boundary from all
+  events before that boundary, every other parameter fixed. No new parameter. Refitting all
+  parameters every window, as the published comparisons do, costs one package inversion per window
+  and is beyond the laptop; § 9 prices it.
+- **C2 — one global online multiplier.** Every source's productivity is multiplied by
+
+  ```
+  G(t) = (1 + ψ_G N_tot(t−)) / (1 + ψ_G L_tot(t))
+  ```
+
+  where `N_tot = Σ_i Σ_j p_ij` is the sum of triggered responsibilities and `L_tot = Σ_j L_j` the
+  recordable expected triggered count (notation of § 4.4). Both sums are multiplied by
+  `2^{−1 d / H_G}` at each daily issue instant, so the multiplier forgets. Without forgetting it
+  converges to a constant and is C1 again. Two parameters, `ψ_G` and `H_G`. Between events its
+  compensator has the closed form of § 5.1.
+- **C3 — a regional online multiplier.** Level 2 of § 4.4 with `ψ = 0`: every new source takes
+  the pooled, forgetful ratio of attributed to expected aftershocks in its neighbourhood as a
+  fixed multiplier. Three parameters, `ψ_U`, `ℓ`, `H`.
+
+**C★** is whichever of E2, C1, C2 and C3 has the highest total score on the period being scored.
+RP-ETAS-I's claim is its gain over C★. **If RP-ETAS-I does not beat C★, the comparator is the
+result**: it is adopted as the catalogue reference, published as a baseline improvement, and the
+filter is taken no further.
+
+**P — the published detection-probability ETAS-I** (`lmizrahi/petai`, MIT; Mizrahi et al. 2021),
+on ComCat_25. It keeps recorded events below a hard threshold as sources and models detection as a
+function of the current rate. It is fitted by its own code and scored on `𝒟` through this design's
+engine. Whether it fits in 16 GB here is unverified (§ 9). It is not a gate on building anything;
+it is a condition on what may be written (§ 8.2).
 
 ### 4.4 RP-ETAS-I
 
@@ -400,15 +543,40 @@ gamma–Poisson model:
 ```
 
 **Level 2 — pooling.** A new event inherits the measured productivity of its neighbourhood as its
-prior mean, frozen at its origin time:
+prior mean. The pooled field is computed **once a day, at the 00:00 UTC issue instant `T`**, and
+every source born during that day reads it:
 
 ```
-M_j = (1 + ψ_U Σ_k ω_jk N_k(t_j−)) / (1 + ψ_U Σ_k ω_jk L_k(t_j)),     k over events with t_k < t_j
-ω_jk = 2^{−(t_j − t_k)/H} · exp(−|x_j − x_k|² / 2ℓ²)
+M(x; T)   = (1 + ψ_U Σ_k ω_k(x, T) N_k(T−)) / (1 + ψ_U Σ_k ω_k(x, T) L_k(T)),    k: t_k < T
+ω_k(x, T) = 2^{−(T − t_k)/H} · exp(−|x − x_k|² / 2ℓ²)
+M_j       = clip( M(x_j; T_j),  1/4,  min(4, 0.98 / n_br) ),    T_j: the issue instant at or before t_j
 ```
 
-`M_j` is clipped to `[1/4, 4]`; how often the clip binds is reported, and a clip binding on more
-than 1 % of events is a stop condition (stage S4).
+Freezing the field for the day makes the scored model and the simulator read the same `M`
+(§ 7.3). The first version updated `M_j` at the source's own origin time, which the simulator
+could not reproduce.
+
+**The upper clip is a criticality constraint.** A simulated event draws its productivity with mean
+`M`, so the local branching ratio is `n_br · M`. The first version constrained `n_br ≤ 0.98` only
+at `M = 1` and clipped `M` at 4, which permits a local ratio of 3.9. At the published Californian
+branching ratios of 0.93–0.95, `M = 4` gives a ratio of 1.2–1.5 **inside the one-day window
+alone**, because 33–40 % of the kernel's mass falls within a day [arith from the published
+parameters, § 1.2]: simulated counts would grow during exactly the sequences under test. The
+constraint is now `n_br · M ≤ 0.98` at every issue instant.
+
+Its price is stated plainly. With `n_br` at 0.93–0.95 the field can lower productivity by a factor
+of four and raise it by **3–5 %**. Level 2 and C3 can express "this region is less productive
+than average" fully and "more productive" hardly at all, unless the fitted branching ratio is well
+below the published ones. That is a property of a near-critical fit, not an accident of the clip:
+no region of a stationary process can sit above critical. A transient, locally supercritical
+episode — a swarm — is outside what levels 1 and 2 can represent, and is level 3's subject. How
+often each side of the clip binds is reported. If the upper side binds on more than 10 % of
+sources in D-score, level 2 is acting as a one-sided correction and is described as one wherever
+it is reported.
+
+The same constraint applies to C2: `n_br · G(T) ≤ 0.98`. A single source's `Ŵ_j` is not capped:
+one unusually productive earthquake does not reproduce itself, because its aftershocks draw their
+own productivity from the field.
 
 **The intensity.**
 
@@ -432,10 +600,20 @@ It needs its own registration.
 
 ### 4.5 Nesting
 
-Set `ψ = 0` and `ψ_U = 0`. Then `M_j = 1` and `Ŵ_j(t) = 1` for every source at every time, and
-`Λ_RP = Λ_E2` identically. Set also `η = 1`, `w_b = 0`, the declared Helmstetter coefficients and
-`D → ∞`, and `Λ_RP = Λ_E1`, the ETAS-I of ADR-0066 with the issuance weights of proposed ADR-0073.
-Where no event was recorded under a raised Mc, `w_j = 1` everywhere and `Λ_E1 = Λ_E0`.
+**RP-ETAS-I nests E2, and nothing else in the ladder without further conditions.** Set `ψ = 0`
+and `ψ_U = 0`. Then `M_j = 1` and `Ŵ_j(t) = 1` for every source at every time, and `Λ_RP = Λ_E2`
+identically. With `ψ = 0` alone, `Λ_RP = Λ_C3`.
+
+| To reach | Further conditions | Caveat |
+|---|---|---|
+| E1 | `η = 1`, `w_b = 0`, and the declared Helmstetter coefficients in place of the fitted curve | E1 has been polished on the recorded-event score, so it is still not the package's fit |
+| E1p | all of the above, **and** `D → ∞`, **and** the package's own unpolished parameters | The limit `D → ∞` exists only for `α < β`. If `α ≥ β` is permitted under the cap (§ 13 item 2) and a fit lands there, E2 has no uncapped counterpart |
+| E0 | additionally, no event recorded under a raised `Mc`, so that `w_j = 1` everywhere | — |
+| P | not nested | P has a rate-dependent detection probability and keeps sub-threshold sources |
+
+The first version said the model "contains ETAS-I exactly when two of them are zero". It contains
+E2. **A win over E2, or over C★, is therefore not yet a win over the adversary T5 names.** § 8.2
+says what else has to be reported and what may be written.
 
 The implementation parameterises by `ψ` and `ψ_U`, not by their reciprocals, so that the null is an
 interior-reachable boundary value and **the `ψ = ψ_U = 0` code path is the same code**. The first
@@ -451,24 +629,40 @@ Nepal [repo].
 |---|---|---|
 | ETAS-I core | μ0, κ0, α, c, ω, τ0, d, γ, ρ (β shared, fitted separately) | 9 |
 | E2 repairs | w_b, σ, η; the curve coefficients a_c, b_c are fitted by their own criterion, not by the forecast likelihood | 3 (+2) |
+| C1 | none: a refit schedule for μ0 and κ0 | 0 |
+| C2 | ψ_G, H_G | 2 |
+| C3, which is RP level 2 alone | ψ_U, ℓ, H | 3 |
 | RP level 1 | ψ | 1 |
-| RP level 2 | ψ_U, ℓ, H | 3 |
 | RP level 3 (optional) | ψ_μ, H_μ | 2 |
 
-The registered challenger has **16 likelihood-fitted parameters against the comparator's 12**. No
-network weights.
+The registered challenger (levels 1 and 2) has **16 likelihood-fitted parameters**. Its
+comparators have 12 (E2 and C1), 14 (C2) and 15 (C3). No network weights.
 
-### 4.7 What the model predicts, and what would contradict it
+### 4.7 What is reported, what is predicted, and what would contradict it
 
-These are written down before any fit and go into the registration.
+**The α shift is reported, not predicted.** The first version predicted that with `ψ` free the
+fitted α rises toward β, and listed "none known" as the confound. § 3.1 gives the three reasons
+that was wrong. A latent `W_j` under an isotropic kernel can absorb a spatial-kernel error just as
+it can absorb real scatter, so a rise in α does not identify random productivity, and no stage
+gates on it. Part A of § 11 measures the shift, with its standard error, under three synthetic
+truths. What it finds decides what a fitted `ψ > 0` on real data may be called:
 
-| Prediction | Confound | Control |
+| Part A finds | Then a fitted `ψ > 0` on real data |
+|---|---|
+| `ψ ≈ 0` and no α shift under `W ≡ 1` with elongated aftershock zones; `ψ > 0` under lognormal `W` | may be read as productivity scatter, with that evidence cited beside it |
+| `ψ > 0.1`, or an α shift beyond two standard errors, under `W ≡ 1` with elongated zones | is **not** a measurement of physical productivity scatter. It is reported as "an online per-source multiplier", and a null is a bound on that device's forecast value, not on productivity scatter. An event-specific kernel has to be given to E2 before any physical reading is offered |
+
+What is still predicted, written down before any fit. **One contrast is primary at each stage**
+(§ 5.5). Everything else is reported with its interval and carries no significance requirement.
+
+| Prediction | Confound | What is reported |
 |---|---|---|
-| With ψ free, the fitted α rises toward β relative to E2's | none known that produces a rise | the synthetic set with W ≡ 1 must show no rise |
-| The gain over E2 is concentrated on parents expected to have five or more direct aftershocks. At α/β = 0.78 that is m ≥ m_ref + 1.9, about 1.6 % of events; at 0.40 it is m ≥ m_ref + 2.7, about 0.3 % [arith] | secondary triggering already tracks a sequence's activity | **R3-shuffle**: give each source the `N_j` history of a random source of similar magnitude and age. The gain must vanish; if it does not, the filter is acting as a global rate correction |
-| Thinning the exposure by `q` matters inside raised episodes | a wrong Mc(t) curve looks like low productivity | **R3-noq**: remove `q` from `L_j` only. If R3 and R3-noq tie, the completeness interaction is not real |
-| A better productivity exponent alone does not reproduce the gain | α biased low without ψ | **R1b**: E2 with α fixed to β. If R1b matches R3, random productivity adds nothing |
-| Pooling helps most in swarms and least in isolated mainshock sequences | a time-varying background | report level 2's gain separately for the two; level 3 is fitted only afterwards |
+| RP-ETAS-I gains over C★ (**the primary contrast**) | a simpler adaptive device captures the same gain | the gain over each of E2, C1, C2 and C3 |
+| The gain is concentrated on parents expected to have five or more direct aftershocks. At the published Californian values that is m ≥ m_ref + 2.1 to 2.3, 0.5–0.7 % of events; at α/β = 0.78 it is m ≥ m_ref + 1.7 to 1.8, 1.5–1.8 % [arith] | secondary triggering already tracks a sequence's activity | the gain split by parent class |
+| Per-source history is what does the work | — | **R3-shuffle**, as a bug check only: each source is given the `N_j` history of a random source of similar magnitude and age. Another source's history is noise, so nearly any working filter beats it, and beating it does not show the filter is more than a rate correction — C2 and C3 test that. If the shuffled model scores at least as high as the real one, something is broken and the build stops |
+| Thinning the exposure by `q` matters inside raised episodes | a wrong Mc(t) curve looks like low productivity | **R3-noq**: remove `q` from `L_j` only |
+| A better productivity exponent alone does not reproduce the gain | α biased low for any of the reasons in § 3.1 | **R1b**: E2 with α fixed to β |
+| Pooling helps most in swarms and least in isolated mainshock sequences | a time-varying background; the one-sided clip of § 4.4 | level 2's gain over level 1, and C3's over E2, separately for the two |
 
 ## 5. The likelihood with incompleteness
 
@@ -516,7 +710,7 @@ It is also not exact for RP-ETAS-I's own latent-variable model. With parentage k
 exact conditional mean and the score is the exact likelihood. With parentage latent, `N_j` uses
 soft responsibilities and the filter is an approximation to that model's intractable density. The
 score remains proper for the filter as a forecaster; whether the filter and the simulator describe
-the same law is tested, not assumed (§ 7.3, stage S5).
+the same law is tested, not assumed (§ 7.3; § 11, Part A).
 
 Naming follows from this. The method would be called `recorded_event_log_score`, never
 `log_likelihood`, and E1 is "recorded-event ETAS-I", never "the ETAS-I likelihood".
@@ -537,8 +731,7 @@ All models share `β`, `m_max` and `Mc`, so the magnitude term is identical acro
 ### 5.4 Numerics
 
 - Where `Mc` is at background (`q = 1`), every time integral is closed form through `H`.
-- Where `Mc` is raised — 0.1 % to 0.3 % of the development period on the three primary datasets
-  [repo] — use 8-point
+- Where `Mc` is raised — 0.13 % of ComCat_25's 1981–2007 [repo] — use 8-point
   Gauss–Legendre in log time between consecutive events. Under Mc(x, t), tile `A` and use polar
   quadrature per tile.
 - Kernel mass inside the polygon `A`: 64 rays from each source with the closed-form radial mass.
@@ -557,42 +750,89 @@ gain per event = Σ_w G_w / Σ_w n_w
 ```
 
 Windows are 30 days. The interval is the moving-block bootstrap of ADR-0065 over `(G_w, n_w)`
-pairs, circular, at block lengths 1, 2, 3, 5 and 8. **A claim needs every length to exclude zero.**
+pairs, circular, at block lengths 1, 2, 3, 5 and 8. **A claim needs every length to exclude
+zero**, so the standard error used in every power statement is the one implied by the widest of
+the five.
+
+**The primary contrast.** Model A is RP-ETAS-I. Model B is C★, the highest-scoring of E2, C1, C2
+and C3 on the period concerned. The choice of C★ is recomputed inside every bootstrap replicate,
+so the interval is for the statistic "RP-ETAS-I minus the best comparator" and not for a
+comparator picked after the fact. There is one such contrast per stage, on ComCat_25. Every other
+difference is reported with its interval and carries no significance requirement.
+
+**Windows are not the unit the gain lives on.** The gain is expected on a fraction of a per cent
+of events, the offspring of a few tens of large parents (§ 4.7). Blocks of up to eight windows
+keep most sequences whole, but a count of effective windows over *all* events (§ 8.3) overstates
+the sample for this contrast. Two rules follow. The standard error is always taken from the
+contrast's own `G_w` series, never from an event count. And every interval is computed a second
+time with **whole sequences as the resampling unit** — sequences as the dense-benchmark evidence
+defines them (largest first, 100 km and 30 days), each carrying all of its windows, with the
+remaining windows resampled singly. Where the two intervals disagree, the wider is the result.
 
 ## 6. Training
 
-All fitting uses events before the training cutoff only.
+All fitting uses events before the training cutoff only, and nothing at or after the calendar cut
+of § 8.1.
 
 1. **β** by truncated Gutenberg–Richter maximum likelihood on training events above `Mc`, with the
    binning correction. Shared.
-2. **E0 and E1** through the pinned package's inversion (the baseline of record, ADR-0009,
-   ADR-0066). E1 is then polished by maximising its recorded-event score with L-BFGS on
-   unconstrained transforms, so that the comparator is not handicapped by having been fitted to a
-   different objective from the one it is scored on. E0 is left as the package produced it.
+2. **E0 and E1p** through the pinned package's inversion (the baseline of record, ADR-0009,
+   ADR-0066), and left exactly as the package produced them. **E1** starts from E1p and is
+   polished by maximising its recorded-event score with L-BFGS on unconstrained transforms, so
+   that the models above it are not helped merely by having been fitted to the objective they are
+   scored on. `E1 − E1p` is reported.
 3. **E2** by L-BFGS from E1 with `w_b`, `σ`, `η` added. Gradients are analytic and the pair pass is
    parallel over targets, since no weight depends on the pass.
-4. **RP-ETAS-I.** The filter is sequential: `p_ij` needs `Λ(t_i)`, which needs every `Ŵ_j(t_i)`,
+4. **C1, C2, C3.** C1 needs no search: with the kernels fixed, `μ0` and `κ0` at a boundary are the
+   fixed point of two ratios of sums the engine already holds (background and triggered
+   responsibilities over their exposures), a few passes per boundary. C2: `(ψ_G, H_G)` on a
+   5 × 4 grid and a two-parameter polish, about 50 sequential passes. C3: a derivative-free search
+   over `(ψ_U, ℓ, H)`, about 80 sequential passes. `κ0` is re-optimised alongside each, because a
+   multiplier and `κ0` trade off.
+5. **RP-ETAS-I.** The filter is sequential: `p_ij` needs `Λ(t_i)`, which needs every `Ŵ_j(t_i)`,
    which needs the responsibilities of earlier events. One evaluation is a single time-ordered pass
    over events with an inner loop over active sources. Reverse-mode differentiation through 10⁸–10⁹
    sequential pair terms does not fit in 16 GB. So:
-   - profile `ψ` over `{0, 1/30, 0.1, 0.2, 0.5, 1, 2}` with `(κ0, α)` re-optimised at each value;
-   - then optimise `(ψ, ψ_U, ℓ, H, κ0, α)` by a derivative-free method (BOBYQA or Nelder–Mead),
-     with the other parameters held at E2's;
+   - profile `ψ` over `{0, 0.1, 0.3, 1, 3}` with `(κ0, α)` re-optimised at each value by a
+     two-parameter simplex warm-started from the neighbouring grid point: about 20 passes a value,
+     **100 passes**;
+   - then optimise `(ψ, ψ_U, ℓ, H, κ0, α)` by BOBYQA, which needs 13 passes to initialise and, to
+     a tolerance of 10⁻³ nats in the total, on the order of 15 per parameter: **about 100 passes**;
    - then alternate once: refit the remaining core parameters by L-BFGS with the per-pair weights
-     `Ŵ_j(t_i)` held fixed from the last pass, and repeat the six-parameter search.
-   Budget: at most 400 sequential passes per dataset per fit.
-5. **Regularisation.** A quadratic penalty on `(ψ, ψ_U)` toward zero, its single strength chosen on
+     `Ŵ_j(t_i)` held fixed from the last pass (**about 100 passes, parallel**, because nothing in
+     them is sequential), and repeat the six-parameter search (**about 100**).
+
+   **Budget: about 300 sequential and 100 parallel passes a fit, with a hard cap of 600
+   sequential.** The counts are estimates [judgement]. The first version's "at most 400" did not
+   add up: seven profile points each re-optimising two parameters, two six-parameter searches and
+   an L-BFGS refit do not fit in 400 passes. A fit that reaches the cap is recorded as not
+   converged and is not scored. Level 1 alone, as § 11 uses it, needs the profile and a
+   three-parameter polish: about 150 sequential passes.
+6. **Regularisation.** A quadratic penalty on `(ψ, ψ_U)` toward zero, its single strength chosen on
    time-forward folds inside the training period.
-6. **Constraints.** `n_br ≤ 0.98` at the declared `m_max`; `M_j ∈ [1/4, 4]`.
-7. **Selection, then freeze.** Level 2's `(ψ_U, ℓ, H)` are chosen on training data and looked at on
-   the validation period **once**.
-8. **Before the test read**, every model is refitted on training plus validation by the identical
-   recipe with no hyperparameter changed, as the benchmark does for its own ETAS [source].
+7. **Constraints.** `n_br ≤ 0.98` at the declared `m_max`; `n_br · M ≤ 0.98` and `M ≥ 1/4` at
+   every issue instant (§ 4.4); `n_br · G ≤ 0.98` for C2.
+8. **Selection, then freeze.** Every choice — which levels are in the model, `(ψ_U, ℓ, H)`, the
+   regularisation strength, the fallback of § 7.3, the Mc(t) curve — is made on D-fit and D-score,
+   inside the training period (§ 8.1). The validation period is read **once**, by models that are
+   already frozen, and nothing is changed after it (§ 10, S4 and S5).
+9. **Before the test read**, every model is refitted on training plus validation by the identical
+   recipe with no hyperparameter changed, as the benchmark does for its own ETAS [source]. After
+   that refit E2, C2, C3 and RP-ETAS-I keep their parameters for the whole test period. C1 goes
+   on re-estimating `μ0` and `κ0` every 30 days from past data, which is its definition.
 
 Leakage controls, each a unit test against real catalogue timestamps rather than a sentence:
 
+- **the calendar cut across catalogues**: for every real Californian catalogue this design loads
+  (ComCat_25, SCEDC_20/25/30, WHITE_06, and the QTM sets should they ever be licensed), the loader
+  used in stages S0–S5 returns no event with origin time at or after 2007-01-01T00:00:00Z. The
+  test asserts `max(origin_time) < cut` on the real files, asserts that a request crossing the cut
+  raises unless it names a registration whose commit is an ancestor of the test-data commit
+  (ADR-0056), and asserts that the split table the code reads equals the table in § 8.1;
 - changing any event at or after `t` leaves `Λ(t, ·)` bit-identical;
-- `N_j`, `M_j` and `p_ij` use pre-event values; ties in time are resolved by strict inequality;
+- `N_j`, `p_ij`, `G` and the field `M(·; T)` use pre-event or pre-issue values; ties in time are
+  resolved by strict inequality;
+- C1's refit at a boundary uses events strictly before the boundary;
 - `K_σ` uses training-period events only and is leave-one-out inside training;
 - `Mc(t, x)` is read as of the instant it is used;
 - a deliberately leaky fit — `Ŵ_j` computed from the whole catalogue including the future — is run
@@ -612,7 +852,8 @@ Issue instants are 00:00 UTC daily; the horizon is one day. At issue instant `T`
    `s` (radial inverse CDF, uniform azimuth); magnitudes by inverse CDF of `f`.
 3. **Background.** Poisson with mean `μ0 · 1 d` (times `V` if level 3 is on), located from `μ(x)`.
 4. **Generations.** Each new event `k` draws `W_k ~ Gamma(M(x_k; T)/ψ, 1/ψ)`, where `M(·; T)` is the
-   pooled prior-mean field of level 2 evaluated on a grid at `T`, and then steps 2 and 4 repeat
+   pooled prior-mean field of level 2 evaluated on a grid at `T` and clipped as in § 4.4 — the same
+   field the scored model reads for that day — and then steps 2 and 4 repeat
    inside the window. Simulated events have `w = 1`: they are the whole process, not a recorded
    subset (proposed ADR-0073).
 5. **Recording.** Apply the declared Mc law to the simulated catalogue itself, on top of history,
@@ -630,15 +871,27 @@ ADR-0066's table]), and there the seed can decide a result.
 
 ### 7.3 Is the simulator the model that was scored?
 
-For simulated events, parentage is known, so step 4 samples the latent-variable model exactly and
-offspring counts are negative binomial. The scored filter approximates that model's density through
-soft attribution. Stage S5 measures the gap on synthetic catalogues and stops the build if it is
-large.
+Three gaps. Each is closed or measured.
 
-**Declared fallback** if it is: freeze every `Ŵ_j` and the field `M(·; T)` at the issue instant and
-simulate Poisson offspring with those weights. Within the day that is an ordinary linear Hawkes
-process, its analytic day log-density is exactly the law being simulated, and the price is that
-nothing is learned within the day.
+1. **The pooled field.** The first version let the scored filter update `M_j` during the day while
+   the simulator froze `M(·; T)`, and then said the simulator "samples the latent-variable model
+   exactly". That was not true of level 2. The scored model now reads the field frozen at the
+   issue instant as well (§ 4.4), so both use the same `M`.
+2. **Soft attribution.** For simulated events parentage is known, so given the field, step 4
+   samples the latent-variable model exactly and offspring counts are negative binomial. The
+   scored filter approximates that model's density through soft attribution. Part A of § 11
+   measures the gap on synthetic catalogues, before the validation period is read, and chooses
+   between the filter and the fallback below.
+3. **The references have the same kind of gap.** E1, E2 and the comparators are scored with
+   plug-in weights on *recorded* sources, and simulated as the *full* process and then thinned.
+   Those are not the same law either. The plug-in's compensator bias is small on average
+   [repo: 0.6 %], but nobody has checked it day by day inside a large sequence. Stage S5 runs the
+   same check on E1, E2 and C★ as on the filter.
+
+**Declared fallback** if the filter fails its check: freeze every `Ŵ_j` and the field `M(·; T)`
+at the issue instant and simulate Poisson offspring with those weights. Within the day that is an
+ordinary linear Hawkes process, its analytic day log-density is exactly the law being simulated,
+and the price is that nothing is learned within the day.
 
 ### 7.4 The deterministic expected count
 
@@ -647,19 +900,29 @@ With weights fixed at `T`, the expected rate is linear in them. Approximating
 exponential state:
 
 ```
-dS/dt = A S + b,      A = −diag(r) + n_br (a ∘ r) 1ᵀ,      b = n_br μ̄ (a ∘ r)
+dS/dt = A S + b,      A = −diag(r) + n̄ (a ∘ r) 1ᵀ,      b = n̄ μ̄ (a ∘ r)
 E[N(T, T + h)] = ∫_T^{T+h} ( μ̄ + 1ᵀ S(t) ) dt
 ```
 
 solved by one 32 × 32 matrix exponential, with `Σ a_k = 1`, `S(T)` set from the historical sources
-and their `Ŵ_j(T)`, and the kernel mass that falls outside `A` folded into `n_br`. The mean exists
-whenever `n_br` is finite. For `(t + c)^{−p}` on `t ∈ [10⁻⁶, 2 × 10⁴]` days with `c = 0.01`,
-log-spaced quadrature of the Gamma integral gives a maximum relative error of about 1 × 10⁻² with
-16 terms, 1 × 10⁻³ with 24 and 2 × 10⁻⁴ with 32 at `p = 1.05` [arith; one value of `c`, no taper,
-pointwise only]. It must be rechecked at the fitted parameters, with the taper and on the integral.
-Per-cell rates are the job of the deterministic rate calculation being built in
-`rupture-wt-expect`, which had no commits when this was written. Here the calculation has one use:
-**the simulator's mean count must agree with it** (stage S5).
+and their `Ŵ_j(T)`, and the kernel mass that falls outside `A` folded into `n̄`. The mean exists
+whenever `n̄` is finite.
+
+**`n̄` is a scalar, and that limits what this calculation can check.** It is exact only where one
+number multiplies the productivity of every simulated event: `n̄ = n_br` for E0, E1, E2, C1 and RP
+level 1, and `n̄ = n_br · G(T)` for C2. With level 2 or C3 the multiplier is the field `M(x; T)`,
+the system is space-dependent, and the scalar count cannot be expected to match the simulator to
+2 %. For those two models stage S5 checks only that the simulated mean lies between the scalar
+counts computed at the smallest and the largest clipped `M` over the cells that carry 99 % of
+`S(T)`. An exact per-cell count is the job of the deterministic rate calculation being built in
+`rupture-wt-expect`, which had no commits when this was written. Until it exists the level-2
+simulator's mean is bracketed, not verified.
+
+For `(t + c)^{−p}` on `t ∈ [10⁻⁶, 2 × 10⁴]` days with `c = 0.01`, log-spaced quadrature of the
+Gamma integral gives a maximum relative error of about 1 × 10⁻² with 16 terms, 1 × 10⁻³ with 24
+and 2 × 10⁻⁴ with 32 at `p = 1.05` [arith; one value of `c`, no taper, pointwise only]. It must be
+rechecked at the fitted parameters, with the taper and on the integral. Here the calculation has
+one use: **the simulator's mean count must agree with it** (stage S5).
 
 ### 7.5 The issued mixture
 
@@ -667,89 +930,202 @@ For issuance — not for the claim — the forecast is a Bayes mixture of frozen
 E2 with prior weight 1/2, and RP level 1 and RP levels 1+2 with 1/4 each. Weights are posterior
 weights from recorded-event scores up to the issue instant. To simulate a day, draw an expert with
 its current weight and simulate that expert. The mixture's total log score over any period is at
-least E2's minus ln 2: 3.0 × 10⁻⁵ nats per event over ComCat_25's 23,059 test events, 4.8 × 10⁻⁵
-over SCEDC_20's 14,351 [arith]. That inequality is asserted in code on every dataset. If it fails,
-there is a bug or a leak.
+least E2's minus ln 2: 3.0 × 10⁻⁵ nats per event over ComCat_25's 23,059 test events [arith]. That
+inequality is asserted in code on every dataset. If it fails, there is a bug or a leak.
 
 ## 8. Evaluation
 
-### 8.1 Datasets, and what the licence rule does to the success criterion
+### 8.1 Datasets, the calendar cut, and what the licence rule does to the success criterion
+
+**The cut.** `T* = 2007-01-01T00:00:00Z`, the start of ComCat_25's published test period.
+**Before the registered read of stage S6, no model, reference, comparator, oracle, curve fit,
+curve check, hyperparameter choice, power calculation or gate may use any real Californian event
+with origin time at or after `T*`, from any catalogue.**
+
+The first version broke this without noticing. It scored and gated on SCEDC_20's published
+validation period, 2005–2014, and deliberately fitted an oracle there. That period covers the
+first seven years of ComCat_25's test period. The two catalogues hold largely the same
+earthquakes: 85 % of SCEDC_25's 1985–2006 events match a ComCat_25 event within 2 s and 20 km
+[repo], and although the match rate after 2006 is unmeasured there is no reason to expect it to be
+low. And the period contains El Mayor–Cucapah (April 2010), one of the two sequences the draft
+registration's failure criterion names. The WHITE_06 rerun was worse: every WHITE_06 event is from
+2008 or later [repo: `DENSE_BENCHMARK.md` § 1]. The design described the overlap as
+"non-independent confirmation". It was contamination.
+
+Splits under the cut. Dates are 1 January, 00:00 UTC.
+
+| Dataset | Auxiliary | D-fit | D-score | Training, for the validation read | Validation, read once | Test, the registered read |
+|---|---|---|---|---|---|---|
+| ComCat_25 | 1971–1981 | 1981–1990 | 1990–1998 | 1981–1998 | 1998–2007 | 2007 to 2020-01-17 |
+| SCEDC_20 | 1981–1985 | 1985–1990 | 1990–1998 | 1985–1998 | 1998–2007 | 2007 to 2020 |
+| WHITE_06 | — | — | — | — | — | not before the read above, and then under its own registration |
+
+- ComCat_25's training, validation and test boundaries are the benchmark's own. **D-fit and
+  D-score are a time-forward fold inside its training period.** Every choice is made there, so
+  that the validation period is read once and by frozen models.
+- **SCEDC_20 is re-split.** The benchmark's split (train to 2005, validate to 2014, test from
+  2014) cannot be used under the cut. Scores on SCEDC here are therefore **not comparable** with
+  the benchmark's published SCEDC table, and that is said wherever one is reported.
+- **WHITE_06 has no data before the cut.** It leaves every stage before the registered read.
+  Afterwards it can carry a separately registered replication at a much lower completeness, with
+  the recipe frozen and its Mc(t) curve fitted by the frozen procedure on its own training years.
+  Its 2017–2021 test years overlap ComCat_25's test period around San Jacinto, so it would be a
+  replication on partly the same earthquakes, read after the main result is known, and it is
+  labelled that way.
+- Synthetic catalogues are not subject to the cut.
+- The effective number of windows in D-score, and in SCEDC_20's 1998–2007, is **untested**.
+  Stage S2 counts both.
+
+What has already been seen past the cut, and where, is recorded in § 16.
+
+**Roles and licences.**
 
 | Dataset | Use | Licence position under ADR-0062 [repo: `DENSE_BENCHMARK.md` § 2] |
 |---|---|---|
 | ComCat_25 | **primary** | USGS public-domain statement; bytes may be committed |
-| SCEDC_20 | **primary** | SCEDC grants use and reproduction, not redistribution: score it, commit no bytes. Contains quarry blasts (4.9 % of matched 1985–2013 rows) |
-| WHITE_06 | **primary**, after its Mc(t) is fitted | CC BY 4.0 |
-| SCEDC_25, SCEDC_30 | nested sensitivity checks on the same earthquakes | as SCEDC_20 |
-| SanJac_10, SaltonSea_10 | **excluded** | No licence statement found for QTM. Under ADR-0062 decision 1 that is `no-explicit-grant` and cannot be used in anything published until the rights holder is asked and the asking is recorded |
+| SCEDC_20 | **a sensitivity analysis on largely the same earthquakes**, read in the same registered read as ComCat_25 and never counted as a second confirmation | SCEDC grants use and reproduction, not redistribution: score it, commit no bytes. Contains quarry blasts (4.9 % of matched 1985–2013 rows) |
+| SCEDC_25, SCEDC_30 | nested checks on the same file, same split as SCEDC_20 | as SCEDC_20 |
+| WHITE_06 | a later replication only (see above) | CC BY 4.0 |
+| SanJac_10, SaltonSea_10 | **excluded** | No licence statement found for QTM. Under ADR-0062 decision 1 that is `no-explicit-grant` and cannot be used in anything published until the rights holder is asked and the asking is recorded. Both sets also lie wholly after the cut |
 | synthetic pair | controls only | generator is MIT; no statement on the data |
 | Japan_Deprecated | excluded | incomplete at its stated Mc (quiet-time b = 0.23) |
 
 The roadmap's success criterion is an interval excluding zero on **5 of 7** datasets. With the two
-QTM sets excluded, five of seven can be reached only by counting all three cuts of one SCEDC file.
-That would be one set of southern Californian earthquakes counted three times, plus a California
-catalogue that shares 85 % of them. **The criterion cannot be met honestly as written.** § 13
-proposes a replacement over the three primary sets; until the roadmap is amended this design
-registers one experiment per dataset and makes no programme-level claim.
+QTM sets excluded and one calendar cut, there is **one** primary Californian test (ComCat_25), one
+sensitivity analysis on the same earthquakes at a lower threshold and with another network's
+magnitudes (SCEDC), and one later replication (WHITE_06). Counting the three SCEDC cuts would be
+one set of southern Californian earthquakes counted three times. **The criterion cannot be met
+honestly as written.** § 13 proposes a replacement; until the roadmap is amended this design
+registers one joint experiment and makes no programme-level claim.
 
-All three primary sets are Californian. Agreement among them is not three independent
-confirmations and is never described as such.
+Everything here is Californian. Nothing in this design is evidence about any other region.
 
 ### 8.2 What is reported for every scored period
 
-- Paired recorded-event gain per event of RP-ETAS-I over **E2** (the claim), and of every rung over
-  E2, E1 and E0, temporal and spatial parts separately, with block-bootstrap intervals at five
-  block lengths.
-- The same table by sequence: El Mayor–Cucapah and Ridgecrest separately, and every M ≥ 6 sequence.
-- For the E1-against-E0 contrast, which lives in one or two effective windows per period, **no
-  per-dataset interval is claimed**; it is reported per sequence and pooled over sequences.
-- The controls of § 4.7 and the two synthetic controls.
-- The leaky ablation, labelled.
+**Three contrasts, with equal prominence** — the same table, the same sentence:
+
+1. **RP-ETAS-I against C★**, and against E2. The mechanism: does per-source latent productivity
+   add anything to a hard-threshold ETAS-I that already adapts, and how much of the gain over a
+   frozen E2 did the simple comparators take?
+2. **RP-ETAS-I against E1p.** The ADR-0059 reference: the unpolished ETAS-I of ADR-0066. This is
+   the contrast the scorer registry requires (ADR-0055 decision 3).
+3. **RP-ETAS-I against P**, on ComCat_25. The published model.
+
+**The wording rule.** A sentence saying RP-ETAS-I "beats ETAS-I" requires contrast 3 to have been
+run and its interval to exclude zero. If P was not run — it did not fit in memory and no rented
+machine was approved — or was run and not beaten, the claim is limited, everywhere it appears, to
+**"beats a hard-threshold ETAS-I variant (ETAS-I★) and its adaptive versions"**, followed either
+by what P scored or by the words "the published detection-probability model was not run".
+
+Also reported:
+
+- the paired recorded-event gain per event of every rung over E2, E1, E1p and E0, temporal and
+  spatial parts separately, with block-bootstrap intervals at five block lengths and the
+  sequence-level interval of § 5.5;
+- the same table by sequence: El Mayor–Cucapah and Ridgecrest separately, and every M ≥ 6
+  sequence;
+- for the E1-against-E0 contrast, which lives in one or two effective windows per period, **no
+  per-dataset interval**; it is reported per sequence and pooled over sequences;
+- the controls of § 4.7, the two synthetic controls, and the α shift with its standard error;
+- how often each side of the level-2 clip binds;
+- the leaky ablation, labelled.
 
 ### 8.3 The detectable effect, stated before the result
 
-Minimum detectable effect at 80 % power, two-sided 5 %: `MDE = 2.80 × SE`, with `SE` taken from the
-widest of the five block intervals. Before any model exists the only available form is the planning
-one, `MDE ≈ 2.80 · s / √K`, with `K` the Kish effective number of 30-day windows in the validation
-period [repo] and `s` the between-window standard deviation of the per-event gain, **which is
-unknown**:
+**The relevance threshold, 0.02 nats per event, is a decision value, not a measurement.** It is
+the gain at which this design proposes the repository would replace its catalogue reference with
+the challenger: a 2 % improvement in the geometric-mean probability assigned to each recorded
+earthquake, about 460 nats over ComCat_25's 23,059 test events [arith]. The first version called
+it "anchored" on the 0.027 nats per event of Mizrahi et al. (2021). That figure is a different
+quantity (§ 1.2) and anchors nothing here. The value is for the roadmap's owner to confirm or
+replace before S2 starts (§ 13). After that it is not moved.
+
+**Planning arithmetic.** Minimum detectable effect in a single test at 80 % power, two-sided 5 %:
+`MDE = 2.80 × SE`. Before any model exists, `SE ≈ s / √K`, with `K` the Kish effective number of
+30-day windows [repo] and `s` the between-window standard deviation of the per-event gain, **which
+is unknown**. Only one period this design may touch has a measured `K`:
 
 | | K | s = 0.05 | s = 0.10 | s = 0.20 |
 |---|---|---|---|---|
-| ComCat_25 | 58.7 | 0.018 | 0.037 | 0.073 |
-| WHITE_06 | 30.3 | 0.025 | 0.051 | 0.102 |
-| SCEDC_20 | 15.8 | 0.035 | 0.071 | 0.141 |
+| ComCat_25, validation 1998–2007 | 58.7 | 0.018 | 0.037 | 0.073 |
+| ComCat_25, D-score 1990–1998 | untested | | | |
+| SCEDC_20, validation 1998–2007 | untested | | | |
 
-All entries are nats per event and all are [arith] from an assumed `s`. For scale, detecting the
-0.027 nats per event that ETAS-I gains over ETAS in Mizrahi et al. would need 108 effective windows
-at `s = 0.10` and 27 at `s = 0.05` [arith]. Test-period `K` is deliberately unread and will be
-lower wherever one sequence dominates. Stage S2 replaces this table with measured values, and the
-registration is refused if the measured figure is too large to be useful (stage S6).
+Entries are nats per event and [arith] from an assumed `s`.
 
-**This design is not powered for its own central guess, and says so.** At an MDE of 0.04 a true
-gain of 0.02 nats per event would be found about 29 % of the time [arith: Φ(0.02/SE − 1.96) with
-SE = 0.04/2.80]. The registered experiment can certify a gain at the top of the planning range and
-can bound one at the bottom. It cannot distinguish a gain of 0.02 from zero unless `s` turns out
-near 0.05.
+**These figures are optimistic, for a reason the first version missed.** `K` counts all events.
+The gain is expected on the offspring of parents with five or more expected direct aftershocks:
+0.5–0.7 % of events at the published Californian values (§ 4.7). ComCat_25's validation period
+holds 24 independent M ≥ 5 sequences and two at M ≥ 6 [repo]. The sample for this contrast is
+tens of sequences, not 58.7 windows, and its `s` will be larger than that of a contrast spread
+evenly over events.
+
+How much larger depends on α/β, in the wrong direction. Under the known-parentage idealisation,
+with parents treated as independent, the contrast's own detectable effect over ComCat_25's 23,059
+test events is 0.016–0.019 nats per event at α/β = 0.41–0.46, and **0.09 to 0.26 at α/β = 0.78**
+(branching ratio 0.8 in both cases),
+depending on the largest magnitude present (`m_ref + 4.7` to `m_ref + 6.45`) [arith; the
+reviewer's 0.055–0.086 is reproduced at its upper end]. The variance sits in the few largest
+parents. So where the mechanism would be strongest the contrast is noisiest, and a fixed ceiling
+on the MDE — the first version refused registration above 0.04 — would have refused exactly the
+case with the most to find. That rule is replaced below.
+
+**The chain of gates.** A positive claim needs three scores in a row on three disjoint periods:
+D-score (proceed if `ĝ ≥ SE`), validation (register if `ĝ − SE ≥ 1.96 SE`), test (claim if the
+interval excludes zero). The probability of reaching a registered positive claim, if the three
+estimates are independent and normal with the same standard error [arith]:
+
+| SE | which is | Single-test MDE | Bound a null gives (1.96 SE) | True gain 0.01 | 0.02 | 0.05 | 0.10 |
+|---|---|---|---|---|---|---|---|
+| 0.0065 | s = 0.05 at K = 58.7 | 0.018 | 0.013 | 0.02 | 0.46 | 1.00 | 1.00 |
+| 0.013 | s = 0.10 at K = 58.7 | 0.037 | 0.026 | 0.001 | 0.02 | 0.78 | 1.00 |
+| 0.026 | s = 0.20 at K = 58.7, or s = 0.10 at K = 15 | 0.073 | 0.051 | < 0.001 | 0.001 | 0.06 | 0.78 |
+
+With no true gain the chain produces a claim fewer than once in 10⁵ tries. The entries are upper
+limits on the probability of a claim: they leave out the S2 ceiling gate, Part A, the oracle test
+and the consistency tests, each of which can also stop the build. For comparison, the first
+version's chain at its own registration limit reached a claim at a true gain of 0.02 about 8 times
+in 100, before its two further significance requirements [arith: 0.29²]. It did not say so.
+
+**Read plainly.** This design can certify a gain of 0.05 if `s` is 0.10 or less, and a gain of
+0.10 unless `s` is well above 0.20. **It cannot certify its own central guess of 0.02** unless `s`
+is near 0.05, and then about half the time. A null bounds the gain below the 0.02 threshold only
+if `s < 0.078` on ComCat_25 [arith: 0.02 √58.7 / 1.96]. At `s = 0.10` a null says "below 0.026",
+which does not exclude a relevant effect.
+
+**What S2 replaces this with.** The table is a normal approximation with an assumed `s`. Stage S2
+measures the per-window series of the comparator contrasts on D-score and reruns the chain by
+simulation, with **whole sequences as the resampling unit** and a true gain of 0.01, 0.02, 0.05
+and 0.10 injected in proportion to each window's expected offspring of learnable parents, which is
+where the model says the gain is. The simulated probabilities are published before S3 starts, and
+one of them is a gate (S2(c)). No compute job was allowed in writing this document, so that
+simulation is not here.
+
+**The registration rule** (stage S6). The registration states the power of the test read at the
+*shrunk* validation estimate `ĝ_V − SE_V`, taking the test period's standard error to be no
+smaller than the validation period's; no credit is taken for the longer test period, because two
+sequences dominate it. Registration is refused if that power is below 0.5, which is the condition
+`ĝ_V ≥ 2.96 SE_V`. It also states the bound a null would give, `1.96 SE`. A refusal publishes the
+validation result with both numbers.
 
 ### 8.4 Consistency tests on simulated catalogues
 
-For E0, E1, E2 and RP-ETAS-I: 10,000 recorded-event catalogues per issue day; the catalogue-based
-number, spatial, magnitude and pseudo-likelihood tests and the calibration test (uniformity of the
-observed quantiles across days). Pass rates are reported over the whole period and inside the
-El Mayor–Cucapah and Ridgecrest windows.
+For E0, E1, E2, C★ and RP-ETAS-I: 10,000 recorded-event catalogues per issue day; the
+catalogue-based number, spatial, magnitude and pseudo-likelihood tests and the calibration test
+(uniformity of the observed quantiles across days). Pass rates are reported over the whole period
+and inside the El Mayor–Cucapah and Ridgecrest windows.
 
 Two rules guard against a hollow pass:
 
 - **A wider forecast passes the number test more easily.** Latent productivity widens the count
   distribution. So calibration is judged by the uniformity test and sharpness by the log score;
   a higher pass rate alone is never reported as an improvement.
-- **Every test ships its power** (ADR-0055 decision 4): the rejection rate of each test when E2's
+- **Every test ships its power** (ADR-0055 decision 4): the rejection rate of each test when C★'s
   forecasts are scored on catalogues simulated from RP-ETAS-I at its fitted parameters, and the
   reverse. A test that cannot tell the two models apart has not been passed by either.
 
 pyCSEP remains the scorer of record (ADR-0010, ADR-0061). If its per-catalogue Python loop is too
-slow for 8 × 10⁷ catalogues per model, vectorised statistics are written and must reproduce
+slow for about 10⁸ catalogues per model, vectorised statistics are written and must reproduce
 pyCSEP's on 50 sampled days before they are trusted.
 
 ### 8.5 Declared secondary analyses
@@ -759,12 +1135,16 @@ Run whatever the primary shows, and reported with it:
 1. Mc(x, t) from T2 in place of Mc(t), for every model at once.
 2. The curve raised and lowered by 0.3 magnitude units. A conclusion that changes sign is reported
    as depending on the completeness law.
-3. Soft detection: a two-parameter detection function replacing the hard mask, given to E2 and to
-   RP-ETAS-I alike, on all events above `m_ref`.
+3. Soft detection: a two-parameter detection function replacing the hard mask, given to E2, to the
+   comparators and to RP-ETAS-I alike, on all events above `m_ref`.
 4. Sources restricted to `m ≥ m_ref + 0.5` with unchanged targets, to see whether any gain comes
    from small events.
-5. The published detection-probability ETAS-I (`lmizrahi/petai`, MIT) on ComCat_25 as an external
-   reference, **if** it fits in memory here, which is unverified. Not blocking.
+5. E2 with **all** parameters refitted every 30 days on ComCat_25, as the published comparisons
+   do, **if** rented compute is approved (§ 9). C1 is the affordable stand-in, and how far it
+   falls short of a full refit is otherwise unknown.
+
+The published detection-probability model is no longer in this list. The first version had it
+here as "not blocking". It is now contrast 3 of § 8.2 and decides the wording of any claim.
 
 ## 9. Compute plan for one 16 GB laptop
 
@@ -779,50 +1159,76 @@ Sizes [repo, benchmark files as counted in `DENSE_BENCHMARK.md`]:
 | SCEDC_20 | 117,290 | 130,424 | 8.5 × 10⁹ | 2,191 | 14,351 |
 | WHITE_06 | 34,556 | 58,636 | 1.7 × 10⁹ | 1,461 | 26,914 |
 
+The SCEDC_20 and WHITE_06 rows use the benchmark's own splits. Under § 8.1 SCEDC_20's test period
+is 2007–2020 (4,748 issue days) and WHITE_06 is not used before the registered read. SCEDC_20's
+test-event count under the new split is deliberately not counted: counting it reads data past
+the cut.
+
 **Memory.** Pairs are never stored. A chunk of 2 × 10⁶ pairs with ten float64 columns is 160 MB.
 Per-source state (`N_j`, `L_j`, `M_j`, cached masses) is tens of megabytes. Target: peak resident
 memory under 8 GB in every stage.
 
-**One likelihood pass.** Assume the 100 km rule keeps 10–30 % of pairs on the two regional sets and
-all of them on WHITE_06, whose whole region is smaller than the radius. At an assumed 40 ns per
-retained pair in compiled code: roughly 20–50 s single-threaded on ComCat_25, 35–100 s on SCEDC_20,
-70 s on WHITE_06. E2's pass parallelises over the laptop's cores; RP-ETAS-I's does not.
+**One likelihood pass.** Assume the 100 km rule keeps 10–30 % of pairs on the two regional sets.
+At an assumed 40 ns per retained pair in compiled code: roughly 20–50 s single-threaded on
+ComCat_25 and 35–100 s on SCEDC_20 over all their events, and proportionally less on the pre-cut
+periods that every stage before S6 uses. **The 40 ns is untimed, and it has to cover more than a
+kernel product.** In a filter pass every retained pair also needs `L_j(t_i)`, an incomplete-gamma
+evaluation. The plan is to tabulate `H` on a log-time grid once per pass and interpolate, with the
+interpolation error held to stage S1's gate (b). If that does not hold, the unit cost rises
+several-fold and every figure below rises with it. Stage S1(f) times it. E2's pass parallelises
+over the laptop's cores; a filter pass (C2, C3, RP-ETAS-I) does not.
 
-**Fits.**
+**Fits.** In **core-hours**. Elapsed time is core-hours divided by the number of cores a parallel
+pass actually uses, and by one for a sequential pass.
 
-| Work | Passes | Laptop-hours |
+| Work | Passes | Core-hours |
 |---|---|---|
-| E2, three datasets, training and training+validation | 6 fits × 300 parallel passes | 5–20 |
-| RP-ETAS-I, three datasets, both periods, with controls (R3, R1b, shuffle, noq, R4) | about 30 fits × ≤ 400 sequential passes | 60–250 |
-| E0 and E1 through the pinned package | 6 fits each | **unknown** — see below |
+| E2, two datasets, three fitting periods (D-fit, training, training plus validation) | 6 fits × 300 parallel passes | 10–40 |
+| C1, C2 and C3, the same six | about 130 sequential passes a set for C2 and C3 together; C1 negligible | 5–20 |
+| RP-ETAS-I levels 1 and 2 with R1b, shuffle and noq, the same six | about 20 fits × (300 sequential + 100 parallel) passes | 50–200 |
+| § 11's experiment | see § 11 | 50–100 |
+| E0 and E1p through the pinned package | 6 fits each | **unknown** — see below |
+| P on ComCat_25 | 2 fits at the authors' 23 h per single-core inversion [source] | about 46, if it fits in memory |
 
 The package fits are the risk. The benchmark reports 9.0 h (ComCat), 13.7 h (SCEDC_20) and 3.9 h
 (White) for plain ETAS on a 32-core server CPU [source], and the package builds its pair table in
 memory. Whether SCEDC_20's table fits in 16 GB is **unverified**. Upstream 4.0 reports its example
 inversion about eight times faster than before [source]; this repository pins 3.0.0, and moving the
 pin is an ADR. Options if SCEDC_20 does not fit, in order of preference: use SCEDC_25 as the
-southern Californian primary; fit E1 with this design's own engine once it has reproduced the
-package on the smaller sets, recorded by ADR as a change to the baseline of record; rent a machine.
+southern Californian sensitivity set; fit E1 with this design's own engine once it has reproduced
+the package on the smaller sets, recorded by ADR as a change to the baseline of record; rent a
+machine.
 
-**Simulation.** 8.4 × 10⁷ catalogues and about 6.4 × 10⁸ simulated events per model over the three
-test periods. The stock simulator cannot do this: at the benchmark's reported median of 85 s per
-100 catalogues per day [source], ComCat_25 alone is about 11,000 hours. A batched simulator that
+**Simulation.** About 9.5 × 10⁷ catalogues per model over the two test periods of § 8.1 (4,764 and
+4,748 issue days) [arith]; the number of simulated events is of order 10⁹ and was not recomputed
+for the new split. The stock simulator cannot do this: at the benchmark's reported median of 85 s
+per 100 catalogues per day [source], ComCat_25 alone is about 11,000 hours. A batched simulator that
 advances all 10,000 catalogues per array pass handles about 5 × 10⁴ events on an ordinary ComCat
 day; at an assumed 0.05–0.5 s per day that is 0.1–1.2 h per model for ordinary days.
 Ridgecrest-class days can reach 10⁷ simulated events and are processed in batches under the memory
-target. Budget: 6 h per model, four models. Storage: counts, cell sums and quantiles only — a few
-gigabytes.
+target. Budget: 6 h per model, five models (E0, E1, E2, C★ and RP-ETAS-I). Storage: counts, cell
+sums and quantiles only — a few gigabytes.
 
-**Total.** About 100–300 laptop-hours spread over the stages, plus the package fits.
+**Total.** Roughly 200–450 core-hours over the stages if every stage runs, simulation included,
+plus the package fits [arith]. If the S2 gate stops level 1: about 15–60, or 60–110 with the
+published model. The first version said "100–300 laptop-hours" and, for § 11, "one laptop-day".
+The second was wrong, and the first blurred an hour of one core with an hour of the laptop.
 
-**Paid compute.** None is proposed. Two contingencies would need the owner's approval first, and
-neither figure is a quote:
+**Paid compute.** None is proposed. Three contingencies would need the owner's approval first, and
+no figure is a quote:
 
 - one day of a 64 GB, 16-vCPU cloud instance for the SCEDC_20 package fit, at an assumed
   US$0.5–1 per hour: **about US$12–25**;
-- the published detection-probability model on three datasets at the authors' 23 h per single-core
-  inversion [source]: feasible here over three days if memory allows, or **about US$15–50** on a
-  rented machine under the same assumption.
+- the published detection-probability model (P) on ComCat_25, two fits at the authors' 23 h per
+  single-core inversion [source]: feasible here over two days if memory allows, which is
+  unverified; otherwise one day of the same instance, **about US$12–25**. Without P no result
+  here may be described as beating ETAS-I (§ 8.2);
+- E2 with all parameters refitted every 30 days over ComCat_25's test period, as the published
+  comparisons do: 159 inversions [arith: 4,764 days / 30]. At the benchmark's 9.0 h on a 32-core
+  server [source] that is about 1,400 server-hours; at an assumed US$1.5–3 per hour for such a
+  machine, **about US$2,100–4,300**. If upstream 4.x's reported eightfold speed-up held on this
+  catalogue it would be about US$270–540, and warm-starting each refit from the last should cut
+  it further. Neither is tested. Not proposed; C1 stands in for it.
 
 If the simulator misses its timing target the remedy is fewer issue instants (a pre-registered
 7-day schedule), not rented machines.
@@ -830,22 +1236,31 @@ If the simulator misses its timing target the remedy is fewer issue instants (a 
 ## 10. Staged build
 
 Each stage ends in a number compared with a threshold fixed here. "Stop" means stop and publish
-what was measured, with its bound.
+what was measured, with its bound. No stage before S6 touches an event at or after 2007-01-01
+(§ 8.1), and only S4 and S5 touch the validation period.
 
 | Stage | Builds | Proceed only if | Otherwise |
 |---|---|---|---|
-| **S0** Preconditions (about a week) | Numerical regression of the pinned variable-completeness inversion against upstream 4.1.0 on the ADR-0066 fixture. The capped source weight of § 4.3 checked on 2,000 synthetic catalogues with the generator of proposed ADR-0073. The ADRs of § 13 | (a) no fitted parameter differs by more than 1 % relative and b by more than 0.01 between pinned and upstream; (b) issuance ratio with the capped weight within 0.02 of 1 **and** within 3 standard errors, for `0 < Δ ≤ 1` and, now that the variance is finite, for `Δ > 1` | (a) re-pin by ADR and withdraw the ADR-0066 fixture table before anything else; (b) no cap means no finite-variance simulation: stop |
-| **S1** Scoring engine (2–3 weeks) | Recorded-event score for E0 and E1; compensator; pair sums; leakage tests | (a) per-event log rates equal to the pinned package's to 1e-8 relative at `Δ ≡ 0` on the fixture; (b) doubling every quadrature order moves the score by less than 1e-4 nats per event; (c) far-field lumping error below 1e-3 in `ln Λ` on 1,000 random targets against brute force; (d) perturbing any event at or after `t` leaves `Λ(t)` bit-identical; (e) on 200 thinned synthetic catalogues, E1 with `η` fitted on the first 80 % has a held-out compensator ratio within 0.005 of 1 and within 3 standard errors, and time-rescaling KS rejections at the 0.05 level in 2–9 % of catalogues; (f) one pass on SCEDC_20 development data in under 120 s with peak memory under 8 GB | fix; for (f), tighten the cutoff and re-pass (c), or replace SCEDC_20 by SCEDC_25 |
-| **S2** References and power (1–2 weeks) | E0, E1, E2 fitted on training, scored once on validation, on the three primary sets. The per-sequence E1-against-E0 table. Measured `s` and MDE | (a) positive control: on 20 synthetic catalogues with at least 10 % of events removed by the declared law, E1 beats E0 with an interval excluding zero and recovers at least 50 % of E0's loss against the true model; (b) the measured MDE of the E2-against-E1 contrast, widest block length, is at most 0.05 nats per event on at least one primary set | (a) E1 is not a working incompleteness baseline: stop and repair it; (b) no dataset can certify an effect at the top of the planning range: **stop the track here** and publish the E0/E1/E2 measurement with its bounds |
-| **S3** The decisive experiment (about a week) | § 11 | § 11's rule says proceed | stop and publish the bound |
-| **S4** Honest fit (about a week) | Levels 1 and 2 fitted on training, scored once on validation, with every control | (a) gain over E2 positive on ComCat_25 and on one other primary set, with every block length excluding zero on at least one; (b) R3 beats R3-shuffle and R1b, the interval of each difference excluding zero on at least one set; (c) the fitted α under RP-ETAS-I is not below E2's; (d) on the two synthetic controls no gain: upper 95 % bound below 0.005; (e) `M_j` clip binds on under 1 % of events | stop. A gain that survives (a) and fails (b) or (d) is published as an artefact with its mechanism |
-| **S5** Simulator and consistency tests on validation (2–3 weeks) | Batched simulator; recorded-event thinning; tests; power | (a) median time per issue day at most 0.5 s for 10,000 catalogues on ComCat_25, peak memory under 8 GB; (b) simulated mean count within 2 % of the deterministic count and within 3 standard errors; (c) the filter scored on 200 catalogues simulated from the latent-variable model: KS rejections in 2–9 %; (d) vectorised statistics reproduce pyCSEP's on 50 days to within Monte Carlo error; (e) RP-ETAS-I's validation pass rate on each of the number, spatial and pseudo-likelihood tests not more than 2 percentage points below E2's, and its calibration test not rejected where E2's is not | (a) move to the 7-day schedule; (c) adopt the frozen fallback of § 7.3 and repeat S4 with it; (e) not registered — publish the validation result as a likelihood gain that fails consistency |
-| **S6** Registration and the single test read (about a week) | The registration of § 12 committed and pushed; refit on training plus validation; one read of the test period | registration is refused if the measured MDE for the RP-against-E2 contrast on the dataset exceeds 0.04 nats per event | publish the validation-period result with the MDE; do not read the test period for a claim that could not have been certified |
-| **S7** Extensions (conditional) | Level 3 background; the anisotropy question of § 14 | only after S6 has been read, each with its own registration | — |
+| **S0** Preconditions (about a week) | Numerical regression of the pinned variable-completeness inversion against upstream 4.1.0 on the ADR-0066 fixture. The capped source weight of § 4.3 checked on 2,000 synthetic catalogues with the generator of proposed ADR-0073. The calendar-cut loader and its test (§ 6). The ADRs of § 13 | (a) no fitted parameter differs by more than 1 % relative and b by more than 0.01 between pinned and upstream; (b) issuance ratio with the capped weight within 0.02 of 1 **and** within 3 standard errors, for `0 < Δ ≤ 1` and, now that the variance is finite, for `Δ > 1`; (c) the calendar-cut test passes on the real ComCat_25, SCEDC and WHITE_06 files | (a) re-pin by ADR and withdraw the ADR-0066 fixture table before anything else; (b) no cap means no finite-variance simulation: stop; (c) nothing else starts until it does |
+| **S1** Scoring engine (2–3 weeks) | Recorded-event score for E0, E1p and E1; compensator; pair sums; leakage tests | (a) per-event log rates equal to the pinned package's to 1e-8 relative at `Δ ≡ 0` on the fixture; (b) doubling every quadrature order, and halving the spacing of every interpolation table, moves the score by less than 1e-4 nats per event; (c) far-field lumping error below 1e-3 in `ln Λ` on 1,000 random targets against brute force; (d) perturbing any event at or after `t` leaves `Λ(t)` bit-identical; (e) on 200 thinned synthetic catalogues, E1 with `μ0`, `κ0` and the exponent `η` of § 4.3 fitted on the first 80 % has a held-out compensator ratio within 0.005 of 1 and within 3 standard errors, and time-rescaling KS rejections at the 0.05 level in 2–9 % of catalogues; (f) one pass on SCEDC_20's pre-cut data in under 120 s with peak memory under 8 GB, **and the measured cost per retained pair, incomplete-gamma work included, is written down and §§ 9 and 11 are re-costed from it** | fix; for (f), tighten the cutoff and re-pass (c), or replace SCEDC_20 by SCEDC_25 |
+| **S2** References, comparators, and the two gates on the challenger (2–3 weeks) | E0, E1p, E1, E2, C1, C2 and C3 fitted on D-fit and scored on D-score, ComCat_25 and SCEDC_20. E2 fitted on the whole training period (not scored on validation). P fitted on ComCat_25 training if it fits in memory. The per-sequence E1-against-E0 table. The effective number of windows and of sequences in D-score. The gate-chain simulation of § 8.3 | (a) positive control: on 20 synthetic catalogues with at least 10 % of events removed by the declared law, E1 beats E0 with an interval excluding zero and recovers at least 50 % of E0's loss against the true model; (b) **the ceiling gate**: at E2's fitted α/β, branching ratio and β on ComCat_25 training, the known-parentage ceiling of § 3.1 for parents with five or more expected direct aftershocks is at least 0.02 nats per event; (c) **the power gate**: in the gate-chain simulation, a true gain equal to that ceiling reaches a registered claim at least half the time | (a) E1 is not a working incompleteness baseline: stop and repair it; (b) **level 1 is not written**: publish the ladder, the comparators, the fitted α/β and the ceiling; (c) even the most the mechanism could deliver cannot be certified on this catalogue: stop the challenger and publish the same things with the simulated power. In both cases the reference measurement continues under the dense-benchmark registration, which this design does not own |
+| **S3** The decisive experiment (1–2 weeks of engineering, about 50–100 core-hours) | § 11, on synthetic catalogues and on D-fit / D-score only | § 11's rule says proceed | stop and publish the bound |
+| **S4** The validation read, part 1: the score (about a week) | The configuration frozen in S3, fitted on training (1981–1998), scored **once** on validation (1998–2007), with every comparator and control | (a) on ComCat_25, the primary contrast has power at least 0.5 at its shrunk estimate: `ĝ_V ≥ 2.96 SE_V` (§ 8.3); (b) on the two synthetic controls no gain: upper 95 % bound below 0.005; (c) the shuffled-history model scores below the real one | stop. A gain that passes (a) and fails (b) is published as an artefact with its mechanism. Nothing is refitted or reconfigured after this read |
+| **S5** The validation read, part 2: simulator and consistency tests (2–3 weeks) | Batched simulator; recorded-event thinning; tests; power. The models are the ones frozen before S4; S5 can stop the build and cannot change them | (a) median time per issue day at most 0.5 s for 10,000 catalogues on ComCat_25, peak memory under 8 GB; (b) simulated mean count within 2 % of the deterministic count and within 3 standard errors for E0, E1, E2, C1, C2 and RP level 1, and inside the bracket of § 7.4 for C3 and level 2; (c) E1, E2 and C★, each scored on 200 thinned catalogues simulated from its own full process: time-rescaling KS rejections in 2–9 %; (d) vectorised statistics reproduce pyCSEP's on 50 days to within Monte Carlo error; (e) RP-ETAS-I's validation pass rate on each of the number, spatial and pseudo-likelihood tests not more than 2 percentage points below C★'s or E2's, and its calibration test not rejected where theirs is not | (a) move to the 7-day schedule; (c) a reference that fails is a baseline defect: stop and repair it before any claim against it; (e) not registered — publish the validation result as a likelihood gain that fails consistency |
+| **S6** Registration and the single test read (about a week) | The registration of § 12 committed and pushed, carrying the measured power at the shrunk gain and the bound a null would give; refit on training plus validation (to 2007); one read of the test period, ComCat_25 and SCEDC_20 together | the rule of S4(a) held, and every OPEN field is closed | publish the validation-period result with the power and the bound; do not read the test period |
+| **S7** Extensions (conditional) | A WHITE_06 replication; level 3 background; the anisotropy question of § 14 | only after S6 has been read, each with its own registration | — |
 
-The thresholds 0.02 (relevance), 0.04 and 0.05 (power) are choices, anchored on the 0.027 nats per
-event that separates ETAS-I from ETAS in the one published measurement [source, arith]. They are
-fixed by the commit of this file and are not to be moved after a result is seen.
+The thresholds — 0.02 for relevance, 0.5 for power at the shrunk gain, one standard error for the
+S3 futility rule — are choices. They are fixed by the commit of this file and are not to be moved
+after a result is seen. § 8.3 says what the first is and is not based on.
+
+**What changed in this table, and why** (§ 16): S4's old condition (c), that the fitted α not fall
+below E2's, is gone, because the sign was never derived. S4's old conditions on two further
+significant contrasts are gone: one primary contrast per stage. The fixed refusal above an MDE of
+0.04 is replaced by a rule on power at the estimated gain. S5's filter check moved to S3 so that
+the choice between the filter and its fallback is made before validation is read. S4 and S5 are
+now two parts of one read by frozen models, where the first version let S3, S4 and S5 each act on
+the same validation period.
 
 A readout that is free once S2's fits exist, and is **not** a gate: among sources expected to have
 five or more direct aftershocks, the dispersion of the package's attributed counts against their
@@ -854,59 +1269,96 @@ whether over-dispersion is visible at all before any filter is written.
 
 ## 11. The cheapest decisive experiment
 
-**Question.** Once ETAS-I has reacted to the events it sees, does learning each sequence's
-productivity add information? ETAS-I already adapts: a productive sequence produces more events and
-each one raises the rate. No published number separates the two effects.
+**Question.** Once a hard-threshold ETAS-I has reacted to the events it sees, *and* has been given
+a simple way to adapt, does learning each source's productivity add information? ETAS-I already
+adapts: a productive sequence produces more events and each one raises the rate. A global or
+regional multiplier adapts further. No published number separates these effects from per-source
+learning.
 
-It needs stage S1's engine and the level-1 filter, about one to two engineering weeks beyond S1,
-and about **one laptop-day** of compute [arith]. No simulator for forecasting and no test-period
-data are involved.
+**It starts only if both S2 gates passed.** It needs S1's engine, S2's comparators and the level-1
+filter: one to two engineering weeks beyond S2, and about **50–100 core-hours** [arith, from § 9's
+untimed unit cost; Part A is about 40 of them]. On the laptop's performance cores that is two to
+four days, not the one the first version claimed. No forecasting simulator is involved. **No event
+at or after 2007-01-01 is involved, and no event of the validation period.**
 
-**Part A — synthetic ceiling.** Simulate 20 catalogues of about 20,000 events at each of two
-settings, α/β = 0.40 (the published California fit) and 0.78 (the ETAS-I fixture fit), both capped,
-both thinned by the declared law. One family has `W ≡ 1`; the other has **lognormal** `W` with
-coefficient of variation 1.05. Lognormal is deliberate: the model assumes gamma and should not be
-handed its own assumption. Fit E2's form and level 1 on the first 80 % of each; score the rest.
+**Part A — three synthetic truths, one setting.** At E2's fitted parameters on ComCat_25 training
+— the measured α/β, not the two assumed values of the first version — simulate 16 catalogues of
+about 20,000 events for each of three truths, all capped and all thinned by the declared law:
 
-**Part B — one-parameter profile on real development data.** ComCat_25 (train 1981–1998, validate
-1998–2007) and SCEDC_20 (train 1985–2005, validate 2005–2014). Profile `ψ` on the grid of § 6 with
-`(κ0, α)` refitted; score level 1, R1b, R3-shuffle and R3-noq once on validation.
+- **A1: `W ≡ 1`, isotropic kernel.** The negative control.
+- **A2: lognormal `W`, coefficient of variation 1.05, isotropic kernel.** Lognormal on purpose:
+  the model assumes gamma and should not be handed its own assumption.
+- **A3: `W ≡ 1`, elongated aftershock zones.** Parents above the learnable threshold scatter
+  their direct aftershocks about a line of random strike whose length follows a declared magnitude
+  scaling, with the same mass as the isotropic kernel. The confound control.
 
-**Part C — oracle ceiling.** Fit levels 1 and 2 **on the validation period itself**. This is
-deliberately leaky and is labelled so in every file it touches. For a family with fixed feature
-definitions and frozen parameters, no training procedure can score higher on that period than the
-maximum over parameters on that period. Compare it with the honest E2 (fitted on training) and with
-E2 fitted on validation.
+On each catalogue fit E2, C2, C3 and level 1 — all with the isotropic kernel — on the first 80 %
+and score the rest. Reported per arm: the fitted `ψ`; **the α shift (level 1's α minus E2's) and
+its standard error across catalogues**; level 1's gain over C★; and, on A2, the time-rescaling KS
+rejection rate of the filter scored on catalogues from its own model, which is the check of
+§ 7.3 item 2.
+
+**Part B — the filter on a training fold.** ComCat_25 (primary) and SCEDC_20 (sensitivity): fit on
+D-fit, score on D-score (1990–1998). Models: E2, C1, C2, C3, level 1, levels 1 and 2, and the
+controls R1b, R3-shuffle and R3-noq. One primary contrast, on ComCat_25: the better of the two RP
+configurations against C★. The configuration chosen here is the one frozen for S4.
+
+**Part C — oracle ceiling, on D-score.** Fit levels 1 and 2 **on D-score itself**. This is
+deliberately leaky inside the training period and is labelled so in every file it touches. For a
+family with fixed feature definitions and frozen parameters, no training procedure can score
+higher on a period than the maximum over parameters on that period. Compare it with the honest C★
+(fitted on D-fit) and with E2 fitted on D-score. The first version ran this on the validation
+period, which made validation a fitted period before it was a gate.
 
 **The rule, fixed by the commit of this file.**
 
 - **Stop** if any of these holds:
-  - Part A, lognormal family: the upper 95 % bound of the mean gain is below 0.02 nats per event at
-    **both** settings. Then ETAS-I's own feedback absorbs productivity scatter of the published
-    size, and that is the finding.
-  - Part A, `W ≡ 1` family: level 1 loses more than 0.001 nats per event, or fits `ψ > 0.1`. Then
-    the filter invents scatter and nothing downstream can be believed until it does not.
-  - Part B: the fitted `ψ` is at most 1/30 on both datasets.
-  - Part C: the oracle's gain over honest E2 is below 0.02 nats per event on both datasets. Then
-    nothing in this family, however trained, reaches the relevance threshold on those periods.
-  - Part B: the upper 95 % bound of level 1's honest gain, widest block length, is below 0.02 on
-    both.
-- **Proceed** to S4 if Part A passes, level 1's honest gain is positive on both datasets with every
-  block length excluding zero on at least one, and it beats both R1b and R3-shuffle.
-- **Otherwise undecided**: run Part B once on WHITE_06 and apply the same rules. Still undecided
-  means stop, with the oracle ceiling and the detectable effect published as the result.
+  - A1: level 1 loses more than 0.001 nats per event to E2, or fits `ψ > 0.1`. Then the filter
+    invents scatter and nothing downstream can be believed until it does not.
+  - A2: the upper 95 % bound of level 1's mean gain over C★ is below 0.02 nats per event. Then
+    ETAS-I's own feedback and a simple multiplier absorb productivity scatter of the published
+    size, and that is the finding. With 16 catalogues of about 4,000 scored events each, the bound
+    sits about 0.008 above the mean at the published exponents [arith, known-parentage
+    idealisation], so this rule fires when the mean gain is below about 0.012.
+  - A2: the filter's KS rejection rate on its own model's catalogues is outside 2–9 % **and** the
+    frozen fallback of § 7.3 also fails the gain rule above. If only the filter fails, the
+    fallback becomes the model and Parts B and C are run with it.
+  - Part B: the profile's maximum is at `ψ = 0` on ComCat_25.
+  - Part B, futility: on ComCat_25 the primary contrast's estimate is below one standard error
+    (`ĝ_D < SE_D`, from the wider of the block and sequence intervals). With no true gain this
+    stops the build 84 times in 100; at a true gain of two standard errors it stops it 16 times
+    in 100 [arith].
+  - Part B: the shuffled-history model scores at least as high as the real one. That is a defect,
+    not a finding.
+  - Part C: the oracle's gain over the honest C★ is below 0.02 nats per event on ComCat_25. Then
+    nothing in this family, however trained, reaches the relevance threshold on that period.
+- **A3 does not stop the build. It decides what may be said** (§ 4.7).
+- **Proceed** to S4 otherwise, with the RP configuration and the filter-or-fallback choice frozen.
+- There is no "undecided" branch. The first version had one, and it reran Part B on WHITE_06,
+  every event of which lies after the cut.
 
-**Limits.** The ceiling holds for these features, with frozen parameters, on these two periods. It
-does not bound a different family or weekly refitting. ComCat_25 and SCEDC_20 overlap heavily, so
-agreement between them is one confirmation, not two. The experiment can kill the idea; passing it
-supports nothing beyond permission to continue.
+**What was removed.** The first version stopped if the upper 95 % bound of the honest gain was
+below 0.02 on both datasets. With an estimate of exactly zero that needs `s < 0.078` on ComCat_25
+and `s < 0.041` on SCEDC_20, against a middle planning value of 0.10 [arith]: it could not fire.
+It is replaced by the futility rule above, which can. The first version's proceed rule asked for
+two further significant contrasts (over R1b and over the shuffle); they are now reported without a
+significance requirement.
+
+**Limits.** The oracle ceiling holds for these features, with frozen parameters, on one eight-year
+fold. It does not bound a different family. SCEDC_20 is a sensitivity analysis on largely the same
+earthquakes, so agreement with ComCat_25 is one result, not two. How many large sequences D-score
+holds is untested until S2 counts them; if it is a handful, Part B is weak in both directions and
+its standard error will say so. The experiment can kill the idea; passing it supports nothing
+beyond permission to continue.
 
 ## 12. Draft pre-registration
 
 Nothing under `experiments/` was created. The block below has open fields and would not pass
 `validate-prereg`. Under ADR-0056 decision 6 any registration on this benchmark is **weak**: the
 data is public, predates every possible registration, and its test period contains two of the most
-studied sequences in California.
+studied sequences in California. § 16 records one further weakness specific to this repository:
+counts and completeness diagnostics for 2007–2017 have already been computed from SCEDC and
+WHITE_06.
 
 ```yaml
 # ============================================================================================
@@ -914,12 +1366,14 @@ studied sequences in California.
 # open fields, and no result may cite it. Copy it into experiments/<id>/preregistration.yaml
 # only after stages S0-S5 of docs/FORECASTER_DESIGN.md have passed and every OPEN field is closed.
 # ============================================================================================
-experiment_id: rp-etas-i-vs-etas-i-star-comcat25          # OPEN
+experiment_id: rp-etas-i-vs-adaptive-etas-i-star-california      # OPEN
 hypothesis: >-
   On the recorded events of the EarthquakeNPP ComCat_25 test period (2007-01-01 to 2020-01-17),
-  RP-ETAS-I (levels 1 and 2, parameters frozen after one refit on 1981-2007) has positive
-  recorded-event log-score gain per event over ETAS-I* (E2) fitted on the same data by the same
-  recipe.
+  RP-ETAS-I (configuration frozen at stage S3; parameters frozen after one refit on 1981-2007) has
+  positive recorded-event log-score gain per event over the best of four hard-threshold ETAS-I
+  comparators fitted on the same data by the same recipe: ETAS-I* frozen (E2); E2 with mu0 and
+  kappa0 re-estimated every 30 days from past data (C1); E2 with one global online productivity
+  multiplier (C2); E2 with a regional online productivity multiplier (C3).
 arm: >-
   OPEN. The verdict uses a continuous-time point-process log score, for which no scorer is
   registered (ADR-0055 decision 2 would report NOT_IMPLEMENTED). The consistency tests use the
@@ -931,28 +1385,49 @@ magnitude_scale: >-
   OPEN. The benchmark publishes no magnitude type. See ADR-0075 (proposed, dense worktree) item 4.
 lead_time: 0d
 horizon: 1d                                                # issued 00:00 UTC daily
+calendar_cut: >-
+  2007-01-01T00:00:00Z across every Californian catalogue. No fit, score, oracle, curve check,
+  hyperparameter choice or gate used any event at or after it before this file's commit. Known
+  exposure, recorded in FORECASTER_DESIGN.md section 16: event counts, effective-window counts and
+  completeness recovery ratios for SCEDC 2005-2014 and WHITE_06 2009-2017 were computed in the
+  dense-benchmark analysis; no model was fitted or scored on them.
 scoring_rule: >-
   Paired recorded-event log-score gain per target event on the domain m >= Mc(t), pooled over
-  30-day windows, compensator differences included (FORECASTER_DESIGN.md section 5.5). 95 percent
-  circular moving-block bootstrap over windows at block lengths 1, 2, 3, 5 and 8 (ADR-0065).
-  Targets, input catalogue, beta, m_max and Mc(t) are identical for every model. Temporal and
-  spatial parts reported separately; the magnitude part cancels by construction.
+  30-day windows, compensator differences included (FORECASTER_DESIGN.md section 5.5). The
+  comparator is the highest-scoring of E2, C1, C2 and C3 on the test period, re-chosen inside
+  every bootstrap replicate. 95 percent circular moving-block bootstrap over windows at block
+  lengths 1, 2, 3, 5 and 8 (ADR-0065), and a second interval resampling whole sequences; the wider
+  is the result. Targets, input catalogue, beta, m_max and Mc(t) are identical for every model.
+  Temporal and spatial parts reported separately; the magnitude part cancels by construction.
 reference_baseline: >-
-  ETAS-I* (E2): recorded-event ETAS-I with a training-fitted Mc(t) curve, a training-period
-  smoothed background and a calibration exponent. Reported beside it and not used for the
-  verdict: recorded-event ETAS-I with the declared Helmstetter curve (E1), and plain ETAS from
-  lmizrahi/etas at the pinned commit (E0).
+  For the verdict: the best of E2, C1, C2 and C3. Reported with equal prominence and not used for
+  the verdict: package ETAS-I as fitted under ADR-0066 with the declared Helmstetter curve,
+  unpolished (E1p, the ADR-0059 reference); the published detection-probability ETAS-I
+  (lmizrahi/petai) if it was run (OPEN: state whether it was); recorded-event ETAS-I (E1); plain
+  ETAS from lmizrahi/etas at the pinned commit (E0).
+claim_wording: >-
+  "Beats ETAS-I" may be written only if the interval for the gain over the published
+  detection-probability model also excludes zero. Otherwise: "beats a hard-threshold ETAS-I
+  variant (ETAS-I*) and its adaptive versions", with the published model's score or the statement
+  that it was not run.
 completeness: >-
-  Mc(t) only, coefficients (OPEN) fitted on 1981-1998 and checked on 1998-2007. This is the
+  Mc(t) only, coefficients (OPEN) fitted on 1981-1990 and accepted on 1990-1998. This is the
   weaker version the roadmap permits; the Mc(x, t) rerun is a declared secondary analysis.
-predicted_signatures:
-  - fitted alpha under RP-ETAS-I is not below fitted alpha under E2
-  - the gain of RP level 1 exceeds that of the shuffled-history control and of E2 with alpha = beta
+reported_not_predicted:
+  - fitted alpha under RP-ETAS-I minus fitted alpha under E2, with its standard error
+  - the gain over each of E2, C1, C2, C3, and over E2 with alpha = beta
+  - the shuffled-history control, as a defect check
+  - how often each side of the level-2 clip binds
 consistency_tests: >-
-  10,000 recorded-event catalogues per issue day for E0, E1, E2 and RP-ETAS-I; catalogue-based
-  number, spatial, magnitude and pseudo-likelihood tests and the calibration test, alpha 0.05;
-  pass rates over the whole period and within the El Mayor-Cucapah and Ridgecrest windows
-  (OPEN: window definitions); each test's power against the other model reported.
+  10,000 recorded-event catalogues per issue day for E0, E1, E2, the best comparator and
+  RP-ETAS-I; catalogue-based number, spatial, magnitude and pseudo-likelihood tests and the
+  calibration test, alpha 0.05; pass rates over the whole period and within the El Mayor-Cucapah
+  and Ridgecrest windows (OPEN: window definitions); each test's power against the other model
+  reported.
+sensitivity_read_in_the_same_read: >-
+  SCEDC_20 under this repository's split (train 1985-1998, validate 1998-2007, test 2007-2020),
+  which is not the benchmark's. Largely the same earthquakes as ComCat_25. It cannot rescue or
+  overturn the verdict; a sign disagreement is reported as a dependence on network and threshold.
 as_of: OPEN                                         # the dense draft uses 2026-07-14T18:04:55Z
 data_vintage: >-
   Datasets/ComCat/ComCat_catalog.csv at EarthquakeNPP commit 26d18048 (OPEN: full sha256). Per-event
@@ -962,85 +1437,117 @@ statistical_power:
   alpha: 0.05
   target_power: 0.8
   effect: >-
-    OPEN. To be the measured minimum detectable effect from the 1998-2007 validation period at
-    the widest block length. Planning value 0.037 nats per event if the between-window standard
-    deviation is 0.10, which is an assumption. Registration is refused if the measured value
-    exceeds 0.04.
+    OPEN. Three numbers, all measured on the 1998-2007 validation period: the validation estimate
+    and its standard error (wider of block and sequence intervals); the power of this read at the
+    shrunk estimate (estimate minus one standard error), taking the test standard error to be no
+    smaller than the validation one; and the bound a null would give (1.96 standard errors).
+    Registration is refused if that power is below 0.5.
 failure_criterion: >-
-  Any one of: (1) the block-bootstrap interval for the gain over E2 includes or lies below zero at
-  any of the five block lengths; (2) RP-ETAS-I's daily pass rate on the number, spatial or
-  pseudo-likelihood test is below E2's over the whole test period, or within the El Mayor-Cucapah
-  window, or within the Ridgecrest window; (3) the shuffled-history control gains as much as the
-  model. Then RP-ETAS-I is not shown to beat ETAS-I* on this catalogue, and the result is
-  published with its minimum detectable effect and the per-sequence table.
+  Any one of: (1) the interval for the gain over the best comparator includes or lies below zero
+  at any of the five block lengths or in the sequence-level interval; (2) RP-ETAS-I's daily pass
+  rate on the number, spatial or pseudo-likelihood test is below the best comparator's or E2's
+  over the whole test period, or within the El Mayor-Cucapah window, or within the Ridgecrest
+  window; (3) the shuffled-history control scores at least as high as the model. Then RP-ETAS-I is
+  not shown to beat an adaptive hard-threshold ETAS-I on this catalogue; the best comparator is
+  adopted as the reference, and the result is published with its bound and the per-sequence table.
 secondary_analyses_declared:
   - Mc(x, t) from T2 in place of Mc(t), all models
   - the Mc(t) curve shifted by plus and minus 0.3
-  - soft detection given to E2 and to RP-ETAS-I
+  - soft detection given to E2, the comparators and RP-ETAS-I
   - sources restricted to m >= 3.0 with unchanged targets
+  - E2 with all parameters refitted every 30 days, if rented compute was approved
   - the issued Bayes mixture, with the ln 2 bound asserted
   - a deliberately leaky fit, labelled as an ablation
 test_data_paths: []                                 # OPEN: DVC pointer, committed after this file
 ```
 
-Companion registrations for SCEDC_20 and WHITE_06 would differ only in region, dates, thresholds
-and vintage.
+There is no separate companion registration for SCEDC_20: it is read in the same read, as a
+sensitivity analysis. A WHITE_06 replication would be a later file of its own (§ 8.1).
 
 ## 13. Decisions this design needs before work starts
 
-None of these is made by this document.
+None of these is made by this document. Items 6 to 8 are new in the revision.
 
 1. **A recorded-event log score for ETAS-I.** Proposed ADR-0073 decision 2 refuses an ETAS-I
    likelihood, correctly. This design needs a differently named, differently scoped quantity
    (§ 5.2) admitted by ADR, with the plug-in's measured bias written into the same ADR.
 2. **A capped source weight, and `α ≥ β` permitted under it** (§ 4.3). Proposed ADR-0073 decisions
-   3 and 4 refuse both. The capped form is derived here and unchecked.
+   3 and 4 refuse both. The capped form is derived here and unchecked. If `α ≥ β` is permitted and
+   a fit lands there, the uncapped package ETAS-I (E1p) cannot be scored and contrast 2 of § 8.2
+   has no reference; the ADR has to say what replaces it.
 3. **Thinning simulated catalogues to recorded events for consistency tests** (§ 7.1 step 5).
    Proposed ADR-0073 defers it because it changes what a forecast grid means. For a recorded-event
    claim it is required.
 4. **The T5 success criterion.** Proposed replacement, for the roadmap's owner to accept, change or
-   reject: *a block-bootstrap interval excluding zero at every block length on ComCat_25 and on at
-   least one of SCEDC_20 and WHITE_06, the third not significantly negative, with consistency pass
-   rates at or above ETAS-I★'s including the two named sequences; all three sets stated to be
-   Californian and overlapping.* Also for decision: whether to ask SCEDC for an explicit grant on
-   the QTM catalogue.
+   reject: *on ComCat_25, a gain over the best adaptive hard-threshold ETAS-I comparator whose
+   interval excludes zero at every block length and at sequence level, with consistency pass rates
+   at or above the comparator's including the two named sequences; SCEDC_20 read alongside as a
+   sensitivity analysis on the same earthquakes; the words "beats ETAS-I" reserved for a result
+   that also beats the published detection-probability model.* Also for decision: whether to ask
+   SCEDC for an explicit grant on the QTM catalogue.
 5. **A registered scorer for the point-process log score** (ADR-0055 decision 2), and whether the
    pin on `lmizrahi/etas` moves to 4.1.0 for speed and seeded simulation, which changes the
    baseline of record and is its own ADR.
+6. **The calendar cut, and who reads the test period first.** The cut of § 8.1 departs from the
+   benchmark's SCEDC split and from the split policy of proposed ADR-0075 in the dense worktree; it
+   needs to be adopted there too, or the two will disagree. Separately, the dense-benchmark draft
+   registration (ETAS-I against ETAS on ComCat_25) reads the **same** 2007–2020 test period. If
+   that read happens first, this design's registration is written by people who have seen where
+   the references fail in the test period, and it is weaker for it. Either the two are read in one
+   registered read, or the later registration says in its own text that a reference read preceded
+   it.
+7. **The relevance threshold.** 0.02 nats per event is this design's proposed decision value
+   (§ 8.3). It drives the S2 ceiling gate, so the owner should confirm or replace it before S2.
+8. **Rented compute for the published model and for full periodic refits** (§ 9). Without the
+   first, no result here can be described as beating ETAS-I. Without the second, C1 stands in for
+   what the published comparisons do, and the gap is unknown.
 
 ## 14. How this most likely fails
 
 In order of likelihood [judgement].
 
-1. **ETAS-I already does most of it.** Many small events jointly track a sequence's activity. If α
-   stays low when `ψ` is freed, the learnable parents are a fraction of a per cent of events and the
-   ceiling is about 0.007 nats per event [arith]. Part A of § 11 is built to find this in a day.
-2. **Real but too small to certify.** A gain of 0.02 is below the planning MDE on every dataset
-   unless the between-window spread is under about 0.05. The outcome is then "positive, interval
-   includes zero", which is not a win and is not reported as one.
-3. **Productivity is not constant within a sequence.** Han, Mizrahi & Wiemer report sequences that
+1. **The ceiling gate fires.** If ComCat_25's fitted α/β is near the published 0.41–0.46, parents
+   that can be learned one at a time are about half a per cent of events and the most they can be
+   worth is 0.014–0.022 nats per event [arith]. Level 1 is then never written. This is the base
+   case.
+2. **A simple comparator takes the gain.** Whatever a frozen E2 loses over years is recovered by
+   re-estimating two parameters or by one multiplier, and the per-source filter adds nothing
+   measurable beyond it. The comparator is then the result.
+3. **ETAS-I already does most of it.** Many small events jointly track a sequence's activity.
+   Part A's arm A2 is built to find this.
+4. **Real but too small to certify.** § 8.3: a true gain of 0.02 reaches a claim about 2 times in
+   100 at a between-window spread of 0.10. The outcome is then "positive, interval includes zero",
+   which is not a win and is not reported as one; and a null there does not exclude 0.02 either.
+5. **`ψ` measures the kernel, not the earthquakes.** Aftershock zones are elongated and the kernel
+   is isotropic, so children are credited to the wrong parent and a per-source multiplier absorbs
+   the error. Part A's arm A3 measures this. If it happens, the next thing to build is an
+   event-specific elliptic kernel — **given to E2 first**, because it is a baseline question
+   before it is a challenger question.
+6. **Productivity is not constant within a sequence.** Han, Mizrahi & Wiemer report sequences that
    switch from under- to over-estimation. A fixed `W_j` then reacts late and overshoots. A
    forgetting factor on `N_j` and `L_j` is the obvious patch and an obvious way to overfit; it is
    not in this design.
-4. **Wrong attribution.** The kernel is isotropic and aftershock zones are not, so children are
-   credited to the wrong parent and `N_j` is corrupted. If S4's spatial part is flat while
-   attribution errors are visible, the next thing to examine is an event-specific elliptic kernel —
-   **given to E2 first**, because it is a baseline question before it is a challenger question.
-5. **Incompleteness leaks into productivity.** If the fitted curve is still too high, exposure is
+7. **Pooling is one-sided.** At a near-critical fit the field can lower productivity but barely
+   raise it (§ 4.4). If the regions that matter are the unusually productive ones, level 2 and C3
+   cannot follow them.
+8. **Incompleteness leaks into productivity.** If the fitted curve is still too high, exposure is
    too small early in a sequence and `Ŵ_j` is too large. R3-noq and the ± 0.3 shift are the checks.
-6. **A consistency pass that is only width.** § 8.4.
-7. **The baseline moves.** If S0 finds the pinned inversion differs from upstream, or the fitted
-   curve changes E1 materially, every difference is re-measured from S2.
+9. **A consistency pass that is only width.** § 8.4.
+10. **The baseline moves.** If S0 finds the pinned inversion differs from upstream, or the fitted
+    curve changes E1 materially, every difference is re-measured from S2.
 
-**What a null publishes.** Not "we saw nothing": the E0/E1/E2 gains per sequence on dense
-catalogues; the synthetic ceiling for productivity scatter of the published size at two values of
-α/β; the oracle ceiling on two real validation periods; and the detectable effect at which each
-was measured.
+**What a null publishes.** Not "we saw nothing": the E0, E1p, E1 and E2 gains per sequence on a
+dense catalogue; what three simple adaptive devices add to a frozen hard-threshold ETAS-I; the
+fitted α/β and the ceiling it implies; if S3 ran, the synthetic gain under three truths and the
+oracle ceiling on a real fold; and the power and the bound at which each was measured. § 8.3 says
+in advance how tight that bound can be: below the relevance threshold only if the between-window
+spread is under about 0.08.
 
 **What a success would and would not be.** It would be "a hierarchical ETAS with online latent
-productivity beats a strengthened ETAS-I, by this much, on these Californian catalogues". It would
-not be a machine-learning result in the sense the roadmap's framing has in mind, and it would not
-by itself discharge or trigger T5's abandon condition, which is about whether gains *over plain
+productivity beats a strengthened hard-threshold ETAS-I and three adaptive versions of it, by this
+much, on Californian catalogues", and "beats ETAS-I" only under the wording rule of § 8.2. It
+would not be a machine-learning result in the sense the roadmap's framing has in mind, and it would
+not by itself discharge or trigger T5's abandon condition, which is about whether gains *over plain
 ETAS* survive ETAS-I. Stage S2's measurement bears on that condition directly; this model bears on
 what, if anything, lies beyond it.
 
@@ -1077,6 +1584,16 @@ what, if anything, lies beyond it.
   large ones; it does not state the forecast comparison attributed to the paper in the design
   briefs, and that comparison is not relied on here.
 
+**Opened or re-opened on 2026-12-24 for the revision** (all through the summarising fetch):
+
+- Hainzl et al. (2008), BSSA 98(4), electronic supplement to article 2007256 —
+  <https://www.seismosoc.org/Publications/BSSA_html/bssa_98-4/2007256-esupp>. `single-study`.
+  Only the supplement page was read, not the article.
+- Mizrahi, Nandan & Wiemer (2021), the ar5iv page above, read again in two parts for its
+  parameter table, its training protocol and its significance statements.
+- The flETAS paper above, for how often parameters were re-estimated.
+- The EGU26-12197 abstract above, for what it says about elliptic kernels and parameter bias.
+
 **Read in this repository and its worktrees:** `ROADMAP.md` § 5 and §§ 9–10, `RESEARCH_LANDSCAPE.md`
 §§ 3.2–3.3, `reports/CHALLENGER_EVALUATION.md`, `ETAS_BASELINE.md`, ADR-0055, 0056, 0059, 0060,
 0062, 0065, 0066; proposed ADR-0073 in `rupture-wt-etasi` (working copy, with uncommitted edits);
@@ -1090,3 +1607,77 @@ its unequal input cutoffs; QuakeGen (arXiv:2607.24109); Mancini et al. (2022); W
 (arXiv:0910.4981); Kamranzad et al. (2025); MAGNET (arXiv:2408.02129); S2P2 (arXiv:2412.19634);
 Lin (2011) on random-effects ETAS; Omi et al. (2015); Llenos & Michael (2019); Page & van der Elst
 (2022); the Petrillo and Bountzis ETASI codes.
+
+## 16. Review record: what was objected to, what changed, and what is rebutted
+
+An adversarial review of the first version of this document (commit `93f029b`) returned the
+verdict **revise**: one fatal objection, six major and one minor. All eight are accepted in
+substance. This section records what was done with each, four points on which the objections are
+themselves wrong or incomplete, and what had already been seen past the calendar cut.
+
+### 16.1 Dispositions
+
+| # | Severity | Objection, in brief | Disposition | Where |
+|---|---|---|---|---|
+| 1 | fatal | The staged build read the registered test set before registration, through SCEDC_20's 2005–2014 validation period and through WHITE_06. Validation was scored, fitted and gated on more than once. The Mc(t) curve was accepted on a period that cannot choose between curves | **Accepted in full; the leak was wider than stated** (rebuttal 4). One calendar cut for all Californian catalogues; SCEDC re-split; WHITE_06 removed from every stage before the read; every choice moved to a fold inside training; validation read once, by frozen models; a cross-catalogue leakage test | §§ 4.3, 6, 8.1, 10, 11 |
+| 2 | major | The α sign prediction was not derived and its confound column was wrong | **Accepted.** Prediction withdrawn; the old S4(c) removed; Part A gains a third arm (`W ≡ 1` with elongated zones); the physical reading of `ψ`, and of a null, is conditional on that arm | §§ 3.1, 4.7, 11 |
+| 3 | major | A simpler change to ETAS-I may capture the gain; a baseline frozen for 13 years is weak; the shuffle control proves little | **Accepted**, with one strengthening (rebuttal 3). Comparators C1, C2 and C3 are built first and RP-ETAS-I must beat the best of them; the shuffle is demoted to a defect check | §§ 4.3, 4.7, 5.5 |
+| 4 | major | The experiment cannot detect the gain it expects; several gates cannot fire; the fixed 0.04 refusal fires against success | **Accepted.** The probability of a claim through the whole chain is stated at four true gains; one primary contrast per stage; the futility rule is replaced by one that can fire; registration depends on power at the shrunk estimate; the bound a null gives is stated. The sequence-resampled simulation is specified, not run (rebuttal 2) | §§ 5.5, 8.3, 10, 11 |
+| 5 | major | The motivating ceiling leaned on an unrepresentative exponent | **Accepted, with a correction to the arithmetic** (rebuttal 1). Published values are the planning base case; 0.78 is presented as a fixture outlier; a ceiling gate at S2 precedes the filter; Part A runs at the fitted value | §§ 0, 3.1, 10, 11 |
+| 6 | major | Level 2 can make the process supercritical; the scalar deterministic count cannot check it; the scored and simulated laws differ; the references were not checked | **Accepted, in the strict form.** `n_br · M ≤ 0.98` at every issue instant; the field frozen for the day in the scored model; the count check restricted to scalar models, with a bracket for the others; the simulator check extended to E1, E2 and C★ | §§ 4.4, 7.3, 7.4, 10 |
+| 7 | major | The model nests E2, not ETAS-I; a win over E2 is not a win over the adversary T5 names | **Accepted.** §§ 0 and 4.5 corrected; E1p added as the unpolished ADR-0059 reference; three contrasts with equal prominence; a wording rule tied to the published model | §§ 0, 4.3, 4.5, 8.2, 12 |
+| 8 | minor | Compute claims optimistic; the 0.027 anchor stretched; the Mizrahi row omitted the reported significance | **Accepted.** § 11 re-costed in core-hours pending a timing test; Part A cut to one setting; § 6 budgeted step by step; the threshold restated as a decision value; the row corrected | §§ 1.2, 6, 8.3, 9, 11 |
+
+### 16.2 Rebuttals
+
+Four points. None changes a disposition above.
+
+1. **"Put the published 0.41–0.46 as the base case": accepted as the planning case, not as
+   established.** The objections do not agree with each other here. Objection 2 cites the
+   ETAS-positive abstract as evidence that α comes out near b once incompleteness is handled;
+   objection 5 cites Mizrahi et al.'s table as evidence that handling incompleteness does not move
+   α. Both are single studies with different methods, and only the second was read beyond its
+   abstract. So the base case is one group's table, and S2 measures the quantity. Next, the
+   objection's ceilings (0.009–0.015) take the published exponents but keep the first version's
+   assumed branching ratio of 0.8. At the branching ratios in the same published table
+   (0.93–0.95) the ceilings are 0.014, 0.019 and 0.022 [arith]: at the threshold, and below it in
+   two columns of three. The gate is right either way. Last, and unverified against the PDF: the
+   summarising fetch reports the authors suspecting their ρ is overestimated, which would bias
+   `a − ργ` low.
+2. **"State the joint probability ... simulated through all the gates with whole sequences as the
+   resampling unit": specified, not run.** It needs per-window series that do not exist before S2,
+   and this revision was limited to reading and arithmetic. § 8.3 gives the normal-approximation
+   table and says in which direction it errs. The simulation is an S2 deliverable, and one of its
+   outputs is a gate.
+3. **Comparator (b) as written would not have been an adversary.** A multiplier
+   `(1 + ψ N_total)/(1 + ψ L_total)` over running totals converges to a constant as the totals
+   grow, and is then a slow re-estimate of κ0 — comparator (a) again. C2 is given a forgetting
+   half-life so that it tracks drift, which is what the objection wanted from it.
+4. **The 64–91 % figure does not describe E2, and the contamination was wider than objection 1
+   says.** The share of sub-threshold events that were in fact recorded (objection 7) was measured
+   for the declared Helmstetter curve, so it describes E1p and E1. E2's curve is fitted and its
+   contract allows at most half. The point about the published model stands regardless, and the
+   wording rule was adopted. In the other direction, objection 1 names WHITE_06's validation years
+   as falling inside the test dates. **All** of WHITE_06 does, training years included, so it had
+   to leave the pre-registration stages altogether and not merely lose its gates.
+
+One figure in the objections was only partly reproduced: a parent-to-parent MDE of 0.055–0.086 at
+α/β = 0.78. The same idealisation here gives 0.086 with magnitudes capped at `m_ref + 4.7` and up
+to 0.26 at the declared cap [arith]. The conclusion drawn from it — that a fixed refusal blocks
+registration where the effect is largest — holds more strongly at the larger figure.
+
+### 16.3 What has already been seen past the cut
+
+- **By the dense-benchmark analysis** (`rupture-wt-dense`, untracked there): event counts,
+  effective-window counts, raised-episode counts, sequence counts and completeness recovery
+  ratios over SCEDC's 1985–2014, WHITE_06's 2009–2017 and the two QTM sets' 2009–2016. No model
+  was fitted or scored. Its ComCat_25 figures stop at 2007.
+- **By the first version of this document**: it quoted those figures (effective windows of 15.8
+  and 30.3; recovery of 0.79 and 0.91; 14 M ≥ 5 sequences in SCEDC_20's 2005–2014) and used
+  WHITE_06's recovery ratio as part of the case for refitting the Mc(t) curve. ComCat_25's own
+  pre-cut ratio of 0.70 supports that conclusion without it.
+- **By everyone**: El Mayor–Cucapah and Ridgecrest are among the most studied sequences in
+  California. No registration on this test period can show blindness, and the draft says so.
+
+None of those figures is used for a gate, a threshold or a planning number in this version. They
+stay in § 1.1, marked, because deleting them would hide the exposure.
