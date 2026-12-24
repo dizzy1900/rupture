@@ -215,6 +215,8 @@ converged fit used `--max-seconds 21600`.
 elsewhere by assumption), and each recorded source answers for the aftershocks of the events the
 network missed. ADR-0066 covers the fit. ADR-0073 derives issuance, checks it on synthetic
 catalogues, and says why `log_likelihood()` still refuses. Fits go to `baselines/etas-i/<region>/`.
+At 2022-01-01 Türkiye's equals plain ETAS exactly and Nepal's does not. The parameters themselves are
+not validated, and no comparison between the two models has been scored.
 Plain ETAS is still the default everywhere.
 
 `superpose=k` draws `k` continuations per simulator call. It has the same distribution as the

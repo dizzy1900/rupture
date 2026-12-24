@@ -7,6 +7,7 @@ against known parameters is synthetic and lives at the bottom.
 
 from __future__ import annotations
 
+import json
 import math
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -299,3 +300,28 @@ def test_the_adapter_applies_the_factor_the_synthetic_study_checks(
     model.load_fit(fit, region)
     issued = model.issuance_state(catalog, end).sources["xi_plus_1"].to_numpy(dtype=float)
     assert np.sort(issued) == pytest.approx(np.sort(s.responsibility(above[kept])))
+
+
+def test_the_committed_synthetic_study_is_what_the_adr_rests_on() -> None:
+    """Too long for a unit test, so its committed output is checked instead."""
+    path = REPO_ROOT / "reports/protocol/synthetic/eval/etas-i-synthetic-check.json"
+    study = json.loads(path.read_text(encoding="utf-8"))
+    assert study["label"].startswith("SYNTHETIC")
+    assert study["true_parameters"] == synthetic_etas.TRUE_PARAMETERS
+    assert study["replicates"] >= 1000
+    assert study["seed"] == synthetic_etas.SEED
+    assert study["rules"] == {
+        "tested_above": synthetic_etas.TESTED_ABOVE,
+        "ratio_tolerance": synthetic_etas.RATIO_TOLERANCE,
+        "z_limit": synthetic_etas.Z_LIMIT,
+    }
+
+    # Issuance is unbiased with the factor, and the study could have seen it fail without.
+    issued = study["issuance_over_truth"]
+    assert issued["with_factor"]["passes"]
+    assert issued["with_factor"]["largest_replicate_share_of_variance"] < 0.1
+    assert not issued["factor_1_control"]["passes"]
+
+    # The thinned likelihood is right given every event, and biased given only recorded ones.
+    assert study["likelihood_integral_over_recorded_events"]["exact"]["passes"]
+    assert study["likelihood_plug_in_over_exact"]["z"] < -5.0, "the reason it is refused"

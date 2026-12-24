@@ -60,7 +60,7 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 | `Hypothesis` sum type (`RateForecast` \| `SimulatedCatalogues` \| `AlarmSet` \| `HazardFunction` \| `StateEstimate`) | **partly, 2026-09-10.** `HypothesisArm` names all five (`src/rupture/domain/hypothesis.py`) and `AlarmSet` is a real domain type with a real scorer. The other four arms have no type of their own; `ForecastGrid` is still the only other output shape |
 | `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry and still reports no power**, so the 116 scored windows are unchanged |
 | Alarm scoring (Molchan, area skill score, probability gain against a clustering-aware reference) | **yes, 2026-09-10** (ADR-0063). `rupture.scoring.molchan` / `.alarm` / `.schedule` / `.power`, gated by `validate-alarm`, 83 unit tests. Not upstreamed to pyCSEP |
-| ETAS-I as a fitted baseline | no. The pinned `lmizrahi/etas@097f08b6` ships the incompleteness machinery and the adapter calls one of its factors, but `baselines/` holds plain ETAS only and nothing in the tree fits ETAS-I |
+| ETAS-I as a fitted baseline | **fits and issues, not scored, 2026-12-24** (ADR-0066, ADR-0073 proposed). It has its own `baselines/etas-i/` layout, CLI choice and DVC stage. It has no log-likelihood, its fitted parameters are not validated, and it has not been compared with plain ETAS |
 | Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link, no.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. **No experiment is registered**, so on this tree it passes on an empty directory and has adjudicated nothing. No scoring path refuses to run without a passing registration |
 | floatCSEP containerisation / registration in a live CSEP experiment | no |
 | The `asof`, `prereg` and evidence/licence gates named in ADRs 0054, 0056, 0058 and 0062 | **`asof` and `prereg` yes; evidence/licence no.** `validate-asof` (ADR-0064) and `validate-prereg` (ADR-0056) each have a module, an `mk/<name>.mk`, a CI step and an entry in `covered`. The evidence-status and licence gates of ADRs 0058 and 0062 have none of those |
@@ -424,6 +424,47 @@ What it did not do:
 - **Nothing requires it.** No scoring path refuses a spatial claim that was not scored against
   it, and no gate checks for it. ADR-0059's requirement for spatial claims is available, not
   enforced.
+
+## ETAS-I issuance and the rebuilt baselines (2026-12-24)
+
+**Plain ETAS reproduces.** The Türkiye and Nepal catalogues were rebuilt from the live providers and
+refitted at 2022-01-01. Both fits match the published ones exactly: training-slice hash, parameter
+snapshot hash, iterations and log-likelihood. The catalogues as a whole did change; nothing these
+fits train on did. **California was not rebuilt.** Its published fit is still not backed by any
+artefact.
+
+**The artefacts are still not recoverable from a fresh clone.** They exist in one working tree.
+`docs/DEPLOYMENT.md` lists remote options with sizes and costs. None has been chosen or provisioned.
+
+**ETAS-I can issue a forecast (ADR-0073, proposed).** Each recorded source is weighted by
+`exp((β − α)ΔMc)`, which issuance had fixed at 1. On 2,000 synthetic catalogues with known
+parameters, the direct aftershocks issued from sources with `Mc` raised by up to one unit come to
+0.998 ± 0.003 of the truth, against 0.604 ± 0.007 with the factor left at 1. Above one unit the
+comparison has infinite variance and is listed without a verdict (0.954 ± 0.036). The statistic,
+tolerance and seed were committed before that run; they replaced a version that could not have
+shown anything. The check is at true parameters: **whether an ETAS-I fit recovers them is untested.**
+
+**ETAS-I still has no likelihood.** The obvious one is biased low, by 0.61 % ± 0.03 % on the same
+catalogues, because a recorded event raises `Mc(t)` for its own aftershocks and a missed one does
+not. `log_likelihood()` refuses, and ETAS-I fits persist `null` with the reason.
+
+**Two ETAS-I fits exist at 2022-01-01.** Türkiye's is identical to plain ETAS, to the same snapshot
+hash. Nepal's differs (branching 0.642 against 0.689). That is a difference between two fits, not
+evidence that either is better.
+
+**No comparison with plain ETAS has been scored, and no experiment is registered.** Two draft
+registrations were revised after review and are not committed. The reason to wait is the baseline
+itself: both published fits have `α ≥ β/2` (Türkiye 1.64 against 2.09, Nepal 1.31 against 2.35)
+with no maximum magnitude, so the productivity of simulated events has infinite variance and the
+seed can move a simulated rate. **How much this affects the published schedules has not been
+measured.**
+
+**What a comparison here could show is limited in advance.** No Türkiye training event before 2022
+was recorded under a raised `Mc(t)`, so the two models should be identical until February 2023
+enters the history. That leaves at most 49 of 217 targets able to carry a difference, all from one
+sequence. In Nepal the raised events fall within one hour of the 2015 Gorkha mainshock (33 of 772).
+A real test needs catalogues complete to lower magnitudes; `docs/DATA_SOURCES.md` assesses the
+EarthquakeNPP ones. Nothing was imported.
 
 ## Prompt 1 — foundations
 

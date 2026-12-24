@@ -87,11 +87,25 @@ fits. None was committed.
 process by a generator that shares no code with the `etas` package, then thinned by a declared
 `Mc(t)` far harsher than any real network's. Everything is evaluated at the true parameters.
 
-**What was declared before the run below.** Seed 20261225, 2,000 catalogues. A ratio passes if it
+**What was declared before the run below** (commit 62ff219). Seed 20261225, 2,000 catalogues. A ratio passes if it
 is within 0.02 of 1 and within 3 standard errors. Issuance is judged only on sources with
 `0 < Δ ≤ 1`; larger `Δ` is listed and not judged.
 
-*Result pending: this section is committed before the run it describes.*
+**Result**, 15.9 % of events missed:
+
+| Quantity | Ratio ± s.e. | z | Verdict |
+|---|---|---|---|
+| Issuance, factor `ξ + 1`, `0 < Δ ≤ 1`, over the truth | 0.998 ± 0.003 | −0.7 | passes |
+| Issuance, factor fixed at 1 (control) | 0.604 ± 0.007 | −58 | fails, as it must |
+| Likelihood integral, all events as sources, over recorded events | 0.9997 ± 0.0010 | −0.3 | passes: the thinning is right |
+| Likelihood integral, recorded events with `ξ + 1`, over the row above | 0.9939 ± 0.0003 | −24 | **biased low** |
+| The same substitute, `Mc(t)` from an unrelated catalogue, over recorded events | 1.0006 ± 0.0009 | 0.7 | passes |
+| Issuance, `Δ > 1` (listed, not judged) | 0.954 ± 0.036 | none | infinite variance |
+
+No single catalogue holds more than 4 % of the variance of a judged row. The bias is inside the 0.02
+tolerance, and the refusal stands anyway: it is systematic, and it grows with incompleteness. The
+fifth row is the diagnosis. When completeness is set by an unrelated catalogue, recorded events do
+not lower their own `q`, and the bias goes.
 
 **Runs this one replaces.** They are recorded because the statistic changed after they were seen.
 
@@ -135,6 +149,10 @@ grids equal bit for bit from real data.
 - ADR-0059's reference can now be computed for any region with a declared `Mc(t)`, for grid-based
   scores. A next-event log-likelihood comparison, which is what EarthquakeNPP reports, still cannot
   be made against ETAS-I here.
+- ETAS-I fits exist at 2022-01-01 for both rebuilt regions. **Türkiye's is plain ETAS's, to the same
+  snapshot hash**, because no training event there was recorded under a raised `Mc(t)`. Nepal's
+  differs (branching 0.642 against 0.689), on 33 affected events of 772 and through an inversion
+  this ADR has not validated.
 - **No comparison with plain ETAS has been scored.** Simulated rates from the published fits are not
   safe to compare: both have `α ≥ β/2` (Türkiye 1.64 against 2.09, Nepal 1.31 against 2.35) and no
   `m_max`, so the productivity of simulated events has infinite variance and the seed could decide
