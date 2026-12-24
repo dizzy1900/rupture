@@ -295,12 +295,14 @@ statistician for the bootstrap on paired, dependent windows.
 
 **Known risk, stated.** `ARCHITECTURE.md` § 3.3 is the honest bound: reconstruction can withhold a
 value that was not yet published, but it cannot recover a *wrong* value that was published and later
-corrected, unless the provider exposes per-event revision history. Whether ComCat, SCEDC, INGV or
-GeoNet exposes enough revision history to reconstruct a past vintage is **unresolved** — ADR-0054
-flags it and the review does not settle it. If none of them does, the retrospective half of this
-track shrinks to "vintages from the day the store starts", the store's value becomes prospective
-only, and the horizon for the external-model table moves out by however long it takes to accumulate
-snapshots. That is a real risk to the track and it is not currently priced.
+corrected, unless the provider exposes per-event revision history. **ComCat does, from March 2013**
+([ADR-0072](adr/0072-comcat-stored-history-as-a-vintage.md)): every stored origin version of an
+event, with its time, magnitude and location, deleted events included. The retrospective half of
+this track is therefore open for ComCat sequences after that date (Gorkha 2015, Ridgecrest 2019,
+Kahramanmaraş 2023) and closed for earlier ones. Three limits remain. Some versions were never
+kept, the stamp is the producer's and runs early by more than an hour for about 3 % of versions,
+and ISC and GCMT serve no history at all, so a merged catalogue still cannot be rebuilt. Whether
+SCEDC, INGV or GeoNet exposes a usable history is unresolved.
 
 ### T2 — Completeness as a field: Mc(x, t) shipped with every catalogue
 
@@ -1262,11 +1264,11 @@ Stated rather than smoothed over.
    number appears in both, the landscape is authoritative, and if they ever disagree that is a defect
    to be filed rather than a judgement call for the reader.
 
-9. **The T1 reconstruction limit is not priced.** Whether any of ComCat, SCEDC, INGV or GeoNet
-   exposes enough per-event revision history to reconstruct a *past* vintage is unresolved
-   (ADR-0054). If none does, T1's retrospective half shrinks to "vintages from the day the store
-   starts" and its 12–18 month horizon for the external-model replay table is wrong by however long
-   it takes to accumulate snapshots.
+9. **The T1 reconstruction limit is known for ComCat only.** ComCat's stored history reaches back
+   to March 2013 (ADR-0072), so an external model trained on ComCat can be replayed on sequences
+   since then. A model whose published result rests on an earlier sequence, or on SCEDC, INGV,
+   GeoNet, ISC or GCMT data, cannot be, and the 12–18 month horizon for the external-model table
+   assumes three can be found that qualify. Nobody has checked that.
 
 10. **The framing question in § 1.4 is deferred rather than settled.** CLAUDE.md has decided the
     positioning and this document builds on it. ADR-0053 turns the review's objection into a

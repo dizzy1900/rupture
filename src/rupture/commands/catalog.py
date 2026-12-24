@@ -248,6 +248,39 @@ def refresh_fixtures(
         typer.echo(line)
 
 
+@app.command("refresh-history-fixtures")
+def refresh_history_fixtures(
+    root: Annotated[Path, typer.Option(help="Repository root.")] = REPO_ROOT,
+) -> None:
+    """Re-cut the ComCat stored-version bundles (network; about an hour at ComCat's rate limit)."""
+    from rupture.adapters.catalogs.refresh import refresh_comcat_history  # noqa: PLC0415
+
+    cache = root / "data" / "raw" / "comcat_history"
+    for line in refresh_comcat_history(root / "data" / "fixtures", cache_dir=cache):
+        typer.echo(line)
+
+
+@app.command("snapshot")
+def snapshot(
+    region: Annotated[str, typer.Option("--region", help="Region id.")],
+    store: Annotated[Path, typer.Option("--store", help="Snapshot store directory.")],
+    root: Annotated[Path, typer.Option(help="Repository root.")] = REPO_ROOT,
+) -> None:
+    """Store today's raw provider responses for one region (network). Draft: not scheduled.
+
+    Exits 1 when any provider failed, after recording the failure in the manifest.
+    """
+    from rupture.pipelines.snapshot import take_snapshot  # noqa: PLC0415
+
+    record = load_region(root / "data" / "regions", region)
+    manifest = take_snapshot(record, store, datetime.now(tz=UTC))
+    for entry in manifest["entries"]:
+        what = f"{entry['bytes']} bytes, sha256 {entry['sha256'][:12]}" if entry["ok"] else "FAILED"
+        typer.echo(f"{region} {entry['source_id']}: {what}")
+    if not manifest["complete"]:
+        raise typer.Exit(1)
+
+
 @app.command("vintage")
 def vintage(
     catalog: Annotated[Path, typer.Option("--catalog", help="Catalogue directory.")],

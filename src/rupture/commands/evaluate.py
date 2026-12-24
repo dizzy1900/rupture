@@ -15,12 +15,14 @@ from rupture.adapters.forecasting.etas_mizrahi import MODEL_ID, MizrahiETAS
 from rupture.adapters.storage.run_log import JsonlTracker
 from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.commands._stub import EXIT_NOT_IMPLEMENTED
+from rupture.commands.replay import replay
 from rupture.domain import Region, TestName, parse_horizon
 from rupture.pipelines import io
 from rupture.pipelines.evaluate import DEFAULT_TESTS, evaluate_forecast
 from rupture.pipelines.schedule import run_schedule
 
 app = typer.Typer(help="Evaluate forecasts with CSEP-style tests.", no_args_is_help=True)
+app.command("replay")(replay)
 
 
 def _tests(text: str) -> list[TestName]:

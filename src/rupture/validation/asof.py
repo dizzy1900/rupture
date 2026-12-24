@@ -20,8 +20,8 @@ What the numbers below are, exactly:
   with values nobody kept -- so a fit on what remains is a *different, smaller* fit. If the score
   barely moves, revision cannot reach the result through that path; if it moves, revision
   *might*. One direction is conclusive and the other is not, and the gate says which is which.
-* **The skill difference is not computed here and cannot be.** It needs archived vintages.
-  ADR-0064 names that as the next step rather than approximating it.
+* **The skill difference is not computed here.** One stamp per record cannot give it. The
+  registered replays do, from ComCat's stored versions (ADR-0072, ``reports/replay/``).
 """
 
 from __future__ import annotations
@@ -166,7 +166,7 @@ def run(repo_root: Path) -> GateResult:
         "NOT established by this gate: the skill difference between a final-data and an as-of "
         "evaluation. A single vintage cannot reconstruct the values a record held before it was "
         "last changed, so the ablations above bound the effect of *dropping* those records, not "
-        "of *restoring* them. ADR-0064 names archived vintages as the next step"
+        "of *restoring* them. The registered replays restore them (ADR-0072, reports/replay/)"
     )
 
     (out_dir / "vintage.json").write_text(

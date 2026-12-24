@@ -18,6 +18,33 @@ schedule issues rate forecasts and records how they scored.
 
 The 365 d horizon is issued at refit boundaries only.
 
+## Daily vintage snapshots: drafted, not enabled
+
+`rupture catalog snapshot --region <r> --store <dir>` stores what each provider served that day
+(ADR-0072). Nothing runs it. It waits on one decision: where the store lives.
+
+It matters most for ISC and GCMT, which serve no past versions, so an uncaptured day is lost for
+good. ComCat keeps its own history; a snapshot of it measures how late ComCat serves a change and
+which versions it never kept.
+
+**Size.** The three test regions came to about 115 KB compressed on 2026-12-24: ComCat's changed
+records 32 KB, the ISC trailing two years 20 KB, the GCMT quick file 63 KB. That is at most
+42 MB a year, less in practice because an unchanged response is stored once. A day after a large
+earthquake will be bigger; that has not been measured.
+
+| Option | Cost | For | Against |
+|---|---|---|---|
+| **A. GitHub Actions cron, committed to a separate data repository** (recommended) | nothing on a public repository | No account or credentials to add. Each day's commit is timestamped by a party other than rupture, which is ADR-0054's third open question | Scheduled runs can start late or be dropped, and GitHub disables a schedule after 60 days without repository activity, so a missed day needs an alert. The repository grows by up to 42 MB a year |
+| **B. S3 bucket with Object Lock, run by AWS Batch** | storage under 1 US cent a month at about 0.023 USD/GB-month, plus a few seconds of Fargate a day (list prices, not checked against a bill) | Write-once storage, reliable schedule, same bucket as the planned DVC remote | Needs an AWS account, a role and someone to pay and watch it. The timestamp is only as trusted as the account |
+| **C. A cron job on a lab machine, pushed to the DVC remote** | nothing | Works today | Misses every day the machine is off, and a missed day cannot be refilled. No outside timestamp |
+
+Whichever is chosen, a quarterly deposit of the store on Zenodo would add a DOI and a second
+independent copy at no cost.
+
+To enable option A: create the data repository, add a workflow there that runs the command for the
+three regions and commits the result, and alert on a non-zero exit. The command exits 1 when any
+provider fails, after recording the failure.
+
 ## Idempotence
 
 Every job is safe to re-run:
