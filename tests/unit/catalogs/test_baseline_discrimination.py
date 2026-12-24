@@ -1,7 +1,13 @@
-"""Baseline-discrimination counts, checked on real slices of the benchmark's files."""
+"""Baseline-discrimination counts, checked on real slices of the benchmark's files.
+
+The retention estimator is the exception: it needs a catalogue whose censoring is known, which no
+real one is, so it is checked on SYNTHETIC Gutenberg-Richter magnitudes drawn here and named so.
+They test arithmetic and are evidence about no earthquake.
+"""
 
 from __future__ import annotations
 
+import math
 from datetime import timedelta
 
 import numpy as np
@@ -16,6 +22,61 @@ from rupture.scoring.blocks import effective_blocks
 from tests.unit.catalogs.conftest import FIXTURES
 
 COMCAT = enpp.DATASETS["ComCat_25"]
+
+
+def _synthetic_censored(
+    true_retention: float,
+    *,
+    mc: float,
+    floor: float,
+    b: float = 0.95,
+    n: int = 200_000,
+    seed: int = 20261224,
+) -> tuple[np.ndarray, np.ndarray]:
+    """SYNTHETIC magnitudes, rounded to 0.01, and their Mc(t): half quiet (complete), half under
+    a raised Mc(t), where an event below the curve is kept with probability ``true_retention``."""
+    rng = np.random.default_rng(seed)
+    scale = 1.0 / (b * math.log(10.0))
+    synthetic_quiet = np.round(floor - 0.005 + rng.exponential(scale, n), 2)
+    synthetic_raised = np.round(floor - 0.005 + rng.exponential(scale, n), 2)
+    curve = rng.uniform(mc + 0.1, mc + 1.5, n)
+    kept = (synthetic_raised >= curve) | (rng.random(n) < true_retention)
+    mags = np.concatenate([synthetic_quiet, synthetic_raised[kept]])
+    raw_mc = np.concatenate([np.full(n, mc), curve[kept]])
+    return mags, raw_mc
+
+
+@pytest.mark.parametrize("true_retention", [0.0, 0.1, 0.25, 0.5, 0.75, 1.0])
+def test_retention_recovers_a_known_value_from_synthetic_magnitudes(true_retention: float) -> None:
+    mags, raw_mc = _synthetic_censored(true_retention, mc=0.6, floor=0.6)
+    out = bd.retention(mags, raw_mc, mc=0.6, resolution=0.01, delta_m=0.1)
+    for suffix in ("", "_at_b_above_curve"):
+        assert out[f"retention{suffix}"] == pytest.approx(true_retention, abs=0.03)
+        low, high = out[f"interval_95{suffix}"]
+        assert low - 0.01 <= true_retention <= high + 0.01
+        assert high - low < 0.06
+
+
+def test_retention_starts_at_the_etas_cut_when_the_file_extends_below_mc() -> None:
+    # SCEDC_25 and SCEDC_30: the cut keeps events from Mc - 0.05.
+    mags, raw_mc = _synthetic_censored(0.3, mc=2.5, floor=2.45)
+    out = bd.retention(mags, raw_mc, mc=2.5, resolution=0.01, delta_m=0.1)
+    assert out["lower_magnitude"] == pytest.approx(2.45)
+    assert out["b_quiet"] == pytest.approx(0.95, abs=0.01)
+    assert out["retention"] == pytest.approx(0.3, abs=0.01)
+
+
+def test_retention_at_the_limits() -> None:
+    p_below = np.full(20, 0.5)
+    none_below, (low, high) = bd.retention_mle(np.zeros(20, dtype=bool), p_below)
+    assert (none_below, low) == (0.0, 0.0)
+    assert high is not None
+    assert 0.0 < high < 0.2
+    all_below, (low, high) = bd.retention_mle(np.ones(20, dtype=bool), p_below)
+    assert all_below is None
+    assert high is None
+    assert low is not None
+    assert low > 1.0
 
 
 @pytest.fixture(scope="module")
@@ -108,6 +169,10 @@ def test_period_figures_on_the_landers_slice(landers: Catalog) -> None:
     assert (out["episodes_over_1h"], out["episodes_over_1d"]) == (1, 0)
     assert 0.0 < out["share_time_raised"] < 1.0
     assert out["kish_removed"][0]["kish_effective_windows"] > 0.0
+    # One quiet event (the mainshock) cannot give a b, so no retention is reported for it.
+    assert out["retention"]["n_raised"] == 299
+    assert out["retention"]["b_quiet"] is None
+    assert out["retention"]["retention"] is None
 
 
 def test_no_test_period_event_is_accepted(landers: Catalog) -> None:
@@ -135,3 +200,9 @@ def test_removals_are_counted_against_the_complete_catalogue(landers: Catalog) -
     out = bd.synthetic_removals(landers, thinned, COMCAT)
     assert out["n_removed_upstream"] == 100
     assert out["n_both"] <= out["n_below_helmstetter"]
+    # Every raised event is below the curve or above it, and both losses are counted.
+    above, above_gone = out["n_above_curve_raised"], out["n_above_curve_raised_removed"]
+    assert above + out["n_below_helmstetter"] == 299
+    assert out["relative_retention_true"] == pytest.approx(
+        (1 - out["n_both"] / out["n_below_helmstetter"]) / (1 - above_gone / above)
+    )

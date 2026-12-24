@@ -25,12 +25,19 @@ Definitions used in the output, for a period ``[a, b)``:
     Fraction that the ETAS-I adapter's cut would drop and plain ETAS would keep:
     binned magnitude below Mc(t) snapped up onto the ``delta_m`` grid. This is the direct measure
     of how different the two likelihoods are.
-``recovery_ratio``
-    Among events with raised Mc(t): the number actually recorded *below* Mc(t), over the number
-    expected there if the catalogue were complete (Gutenberg-Richter, b fitted to events with
-    Mc(t) at background). Near 1: the catalogue shows no censoring at the level the law claims.
-    Near 0: it censors at least as hard as the law says. It is descriptive; a b-value that
-    differs inside sequences moves it too.
+``retention``
+    Among events with raised Mc(t): how often one *below* Mc(t) is recorded, relative to one at or
+    above it. Each recorded event is below the curve with probability
+    ``q = r p / (1 - p + r p)``, where ``p`` is the Gutenberg-Richter share of magnitudes under its
+    own Mc(t); ``retention`` is the maximum-likelihood ``r`` with its 95 percent profile-likelihood
+    interval. 0: nothing below the curve is recorded. 1: no censoring is visible. It is *relative*:
+    events also lost above the curve raise it. It assumes one ``r`` at every depth below the curve,
+    events independent of each other (they are clustered, so the interval is too narrow) and a
+    known b. The interval does not include the uncertainty or the choice of b, so ``r`` is given
+    twice: with b fitted to events with Mc(t) at background (``b_quiet``), and with b fitted to how
+    far events during raised times exceed their own Mc(t) (``b_above_curve``). ``r`` is not the
+    count below the curve over ``sum p``: that reads ``r / (1 - p + r p)``, close to 1 whenever
+    ``p`` is.
 ``sequences``
     A counting rule of this repository, not a declustering method from the literature: take
     events with ``m >= m0`` from largest to smallest and count one unless it lies within
@@ -49,7 +56,7 @@ import argparse
 import json
 import math
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -74,6 +81,8 @@ FIXED_SEQUENCE_M0: tuple[float, ...] = (5.0, 6.0)
 BLINDING_OFFSET = 3.5
 """``m0 = Mc + 3.5``: under Helmstetter et al. (2006) such an event raises Mc(t) for ~1.1 h."""
 EARTH_RADIUS_KM = 6371.0
+CHI2_95_1DF = 3.841458820694124
+"""95th percentile of chi-square with one degree of freedom."""
 
 
 class PeriodLeakError(ValueError):
@@ -194,27 +203,105 @@ def independent_sequences(
     return len(kept)
 
 
-def recovery(
-    mags: FloatArray, raw_mc: FloatArray, *, mc: float, resolution: float
+def _bisect(is_left: Callable[[float], bool], lo: float = -30.0, hi: float = 30.0) -> float:
+    """``exp(x)`` at the point of ``[lo, hi]`` where ``is_left(exp(x))`` turns false."""
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if is_left(math.exp(mid)):
+            lo = mid
+        else:
+            hi = mid
+    return math.exp(lo)
+
+
+def retention_mle(
+    below: npt.NDArray[np.bool_], p_below: FloatArray
+) -> tuple[float | None, list[float | None]]:
+    """Maximum-likelihood ``r`` and its 95 percent profile-likelihood interval.
+
+    ``below[i]`` says whether recorded event ``i`` lies under its own threshold and ``p_below[i]``
+    (in ``(0, 1)``) the share of a complete catalogue's magnitudes that would. ``None`` stands for
+    an unbounded value: every recorded event is under its threshold.
+    """
+    n, n_below = below.size, int(below.sum())
+
+    def expected(r: float) -> float:
+        return float((r * p_below / (1.0 - p_below + r * p_below)).sum())
+
+    def loglik(r: float) -> float:
+        own = n_below * math.log(r) if n_below else 0.0
+        return own - float(np.log(1.0 - p_below + r * p_below).sum())
+
+    r_hat: float | None = None
+    if n_below == 0:
+        r_hat = 0.0
+    elif n_below < n:
+        r_hat = _bisect(lambda r: expected(r) < n_below)
+    # With no finite maximum, the top is the limit of loglik as r grows without bound.
+    top = -float(np.log(p_below).sum()) if r_hat is None else loglik(r_hat)
+    floor = top - CHI2_95_1DF / 2
+    peak = math.log(r_hat) if r_hat else None
+
+    if n_below == 0:
+        lower: float | None = 0.0
+    else:
+        lower = _bisect(lambda r: loglik(r) < floor, hi=30.0 if peak is None else peak)
+    upper: float | None = None
+    if n_below < n:
+        upper = _bisect(lambda r: loglik(r) >= floor, lo=-30.0 if peak is None else peak)
+    return r_hat, [lower, upper]
+
+
+def retention(
+    mags: FloatArray, raw_mc: FloatArray, *, mc: float, resolution: float, delta_m: float
 ) -> dict[str, Any]:
-    """Observed over complete-catalogue-expected events below Mc(t); see the module docstring."""
+    """Relative retention of events below Mc(t); see the module docstring.
+
+    Where the file extends below ``mc``, the ETAS cut keeps events from ``mc - delta_m / 2``, so
+    that is the lower edge of the magnitude distribution, for b and for ``p`` alike.
+    """
+    floor = mc - delta_m / 2 if bool((mags < mc - resolution / 2).any()) else mc
+    lower = floor - resolution / 2
     raised = raw_mc > mc + 1e-9
-    quiet = mags[~raised]
-    try:
-        b, _, n_quiet = b_value_aki(quiet, mc, delta_m=resolution)
-    except InsufficientDataError:
-        return {"b_quiet": None, "observed_below": None, "expected_below": None, "ratio": None}
-    observed = int((mags[raised] < raw_mc[raised] - 1e-9).sum())
-    lower = mc - resolution / 2
-    expected = float((1.0 - 10.0 ** (-b * (raw_mc[raised] - lower))).sum())
-    return {
-        "b_quiet": b,
-        "n_quiet": n_quiet,
+    out: dict[str, Any] = {
+        "lower_magnitude": floor,
         "n_raised": int(raised.sum()),
-        "observed_below": observed,
-        "expected_below": expected,
-        "ratio": observed / expected if expected > 0 else None,
+        "observed_below": int((mags[raised] < raw_mc[raised] - 1e-9).sum()),
+        "b_quiet": None,
+        "n_quiet": None,
+        "retention": None,
+        "interval_95": None,
+        "b_above_curve": None,
+        "n_above_curve": None,
+        "retention_at_b_above_curve": None,
+        "interval_95_at_b_above_curve": None,
     }
+    try:
+        b_quiet, _, n_quiet = b_value_aki(mags[~raised], floor, delta_m=resolution)
+    except InsufficientDataError:
+        return out
+    out.update(b_quiet=b_quiet, n_quiet=n_quiet)
+    if not raised.any():
+        return out
+
+    observed = mags[raised]
+    below = observed < raw_mc[raised] - 1e-9
+    # A recorded (rounded) magnitude is under the curve iff the true one is under this edge.
+    edge = snapped_mc(raw_mc[raised], resolution) - resolution / 2
+    excess = observed[~below] - edge[~below]
+    out["n_above_curve"] = int(excess.size)
+
+    def fit(b: float, suffix: str) -> None:
+        p_below = 1.0 - 10.0 ** (-b * (edge - lower))
+        r_hat, interval = retention_mle(below, p_below)
+        out[f"retention{suffix}"] = r_hat
+        out[f"interval_95{suffix}"] = interval
+
+    fit(b_quiet, "")
+    if excess.size >= 2 and float(excess.mean()) > 0:
+        out["b_above_curve"] = math.log10(math.e) / float(excess.mean())
+        fit(out["b_above_curve"], "_at_b_above_curve")
+    return out
 
 
 def analyse_period(
@@ -283,8 +370,12 @@ def analyse_period(
         "share_events_raised": float((raw[target] > spec.mc + 1e-9).mean()),
         "n_events_removed": int(removed[target].sum()),
         "share_events_removed": float(removed[target].mean()),
-        "recovery": recovery(
-            mags[target], raw[target], mc=spec.mc, resolution=spec.magnitude_resolution
+        "retention": retention(
+            mags[target],
+            raw[target],
+            mc=spec.mc,
+            resolution=spec.magnitude_resolution,
+            delta_m=spec.delta_m,
         ),
         "sequences": sequences,
         "kish": [window_evidence(days[target], a, b, w) for w in KISH_WINDOW_DAYS],
@@ -334,7 +425,11 @@ def synthetic_removals(
     complete: Catalog, incomplete: Catalog, spec: EarthquakeNppDataset
 ) -> dict[str, Any]:
     """SYNTHETIC ground truth: which events upstream's own incompleteness filter removed,
-    and how many of them the Helmstetter curve would also have called undetectable."""
+    and how many of them the Helmstetter curve would also have called undetectable.
+
+    ``relative_retention_true`` is what :func:`retention` estimates: the share kept of events
+    below the curve over the share kept of events at or above it while Mc(t) is raised.
+    """
     _require_development(complete, spec)
     _require_development(incomplete, spec)
     origin = spec.auxiliary_start
@@ -350,7 +445,15 @@ def synthetic_removals(
         if m < snapped_mc(np.array([mc_t]), spec.delta_m)[0] - 1e-9
     }
     flagged = {e.source_event_id for e in window.events} & below
-    both = {e.source_event_id for e in gone} & flagged
+    gone_ids = {e.source_event_id for e in gone}
+    both = gone_ids & flagged
+    raised = {
+        e.source_event_id for e, mc_t in zip(ordered, raw, strict=True) if mc_t > spec.mc + 1e-9
+    }
+    above = ({e.source_event_id for e in window.events} & raised) - flagged
+    kept_below = 1 - len(both) / len(flagged) if flagged else None
+    kept_above = 1 - len(above & gone_ids) / len(above) if above else None
+    relative = kept_below / kept_above if kept_below is not None and kept_above else None
     return {
         "label": "synthetic",
         "n_events": len(window),
@@ -358,6 +461,11 @@ def synthetic_removals(
         "share_removed_upstream": len(gone) / len(window) if len(window) else None,
         "n_below_helmstetter": len(flagged),
         "n_both": len(both),
+        "n_above_curve_raised": len(above),
+        "n_above_curve_raised_removed": len(above & gone_ids),
+        "share_kept_below_curve": kept_below,
+        "share_kept_above_curve": kept_above,
+        "relative_retention_true": relative,
     }
 
 
