@@ -5,8 +5,9 @@ ancestry is the timestamp (ADR-0056). The `validate-prereg` gate reads every suc
 checks the schema, records the file's sha256, and classifies each declared test-data
 path against the registration's add-commit.
 
-There are no scored experiments in this directory yet. Zero registrations is a **pass**,
-not a skip: the gate reports `no experiments registered`.
+The first six registrations are the ETAS vintage replays (ADR-0072), `vintage-replay-etas-*`.
+All six are **weak**: the sequences happened years before they were registered. Zero
+registrations would also be a **pass**, not a skip.
 
 Names starting with `_` are ignored (templates, notes). `README.md` is not an experiment.
 Do not put a fake experiment here to "have an example" — the YAML below is a template
