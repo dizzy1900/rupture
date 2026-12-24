@@ -49,8 +49,10 @@ reason a failing L-test names no cause.
 with a standard error of ``sqrt(p (1 - p) / n_simulations)``, reported on every result rather than
 left for the reader to work out. It assumes the forecast's Poisson independence between bins —
 the same assumption the consistency tests themselves make, and one that a clustered catalogue
-violates. Under real aftershock clustering the counts are overdispersed relative to Poisson, the
-null distribution is wider than simulated here, and the true power is *lower* than these figures.
+violates. Under real aftershock clustering the counts are overdispersed relative to Poisson, while
+the published test keeps its Poisson rejection region, so its true rejection rate can differ from
+these figures in either direction. At the low counts of most scored windows it is mostly *higher*,
+including the rate at which a correct forecast is rejected: false alarms above the nominal level.
 Nothing in this module fixes that; it inherits the assumption from the test it is powering, and
 says so rather than quietly improving on it.
 

@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from rupture.models.comparators import _fit as lf
-from rupture.pipelines.one_neuron import build_inputs
+from rupture.pipelines.one_neuron import TRANSCRIBED, build_inputs
 from rupture.preregistration import parse_preregistration_yaml
 from rupture.scoring.alarm import cell_index_of_events, target_events
 
@@ -46,6 +46,16 @@ def test_the_committed_result_is_reproduced(experiment: str, sequence: str) -> N
     record = parse_preregistration_yaml((directory / "preregistration.yaml").read_text("utf-8"))
     score = json.loads((directory / "result.json").read_text("utf-8"))["score"]
     alarm, catalog, reference = build_inputs(ROOT, record)
+
+    # The run transcribed from the registration's prose is the one the pipeline builds, and the
+    # committed result was scored with it.
+    run = TRANSCRIBED[experiment]
+    assert (alarm.model_id, alarm.model_version) == (run.alarm_model_id, run.alarm_model_version)
+    assert alarm.issue_time == run.issue_time
+    assert reference.model_id == run.reference_model_id == score["reference_model_id"]
+    assert run.catalog == record.test_data_paths[0]
+    assert score["area_skill_simulations"] == run.n_simulations
+    assert f"{run.n_simulations} simulations, seed {run.seed}" in record.scoring_rule
 
     # The reference is the forecast already published for this window, not a new one.
     report = json.loads((ROOT / "reports" / "aftershock" / f"{sequence}.json").read_text("utf-8"))

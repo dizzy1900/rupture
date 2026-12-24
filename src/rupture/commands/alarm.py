@@ -20,6 +20,8 @@ from rupture.domain.alarm import AlarmScore, AlarmSet
 from rupture.pipelines import io
 from rupture.pipelines.experiment import (
     ExperimentResult,
+    ResultExistsError,
+    registered_run,
     score_registered_alarm,
     write_result,
 )
@@ -29,6 +31,8 @@ from rupture.scoring import power as power_mod
 from rupture.scoring import reference as refmod
 from rupture.scoring.evidence import read_all, read_all_with_blocks
 from rupture.scoring.registry import registry_table
+
+INDEPENDENCE = "  (assuming independent targets; not a bound for a clustered catalogue)"
 
 app = typer.Typer(
     help="Alarm-based hypotheses: Molchan, area skill, probability gain.", no_args_is_help=True
@@ -50,7 +54,7 @@ def arms() -> None:
 
 
 @app.command("score")
-def score(  # noqa: PLR0917 - typer options
+def score(
     experiment: Annotated[
         str, typer.Option("--experiment", help="Registered id, i.e. experiments/<id>/.")
     ],
@@ -58,21 +62,19 @@ def score(  # noqa: PLR0917 - typer options
     reference_forecast: Annotated[
         str, typer.Option("--reference-forecast", help="Forecast id supplying the reference.")
     ],
-    catalog: Annotated[Path | None, typer.Option("--catalog", help="Catalogue dir.")] = None,
     data_dir: Annotated[Path, typer.Option("--data-dir")] = Path("data"),
-    n_simulations: Annotated[int, typer.Option("--n-simulations")] = 10_000,
-    seed: Annotated[int | None, typer.Option("--seed")] = None,
 ) -> None:
-    """Score one stored alarm under its pre-registration; refuses without a passing one."""
+    """Score one stored alarm under its pre-registration; refuses without a passing one.
+
+    The catalogue, simulation count and seed are the registration's, so they are not options.
+    """
     try:
-        require_passing(Path(), experiment)
+        run = registered_run(require_passing(Path(), experiment), None)
         alarm_set = AlarmSet.model_validate_json(alarm.read_text(encoding="utf-8"))
         grid = ZarrGridStore(data_dir / "forecasts").load(reference_forecast)
-        cat = io.load_catalog(catalog or data_dir / "catalogs" / alarm_set.region_id)
+        cat = io.load_catalog(Path(run.catalog))
         ref = refmod.from_forecast_grid(grid, min_magnitude=alarm_set.target_min_magnitude)
-        result = score_registered_alarm(
-            Path(), experiment, alarm_set, cat, ref, n_simulations=n_simulations, seed=seed
-        )
+        result = score_registered_alarm(Path(), experiment, alarm_set, cat, ref)
     except RegistrationRefusedError as exc:
         typer.echo(f"refused: {exc}", err=True)
         raise typer.Exit(1) from exc
@@ -100,7 +102,12 @@ def _publish(result: ExperimentResult) -> None:
     _echo(result.score)
     typer.echo("\n-- uniform contrast (NOT the reference of record) --")
     _echo(result.uniform_contrast)
-    typer.echo(f"wrote {write_result(Path(), result)}")
+    try:
+        path = write_result(Path(), result)
+    except ResultExistsError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"result: {path}")
 
 
 @app.command("power")
@@ -131,6 +138,7 @@ def power(
         )
     else:
         typer.echo(f"  minimum detectable gain at {target_power:.0%} power: G = {mdg:.3f}")
+    typer.echo(INDEPENDENCE)
     if gain > 1.0:
         needed = power_mod.events_needed_for_gain(tau, gain, alpha=alpha, target_power=target_power)
         text = "more than the search cap" if needed is None else str(needed)
@@ -162,6 +170,7 @@ def _echo(result: AlarmScore) -> None:
                 else f"G = {result.minimum_detectable_gain:.3f}"
             )
         )
+        typer.echo(INDEPENDENCE)
     for note in result.notes:
         typer.echo(f"  note: {note}")
 

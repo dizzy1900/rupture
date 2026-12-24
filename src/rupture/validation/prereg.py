@@ -7,7 +7,8 @@ records the file's sha256, requires a unique add-commit C_P, refuses in-place am
 :func:`rupture.preregistration.check.check_registration`, which the scoring path also calls.
 
 A committed ``experiments/<id>/result.json`` must name the registration it was scored under, by
-commit and by sha256. A result with no registration beside it, or with another file's, fails.
+commit and by sha256. A result with no registration beside it, or with another file's, fails, and
+so does one whose run differs from the ``alarm_run`` its registration declares.
 
 A shallow clone **errors**, it does not skip. CI checks out with ``fetch-depth: 0`` (a
 blobless filter clone is fine; depth 1 is not); reverting that makes the gate fail, which is
@@ -75,10 +76,14 @@ def _result_problem(path: Path, check: RegistrationCheck | None) -> str | None:
     if check is None:
         return "a result with no pre-registration beside it"
     try:
-        recorded = json.loads(path.read_text(encoding="utf-8"))["registration"]
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        recorded = payload["registration"]
         named = (recorded["registration_commit"], recorded["sha256"])
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return f"does not name the registration it was scored under ({exc!r})"
     if named != (check.registration_commit, check.sha256):
         return "was scored under a different registration from the one beside it"
+    declared = None if check.record is None else check.record.alarm_run
+    if declared is not None and payload.get("alarm_run") != json.loads(declared.model_dump_json()):
+        return "was not scored with the registered alarm_run"
     return None

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import subprocess
 from collections.abc import Callable
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +19,7 @@ from rupture.pipelines import experiment, one_neuron
 from rupture.preregistration.check import RegistrationRefusedError, require_passing
 from rupture.validation.prereg import run as prereg_gate
 from rupture.validation.result import GateStatus
-from tests.unit.scoring.conftest import HORIZON, make_alarm, make_catalog, make_reference
+from tests.unit.scoring.conftest import HORIZON, ISSUE, make_alarm, make_catalog, make_reference
 
 ID = "demo"
 REL = f"experiments/{ID}/preregistration.yaml"
@@ -32,6 +34,14 @@ magnitude_scale: Mw (test)
 lead_time: 1d
 horizon: {HORIZON.days}d
 alarm_rate: 0.1
+alarm_run:
+  alarm_model_id: test-alarm
+  alarm_model_version: 1.0.0
+  issue_time: "2020-01-01T00:00:00Z"
+  reference_model_id: test-reference
+  catalog: data.txt
+  n_simulations: 50
+  seed: 1
 scoring_rule: probability gain at the declared alarm fraction
 reference_baseline: a clustering-aware reference
 as_of: "2020-01-01T00:00:00Z"
@@ -86,9 +96,7 @@ def inputs(cell_origins, scoring_provenance) -> dict[str, Any]:  # type: ignore[
 
 
 def _score(root: Path, inputs: dict[str, Any], experiment_id: str = ID) -> Any:
-    return experiment.score_registered_alarm(
-        root, experiment_id, **inputs, n_simulations=50, seed=1
-    )
+    return experiment.score_registered_alarm(root, experiment_id, **inputs)
 
 
 def test_a_registered_experiment_is_scored_and_carries_its_registration(
@@ -176,6 +184,9 @@ def test_an_unregistered_id_is_refused(repo: Path, inputs: dict[str, Any], name:
         ({"declared_threshold": 0.35}, "alarm fraction is"),
         ({"declared_threshold": 0.95}, "covers no cell"),
         ({"declared_threshold": None}, "no operating point declared"),
+        ({"model_id": "oracle-built-from-targets"}, "alarm model is oracle-built-from-targets"),
+        ({"model_version": "2.0.0"}, "alarm model version is 2.0.0"),
+        ({"issue_time": ISSUE + timedelta(days=5)}, "issue time is 2020-01-06"),
     ],
 )
 def test_an_alarm_that_is_not_the_registered_one_is_refused(
@@ -184,6 +195,73 @@ def test_an_alarm_that_is_not_the_registered_one_is_refused(
     inputs["alarm"] = inputs["alarm"].model_copy(update=change)
     with pytest.raises(RegistrationRefusedError, match=why):
         _score(repo, inputs)
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        ({"model_id": "poisson-uniform-forecast"}, "reference model is poisson-uniform-forecast"),
+        ({"issue_time_iso": "2020-01-02T00:00:00+00:00"}, "reference issued at 2020-01-02"),
+    ],
+)
+def test_a_reference_that_is_not_the_registered_one_is_refused(
+    repo: Path, inputs: dict[str, Any], change: dict[str, Any], why: str
+) -> None:
+    inputs["reference"] = dataclasses.replace(inputs["reference"], **change)
+    with pytest.raises(RegistrationRefusedError, match=why):
+        _score(repo, inputs)
+
+
+def _reregister(root: Path, text: str) -> None:
+    """The same experiment registered differently, as its own single add-commit."""
+    _git(root, "reset", "--hard", "HEAD~1")
+    (root / REL).parent.mkdir(parents=True)
+    (root / REL).write_text(text, encoding="utf-8")
+    _git(root, "add", REL)
+    _git(root, "commit", "-m", "register")
+
+
+def test_a_registration_without_the_run_needs_a_transcription_and_cannot_be_contradicted(
+    repo: Path, inputs: dict[str, Any]
+) -> None:
+    run = require_passing(repo, ID).record.alarm_run
+    assert run is not None
+    with pytest.raises(RegistrationRefusedError, match="not the registered alarm_run"):
+        experiment.score_registered_alarm(
+            repo, ID, **inputs, transcribed=run.model_copy(update={"seed": 2})
+        )
+    block = YAML[YAML.index("alarm_run:") : YAML.index("scoring_rule:")]
+    _reregister(repo, YAML.replace(block, ""))
+    with pytest.raises(RegistrationRefusedError, match="no alarm_run block"):
+        _score(repo, inputs)
+    assert any("no alarm_run block" in line for line in prereg_gate(repo).findings)
+    scored = experiment.score_registered_alarm(repo, ID, **inputs, transcribed=run)
+    assert scored.score.area_skill_simulations == 50
+
+
+def test_an_existing_result_is_never_overwritten(repo: Path, inputs: dict[str, Any]) -> None:
+    path = experiment.write_result(repo, _score(repo, inputs))
+    before = path.read_bytes()
+    assert experiment.write_result(repo, _score(repo, inputs)) == path  # reproduces it
+    assert path.read_bytes() == before  # even scored_at is the first run's
+
+    inputs["catalog"] = inputs["catalog"].model_copy(
+        update={"events": inputs["catalog"].events[:5]}
+    )
+    with pytest.raises(experiment.ResultExistsError, match="already holds a different result"):
+        experiment.write_result(repo, _score(repo, inputs))
+    assert path.read_bytes() == before
+
+
+def test_the_gate_refuses_a_result_scored_with_another_run(
+    repo: Path, inputs: dict[str, Any]
+) -> None:
+    path = experiment.write_result(repo, _score(repo, inputs))
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["alarm_run"]["seed"] = 2
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    assert any("registered alarm_run" in line for line in prereg_gate(repo).findings)
+    assert prereg_gate(repo).status is GateStatus.FAILED
 
 
 def test_the_gate_refuses_a_result_with_no_or_another_registration(

@@ -61,7 +61,7 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 | `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry.** Power for the published N- and M-tests is reported separately (2026-12-24, `reports/protocol/consistency-power.md`); S, L and CL have none |
 | Alarm scoring (Molchan, area skill score, probability gain against a clustering-aware reference) | **yes, 2026-09-10** (ADR-0063). `rupture.scoring.molchan` / `.alarm` / `.schedule` / `.power`, gated by `validate-alarm`, 83 unit tests. Not upstreamed to pyCSEP |
 | ETAS-I as a fitted baseline | no. The pinned `lmizrahi/etas@097f08b6` ships the incompleteness machinery and the adapter calls one of its factors, but `baselines/` holds plain ETAS only and nothing in the tree fits ETAS-I |
-| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold or alarm fraction is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. **Not covered:** the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration |
+| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold, alarm fraction, model, issue time or reference model is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. The catalogue, simulation count and seed are read from the registration, and an existing `result.json` is never overwritten. **Not covered:** the alarm's model id is its own label, so an alarm built from the targets and labelled with the registered model would be scored; test data edited after registration does not fail the registration; the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration |
 | floatCSEP containerisation / registration in a live CSEP experiment | no |
 | The `asof`, `prereg` and evidence/licence gates named in ADRs 0054, 0056, 0058 and 0062 | **`asof` and `prereg` yes; evidence/licence no.** `validate-asof` (ADR-0064) and `validate-prereg` (ADR-0056) each have a module, an `mk/<name>.mk`, a CI step and an entry in `covered`. The evidence-status and licence gates of ADRs 0058 and 0062 have none of those |
 
@@ -348,8 +348,10 @@ figure is still returned, and still says nothing about a published M, S or CL re
 **A pass from either test in these windows is close to uninformative.** In 100 of the 116 windows
 the forecast expects so few events that even an empty window passes the N-test, so it cannot
 reject an over-forecast there at all. The median rate error the N-test would find at 80 % power is
-6.8x. The windows ETAS failed are still failures. These figures assume independent events, as the
-tests themselves do, so clustering is not allowed for.
+6.8x. The windows ETAS failed are still failures of the test as published, but these figures and the
+tests assume independent events. Clustering makes counts more variable than that, which at these counts
+mostly raises the rejection rate, so some failures may be false alarms above the nominal 5 %. How many
+is not known.
 
 At these counts the M-test has almost no ability to detect a forecast that predicts too many large
 events: it rejects one less often than its own 5 % false-alarm rate.
@@ -455,8 +457,8 @@ What it did not do:
 
 ADR-0059 names the two-parameter logistic of Mignan & Broccardo (2019, `contested`) and
 distance-plus-slip as the mandatory comparator for any spatial aftershock claim. The distance
-logistic is **implemented and scored on two sequences**; distance-plus-slip is implemented and
-unscored.
+logistic is **implemented, and scored on two sequences only as a nearest-epicentre ranking**, which
+does not depend on the fitted coefficients; distance-plus-slip is implemented and unscored.
 
 | Component | Maturity | What actually ran |
 |---|---|---|

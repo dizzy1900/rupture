@@ -9,10 +9,20 @@ Zero registrations is a **pass**, not a skip: the gate reports `no experiments r
 
 Scoring goes through the same check. `rupture alarm score --experiment <id>` and
 `rupture alarm one-neuron --experiment <id>` refuse to run unless the registration passes and the
-alarm is the one registered (region, horizon, minimum magnitude, alarm fraction). Alpha and target
-power come from the registration. The score is written to `experiments/<id>/result.json` with the
-registration's commit and sha256, and the gate fails a result that does not match the file beside
-it.
+alarm is the one registered: region, horizon, minimum magnitude, alarm fraction, alarm model and
+version, issue time and reference model. Alpha, target power, the catalogue, the simulation count and
+the seed come from the registration and are not options. The score is written to
+`experiments/<id>/result.json` with the registration's commit and sha256, and the gate fails a result
+that does not match the file beside it. An existing `result.json` is never overwritten: a re-score that
+gives the same numbers leaves it alone, and one that does not is refused.
+
+What this does not check:
+
+- The model id is what the alarm file says about itself. An alarm built from the targets and given the
+  registered model id would be scored.
+- Only the commit that *added* each `test_data_paths` entry is examined. Data edited afterwards,
+  committed or not, does not fail the registration. The two aftershock slices are protected
+  separately, by the sha256 in their `provenance.json`; the committed ETAS fits are not.
 
 Names starting with `_` are ignored (templates, notes). `README.md` is not an experiment.
 Do not put a fake experiment here to "have an example" — the YAML below is a template
@@ -20,7 +30,7 @@ in a fenced block, not a registration the gate will score.
 
 ## File format
 
-Every field is required except `alarm_rate` (required only when `arm` is `alarm_set`)
+Every field is required except `alarm_rate` and `alarm_run` (for `alarm_set` only)
 and `preregistration_commit` (leave it off: a file cannot name its own add-commit, and
 setting it later is an in-place amendment, which fails). Extra keys are forbidden. The document is frozen after its
 add-commit: later edits to the same path invalidate it, committed or not. Amendments are a **new** file.
@@ -34,6 +44,7 @@ add-commit: later edits to the same path invalidate it, committed or not. Amendm
 | `magnitude_min`, `magnitude_max`, `magnitude_scale` | Closed range and the named scale (e.g. `Mw (ANSS preferred)`) |
 | `lead_time`, `horizon` | Durations as `7d` / `12h` / `1w` / `1y`, or ISO-8601 (`P7D`) |
 | `alarm_rate` | Declared alarm fraction in `(0, 1]`; required for `alarm_set` |
+| `alarm_run` | `alarm_set` only: `alarm_model_id`, `alarm_model_version`, `issue_time`, `reference_model_id`, `catalog` (repository-relative), `n_simulations`, `seed`. `rupture alarm score` refuses a registration without it. The two one-neuron files predate the block; their pipeline transcribes the same facts from their prose |
 | `scoring_rule` | How the arm will be scored |
 | `reference_baseline` | The adversary the claim must beat (ADR-0059) |
 | `as_of` | UTC instant for the evaluation vintage (quote it, e.g. `"2026-01-01T00:00:00Z"`) |
@@ -69,6 +80,14 @@ magnitude_scale: Mw (ANSS preferred)
 lead_time: 7d
 horizon: 30d
 alarm_rate: 0.05
+alarm_run:
+  alarm_model_id: etas-matched-random
+  alarm_model_version: 0.1.0
+  issue_time: "2026-02-01T00:00:00Z"
+  reference_model_id: etas-mizrahi
+  catalog: data/catalogs/california
+  n_simulations: 10000
+  seed: 1
 scoring_rule: molchan_area_skill
 reference_baseline: >
   ETAS-derived alarms and a random alarm set matched on alarm rate and spatial footprint

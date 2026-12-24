@@ -4,10 +4,22 @@
 the committed file itself before the scorer is called. A missing, uncommitted, edited, amended or
 unverifiable registration raises
 :class:`~rupture.preregistration.check.RegistrationRefusedError`, and so does an alarm that is not
-the one registered: another region, window length, magnitude threshold or alarm fraction. The
-test's alpha and target power are read from the registration, so they cannot be passed in.
+the one registered: another region, window length, magnitude threshold, alarm fraction, model,
+issue time or reference model. The test's alpha and target power, the simulation count and the
+seed are read from the registration, so they cannot be passed in. An existing result is never
+overwritten: :func:`write_result` accepts a re-score only when it reproduces the committed one.
 
-**What this does not guard.** :mod:`rupture.scoring` stays importable on its own, by design
+The model, issue time, reference, catalogue, simulation count and seed come from the registration's
+``alarm_run`` block. The two one-neuron registrations were frozen before that block existed and
+state the same facts in prose; :mod:`rupture.pipelines.one_neuron` transcribes them. A registration
+with neither is refused.
+
+**What this does not guard.** An alarm file says which model made it, and that label is all that is
+compared: a file built from the targets and labelled with the registered model id would be scored.
+Building the alarm in code, as ``one_neuron`` does, is the only protection against that. The data
+files themselves are compared with nothing here (``experiments/README.md``).
+
+The scorers in :mod:`rupture.scoring` stay importable on their own, by design
 (ADR-0061): a caller who uses the scorer directly gets a number with no registration attached.
 ``validate-alarm`` does exactly that, because it checks machinery and claims nothing. What such a
 number cannot become is an ``experiments/<id>/result.json``: ``validate-prereg`` refuses one that
@@ -18,7 +30,9 @@ and the challenger runs) predate ADR-0056 and are not routed through here.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -26,17 +40,25 @@ import numpy as np
 
 from rupture.domain.alarm import AlarmScore, AlarmSet
 from rupture.domain.catalog import Catalog
+from rupture.domain.preregistration import AlarmRun
 from rupture.preregistration.check import (
     PassedRegistration,
     RegistrationRefusedError,
     require_passing,
 )
 from rupture.preregistration.load import EXPERIMENTS_DIRNAME, RESULT_FILENAME
-from rupture.scoring.alarm import DEFAULT_SIMULATIONS, target_events
+from rupture.scoring.alarm import target_events
 from rupture.scoring.reference import ReferenceMeasure, uniform_like
 from rupture.scoring.registry import scorer_for
 
 _MASS_TOLERANCE = 1e-9
+_RESCORE_TOLERANCE = 1e-9
+_NOT_COMPARED = frozenset({"scored_at", "scorer_version", "notes", "alarm_run"})
+"""Fields that may differ when a result is reproduced: when, by which build, and its wording."""
+
+
+class ResultExistsError(RuntimeError):
+    """The experiment already has a result, and this score is not the same one."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,6 +66,7 @@ class ExperimentResult:
     """A score, its uniform contrast, and the registration both were computed under."""
 
     registration: PassedRegistration
+    run: AlarmRun
     score: AlarmScore
     uniform_contrast: AlarmScore
 
@@ -58,9 +81,28 @@ class ExperimentResult:
                 "registration_commit": self.registration.registration_commit,
                 "preregistration": self.registration.ancestry,
             },
+            "alarm_run": json.loads(self.run.model_dump_json()),
             "score": json.loads(self.score.model_dump_json()),
             "uniform_contrast": contrast,
         }
+
+
+def registered_run(registration: PassedRegistration, transcribed: AlarmRun | None) -> AlarmRun:
+    """The run the registration fixes. ``transcribed`` serves files frozen without the block."""
+    record = registration.record
+    declared = record.alarm_run
+    if declared is not None and transcribed is not None and declared != transcribed:
+        msg = f"{record.experiment_id}: the run in code is not the registered alarm_run"
+        raise RegistrationRefusedError(msg)
+    run = declared or transcribed
+    if run is None:
+        msg = (
+            f"{record.experiment_id}: the registration has no alarm_run block, so the alarm's "
+            "model, issue time and reference cannot be checked against it "
+            "(experiments/README.md)"
+        )
+        raise RegistrationRefusedError(msg)
+    return run
 
 
 def score_registered_alarm(
@@ -70,25 +112,26 @@ def score_registered_alarm(
     catalog: Catalog,
     reference: ReferenceMeasure,
     *,
-    n_simulations: int = DEFAULT_SIMULATIONS,
-    seed: int | None = None,
+    transcribed: AlarmRun | None = None,
 ) -> ExperimentResult:
     """Score ``alarm`` under its registration, or refuse before anything is computed."""
     registration = require_passing(repo_root, experiment_id)
     record = registration.record
+    run = registered_run(registration, transcribed)
     scorer = scorer_for(record.arm).scorer
-    problems = _mismatches(registration, alarm, catalog, reference)
+    problems = _mismatches(registration, run, alarm, catalog, reference)
     if problems:
         msg = f"{experiment_id}: this is not the registered experiment: " + "; ".join(problems)
         raise RegistrationRefusedError(msg)
     options: dict[str, Any] = {
         "alpha": record.statistical_power.alpha,
         "target_power": record.statistical_power.target_power,
-        "n_simulations": n_simulations,
-        "seed": seed,
+        "n_simulations": run.n_simulations,
+        "seed": run.seed,
     }
     return ExperimentResult(
         registration=registration,
+        run=run,
         score=scorer(alarm, catalog, reference, **options),
         uniform_contrast=scorer(
             alarm, catalog, uniform_like(reference), as_contrast=True, **options
@@ -97,15 +140,45 @@ def score_registered_alarm(
 
 
 def write_result(repo_root: Path, result: ExperimentResult) -> Path:
-    """Write ``experiments/<id>/result.json``, where ``validate-prereg`` looks for it."""
+    """Write ``experiments/<id>/result.json``, where ``validate-prereg`` looks for it.
+
+    A result already there is left byte for byte as it is. If this score reproduces it, its path
+    is returned; if not, :class:`ResultExistsError` names what differs.
+    """
     experiment_id = result.registration.record.experiment_id
     path = Path(repo_root) / EXPERIMENTS_DIRNAME / experiment_id / RESULT_FILENAME
+    if path.exists():
+        existing = json.loads(path.read_text(encoding="utf-8"))
+        differing = _differences(existing, result.payload())
+        if differing:
+            msg = (
+                f"{path} already holds a different result ({', '.join(differing[:5])}). It is "
+                "not overwritten: a changed experiment needs a new registration"
+            )
+            raise ResultExistsError(msg)
+        return path
     path.write_text(json.dumps(result.payload(), indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return path
 
 
+def _differences(old: Any, new: Any, at: str = "") -> list[str]:
+    """Paths at which two payloads differ, ignoring :data:`_NOT_COMPARED`."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        keys = sorted((old.keys() | new.keys()) - _NOT_COMPARED)
+        return [d for k in keys for d in _differences(old.get(k), new.get(k), f"{at}.{k}")]
+    if isinstance(old, list) and isinstance(new, list) and len(old) == len(new):
+        pairs = enumerate(zip(old, new, strict=True))
+        return [d for i, (a, b) in pairs for d in _differences(a, b, f"{at}[{i}]")]
+    if isinstance(old, float) and isinstance(new, float):
+        same = math.isclose(old, new, rel_tol=_RESCORE_TOLERANCE, abs_tol=_RESCORE_TOLERANCE)
+    else:
+        same = old == new
+    return [] if same else [at.lstrip(".")]
+
+
 def _mismatches(
     registration: PassedRegistration,
+    run: AlarmRun,
     alarm: AlarmSet,
     catalog: Catalog,
     reference: ReferenceMeasure,
@@ -117,9 +190,17 @@ def _mismatches(
             ("region", alarm.region_id, record.region_id),
             ("horizon", alarm.horizon, record.horizon),
             ("minimum magnitude", alarm.target_min_magnitude, record.magnitude_min),
+            ("alarm model", alarm.model_id, run.alarm_model_id),
+            ("alarm model version", alarm.model_version, run.alarm_model_version),
+            ("issue time", alarm.issue_time, run.issue_time),
+            ("reference model", reference.model_id, run.reference_model_id),
         )
         if found != declared
     ]
+    if reference.issue_time_iso is not None:
+        issued = datetime.fromisoformat(reference.issue_time_iso)
+        if issued != run.issue_time:
+            problems.append(f"reference issued at {issued}, registered as {run.issue_time}")
     above = [
         e.id
         for e in target_events(alarm, catalog)

@@ -118,8 +118,9 @@ thing that will decide whether your model is real.
   which overstates how closed the exchange is; `docs/RESEARCH_LANDSCAPE.md` § 5 is the register and
   this line cites it rather than restating it.* **The comparator now exists** —
   `rupture.models.comparators`, documented in `docs/COMPARATOR_ONE_NEURON.md` — with log distance
-  in place of their stress metric. It has been scored on the AlarmSet arm for two sequences and
-  beat ETAS on neither. Adding sequences, and making the harness refuse a spatial claim that
+  in place of their stress metric. On two sequences it has been scored on the AlarmSet arm as a
+  nearest-epicentre ranking, which does not depend on the fitted coefficients, and that ranking beat
+  ETAS on neither. Adding sequences, and making the harness refuse a spatial claim that
   skipped it, is the weekend task that remains.
 - **Replace the Student-t interval with a block bootstrap.** `RELEASE_STATUS.md` records that the
   one metric a Rupture challenger ever beat — the Türkiye log-linear ensemble, +0.335 nats/event

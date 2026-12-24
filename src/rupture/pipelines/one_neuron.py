@@ -11,12 +11,12 @@ Broccardo's input, which was a stress metric, so no result here is a result abou
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from rupture.domain.alarm import AlarmSet
 from rupture.domain.catalog import Catalog
-from rupture.domain.preregistration import Preregistration
+from rupture.domain.preregistration import AlarmRun, Preregistration
 from rupture.models.comparators import OneNeuronAftershockModel, alarm_from_logistic
 from rupture.pipelines.experiment import ExperimentResult, score_registered_alarm
 from rupture.preregistration.check import RegistrationRefusedError, require_passing
@@ -30,13 +30,35 @@ from rupture.services.aftershock.sequences import (
 )
 
 ISSUE_OFFSET = timedelta(days=1)
-N_SIMULATIONS = 10_000
-SEED = 20261224
 
 
-def run_one_neuron(
-    repo_root: Path, experiment_id: str, *, n_simulations: int = N_SIMULATIONS
-) -> ExperimentResult:
+def _transcribed(issue_time: datetime, slice_name: str) -> AlarmRun:
+    return AlarmRun(
+        alarm_model_id="one-neuron-logistic",
+        alarm_model_version="0.1.0",
+        issue_time=issue_time,
+        reference_model_id="etas-mizrahi",
+        catalog=f"tests/fixtures/aftershock/{slice_name}",
+        n_simulations=10_000,
+        seed=20261224,
+    )
+
+
+# The scoring_rule and reference_baseline of the two registrations, which were frozen before the
+# schema had an ``alarm_run`` block. A new experiment declares the block in its own file.
+TRANSCRIBED: dict[str, AlarmRun] = {
+    "one-neuron-gorkha-2015": _transcribed(
+        datetime(2015, 4, 26, 6, 11, 25, 950000, tzinfo=UTC),
+        "comcat-nepal-2005-2015-m3.8.geojson",
+    ),
+    "one-neuron-kahramanmaras-2023": _transcribed(
+        datetime(2023, 2, 7, 1, 17, 34, 342000, tzinfo=UTC),
+        "comcat-turkiye-2013-2023-m3.8.geojson",
+    ),
+}
+
+
+def run_one_neuron(repo_root: Path, experiment_id: str) -> ExperimentResult:
     """Run one registered experiment. The registration is checked before any data is read."""
     record = require_passing(repo_root, experiment_id).record
     alarm, catalog, reference = build_inputs(repo_root, record)
@@ -46,8 +68,7 @@ def run_one_neuron(
         alarm,
         catalog,
         reference,
-        n_simulations=n_simulations,
-        seed=SEED,
+        transcribed=TRANSCRIBED.get(experiment_id),
     )
 
 

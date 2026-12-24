@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from rupture.domain.hypothesis import HypothesisArm
 from rupture.domain.preregistration import Preregistration
 from rupture.preregistration.ancestry import (
     SHALLOW_REMEDY,
@@ -93,6 +94,10 @@ def check_registration(repo_root: Path, path: Path) -> RegistrationCheck:
         )
     else:
         findings.append(f"{record.experiment_id}: sha256={sha256}")
+        if record.arm is HypothesisArm.ALARM_SET and record.alarm_run is None:
+            findings.append(
+                f"{record.experiment_id}: no alarm_run block, so `rupture alarm score` refuses it"
+            )
         try:
             commit = unique_add_commit(repo_root, rel)
             findings.append(f"{record.experiment_id}: C_P={commit}")

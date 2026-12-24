@@ -1137,8 +1137,8 @@ flowchart TB
 
   VS["vintage store<br/>daily snapshots + revision diffs<br/>(Part I; not built)"]
   RE["replay harness<br/>as_of clock · FeatureBuilder cache<br/>(Part I; not built)"]
-  SR["scorer registry<br/>rate · simulated · alarm · hazard fn · state<br/>(Part I; not built)"]
-  PR["pre-registration runner<br/>git ancestry check<br/>(Part I; not built)"]
+  SR["scorer registry<br/>rate · simulated · alarm · hazard fn · state<br/>(partly built: alarm arm only)"]
+  PR["pre-registration runner<br/>git ancestry check<br/>(partly built: enforced on the alarm arm)"]
 
   CLI --> P --> A
   CLI --> L --> A

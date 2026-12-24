@@ -1,8 +1,9 @@
 # The one-neuron spatial aftershock comparator
 
 This is the field's mandatory straw-man for any spatial aftershock or static-stress
-classification claim. It is a `ForecastModel` implementation, not a challenger. It has been scored
-on two aftershock sequences, and beat plain ETAS on neither (§ Results).
+classification claim. It is a `ForecastModel` implementation, not a challenger. On two aftershock
+sequences it has been scored as a nearest-epicentre ranking, which does not depend on the fitted
+coefficients, and that ranking beat plain ETAS on neither (§ Results). The logistic itself is untested.
 
 DeVries et al. 2018 Nature doi 10.1038/s41586-018-0438-y reported AUC 0.849 on aftershock
 location — `rebutted`; Mignan & Broccardo 2019 Nature 574 E1–E3 doi 10.1038/s41586-019-1582-8
