@@ -48,7 +48,15 @@ origins under a 90-day window are counted as independent.
 - On synthetic noise the realised false-positive rate is 5.3 % at a declared 5 % with 40 independent
   calibration windows, and 5.6 % with 24. The excess is small, real, and not corrected.
 - On real noise the realised rate ranged from 1.2 to 8.4 % at a declared 5 % across the
-  demonstration's configurations. The realised rate must be quoted beside any threshold.
+  demonstration's configurations. The realised rate must be quoted beside any threshold,
+  and so must the slip it means on the declared patch. `rupture.pipelines.detectability_tables`
+  prints all three together, and a test holds `docs/DETECTABILITY.md` to its output.
+- Rows whose realised rates differ are not directly comparable. Each result therefore also carries
+  the moment at a matched rate, with the threshold set on the evaluation span. That is a diagnostic,
+  is not held out, and is never the reported threshold. It moved the demonstration's magnitudes by
+  up to 0.06 (daily) and 0.11 (five-minute).
+- The demonstration's settings are not pre-registered. The five-minute origin spacing was changed
+  for compute cost after a run had been stopped, and the history cannot show what preceded what.
 - The thresholds are those of this detector with a known fault and a known ramp. They are neither a
   lower bound for all detectors nor what a blind search would achieve.
 - NGL's products are covered by CC BY 4.0 through the NBMG data policy, which its disclaimer page

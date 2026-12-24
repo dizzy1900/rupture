@@ -200,6 +200,23 @@ def test_detection_probability_runs_from_the_false_positive_rate_to_one() -> Non
     assert r.synthetic_noise is True
 
 
+def test_matched_rate_diagnostic_removes_threshold_drift_and_nothing_else() -> None:
+    """Quieter calibration noise lowers the threshold and flatters the held-out moment.
+
+    The evaluation noise is untouched, so the matched-rate moment must not move; the reported one
+    must, because it is held out and is never replaced by the diagnostic.
+    """
+    series = _network()
+    quiet = series.positions_m.copy()
+    quiet[: CAL.stop] *= 0.5
+    plain, drifted = _measure(series), _measure(replace(series, positions_m=quiet))
+    assert drifted.realised_fpr > 2.0 * plain.realised_fpr
+    assert plain.minimum_detectable_moment_n_m is not None
+    assert drifted.minimum_detectable_moment_n_m < 0.9 * plain.minimum_detectable_moment_n_m
+    assert drifted.matched_rate_moment_n_m == pytest.approx(plain.matched_rate_moment_n_m, rel=1e-9)
+    assert plain.matched_rate_moment_n_m != plain.minimum_detectable_moment_n_m
+
+
 def test_longer_lead_needs_more_moment_and_more_stations_need_less() -> None:
     series = _network()
     by_lead = [

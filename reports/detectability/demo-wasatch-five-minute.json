@@ -1,6 +1,6 @@
 {
  "label": "DEMONSTRATION of the harness: real NGL noise, one hypothetical fault patch, injected slip. Not a claim about any earthquake, any real fault, or any published precursor.",
- "demo_version": "1.0.0",
+ "demo_version": "1.1.0",
  "arm": "five-minute",
  "licence": "CC-BY-4.0: https://geodesy.unr.edu/Disclaimer.php applies the data products policy at https://nbmg.unr.edu/Copyright.html, which grants it (both read 2026-12-24)",
  "citation": "Blewitt, G., W. C. Hammond, and C. Kreemer (2018), Harnessing the GPS data explosion for interdisciplinary science, Eos, 99, https://doi.org/10.1029/2018EO104623",
@@ -131,6 +131,7 @@
     6.069538169675095
    ],
    "mdm_slip_m": 0.10370352611974513,
+   "matched_rate_mdm_mw": 6.004703152843427,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.03667820069204152,
    "realised_fpr_interval": [
@@ -216,6 +217,7 @@
     6.221102009854752
    ],
    "mdm_slip_m": 0.17943614303815175,
+   "matched_rate_mdm_mw": 6.163464646648093,
    "released_fraction_at_evaluation": 0.5859145595803218,
    "realised_fpr": 0.031163434903047092,
    "realised_fpr_interval": [
@@ -301,6 +303,7 @@
     6.37910536544725
    ],
    "mdm_slip_m": 0.30768548668106765,
+   "matched_rate_mdm_mw": 6.316783994151617,
    "released_fraction_at_evaluation": 0.3347590442251781,
    "realised_fpr": 0.03393351800554017,
    "realised_fpr_interval": [
@@ -386,6 +389,7 @@
     6.756659105168387
    ],
    "mdm_slip_m": 1.1174843861978687,
+   "matched_rate_mdm_mw": 6.711461057894557,
    "released_fraction_at_evaluation": 0.09003057317038046,
    "realised_fpr": 0.04504504504504504,
    "realised_fpr_interval": [
@@ -471,6 +475,7 @@
     6.049695397183201
    ],
    "mdm_slip_m": 0.09604714185217708,
+   "matched_rate_mdm_mw": 5.9822637122343645,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.04013840830449827,
    "realised_fpr_interval": [
@@ -556,6 +561,7 @@
     6.203304647385973
    ],
    "mdm_slip_m": 0.15979154879829668,
+   "matched_rate_mdm_mw": 6.137934883273602,
    "released_fraction_at_evaluation": 0.5859145595803218,
    "realised_fpr": 0.04155124653739612,
    "realised_fpr_interval": [
@@ -641,6 +647,7 @@
     6.350297934128715
    ],
    "mdm_slip_m": 0.274659788455613,
+   "matched_rate_mdm_mw": 6.298281258254478,
    "released_fraction_at_evaluation": 0.3347590442251781,
    "realised_fpr": 0.04293628808864266,
    "realised_fpr_interval": [
@@ -726,6 +733,7 @@
     6.713438964860426
    ],
    "mdm_slip_m": 0.993670647352586,
+   "matched_rate_mdm_mw": 6.692366119934274,
    "released_fraction_at_evaluation": 0.09003057317038046,
    "realised_fpr": 0.05266805266805267,
    "realised_fpr_interval": [
@@ -811,6 +819,7 @@
     6.049293698867066
    ],
    "mdm_slip_m": 0.09925453703156038,
+   "matched_rate_mdm_mw": 5.981607963163534,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.03711484593837535,
    "realised_fpr_interval": [
@@ -896,6 +905,7 @@
     6.198884526509257
    ],
    "mdm_slip_m": 0.16258460024609714,
+   "matched_rate_mdm_mw": 6.133294446512736,
    "released_fraction_at_evaluation": 0.5859145595803218,
    "realised_fpr": 0.039243167484232656,
    "realised_fpr_interval": [
@@ -981,6 +991,7 @@
     6.353647592548352
    ],
    "mdm_slip_m": 0.2857687056547116,
+   "matched_rate_mdm_mw": 6.302582834783378,
    "released_fraction_at_evaluation": 0.3347590442251781,
    "realised_fpr": 0.03854239663629993,
    "realised_fpr_interval": [
@@ -1066,6 +1077,7 @@
     6.72627631279642
    ],
    "mdm_slip_m": 1.0515426957352276,
+   "matched_rate_mdm_mw": 6.690466659630927,
    "released_fraction_at_evaluation": 0.09003057317038046,
    "realised_fpr": 0.0456140350877193,
    "realised_fpr_interval": [
@@ -1151,6 +1163,7 @@
     6.144780758828646
    ],
    "mdm_slip_m": 0.1355203770758165,
+   "matched_rate_mdm_mw": 6.054528442086146,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.03183391003460208,
    "realised_fpr_interval": [
@@ -1236,6 +1249,7 @@
     6.286762374036581
    ],
    "mdm_slip_m": 0.22923380115038383,
+   "matched_rate_mdm_mw": 6.206815438446508,
    "released_fraction_at_evaluation": 0.5859145595803218,
    "realised_fpr": 0.030470914127423823,
    "realised_fpr_interval": [
@@ -1321,6 +1335,7 @@
     6.448976663215024
    ],
    "mdm_slip_m": 0.4019502972654315,
+   "matched_rate_mdm_mw": 6.375887754115063,
    "released_fraction_at_evaluation": 0.3347590442251781,
    "realised_fpr": 0.030470914127423823,
    "realised_fpr_interval": [
@@ -1406,6 +1421,7 @@
     6.821895592064186
    ],
    "mdm_slip_m": 1.4204024257214616,
+   "matched_rate_mdm_mw": 6.779787541693109,
    "released_fraction_at_evaluation": 0.09003057317038046,
    "realised_fpr": 0.04643104643104643,
    "realised_fpr_interval": [
@@ -1491,6 +1507,7 @@
     7.029269584986762
    ],
    "mdm_slip_m": 2.9077979084781296,
+   "matched_rate_mdm_mw": 6.951775024044391,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.032525951557093424,
    "realised_fpr_interval": [
@@ -1576,6 +1593,7 @@
     7.180752467449914
    ],
    "mdm_slip_m": 4.868098502628731,
+   "matched_rate_mdm_mw": 7.101281458842274,
    "released_fraction_at_evaluation": 0.5859145595803218,
    "realised_fpr": 0.035318559556786706,
    "realised_fpr_interval": [
@@ -1661,6 +1679,7 @@
     7.342889819771809
    ],
    "mdm_slip_m": 8.706165298041471,
+   "matched_rate_mdm_mw": 7.271840558239402,
    "released_fraction_at_evaluation": 0.3347590442251781,
    "realised_fpr": 0.03185595567867036,
    "realised_fpr_interval": [
@@ -1746,6 +1765,7 @@
     7.71032923117385
    ],
    "mdm_slip_m": 30.68097945453402,
+   "matched_rate_mdm_mw": 7.66234964737759,
    "released_fraction_at_evaluation": 0.09003057317038046,
    "realised_fpr": 0.04227304227304227,
    "realised_fpr_interval": [
@@ -1831,6 +1851,7 @@
     6.099880760362174
    ],
    "mdm_slip_m": 0.10882245214765651,
+   "matched_rate_mdm_mw": 5.977695656237776,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.020761245674740483,
    "realised_fpr_interval": [
@@ -1916,6 +1937,7 @@
     6.21151637802052
    ],
    "mdm_slip_m": 0.15617048579039397,
+   "matched_rate_mdm_mw": 6.085165544400298,
    "released_fraction_at_evaluation": 0.6709045827529422,
    "realised_fpr": 0.02146814404432133,
    "realised_fpr_interval": [
@@ -2001,6 +2023,7 @@
     6.312752204782267
    ],
    "mdm_slip_m": 0.2201081313690541,
+   "matched_rate_mdm_mw": 6.194982037360949,
    "released_fraction_at_evaluation": 0.44472083077979785,
    "realised_fpr": 0.02286902286902287,
    "realised_fpr_interval": [
@@ -2086,6 +2109,7 @@
     6.54306085666129
    ],
    "mdm_slip_m": 0.4965962906765075,
+   "matched_rate_mdm_mw": 6.436104717521733,
    "released_fraction_at_evaluation": 0.18242552380635635,
    "realised_fpr": 0.0263705759888966,
    "realised_fpr_interval": [
@@ -2171,6 +2195,7 @@
     6.0602376376209115
    ],
    "mdm_slip_m": 0.09912727250723978,
+   "matched_rate_mdm_mw": 5.969169812472172,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.02906574394463668,
    "realised_fpr_interval": [
@@ -2256,6 +2281,7 @@
     6.166697291195761
    ],
    "mdm_slip_m": 0.1444172221506725,
+   "matched_rate_mdm_mw": 6.075961958755813,
    "released_fraction_at_evaluation": 0.6709045827529422,
    "realised_fpr": 0.029778393351800554,
    "realised_fpr_interval": [
@@ -2341,6 +2367,7 @@
     6.27236503193836
    ],
    "mdm_slip_m": 0.2084274566306847,
+   "matched_rate_mdm_mw": 6.1902104958591275,
    "released_fraction_at_evaluation": 0.44472083077979785,
    "realised_fpr": 0.031185031185031187,
    "realised_fpr_interval": [
@@ -2426,6 +2453,7 @@
     6.514167644011165
    ],
    "mdm_slip_m": 0.4749195882444112,
+   "matched_rate_mdm_mw": 6.433893147004576,
    "released_fraction_at_evaluation": 0.18242552380635635,
    "realised_fpr": 0.029840388619014575,
    "realised_fpr_interval": [
@@ -2511,6 +2539,7 @@
     6.073479947955861
    ],
    "mdm_slip_m": 0.10831685876304362,
+   "matched_rate_mdm_mw": 5.972204174794187,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.02097902097902098,
    "realised_fpr_interval": [
@@ -2596,6 +2625,7 @@
     6.179916603548234
    ],
    "mdm_slip_m": 0.15438728225863987,
+   "matched_rate_mdm_mw": 6.078220605011439,
    "released_fraction_at_evaluation": 0.6709045827529422,
    "realised_fpr": 0.02239328201539538,
    "realised_fpr_interval": [
@@ -2681,6 +2711,7 @@
     6.293273278261557
    ],
    "mdm_slip_m": 0.22614085121651586,
+   "matched_rate_mdm_mw": 6.186538324143374,
    "released_fraction_at_evaluation": 0.44472083077979785,
    "realised_fpr": 0.021708683473389355,
    "realised_fpr_interval": [
@@ -2766,6 +2797,7 @@
     6.5181984655129295
    ],
    "mdm_slip_m": 0.49713269988931386,
+   "matched_rate_mdm_mw": 6.43251164192643,
    "released_fraction_at_evaluation": 0.18242552380635635,
    "realised_fpr": 0.02664796633941094,
    "realised_fpr_interval": [
@@ -2851,6 +2883,7 @@
     6.178896081473379
    ],
    "mdm_slip_m": 0.1458135395844206,
+   "matched_rate_mdm_mw": 6.02815343381943,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.01245674740484429,
    "realised_fpr_interval": [
@@ -2936,6 +2969,7 @@
     6.283267669455018
    ],
    "mdm_slip_m": 0.21490088346954236,
+   "matched_rate_mdm_mw": 6.135592942178956,
    "released_fraction_at_evaluation": 0.6709045827529422,
    "realised_fpr": 0.012465373961218837,
    "realised_fpr_interval": [
@@ -3021,6 +3055,7 @@
     6.385019078536848
    ],
    "mdm_slip_m": 0.3022839866109938,
+   "matched_rate_mdm_mw": 6.245249268938235,
    "released_fraction_at_evaluation": 0.44472083077979785,
    "realised_fpr": 0.01386001386001386,
    "realised_fpr_interval": [
@@ -3106,6 +3141,7 @@
     6.63906798905799
    ],
    "mdm_slip_m": 0.7156416474374238,
+   "matched_rate_mdm_mw": 6.488544009683225,
    "released_fraction_at_evaluation": 0.18242552380635635,
    "realised_fpr": 0.012491325468424705,
    "realised_fpr_interval": [
@@ -3191,6 +3227,7 @@
     7.055770619574371
    ],
    "mdm_slip_m": 3.029064428679543,
+   "matched_rate_mdm_mw": 6.935841635075946,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.02698961937716263,
    "realised_fpr_interval": [
@@ -3276,6 +3313,7 @@
     7.165438296450525
    ],
    "mdm_slip_m": 4.4172987115971685,
+   "matched_rate_mdm_mw": 7.047382864463925,
    "released_fraction_at_evaluation": 0.6709045827529422,
    "realised_fpr": 0.024930747922437674,
    "realised_fpr_interval": [
@@ -3361,6 +3399,7 @@
     7.267488863126588
    ],
    "mdm_slip_m": 6.38049618449832,
+   "matched_rate_mdm_mw": 7.159930988891753,
    "released_fraction_at_evaluation": 0.44472083077979785,
    "realised_fpr": 0.026334026334026334,
    "realised_fpr_interval": [
@@ -3446,6 +3485,7 @@
     7.5115191235065275
    ],
    "mdm_slip_m": 13.766224919055507,
+   "matched_rate_mdm_mw": 7.403896138392785,
    "released_fraction_at_evaluation": 0.18242552380635635,
    "realised_fpr": 0.029840388619014575,
    "realised_fpr_interval": [
@@ -3531,6 +3571,7 @@
     6.624165944634425
    ],
    "mdm_slip_m": 0.7111050565537199,
+   "matched_rate_mdm_mw": 6.615143498328823,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.061591695501730104,
    "realised_fpr_interval": [
@@ -3616,6 +3657,7 @@
     6.237143403876353
    ],
    "mdm_slip_m": 0.1913121810042045,
+   "matched_rate_mdm_mw": 6.236472625598045,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.06505190311418685,
    "realised_fpr_interval": [
@@ -3701,6 +3743,7 @@
     6.131235478043264
    ],
    "mdm_slip_m": 0.13160204144969415,
+   "matched_rate_mdm_mw": 6.09683774692726,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.04775086505190312,
    "realised_fpr_interval": [
@@ -3786,6 +3829,7 @@
     6.144780758828646
    ],
    "mdm_slip_m": 0.1355203770758165,
+   "matched_rate_mdm_mw": 6.054528442086146,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.03183391003460208,
    "realised_fpr_interval": [
@@ -3871,6 +3915,7 @@
     6.038911858685261
    ],
    "mdm_slip_m": 0.09844373326589871,
+   "matched_rate_mdm_mw": 6.000050708154793,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.042906574394463666,
    "realised_fpr_interval": [
@@ -3956,6 +4001,7 @@
     6.069538169675095
    ],
    "mdm_slip_m": 0.10370352611974513,
+   "matched_rate_mdm_mw": 6.004703152843427,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.03667820069204152,
    "realised_fpr_interval": [
@@ -4041,6 +4087,7 @@
     6.111200283658428
    ],
    "mdm_slip_m": 0.12013447347443726,
+   "matched_rate_mdm_mw": 6.043111188640655,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.03321799307958478,
    "realised_fpr_interval": [
@@ -4126,6 +4173,7 @@
     6.134808674963893
    ],
    "mdm_slip_m": 0.13253993225420285,
+   "matched_rate_mdm_mw": 6.044123578362552,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.02422145328719723,
    "realised_fpr_interval": [
@@ -4211,6 +4259,7 @@
     6.24556930869274
    ],
    "mdm_slip_m": 0.18972345253645062,
+   "matched_rate_mdm_mw": 6.165388550032326,
    "released_fraction_at_evaluation": 1.0,
    "realised_fpr": 0.031141868512110725,
    "realised_fpr_interval": [

@@ -90,7 +90,21 @@ dense and NGL lists no earthquake step for these stations in the years used. The
 depth under 40.60 N, 111.95 W. It is not a model of the Wasatch fault. Slip is exponential with
 three e-folds and the detector is told the right fault and the right ramp, which is the **best
 case**. Declared rate 5 % per origin, 80 % power, horizontal components, 1000 bootstrap resamples.
-Cells are the minimum detectable **total** moment by the origin time, as Mw, with a 95 % interval.
+
+Each cell gives four numbers: the minimum detectable **total** moment by the origin time, as Mw,
+with its 95 % interval; then **the false-positive rate it realised** on the evaluation span, which
+is not the declared 5 %; then the slip that moment means on this patch. Two rules for reading them:
+
+- **Do not rank rows that differ by about 0.1 or less.** A row with a high realised rate has a low
+  threshold and so a flatteringly small moment. Moving each row's threshold until it realises 5 % on
+  the evaluation span shifts its magnitude by up to 0.06 (daily) and 0.11 (five-minute). Those
+  shifted values are in the evidence files as `matched_rate_mdm_mw`. They are not held out, so they
+  are a check on comparisons and not results.
+- **† marks more than 1 m of slip.** That line is a reading aid chosen here, not a physical limit:
+  1 m over 450 km² is Mw 6.69, itself a large earthquake. Marked cells extrapolate a linear elastic
+  model. Read them as "this network would have missed anything smaller than a large earthquake's
+  worth of slip here", not as a capability. Of the 18 cells for stations beyond 60 km, 16 are
+  marked, and the largest needs 30.7 m.
 
 **Daily positions**, 90-day window, calibrated on 2008-2013, measured on 2014-2019 (about 23
 independent windows each). Leads in days.
@@ -98,45 +112,78 @@ independent windows each). Leads in days.
 Ramp starting 10 days before the origin:
 
 | Network and filter | lead 0 | lead 1 | lead 3 | lead 5 | lead 7 |
-|---|---|---|---|---|---|
-| all stations | 5.72 [5.68, 5.75] | 5.81 [5.77, 5.83] | 5.99 [5.95, 6.02] | 6.19 [6.16, 6.22] | 6.47 [6.44, 6.49] |
-| all stations, common mode of stations beyond 60 km removed | 5.54 [5.49, 5.58] | 5.63 [5.59, 5.66] | 5.82 [5.78, 5.85] | 6.04 [6.00, 6.07] | 6.31 [6.28, 6.34] |
-| all stations, network common mode removed | 5.54 [5.50, 5.59] | 5.62 [5.59, 5.67] | 5.81 [5.78, 5.86] | 6.04 [6.00, 6.07] | 6.31 [6.28, 6.33] |
-| nearest 5 stations | 5.74 [5.69, 5.78] | 5.82 [5.78, 5.86] | 6.01 [5.97, 6.05] | 6.22 [6.18, 6.26] | 6.49 [6.45, 6.52] |
-| stations beyond 60 km only | 6.62 [6.59, 6.65] | 6.71 [6.68, 6.74] | 6.90 [6.87, 6.93] | 7.12 [7.09, 7.14] | 7.38 [7.36, 7.40] |
+| --- | --- | --- | --- | --- | --- |
+| all stations | 5.72 [5.68, 5.75]<br>3.9 %, 0.04 m | 5.81 [5.77, 5.83]<br>4.0 %, 0.05 m | 5.99 [5.95, 6.02]<br>4.1 %, 0.09 m | 6.19 [6.16, 6.22]<br>4.7 %, 0.18 m | 6.47 [6.44, 6.49]<br>4.9 %, 0.47 m |
+| all stations, network common mode removed | 5.54 [5.50, 5.59]<br>4.9 %, 0.02 m | 5.62 [5.59, 5.67]<br>5.1 %, 0.03 m | 5.81 [5.78, 5.86]<br>5.4 %, 0.05 m | 6.04 [6.00, 6.07]<br>5.5 %, 0.11 m | 6.31 [6.28, 6.33]<br>6.0 %, 0.27 m |
+| all stations, common mode of stations beyond 60 km removed | 5.54 [5.49, 5.58]<br>4.7 %, 0.02 m | 5.63 [5.59, 5.66]<br>4.5 %, 0.03 m | 5.82 [5.78, 5.85]<br>4.5 %, 0.05 m | 6.04 [6.00, 6.07]<br>4.8 %, 0.11 m | 6.31 [6.28, 6.34]<br>6.1 %, 0.27 m |
+| nearest 5 stations | 5.74 [5.69, 5.78]<br>6.1 %, 0.04 m | 5.82 [5.78, 5.86]<br>6.0 %, 0.05 m | 6.01 [5.97, 6.05]<br>5.8 %, 0.10 m | 6.22 [6.18, 6.26]<br>6.1 %, 0.20 m | 6.49 [6.45, 6.52]<br>6.6 %, 0.50 m |
+| stations beyond 60 km only | 6.62 [6.59, 6.65]<br>4.8 %, 0.80 m | 6.71 [6.68, 6.74]<br>5.0 %, 1.1 m † | 6.90 [6.87, 6.93]<br>4.8 %, 2.1 m † | 7.12 [7.09, 7.14]<br>5.0 %, 4.4 m † | 7.38 [7.36, 7.40]<br>4.5 %, 11.1 m † |
 
 Ramp starting 30 days before the origin:
 
 | Network and filter | lead 0 | lead 3 | lead 7 | lead 14 | lead 21 |
-|---|---|---|---|---|---|
-| all stations | 5.74 [5.69, 5.78] | 5.83 [5.77, 5.86] | 5.95 [5.89, 5.98] | 6.16 [6.11, 6.19] | 6.42 [6.38, 6.45] |
-| all stations, common mode of stations beyond 60 km removed | 5.52 [5.45, 5.57] | 5.60 [5.54, 5.66] | 5.72 [5.66, 5.77] | 5.95 [5.89, 6.00] | 6.24 [6.19, 6.27] |
-| all stations, network common mode removed | 5.52 [5.46, 5.56] | 5.61 [5.54, 5.65] | 5.73 [5.66, 5.77] | 5.95 [5.90, 6.00] | 6.23 [6.19, 6.27] |
-| nearest 5 stations | 5.76 [5.70, 5.81] | 5.85 [5.79, 5.89] | 5.96 [5.90, 6.00] | 6.17 [6.12, 6.21] | 6.44 [6.39, 6.48] |
-| stations beyond 60 km only | 6.62 [6.58, 6.65] | 6.70 [6.67, 6.74] | 6.82 [6.79, 6.85] | 7.05 [7.02, 7.08] | 7.32 [7.29, 7.35] |
+| --- | --- | --- | --- | --- | --- |
+| all stations | 5.74 [5.69, 5.78]<br>3.1 %, 0.04 m | 5.83 [5.77, 5.86]<br>3.1 %, 0.05 m | 5.95 [5.89, 5.98]<br>3.3 %, 0.08 m | 6.16 [6.11, 6.19]<br>3.4 %, 0.16 m | 6.42 [6.38, 6.45]<br>4.2 %, 0.39 m |
+| all stations, network common mode removed | 5.52 [5.46, 5.56]<br>3.0 %, 0.02 m | 5.61 [5.54, 5.65]<br>3.0 %, 0.02 m | 5.73 [5.66, 5.77]<br>3.2 %, 0.04 m | 5.95 [5.90, 6.00]<br>3.9 %, 0.08 m | 6.23 [6.19, 6.27]<br>4.8 %, 0.20 m |
+| all stations, common mode of stations beyond 60 km removed | 5.52 [5.45, 5.57]<br>3.3 %, 0.02 m | 5.60 [5.54, 5.66]<br>3.2 %, 0.02 m | 5.72 [5.66, 5.77]<br>3.4 %, 0.04 m | 5.95 [5.89, 6.00]<br>4.0 %, 0.08 m | 6.24 [6.19, 6.27]<br>4.4 %, 0.21 m |
+| nearest 5 stations | 5.76 [5.70, 5.81]<br>4.3 %, 0.04 m | 5.85 [5.79, 5.89]<br>4.3 %, 0.05 m | 5.96 [5.90, 6.00]<br>4.8 %, 0.08 m | 6.17 [6.12, 6.21]<br>5.1 %, 0.17 m | 6.44 [6.39, 6.48]<br>5.9 %, 0.42 m |
+| stations beyond 60 km only | 6.62 [6.58, 6.65]<br>5.0 %, 0.78 m | 6.70 [6.67, 6.74]<br>4.9 %, 1.1 m † | 6.82 [6.79, 6.85]<br>5.2 %, 1.6 m † | 7.05 [7.02, 7.08]<br>4.7 %, 3.5 m † | 7.32 [7.29, 7.35]<br>5.4 %, 8.9 m † |
+
+Station counts and deliberately wrong templates, zero lead, 10-day ramp:
+
+| Zero lead | Mw, realised rate, slip | Mw if this row's rate were 5 % (not held out) |
+| --- | --- | --- |
+| nearest 1 | 6.26 [6.23, 6.28]<br>1.2 %, 0.23 m | 6.21 |
+| nearest 2 | 5.95 [5.90, 5.98]<br>5.6 %, 0.08 m | 5.95 |
+| nearest 3 | 5.65 [5.62, 5.69]<br>8.4 %, 0.03 m | 5.71 |
+| nearest 5 | 5.74 [5.69, 5.78]<br>6.1 %, 0.04 m | 5.75 |
+| nearest 8 | 5.77 [5.73, 5.80]<br>3.5 %, 0.04 m | 5.75 |
+| nearest 12 | 5.72 [5.68, 5.75]<br>4.1 %, 0.04 m | 5.71 |
+| nearest 18 | 5.72 [5.68, 5.75]<br>3.9 %, 0.04 m | 5.70 |
+| all stations; template ramp linear, injected exponential | 5.77 [5.73, 5.81]<br>4.0 %, 0.04 m | 5.76 |
+| all stations; template ramp twice too long | 5.80 [5.76, 5.84]<br>3.9 %, 0.05 m | 5.78 |
+| all stations; template patch 20 km north and 5 km deeper | 5.88 [5.84, 5.91]<br>3.0 %, 0.06 m | 5.84 |
 
 **Five-minute positions**, 48-hour window, calibrated on the first half of 2018, measured on the
 second (about 90 independent windows each; one origin every 3 hours; 12 stations). Leads in hours.
+The spacing of origins was first set to 30 minutes and was changed to 3 hours to cut compute, after
+a run had been stopped and, by the builder's account, before it had written any output. The settings
+and the results were first committed together, so the history cannot confirm that order. Neither arm
+is pre-registered.
 
 Ramp starting 6 hours before the origin:
 
 | Network and filter | lead 0 | lead 1 | lead 2 | lead 4 |
-|---|---|---|---|---|
-| all stations | 6.03 [6.00, 6.07] | 6.19 [6.16, 6.22] | 6.35 [6.32, 6.38] | 6.72 [6.70, 6.76] |
-| all stations, common mode of stations beyond 60 km removed | 6.02 [5.98, 6.05] | 6.16 [6.13, 6.20] | 6.32 [6.30, 6.35] | 6.70 [6.68, 6.73] |
-| all stations, network common mode removed | 6.01 [5.97, 6.05] | 6.16 [6.12, 6.20] | 6.31 [6.27, 6.35] | 6.69 [6.66, 6.71] |
-| nearest 5 stations | 6.11 [6.07, 6.14] | 6.26 [6.23, 6.29] | 6.42 [6.38, 6.45] | 6.79 [6.77, 6.82] |
-| stations beyond 60 km only | 7.00 [6.96, 7.03] | 7.15 [7.11, 7.18] | 7.31 [7.28, 7.34] | 7.68 [7.66, 7.71] |
+| --- | --- | --- | --- | --- |
+| all stations | 6.03 [6.00, 6.07]<br>3.7 %, 0.10 m | 6.19 [6.16, 6.22]<br>3.1 %, 0.18 m | 6.35 [6.32, 6.38]<br>3.4 %, 0.31 m | 6.72 [6.70, 6.76]<br>4.5 %, 1.1 m † |
+| all stations, network common mode removed | 6.01 [5.97, 6.05]<br>4.0 %, 0.10 m | 6.16 [6.12, 6.20]<br>4.2 %, 0.16 m | 6.31 [6.27, 6.35]<br>4.3 %, 0.27 m | 6.69 [6.66, 6.71]<br>5.3 %, 0.99 m |
+| all stations, common mode of stations beyond 60 km removed | 6.02 [5.98, 6.05]<br>3.7 %, 0.10 m | 6.16 [6.13, 6.20]<br>3.9 %, 0.16 m | 6.32 [6.30, 6.35]<br>3.9 %, 0.29 m | 6.70 [6.68, 6.73]<br>4.6 %, 1.1 m † |
+| nearest 5 stations | 6.11 [6.07, 6.14]<br>3.2 %, 0.14 m | 6.26 [6.23, 6.29]<br>3.0 %, 0.23 m | 6.42 [6.38, 6.45]<br>3.0 %, 0.40 m | 6.79 [6.77, 6.82]<br>4.6 %, 1.4 m † |
+| stations beyond 60 km only | 7.00 [6.96, 7.03]<br>3.3 %, 2.9 m † | 7.15 [7.11, 7.18]<br>3.5 %, 4.9 m † | 7.31 [7.28, 7.34]<br>3.2 %, 8.7 m † | 7.68 [7.66, 7.71]<br>4.2 %, 30.7 m † |
 
 Ramp starting 24 hours before the origin:
 
 | Network and filter | lead 0 | lead 3 | lead 6 | lead 12 |
-|---|---|---|---|---|
-| all stations | 6.04 [5.99, 6.10] | 6.15 [6.10, 6.21] | 6.25 [6.21, 6.31] | 6.48 [6.45, 6.54] |
-| all stations, common mode of stations beyond 60 km removed | 6.04 [6.00, 6.07] | 6.15 [6.11, 6.18] | 6.26 [6.21, 6.29] | 6.48 [6.45, 6.52] |
-| all stations, network common mode removed | 6.02 [5.98, 6.06] | 6.13 [6.09, 6.17] | 6.23 [6.20, 6.27] | 6.47 [6.43, 6.51] |
-| nearest 5 stations | 6.13 [6.08, 6.18] | 6.24 [6.19, 6.28] | 6.34 [6.29, 6.39] | 6.59 [6.53, 6.64] |
-| stations beyond 60 km only | 7.01 [6.97, 7.06] | 7.12 [7.07, 7.17] | 7.22 [7.18, 7.27] | 7.45 [7.41, 7.51] |
+| --- | --- | --- | --- | --- |
+| all stations | 6.04 [5.99, 6.10]<br>2.1 %, 0.11 m | 6.15 [6.10, 6.21]<br>2.1 %, 0.16 m | 6.25 [6.21, 6.31]<br>2.3 %, 0.22 m | 6.48 [6.45, 6.54]<br>2.6 %, 0.50 m |
+| all stations, network common mode removed | 6.02 [5.98, 6.06]<br>2.9 %, 0.10 m | 6.13 [6.09, 6.17]<br>3.0 %, 0.14 m | 6.23 [6.20, 6.27]<br>3.1 %, 0.21 m | 6.47 [6.43, 6.51]<br>3.0 %, 0.47 m |
+| all stations, common mode of stations beyond 60 km removed | 6.04 [6.00, 6.07]<br>2.1 %, 0.11 m | 6.15 [6.11, 6.18]<br>2.2 %, 0.15 m | 6.26 [6.21, 6.29]<br>2.2 %, 0.23 m | 6.48 [6.45, 6.52]<br>2.7 %, 0.50 m |
+| nearest 5 stations | 6.13 [6.08, 6.18]<br>1.2 %, 0.15 m | 6.24 [6.19, 6.28]<br>1.2 %, 0.21 m | 6.34 [6.29, 6.39]<br>1.4 %, 0.30 m | 6.59 [6.53, 6.64]<br>1.2 %, 0.72 m |
+| stations beyond 60 km only | 7.01 [6.97, 7.06]<br>2.7 %, 3.0 m † | 7.12 [7.07, 7.17]<br>2.5 %, 4.4 m † | 7.22 [7.18, 7.27]<br>2.6 %, 6.4 m † | 7.45 [7.41, 7.51]<br>3.0 %, 13.8 m † |
+
+Station counts and deliberately wrong templates, zero lead, 6-hour ramp:
+
+| Zero lead | Mw, realised rate, slip | Mw if this row's rate were 5 % (not held out) |
+| --- | --- | --- |
+| nearest 1 | 6.59 [6.55, 6.62]<br>6.2 %, 0.71 m | 6.62 |
+| nearest 2 | 6.21 [6.17, 6.24]<br>6.5 %, 0.19 m | 6.24 |
+| nearest 3 | 6.10 [6.07, 6.13]<br>4.8 %, 0.13 m | 6.10 |
+| nearest 5 | 6.11 [6.07, 6.14]<br>3.2 %, 0.14 m | 6.05 |
+| nearest 8 | 6.02 [5.99, 6.04]<br>4.3 %, 0.10 m | 6.00 |
+| nearest 12 | 6.03 [6.00, 6.07]<br>3.7 %, 0.10 m | 6.00 |
+| all stations; template ramp linear, injected exponential | 6.07 [6.04, 6.11]<br>3.3 %, 0.12 m | 6.04 |
+| all stations; template ramp twice too long | 6.10 [6.06, 6.13]<br>2.4 %, 0.13 m | 6.04 |
+| all stations; template patch 20 km north and 5 km deeper | 6.21 [6.17, 6.25]<br>3.1 %, 0.19 m | 6.17 |
 
 All rows, detection curves, station distances, false-positive intervals and source checksums are in
 `reports/detectability/demo-wasatch-daily.json` and `demo-wasatch-five-minute.json`.
@@ -144,30 +191,38 @@ All rows, detection curves, station distances, false-positive intervals and sour
 ### What the demonstration shows, and what it does not
 
 - **Lead time is expensive.** With a 10-day ramp, stopping 7 days early raises the minimum
-  detectable magnitude from 5.72 to 6.47, because only 8 % of the moment has been released by then.
-  This is set mostly by the assumed ramp shape.
+  detectable magnitude from 5.72 (realised rate 3.9 %, 0.04 m of slip) to 6.47 (4.9 %, 0.47 m),
+  because only 8 % of the moment has been released by then. This is set mostly by the assumed ramp
+  shape.
 - **Near stations carry it.** Using only stations beyond 60 km raises the threshold by about 0.9 to
-  1.0 magnitude units at zero lead in both arms.
-- **More stations did not help beyond the nearest few.** Daily, zero lead: 6.26, 5.95, 5.65, 5.74,
-  5.77, 5.72, 5.72 for the nearest 1, 2, 3, 5, 8, 12, 18. That is a limit of this detector, which
-  ignores correlation between stations, and not evidence that density is worthless.
-- **Common-mode removal** lowered the daily threshold by 0.16 to 0.23 units, and changed the
-  five-minute threshold by at most 0.04. Subtracting the mean of all stations removed 2 to 7 % of
+  1.0 magnitude units at zero lead in both arms, far more than the realised rates can explain.
+- **Daily, more stations did not help beyond the nearest three.** The held-out values fall to 5.65
+  at three stations and return to 5.72 at eighteen, but the first realised 8.4 % and the last 3.9 %.
+  At a matched rate they are 5.71 and 5.70, so eighteen stations are no better than three and no
+  worse. Five-minute, going from three to twelve lowers the threshold by 0.07, which is no larger
+  than the shifts above. The stack ignores correlation between stations. That is a likely reason
+  and was not tested here, so this is not evidence that density is worthless.
+- **Common-mode removal** lowered the daily threshold by 0.16 to 0.23 units (0.15 to 0.23 at a
+  matched rate). It changed the five-minute threshold by less than 0.04, too little to call an
+  effect. Subtracting the mean of all stations removed 2 to 7 % of
   the injected signal; subtracting the mean of the distant stations removed none (it added 0.5 to 1 %, because
   distant stations move slightly the other way). These fractions belong to this patch and these
   stations and should not be carried to another geometry.
 - **The declared rate is not exactly met on real data.** Across the daily configurations 1.2 to
   8.4 % of held-out origins exceeded a nominal 5 % threshold; across the five-minute ones 1.2 to
-  6.5 %. In 23 of the 49 five-minute rows the interval excludes 5 %, always from below. The two
+  6.5 %. The interval excludes 5 % in 23 of the 49 five-minute rows and in one of the 60 daily rows
+  (the single nearest station, 0.4 to 3.1 %), always from below. The two
   halves of 2018 are different seasons, which is a plausible reason and an untested one.
 - **A white-noise threshold would have been wrong by a wide margin**: it would have fired at 7 to
   25 % of origins (daily) and 16 to 28 % (five-minute) at a nominal 5 %.
 - **A wrong template costs a little to a lot.** Daily, zero lead: 5.77 with a linear template,
-  5.80 with one twice too long, 5.88 with the patch 20 km off and 5 km too deep, against 5.72.
+  5.80 with one twice too long, 5.88 with the patch 20 km off and 5 km too deep, against 5.72. Only
+  the last is larger than the shifts above (realised rates 4.0, 3.9, 3.0 and 3.9 %).
 - **This is retrospective.** NGL's final positions lag about 14 days (documented, not measured
-  here; ADR-0067), so every daily lead below 14 days could not have been acted on, and the
-  five-minute files used were processed years later. The harness's lead is the age of the last
-  position used, not the age of the last position *available*.
+  here; ADR-0067), so no daily lead below 14 days could have been acted on with the final positions
+  used here. NGL also documents rapid products at about 24 hours (ADR-0067). Their noise, and so
+  their threshold, was not measured. The five-minute files used were processed years later. The
+  harness's lead is the age of the last position used, not the age of the last position *available*.
 - A rate of 5 % per origin is many false alarms if run continuously: 0.5 to 1.9 separate episodes a
   year (daily) and 16 to 59 (five-minute).
 
@@ -178,7 +233,10 @@ uv run python -m rupture.pipelines.detectability_demo --cache DIR --arm daily --
     --out reports/detectability/demo-wasatch-daily.json
 uv run python -m rupture.pipelines.detectability_demo --cache DIR --arm five-minute --resamples 1000 \
     --out reports/detectability/demo-wasatch-five-minute.json
+uv run python -m rupture.pipelines.detectability_tables reports/detectability/demo-wasatch-daily.json
 ```
+
+The last command prints the tables above; a unit test holds this page to them.
 
 NGL reprocesses its series, so a later download will not match the recorded checksums.
 

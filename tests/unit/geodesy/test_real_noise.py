@@ -24,6 +24,7 @@ from rupture.geodesy.okada import RectangularFault, local_east_north_km
 from rupture.geodesy.ramp import Ramp
 from rupture.geodesy.series import NetworkSeries, network_from_positions
 from rupture.pipelines.detectability_demo import LABEL, parse_steps, tenv3_coordinates
+from rupture.pipelines.detectability_tables import LARGE_SLIP_M, LARGE_SLIP_MARK, cell, tables
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "geodesy" / "ngl_wasatch"
 
@@ -126,3 +127,21 @@ def test_committed_evidence_says_what_it_is(arm: str) -> None:
         low, high = row["mdm_interval_mw"]
         assert low <= row["mdm_mw"] <= high
         assert (row["signal_removed_by_filter"] is None) == ("common mode" not in row["network"])
+
+
+@pytest.mark.parametrize("arm", ["daily", "five-minute"])
+def test_the_document_prints_every_threshold_with_its_realised_rate_and_slip(arm: str) -> None:
+    """ADR-0076: no threshold without the false-positive rate it was measured at."""
+    root = Path(__file__).resolve().parents[3]
+    path = root / "reports" / "detectability" / f"demo-wasatch-{arm}.json"
+    report = json.loads(path.read_text(encoding="utf-8"))
+    document = (root / "docs" / "DETECTABILITY.md").read_text(encoding="utf-8")
+    rendered = tables(report)
+    for table in rendered:
+        assert table in document
+    # Every configuration of the evidence is in one of those tables.
+    assert sum(table.count("<br>") for table in rendered) == len(report["rows"])
+    for row in report["rows"]:
+        text = cell(row)
+        assert f"{100 * row['realised_fpr']:.1f} %" in text
+        assert (LARGE_SLIP_MARK in text) == (row["mdm_slip_m"] > LARGE_SLIP_M)

@@ -35,7 +35,7 @@ from rupture.geodesy.okada import RectangularFault, local_east_north_km, moment_
 from rupture.geodesy.ramp import Ramp, RampShape
 from rupture.geodesy.series import NetworkSeries, network_from_positions
 
-DEMO_VERSION = "1.0.0"
+DEMO_VERSION = "1.1.0"
 LABEL = (
     "DEMONSTRATION of the harness: real NGL noise, one hypothetical fault patch, injected slip. "
     "Not a claim about any earthquake, any real fault, or any published precursor."
@@ -96,7 +96,12 @@ MOMENT_GRID_MW = tuple(float(m) for m in np.arange(4.5, 7.51, 0.25))
 
 @dataclass(frozen=True, slots=True)
 class Arm:
-    """One sampling rate with its spans. Declared here, before any number was computed."""
+    """One sampling rate with its spans.
+
+    These settings are not a pre-registration: this file and its evidence were first committed
+    together, so the history cannot show which came first. One of them did change. The five-minute
+    stride was 6 epochs and became 36 to cut compute, after a run had been stopped.
+    """
 
     name: str
     window_epochs: int
@@ -251,6 +256,10 @@ def _row(result: Detectability, *, filtered: bool, **labels: Any) -> dict[str, A
         "mdm_mw": result.minimum_detectable_magnitude,
         "mdm_interval_mw": [_mw(low), _mw(high)],
         "mdm_slip_m": None if mdm is None else FAULT.slip_for_moment(mdm),
+        # Threshold set on the evaluation span: a diagnostic for comparing rows, not a result.
+        "matched_rate_mdm_mw": None
+        if result.matched_rate_moment_n_m is None
+        else _mw(result.matched_rate_moment_n_m),
         "released_fraction_at_evaluation": result.released_fraction_at_evaluation,
         "realised_fpr": result.realised_fpr,
         "realised_fpr_interval": [

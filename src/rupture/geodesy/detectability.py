@@ -95,6 +95,11 @@ class Detectability:
     moment, because at too many origins the stack does not respond positively to the signal.
     ``response_median`` is the recovered over the injected moment: exactly 1 with a matched
     template and no common-mode filter, and ``1 - signal removed by the filter`` with one.
+
+    ``matched_rate_moment_n_m`` is a DIAGNOSTIC and never the result: the same quantity with the
+    threshold moved until the evaluation span itself realises the declared rate. It is not held
+    out. Two configurations whose realised rates differ sit at different points of their own
+    trade-off, and comparing this field shows how much of their difference is only that.
     """
 
     synthetic_noise: bool
@@ -106,6 +111,7 @@ class Detectability:
     target_power: float
     minimum_detectable_moment_n_m: float | None
     minimum_detectable_moment_interval: Interval
+    matched_rate_moment_n_m: float | None
     released_fraction_at_evaluation: float
     response_median: float
     response_p05: float
@@ -275,6 +281,10 @@ def measure_detectability(
     block = max(config.window_epochs, block_epochs or 0)
     block_origins = max(1, math.ceil(block / stride))
     mdm = float(np.quantile(needed, target_power, method="higher"))
+    in_sample = float(np.quantile(value, 1.0 - declared_fpr, method="higher"))
+    matched = float(
+        np.quantile(_detecting_moment(in_sample, value, response), target_power, method="higher")
+    )
     mdm_draws, fpr_draws = _bootstrap(
         null, value, response, target_power, block_origins, n_resamples, seed
     )
@@ -295,6 +305,7 @@ def measure_detectability(
         target_power=target_power,
         minimum_detectable_moment_n_m=mdm if math.isfinite(mdm) else None,
         minimum_detectable_moment_interval=Interval(float(mdm_low), float(mdm_high), level),
+        matched_rate_moment_n_m=matched if math.isfinite(matched) else None,
         released_fraction_at_evaluation=float(injected_ramp.released(end_days)),
         response_median=float(np.median(response)),
         response_p05=float(np.quantile(response, 0.05)),
