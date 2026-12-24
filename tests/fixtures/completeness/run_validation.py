@@ -5,6 +5,8 @@
     uv run python -m tests.fixtures.completeness.run_validation ridgecrest
     uv run python -m tests.fixtures.completeness.run_validation post_hoc
 
+A second argument to ``real`` or ``post_hoc`` reruns that one entry, e.g. ``real california-2017``.
+
 ``real`` reads only committed fixtures. Windows, neighbourhoods and block lengths are the constants
 below. They were fixed and committed before the script was first run on the real slices; what had
 been looked at by then was each slice's overall magnitude histogram and its event count per year.
@@ -27,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.special import ndtr
 
 from rupture.domain import Catalog, EventType, MagnitudeType, McMethod
 from rupture.domain.completeness import HELMSTETTER_2006, StaiCoefficients
@@ -44,6 +47,7 @@ from rupture.pipelines.completeness_field import FieldConfig, estimate_completen
 from rupture.pipelines.completeness_validation import (
     SYNTHETIC_START,
     MagnitudeModel,
+    Recovery,
     StepTruth,
     block_bootstrap,
     fit_magnitude_model,
@@ -130,7 +134,8 @@ def synthetic() -> dict[str, Any]:
         for sigma in (0.0, 0.2):
             for n_nearest in (75, 150, 300):
                 cfg = replace(base, method=method, n_nearest=n_nearest)
-                groups: dict[str, list[Any]] = {"one_side": [], "straddling": []}
+                groups: dict[str, list[Any]] = {}
+                stricter: dict[str, dict[str, list[Any]]] = {}
                 for seed in range(seeds):
                     field = estimate_completeness_field(
                         catalogs[sigma, seed],
@@ -140,34 +145,51 @@ def synthetic() -> dict[str, Any]:
                         config=cfg,
                     )
                     for k, v in step_recovery(field, truth).items():
-                        groups[k].append(v)
+                        groups.setdefault(k, []).append(v)
+                    for sigmas in (2.5, 3.0) if sigma else ():
+                        up = (sigmas - 2.0) * sigma
+                        moved = StepTruth(
+                            truth.boundary_lon, truth.mc_west + up, truth.mc_east + up
+                        )
+                        for k, v in step_recovery(field, moved).items():
+                            at = f"{100 * ndtr(sigmas):.1f}%_detected"
+                            stricter.setdefault(k, {}).setdefault(at, []).append(v)
                 row: dict[str, Any] = {
                     "method": str(method),
                     "detection_sigma": sigma,
                     "n_nearest": n_nearest,
                 }
                 for k, vs in groups.items():
-                    weights = np.array([v.n_known for v in vs], dtype=float)
-                    known = [v for v in vs if v.n_known]
                     row[k] = {
-                        "cells": int(sum(v.n_cells for v in vs)),
-                        "known": int(weights.sum()),
+                        "cells": sum(v.n_cells for v in vs),
+                        "known": sum(v.n_known for v in vs),
+                        **_pooled(
+                            vs, "mean_error", "mean_abs_error", "coverage", "high_below_truth"
+                        ),
                         **{
-                            name: round(
-                                float(
-                                    np.average(
-                                        [getattr(v, name) for v in known],
-                                        weights=[v.n_known for v in known],
-                                    )
-                                ),
-                                3,
-                            )
-                            for name in ("mean_error", "mean_abs_error", "coverage")
-                            if known
+                            f"if_mc_means_{at}": _pooled(again, "coverage", "high_below_truth")
+                            for at, again in stricter.get(k, {}).items()
                         },
                     }
                 rows.append(row)
-    return {"label": "SYNTHETIC", "truth": asdict(truth), "seeds": seeds, "rows": rows}
+    return {
+        "label": "SYNTHETIC",
+        "truth": asdict(truth),
+        "truth_means": "gradual detection: the magnitude at which 97.7 % of events are recorded",
+        "seeds": seeds,
+        "rows": rows,
+    }
+
+
+def _pooled(parts: list[Recovery], *names: str) -> dict[str, float]:
+    """Each quantity averaged over the known cells of every catalogue."""
+    known = [v for v in parts if v.n_known]
+    weights = [v.n_known for v in known]
+    return {
+        name: round(float(np.average([getattr(v, name) for v in known], weights=weights)), 3)
+        for name in names
+        if known
+    }
 
 
 # ---------------------------------------------------------------------- real
@@ -318,8 +340,13 @@ def ridgecrest(
     """Does Mc(x, t) describe the first two weeks at Ridgecrest better than Mc(x) alone?
 
     Background and detection model come from 2017 only. The later slice is cut at 1.5, so the model
-    is renormalised above 1.6. The third candidate is the best *constant* threshold fitted to the
-    later slice itself: it has seen the answer, and Mc(x, t) has not.
+    is renormalised above 1.6. The share of events below Mc(x, t) is reported beside the share
+    expected if it were right, because most recorded events lie below a correct threshold too.
+
+    The third candidate is a *constant* threshold fitted to the later slice itself: it has seen the
+    answer, and Mc(x, t) has not. Its likelihood has no interior maximum here, so the fit stops on
+    the search box and says so in ``at_bound``. Read its score, not its parameters: moving the bound
+    on ``offset`` from -3 to -30 raised its log likelihood by 0.54 in total over the 9,782 events.
     """
     start, end = _t("2017-01-01"), _t("2018-01-01")
     mainshock, lowest = _t("2019-07-04T17:33:49"), 1.6
@@ -340,6 +367,8 @@ def ridgecrest(
     mags = bin_magnitudes(raw)
     cut = replace(model, lowest_bin=lowest)
     constant = fit_magnitude_model(mags, np.full(mags.size, 2.0), lowest_bin=lowest)
+    below = mags < raised - 0.05
+    expected = cut.fraction_below(raised)
     log_field = cut.log_prob(mags, base)
     log_xt = cut.log_prob(mags, np.round(raised, 2))
     log_constant = constant.log_prob(mags, np.full(mags.size, 2.0))
@@ -365,12 +394,16 @@ def ridgecrest(
             "n": int(k.sum()),
             "median_background_mc": float(np.median(base[k])),
             "median_mc_xt": round(float(np.median(raised[k])), 2),
-            "recorded_below_mc_xt": round(float((mags[k] < raised[k] - 0.05).mean()), 3),
+            "recorded_below_mc_xt": round(float(below[k].mean()), 3),
+            "expected_below_if_mc_xt_were_right": round(float(expected[k].mean()), 3),
             "xt_minus_field": _round(
                 asdict(block_bootstrap((log_xt - log_field)[k], blocks[k], 2000, rng))
             ),
             "xt_minus_hindsight_constant": _round(
                 asdict(block_bootstrap((log_xt - log_constant)[k], blocks[k], 2000, rng))
+            ),
+            "excess_below": _round(
+                asdict(block_bootstrap((below - expected)[k], blocks[k], 2000, rng))
             ),
         }
     return out
@@ -390,8 +423,8 @@ def _native_mb(cat: Catalog) -> Catalog:
 def lattice_bias() -> list[dict[str, Any]]:
     """SYNTHETIC. MAXC on mb converted to Mw, against MAXC on mb with the *answer* converted.
 
-    Scordilis maps the 0.1 mb lattice onto a 0.085 Mw lattice, so about every seventh 0.1 Mw bin
-    receives two mb values. Maximum curvature looks for the fullest bin.
+    Scordilis maps the 0.1 mb lattice onto a 0.085 Mw lattice, so about every sixth 0.1 Mw bin (3
+    in 17) receives two mb values. Maximum curvature looks for the fullest bin.
     """
     rows = []
     for mc_mb in (4.0, 4.1, 4.2, 4.3, 4.4, 4.5):
@@ -457,6 +490,9 @@ def curve_sensitivity() -> list[dict[str, Any]]:
                     "min_trigger": min_trigger,
                     "offset": offset,
                     "recorded_below_mc_xt": got["periods"]["all"]["recorded_below_mc_xt"],
+                    "expected_below_if_mc_xt_were_right": got["periods"]["all"][
+                        "expected_below_if_mc_xt_were_right"
+                    ],
                     "xt_minus_field": {
                         k: [v["xt_minus_field"][x] for x in ("mean", "low", "high")]
                         for k, v in got["periods"].items()
@@ -466,38 +502,47 @@ def curve_sensitivity() -> list[dict[str, Any]]:
     return rows
 
 
-def post_hoc() -> dict[str, Any]:
-    out: dict[str, Any] = {
-        "label": "exploratory: written after the held-out results had been seen",
-        "SYNTHETIC_mb_lattice_bias": lattice_bias(),
-        "ridgecrest_curve_sensitivity": curve_sensitivity(),
-        "california-2017_aki_above_field": aki_above_field("california-2017"),
-    }
-    for name in ("nepal-gorkha", "turkiye-kahramanmaras"):
-        c = COMPARISONS[name]
-        native = replace(
+def native_mb(name: str) -> dict[str, Any]:
+    c = COMPARISONS[name]
+    return compare(
+        replace(
             c,
-            load=lambda c=c: _native_mb(c.load()),
+            load=lambda: _native_mb(c.load()),
             config=replace(c.config, lowest_full_bin=3.8),
             min_trigger=99.0,  # the curve is written for the trigger's Mw, not mb
         )
-        out[f"{name}_native_mb"] = compare(native)
-    return out
+    )
 
 
-def main(which: str) -> None:
+POST_HOC: dict[str, Callable[[], Any]] = {
+    "SYNTHETIC_mb_lattice_bias": lattice_bias,
+    "ridgecrest_curve_sensitivity": curve_sensitivity,
+    "california-2017_aki_above_field": lambda: aki_above_field("california-2017"),
+    "nepal-gorkha_native_mb": lambda: native_mb("nepal-gorkha"),
+    "turkiye-kahramanmaras_native_mb": lambda: native_mb("turkiye-kahramanmaras"),
+}
+
+
+def main(which: str, only: str | None = None) -> None:
     doc = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
-    if which == "real":
-        doc["real"] = {}
-        for name, c in COMPARISONS.items():
-            doc["real"][name] = compare(c)
+    if which in ("real", "post_hoc"):
+        parts: dict[str, Callable[[], Any]] = (
+            POST_HOC
+            if which == "post_hoc"
+            else {k: functools.partial(compare, c) for k, c in COMPARISONS.items()}
+        )
+        block = {} if only is None else doc.get(which, {})
+        if which == "post_hoc":
+            block["label"] = "exploratory: written after the held-out results had been seen"
+        for name in parts if only is None else (only,):
+            block[name] = parts[name]()
+        doc[which] = block
     else:
-        run = {"synthetic": synthetic, "ridgecrest": ridgecrest, "post_hoc": post_hoc}[which]
-        doc[which] = run()
+        doc[which] = {"synthetic": synthetic, "ridgecrest": ridgecrest}[which]()
     print(json.dumps(doc[which], indent=1))  # noqa: T201
     doc["generated_by"] = "tests.fixtures.completeness.run_validation"
     OUT.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])

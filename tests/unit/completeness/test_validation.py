@@ -15,6 +15,8 @@ from rupture.pipelines.completeness_validation import (
     fit_magnitude_model,
     heldout_cell_error,
     heldout_magnitude_score,
+    recorded_magnitudes,
+    step_recovery,
     synthetic_step_catalog,
 )
 from tests.fixtures.completeness import loader
@@ -62,6 +64,50 @@ def test_magnitude_model_normalises_and_recovers_b() -> None:
     assert np.exp(model.log_prob(bins, np.full(bins.size, 1.5))).sum() == pytest.approx(1.0)
 
 
+def test_most_recorded_events_lie_below_a_correct_threshold() -> None:
+    """So "most of the catalogue is below it" does not refute a threshold; an excess does."""
+    rng = np.random.default_rng(3)
+    mags = recorded_magnitudes(rng, 20_000, mc=1.5, sigma=0.2, b=1.0)  # SYNTHETIC, true Mc 1.5
+    model = fit_magnitude_model(mags, np.full(mags.size, 1.5), lowest_bin=0.0)
+    expected = model.fraction_below(np.array([1.5, 2.5, 1.5]))
+    assert expected[0] == expected[2] > 0.5
+    assert expected[0] == pytest.approx((mags < 1.45).mean(), abs=0.02)
+    # against a threshold one unit too high, what was recorded below it is far in excess
+    assert (mags < 2.45).mean() > expected[1] + 0.2
+
+
+def test_a_fit_stopped_by_its_search_box_says_so() -> None:
+    rng = np.random.default_rng(4)
+    mags = recorded_magnitudes(rng, 3000, mc=1.5, sigma=0.2, b=1.0)
+    assert fit_magnitude_model(mags, np.full(mags.size, 1.5), lowest_bin=0.0).at_bound == ()
+    # a threshold given 4 units too low needs offset = -3.6, outside the box
+    stopped = fit_magnitude_model(mags, np.full(mags.size, -2.5), lowest_bin=0.0)
+    assert "offset" in stopped.at_bound
+
+
+def test_the_unsafe_side_of_a_step_is_not_averaged_away() -> None:
+    """Astride a step the error sits on the poorly monitored side, and mc_high does not cover it."""
+    truth = StepTruth(2.0, 1.5, 2.5)
+    cat = synthetic_step_catalog(
+        truth, bbox=BBOX, n_west=4000, n_east=400, detection_sigma=0.2, seed=0
+    )
+    field = estimate_completeness_field(
+        cat,
+        window_start=SYNTHETIC_START,
+        window_end=END,
+        area=BBOX,
+        config=FieldConfig(lowest_full_bin=0.0),
+    )
+    got = step_recovery(field, truth)
+    assert sum(r.n_cells for r in got.values()) == len(field.cells)
+    low, high = got["astride_low_mc"], got["astride_high_mc"]
+    assert low.high_below_truth is not None
+    assert high.high_below_truth is not None
+    assert low.high_below_truth < 0.2 < high.high_below_truth
+    assert high.mean_error is not None
+    assert high.mean_error < -0.3
+
+
 def test_a_real_step_is_detected_and_a_shuffled_field_loses() -> None:
     score = _score(_step(2.5), scalar=1.7)
     assert score.field_minus_scalar.low > 0.0
@@ -88,6 +134,13 @@ def test_cell_error_needs_a_cell_known_in_both_windows() -> None:
     got = heldout_cell_error(a, b, scalar_mc=1.7)
     assert got is not None
     assert got.field < got.scalar
+    known = [c.mc for c in a.cells if c.mc is not None]
+    assert got.earlier_cell_median == pytest.approx(np.median(known))
+    later = {(c.lon, c.lat): c.mc for c in b.cells if c.mc is not None}
+    shared = [later[c.lon, c.lat] for c in a.cells if c.mc and (c.lon, c.lat) in later]
+    assert got.scalar_cell_median == pytest.approx(
+        np.mean([abs(got.earlier_cell_median - m) for m in shared])
+    )
     empty = estimate_completeness_field(
         cat, window_start=SYNTHETIC_START, window_end=SPLIT, area=(50, 50, 51, 51), config=CONFIG
     )

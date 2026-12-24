@@ -2,7 +2,7 @@
 
 **1. Known answer.** :func:`synthetic_step_catalog` draws a SYNTHETIC catalogue whose true Mc jumps
 across a meridian; :func:`step_recovery` reports bias and interval coverage, separately for cells
-whose neighbourhood stays on one side of the jump and for those it straddles.
+whose neighbourhood stays on one side of the jump and for those astride it on either side.
 
 **2. Held out in time.** Does a field estimated on an earlier window describe a *later* one better
 than one number for the whole region does? Two readings, both on cells the earlier field resolved:
@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 
 import numpy as np
@@ -158,27 +158,41 @@ class Recovery:
     mean_error: float | None
     mean_abs_error: float | None
     coverage: float | None
+    high_below_truth: float | None
+    """Share of known cells whose upper bound is still below the true Mc: the unsafe direction."""
 
 
 def step_recovery(field: CompletenessField, truth: StepTruth) -> dict[str, Recovery]:
-    """Recovery on cells whose neighbourhood stays on one side of the step, and on the rest."""
+    """Recovery by where the cell and its neighbourhood sit relative to the step.
+
+    ``one_side``: the neighbourhood does not reach the step. ``astride_low_mc`` and
+    ``astride_high_mc``: it does, and the cell centre is on the better or the worse monitored side.
+    Pooling those two hides a one-sided error, since the better monitored side supplies most events.
+    """
     groups: dict[str, list[tuple[float | None, float | None, float | None, float]]] = {
         "one_side": [],
-        "straddling": [],
+        "astride_low_mc": [],
+        "astride_high_mc": [],
     }
     for c in field.cells:
         lon = c.lon + field.cell_size_deg / 2
         lat = c.lat + field.cell_size_deg / 2
         km = abs(lon - truth.boundary_lon) * 111.195 * math.cos(math.radians(lat))
-        side = "one_side" if km > (c.neighbourhood_radius_km or 0.0) else "straddling"
-        groups[side].append((c.mc, c.mc_low, c.mc_high, truth.mc(lon)))
+        here = truth.mc(lon)
+        if km > (c.neighbourhood_radius_km or 0.0):
+            side = "one_side"
+        elif here <= min(truth.mc_west, truth.mc_east):
+            side = "astride_low_mc"
+        else:
+            side = "astride_high_mc"
+        groups[side].append((c.mc, c.mc_low, c.mc_high, here))
     return {k: _recovery(v) for k, v in groups.items()}
 
 
 def _recovery(rows: Sequence[tuple[float | None, float | None, float | None, float]]) -> Recovery:
     known = [(m, lo, hi, t) for m, lo, hi, t in rows if m is not None]
     if not known:
-        return Recovery(len(rows), 0, None, None, None)
+        return Recovery(len(rows), 0, None, None, None, None)
     err = np.array([m - t for m, _, _, t in known])
     covered = [
         lo is not None and hi is not None and lo - 1e-9 <= t <= hi + 1e-9 for _, lo, hi, t in known
@@ -189,6 +203,9 @@ def _recovery(rows: Sequence[tuple[float | None, float | None, float | None, flo
         mean_error=float(err.mean()),
         mean_abs_error=float(np.abs(err).mean()),
         coverage=float(np.mean(covered)),
+        high_below_truth=float(
+            np.mean([hi is not None and hi < t - 1e-9 for _, _, hi, t in known])
+        ),
     )
 
 
@@ -202,10 +219,12 @@ class MagnitudeModel:
     sigma: float
     lowest_bin: float
     delta_m: float = 0.1
+    at_bound: tuple[str, ...] = ()
+    """Parameters the fit left on an optimiser bound. Not empty: not a maximum-likelihood fit."""
 
     def log_prob(self, mags: FloatArray, mc: FloatArray) -> FloatArray:
         """Log probability of each recorded, binned magnitude given the local threshold."""
-        bins = np.arange(self.lowest_bin, MAX_MAGNITUDE + self.delta_m / 2, self.delta_m)
+        bins = self._bins()
 
         def unnormalised(m: FloatArray, at: FloatArray) -> FloatArray:
             detect = log_ndtr((m - (at - self.offset)) / self.sigma)
@@ -218,15 +237,41 @@ class MagnitudeModel:
         norm = peak + np.log(np.exp(table - peak[:, None]).sum(axis=1))
         return np.asarray(unnormalised(mags, mc) - norm[where], dtype=np.float64)
 
+    def fraction_below(self, mc: FloatArray) -> FloatArray:
+        """The share of *recorded* events expected in bins below each threshold, were it correct.
+
+        This is not small: detection is gradual and small earthquakes are many. It was over half in
+        each case tried in ADR-0074. A count of recorded events below a threshold is evidence
+        against that threshold only where it exceeds this.
+        """
+        bins = self._bins()
+        levels, where = np.unique(mc, return_inverse=True)
+        logp = self.log_prob(np.tile(bins, levels.size), np.repeat(levels, bins.size))
+        below = bins[None, :] < levels[:, None] - self.delta_m / 2
+        share = (np.exp(logp).reshape(levels.size, bins.size) * below).sum(axis=1)
+        return np.asarray(share[where], dtype=np.float64)
+
+    def _bins(self) -> FloatArray:
+        return np.arange(self.lowest_bin, MAX_MAGNITUDE + self.delta_m / 2, self.delta_m)
+
+
+# Search box for (log b, offset, log sigma).
+FIT_LOWER = (-2.0, -3.0, -4.0)
+FIT_UPPER = (1.5, 3.0, 1.0)
+
 
 def fit_magnitude_model(mags: FloatArray, mc: FloatArray, *, lowest_bin: float) -> MagnitudeModel:
-    """Maximum likelihood for ``(b, offset, sigma)`` with each event's threshold given."""
+    """Maximum likelihood for ``(b, offset, sigma)`` with each event's threshold given.
+
+    The search is inside a box. A parameter that ends on its edge is named in ``at_bound``: the
+    likelihood was still rising there, and the result is an artefact of the box.
+    """
 
     def model(p: FloatArray) -> MagnitudeModel:
         return MagnitudeModel(math.exp(p[0]), float(p[1]), math.exp(p[2]), lowest_bin)
 
     def loss(p: FloatArray) -> float:
-        if not (-2.0 < p[0] < 1.5 and -3.0 < p[1] < 3.0 and -4.0 < p[2] < 1.0):
+        if not all(lo < x < hi for lo, x, hi in zip(FIT_LOWER, p, FIT_UPPER, strict=True)):
             return 1e12
         return -float(model(p).log_prob(mags, mc).sum())
 
@@ -244,7 +289,14 @@ def fit_magnitude_model(mags: FloatArray, mc: FloatArray, *, lowest_bin: float) 
     if not math.isfinite(best.fun) or best.fun >= 1e12:
         msg = "the magnitude model did not fit"
         raise RuntimeError(msg)
-    return model(best.x)
+    at_bound = tuple(
+        name
+        for name, lo, x, hi in zip(
+            ("b", "offset", "sigma"), FIT_LOWER, best.x, FIT_UPPER, strict=True
+        )
+        if min(x - lo, hi - x) < 1e-2
+    )
+    return replace(model(best.x), at_bound=at_bound)
 
 
 @dataclass(frozen=True, slots=True)
@@ -365,11 +417,18 @@ def heldout_magnitude_score(
 
 @dataclass(frozen=True, slots=True)
 class CellError:
-    """Mean absolute error against the later window's own cell estimates."""
+    """Mean absolute error against the later window's own cell estimates.
+
+    ``scalar`` is the pooled regional estimate, which the densest cells dominate. This error weighs
+    every cell alike, so the constant to beat is ``earlier_cell_median``, the median of the earlier
+    field's own values; ``scalar_cell_median`` is its error.
+    """
 
     n_cells: int
     field: float
     scalar: float
+    earlier_cell_median: float
+    scalar_cell_median: float
 
 
 def heldout_cell_error(
@@ -380,10 +439,13 @@ def heldout_cell_error(
     shared = sorted(set(a) & set(b))
     if not shared:
         return None
+    median = float(np.median(list(a.values())))
     return CellError(
         n_cells=len(shared),
         field=float(np.mean([abs(a[k] - b[k]) for k in shared])),
         scalar=float(np.mean([abs(scalar_mc - b[k]) for k in shared])),
+        earlier_cell_median=median,
+        scalar_cell_median=float(np.mean([abs(median - b[k]) for k in shared])),
     )
 
 

@@ -9,7 +9,7 @@ import pytest
 
 from rupture.domain import Catalog, EventType, McMethod
 from rupture.domain.completeness_field import UnknownMcReason
-from rupture.pipelines.completeness import b_value_stability, maximum_curvature
+from rupture.pipelines.completeness import b_value_stability, bin_magnitudes, maximum_curvature
 from rupture.pipelines.completeness_field import (
     FieldConfig,
     estimate_completeness_field,
@@ -219,3 +219,7 @@ def test_converted_magnitudes_are_counted_and_bias_the_mode() -> None:
         errors[mc_mb] = maximum_curvature(0.85 * mb + 1.03) - (0.85 * mc_mb + 1.03)
         assert abs(0.85 * maximum_curvature(mb) + 1.03 - (0.85 * mc_mb + 1.03)) < 0.15
     assert errors[4.5] - errors[4.3] > 0.2
+    # 20 steps of 0.085 span 17 bins of 0.1, so 3 bins in 17 hold two mb values
+    bins = bin_magnitudes(0.85 * np.arange(38, 58) / 10 + 1.03)
+    _, per_bin = np.unique(np.round(bins, 1), return_counts=True)
+    assert (per_bin.size, int((per_bin == 2).sum())) == (17, 3)

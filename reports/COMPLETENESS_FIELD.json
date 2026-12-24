@@ -169,9 +169,11 @@
         },
         "maximum_curvature": {
           "cell_error": {
+            "earlier_cell_median": 4.2,
             "field": 0.113,
             "n_cells": 23,
-            "scalar": 0.1478
+            "scalar": 0.1478,
+            "scalar_cell_median": 0.1478
           },
           "field": {
             "cells": 45,
@@ -197,6 +199,9 @@
               "n_events": 244
             },
             "field_model": {
+              "at_bound": [
+                "b"
+              ],
               "b": 4.4817,
               "delta_m": 0.1,
               "lowest_bin": 3.8,
@@ -213,6 +218,9 @@
             "n_later": 245,
             "n_later_in_known_cells": 244,
             "scalar_model": {
+              "at_bound": [
+                "b"
+              ],
               "b": 4.4817,
               "delta_m": 0.1,
               "lowest_bin": 3.8,
@@ -255,6 +263,7 @@
     },
     "ridgecrest_curve_sensitivity": [
       {
+        "expected_below_if_mc_xt_were_right": 0.539,
         "min_trigger": 3.5,
         "offset": 4.5,
         "recorded_below_mc_xt": 0.733,
@@ -282,6 +291,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.315,
         "min_trigger": 3.5,
         "offset": 5.0,
         "recorded_below_mc_xt": 0.319,
@@ -309,6 +319,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.136,
         "min_trigger": 3.5,
         "offset": 5.5,
         "recorded_below_mc_xt": 0.043,
@@ -336,6 +347,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.038,
         "min_trigger": 3.5,
         "offset": 6.0,
         "recorded_below_mc_xt": 0.0,
@@ -363,6 +375,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.538,
         "min_trigger": 5.0,
         "offset": 4.5,
         "recorded_below_mc_xt": 0.733,
@@ -390,6 +403,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.315,
         "min_trigger": 5.0,
         "offset": 5.0,
         "recorded_below_mc_xt": 0.319,
@@ -417,6 +431,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.135,
         "min_trigger": 5.0,
         "offset": 5.5,
         "recorded_below_mc_xt": 0.043,
@@ -444,6 +459,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.038,
         "min_trigger": 5.0,
         "offset": 6.0,
         "recorded_below_mc_xt": 0.0,
@@ -471,6 +487,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.538,
         "min_trigger": 6.0,
         "offset": 4.5,
         "recorded_below_mc_xt": 0.732,
@@ -498,6 +515,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.314,
         "min_trigger": 6.0,
         "offset": 5.0,
         "recorded_below_mc_xt": 0.319,
@@ -525,6 +543,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.135,
         "min_trigger": 6.0,
         "offset": 5.5,
         "recorded_below_mc_xt": 0.043,
@@ -552,6 +571,7 @@
         }
       },
       {
+        "expected_below_if_mc_xt_were_right": 0.038,
         "min_trigger": 6.0,
         "offset": 6.0,
         "recorded_below_mc_xt": 0.0,
@@ -650,9 +670,11 @@
         },
         "maximum_curvature": {
           "cell_error": {
+            "earlier_cell_median": 4.4,
             "field": 0.0808,
             "n_cells": 26,
-            "scalar": 0.0962
+            "scalar": 0.0962,
+            "scalar_cell_median": 0.0962
           },
           "field": {
             "cells": 35,
@@ -678,6 +700,7 @@
               "n_events": 377
             },
             "field_model": {
+              "at_bound": [],
               "b": 2.5011,
               "delta_m": 0.1,
               "lowest_bin": 3.8,
@@ -694,6 +717,7 @@
             "n_later": 384,
             "n_later_in_known_cells": 377,
             "scalar_model": {
+              "at_bound": [],
               "b": 2.4142,
               "delta_m": 0.1,
               "lowest_bin": 3.8,
@@ -785,9 +809,11 @@
       "methods": {
         "b_value_stability": {
           "cell_error": {
+            "earlier_cell_median": 1.1,
             "field": 0.1079,
             "n_cells": 38,
-            "scalar": 0.8053
+            "scalar": 0.8053,
+            "scalar_cell_median": 0.2579
           },
           "field": {
             "cells": 176,
@@ -815,6 +841,7 @@
               "n_events": 5448
             },
             "field_model": {
+              "at_bound": [],
               "b": 0.8913,
               "delta_m": 0.1,
               "lowest_bin": 0.6,
@@ -831,6 +858,7 @@
             "n_later": 10005,
             "n_later_in_known_cells": 5448,
             "scalar_model": {
+              "at_bound": [],
               "b": 0.8234,
               "delta_m": 0.1,
               "lowest_bin": 0.6,
@@ -873,9 +901,11 @@
         },
         "maximum_curvature": {
           "cell_error": {
+            "earlier_cell_median": 1.3,
             "field": 0.157,
             "n_cells": 100,
-            "scalar": 0.366
+            "scalar": 0.366,
+            "scalar_cell_median": 0.242
           },
           "field": {
             "cells": 176,
@@ -902,6 +932,7 @@
               "n_events": 8583
             },
             "field_model": {
+              "at_bound": [],
               "b": 0.9376,
               "delta_m": 0.1,
               "lowest_bin": 0.6,
@@ -918,6 +949,7 @@
             "n_later": 10005,
             "n_later_in_known_cells": 8583,
             "scalar_model": {
+              "at_bound": [],
               "b": 0.9575,
               "delta_m": 0.1,
               "lowest_bin": 0.6,
@@ -1146,9 +1178,11 @@
         },
         "maximum_curvature": {
           "cell_error": {
+            "earlier_cell_median": 4.8,
             "field": 0.3056,
             "n_cells": 18,
-            "scalar": 0.2111
+            "scalar": 0.2111,
+            "scalar_cell_median": 0.1778
           },
           "field": {
             "cells": 45,
@@ -1175,6 +1209,7 @@
               "n_events": 225
             },
             "field_model": {
+              "at_bound": [],
               "b": 1.6568,
               "delta_m": 0.1,
               "lowest_bin": 4.3,
@@ -1191,6 +1226,7 @@
             "n_later": 255,
             "n_later_in_known_cells": 225,
             "scalar_model": {
+              "at_bound": [],
               "b": 1.8078,
               "delta_m": 0.1,
               "lowest_bin": 4.3,
@@ -1393,9 +1429,11 @@
         },
         "maximum_curvature": {
           "cell_error": {
+            "earlier_cell_median": 4.8,
             "field": 0.0655,
             "n_cells": 29,
-            "scalar": 0.0862
+            "scalar": 0.0862,
+            "scalar_cell_median": 0.0862
           },
           "field": {
             "cells": 35,
@@ -1421,6 +1459,7 @@
               "n_events": 464
             },
             "field_model": {
+              "at_bound": [],
               "b": 1.5761,
               "delta_m": 0.1,
               "lowest_bin": 4.3,
@@ -1437,6 +1476,7 @@
             "n_later": 473,
             "n_later_in_known_cells": 464,
             "scalar_model": {
+              "at_bound": [],
               "b": 1.5743,
               "delta_m": 0.1,
               "lowest_bin": 4.3,
@@ -1563,6 +1603,7 @@
               "n_events": 42
             },
             "field_model": {
+              "at_bound": [],
               "b": 1.5453,
               "delta_m": 0.1,
               "lowest_bin": 4.3,
@@ -1573,6 +1614,7 @@
             "n_later": 47,
             "n_later_in_known_cells": 42,
             "scalar_model": {
+              "at_bound": [],
               "b": 1.527,
               "delta_m": 0.1,
               "lowest_bin": 4.3,
@@ -1613,6 +1655,9 @@
       "2018-01-01T00:00:00+00:00"
     ],
     "constant_fitted_to_the_later_slice": {
+      "at_bound": [
+        "offset"
+      ],
       "b": 1.2456,
       "delta_m": 0.1,
       "lowest_bin": 1.6,
@@ -1620,6 +1665,7 @@
       "sigma": 1.5184
     },
     "model_from_2017": {
+      "at_bound": [],
       "b": 0.9688,
       "delta_m": 0.1,
       "lowest_bin": 1.6,
@@ -1629,6 +1675,14 @@
     "n_earthquakes_without_mw": 1,
     "periods": {
       "all": {
+        "excess_below": {
+          "high": 0.2242,
+          "low": 0.1562,
+          "mean": 0.1945,
+          "n_blocks": 54,
+          "n_events": 9782
+        },
+        "expected_below_if_mc_xt_were_right": 0.539,
         "median_background_mc": 1.0,
         "median_mc_xt": 2.37,
         "n": 9782,
@@ -1649,6 +1703,14 @@
         }
       },
       "day 0-1": {
+        "excess_below": {
+          "high": 0.2014,
+          "low": 0.0836,
+          "mean": 0.1602,
+          "n_blocks": 4,
+          "n_events": 1145
+        },
+        "expected_below_if_mc_xt_were_right": 0.551,
         "median_background_mc": 1.0,
         "median_mc_xt": 2.35,
         "n": 1145,
@@ -1669,6 +1731,14 @@
         }
       },
       "day 1-3": {
+        "excess_below": {
+          "high": 0.3006,
+          "low": 0.2158,
+          "mean": 0.2647,
+          "n_blocks": 8,
+          "n_events": 4173
+        },
+        "expected_below_if_mc_xt_were_right": 0.583,
         "median_background_mc": 1.0,
         "median_mc_xt": 2.8,
         "n": 4173,
@@ -1689,6 +1759,14 @@
         }
       },
       "day 3-14": {
+        "excess_below": {
+          "high": 0.1578,
+          "low": 0.1139,
+          "mean": 0.1378,
+          "n_blocks": 42,
+          "n_events": 4464
+        },
+        "expected_below_if_mc_xt_were_right": 0.494,
         "median_background_mc": 1.0,
         "median_mc_xt": 2.09,
         "n": 4464,
@@ -1716,231 +1794,467 @@
     "label": "SYNTHETIC",
     "rows": [
       {
+        "astride_high_mc": {
+          "cells": 100,
+          "coverage": 0.62,
+          "high_below_truth": 0.18,
+          "known": 100,
+          "mean_abs_error": 0.627,
+          "mean_error": -0.489
+        },
+        "astride_low_mc": {
+          "cells": 0,
+          "known": 0
+        },
         "detection_sigma": 0.0,
         "method": "maximum_curvature",
         "n_nearest": 75,
         "one_side": {
           "cells": 540,
           "coverage": 0.0,
+          "high_below_truth": 0.0,
           "known": 538,
           "mean_abs_error": 0.244,
           "mean_error": 0.244
-        },
-        "straddling": {
-          "cells": 100,
-          "coverage": 0.62,
-          "known": 100,
-          "mean_abs_error": 0.627,
-          "mean_error": -0.489
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 160,
+          "coverage": 0.131,
+          "high_below_truth": 0.431,
+          "known": 160,
+          "mean_abs_error": 0.509,
+          "mean_error": -0.264
+        },
+        "astride_low_mc": {
+          "cells": 80,
+          "coverage": 0.0,
+          "high_below_truth": 0.0,
+          "known": 80,
+          "mean_abs_error": 0.222,
+          "mean_error": 0.222
+        },
         "detection_sigma": 0.0,
         "method": "maximum_curvature",
         "n_nearest": 150,
         "one_side": {
           "cells": 400,
           "coverage": 0.0,
+          "high_below_truth": 0.0,
           "known": 398,
           "mean_abs_error": 0.238,
           "mean_error": 0.238
-        },
-        "straddling": {
-          "cells": 240,
-          "coverage": 0.087,
-          "known": 240,
-          "mean_abs_error": 0.414,
-          "mean_error": -0.102
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 160,
+          "coverage": 0.113,
+          "high_below_truth": 0.5,
+          "known": 160,
+          "mean_abs_error": 0.511,
+          "mean_error": -0.271
+        },
+        "astride_low_mc": {
+          "cells": 80,
+          "coverage": 0.0,
+          "high_below_truth": 0.0,
+          "known": 80,
+          "mean_abs_error": 0.212,
+          "mean_error": 0.212
+        },
         "detection_sigma": 0.0,
         "method": "maximum_curvature",
         "n_nearest": 300,
         "one_side": {
           "cells": 400,
           "coverage": 0.0,
+          "high_below_truth": 0.0,
           "known": 398,
           "mean_abs_error": 0.23,
           "mean_error": 0.23
-        },
-        "straddling": {
-          "cells": 240,
-          "coverage": 0.075,
-          "known": 240,
-          "mean_abs_error": 0.411,
-          "mean_error": -0.11
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 101,
+          "coverage": 0.673,
+          "high_below_truth": 0.327,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.446,
+            "high_below_truth": 0.554
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.327,
+            "high_below_truth": 0.673
+          },
+          "known": 101,
+          "mean_abs_error": 0.778,
+          "mean_error": -0.764
+        },
+        "astride_low_mc": {
+          "cells": 0,
+          "if_mc_means_99.4%_detected": {},
+          "if_mc_means_99.9%_detected": {},
+          "known": 0
+        },
         "detection_sigma": 0.2,
         "method": "maximum_curvature",
         "n_nearest": 75,
         "one_side": {
           "cells": 539,
           "coverage": 0.983,
+          "high_below_truth": 0.017,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.904,
+            "high_below_truth": 0.096
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.734,
+            "high_below_truth": 0.266
+          },
           "known": 533,
           "mean_abs_error": 0.137,
           "mean_error": -0.087
-        },
-        "straddling": {
-          "cells": 101,
-          "coverage": 0.673,
-          "known": 101,
-          "mean_abs_error": 0.778,
-          "mean_error": -0.764
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 160,
+          "coverage": 0.531,
+          "high_below_truth": 0.469,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.431,
+            "high_below_truth": 0.569
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.294,
+            "high_below_truth": 0.706
+          },
+          "known": 160,
+          "mean_abs_error": 0.603,
+          "mean_error": -0.581
+        },
+        "astride_low_mc": {
+          "cells": 80,
+          "coverage": 0.988,
+          "high_below_truth": 0.013,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.95,
+            "high_below_truth": 0.05
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.75,
+            "high_below_truth": 0.25
+          },
+          "known": 80,
+          "mean_abs_error": 0.113,
+          "mean_error": -0.065
+        },
         "detection_sigma": 0.2,
         "method": "maximum_curvature",
         "n_nearest": 150,
         "one_side": {
           "cells": 400,
           "coverage": 0.985,
+          "high_below_truth": 0.015,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.876,
+            "high_below_truth": 0.124
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.602,
+            "high_below_truth": 0.398
+          },
           "known": 394,
           "mean_abs_error": 0.127,
           "mean_error": -0.091
-        },
-        "straddling": {
-          "cells": 240,
-          "coverage": 0.683,
-          "known": 240,
-          "mean_abs_error": 0.439,
-          "mean_error": -0.409
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 160,
+          "coverage": 0.487,
+          "high_below_truth": 0.512,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.388,
+            "high_below_truth": 0.613
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.269,
+            "high_below_truth": 0.731
+          },
+          "known": 160,
+          "mean_abs_error": 0.617,
+          "mean_error": -0.598
+        },
+        "astride_low_mc": {
+          "cells": 80,
+          "coverage": 0.988,
+          "high_below_truth": 0.013,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.85,
+            "high_below_truth": 0.15
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.512,
+            "high_below_truth": 0.487
+          },
+          "known": 80,
+          "mean_abs_error": 0.114,
+          "mean_error": -0.079
+        },
         "detection_sigma": 0.2,
         "method": "maximum_curvature",
         "n_nearest": 300,
         "one_side": {
           "cells": 400,
           "coverage": 0.982,
+          "high_below_truth": 0.018,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.838,
+            "high_below_truth": 0.162
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.503,
+            "high_below_truth": 0.497
+          },
           "known": 394,
           "mean_abs_error": 0.123,
           "mean_error": -0.097
-        },
-        "straddling": {
-          "cells": 240,
-          "coverage": 0.654,
-          "known": 240,
-          "mean_abs_error": 0.449,
-          "mean_error": -0.425
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 100,
+          "coverage": 0.0,
+          "high_below_truth": 1.0,
+          "known": 78,
+          "mean_abs_error": 0.999,
+          "mean_error": -0.999
+        },
+        "astride_low_mc": {
+          "cells": 0,
+          "known": 0
+        },
         "detection_sigma": 0.0,
         "method": "b_value_stability",
         "n_nearest": 75,
         "one_side": {
           "cells": 540,
           "coverage": 1.0,
+          "high_below_truth": 0.0,
           "known": 8,
           "mean_abs_error": 0.0,
           "mean_error": 0.0
-        },
-        "straddling": {
-          "cells": 100,
-          "coverage": 0.0,
-          "known": 78,
-          "mean_abs_error": 0.999,
-          "mean_error": -0.999
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 160,
+          "coverage": 0.38,
+          "high_below_truth": 0.62,
+          "known": 129,
+          "mean_abs_error": 0.635,
+          "mean_error": -0.629
+        },
+        "astride_low_mc": {
+          "cells": 80,
+          "coverage": 1.0,
+          "high_below_truth": 0.0,
+          "known": 75,
+          "mean_abs_error": 0.011,
+          "mean_error": 0.011
+        },
         "detection_sigma": 0.0,
         "method": "b_value_stability",
         "n_nearest": 150,
         "one_side": {
           "cells": 400,
           "coverage": 1.0,
+          "high_below_truth": 0.0,
           "known": 267,
           "mean_abs_error": 0.009,
           "mean_error": 0.009
-        },
-        "straddling": {
-          "cells": 240,
-          "coverage": 0.608,
-          "known": 204,
-          "mean_abs_error": 0.405,
-          "mean_error": -0.394
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 160,
+          "coverage": 0.397,
+          "high_below_truth": 0.603,
+          "known": 136,
+          "mean_abs_error": 0.608,
+          "mean_error": -0.599
+        },
+        "astride_low_mc": {
+          "cells": 80,
+          "coverage": 1.0,
+          "high_below_truth": 0.0,
+          "known": 79,
+          "mean_abs_error": 0.016,
+          "mean_error": 0.016
+        },
         "detection_sigma": 0.0,
         "method": "b_value_stability",
         "n_nearest": 300,
         "one_side": {
           "cells": 400,
           "coverage": 1.0,
+          "high_below_truth": 0.0,
           "known": 286,
           "mean_abs_error": 0.022,
           "mean_error": 0.022
-        },
-        "straddling": {
-          "cells": 240,
-          "coverage": 0.619,
-          "known": 215,
-          "mean_abs_error": 0.391,
-          "mean_error": -0.373
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 101,
+          "coverage": 0.0,
+          "high_below_truth": 1.0,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
+          "known": 65,
+          "mean_abs_error": 1.428,
+          "mean_error": -1.428
+        },
+        "astride_low_mc": {
+          "cells": 0,
+          "if_mc_means_99.4%_detected": {},
+          "if_mc_means_99.9%_detected": {},
+          "known": 0
+        },
         "detection_sigma": 0.2,
         "method": "b_value_stability",
         "n_nearest": 75,
         "one_side": {
           "cells": 539,
           "coverage": 0.0,
+          "high_below_truth": 1.0,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
           "known": 25,
           "mean_abs_error": 0.532,
           "mean_error": -0.532
-        },
-        "straddling": {
-          "cells": 101,
-          "coverage": 0.0,
-          "known": 65,
-          "mean_abs_error": 1.428,
-          "mean_error": -1.428
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 160,
+          "coverage": 0.0,
+          "high_below_truth": 1.0,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
+          "known": 101,
+          "mean_abs_error": 1.059,
+          "mean_error": -1.059
+        },
+        "astride_low_mc": {
+          "cells": 80,
+          "coverage": 0.018,
+          "high_below_truth": 0.982,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
+          "known": 55,
+          "mean_abs_error": 0.309,
+          "mean_error": -0.309
+        },
         "detection_sigma": 0.2,
         "method": "b_value_stability",
         "n_nearest": 150,
         "one_side": {
           "cells": 400,
           "coverage": 0.005,
+          "high_below_truth": 0.995,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
           "known": 182,
           "mean_abs_error": 0.36,
           "mean_error": -0.36
-        },
-        "straddling": {
-          "cells": 240,
-          "coverage": 0.006,
-          "known": 156,
-          "mean_abs_error": 0.795,
-          "mean_error": -0.795
         }
       },
       {
+        "astride_high_mc": {
+          "cells": 160,
+          "coverage": 0.0,
+          "high_below_truth": 1.0,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.0,
+            "high_below_truth": 1.0
+          },
+          "known": 103,
+          "mean_abs_error": 0.98,
+          "mean_error": -0.98
+        },
+        "astride_low_mc": {
+          "cells": 80,
+          "coverage": 0.603,
+          "high_below_truth": 0.397,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.205,
+            "high_below_truth": 0.795
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.051,
+            "high_below_truth": 0.949
+          },
+          "known": 78,
+          "mean_abs_error": 0.242,
+          "mean_error": -0.24
+        },
         "detection_sigma": 0.2,
         "method": "b_value_stability",
         "n_nearest": 300,
         "one_side": {
           "cells": 400,
           "coverage": 0.49,
+          "high_below_truth": 0.51,
+          "if_mc_means_99.4%_detected": {
+            "coverage": 0.127,
+            "high_below_truth": 0.873
+          },
+          "if_mc_means_99.9%_detected": {
+            "coverage": 0.012,
+            "high_below_truth": 0.988
+          },
           "known": 259,
           "mean_abs_error": 0.26,
           "mean_error": -0.259
-        },
-        "straddling": {
-          "cells": 240,
-          "coverage": 0.26,
-          "known": 181,
-          "mean_abs_error": 0.662,
-          "mean_error": -0.661
         }
       }
     ],
@@ -1949,6 +2263,7 @@
       "boundary_lon": 2.0,
       "mc_east": 2.5,
       "mc_west": 1.5
-    }
+    },
+    "truth_means": "gradual detection: the magnitude at which 97.7 % of events are recorded"
   }
 }
