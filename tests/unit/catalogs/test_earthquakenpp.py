@@ -160,6 +160,13 @@ def test_datasets_without_a_redistribution_grant_have_no_fixture_and_cannot_get_
     assert committed == ["earthquakenpp_comcat", "earthquakenpp_white"]
 
 
+def test_the_comcat_licence_travels_with_the_contributed_network_caveat() -> None:
+    _, provenance = _slice("earthquakenpp_comcat")
+    assert provenance.licence == COMCAT.licence
+    assert "contributing networks" in COMCAT.licence
+    assert "SCSN" in COMCAT.licence
+
+
 def test_fixture_writer_refuses_bytes_that_are_not_pinned(tmp_path: Path) -> None:
     content, _ = _slice("earthquakenpp_white")
     with pytest.raises(enpp.EarthquakeNppError, match="not the pinned file"):

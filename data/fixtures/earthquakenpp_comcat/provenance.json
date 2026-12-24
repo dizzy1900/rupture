@@ -1,6 +1,6 @@
 {
   "source": "earthquakenpp",
-  "licence": "public-domain: USGS-authored or produced data (usgs.gov copyrights-and-credits); processing by EarthquakeNPP (MIT repository)",
+  "licence": "public-domain: USGS-authored or produced data (usgs.gov copyrights-and-credits); ComCat also carries contributing networks' solutions (in California largely SCSN's, for which no redistribution grant was found), which that statement does not separately address; processing by EarthquakeNPP (MIT repository)",
   "adapter_version": "0.1.0",
   "rule": "never edited by hand; regenerate with the adapter and re-record provenance",
   "files": {

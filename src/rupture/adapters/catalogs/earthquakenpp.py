@@ -9,7 +9,8 @@ are themselves simulated; they are named ``synthetic_*`` here and say so in ever
 **What the files do not carry, and this module therefore does not invent.**
 
 * *Magnitude type.* The CSVs have a bare ``magnitude`` column. The benchmark's prose calls some
-  of these "Mw", but the SCEDC catalogue they come from mixes several types. Every event is
+  of these "Mw", but the SCEDC catalogue they come from mixes several types, and upstream's WHITE
+  notebook shows that origin file labelling its magnitudes ``Ml``. Every event is
   :attr:`MagnitudeType.OTHER` with ``raw_type=None`` and ``mw=None``. Consumers that filter on
   ``mw`` (``Catalog.at_least``, the ETAS adapter) will therefore see **nothing** until a
   magnitude policy is applied explicitly, which is a decision this adapter does not take.
@@ -57,7 +58,9 @@ PINNED_COMMIT = "26d18048e1ca8ff2b02c7016b993de48ed0760f5"
 RAW_BASE = f"https://raw.githubusercontent.com/ss15859/EarthquakeNPP/{PINNED_COMMIT}"
 
 LICENCE_COMCAT = (
-    "public-domain: USGS-authored or produced data (usgs.gov copyrights-and-credits); "
+    "public-domain: USGS-authored or produced data (usgs.gov copyrights-and-credits); ComCat also "
+    "carries contributing networks' solutions (in California largely SCSN's, for which no "
+    "redistribution grant was found), which that statement does not separately address; "
     "processing by EarthquakeNPP (MIT repository)"
 )
 LICENCE_WHITE = (
