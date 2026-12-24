@@ -341,12 +341,18 @@ figure is still returned, and still says nothing about a published M, S or CL re
 | alternative | true rate 2x the forecast | true b lower by 0.3 |
 | median power | 0.106 | 0.127 |
 | windows with power of at least 0.8 | 2 of 116 | 1 of 57 |
+| opposite alternative | true rate 0.5x the forecast | true b higher by 0.3 |
+| median power | 0.001 | 0.014 |
+| windows with power of at least 0.8 | 0 of 116 | 0 of 57 |
 
 **A pass from either test in these windows is close to uninformative.** In 100 of the 116 windows
 the forecast expects so few events that even an empty window passes the N-test, so it cannot
 reject an over-forecast there at all. The median rate error the N-test would find at 80 % power is
 6.8x. The windows ETAS failed are still failures. These figures assume independent events, as the
 tests themselves do, so clustering is not allowed for.
+
+At these counts the M-test has almost no ability to detect a forecast that predicts too many large
+events: it rejects one less often than its own 5 % false-alarm rate.
 
 The M-test needs the forecast's magnitude marginal, which was not published for the yearly refits.
 It has one unknown, the ETAS `beta`, which was solved from the recorded M statistics; one value per
@@ -375,7 +381,12 @@ selected the new path.
 model, and a generic-path forecast is labelled `etas-mizrahi+rj-generic` with the composite's
 snapshot hash (it previously carried the ETAS fit's). Run through the service's own evaluation at
 the published settings, against the same observations at alpha = 0.05 over 18 windows: N-test
-passes go from 5 to 6 and consistent magnitude rungs from 53 to 60 of 72. It is still too low in
+passes go from 5 to 6 and consistent magnitude rungs from 53 to 60 of 72. **All of that gain is
+Gorkha** (2 to 3 of 9 passes, 24 to 32 of 36 rungs); Kahramanmaraş goes from 3 to 3 and from 29 to
+28. The day-one count ratio improves in both. The level rests on an Mc estimated from a 1976 to
+August 2026 window that includes both sequences, and it is sensitive to it: post hoc, an Mc 0.3
+higher gives a day-one range of 1.0–3.5 instead of 1.4–6.4. The threshold was not switched. At the
+published threshold it is still too low in
 every day-one window, and it **breaks** three things ETAS got right: the Gorkha +7 d / 7 d N-test
 (8.0 expected, 2 observed) and the Kahramanmaraş M ≥ 4.8 rung at +1 d for 7 d and 30 d. The
 windows nest inside two sequences, so these are not 18 independent results. The ETAS column was
@@ -462,15 +473,29 @@ window (`experiments/one-neuron-*/`). Both registrations are weak: the data was 
 | targets inside the alarm | 5 | 39 |
 | **probability gain G** | **0.37** | **1.28** |
 | p(G), one-sided, registered alpha 0.025 | 0.999 | 0.056 |
-| power against G = 2 | 0.96 | > 0.99 |
-| smallest gain detectable at 80 % power | 1.75 | 1.48 |
+| power against G = 2, if targets were independent | 0.957 | > 0.99 |
+| smallest gain detectable at 80 % power, if independent | 1.75 | 1.48 |
 | area skill score (ETAS itself is 0.5) | 0.353 | 0.495 |
 | p against random alarms on the same number of cells | 0.12 | 0.0005 |
 
-The alarm did not beat ETAS on either sequence, and each test could have seen G = 2 at better than
-95 % power. On Kahramanmaraş it did beat random alarms covering as many cells. Against a uniform reference, as a labelled contrast, the same alarms score G = 3.5 and
-9.0 with p of 0.014 and below 0.001. Power and p assume independent targets, which aftershocks are
-not; the catalogue is the revised one.
+**Nearest-epicentre ranking did not beat ETAS on either sequence.** With one feature the fitted
+coefficients do not affect the ranking, so the logistic itself was not tested. **The power and
+detectable gain are not bounds**: they assume independent targets, and 48 of Gorkha's 65 fall at or
+after the 12 May M7.3. That weakens the nulls as much as it would a pass, so neither should be read as
+ruling out G = 2.
+
+- **Possible leakage.** One Gorkha anchor, `us20002bi4`, is nearest to 13 of the 30 alarmed cells, and
+  the earliest version ComCat retains is dated 18 days after issue. Not rescored without it.
+- **Not evidence of skill:** against a uniform reference the same Gorkha alarm scores G = 3.49
+  (p = 0.014) beside its registered G = 0.37.
+- **Withdrawn:** the registrations' remark that the ETAS S-test failure "favours the hypothesis". The
+  quantiles at 1, 7 and 30 days are 0.131, 0.883 and 0.003 (Gorkha) and 0.075, 0.006 and 0.037
+  (Kahramanmaraş); the registrations quote only the last of each.
+- Mc and b come from a 1976 to August 2026 window that includes both sequences, and the catalogue is
+  the revised one.
+
+`docs/COMPARATOR_ONE_NEURON.md` § Results lists the anchors. Corrected after review, 2026-12-24; no
+score changed.
 
 What it did not do:
 

@@ -98,7 +98,8 @@ used for them. It is validated on two sequences and is biased low in the first d
 3. **Fixed b**, from the region's long-run catalogue rather than the sequence.
 4. **Fixed Mc**, the region's long-run value. Short-term aftershock incompleteness is real and is
    not modelled, so both the training slice and the observed counts are incomplete after a large
-   mainshock.
+   mainshock. Mc and b were estimated over 1976 to August 2026, which includes both test sequences,
+   and the catalogue is the 2026 revision, so neither is what was available at issue.
 5. **Two-dimensional.** Depth enters only as the region's depth filter.
 6. **ETAS is the process.** No fault geometry, no static or dynamic stress transfer, no
    afterslip.
@@ -108,8 +109,8 @@ used for them. It is validated on two sequences and is biased low in the first d
 Pseudo-prospective on two real sequences, issued at +1 h, +1 d and +7 d, scored over 1-, 7- and
 30-day horizons against the windows that closed inside the catalogue's coverage. Gridded forecasts
 scored with `PyCSEPEvaluator` (N/M/S/L/CL); ladder rungs scored with a direct Poisson count check.
-Leakage is refused, not filtered, and a negative test injects a post-issue event and asserts the
-refusal.
+Events with an origin time after issue are refused, not filtered, and a negative test injects one and
+asserts the refusal. That check does not cover Mc, b or later catalogue revisions.
 
 **Counts, expected against observed (gridded total above the region's target threshold):**
 
@@ -140,7 +141,9 @@ Operational practice solves this with generic parameters estimated across many s
 offers that as the `etas-rj-generic` rate model (`model_id` `etas-mizrahi+rj-generic`), which
 reduces day-one observed/expected from 2.8–12.8 to 1.4–6.4 on the two committed sequences. It is
 **not the default**, it is still too low in every day-one window, and it over-forecasts Gorkha's
-+7 d / 7 d window where ETAS does not; see `docs/AFTERSHOCK.md` § 8. Short-term aftershock
++7 d / 7 d window where ETAS does not. Its gain in N-test passes and magnitude rungs is all Gorkha;
+Kahramanmaraş does not improve. The day-one figures are sensitive to Mc: post hoc, 0.3 higher gives
+1.0–3.5. See `docs/AFTERSHOCK.md` § 8. Short-term aftershock
 incompleteness pushes the same way, and the Gorkha +1 h and +1 d fits sit on the Omori bound
 `p = 2.0`, decaying the triggered rate away almost immediately.
 

@@ -207,7 +207,8 @@ full; this is the shape.
 **A — ML and computational research, no seismology required.** Get a green tree, redraw the
 committed figures, read the 50 lines of `src/rupture/adapters/forecasting/leakage.py`, then look at
 what the leaky ablation bought. The open work is more aftershock sequences for the
-one-neuron comparator (scored on two, and it beat ETAS on neither), power for the S, L and CL
+one-neuron comparator (scored on two; ranking cells by distance to earlier M ≥ 6 epicentres beat
+ETAS on neither), power for the S, L and CL
 consistency tests on the 116 CSEP windows, which needs their forecast grids published, and more
 independent sequences, because the block bootstrap (ADR-0065) shows Türkiye's 217 scored events
 are worth about 1.8 independent windows and no interval can fix that. The

@@ -180,7 +180,8 @@ better than about 10 %.
 ## 4. Validation: two real sequences, pseudo-prospective
 
 Issued at **+1 h, +1 d and +7 d** after each mainshock, over 1-, 7- and 30-day horizons, scoring
-only windows that closed inside the catalogue's coverage. Leakage is refused, not filtered: the
+only windows that closed inside the catalogue's coverage. Events with an origin time after issue are refused, not filtered (Mc, b and later catalogue
+revisions are not covered by that check; § 7): the
 fit sees only `origin_time < cutoff` and the issuance refuses a history that reaches the issue
 time (`LeakageError`). Full tables — every rung, every CSEP test — are in
 `reports/aftershock/gorkha.md` and `reports/aftershock/kahramanmaras.md`; the machine-readable
@@ -416,7 +417,12 @@ fail when a forecast scores badly — a gate that did would be a gate against re
 2. **No time-varying Mc.** The fitting Mc is the region's long-run value (4.4 / 4.3). Real
    completeness after a M7.8 is far higher for hours to days (Helmstetter, Kagan & Jackson 2006),
    so early target counts are themselves undercounts and the fit is trained on an incomplete
-   slice.
+   slice. **Mc and b also use data from after issue**: both come from one estimate over 1976 to
+   August 2026, which includes both test sequences. Every rate model here inherits it. The effect on
+   the ETAS counts has not been measured; for the generic update see § 8. The catalogue is ComCat as
+   retrieved in 2026, not as it stood at each issue time: of the events in the first day, 52 of 89
+   (Gorkha) and 128 of the 221 with a history (Kahramanmaraş) have no version retained by ComCat
+   from before the +1 d issue. Earlier versions may have existed and been dropped.
 3. **b is fixed**, so a sequence whose true b differs from the regional value is mis-forecast in
    the tail. The alternative was a supercritical model (§ 2).
 4. **The Poisson summary over-states P(at least one)** where `lambda` is not small (§ 3).
@@ -480,12 +486,36 @@ Over all 18 windows, against the same observations at alpha = 0.05:
 | | ETAS | updated generic |
 |---|---|---|
 | N-test passes | 5 of 18 | 6 of 18 |
+| — Gorkha | 2 of 9 | 3 of 9 |
+| — Kahramanmaraş | 3 of 9 | 3 of 9 |
 | magnitude rungs consistent | 53 of 72 | 60 of 72 |
+| — Gorkha | 24 of 36 | 32 of 36 |
+| — Kahramanmaraş | 29 of 36 | 28 of 36 |
+
+**The pass/fail gain comes entirely from Gorkha.** Kahramanmaraş does not improve, and loses one rung.
+The day-one count ratio in the table above improves in both.
 
 What it breaks: Gorkha +7 d / 7 d now fails the N-test by over-forecasting (8.0 expected, 2
 observed; ETAS expected 3.4), and the Kahramanmaraş M ≥ 4.8 rung at +1 d becomes inconsistent for
 7 d and 30 d (35 and 59 expected, 22 and 33 observed). The M, S and CL verdicts do not change in
 any window, as they should not: the rescale moves only the level.
+
+### Sensitivity to the completeness threshold (post hoc)
+
+The update counts sequence events above the region's Mc, 4.4 for Nepal and 4.3 for Türkiye. That Mc
+was estimated from 1976 to August 2026, so it uses data from after every issue time here (§ 7).
+Raising it by 0.3, to the target magnitude, moves the day-one counts a lot:
+
+| sequence | issue | observed | updated, published Mc | updated, Mc + 0.3 | obs/exp, published | obs/exp, Mc + 0.3 |
+|---|---|---|---|---|---|---|
+| Gorkha | +1 h | 43 | 24.5 | 42.8 | 1.75 | 1.00 |
+| Gorkha | +1 d | 11 | 7.7 | 10.5 | 1.43 | 1.05 |
+| Kahramanmaraş | +1 h | 166 | 25.9 | 48.0 | 6.40 | 3.45 |
+| Kahramanmaraş | +1 d | 42 | 18.4 | 32.1 | 2.28 | 1.31 |
+
+**This was computed after the results were seen, and the threshold has not been switched.** The higher
+value looks better on the same two sequences it would be judged on. A pre-registered test should fix
+an Mc and b estimated before each mainshock.
 
 ### Should it be the default? Proposal, not a decision
 

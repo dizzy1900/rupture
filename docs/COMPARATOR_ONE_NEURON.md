@@ -113,25 +113,90 @@ ETAS-expected events. The reference is the plain ETAS forecast already published
 | targets inside the alarm | 5 | 39 |
 | **probability gain G** | **0.37** | **1.28** |
 | p(G), one-sided, registered alpha 0.025 | 0.999 | 0.056 |
-| power against G = 2 | 0.96 | > 0.99 |
-| smallest gain detectable at 80 % power | 1.75 | 1.48 |
+| power against G = 2, if targets were independent | 0.957 | > 0.99 |
+| smallest gain detectable at 80 % power, if independent | 1.75 | 1.48 |
 | area skill score (ETAS itself is 0.5) | 0.353 | 0.495 |
 | p against random alarms on the same number of cells | 0.12 | 0.0005 |
 
-**Neither beats ETAS, and both tests had the power to see a doubling.** The registered hypothesis,
-G above 1, is not supported on either sequence. On Gorkha the alarm caught fewer targets than ETAS
-expected there, and the test was not set up to call that direction significant.
+**Nearest-epicentre ranking does not beat ETAS on either sequence.** That is what was tested, not the
+fitted logistic. With one feature and a negative slope, the alarm is simply the cells nearest any
+earlier M ≥ 6 epicentre, so the fitted coefficients do not affect G, its p-value or the area skill.
+Distance is to point epicentres, not to the rupture, so this says nothing about distance to rupture.
 
-On Kahramanmaraş the alarm does beat random alarms covering as many cells. Knowing the distance to
-the mainshock is worth something there; ETAS already has it.
+**The power and detectable-gain rows are not bounds on the true gain.** They treat the targets as
+independent. On Gorkha 48 of the 65 fall at or after the M7.3 of 12 May, 35 of them within a day of
+it, so the verdict depends heavily on where one sub-sequence fell. Clustering undermines a null as
+much as a pass, so neither result should be read as ruling out a gain of 2. The registrations attached that caveat only to
+a pass. Post hoc, the Gorkha alarm caught 3 of the 17 targets before the M7.3 and 2 of the 48 from
+it on. With 17 independent targets the power against G = 2 would be 0.42.
 
-Against a spatially uniform reference the same alarms score an area skill of 0.878 and 0.796 and
-G = 3.5 (p = 0.014) and 9.0 (p < 0.001). That is a labelled contrast, not a result: it is what
-knowing where the mainshock was is worth, and it is why the reference is not uniform.
+**Gorkha points the other way.** The alarm holds 21 % of what ETAS expected and 8 % of what happened,
+so ETAS put too large a *share* near those epicentres. It did not put too many events there: it
+expected 1.1 in those 30 cells, where 5 occurred, and 5.3 in the whole zone, where 65 did. The
+registered test is one-sided and does not test this direction.
 
-Limits. Two sequences, both M7.8 continental events. The p-values and power assume independent
-targets, which aftershocks are not. The catalogue is the revised one, not the one available a day
-after each mainshock. 2 of 67 and 14 of 164 targets fell outside the lattice and were dropped.
+On Kahramanmaraş the alarm does beat random alarms covering as many cells. That is the weaker
+control, and an alarm that only finds the active area passes it.
+
+**Not evidence of skill:** against a spatially uniform reference the same Gorkha alarm, with the
+same 5 hits, scores G = 3.49 (p = 0.014) beside its registered G = 0.37, and the Kahramanmaraş alarm
+scores 8.99 beside 1.28. That contrast measures only that aftershocks happen near the mainshock.
+
+### Anchors, and one that may be leakage
+
+The anchors are every catalogued M ≥ 6 event before issue, with no limit on age or distance. The
+registrations' "inside the aftershock zone" is true only of the events the logistic was fitted on.
+
+| sequence | anchor | Mw | origin (UTC) | from mainshock | in zone | alarmed cells nearest to it |
+|---|---|---|---|---|---|---|
+| Gorkha | `usp000dmht` | 6.3 | 2005-04-07 | 272 km | no | 0 |
+| | `usp000gfga` | 6.7 | 2008-08-25 | 319 km | no | 0 |
+| | `usp000ghnu` | 6.0 | 2008-09-25 | 314 km | no | 0 |
+| | `usp000j88b` | 6.9 | 2011-09-18 | 341 km | no | 0 |
+| | `us20002926` (mainshock) | 7.8 | 2015-04-25 06:11 | 0 km | yes | 10 |
+| | `us20002bi4` | 6.2 | 2015-04-25 06:15 | 104 km | yes | **13** |
+| | `us2000292y` | 6.6 | 2015-04-25 06:45 | 9 km | yes | 7 |
+| Kahramanmaraş | `us60007ewc` | 6.7 | 2020-01-24 | 224 km | no | 1 |
+| | `us6000jllz` (mainshock) | 7.8 | 2023-02-06 01:17 | 0 km | yes | 7 |
+| | `us6000jlm1` | 6.7 | 2023-02-06 01:28 | 11 km | yes | 7 |
+| | `us6000jlqa` | 7.5 | 2023-02-06 10:24 | 89 km | yes | 10 |
+| | `us6000jm1y` | 6.1 | 2023-02-06 10:26 | 131 km | yes | 10 |
+| | `us6000jlrc` | 6.1 | 2023-02-06 12:02 | 103 km | yes | 9 |
+
+**Possible leakage: `us20002bi4` may not have been in ComCat at issue.** The earliest version ComCat
+retains (`includesuperseded=true`, retrieved 2026-12-24) is dated 2015-05-14T09:34Z, 18 days after
+the issue time of 2015-04-26T06:11Z. ComCat may have dropped earlier versions, so this is not proof.
+It is the nearest anchor to 13 of the 30 alarmed cells. The registration disclosed revised magnitudes
+and locations, not events that might have been missing. The experiment has not been rescored without
+it. Every other in-zone anchor has a retained version from before its issue time.
+
+Smaller events have the same problem, and they feed the ETAS reference too. Of the events between
+mainshock and issue, 52 of 89 (Gorkha) and 128 of the 221 with a history (Kahramanmaraş) have no
+retained version from before issue.
+
+### What was already known at registration
+
+The S-test on the ETAS reference, for the same +1 day issue (`reports/aftershock/`):
+
+| S-test quantile | 1 d | 7 d | 30 d (used) |
+|---|---|---|---|
+| Gorkha | 0.131 | 0.883 | 0.003 |
+| Kahramanmaraş | 0.075 | 0.006 | 0.037 |
+
+The registrations quote only the 30-day values. That horizon was chosen with all of these and the
+12 May M7.3 already published in this repository. **The registrations' statement that the S-test
+failure "favours the hypothesis" is withdrawn**: a failed S-test does not say where the misplaced
+events went, and on Gorkha they went away from the anchors.
+
+The Mc and b behind both the ETAS reference and the logistic fit come from a window of 1976 to August
+2026, which includes both sequences. The registrations do not say so. It cannot change the
+nearest-epicentre ranking; it can change which cells make up a fifth of the ETAS measure, by an
+amount not measured.
+
+### Other limits
+
+Two sequences, both M7.8 continental events. The catalogue is the revised one, not the one available a
+day after each mainshock. 2 of 67 and 14 of 164 targets fell outside the lattice and were dropped.
 **This is a model on distance, so it says nothing about Mignan & Broccardo's, whose input was a
 stress metric.** The distance-plus-slip sibling has not been scored.
 

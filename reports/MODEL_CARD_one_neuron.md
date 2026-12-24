@@ -1,6 +1,6 @@
 # Model card — `one-neuron-logistic` (mandatory spatial aftershock comparator)
 
-**scored on two aftershock sequences, where it did not beat plain ETAS; not scored on the 116 CSEP windows.**
+**scored on two aftershock sequences, where nearest-epicentre ranking did not beat plain ETAS; not scored on the 116 CSEP windows.**
 
 DeVries et al. 2018 Nature doi 10.1038/s41586-018-0438-y reported AUC 0.849 on aftershock
 location — `rebutted`; Mignan & Broccardo 2019 Nature 574 E1–E3 doi 10.1038/s41586-019-1582-8
@@ -51,7 +51,9 @@ Ridgecrest box after the M7.1, and on the committed Gorkha 30-day slice paired w
 finite-fault table (`tests/fixtures/risk/scenarios/gorkha2015/complete_inversion.fsp`). Those fits
 exist so the leakage assertions fire on real timestamps. They are not results.
 
-No data was synthesised. No data from after a model's cutoff reached it.
+No data was synthesised. Every event used has an origin time before the model's cutoff, but two things
+from after it did reach the scored runs: Mc and b come from a 1976 to August 2026 window, and one
+Gorkha anchor may have entered ComCat 18 days after issue (§ Measured).
 
 The two scored fits use the committed ComCat slices for the Gorkha and Kahramanmaraş aftershock
 zones, everything before one day after each mainshock:
@@ -73,17 +75,24 @@ whose `result.json` files hold the full scores. Reference: plain ETAS issued at 
 | targets inside the alarm | 5 | 39 |
 | **probability gain G** | **0.37** | **1.28** |
 | p(G), one-sided, registered alpha 0.025 | 0.999 | 0.056 |
-| power against G = 2 | 0.96 | > 0.99 |
-| smallest gain detectable at 80 % power | 1.75 | 1.48 |
+| power against G = 2, if targets were independent | 0.957 | > 0.99 |
+| smallest gain detectable at 80 % power, if independent | 1.75 | 1.48 |
 | area skill score (ETAS itself is 0.5) | 0.353 | 0.495 |
 | p against random alarms on the same number of cells | 0.12 | 0.0005 |
 
-Against a spatially uniform reference the same alarms score an area skill of 0.878 and 0.796 and
-G = 3.5 (p = 0.014) and 9.0 (p < 0.001). That is a labelled contrast, not a result: it is what
-knowing where the mainshock was is worth, and it is why the reference is not uniform.
+**Not evidence of skill:** against a spatially uniform reference the same Gorkha alarm, with the
+same 5 hits, scores G = 3.49 (p = 0.014) beside its registered G = 0.37, and the Kahramanmaraş alarm
+scores 8.99 beside 1.28. That contrast measures only that aftershocks happen near the mainshock.
 
-The p-values and power assume independent targets. `docs/COMPARATOR_ONE_NEURON.md` § Results has
-the limits.
+- **This tests nearest-epicentre ranking, not the fitted logistic.** With one feature and a negative
+  slope the coefficients above do not affect any score in the table.
+- **The power and detectable gain are not bounds.** On Gorkha 48 of the 65 targets fall at or after
+  the 12 May M7.3. Clustering undermines a null as much as a pass, so neither result should be read as ruling out G = 2.
+- **Possible leakage.** Gorkha anchor `us20002bi4` is nearest to 13 of the 30 alarmed cells, and the
+  earliest version ComCat retains is dated 18 days after issue.
+
+`docs/COMPARATOR_ONE_NEURON.md` § Results lists every anchor, the ETAS S-test at each horizon and the
+other limits.
 
 ## How it should be evaluated
 
