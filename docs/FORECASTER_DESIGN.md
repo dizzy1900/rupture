@@ -1390,7 +1390,9 @@ calendar_cut: >-
   hyperparameter choice or gate used any event at or after it before this file's commit. Known
   exposure, recorded in FORECASTER_DESIGN.md section 16: event counts, effective-window counts and
   completeness recovery ratios for SCEDC 2005-2014 and WHITE_06 2009-2017 were computed in the
-  dense-benchmark analysis; no model was fitted or scored on them.
+  dense-benchmark analysis; no model was fitted or scored on them. Separately, ADR-0074
+  fitted and scored completeness models, not forecasts, on ComCat California 2017 and on the first
+  14 days of Ridgecrest 2019. Nothing from that work may choose or accept anything here.
 scoring_rule: >-
   Paired recorded-event log-score gain per target event on the domain m >= Mc(t), pooled over
   30-day windows, compensator differences included (FORECASTER_DESIGN.md section 5.5). The
@@ -1672,6 +1674,9 @@ registration where the effect is largest — holds more strongly at the larger f
   effective-window counts, raised-episode counts, sequence counts and completeness recovery
   ratios over SCEDC's 1985–2014, WHITE_06's 2009–2017 and the two QTM sets' 2009–2016. No model
   was fitted or scored. Its ComCat_25 figures stop at 2007.
+- **By the completeness-field work** (ADR-0074, `feat/completeness-field-estimator`): completeness
+  models, not forecasts, were fitted and scored on ComCat California 2017 and on the first 14 days of
+  Ridgecrest 2019, and one curve offset was tuned there. None of it may choose or accept anything here.
 - **By the first version of this document**: it quoted those figures (effective windows of 15.8
   and 30.3; recovery of 0.79 and 0.91; 14 M ≥ 5 sequences in SCEDC_20's 2005–2014) and used
   WHITE_06's recovery ratio as part of the case for refitting the Mc(t) curve. ComCat_25's own
