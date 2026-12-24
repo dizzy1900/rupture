@@ -26,8 +26,8 @@ in this repository today.
 | Layer | What it measures | What it is measured against | State here |
 |---|---|---|---|
 | **1. Paired information gain** | mean per-event log-likelihood difference from a reference model, in nats per event, with a bootstrap interval | fitted ETAS; **ETAS-I** whenever any event below the completeness limit enters the score; Reasenberg–Jones for aftershock claims; a two-parameter logistic regression for any spatial aftershock model | **built against ETAS** — `lmizrahi/etas` pinned at commit `097f08b6` (MIT), scored through `pycsep==0.8.0`. ETAS-I is **not built**, and it is the baseline most ML claims should have been measured against |
-| **2. Consistency tests** | whether a forecast is consistent with what happened, in number, magnitude, space and likelihood | the forecast's own simulated catalogues | **built** — N/M/S/L/CL over 116 scored pseudo-prospective windows. Catalogue-based (non-Poissonian) tests are **not built**, and **no consistency test in this repository reports its power** — the 116 windows predate the rule and none has been recomputed, and simulation-based power for N/M/S/L/CL is not built. The *paired comparisons* do now: every committed challenger result carries its minimum detectable effect (ADR-0055 decision 4, retrofitted from the intervals already published), which is how we know the one metric ever beaten here is 3.9x its detectable effect and that two of the four nulls are near-blind. Power matters: Khawaja et al. (2023, `single-study`) show the S-test cannot reject a uniform global forecast on a 0.1° grid without roughly 32,000 events |
-| **3. Alarm scoring** | for any claim that is not a rate grid — Molchan trajectory, area skill score, probability gain *G* at a declared alarm fraction | a **clustering-aware** reference, never a uniform Poisson one. Zhang et al. (2024, `single-study`) found an LSTM's apparent skill vanished when the reference moved from uniform to spatially varying Poisson; Luen & Stark showed a trivial post-M5.5 rule reaches p < 0.001 on clustering alone | **built** (ADR-0063) — `rupture.scoring`, gated by `make validate-alarm`, with a uniform reference refused as the reference of record and the schedule rather than the window as the unit of evidence. The reference effect is now **measured here**, not cited: the trivial post-M5.5 rule scores *G* = 4.91 (p = 0.042) against a uniform reference and *G* = 1.09 (p = 0.85) against fitted ETAS, same window, same targets. **Not upstreamed to pyCSEP yet**, which is still the paper-sized contribution — see [CONTRIBUTING.md](CONTRIBUTING.md) |
+| **2. Consistency tests** | whether a forecast is consistent with what happened, in number, magnitude, space and likelihood | the forecast's own simulated catalogues | **built** — N/M/S/L/CL over 116 scored pseudo-prospective windows. Catalogue-based (non-Poissonian) tests are **not built**, and **power is reported for the N- and M-tests only** ([consistency-power.md](reports/protocol/consistency-power.md)): the median N-test power against a true rate twice the forecast is 0.11 over the 116 windows, so a pass there says little. S, L and CL need forecast grids that are not in git. The *paired comparisons* carry power too: every committed challenger result carries its minimum detectable effect (ADR-0055 decision 4, retrofitted from the intervals already published), which is how we know the one metric ever beaten here is 3.9x its detectable effect and that two of the four nulls are near-blind. Power matters: Khawaja et al. (2023, `single-study`) show the S-test cannot reject a uniform global forecast on a 0.1° grid without roughly 32,000 events |
+| **3. Alarm scoring** | for any claim that is not a rate grid — Molchan trajectory, area skill score, probability gain *G* at a declared alarm fraction | a **clustering-aware** reference, never a uniform Poisson one. Zhang et al. (2024, `single-study`) found an LSTM's apparent skill vanished when the reference moved from uniform to spatially varying Poisson; Luen & Stark showed a trivial post-M5.5 rule reaches p < 0.001 on clustering alone | **built** (ADR-0063) — `rupture.scoring`, gated by `make validate-alarm`, with a uniform reference refused as the reference of record and the schedule rather than the window as the unit of evidence. The reference effect is now **measured here**, not cited: the trivial post-M5.5 rule scores *G* = 4.91 (p = 0.042) against a uniform reference and *G* = 1.09 (p = 0.85) against fitted ETAS, same window, same targets. **Not upstreamed to pyCSEP**, whose 0.8.0 release plots a Molchan diagram with an area skill score against cell count, with no choice of reference, no probability gain and no power. That is still the paper-sized contribution — see [CONTRIBUTING.md](CONTRIBUTING.md) |
 | **4. Predictability budget** | the gain as a fraction of the estimated remaining headroom, rather than as a bare likelihood | the entropy gap between a Poisson process and the generating process | **not built**, and the framework it rests on (Zhuang & Sornette, 2026) is a `preprint` weeks old at the time of writing. Adoptable as a method; its specific numbers are untested |
 
 Four rules travel with the scoring function and bind every result published here.
@@ -38,8 +38,9 @@ timestamp, so anyone can verify from public history that the hypothesis preceded
 is the one thing an open repository can do that a closed lab cannot easily do. The mechanical
 `git merge-base --is-ancestor` check specified in ADR-0056 is **built** as `make validate-prereg`:
 it reads every `experiments/<id>/preregistration.yaml`, refuses in-place amendments and shallow
-clones, and labels a replay on data already in the tree as *weak*. **No experiment is registered
-yet**, so the gate currently passes on an empty directory; see [experiments/README.md](experiments/README.md).
+clones, and labels a replay on data already in the tree as *weak*. The commands that
+score an experiment refuse to run unless that check passes. **Two experiments are registered**, both
+weak; see [experiments/README.md](experiments/README.md).
 
 **No leakage, and latency is a leakage class.** All evaluation is time-forward with a hard cut, and
 this is asserted in tests against real catalogue timestamps rather than in prose. Rupture holds its
@@ -143,12 +144,12 @@ The evidence, in numbers:
   advantage over ETAS to lose, the controls removed **9 %, 63 %, 97 % and 181 %** of the apparent
   skill. On Türkiye the same leak barely moved pass rates while nearly tripling information gain, so
   neither diagnostic catches it alone.
-- **Nine validation gates**, listed in `src/rupture/validation/registry.py`; eight run in the CI
+- **Thirteen validation gates**, listed in `src/rupture/validation/registry.py`; twelve run in the CI
   offline job on every push, `validate-hazard` in the Docker job on `main`, and a CI step fails the
   build if a registered gate has no step.
-  `make validate-rupture` completes offline in 1 min 38 s to 2 min 51 s on an arm64 laptop with
-  `validate-hazard` skipped for a printed reason (the pinned OpenQuake image is amd64-only). A skip
-  without a printed reason is a bug, not a pass.
+  `make validate-rupture` completed offline in 1 min 38 s to 2 min 51 s on an arm64 laptop when
+  there were ten gates (not re-timed since), with `validate-hazard` skipped for a printed reason
+  (the pinned OpenQuake image is amd64-only). A skip without a printed reason is a bug, not a pass.
 
 [RELEASE_STATUS.md](RELEASE_STATUS.md) is the ledger and it under-claims by design; its "Known
 gaps" section is the honest list of what this repository cannot do, and its re-aim section says
@@ -159,7 +160,7 @@ what the new architecture means for what is and is not built.
 ```bash
 git clone https://github.com/dizzy1900/rupture && cd rupture
 make setup                # uv sync — the locked environment, dev group included
-make validate-rupture     # everything, offline: lint, mypy --strict, tests, eleven gates
+make validate-rupture     # everything, offline: lint, mypy --strict, tests, every gate
 uv run rupture --help
 ```
 
@@ -205,9 +206,10 @@ full; this is the shape.
 
 **A — ML and computational research, no seismology required.** Get a green tree, redraw the
 committed figures, read the 50 lines of `src/rupture/adapters/forecasting/leakage.py`, then look at
-what the leaky ablation bought. The open work is scoring the one-neuron comparator (implemented,
-never run on a schedule), simulation-based power for the N/M/S/L/CL consistency tests — the alarm arm and the paired
-challenger comparisons carry power now, and the 116 CSEP windows still do not — and more
+what the leaky ablation bought. The open work is more aftershock sequences for the
+one-neuron comparator (scored on two; ranking cells by distance to earlier M ≥ 6 epicentres beat
+ETAS on neither), power for the S, L and CL
+consistency tests on the 116 CSEP windows, which needs their forecast grids published, and more
 independent sequences, because the block bootstrap (ADR-0065) shows Türkiye's 217 scored events
 are worth about 1.8 independent windows and no interval can fix that. The
 multi-month version is: **beat ETAS-I, not ETAS.** The pinned `etas` package already ships the

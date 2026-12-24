@@ -58,10 +58,10 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 | `Vintage` / a vintaged data store / `catalog.as_of(t)` | **partly.** `catalog.as_of(t, policy)` and `VintageSummary` exist; **there is no vintaged store.** One vintage is held, so the exposure is measurable and past values are not reconstructible |
 | `CompletenessField`, Mc(x, t) as a field | **the type only, 2026-09-27.** `rupture.domain.CompletenessField` is Mc(x) on a declared `[start, end)` window — a grid of cells, each with a named estimator and either an Mc (optionally with an interval that must contain it) or `mc = None` when unknown — and `Catalog.completeness_field` carries it, published in `contracts/catalog.v0.json`. **Nothing produces one**: no estimator bins space, every catalogue in the tree has `completeness_field = null`, `Catalog.labelled_scalar_only()` is therefore true everywhere, and `validate-catalog` does not yet require the field (ADR-0060 decision 2). It has no time argument, so it is Mc(x), not Mc(x, t). The time filters (`before`, `between`, `as_of`) carry the field over unchanged, as they already do the scalar estimates, so nothing yet checks a field's window against a forecast cutoff. Mc remains a scalar per region, estimated from the catalogue itself |
 | `Hypothesis` sum type (`RateForecast` \| `SimulatedCatalogues` \| `AlarmSet` \| `HazardFunction` \| `StateEstimate`) | **partly, 2026-09-10.** `HypothesisArm` names all five (`src/rupture/domain/hypothesis.py`) and `AlarmSet` is a real domain type with a real scorer. The other four arms have no type of their own; `ForecastGrid` is still the only other output shape |
-| `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry and still reports no power**, so the 116 scored windows are unchanged |
+| `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry.** Power for the published N- and M-tests is reported separately (2026-12-24, `reports/protocol/consistency-power.md`); S, L and CL have none |
 | Alarm scoring (Molchan, area skill score, probability gain against a clustering-aware reference) | **yes, 2026-09-10** (ADR-0063). `rupture.scoring.molchan` / `.alarm` / `.schedule` / `.power`, gated by `validate-alarm`, 83 unit tests. Not upstreamed to pyCSEP |
 | ETAS-I as a fitted baseline | no. The pinned `lmizrahi/etas@097f08b6` ships the incompleteness machinery and the adapter calls one of its factors, but `baselines/` holds plain ETAS only and nothing in the tree fits ETAS-I |
-| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link, no.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. **No experiment is registered**, so on this tree it passes on an empty directory and has adjudicated nothing. No scoring path refuses to run without a passing registration |
+| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold or alarm fraction is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. **Not covered:** the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration |
 | floatCSEP containerisation / registration in a live CSEP experiment | no |
 | The `asof`, `prereg` and evidence/licence gates named in ADRs 0054, 0056, 0058 and 0062 | **`asof` and `prereg` yes; evidence/licence no.** `validate-asof` (ADR-0064) and `validate-prereg` (ADR-0056) each have a module, an `mk/<name>.mk`, a CI step and an entry in `covered`. The evidence-status and licence gates of ADRs 0058 and 0062 have none of those |
 
@@ -138,16 +138,20 @@ is not new information about ETAS; what is new is that the alarm arm can express
 
 ### What the alarm arm did not do
 
-- **It is not upstreamed.** ADR-0061 says the point of writing it is to offer it to pyCSEP, which
-  has no alarm-forecast class. Nothing has been offered. The import-linter contract that keeps
+- **It is not upstreamed.** ADR-0061 says the point of writing it is to offer it to pyCSEP, whose
+  0.8.0 release plots a Molchan diagram and an area skill score for a rate grid but has no alarm
+  type, no choice of reference (its alarmed fraction is a share of cells), no probability gain and
+  no power, and floors the score at 0.5. An earlier version of this ledger and several documents
+  said it could not score alarms at all; corrected 2026-12-24. Nothing has been offered. The
+  import-linter contract that keeps
   `rupture.scoring` free of everything but `rupture.domain` is the preparation, not the delivery.
 - **It scores no external claim.** The whole argument for this arm is that it is where somebody
   else's precursor claim can be adjudicated. No external claim has been submitted or scored, and
   ADR-0053's falsification condition — that no external group submits a hypothesis within twelve
   months — is untouched by this work.
 - **It did not give the consistency tests their power figures.** `power.minimum_detectable_information_gain`
-  exists and is tested, and nothing calls it from the pyCSEP path. Every one of the 116 scored
-  windows and every challenger information gain still ships without power, exactly as before.
+  exists and is tested, and nothing calls it from the pyCSEP path. (Since closed for the challenger
+  comparisons, and for N and M on the 116 windows; see "Power for the consistency tests".)
 - **It did not build ETAS-I**, the reference ADR-0059 requires whenever sub-completeness events
   enter a score. The alarm arm inherits plain ETAS.
 - **It does not enforce vintage.** ADR-0054 is unbuilt, so every alarm score carries a note saying
@@ -268,7 +272,7 @@ was luck, not design; `sd_per_event` was wrong by sqrt(198/217) and is now right
 **What this does not fix.** It re-intervals what was already scored. It rescores nothing, and it
 cannot repair a schedule in which three quarters of the evidence is one sequence — the remedy is
 more independent sequences, meaning more regions or a longer schedule, and California's is 6
-windows of 55. The N/M/S/L/CL consistency tests still report no power.
+windows of 55.
 
 ## ETAS-I, consistency power, generic aftershock parameters (2026-09-10)
 
@@ -319,12 +323,44 @@ rejection rate from a named alternative, with three parameterised alternative fa
 multiplier, spatial concentration, b-value tilt), their inverses, and `events_needed` — the general
 form of Khawaja et al.'s roughly 32,000 events.
 
-**It does not power the published tests, and the docstring now says so in a section of its own.**
-N and L match pycsep. M, S and CL do not: pycsep conditions those on the observed count
-(`use_observed_counts=True`) and this module draws a Poisson-varying total, with CL additionally
-rescaling the rates. The figures are correct for the tests as defined in the module and are **not**
-a statement about the M, S or CL results in `reports/protocol/`. An earlier docstring claimed the
-equivalence outright; it was wrong and was corrected in review. Nothing calls this module yet.
+As first written, M, S and CL were not pycsep's tests: pycsep conditions those on the observed
+count (`use_observed_counts=True`) and the module drew a Poisson-varying total, with CL also
+rescaling the rates. **2026-12-24: passing `n_observed` now gives the conditioned tests**, checked
+against `csep.core.poisson_evaluations` itself: the same statistic on the same arrays, the same
+null distribution, and the same rejection rate under a named alternative within Monte Carlo error
+(`tests/unit/scoring/test_consistency_power_pycsep.py`). Without `n_observed` the old planning
+figure is still returned, and still says nothing about a published M, S or CL result.
+
+**Power of the published tests** (`rupture evaluate power`, alpha = 0.05, nothing refitted;
+`reports/protocol/consistency-power.md`). Two of the five tests can be powered from what is in git:
+
+| | N-test | M-test |
+|---|---|---|
+| windows with a figure | 116 of 116 (exact) | 57 of 116 (the other 59 had no target event, so no test) |
+| median events | 0.81 expected | 1 observed |
+| alternative | true rate 2x the forecast | true b lower by 0.3 |
+| median power | 0.106 | 0.127 |
+| windows with power of at least 0.8 | 2 of 116 | 1 of 57 |
+| opposite alternative | true rate 0.5x the forecast | true b higher by 0.3 |
+| median power | 0.001 | 0.014 |
+| windows with power of at least 0.8 | 0 of 116 | 0 of 57 |
+
+**A pass from either test in these windows is close to uninformative.** In 100 of the 116 windows
+the forecast expects so few events that even an empty window passes the N-test, so it cannot
+reject an over-forecast there at all. The median rate error the N-test would find at 80 % power is
+6.8x. The windows ETAS failed are still failures. These figures assume independent events, as the
+tests themselves do, so clustering is not allowed for.
+
+At these counts the M-test has almost no ability to detect a forecast that predicts too many large
+events: it rejects one less often than its own 5 % false-alarm rate.
+
+The M-test needs the forecast's magnitude marginal, which was not published for the yearly refits.
+It has one unknown, the ETAS `beta`, which was solved from the recorded M statistics; one value per
+fit reproduces all 57 to 1e-6, and the 2022 values match `docs/ETAS_BASELINE.md`.
+
+**S, L and CL are blocked, not computed.** They need the forecast's spatial density per cell. The
+grids are in `data/forecasts/`, which is not in git, and no committed file determines them.
+Regenerating them means refitting, which was not done.
 
 ### Generic Reasenberg–Jones parameters for the aftershock service
 
@@ -337,11 +373,26 @@ posterior is the prior, with many events it is the sequence's own maximum likeli
 Measured on the committed Gorkha and Kahramanmaraş evidence, refitting nothing: **day-1
 observed/expected improves from 2.8–12.8× under-forecast to 1.4–6.4×.** Two honest qualifications
 from review: the generic prior *alone* is worse than ETAS in one of the four windows
-(Kahramanmaraş +1d, obs/ETAS 2.83 against obs/generic 5.29), and **no entry point selects the new
-path** — `service.py`, `refit.py`, `evaluation.py`, `commands/aftershock.py` and
-`validation/aftershock.py` all construct a bare forecaster, so the running system is unchanged. The
-capability exists; the service does not use it. The ledger claim that "the service now has" it was
-corrected to this.
+(Kahramanmaraş +1d, obs/ETAS 2.83 against obs/generic 5.29), and at the time no entry point
+selected the new path.
+
+**2026-12-24: the path is selectable, and plain ETAS is still the default.** The HTTP service, the
+`forecast` / `validate` / `refit` / `serve` verbs and `RUPTURE_AFTERSHOCK_RATE_MODEL` take a rate
+model, and a generic-path forecast is labelled `etas-mizrahi+rj-generic` with the composite's
+snapshot hash (it previously carried the ETAS fit's). Run through the service's own evaluation at
+the published settings, against the same observations at alpha = 0.05 over 18 windows: N-test
+passes go from 5 to 6 and consistent magnitude rungs from 53 to 60 of 72. **All of that gain is
+Gorkha** (2 to 3 of 9 passes, 24 to 32 of 36 rungs); Kahramanmaraş goes from 3 to 3 and from 29 to
+28. The day-one count ratio improves in both. The level rests on an Mc estimated from a 1976 to
+August 2026 window that includes both sequences, and it is sensitive to it: post hoc, an Mc 0.3
+higher gives a day-one range of 1.0–3.5 instead of 1.4–6.4. The threshold was not switched. At the
+published threshold it is still too low in
+every day-one window, and it **breaks** three things ETAS got right: the Gorkha +7 d / 7 d N-test
+(8.0 expected, 2 observed) and the Kahramanmaraş M ≥ 4.8 rung at +1 d for 7 d and 30 d. The
+windows nest inside two sequences, so these are not 18 independent results. The ETAS column was
+rerun and matched the committed counts exactly. `docs/AFTERSHOCK.md` § 8 proposes making it the
+default for the first day only after a pre-registered test on unseen sequences; no such test
+exists.
 
 A rescaled grid now also carries honest provenance: review found `rescaled_to_total` returning
 Reasenberg–Jones counts under ETAS's `model_id` and ETAS's `parameter_snapshot_hash` — the hash the
@@ -403,19 +454,56 @@ What it did not do:
 ## The one-neuron comparator (2026-09-27)
 
 ADR-0059 names the two-parameter logistic of Mignan & Broccardo (2019, `contested`) and
-distance-plus-slip as the mandatory comparator for any spatial aftershock claim. It is
-**implemented and unscored**.
+distance-plus-slip as the mandatory comparator for any spatial aftershock claim. The distance
+logistic is **implemented and scored on two sequences**; distance-plus-slip is implemented and
+unscored.
 
 | Component | Maturity | What actually ran |
 |---|---|---|
 | `rupture.models.comparators` — `OneNeuronAftershockModel` (`one-neuron-logistic`), `DistanceSlipAftershockModel` (`distance-slip-logistic`), `alarm_from_logistic` | working | 19 unit tests, offline, fitting on the committed ComCat California fixture (Ridgecrest box) and the Gorkha 30-day slice with the USGS NEIC finite-fault table; `assert_all_before` / `assert_issue_after_fit` fire on real timestamps. The fits are test fixtures, not results |
 
+**Two pre-registered experiments, 2026-12-24, both null.** One alarm per sequence, issued a day
+after the mainshock for the next 30 days, against the plain ETAS forecast already published for that
+window (`experiments/one-neuron-*/`). Both registrations are weak: the data was already in the tree.
+
+| | Gorkha 2015 | Kahramanmaraş 2023 |
+|---|---|---|
+| targets | 65 (M ≥ 4.7) | 150 (M ≥ 4.6) |
+| alarm fraction of the ETAS measure | 0.210 | 0.204 |
+| targets inside the alarm | 5 | 39 |
+| **probability gain G** | **0.37** | **1.28** |
+| p(G), one-sided, registered alpha 0.025 | 0.999 | 0.056 |
+| power against G = 2, if targets were independent | 0.957 | > 0.99 |
+| smallest gain detectable at 80 % power, if independent | 1.75 | 1.48 |
+| area skill score (ETAS itself is 0.5) | 0.353 | 0.495 |
+| p against random alarms on the same number of cells | 0.12 | 0.0005 |
+
+**Nearest-epicentre ranking did not beat ETAS on either sequence.** With one feature the fitted
+coefficients do not affect the ranking, so the logistic itself was not tested. **The power and
+detectable gain are not bounds**: they assume independent targets, and 48 of Gorkha's 65 fall at or
+after the 12 May M7.3. That weakens the nulls as much as it would a pass, so neither should be read as
+ruling out G = 2.
+
+- **Possible leakage.** One Gorkha anchor, `us20002bi4`, is nearest to 13 of the 30 alarmed cells, and
+  the earliest version ComCat retains is dated 18 days after issue. Not rescored without it.
+- **Not evidence of skill:** against a uniform reference the same Gorkha alarm scores G = 3.49
+  (p = 0.014) beside its registered G = 0.37.
+- **Withdrawn:** the registrations' remark that the ETAS S-test failure "favours the hypothesis". The
+  quantiles at 1, 7 and 30 days are 0.131, 0.883 and 0.003 (Gorkha) and 0.075, 0.006 and 0.037
+  (Kahramanmaraş); the registrations quote only the last of each.
+- Mc and b come from a 1976 to August 2026 window that includes both sequences, and the catalogue is
+  the revised one.
+
+`docs/COMPARATOR_ONE_NEURON.md` § Results lists the anchors. Corrected after review, 2026-12-24; no
+score changed.
+
 What it did not do:
 
-- **It has not been scored.** No protocol window, no region, no Molchan trajectory, no area
-  skill, no information gain. `reports/MODEL_CARD_one_neuron.md` says "not scored" and is not
-  machine-read by `validate-challengers`.
-- **Its single feature is not Mignan & Broccardo's.** Their two-parameter fit was on a scalar
+- **It has not been scored on the protocol.** No CSEP window, no information gain, and two
+  sequences are two. `reports/MODEL_CARD_one_neuron.md` is not machine-read by
+  `validate-challengers`.
+- **Its single feature is not Mignan & Broccardo's**, so these nulls are not about their model.
+  Their two-parameter fit was on a scalar
   stress metric, which rupture does not compute; this one uses log distance to the nearest
   `mw >= m_main` training event. The functional form matches; the input does not.
 - **Nothing requires it.** No scoring path refuses a spatial claim that was not scored against
@@ -455,7 +543,7 @@ A pass means a test did not reject at α = 0.05. It is not a skill claim.
 | C3 ground failure (Nowicki Jessee 2018, Zhu 2017) | validated | against the real USGS product for Gorkha: liquefaction r = 0.45, landslide r = 0.16, both biased low |
 | C3 cascade exposure + discriminator client | working | serac has published no slope-unit export yet, so terrain screens report **not applied** |
 | C4 aftershock service | validated | Gorkha and Kahramanmaraş at +1 h, +1 d, +7 d. **Under-forecasts the first day 3–12×** |
-| Gates | validated | **11 gates** (`registry.GATES`): nine after the `language` gate was removed on 2026-09-04, plus `alarm` (ADR-0063) and `asof` (ADR-0064) on 2026-09-10, both in the CI offline job; the timings below were measured when there were ten and have not been re-measured. `make validate-rupture` is green in 1 min 38 s to 2 min 51 s on an arm64 laptop, with `validate-hazard` **SKIPPED** for the printed reason (amd64-only image on an arm64 host) and the rest PASSED; `promote` refuses without a named approver. Eight run in the CI offline job on every push and pull request, alongside `make underwriting-check`; `validate-hazard` runs in the Docker job on `main`. A CI step compares the workflow's gate list against `GATES` and fails if a gate is registered without one. **`validate-risk` does not start OpenQuake** — it checks rupture's native GSIMs against OpenQuake's own committed expected values instead (ADR-0020), because the container is amd64-only and gates must run offline from a fresh clone. A reader of the brief expecting "OpenQuake runs" inside the risk gate should read that as satisfied only by `validate-hazard`, in CI |
+| Gates | validated | **13 gates** (`registry.GATES`): nine after the `language` gate was removed on 2026-09-04, plus `alarm` (ADR-0063), `asof` (ADR-0064), `prereg` (ADR-0056) and `observe` (ADR-0067), all in the CI offline job; the timings below were measured when there were ten and have not been re-measured. `make validate-rupture` is green in 1 min 38 s to 2 min 51 s on an arm64 laptop, with `validate-hazard` **SKIPPED** for the printed reason (amd64-only image on an arm64 host) and the rest PASSED; `promote` refuses without a named approver. Twelve run in the CI offline job on every push and pull request, alongside `make underwriting-check`; `validate-hazard` runs in the Docker job on `main`. A CI step compares the workflow's gate list against `GATES` and fails if a gate is registered without one. **`validate-risk` does not start OpenQuake** — it checks rupture's native GSIMs against OpenQuake's own committed expected values instead (ADR-0020), because the container is amd64-only and gates must run offline from a fresh clone. A reader of the brief expecting "OpenQuake runs" inside the risk gate should read that as satisfied only by `validate-hazard`, in CI |
 | Evidence and figures | validated | `reports/CHALLENGER_EVALUATION.md` carries six figures — per-window information gain, cumulative pass rates, and honest-against-leaked — rendered from the committed schedule JSON by `python -m rupture.reporting.challenger_plots`, which loads no model and issues no forecast |
 
 ## Known gaps
@@ -464,11 +552,12 @@ Documentation drift found while re-aiming the project, recorded rather than sile
 each of these belongs to a file another owner is editing:
 
 - ~~**CLAUDE.md § Make targets is stale.**~~ **Closed 2026-09-10.** It named `language` in the
-  `GATES` list and disagreed with its own CI paragraph on the count. Both now say ten and neither
-  names `language`; the tuple is still the single source of truth.
-- **CLAUDE.md § CLI verbs is wrong about the challenger pipeline.** It says the noun is "**Not
-  mounted on `rupture`**" and must be reached through `python -m`. `src/rupture/cli.py:70` does
-  `app.add_typer(challenger.app, name="challenger")`, and `rupture challenger --help` works.
+  `GATES` list and disagreed with its own CI paragraph on the count. The count drifted again when
+  `prereg` and `observe` arrived; on 2026-12-24 README, CLAUDE.md, CONTRIBUTING.md and
+  `docs/ARCHITECTURE.md` were set to the tuple's thirteen, and a unit test now fails when one of
+  them leaves a registered gate out.
+- ~~**CLAUDE.md § CLI verbs is wrong about the challenger pipeline.**~~ **Closed 2026-12-24.** It
+  said the noun was not mounted on `rupture`; it is.
 - **ADR-0057 accepts operating a prospective board and `docs/ROADMAP.md` has no track for it.**
   The ADR is `accepted` and carries a twelve-month failure criterion; the roadmap's § 8 explains
   the decision and its § 13 item 11 records that nothing schedules, staffs or costs it. Until a
@@ -482,7 +571,7 @@ each of these belongs to a file another owner is editing:
   sentence; nothing checks it. A machine-readable bibliography with status tags would make that
   mechanical and does not exist.
 - ~~**No consistency-test or challenger result reports its statistical power.**~~ **Closed for
-  the challenger comparisons, still open for the consistency tests (2026-09-10).** Every
+  the challenger comparisons (2026-09-10), partly for the consistency tests (2026-12-24).** Every
   comparison in the committed schedules now carries its minimum detectable effect, derived from
   the interval it already published — arithmetic on committed numbers, nothing re-run
   (`rupture alarm evidence-power`, and `validate-challengers` prints it):
@@ -501,9 +590,10 @@ each of these belongs to a file another owner is editing:
   it. And Nepal's gridded result is significant *in the wrong direction*, which the sign-aware
   rendering now states rather than reporting a magnitude that reads as skill.
 
-  **Still open:** the N/M/S/L/CL consistency tests. The 116 scored windows report no power, the
-  pyCSEP path does not call the power module, and simulation-based power for those tests is not
-  built. Khawaja et al.'s point stands unanswered for them.
+  **Partly closed for the consistency tests (2026-12-24):** N and M have power figures on the 116
+  windows, and they are low (median 0.11 against a doubled rate, 0.13 against b lower by 0.3).
+  **Still open:** S, L and CL, whose forecast grids are not in git, so Khawaja et al.'s point about
+  the S-test stands unanswered here. The pyCSEP path still does not emit power with each result.
 
   **The assumption travels with the figures.** They are derived from intervals that assume
   independent events, which a clustered catalogue violates, so the true detectable effects are
@@ -519,8 +609,9 @@ The scientific gaps, unchanged by the re-aim:
 - **The loss numbers are not underwriting-grade.** 27 % of the loss rests on fragility functions
   with no published source; all component value shares are assumed; the replacement-value interval
   is judgement. The central cost figure is sourced (IRENA 2024).
-- **The aftershock service under-forecasts the first day by 3–12×** because it has no generic
-  multi-sequence parameters.
+- **By default the aftershock service under-forecasts the first day by 3–12×**, because the default
+  rate model uses no generic multi-sequence parameters. The selectable generic-prior model reduces
+  that to 1.4–6.4× on the two committed sequences (§ Generic Reasenberg–Jones parameters).
 - **Ground failure runs on shaking alone.** Slope, lithology, land cover and topographic index were
   not sourced. The Gorkha correlations above are what that costs.
 - **No PSHA has been run for any region.** Türkiye's ESHM20 is fetched and unused; California and

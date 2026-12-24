@@ -690,7 +690,7 @@ Line by line:
 **Status.** `rebutted` for every specific mechanism with a published test. The correct posture for
 an open project is not to generate claims here but to **score submitted alarm functions** from these
 communities against a clustering-aware reference — which is a service the field has no home for, and
-which pyCSEP cannot currently provide because it has no alarm-forecast class (§ 3.14).
+which pyCSEP cannot currently provide: it has no alarm type and no choice of reference (§ 3.14).
 
 ---
 
@@ -847,15 +847,21 @@ by a third party such as CSEP** [`single-study`].
 
 **Three things the machine does not do.**
 
-1. **It cannot score alarms.** pyCSEP has no alarm-forecast class, so a claim of the form "this
-   region, this window, declare or do not" — which is the shape of most precursor claims — cannot be
-   adjudicated by the standard toolchain at all. Molchan diagrams, area skill score and probability
+1. **It cannot score an alarm claim against a clustering-aware reference.** pyCSEP 0.8.0 does have
+   `plot_Molchan_diagram` (`csep/plots.py`, and a deprecated copy in `csep/utils/plots.py`), which
+   ranks the cells of a rate grid and prints an area skill score. It is a plot, not a test. There is
+   no alarm type, so a claim of the form "this region, this window, declare or do not" — which is
+   the shape of most precursor claims — has to be dressed as a rate grid. The alarmed fraction is a
+   share of cells, so the reference is always uniform. A cell with ten events counts the same as a
+   cell with one. The score is floored at 0.5, so an alarm worse than the reference prints as equal
+   to it. No p-value, probability gain or power is computed, and the score is returned only inside
+   the legend text. Molchan diagrams, area skill score and probability
    gain against a **clustering-aware** reference are the right instruments. The reference matters
    enormously: Zhang et al. (2024, doi 10.1029/2023JB028037) [`single-study`] showed an LSTM's
    apparent Molchan skill vanishes when the reference moves from uniform Poisson to spatially varying
    Poisson, and Luen & Stark showed a trivial "declare an alarm after every M 5.5" rule reaches
-   p < 0.001 purely from clustering. Building an alarm-forecast class and upstreaming it to pyCSEP is
-   a concrete, paper-sized contribution.
+   p < 0.001 purely from clustering. Building an alarm type with those references and upstreaming
+   it to pyCSEP is a concrete, paper-sized contribution.
 2. **It does not report test power.** Khawaja et al. (2023, GJI 233(3):2053) [`single-study`]: the
    S-test cannot reject a uniform global forecast on a 0.1° grid without roughly 32,000 events,
    against roughly 8 on a data-driven quadtree grid. A "pass" without its power is not information.
@@ -1092,8 +1098,8 @@ evidence all live below the catalogue: continuous acoustic energy (the only lab 
 replicated), the Cascadia slow-slip build-up (explicitly below tremor-catalogue threshold), GNSS
 displacement, tremor rate, DAS strain. A catalogue-shaped port does not merely fail to support them;
 it makes them inexpressible. The output-poverty argument is confirmed from an unexpected direction:
-pyCSEP has no alarm-forecast class, so the gap the thesis identified in Rupture's architecture is
-also a gap in the field's standard toolchain, and closing it is an upstreamable contribution rather
+pyCSEP has no alarm type and scores its one Molchan plot against cell count alone (§ 3.14), so the
+gap the thesis identified in Rupture's architecture is also a gap in the field's standard toolchain, and closing it is an upstreamable contribution rather
 than a private convenience.
 
 **Disagreement 1 — "dead end" is too strong; the harness is the asset.** The review's clearest

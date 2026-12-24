@@ -427,4 +427,8 @@ def test_the_issued_grid_is_rescaled_to_exactly_the_posterior_count(
     # The issued grid is a composite and its model id says so, rather than reading as the plain
     # ETAS grid whose spatial shape it borrowed.
     assert issuance.grid.model_id.endswith("+rj-generic")
-    assert issuance.forecast.model_id == "etas-mizrahi+etas-rj-generic"
+    assert issuance.forecast.model_id == issuance.grid.model_id == forecaster.model_id
+    # and the summary carries the composite's snapshot, not the ETAS fit's
+    assert issuance.forecast.parameter_snapshot_hash == issuance.grid.parameter_snapshot_hash
+    assert issuance.forecast.parameter_snapshot_hash != issuance.fit.parameter_snapshot_hash
+    assert issuance.forecast.id.endswith("-etas-rj-generic")

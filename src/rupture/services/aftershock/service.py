@@ -11,7 +11,8 @@ Three routes:
     Body names a mainshock -- either ``mainshock_id`` (a ComCat id present in the catalogue) or
     an explicit ``mainshock`` object (time, latitude, longitude, magnitude, optional depth) --
     an ``issue_time`` and a ``horizon``. Returns an
-    :class:`~rupture.domain.AftershockForecast`. Requires the API key.
+    :class:`~rupture.domain.AftershockForecast`. Requires the API key. An optional ``rate_model``
+    selects what sets the level of the forecast; ``model_id`` in the response names the one used.
 
 ``GET /aftershock/grid/{grid_id}``
     The :class:`~rupture.domain.ForecastGrid` behind a forecast, by the ``forecast_grid_id`` the
@@ -51,6 +52,7 @@ from rupture.pipelines.io import load_catalog, load_region
 from rupture.services.aftershock.forecaster import (
     POISSON_NOTE,
     AftershockForecaster,
+    RateModel,
     scheduled_fit_cutoff,
 )
 from rupture.services.aftershock.grids import GridStore, grid_store_from_env
@@ -70,6 +72,7 @@ API_KEYS_ENV = "RUPTURE_AFTERSHOCK_API_KEYS"
 API_KEY_ENV_VARS: tuple[str, ...] = (SHARED_KEYS_ENV, API_KEYS_ENV, API_KEY_ENV)
 CATALOGS_ENV = "RUPTURE_AFTERSHOCK_CATALOGS"
 ALLOW_REFIT_ENV = "RUPTURE_AFTERSHOCK_ALLOW_REFIT"
+RATE_MODEL_ENV = "RUPTURE_AFTERSHOCK_RATE_MODEL"
 SURFACE = "aftershock"
 
 __all__ = [
@@ -78,6 +81,7 @@ __all__ = [
     "API_KEY_ENV",
     "API_KEY_HEADER",
     "CATALOGS_ENV",
+    "RATE_MODEL_ENV",
     "AftershockState",
     "ForecastRequest",
     "LoadedSequence",
@@ -128,6 +132,15 @@ class ForecastRequest(BaseModel):
     issue_time: datetime
     horizon: str = Field(default="7d", description="One of <n>[h|d|w|y], e.g. '1d', '7d', '30d'.")
     n_simulations: int | None = Field(default=None, ge=1, le=1000)
+    rate_model: RateModel | None = Field(
+        default=None,
+        description=(
+            "What sets the level of the forecast: 'etas' (the zone's own fit) or "
+            "'etas-rj-generic' (ETAS shape, level from the generic Reasenberg-Jones prior "
+            "updated on the sequence). Omitted means the service's configured default; the "
+            "response's model_id names the one that was used."
+        ),
+    )
 
     @model_validator(mode="after")
     def _one_mainshock(self) -> ForecastRequest:
@@ -263,6 +276,17 @@ def _env_flag(env: Mapping[str, str], name: str, *, default: bool = False) -> bo
     return raw.strip().lower() in {"1", "true", "yes", "on"}
 
 
+def _env_rate_model(env: Mapping[str, str]) -> RateModel | None:
+    raw = (env.get(RATE_MODEL_ENV) or "").strip().lower()
+    if not raw:
+        return None
+    try:
+        return RateModel(raw)
+    except ValueError:
+        msg = f"{RATE_MODEL_ENV}={raw!r} is not one of {', '.join(m.value for m in RateModel)}"
+        raise ValueError(msg) from None
+
+
 @dataclass(frozen=True)
 class AftershockState:
     """Everything the aftershock routes need: catalogues, the engine, keys and the grid store."""
@@ -277,7 +301,7 @@ class AftershockState:
         return {
             "status": "ok",
             "service": SURFACE,
-            "model_id": "etas-mizrahi",
+            "model_id": self.engine.model_id,
             "rate_model": self.engine.rate_model.value,
             "sequences": sorted(self.sequences),
             "fits_loaded": {
@@ -300,10 +324,16 @@ def build_state(
     sources: tuple[SequenceSource, ...] = (),
     defaults: bool = True,
     allow_refit: bool | None = None,
+    rate_model: RateModel | None = None,
     grids: GridStore | None = None,
     env: Mapping[str, str] | None = None,
 ) -> AftershockState:
-    """Load the catalogues and assemble the state the router closes over."""
+    """Load the catalogues and assemble the state the router closes over.
+
+    The service-wide rate model is ``rate_model`` if given, else ``RUPTURE_AFTERSHOCK_RATE_MODEL``,
+    else whatever ``forecaster`` was built with, which is plain ETAS unless a caller said
+    otherwise. An unknown name in the environment refuses to start.
+    """
     environ = os.environ if env is None else env
     root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[4]
     if sequences is not None:
@@ -314,7 +344,9 @@ def build_state(
         loaded = load_sequences(root, defaults=defaults, sources=sources, env=environ)
     return AftershockState(
         sequences=loaded,
-        engine=forecaster or AftershockForecaster(),
+        engine=(forecaster or AftershockForecaster()).with_rate_model(
+            _env_rate_model(environ) if rate_model is None else rate_model
+        ),
         guard=ApiKeyGuard(
             surface=SURFACE,
             env_vars=API_KEY_ENV_VARS,
@@ -364,8 +396,9 @@ def build_router(state: AftershockState) -> APIRouter:
                     "service re-reads), or start the service with allow_refit=True."
                 ),
             )
+        engine = state.engine.with_rate_model(request.rate_model)
         try:
-            issuance = state.engine.forecast(
+            issuance = engine.forecast(
                 catalog=entry.catalog,
                 parent_region=entry.parent_region,
                 mainshock=mainshock,
@@ -374,10 +407,12 @@ def build_router(state: AftershockState) -> APIRouter:
                 fit=fit,
                 n_simulations=request.n_simulations,
             )
-        except (ValueError, RuntimeError) as exc:
+        except (KeyError, ValueError, RuntimeError) as exc:
+            # KeyError is a zone whose tectonic setting has no generic-parameter regime.
+            reason = exc.args[0] if isinstance(exc, KeyError) and exc.args else exc
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"cannot issue for region {region.id}: {exc}",
+                detail=f"cannot issue for region {region.id}: {reason}",
             ) from exc
         state.grids.put(issuance.grid)
         return issuance.forecast
@@ -414,6 +449,7 @@ def create_app(
     sources: tuple[SequenceSource, ...] = (),
     defaults: bool = True,
     allow_refit: bool | None = None,
+    rate_model: RateModel | None = None,
     grids: GridStore | None = None,
 ) -> FastAPI:
     """Build the standalone aftershock application.
@@ -435,6 +471,7 @@ def create_app(
         sources=sources,
         defaults=defaults,
         allow_refit=allow_refit,
+        rate_model=rate_model,
         grids=grids,
     )
     app = FastAPI(

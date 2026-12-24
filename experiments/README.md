@@ -5,8 +5,14 @@ ancestry is the timestamp (ADR-0056). The `validate-prereg` gate reads every suc
 checks the schema, records the file's sha256, and classifies each declared test-data
 path against the registration's add-commit.
 
-There are no scored experiments in this directory yet. Zero registrations is a **pass**,
-not a skip: the gate reports `no experiments registered`.
+Zero registrations is a **pass**, not a skip: the gate reports `no experiments registered`.
+
+Scoring goes through the same check. `rupture alarm score --experiment <id>` and
+`rupture alarm one-neuron --experiment <id>` refuse to run unless the registration passes and the
+alarm is the one registered (region, horizon, minimum magnitude, alarm fraction). Alpha and target
+power come from the registration. The score is written to `experiments/<id>/result.json` with the
+registration's commit and sha256, and the gate fails a result that does not match the file beside
+it.
 
 Names starting with `_` are ignored (templates, notes). `README.md` is not an experiment.
 Do not put a fake experiment here to "have an example" — the YAML below is a template
@@ -17,7 +23,7 @@ in a fenced block, not a registration the gate will score.
 Every field is required except `alarm_rate` (required only when `arm` is `alarm_set`)
 and `preregistration_commit` (leave it off: a file cannot name its own add-commit, and
 setting it later is an in-place amendment, which fails). Extra keys are forbidden. The document is frozen after its
-add-commit: later edits to the same path invalidate it. Amendments are a **new** file.
+add-commit: later edits to the same path invalidate it, committed or not. Amendments are a **new** file.
 
 | Field | What it is |
 |---|---|

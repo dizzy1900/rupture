@@ -54,23 +54,27 @@ null distribution is wider than simulated here, and the true power is *lower* th
 Nothing in this module fixes that; it inherits the assumption from the test it is powering, and
 says so rather than quietly improving on it.
 
-**NOT THE PUBLISHED TESTS — read this before quoting a figure against the 116 scored windows.**
-Three of the five tests here are not the tests ``rupture.adapters.evaluation.pycsep`` ran, and the
-difference is the conditioning:
+**Two versions of M, S and CL. Read this before quoting a figure against the 116 scored windows.**
+The difference is the conditioning, and it is selected by ``n_observed``:
 
-* **N and L match.** Both are unconditioned, so the per-bin Poisson draw used here is the same law
-  pycsep simulates.
-* **M, S and CL do not.** pycsep conditions those on the observed event count
-  (``use_observed_counts=True`` in ``csep.core.poisson_evaluations``): it simulates exactly
-  ``n_obs`` events and allocates them multinomially, leaving the forecast rates unscaled. This
-  module draws a Poisson-varying total, and for CL it additionally conditions by *rescaling* the
-  rates to the observed total, which is a different statistic again.
+* **N and L** are unconditioned in pycsep, so the per-bin Poisson draw used here is the same law.
+  They refuse ``n_observed``.
+* **M, S and CL with ``n_observed`` given are the published tests.** pycsep conditions them on the
+  observed event count (``use_observed_counts=True`` in ``csep.core.poisson_evaluations``): it
+  simulates exactly ``n_obs`` events and allocates them multinomially by the forecast's shape. So
+  does this module when told the count. The statistic is pycsep's too (CL leaves the forecast
+  rates unscaled), and so is the verdict of ``rupture.adapters.evaluation.pycsep``: reject when the
+  fraction of simulated statistics at or below the observed one is strictly below ``alpha``.
+* **M, S and CL without ``n_observed`` are not.** They let the total vary as Poisson, and CL
+  rescales the rates to each catalogue's total. That answers a planning question -- the power of a
+  test before the count is known -- and is not a statement about any result in
+  ``reports/protocol/``.
 
-The consequence is narrow and it is not "the figures are wrong": they are correct power figures
-for the tests as defined in this module, and a sound guide to how sample size and effect size
-trade off. They are **not** a statement about the specific M, S or CL results in
-``reports/protocol/``. Matching pycsep's conditioning is the work that would make them one, and it
-is not done. An earlier version of this docstring claimed the equivalence outright; it was wrong.
+A conditioned test sees only shape. Its power against :func:`rate_multiplier_alternative` is its
+false-alarm rate whatever the multiplier, because the count it conditions on carries the rate.
+
+:func:`exact_number_test_power` is the N-test without simulation: the statistic is one Poisson
+count, so its power is a sum.
 """
 
 from __future__ import annotations
@@ -82,6 +86,7 @@ from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
+from scipy import stats
 from scipy.special import gammaln
 
 Rates = npt.NDArray[np.float64]
@@ -117,13 +122,21 @@ class ConsistencyTest(StrEnum):
 
 
 #: Tests whose rejection region is the lower tail alone. The N-test is two-sided at ``alpha / 2``
-#: per tail. These tail conventions match ``rupture.adapters.evaluation.pycsep``; the *conditioning*
-#: does not, for three of the five — see ``NOT THE PUBLISHED TESTS`` in the module docstring. A
-#: figure from here describes the test defined in this module, which is the published test only
-#: for N and L.
+#: per tail. These tail conventions match ``rupture.adapters.evaluation.pycsep``. Whether the
+#: *conditioning* does depends on ``n_observed`` -- see the module docstring.
 ONE_SIDED: frozenset[ConsistencyTest] = frozenset(
     {ConsistencyTest.M, ConsistencyTest.S, ConsistencyTest.L, ConsistencyTest.CL}
 )
+
+
+#: Tests pycsep conditions on the observed event count (``use_observed_counts=True``).
+CONDITIONED: frozenset[ConsistencyTest] = frozenset(
+    {ConsistencyTest.M, ConsistencyTest.S, ConsistencyTest.CL}
+)
+
+# Two catalogues with the same likelihood can differ in the last bits of the sum. Statistics this
+# close, relative to their size, are treated as tied when a threshold is placed between them.
+_TIE_TOLERANCE = 1e-9
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,6 +154,7 @@ class RejectionRegion:
     upper: float | None
     n_simulations: int
     reason: str | None = None
+    n_observed: int | None = None
 
     @property
     def exists(self) -> bool:
@@ -180,6 +194,7 @@ class ConsistencyPowerResult:
     null_rejection_rate: float | None
     expected_events_forecast: float
     expected_events_alternative: float
+    n_observed: int | None = None
 
     @property
     def power_standard_error(self) -> float | None:
@@ -221,8 +236,17 @@ class ConsistencyPowerResult:
 # --------------------------------------------------------------------------- statistics
 
 
-def statistic(forecast: npt.ArrayLike, counts: npt.ArrayLike, test: ConsistencyTest) -> float:
-    """The observed test statistic, in the convention the pycsep adapter records.
+def statistic(
+    forecast: npt.ArrayLike,
+    counts: npt.ArrayLike,
+    test: ConsistencyTest,
+    *,
+    conditioned: bool = False,
+) -> float:
+    """The observed test statistic; with ``conditioned``, exactly as pycsep records it.
+
+    ``conditioned`` changes CL alone. pycsep scores CL against the *unscaled* forecast, which
+    differs from the rescaled value below by a constant at a fixed event count.
 
     ``forecast`` is expected counts per bin, shaped ``(n_spatial, n_magnitude)``; a 1-D array is
     read as a single magnitude bin. ``counts`` is the observed catalogue binned the same way.
@@ -247,6 +271,9 @@ def statistic(forecast: npt.ArrayLike, counts: npt.ArrayLike, test: ConsistencyT
         msg = f"counts and forecast must have the same shape: got {obs.shape} and {rates.shape}"
         raise ValueError(msg)
     _check_test_is_meaningful(rates, test)
+    if conditioned:
+        _check_conditioned(test, int(obs.sum()))
+        test = ConsistencyTest.L if test is ConsistencyTest.CL else test
     return float(_statistics(obs.astype(np.float64)[None, ...], rates, test)[0])
 
 
@@ -255,10 +282,14 @@ def simulate_statistics(
     test: ConsistencyTest,
     *,
     sample_from: npt.ArrayLike | None = None,
+    n_observed: int | None = None,
     n_simulations: int = DEFAULT_SIMULATIONS,
     rng: np.random.Generator,
 ) -> npt.NDArray[np.float64]:
     """Statistics of ``n_simulations`` catalogues, scored against ``forecast``.
+
+    ``n_observed`` fixes the event count of every catalogue, which is what pycsep does for M, S
+    and CL; see the module docstring.
 
     ``sample_from`` is the rate field the catalogues are *drawn* from, defaulting to ``forecast``
     itself, which is the null. Passing an alternative here — and only here — is what turns this
@@ -274,6 +305,8 @@ def simulate_statistics(
         msg = f"n_simulations must be positive, got {n_simulations}"
         raise ValueError(msg)
     _check_test_is_meaningful(rates, test)
+    if n_observed is not None:
+        return _simulate_conditioned(rates, truth, test, n_observed, n_simulations, rng)
 
     chunk = max(1, _MAX_CHUNK_ELEMENTS // max(1, rates.size))
     out = np.empty(n_simulations, dtype=np.float64)
@@ -283,9 +316,8 @@ def simulate_statistics(
         # Independent Poisson draws per bin. For an UNCONDITIONED test this is equivalent, by
         # Poisson thinning, to drawing a total from Poisson(sum) and allocating it multinomially
         # by the normalised rates. That equivalence is why it is the right draw for N and L, and
-        # why it is the wrong one for M, S and CL: pycsep conditions those on the observed count
-        # (`use_observed_counts=True`), which is the multinomial branch with the total FIXED, not
-        # Poisson. The total varies here and there it does not.
+        # why it is not pycsep's for M, S and CL, whose total is FIXED at the observed count: pass
+        # `n_observed` for those.
         drawn = rng.poisson(truth, size=(size, *truth.shape)).astype(np.float64)
         out[done : done + size] = _statistics(drawn, rates, test)
         done += size
@@ -297,6 +329,7 @@ def rejection_region(
     test: ConsistencyTest,
     *,
     alpha: float = DEFAULT_ALPHA,
+    n_observed: int | None = None,
     n_simulations: int = DEFAULT_SIMULATIONS,
     rng: np.random.Generator,
 ) -> RejectionRegion:
@@ -307,10 +340,55 @@ def rejection_region(
     N-test. Taking an attained value rather than an interpolated quantile keeps the region
     conservative for a discrete statistic: an interpolated threshold on a count statistic claims
     a size the test cannot actually attain, and then every power figure built on it is inflated.
+
+    With ``n_observed`` the region is the published verdict instead (:func:`published_region`).
     """
     _check_alpha(alpha)
-    null = simulate_statistics(forecast, test, n_simulations=n_simulations, rng=rng)
+    null = simulate_statistics(
+        forecast, test, n_observed=n_observed, n_simulations=n_simulations, rng=rng
+    )
+    if n_observed is not None:
+        return published_region(null, test, alpha=alpha, n_observed=n_observed)
     return region_from_null(null, test, alpha=alpha)
+
+
+def published_region(
+    null: npt.NDArray[np.float64],
+    test: ConsistencyTest,
+    *,
+    alpha: float = DEFAULT_ALPHA,
+    n_observed: int | None = None,
+) -> RejectionRegion:
+    """The one-sided verdict the pycsep adapter applies: reject iff ``P(sim <= obs) < alpha``.
+
+    Two differences from :func:`region_from_null`, both of which matter when there are few events
+    and so few distinct statistics. The inequality is strict, so a tail of exactly ``alpha``
+    passes. And an observed value *between* simulated ones is judged by the simulated mass below
+    it, so the bound is placed just under the first simulated value whose tail reaches ``alpha``
+    rather than at the last one that does not. An outcome rarer than anything simulated is
+    therefore rejected, which is what the published test does with one.
+    """
+    _check_alpha(alpha)
+    if test not in ONE_SIDED:
+        msg = f"the {test.value}-test is two-sided; its published verdict is exact, not simulated"
+        raise ValueError(msg)
+    values, counts = np.unique(null, return_counts=True)
+    cdf = np.cumsum(counts) / float(null.size)
+    first_passing = float(values[int(np.flatnonzero(cdf >= alpha)[0])])
+    if np.isneginf(first_passing):
+        lower, reason = None, "at least alpha of the null has zero likelihood; nothing is lower"
+    else:
+        lower = first_passing - _TIE_TOLERANCE * max(1.0, abs(first_passing))
+        reason = None
+    return RejectionRegion(
+        test=test,
+        alpha=alpha,
+        lower=lower,
+        upper=None,
+        n_simulations=int(null.size),
+        reason=reason,
+        n_observed=n_observed,
+    )
 
 
 def region_from_null(
@@ -348,6 +426,7 @@ def simulated_power(
     test: ConsistencyTest,
     *,
     alpha: float = DEFAULT_ALPHA,
+    n_observed: int | None = None,
     n_simulations: int = DEFAULT_SIMULATIONS,
     rng: np.random.Generator,
     check_calibration: bool = True,
@@ -368,10 +447,14 @@ def simulated_power(
     if alt.shape != rates.shape:
         msg = f"alternative must match the forecast shape: got {alt.shape} and {rates.shape}"
         raise ValueError(msg)
-    region = rejection_region(rates, test, alpha=alpha, n_simulations=n_simulations, rng=rng)
+    region = rejection_region(
+        rates, test, alpha=alpha, n_observed=n_observed, n_simulations=n_simulations, rng=rng
+    )
     null_rate: float | None = None
     if check_calibration:
-        fresh = simulate_statistics(rates, test, n_simulations=n_simulations, rng=rng)
+        fresh = simulate_statistics(
+            rates, test, n_observed=n_observed, n_simulations=n_simulations, rng=rng
+        )
         null_rate = float(region.rejects(fresh).mean())
     power = power_of_alternative(rates, alt, test, region, n_simulations=n_simulations, rng=rng)
     return ConsistencyPowerResult(
@@ -383,6 +466,7 @@ def simulated_power(
         null_rejection_rate=null_rate,
         expected_events_forecast=float(rates.sum()),
         expected_events_alternative=float(alt.sum()),
+        n_observed=n_observed,
     )
 
 
@@ -404,10 +488,57 @@ def power_of_alternative(
     """
     if not region.exists:
         return None
-    stats = simulate_statistics(
-        forecast, test, sample_from=alternative, n_simulations=n_simulations, rng=rng
+    simulated = simulate_statistics(
+        forecast,
+        test,
+        sample_from=alternative,
+        n_observed=region.n_observed,
+        n_simulations=n_simulations,
+        rng=rng,
     )
-    return float(region.rejects(stats).mean())
+    return float(region.rejects(simulated).mean())
+
+
+def exact_number_test_power(
+    forecast_total: float, alternative_total: float, *, alpha: float = DEFAULT_ALPHA
+) -> float:
+    """P(the published N-test rejects | the true expected count is ``alternative_total``).
+
+    No simulation. pycsep reads the observed count against ``Poisson(forecast_total)`` and rejects
+    when ``P(N >= n)`` or ``P(N <= n)`` is strictly below ``alpha / 2``; this sums the
+    alternative's Poisson mass over those counts. ``alternative_total == forecast_total`` returns
+    the test's attained size, which is below ``alpha`` because a count is discrete.
+    """
+    _check_alpha(alpha)
+    low, high = number_test_acceptance(forecast_total, alpha=alpha)
+    if alternative_total < 0.0 or not np.isfinite(alternative_total):
+        msg = f"alternative_total must be finite and non-negative, got {alternative_total}"
+        raise ValueError(msg)
+    below = float(stats.poisson.cdf(low - 1, alternative_total)) if low > 0 else 0.0
+    return below + float(stats.poisson.sf(high, alternative_total))
+
+
+def number_test_acceptance(
+    forecast_total: float, *, alpha: float = DEFAULT_ALPHA
+) -> tuple[int, int]:
+    """The inclusive range of observed counts the published N-test does not reject.
+
+    A lower end of zero means the test cannot reject an over-forecast at all: even an empty window
+    passes. That is the case for any forecast expecting fewer than ``-ln(alpha / 2)`` events,
+    3.69 at ``alpha = 0.05``.
+    """
+    _check_alpha(alpha)
+    if forecast_total <= 0.0 or not np.isfinite(forecast_total):
+        msg = f"forecast_total must be finite and positive, got {forecast_total}"
+        raise ValueError(msg)
+    tail = alpha / 2.0
+    low = 0
+    while stats.poisson.cdf(low, forecast_total) < tail:
+        low += 1
+    high = max(low, int(forecast_total))
+    while stats.poisson.sf(high, forecast_total) >= tail:
+        high += 1
+    return low, high
 
 
 # --------------------------------------------------------------------------- alternatives
@@ -541,6 +672,7 @@ def minimum_detectable_effect(
     extreme_parameter: float,
     alpha: float = DEFAULT_ALPHA,
     target_power: float = DEFAULT_TARGET_POWER,
+    n_observed: int | None = None,
     n_simulations: int = DEFAULT_SIMULATIONS,
     rng: np.random.Generator,
     rel_tol: float = 0.02,
@@ -571,7 +703,9 @@ def minimum_detectable_effect(
     if null_parameter <= 0.0 or extreme_parameter <= 0.0:
         msg = "both parameters must be positive: the search is geometric"
         raise ValueError(msg)
-    region = rejection_region(rates, test, alpha=alpha, n_simulations=n_simulations, rng=rng)
+    region = rejection_region(
+        rates, test, alpha=alpha, n_observed=n_observed, n_simulations=n_simulations, rng=rng
+    )
     if not region.exists:
         return None
 
@@ -821,6 +955,47 @@ def _statistics(
         return _poisson_log_likelihood(counts.sum(axis=2), _scaled(marginal, totals))
     marginal = rates.sum(axis=0).reshape(1, -1)
     return _poisson_log_likelihood(counts.sum(axis=1), _scaled(marginal, totals))
+
+
+def _simulate_conditioned(  # noqa: PLR0917 - one internal call site
+    rates: Rates,
+    truth: Rates,
+    test: ConsistencyTest,
+    n_observed: int,
+    n_simulations: int,
+    rng: np.random.Generator,
+) -> npt.NDArray[np.float64]:
+    """Exactly ``n_observed`` events per catalogue, allocated multinomially by ``truth``'s shape.
+
+    M and S are drawn on their own marginal: the marginal of a multinomial is the multinomial of
+    the marginal, and it is far smaller than the full grid.
+    """
+    _check_conditioned(test, n_observed)
+    if test is ConsistencyTest.M:
+        rates, truth = rates.sum(axis=0), truth.sum(axis=0)
+    elif test is ConsistencyTest.S:
+        rates, truth = rates.sum(axis=1), truth.sum(axis=1)
+    else:
+        rates, truth = rates.ravel(), truth.ravel()
+    # CL is scored against the forecast as issued; M and S against it rescaled to the count.
+    scored = rates if test is ConsistencyTest.CL else rates * (n_observed / rates.sum())
+    shape = truth / truth.sum()
+    chunk = max(1, _MAX_CHUNK_ELEMENTS // rates.size)
+    out = np.empty(n_simulations, dtype=np.float64)
+    for start in range(0, n_simulations, chunk):
+        size = min(chunk, n_simulations - start)
+        drawn = rng.multinomial(n_observed, shape, size=size).astype(np.float64)
+        out[start : start + size] = _poisson_log_likelihood(drawn, scored[None, :])
+    return out
+
+
+def _check_conditioned(test: ConsistencyTest, n_observed: int) -> None:
+    if test not in CONDITIONED:
+        msg = f"pycsep does not condition the {test.value}-test on the observed count"
+        raise ValueError(msg)
+    if n_observed < 1:
+        msg = f"a conditioned test needs at least one observed event, got {n_observed}"
+        raise ValueError(msg)
 
 
 def _scaled(marginal: Rates, totals: npt.NDArray[np.float64]) -> Rates:
