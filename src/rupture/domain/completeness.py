@@ -39,6 +39,8 @@ It is a different model and is not reachable from here.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import numpy as np
 import numpy.typing as npt
 from pydantic import Field
@@ -200,6 +202,115 @@ def stai_mc_current(
 
     out[order] = sorted_out
     return out
+
+
+SNAP_TOLERANCE = 1e-9
+"""Bins of slack when snapping, so a threshold already on the grid is not pushed up one bin."""
+
+
+def snap_mc_up(mc: npt.ArrayLike, delta_m: float) -> FloatArray:
+    """Snap thresholds **up** onto the ``delta_m`` magnitude grid (ADR-0066 decision 8)."""
+    raw = np.asarray(mc, dtype=np.float64)
+    return np.asarray(np.ceil(raw / delta_m - SNAP_TOLERANCE) * delta_m, dtype=np.float64)
+
+
+@dataclass(frozen=True, slots=True)
+class McSteps:
+    """The intervals on which a snapped Mc(t) sits above background, and by how much.
+
+    ``above_background[k]`` magnitude units on ``[start[k], end[k])``. The intervals are disjoint
+    and in time order; everywhere outside them Mc(t) is the background value. Days are on the
+    caller's origin.
+    """
+
+    start: FloatArray
+    end: FloatArray
+    above_background: FloatArray
+
+    def __len__(self) -> int:
+        return int(self.start.size)
+
+    def duration(self) -> float:
+        return float(np.sum(self.end - self.start))
+
+
+def stai_mc_steps(
+    days: npt.ArrayLike,
+    magnitudes: npt.ArrayLike,
+    *,
+    background_mc: float,
+    delta_m: float,
+    window: tuple[float, float],
+    coefficients: StaiCoefficients = HELMSTETTER_2006,
+) -> McSteps:
+    """Mc(t) as a function of continuous time over ``window``, snapped up onto the bin grid.
+
+    :func:`stai_mc_current` answers "what was Mc when this event happened"; a likelihood also has
+    to integrate over the instants when nothing was recorded, and needs Mc(t) everywhere. Snapping
+    makes that exact rather than a quadrature: a decaying curve rounded up onto a grid is a step
+    function whose jumps are at closed-form times. Trigger ``j`` holds the snapped threshold at or
+    above ``background_mc + k * delta_m`` until
+
+        t_j + 10 ** ((m_j - offset - (background_mc + (k - 1) * delta_m)) / decay)
+
+    provided ``m_j`` itself exceeds the bin below. The max over triggers is then, per level, a
+    union of intervals; the unions are nested, so the level at any instant is the number of them
+    that contain it.
+
+    ``background_mc`` must lie on the ``delta_m`` grid: off it, "background" would itself be
+    snapped to a value above the reference magnitude and no instant would be complete.
+    """
+    t = np.asarray(days, dtype=np.float64)
+    m = np.asarray(magnitudes, dtype=np.float64)
+    if t.ndim != 1 or t.shape != m.shape:
+        msg = f"days {t.shape} and magnitudes {m.shape} must be one-dimensional and equal in length"
+        raise ValueError(msg)
+    if not np.all(np.isfinite(t)) or not np.all(np.isfinite(m)):
+        msg = "days and magnitudes must be finite"
+        raise ValueError(msg)
+    lo, hi = window
+    if not hi > lo:
+        msg = f"window must have positive length, got [{lo}, {hi})"
+        raise ValueError(msg)
+    if abs(float(snap_mc_up(background_mc, delta_m)) - background_mc) > SNAP_TOLERANCE:
+        msg = f"background_mc={background_mc} is not on the delta_m={delta_m} grid"
+        raise ValueError(msg)
+
+    order = np.argsort(t, kind="stable")
+    t, m = t[order], m[order]
+    edges: list[FloatArray] = []
+    jumps: list[FloatArray] = []
+    level = 1
+    while True:
+        below = background_mc + (level - 1 + SNAP_TOLERANCE) * delta_m
+        active = m > below
+        if not active.any():
+            break
+        starts = t[active]
+        ends = starts + coefficients.influence_days(m[active], below)
+        starts, ends = np.clip(starts, lo, hi), np.clip(ends, lo, hi)
+        # Union of intervals already sorted by start: a new group opens where a start lies beyond
+        # every end seen so far.
+        reach = np.maximum.accumulate(ends)
+        opens = np.concatenate(([True], starts[1:] > reach[:-1]))
+        closes = np.concatenate((opens[1:], [True]))
+        edges += [starts[opens], reach[closes]]
+        jumps += [np.ones(int(opens.sum())), -np.ones(int(closes.sum()))]
+        level += 1
+
+    if not edges:
+        empty = np.zeros(0, dtype=np.float64)
+        return McSteps(start=empty, end=empty, above_background=empty)
+    at, inverse = np.unique(np.concatenate(edges), return_inverse=True)
+    height = np.zeros(at.size, dtype=np.float64)
+    np.add.at(height, inverse, np.concatenate(jumps))
+    height = np.cumsum(height)[:-1]
+    raised = height > 0.5
+    return McSteps(
+        start=at[:-1][raised],
+        end=at[1:][raised],
+        above_background=height[raised] * delta_m,
+    )
 
 
 def _next_ge_index(magnitudes: FloatArray) -> npt.NDArray[np.int64]:

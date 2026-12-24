@@ -212,6 +212,55 @@ Kubernetes: one CronJob or Job per manifest (`image`, `args: command`, resources
 `resources`, env from a Secret). Plain VM: `uv sync && rupture ...` under a systemd timer with the
 same cron. Nothing in the manifests is AWS-specific outside the `aws:` block.
 
+## A real DVC remote: options for a decision
+
+Nothing here is provisioned. `.dvc/config` still names a directory that does not exist, and the
+three published catalogues and fits can be rebuilt but not fetched.
+
+**What needs storing** (sizes from `dvc.lock` and the 2026-12-24 rebuild):
+
+| Artefact | Size |
+|---|---|
+| `data/catalogs/california` | 84.0 MB |
+| `data/catalogs/turkiye-eaf` | 4.9 MB |
+| `data/catalogs/nepal-himalaya` | 2.8 MB |
+| `baselines/etas/*` (three regions) | 30 kB |
+| **One full version** | **about 92 MB** |
+| `data/raw` provider responses, Türkiye and Nepal only (not a DVC output today) | 32 MB |
+
+A rebuild stores a new copy of any file that changed, so ten complete versions are under 1 GB. At
+that size money does not separate the options; access and upkeep do.
+
+| Option | Monthly cost at 1 GB | At 100 GB | Fresh clone can read without an account | Notes |
+|---|---|---|---|---|
+| Directory on a local or external disk | $0 | $0 | no | One machine, so not a backup and not shared. Works today |
+| DagsHub, Individual plan | $0 | paid plan | yes, for a public repository | DVC remote is built in. The pricing page contradicts itself on the free allowance (20 GB in one place, 200 GB in another) |
+| Cloudflare R2 | $0 (10 GB free) | about $1.67 | yes, through a public bucket | No egress charge at any volume. $0.0185 per GB-month for subscriptions from 2027-01-01, $0.015 before |
+| Backblaze B2 | $0 (10 GB free) | about $0.63 | yes, through a public bucket | $6.95 per TB-month. Egress free up to 3× stored, then $0.01 per GB |
+| Amazon S3 Standard, us-east-1 | about $0.02 | about $2.30 | yes, if the bucket is public | About $0.09 per GB egress after a free allowance. Matches the `aws:` blocks in `infra/jobs/*.yaml` |
+
+R2, B2 and DagsHub figures were read from the providers' own pages on 2026-12-24. The S3 figures
+come from third-party guides, because AWS's page did not render its rate table; check them before
+relying on them. Request charges are negligible at tens of files per push. All but the local disk
+need an account, and R2 and S3 need a payment method on file.
+
+**Recommendation: Cloudflare R2**, with a public read URL and one private write token. It costs
+nothing at this size, and other people's downloads can never produce a bill, which matters for an
+open repository. S3 is the better choice only if the job manifests are going to run on AWS.
+
+**Settle first: redistribution.** A public remote republishes merged ISC and GCMT records.
+[DATA_SOURCES.md](DATA_SOURCES.md) records both as free for research with attribution, which is not
+the same as a licence to redistribute. Until that is confirmed, keep the remote private or publish
+only the fits.
+
+Once a store exists:
+
+```bash
+dvc remote add -d -f store s3://<bucket>/rupture
+dvc remote modify store endpointurl https://<account>.r2.cloudflarestorage.com   # R2 or B2 only
+dvc push
+```
+
 ## Local development with compose
 
 ```bash

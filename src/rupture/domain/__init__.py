@@ -25,9 +25,12 @@ from rupture.domain.catalog import (
 from rupture.domain.common import Provenance, RuptureModel, UTCDatetime, sha256_hex, utc_now
 from rupture.domain.completeness import (
     HELMSTETTER_2006,
+    McSteps,
     StaiCoefficients,
+    snap_mc_up,
     stai_mc,
     stai_mc_current,
+    stai_mc_steps,
 )
 from rupture.domain.completeness_field import CompletenessCell, CompletenessField, McMethod
 from rupture.domain.evaluation import EvaluationResult, TestName
@@ -127,6 +130,7 @@ __all__ = [
     "MagnitudeRecord",
     "MagnitudeType",
     "McMethod",
+    "McSteps",
     "ModelProvenance",
     "MolchanPoint",
     "MoneyRange",
@@ -149,8 +153,10 @@ __all__ = [
     "format_horizon",
     "parse_horizon",
     "sha256_hex",
+    "snap_mc_up",
     "snapshot_hash",
     "stai_mc",
     "stai_mc_current",
+    "stai_mc_steps",
     "utc_now",
 ]
