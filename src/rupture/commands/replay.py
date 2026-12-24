@@ -1,9 +1,11 @@
 """`rupture evaluate replay` — the registered vintage replays, offline from committed fixtures.
 
 Each experiment is one region and one schedule, registered at
-``experiments/<id>/preregistration.yaml``. The command scores a registration that was committed
-once and has not changed by a byte since (ADR-0056 decision 4), and writes the hashes of the
-registration, the history bundle and the code into the report. Anything else it refuses.
+``experiments/<id>/preregistration.yaml``. The command scores a registration only if it passes the
+check ``validate-prereg`` and the alarm arm use (:func:`~rupture.preregistration.check.\
+require_passing`) and names the region, horizon and magnitude threshold the replay really runs. It
+writes the hashes of the registration and of every input file into the report, refuses to run on
+uncommitted code or inputs, and never overwrites a report.
 
 The first six registrations are closed. Two were scored and are inconclusive; four were withdrawn
 unscored, because their rule could turn an underpowered null into grounds for abandoning T1 and
@@ -30,12 +32,16 @@ from rupture.adapters.catalogs.comcat_history import (
     ComCatHistorySource,
 )
 from rupture.adapters.sources.regions import load_region
-from rupture.domain import Catalog, Event, Region, VintagePolicy
+from rupture.domain import Catalog, Event, HypothesisArm, Region, VintagePolicy
 from rupture.pipelines.magnitudes import SourcedMagnitude, preferred_mw
 from rupture.pipelines.replay import ReplayPlan, homogenised, run_replay, summarise
-from rupture.preregistration.ancestry import add_commits, commits_after
+from rupture.preregistration.check import (
+    PassedRegistration,
+    RegistrationRefusedError,
+    require_passing,
+)
 from rupture.preregistration.load import file_sha256
-from rupture.validation._fixture import load_fixture
+from rupture.validation._fixture import FIXTURE_REL, load_fixture
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 N_SIMULATIONS = 200
@@ -114,26 +120,39 @@ def plan_for(sequence: Sequence) -> ReplayPlan:
     )
 
 
-class RegistrationError(RuntimeError):
-    """The registration is missing, was added more than once, or changed after it was added."""
+INPUT_PATHS = ("src", "data/regions", "data/fixtures", FIXTURE_REL.as_posix())
+"""Everything that sets a replay's numbers. An uncommitted edit under any of them is refused."""
 
 
-def frozen_registration(root: Path, experiment: str) -> tuple[str, str]:
-    """``(add-commit, sha256)`` of a registration that has not changed since it was committed."""
-    relative = f"experiments/{experiment}/preregistration.yaml"
-    commits = add_commits(root, relative)
-    if len(commits) != 1:
-        msg = f"{relative} is not committed exactly once"
-        raise RegistrationError(msg)
-    if commits_after(root, commits[0], relative):
-        msg = f"{relative} was edited after {commits[0][:7]}; register a new experiment instead"
-        raise RegistrationError(msg)
-    committed = _git(root, "rev-parse", f"{commits[0]}:{relative}")
-    on_disk = _git(root, "hash-object", relative)
-    if committed != on_disk:
-        msg = f"{relative} has uncommitted edits"
-        raise RegistrationError(msg)
-    return commits[0], file_sha256(root / relative)
+def refuse_unless_registered(
+    registration: PassedRegistration, region: Region, plan: ReplayPlan
+) -> None:
+    """The plan lives in this module, so what the registration states of it is compared."""
+    record = registration.record
+    problems = [
+        f"{what} is {found}, registered as {declared}"
+        for what, found, declared in (
+            ("arm", HypothesisArm.RATE_FORECAST, record.arm),
+            ("region", region.id, record.region_id),
+            ("horizon", plan.horizon, record.horizon),
+            ("minimum magnitude", region.target_min_magnitude, record.magnitude_min),
+        )
+        if found != declared
+    ]
+    if problems:
+        msg = f"{record.experiment_id}: this is not the registered replay: " + "; ".join(problems)
+        raise RegistrationRefusedError(msg)
+
+
+def input_files(root: Path, sequence: Sequence) -> list[Path]:
+    """The data files behind one sequence's score: history bundle, region, and final-arm slice."""
+    files = [root / "data" / "fixtures" / FIXTURE_SUBDIR / sequence.bundle]
+    if sequence.protocol_region is None:
+        slices = root / FIXTURE_REL
+        files += [slices / "loader.py", *slices.glob("*.geojson")]
+    else:
+        files += (root / "data" / "regions" / sequence.protocol_region).glob("region.*")
+    return sorted(files)
 
 
 def _git(root: Path, *args: str) -> str:
@@ -195,27 +214,34 @@ def replay(
     if experiment not in EXPERIMENTS:
         typer.echo(f"unknown experiment; one of: {', '.join(EXPERIMENTS)}", err=True)
         raise typer.Exit(1)
+    directory = out if out is not None else root / "reports" / "replay"
+    path = directory / f"{experiment}.json"
+    sequence = SEQUENCES[EXPERIMENTS[experiment]]
+    plan = plan_for(sequence)
     try:
-        commit, registration_sha256 = frozen_registration(root, experiment)
-    except RegistrationError as exc:
+        registration = require_passing(root, experiment)
+        refuse_unless_registered(registration, inputs_for(root, sequence)[2], plan)
+    except RegistrationRefusedError as exc:
         typer.echo(f"refusing to score: {exc}", err=True)
         raise typer.Exit(1) from exc
-    sequence = SEQUENCES[EXPERIMENTS[experiment]]
+    modified = _git(root, "status", "--porcelain", "--", *INPUT_PATHS)
+    if modified or path.exists():
+        why = f"{path} already exists" if path.exists() else f"uncommitted inputs:\n{modified}"
+        typer.echo(f"refusing to score {experiment}: {why}", err=True)
+        raise typer.Exit(1)
     payload: dict[str, Any] = {
         "experiment_id": experiment,
-        "preregistration_commit": commit,
-        "preregistration_sha256": registration_sha256,
+        "preregistration_commit": registration.registration_commit,
+        "preregistration_sha256": registration.sha256,
         "code_commit": _git(root, "rev-parse", "HEAD"),
-        "code_modified": bool(_git(root, "status", "--porcelain", "--", "src")),
-        "history_bundle": sequence.bundle,
-        "history_bundle_sha256": file_sha256(
-            root / "data" / "fixtures" / FIXTURE_SUBDIR / sequence.bundle
-        ),
+        "inputs_sha256": {
+            f.relative_to(root).as_posix(): file_sha256(f) for f in input_files(root, sequence)
+        },
         "clocks": {},
     }
     for clock in AvailabilityClock:
         final, source, region, convert = inputs_for(root, sequence, clock)
-        result = run_replay(final, source, region, plan_for(sequence), convert, workers=workers)
+        result = run_replay(final, source, region, plan, convert, workers=workers)
         summary = summarise(result, family_size=len(EXPERIMENTS))
         payload["clocks"][clock.value] = {"summary": summary, **result}
         delta = summary["delta"]
@@ -224,8 +250,6 @@ def replay(
             f"{delta['nats_per_event']:+.4f} nats/event on {delta['n_events']} targets; "
             f"{summary['outcome']}"
         )
-    directory = out if out is not None else root / "reports" / "replay"
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f"{experiment}.json"
     path.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     typer.echo(f"wrote {path}")

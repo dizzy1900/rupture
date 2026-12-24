@@ -61,7 +61,7 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 | `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry.** Power for the published N- and M-tests is reported separately (2026-12-24, `reports/protocol/consistency-power.md`); S, L and CL have none |
 | Alarm scoring (Molchan, area skill score, probability gain against a clustering-aware reference) | **yes, 2026-09-10** (ADR-0063). `rupture.scoring.molchan` / `.alarm` / `.schedule` / `.power`, gated by `validate-alarm`, 83 unit tests. Not upstreamed to pyCSEP |
 | ETAS-I as a fitted baseline | **fits and issues, not scored, 2026-12-24** (ADR-0066, ADR-0073 proposed). It has its own `baselines/etas-i/` layout, CLI choice and DVC stage. It has no log-likelihood, its fitted parameters are not validated, and it has not been compared with plain ETAS. Its `Mc(t)` is declared from outside; it is not Mizrahi et al.'s (2021) detection model |
-| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold, alarm fraction, model, issue time or reference model is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. The catalogue, simulation count and seed are read from the registration, and an existing `result.json` is never overwritten. **Not covered:** the alarm's model id is its own label, so an alarm built from the targets and labelled with the registered model would be scored; test data edited after registration does not fail the registration; the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration |
+| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold, alarm fraction, model, issue time or reference model is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. The catalogue, simulation count and seed are read from the registration, and an existing `result.json` is never overwritten. **Not covered:** the alarm's model id is its own label, so an alarm built from the targets and labelled with the registered model would be scored; test data edited after registration does not fail the registration; the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration. The vintage replays (`rupture evaluate replay`) do, through the same check, and the gate holds `reports/replay/` to it. **Eight experiments are registered, all weak:** two one-neuron (scored, both null) and six vintage replays (two scored and inconclusive, four withdrawn unscored) |
 | floatCSEP containerisation / registration in a live CSEP experiment | no |
 | The `asof`, `prereg` and evidence/licence gates named in ADRs 0054, 0056, 0058 and 0062 | **`asof` and `prereg` yes; evidence/licence no.** `validate-asof` (ADR-0064) and `validate-prereg` (ADR-0056) each have a module, an `mk/<name>.mk`, a CI step and an entry in `covered`. The evidence-status and licence gates of ADRs 0058 and 0062 have none of those |
 
@@ -229,7 +229,8 @@ rule, not this fixture's results.
 - **`assert_available_before` is not wired into any pipeline.** Turning it on would move every
   number in the ledger in a single commit with cause and effect entangled. Measure, decide,
   enforce — in that order, and only the first is done.
-- **There is no vintaged store and `ObservationSource` has no adapter.** Archived vintages
+- **There is no vintaged store and `ObservationSource` has no adapter.** (Since then three
+  catalogue adapters implement it, and one restores ComCat's past values; there is still no store.) Archived vintages
   (periodic snapshots forward from now, or a provider serving as-of queries) are the next step,
   with a lead time in months.
 - **ISC and GCMT carry no vintage**, so their events are `None` and any strict-policy filter
@@ -268,9 +269,11 @@ different fit (405 events, merged catalogue, branching ratio 1.04) and this says
 beyond the warning already recorded under § Known gaps.
 
 **Nepal does not have that problem** (exponent 0.87, beta 2.01, branching ratio 0.81). It is
-inconclusive for want of information. The first window has identical inputs in both arms, so its
-delta is zero by construction, and it holds 81 of the 147 targets. Of the other 66, 54 are in the
-second.
+inconclusive for want of information. It is not free of simulation noise either: changing only the
+seed of one arm moved the pooled figure by −0.15, more than the 0.10 the design aimed at, and all three
+of that shift's intervals exclude zero. 200 simulations at one seed were too few here too. The first
+window has identical inputs in both arms, so its delta is zero by construction, and it holds 81 of the
+147 targets. Of the other 66, 54 are in the second.
 
 **T1's failure criterion is not met.** As it was worded when these were registered, both deltas
 would have counted towards abandoning the track, since both lie inside their intervals. A review
@@ -558,7 +561,8 @@ after the 12 May M7.3. That weakens the nulls as much as it would a pass, so nei
 ruling out G = 2.
 
 - **Possible leakage.** One Gorkha anchor, `us20002bi4`, is nearest to 13 of the 30 alarmed cells, and
-  the earliest version ComCat retains is dated 18 days after issue. Not rescored without it.
+  the earliest version ComCat retains is dated 18 days after issue
+  (`data/fixtures/comcat_history/nepal-2005-2015.jsonl.gz`). Not rescored without it.
 - **Not evidence of skill:** against a uniform reference the same Gorkha alarm scores G = 3.49
   (p = 0.014) beside its registered G = 0.37.
 - **Withdrawn:** the registrations' remark that the ETAS S-test failure "favours the hypothesis". The

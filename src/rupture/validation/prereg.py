@@ -8,7 +8,8 @@ records the file's sha256, requires a unique add-commit C_P, refuses in-place am
 
 A committed ``experiments/<id>/result.json`` must name the registration it was scored under, by
 commit and by sha256. A result with no registration beside it, or with another file's, fails, and
-so does one whose run differs from the ``alarm_run`` its registration declares.
+so does one whose run differs from the ``alarm_run`` its registration declares. The vintage replays
+write to ``reports/replay/<id>.json`` instead, and those are held to the same rule.
 
 A shallow clone **errors**, it does not skip. CI checks out with ``fetch-depth: 0`` (a
 blobless filter clone is fine; depth 1 is not); reverting that makes the gate fail, which is
@@ -26,7 +27,13 @@ from pathlib import Path
 
 from rupture.preregistration.ancestry import SHALLOW_REMEDY, GitError, is_shallow_repository
 from rupture.preregistration.check import RegistrationCheck, check_registration
-from rupture.preregistration.load import EXPERIMENTS_DIRNAME, RESULT_FILENAME, discover
+from rupture.preregistration.load import (
+    EXPERIMENTS_DIRNAME,
+    REPLAY_NOT_RESULTS,
+    REPLAY_REPORTS,
+    RESULT_FILENAME,
+    discover,
+)
 from rupture.validation.result import GateResult, GateStatus
 
 
@@ -65,11 +72,34 @@ def run(repo_root: Path) -> GateResult:
         else:
             failures.append(f"{path.relative_to(repo_root).as_posix()}: {problem}")
 
+    for path in sorted((repo_root / REPLAY_REPORTS).glob("*.json")):
+        if path.name in REPLAY_NOT_RESULTS:
+            continue
+        problem = _replay_problem(path, checks.get(path.stem))
+        if problem is None:
+            findings.append(f"{path.stem}: the replay report names this registration")
+        else:
+            failures.append(f"{path.relative_to(repo_root).as_posix()}: {problem}")
+
     return GateResult(
         name="validate-prereg",
         status=GateStatus.FAILED if failures else GateStatus.PASSED,
         findings=[*findings, *failures],
     )
+
+
+def _replay_problem(path: Path, check: RegistrationCheck | None) -> str | None:
+    if check is None:
+        return "a replay report with no pre-registration of that name"
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        named = (payload["experiment_id"], payload["preregistration_commit"])
+        sha256 = payload.get("preregistration_sha256", check.sha256)  # 1.0.0 did not record it
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return f"does not name the registration it was scored under ({exc!r})"
+    if named != (path.stem, check.registration_commit) or sha256 != check.sha256:
+        return "was scored under a different registration from the one of its name"
+    return None
 
 
 def _result_problem(path: Path, check: RegistrationCheck | None) -> str | None:

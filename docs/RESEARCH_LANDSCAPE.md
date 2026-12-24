@@ -1177,7 +1177,7 @@ pseudo-prospective rather than prospective, and it is not containerised for thir
 re-execution. Its ports are catalogue-shaped, which places every line in § 3.7 to § 3.13 outside what
 the current architecture can express. And it has **no ETAS-I**, no completeness field, no alarm
 scorer, no test-power reporting and no vintaged data store — five named gaps, each corresponding to a
-line above.
+line above. *As of 2026-12-24 each is partly closed and none fully; `RELEASE_STATUS.md` has the state.*
 
 ---
 

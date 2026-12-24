@@ -16,6 +16,10 @@ the seed come from the registration and are not options. The score is written to
 that does not match the file beside it. An existing `result.json` is never overwritten: a re-score that
 gives the same numbers leaves it alone, and one that does not is refused.
 
+`rupture evaluate replay --experiment <id>` makes the same check, and also requires the registered arm,
+region, horizon and minimum magnitude to be the ones it runs. It writes `reports/replay/<id>.json`, and
+the gate fails a report there that does not name its registration.
+
 What this does not check:
 
 - The model id is what the alarm file says about itself. An alarm built from the targets and given the
@@ -35,7 +39,7 @@ sequences happened years before they were registered, and all are **superseded**
 | Registration | State |
 |---|---|
 | `vintage-replay-etas-turkiye-30d` | scored once, 2026-12-24: **inconclusive** (unstable fit); superseded |
-| `vintage-replay-etas-nepal-30d` | scored once, 2026-12-24: **inconclusive**; superseded |
+| `vintage-replay-etas-nepal-30d` | scored once, 2026-12-24: **inconclusive** (too little information, and a change of seed alone moved it by more than the target effect); superseded |
 | `vintage-replay-etas-california-30d` | superseded, withdrawn unscored |
 | `vintage-replay-etas-california-1d`, `-turkiye-1d`, `-nepal-1d` | superseded, withdrawn unscored |
 

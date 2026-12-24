@@ -6,7 +6,6 @@ The windows here are not those of any registered experiment, so running this sco
 from __future__ import annotations
 
 import json
-import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -14,15 +13,17 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
+from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
+from rupture.commands import replay as command
 from rupture.commands.evaluate import app
 from rupture.commands.replay import (
     CLOSED,
     EXPERIMENTS,
     SEQUENCES,
-    RegistrationError,
-    frozen_registration,
+    input_files,
     inputs_for,
     plan_for,
+    refuse_unless_registered,
 )
 from rupture.domain import Catalog, VintagePolicy, VintageSummary
 from rupture.pipelines.replay import (
@@ -34,6 +35,13 @@ from rupture.pipelines.replay import (
     summarise,
     usable_block_lengths,
 )
+from rupture.preregistration.check import (
+    RegistrationRefusedError,
+    check_registration,
+    require_passing,
+)
+from rupture.validation.prereg import _replay_problem
+from rupture.validation.prereg import run as prereg_gate
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -113,6 +121,43 @@ def test_missing_events_and_revised_values_add_up_to_the_delta(
     assert len(summary["simulation_noise"]["delta_by_seed"]) == 2
 
 
+def test_an_event_published_below_mc_is_revised_and_not_missing() -> None:
+    """Today it is in the slice; at issue it was public but below Mc, so not in the as-of slice."""
+    final, _, region, convert = inputs_for(ROOT, SEQUENCES["turkiye"])
+    issue = datetime(2018, 10, 13, tzinfo=UTC)
+    raised = MizrahiETAS.training_slice(final, region, issue, 4.3).events[-1]
+
+    class PublishedLower(NothingIsEverRevised):
+        def available_as_of(self, instant: datetime, *, policy: VintagePolicy) -> Catalog:
+            held = super().available_as_of(instant, policy=policy)
+            lower = raised.magnitude.model_copy(update={"value": 3.6})
+            return held.model_copy(
+                update={
+                    "events": tuple(
+                        e.model_copy(update={"magnitude": lower}) if e.id == raised.id else e
+                        for e in held.events
+                    )
+                }
+            )
+
+    plan = ReplayPlan(
+        fit_cutoff=datetime(2018, 4, 1, tzinfo=UTC),
+        first_issue=issue,
+        horizon=timedelta(days=180),
+        n_windows=1,
+        mc=4.3,
+        auxiliary_years=2.0,
+        n_simulations=2,
+        seeds=(1,),
+        evaluation_simulations=20,
+    )
+    window = run_replay(final, PublishedLower(final), region, plan, convert)["windows"][0]
+    assert window["inputs"]["only_in_final"] == 1
+    assert window["expected"]["published_only"] == window["expected"]["final"]
+    missing = window["missing_events_delta"]["pooling"]
+    assert missing["log_rates"] == missing["benchmark_log_rates"]
+
+
 def test_a_block_as_long_as_the_schedule_is_not_used() -> None:
     """Its interval has zero width, which would read as excluding zero whatever the data say."""
     assert usable_block_lengths(6, (1, 2, 3, 5, 8)) == [1, 2, 3]
@@ -159,6 +204,9 @@ def test_summary_reports_the_outcome_and_the_seed_spread() -> None:
         ([(-0.05, 0.04), (-0.05, 0.11)], Outcome.INCONCLUSIVE),
         ([(0.01, 0.4), (-0.4, -0.01)], Outcome.INCONCLUSIVE),
         ([(-3.284, 0.335)], Outcome.INCONCLUSIVE),
+        ([(0.02, 0.08)], Outcome.EFFECT_WITHIN_MARGIN),
+        ([(-0.08, -0.02), (-0.09, -0.01)], Outcome.EFFECT_WITHIN_MARGIN),
+        ([(0.02, 0.08), (0.02, 0.12)], Outcome.EFFECT_SHOWN),
     ],
 )
 def test_a_wide_interval_around_zero_is_not_a_null(
@@ -178,38 +226,57 @@ def test_the_unstable_turkiye_fit_is_flagged_and_nepals_is_not() -> None:
 
 
 # ------------------------------------------------------------------ the command's refusals
-def _repo_with_registration(root: Path) -> Path:
-    def git(*args: str) -> None:
-        identity = ["-c", "user.email=t@test", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
-        subprocess.run(["git", "-C", str(root), *identity, *args], check=True, capture_output=True)
-
-    path = root / "experiments" / "x" / "preregistration.yaml"
-    path.parent.mkdir(parents=True)
-    path.write_text("a: 1\n", encoding="utf-8")
-    git("init")
-    git("add", ".")
-    git("commit", "-m", "register")
-    return path
+def test_every_registered_daily_replay_states_the_plan_the_command_runs() -> None:
+    """The check a replacement must pass, tried on the closed registrations it descends from."""
+    for name, sequence in SEQUENCES.items():
+        region = inputs_for(ROOT, sequence)[2]
+        daily = require_passing(ROOT, f"vintage-replay-etas-{name}-1d")
+        refuse_unless_registered(daily, region, plan_for(sequence))
+        monthly = require_passing(ROOT, f"vintage-replay-etas-{name}-30d")
+        with pytest.raises(RegistrationRefusedError, match="horizon is 1 day"):
+            refuse_unless_registered(monthly, region, plan_for(sequence))
 
 
-def test_a_registration_edited_after_its_commit_is_refused(tmp_path: Path) -> None:
-    path = _repo_with_registration(tmp_path)
-    commit, sha256 = frozen_registration(tmp_path, "x")
-    assert len(commit) == 40
-    assert len(sha256) == 64
-    path.write_text("a: 2\n", encoding="utf-8")
-    with pytest.raises(RegistrationError, match="uncommitted edits"):
-        frozen_registration(tmp_path, "x")
-    identity = ["-c", "user.email=t@test", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
-    subprocess.run(
-        ["git", "-C", str(tmp_path), *identity, "commit", "-am", "edit"],
-        check=True,
-        capture_output=True,
-    )
-    with pytest.raises(RegistrationError, match="edited after"):
-        frozen_registration(tmp_path, "x")
-    with pytest.raises(RegistrationError, match="exactly once"):
-        frozen_registration(tmp_path, "never-registered")
+def test_every_input_file_is_hashed_and_uncommitted_ones_or_an_old_report_stop_the_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    names = {n: {f.name for f in input_files(ROOT, s)} for n, s in SEQUENCES.items()}
+    assert {"california-2018-2019.jsonl.gz", "loader.py"} < names["california"]
+    assert "comcat-california-2018-2019-m3.geojson" in names["california"]
+    assert names["nepal"] == {"nepal-2005-2015.jsonl.gz", "region.json", "region.geojson"}
+
+    # A closed registration stands in for the replacement that does not exist yet.
+    monkeypatch.setattr(command, "CLOSED", {})
+    monkeypatch.setattr(command, "EXPERIMENTS", {"vintage-replay-etas-nepal-1d": "nepal"})
+    monkeypatch.setattr(command, "run_replay", lambda *_a, **_k: pytest.fail("scored anyway"))
+    monkeypatch.setattr(command, "_git", lambda *_a: " M data/regions/nepal-himalaya/region.json")
+    args = ["replay", "--experiment", "vintage-replay-etas-nepal-1d", "--out", str(tmp_path)]
+    assert "uncommitted inputs" in CliRunner().invoke(app, args).output
+
+    monkeypatch.setattr(command, "_git", lambda *_a: "")
+    (tmp_path / "vintage-replay-etas-nepal-1d.json").write_text("{}", encoding="utf-8")
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1
+    assert "already exists" in result.output
+
+
+def test_the_gate_holds_replay_reports_to_their_registration(tmp_path: Path) -> None:
+    """The committed two name it; a report without one, or naming another commit, does not."""
+    named = [f for f in prereg_gate(ROOT).findings if "replay report names" in f]
+    assert len(named) == 2
+
+    name = "vintage-replay-etas-nepal-30d"
+    check = check_registration(ROOT, ROOT / "experiments" / name / "preregistration.yaml")
+    scored = ROOT / "reports" / "replay" / f"{name}.json"
+    assert _replay_problem(scored, check) is None
+    assert "no pre-registration" in (_replay_problem(scored, None) or "")
+    copy = tmp_path / scored.name
+    payload = json.loads(scored.read_text(encoding="utf-8"))
+    for change in ({"preregistration_commit": "0" * 40}, {"preregistration_sha256": "0" * 64}):
+        copy.write_text(json.dumps({**payload, **change}), encoding="utf-8")
+        assert "different registration" in (_replay_problem(copy, check) or "")
+    copy.write_text("{}", encoding="utf-8")
+    assert "does not name" in (_replay_problem(copy, check) or "")
 
 
 @pytest.mark.parametrize("experiment", [*CLOSED, *EXPERIMENTS])

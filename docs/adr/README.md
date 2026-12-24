@@ -8,9 +8,8 @@ Consequences / Alternatives considered. All dates UTC.
 the amending ADRs are named in a dated Amendment section at the foot of the file. ADR-0053 to
 ADR-0062 record the 2026-09-04 re-aim at earthquake prediction. Numbering runs from 0053 because
 0051 and 0052 were already taken; 0036–0038 were never issued (the numbers were consumed by a
-parallel-branch renumbering) and the gap is left rather than back-filled. 0067–0070 are reserved
-for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way. 0072 is
-claimed by a parallel worktree on catalogue vintages.
+parallel-branch renumbering) and the gap is left rather than back-filled. 0068–0070 are reserved
+for parallel worktrees and the gap is left the same way.
 
 | ADR | Title | Status |
 |---|---|---|

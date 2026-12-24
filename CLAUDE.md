@@ -195,7 +195,7 @@ after `uv sync`.
 | `validate-aftershock` | the operational aftershock service's fits, horizons and refusals (`mk/aftershock.mk`) |
 | `validate-challengers` | challenger leakage controls and fit honesty (`mk/challengers.mk`) |
 | `validate-alarm` | the `AlarmSet` arm: registry refusals, the Molchan/area-skill calibration identity, exact power and minimum detectable gain, and the measured effect of the reference choice (`mk/alarm.mk`) |
-| `validate-prereg` | pre-registration: every `experiments/<id>/preregistration.yaml` is valid, frozen since its one add-commit and classified against its test data, and every `result.json` names the registration beside it; a shallow clone fails (`mk/prereg.mk`) |
+| `validate-prereg` | pre-registration: every `experiments/<id>/preregistration.yaml` is valid, frozen since its one add-commit and classified against its test data, and every `result.json` and vintage replay report names its registration; a shallow clone fails (`mk/prereg.mk`) |
 | `validate-observe` | the GNSS and open observation-feed adapters on their committed fixtures (`mk/observe.mk`) |
 | `validate-asof` | data vintage: what fraction of a fit and of a scored window rests on records revised after the cut, and what moves when they are dropped (`mk/asof.mk`) |
 | `schema-export` | regenerate contracts/*.json from the domain models |

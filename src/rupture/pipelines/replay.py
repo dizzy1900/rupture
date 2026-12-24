@@ -7,11 +7,12 @@ are scored on the same target events. Every delta is final minus as-of, in nats 
 positive means today's catalogue flatters the model.
 
 **What the delta is.** Two things at once: events not published yet, and values revised since. The
-**published-only** arm separates them. It is the final arm given only the events the as-of arm
-also has, so final minus published-only is the cost of the missing events, and the rest is the
-cost of revised values and the refit. Plain ETAS reads a missing event as one that did not happen,
-and both arms share one Mc, so this is what vintage costs *plain ETAS with a constant Mc*, not
-what it costs an operator who corrects for incompleteness.
+**published-only** arm separates them. It is the final arm given only the events the source had
+published by then, at any magnitude or place, so final minus published-only is the cost of the
+missing events, and the rest is the cost of revised values and the refit. An event published below
+Mc and later revised above it was published, and counts as revised. Plain ETAS reads a missing
+event as one that did not happen, and both arms share one Mc, so this is what vintage costs *plain
+ETAS with a constant Mc*, not what it costs an operator who corrects for incompleteness.
 
 **What the noise is.** ETAS expected counts come from simulation. Each arm is issued at every seed
 in the plan, the log rates and totals are averaged over seeds, and the spread of the per-seed
@@ -21,6 +22,7 @@ seeds do not make it one.
 
 Version 1.0.0 (commit 23dde09) compared the delta with one re-issue at another seed and scored two
 registrations, ``reports/replay/``. A single draw is not a noise estimate, so 1.1.0 dropped it.
+1.2.0 changed the published-only arm and split off ``EFFECT_WITHIN_MARGIN``; it has scored nothing.
 """
 
 from __future__ import annotations
@@ -52,7 +54,7 @@ from rupture.domain import (
 from rupture.ports.observation_source import ObservationSource
 from rupture.scoring.blocks import block_length_sensitivity
 
-REPLAY_VERSION = "1.1.0"
+REPLAY_VERSION = "1.2.0"
 EQUIVALENCE_MARGIN = 0.10
 """Nats per target event below which a vintage effect is called practically nothing."""
 
@@ -212,6 +214,7 @@ class _Window:
     as_of_model: MizrahiETAS
     final_history: Catalog
     as_of_history: Catalog
+    published: frozenset[str]
     targets: Catalog
     closing_targets: Catalog
     reference_rate: float
@@ -224,6 +227,12 @@ def _mean_terms(grids: Sequence[ForecastGrid], target: Catalog) -> tuple[Any, fl
     return rates, float(np.mean([g.counts().sum() for g in grids]))
 
 
+def _only(catalog: Catalog, ids: frozenset[str]) -> Catalog:
+    return catalog.model_copy(
+        update={"events": tuple(e for e in catalog.events if e.source_event_id in ids)}
+    )
+
+
 def _score_window(w: _Window) -> dict[str, Any]:
     def issue_grids(model: MizrahiETAS, history: Catalog) -> list[ForecastGrid]:
         return [
@@ -233,12 +242,7 @@ def _score_window(w: _Window) -> dict[str, Any]:
             for seed in w.plan.seeds
         ]
 
-    published = {e.source_event_id for e in w.as_of_history.events}
-    published_history = w.final_history.model_copy(
-        update={
-            "events": tuple(e for e in w.final_history.events if e.source_event_id in published)
-        }
-    )
+    published_history = _only(w.final_history, w.published)
     final_grids = issue_grids(w.final_model, w.final_history)
     as_of_grids = issue_grids(w.as_of_model, w.as_of_history)
     published_grids = issue_grids(w.final_model, published_history)
@@ -311,6 +315,7 @@ def run_replay(
         window = catalog.earthquakes().between(issue, issue + plan.horizon)
         return window.at_least(region.target_min_magnitude)
 
+    held = {issue: as_of_catalog(source, issue, homogenise) for issue in plan.issues()}
     windows = [
         _Window(
             issue=issue,
@@ -319,9 +324,8 @@ def run_replay(
             final_model=final_model,
             as_of_model=as_of_model,
             final_history=_history(final, region, issue, mc),
-            as_of_history=_history(
-                as_of_catalog(source, issue, homogenise), region, issue, as_of_fit.mc
-            ),
+            as_of_history=_history(held[issue], region, issue, as_of_fit.mc),
+            published=frozenset(e.source_event_id for e in held[issue].events),
             targets=targets_in(final, issue),
             closing_targets=targets_in(
                 as_of_catalog(source, issue + plan.horizon, homogenise), issue
@@ -369,9 +373,14 @@ def usable_block_lengths(n_windows: int, wanted: Sequence[int]) -> list[int]:
 
 
 class Outcome(StrEnum):
-    """What a registered replay may conclude. Only one of the three is evidence of no effect."""
+    """What a registered replay may conclude, read off the family-wise intervals.
+
+    ``PRACTICALLY_NULL`` and ``EFFECT_WITHIN_MARGIN`` both put the whole interval inside the margin,
+    and both count towards abandoning T1 (``docs/ROADMAP.md``).
+    """
 
     EFFECT_SHOWN = "effect shown"
+    EFFECT_WITHIN_MARGIN = "effect shown, smaller than the margin"
     PRACTICALLY_NULL = "practically null"
     INCONCLUSIVE = "inconclusive"
 
@@ -382,9 +391,10 @@ def outcome(intervals: Sequence[tuple[float, float]], margin: float) -> Outcome:
     An interval that contains zero says the effect was not found. It says the effect is not there
     only if the whole interval is inside ``margin``, and that is a separate, narrower claim.
     """
+    inside = all(-margin < lower and upper < margin for lower, upper in intervals)
     if all(lower > 0.0 for lower, _ in intervals) or all(upper < 0.0 for _, upper in intervals):
-        return Outcome.EFFECT_SHOWN
-    if all(-margin < lower and upper < margin for lower, upper in intervals):
+        return Outcome.EFFECT_WITHIN_MARGIN if inside else Outcome.EFFECT_SHOWN
+    if inside:
         return Outcome.PRACTICALLY_NULL
     return Outcome.INCONCLUSIVE
 

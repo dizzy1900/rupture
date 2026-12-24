@@ -280,12 +280,15 @@ observation type and the availability check — by pyCSEP or by a CSEP testing c
 interval of the (final minus as-of) delta lies within ±0.10 nats per target event, latency is not a
 practical leakage class. Publish that, with the interval widths, and demote the layer from an
 evaluation requirement to a data-engineering convenience. An interval that contains zero and
-reaches past the margin is *inconclusive* and counts towards neither outcome.
+reaches past the margin is *inconclusive* and counts towards neither outcome. The interval is the
+family-wise one (Bonferroni over the replays registered together), at every registered block length. One
+that excludes zero and still lies wholly within the margin counts here: a real effect too small to matter.
 
 *Amended 2026-12-24.* The criterion used to ask only that each delta lie inside its interval, which
 a test too weak to see anything passes every time. The change was made after two replays had been
 scored, and it matters to them: Türkiye and Nepal, 30-day windows, meet the old wording and are
-inconclusive under the new one (`RELEASE_STATUS.md` § Data vintage). It makes abandoning the track
+inconclusive under the new one (`RELEASE_STATUS.md` § Past vintages from ComCat). The interval level and
+the last case were settled later the same day, when the branches were merged; neither scored replay falls in that case. The amendment makes abandoning the track
 harder, so weigh it with that in mind. One model on three sequences cannot satisfy "every model"
 under either wording.
 

@@ -32,7 +32,7 @@ into `reports/replay/comcat-coverage.json`, and a unit test holds the two togeth
 | Which networks | `ci`, `nc`, `nn`, `ak`, `uw` and `us`, from the same date |
 | Is there really more than one version | 238 of those 247 events have several; in 183 the first stated magnitude differs from today's |
 | Deleted events | Kept, with the `DELETE` time. 102 of the 108 in the regional bundles still carry a solution from before it. They must be asked for (`includedeleted`), and a magnitude filter drops those that no longer state one |
-| Every version kept? | **No.** Whole version numbers skip in 30 of 71 sampled `ci` events, 40 of 95 `nc`, 10 of 38 `uw`, 3 of 48 `nn` and 0 of 17 `ak`. `us` origins carry no version number, so for them the question cannot be asked |
+| Every version kept? | **No.** Whole version numbers skip in 30 of 71 sampled `ci` events, 40 of 95 `nc`, 10 of 38 `uw`, 3 of 48 `nn` and 0 of 17 `ak`. **In the California bundle it is most of them:** 2,628 of 3,524 `ci` events (75 %) and 377 of 405 `nc` (93 %). `us` origins carry no version number, so for them the question cannot be asked |
 | Which event a record belonged to | **Not kept.** Two solutions merged today may have been two events then |
 
 A six-network median says little about a sequence. In the month each replay covers, among events at
@@ -70,7 +70,9 @@ direction is claimed**.
 
 How much of the second is possible differs by region.
 
-**California: little sign of it.** 265 of the 968 events at M ≥ 3 in the replayed month have a first
+**California: little sign that first versions of the late events were lost.** Intermediate versions
+often are missing there (table above), so its as-of arm can carry a value that had already been
+replaced. 265 of the 968 events at M ≥ 3 in the replayed month have a first
 version more than 30 days late. All 265 were reviewed from the start and 263 have ids in the `ci37`
 block. Of the prompt events, 606 of 703 began as automatic solutions and 621 are in `ci38`. The late
 ones are what they look like: events analysts added over the following months. The real-time
@@ -105,13 +107,17 @@ the mainshock. For later windows it is an upper bound.
    `available_time` null. Nothing is interpolated. "Not published yet" is an inference for events
    since March 2013, with the limits above.
 
-5. **The replay is a paired comparison with three possible outcomes** (`pipelines/replay.py`,
+5. **The replay is a paired comparison with four possible outcomes** (`pipelines/replay.py`,
    `rupture evaluate replay`). Same model, windows, seeds and targets; only the vintage of the inputs
-   differs. *Effect shown* needs every interval to exclude zero. *Practically null* needs every
-   interval to lie wholly within ±0.10 nats/event. Everything else is *inconclusive* and is evidence
+   differs. Outcomes are read off the family-wise (Bonferroni) intervals at every registered block length.
+   *Effect shown* needs every interval to exclude zero. *Practically null* needs every
+   interval to lie wholly within ±0.10 nats/event. Where both hold, the outcome is *effect shown, smaller
+   than the margin*, which counts towards abandoning T1 as a practical null does. Everything else is *inconclusive* and is evidence
    for neither. Only windows issued after the first mainshock are pooled, because before it both arms
-   have nearly the same inputs. The command refuses a registration that is uncommitted or has changed
-   since it was committed, and records the hashes of the registration, bundle and code.
+   have nearly the same inputs. The command refuses a registration that does not pass the
+   `validate-prereg` check or does not state the region, horizon and magnitude it runs, refuses
+   uncommitted code or inputs, never overwrites a report, and records the hashes of the registration
+   and of every input file.
 
 6. **Snapshots are still needed, and are drafted but not enabled** (`rupture catalog snapshot`,
    `infra/jobs/snapshot-catalogs.yaml`). ISC and GCMT serve no history, so for them a day not

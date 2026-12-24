@@ -173,7 +173,8 @@ it. Every other in-zone anchor has a retained version from before its issue time
 
 Smaller events have the same problem, and they feed the ETAS reference too. Of the events between
 mainshock and issue, 52 of 89 (Gorkha) and 128 of the 221 with a history (Kahramanmaraş) have no
-retained version from before issue.
+retained version from before issue. The stored versions behind both statements are committed in
+`data/fixtures/comcat_history/` ([ADR-0072](adr/0072-comcat-stored-history-as-a-vintage.md)).
 
 ### What was already known at registration
 
