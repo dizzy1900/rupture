@@ -11,11 +11,11 @@ at commit `26d18048` (README, `Datasets/*/README.md`, `Experiments/ETAS/config/`
 CSV files); Stockman, Lawson & Werner, arXiv:2410.08226v3 (Tables 1, 3, 5, appendices A and D);
 and the licence pages named in section 2.
 
-**Short answer.** Seven of the ten datasets are dense or long enough for Mc(t) to matter to a few
-percent of events. That does not buy independence: the events on which ETAS-I and ETAS see
-different data are worth 2 to 6 effective 30-day windows per dataset in development (section 4),
-the same order as Türkiye's 1.8 (there counted over all scored events). And on the densest sets the declared Mc(t) law does not describe
-what the catalogue records (section 3).
+**Short answer.** In seven of the ten datasets the declared Mc(t) law removes 2 to 6 % of
+development events. That does not buy much independence: those removed events are worth 2 to 6
+effective 30-day windows per dataset (section 4), the same order as Türkiye's 1.8 (counted there
+over all scored events). And on WHITE_06 and SanJac_10 the law does not describe what the
+catalogue records (section 3).
 
 ## 1. The datasets
 
@@ -48,9 +48,10 @@ Mw above. For QTM and WHITE no type is stated in anything read. The adapter ther
    SCEDC_25 (43,221), SCEDC_30 (12,426) and Japan (22,213) match exactly. The others do not:
    ComCat 70,374 against 79,037; SCEDC_20 117,290 against 128,265; SanJac 16,891 against 18,664;
    SaltonSea 41,466 against 44,042; WHITE 34,556 against 38,556. For WHITE and both synthetic
-   sets, published train plus test exceeds the rows in the file. The cause is unknown; upstream
-   regenerated five catalogue files on 2026-01-30, after the README table was written. Not raised
-   with the authors.
+   sets, published train plus test exceeds the rows in the file. The cause is unknown. Upstream
+   regenerated five catalogue files on 2026-01-30, but the earlier versions that were counted
+   (ComCat, SCEDC, SanJac, WHITE) differ by at most four rows, so that does not explain it. Not
+   raised with the authors.
 2. **SCEDC includes quarry blasts.** 5,147 of 104,911 matched rows (4.9 %) from 1985–2013 are
    typed `qb` in the raw SCSN files (4 more are ambiguous). At recorded M≥2.5 it is 623 rows,
    at M≥3.0, 34. A man-made, daytime source is in the SCEDC_20 training data.
