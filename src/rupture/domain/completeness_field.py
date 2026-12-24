@@ -13,6 +13,12 @@ reconstruct the origin.
 
 A cell with too few events has ``mc=None``. Unknown is null, never a guessed Mc.
 
+**Two counts, because an adaptive estimator reads outside its cell.** ``n_events`` counts what
+fell *in* the cell. An estimator that borrows the nearest N events from a circle around the cell
+centre records that circle in ``n_neighbourhood`` and ``neighbourhood_radius_km``; the radius, not
+``cell_size_deg``, is the spatial resolution of such a field. Both are None for an estimator that
+used only the events in the cell. A null cell says why in ``unknown_reason``.
+
 ``McMethod`` lives here because the field product and the scalar :class:`CompletenessEstimate`
 share it; import it from :mod:`rupture.domain`, which exports it with both.
 """
@@ -34,6 +40,20 @@ class McMethod(StrEnum):
     MC_KS = "mc_ks"  # Mizrahi et al. 2021 (etas package cross-check)
 
 
+class UnknownMcReason(StrEnum):
+    """Why a cell carries no Mc. The three call for different remedies, so they are kept apart."""
+
+    TOO_FEW_EVENTS = "too_few_events"
+    """The estimator had fewer events than its declared minimum."""
+
+    METHOD_REFUSED = "method_refused"
+    """Enough events, but the named estimator found no Mc, or found one too rarely on resampling."""
+
+    AT_CATALOGUE_FLOOR = "at_catalogue_floor"
+    """The estimate sits at the smallest magnitude the catalogue was cut to. Completeness is then
+    at or below the cut and the catalogue cannot say where: the number is a fact about the query."""
+
+
 class CompletenessCell(RuptureModel):
     """One grid cell of a spatial completeness field.
 
@@ -41,6 +61,8 @@ class CompletenessCell(RuptureModel):
     estimate from ``method`` or ``None`` when the cell is unknown. ``n_events`` is the number
     of earthquakes with homogenised Mw that fell in the cell and were offered to the estimator;
     events without Mw are excluded from this count and tallied on the parent field's notes.
+    ``n_neighbourhood`` and ``neighbourhood_radius_km`` are set together, by estimators that read
+    a neighbourhood wider than the cell.
     """
 
     lon: float = Field(
@@ -70,10 +92,37 @@ class CompletenessCell(RuptureModel):
         description="Upper end of an optional interval; None when no interval is claimed.",
     )
 
+    n_neighbourhood: int | None = Field(
+        default=None,
+        ge=0,
+        description=(
+            "Events the estimator read, when it borrowed from a neighbourhood around the cell "
+            "centre; None when it used only the events in the cell."
+        ),
+    )
+    neighbourhood_radius_km: float | None = Field(
+        default=None,
+        ge=0.0,
+        description=(
+            "Distance from the cell centre to the farthest event read: the resolution of this "
+            "estimate. None when no neighbourhood was used."
+        ),
+    )
+    unknown_reason: UnknownMcReason | None = Field(
+        default=None, description="Why mc is None; None when mc is known or no reason was recorded."
+    )
+
     @model_validator(mode="after")
     def _unknown_is_null(self) -> CompletenessCell:
-        if self.n_events == 0 and self.mc is not None:
+        if (self.n_neighbourhood is None) != (self.neighbourhood_radius_km is None):
+            msg = "n_neighbourhood and neighbourhood_radius_km must both be set or both be None"
+            raise ValueError(msg)
+        n_read = self.n_events if self.n_neighbourhood is None else self.n_neighbourhood
+        if n_read == 0 and self.mc is not None:
             msg = "a cell with no events cannot have an Mc"
+            raise ValueError(msg)
+        if self.mc is not None and self.unknown_reason is not None:
+            msg = "a cell with an Mc cannot carry an unknown_reason"
             raise ValueError(msg)
         if self.mc is None and (self.mc_low is not None or self.mc_high is not None):
             msg = "unknown Mc cannot carry an interval"

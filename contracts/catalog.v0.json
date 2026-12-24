@@ -78,7 +78,7 @@
     },
     "CompletenessCell": {
       "additionalProperties": false,
-      "description": "One grid cell of a spatial completeness field.\n\n``lon`` and ``lat`` are the south-west corner of the cell (the origin). ``mc`` is the\nestimate from ``method`` or ``None`` when the cell is unknown. ``n_events`` is the number\nof earthquakes with homogenised Mw that fell in the cell and were offered to the estimator;\nevents without Mw are excluded from this count and tallied on the parent field's notes.",
+      "description": "One grid cell of a spatial completeness field.\n\n``lon`` and ``lat`` are the south-west corner of the cell (the origin). ``mc`` is the\nestimate from ``method`` or ``None`` when the cell is unknown. ``n_events`` is the number\nof earthquakes with homogenised Mw that fell in the cell and were offered to the estimator;\nevents without Mw are excluded from this count and tallied on the parent field's notes.\n``n_neighbourhood`` and ``neighbourhood_radius_km`` are set together, by estimators that read\na neighbourhood wider than the cell.",
       "properties": {
         "lon": {
           "description": "South-west corner longitude (cell origin).",
@@ -147,6 +147,46 @@
           "default": null,
           "description": "Upper end of an optional interval; None when no interval is claimed.",
           "title": "Mc High"
+        },
+        "n_neighbourhood": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Events the estimator read, when it borrowed from a neighbourhood around the cell centre; None when it used only the events in the cell.",
+          "title": "N Neighbourhood"
+        },
+        "neighbourhood_radius_km": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Distance from the cell centre to the farthest event read: the resolution of this estimate. None when no neighbourhood was used.",
+          "title": "Neighbourhood Radius Km"
+        },
+        "unknown_reason": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UnknownMcReason"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Why mc is None; None when mc is known or no reason was recorded."
         }
       },
       "required": [
@@ -731,6 +771,16 @@
       ],
       "title": "Provenance",
       "type": "object"
+    },
+    "UnknownMcReason": {
+      "description": "Why a cell carries no Mc. The three call for different remedies, so they are kept apart.",
+      "enum": [
+        "too_few_events",
+        "method_refused",
+        "at_catalogue_floor"
+      ],
+      "title": "UnknownMcReason",
+      "type": "string"
     }
   },
   "additionalProperties": false,
