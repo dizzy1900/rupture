@@ -101,7 +101,7 @@ def synthetic_step_catalog(
         (west, truth.boundary_lon, truth.mc_west, n_west),
         (truth.boundary_lon, east, truth.mc_east, n_east),
     ):
-        mags = _recorded_magnitudes(rng, n, mc=mc, sigma=detection_sigma, b=b)
+        mags = recorded_magnitudes(rng, n, mc=mc, sigma=detection_sigma, b=b)
         for m in mags:
             rows.append((rng.uniform(0, days), rng.uniform(lo, hi), rng.uniform(south, north), m))
     rows.sort()
@@ -132,7 +132,7 @@ def synthetic_step_catalog(
     )
 
 
-def _recorded_magnitudes(
+def recorded_magnitudes(
     rng: np.random.Generator, n: int, *, mc: float, sigma: float, b: float
 ) -> FloatArray:
     """``n`` recorded magnitudes on the 0.1 grid from GR thinned by the detection function."""
@@ -328,7 +328,7 @@ def heldout_magnitude_score(
     )
 
     def paired(diff: FloatArray, at: NDArray[np.int64] = blocks) -> PairedScore:
-        return _block_bootstrap(diff, at, n_bootstrap, rng)
+        return block_bootstrap(diff, at, n_bootstrap, rng)
 
     keys = [_key(field, e.longitude, e.latitude) for e in late_events]
     order = sorted(values)
@@ -413,7 +413,7 @@ def _cell_values(field: CompletenessField) -> dict[tuple[int, int], float]:
     return {_key(field, c.lon + half, c.lat + half): c.mc for c in field.cells if c.mc is not None}
 
 
-def _block_bootstrap(
+def block_bootstrap(
     diff: FloatArray, blocks: NDArray[np.int64], n_bootstrap: int, rng: np.random.Generator
 ) -> PairedScore:
     """Resample whole blocks of time; the statistic is the mean over events."""

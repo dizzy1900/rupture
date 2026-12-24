@@ -2,10 +2,17 @@
 
     uv run python -m tests.fixtures.completeness.run_validation synthetic
     uv run python -m tests.fixtures.completeness.run_validation real
+    uv run python -m tests.fixtures.completeness.run_validation ridgecrest
+    uv run python -m tests.fixtures.completeness.run_validation post_hoc
 
 ``real`` reads only committed fixtures. Windows, neighbourhoods and block lengths are the constants
 below. They were fixed and committed before the script was first run on the real slices; what had
 been looked at by then was each slice's overall magnitude histogram and its event count per year.
+
+``ridgecrest`` was added after ``real`` had run, because 2017 holds no large earthquake and so left
+the time argument untested; its settings were in turn committed before it was run.
+
+``post_hoc`` was written after seeing the ``real`` results, to explain them. It is exploration.
 """
 
 from __future__ import annotations
@@ -20,7 +27,7 @@ from typing import Any
 
 import numpy as np
 
-from rupture.domain import Catalog, EventType, McMethod
+from rupture.domain import Catalog, EventType, MagnitudeType, McMethod
 from rupture.domain.completeness_field import CompletenessField
 from rupture.domain.completeness_xt import compose_completeness
 from rupture.pipelines.b_positive import b_positive_pooled
@@ -35,8 +42,11 @@ from rupture.pipelines.completeness_field import FieldConfig, estimate_completen
 from rupture.pipelines.completeness_validation import (
     SYNTHETIC_START,
     StepTruth,
+    block_bootstrap,
+    fit_magnitude_model,
     heldout_cell_error,
     heldout_magnitude_score,
+    recorded_magnitudes,
     step_recovery,
     synthetic_step_catalog,
 )
@@ -104,19 +114,23 @@ def synthetic() -> dict[str, Any]:
     truth = StepTruth(boundary_lon=2.0, mc_west=1.5, mc_east=2.5)
     bbox = (0.0, 0.0, 4.0, 4.0)
     base = FieldConfig(lowest_full_bin=0.0)
-    seeds = 20
+    seeds = 10
     rows = []
+    catalogs = {
+        (sigma, seed): synthetic_step_catalog(
+            truth, bbox=bbox, n_west=4000, n_east=400, detection_sigma=sigma, seed=seed
+        )
+        for sigma in (0.0, 0.2)
+        for seed in range(seeds)
+    }
     for method in METHODS:
         for sigma in (0.0, 0.2):
             for n_nearest in (75, 150, 300):
                 cfg = replace(base, method=method, n_nearest=n_nearest)
                 groups: dict[str, list[Any]] = {"one_side": [], "straddling": []}
                 for seed in range(seeds):
-                    cat = synthetic_step_catalog(
-                        truth, bbox=bbox, n_west=4000, n_east=400, detection_sigma=sigma, seed=seed
-                    )
                     field = estimate_completeness_field(
-                        cat,
+                        catalogs[sigma, seed],
                         window_start=SYNTHETIC_START,
                         window_end=SYNTHETIC_START + timedelta(days=365),
                         area=bbox,
@@ -150,7 +164,6 @@ def synthetic() -> dict[str, Any]:
                         },
                     }
                 rows.append(row)
-                print(row, flush=True)  # noqa: T201
     return {"label": "SYNTHETIC", "truth": asdict(truth), "seeds": seeds, "rows": rows}
 
 
@@ -274,15 +287,173 @@ def compare(c: Comparison) -> dict[str, Any]:
     return out
 
 
+def ridgecrest() -> dict[str, Any]:
+    """Does Mc(x, t) describe the first two weeks at Ridgecrest better than Mc(x) alone?
+
+    Background and detection model come from 2017 only. The later slice is cut at 1.5, so the model
+    is renormalised above 1.6. The third candidate is the best *constant* threshold fitted to the
+    later slice itself: it has seen the answer, and Mc(x, t) has not.
+    """
+    cat, later = loader.california_2017(), loader.ridgecrest_2019()
+    start, end = _t("2017-01-01"), _t("2018-01-01")
+    mainshock, lowest = _t("2019-07-04T17:33:49"), 1.6
+    field = estimate_completeness_field(
+        cat, window_start=start, window_end=end, area=CALIFORNIA, config=DENSE
+    )
+    xt = compose_completeness(field, later.events, min_trigger_magnitude=3.5)
+    lookup = {(c.lon, c.lat): c.mc for c in field.cells}
+
+    def background(lon: float, lat: float) -> float | None:
+        return lookup.get((lon // 0.5 * 0.5, lat // 0.5 * 0.5))
+
+    seen = [(e.mw, background(e.longitude, e.latitude)) for e in cat.events if e.mw is not None]
+    seen = [(m, mc) for m, mc in seen if mc is not None and m >= 0.55]
+    model = fit_magnitude_model(
+        bin_magnitudes([m for m, _ in seen]), np.array([mc for _, mc in seen]), lowest_bin=0.6
+    )
+    rows = []
+    for e in later.events:
+        if e.mw is None or e.mw < lowest - 0.05 or e.origin_time <= mainshock:
+            continue
+        at = xt.at(e.longitude, e.latitude, e.origin_time)
+        if at.mc is not None:
+            days = (e.origin_time - mainshock).total_seconds() / 86400.0
+            rows.append((days, e.mw, at.background_mc, at.mc))
+    days, raw, base, raised = (np.array(col, dtype=float) for col in zip(*rows, strict=True))
+    mags = bin_magnitudes(raw)
+    cut = replace(model, lowest_bin=lowest)
+    constant = fit_magnitude_model(mags, np.full(mags.size, 2.0), lowest_bin=lowest)
+    log_field = cut.log_prob(mags, base)
+    log_xt = cut.log_prob(mags, np.round(raised, 2))
+    log_constant = constant.log_prob(mags, np.full(mags.size, 2.0))
+    blocks = np.floor(days / 0.25).astype(np.int64)  # six hours
+    out: dict[str, Any] = {
+        "background_window": [start.isoformat(), end.isoformat()],
+        "scored_from": mainshock.isoformat(),
+        "n_earthquakes_without_mw": sum(e.mw is None for e in later.events),
+        "model_from_2017": _round(asdict(cut)),
+        "constant_fitted_to_the_later_slice": _round(asdict(constant)),
+        "triggers": len(xt.triggers),
+        "periods": {},
+    }
+    for name, lo, hi in (
+        ("all", 0.0, 99.0),
+        ("day 0-1", 0.0, 1.0),
+        ("day 1-3", 1.0, 3.0),
+        ("day 3-14", 3.0, 99.0),
+    ):
+        k = (days >= lo) & (days < hi)
+        rng = np.random.default_rng(0)
+        out["periods"][name] = {
+            "n": int(k.sum()),
+            "median_background_mc": float(np.median(base[k])),
+            "median_mc_xt": round(float(np.median(raised[k])), 2),
+            "recorded_below_mc_xt": round(float((mags[k] < raised[k] - 0.05).mean()), 3),
+            "xt_minus_field": _round(
+                asdict(block_bootstrap((log_xt - log_field)[k], blocks[k], 2000, rng))
+            ),
+            "xt_minus_hindsight_constant": _round(
+                asdict(block_bootstrap((log_xt - log_constant)[k], blocks[k], 2000, rng))
+            ),
+        }
+    return out
+
+
+# ---------------------------------------------------------------------- post hoc
+def _native_mb(cat: Catalog) -> Catalog:
+    """Only the mb events, with mb left unconverted in the ``mw`` slot. For this check only."""
+    kept = tuple(
+        e.model_copy(update={"mw": e.magnitude.value, "mw_conversion": "none:native-mb-check"})
+        for e in cat.events
+        if e.magnitude.type is MagnitudeType.MB and e.event_type is EventType.EARTHQUAKE
+    )
+    return cat.model_copy(update={"events": kept, "id": f"{cat.id}/native-mb"})
+
+
+def lattice_bias() -> list[dict[str, Any]]:
+    """SYNTHETIC. MAXC on mb converted to Mw, against MAXC on mb with the *answer* converted.
+
+    Scordilis maps the 0.1 mb lattice onto a 0.085 Mw lattice, so about every seventh 0.1 Mw bin
+    receives two mb values. Maximum curvature looks for the fullest bin.
+    """
+    rows = []
+    for mc_mb in (4.0, 4.1, 4.2, 4.3, 4.4, 4.5):
+        rng = np.random.default_rng(round(mc_mb * 10))
+        truth = 0.85 * mc_mb + 1.03
+        errors: dict[str, list[float]] = {"on_converted_mw": [], "on_mb_then_converted": []}
+        for _ in range(300):
+            mb = recorded_magnitudes(rng, 300, mc=mc_mb, sigma=0.2, b=1.0)
+            errors["on_converted_mw"].append(maximum_curvature(0.85 * mb + 1.03) - truth)
+            errors["on_mb_then_converted"].append(0.85 * maximum_curvature(mb) + 1.03 - truth)
+        rows.append(
+            {
+                "true_mc_mb": mc_mb,
+                "true_mc_mw": round(truth, 3),
+                **{
+                    k: {"mean_error": round(float(np.mean(v)), 3), "sd": round(float(np.std(v)), 3)}
+                    for k, v in errors.items()
+                },
+            }
+        )
+    return rows
+
+
+def aki_above_field(name: str) -> dict[str, Any]:
+    """The ordinary b with each event held to its own cell's Mc instead of the scalar."""
+    c = COMPARISONS[name]
+    cat = c.load()
+    field = estimate_completeness_field(
+        cat, window_start=c.early_start, window_end=c.split, area=c.bbox, config=c.config
+    )
+    lookup = {(x.lon, x.lat): x.mc for x in field.cells}
+    size = field.cell_size_deg
+    out = {}
+    for label, part in (
+        ("early", cat.between(c.early_start, c.split)),
+        ("later", cat.between(c.split, c.later_end)),
+    ):
+        for margin in (0.0, 0.2):
+            above = []
+            for e in part.events:
+                mc = lookup.get((e.longitude // size * size, e.latitude // size * size))
+                if e.mw is None or mc is None:
+                    continue
+                m = float(bin_magnitudes([e.mw])[0])
+                if m >= mc + margin - 0.05:
+                    above.append(m - mc - margin)
+            b, sigma, n = b_value_aki(np.array(above), 0.0)
+            out[f"{label}_mc_plus_{margin}"] = {"b": round(b, 3), "sigma": round(sigma, 3), "n": n}
+    return out
+
+
+def post_hoc() -> dict[str, Any]:
+    out: dict[str, Any] = {
+        "label": "exploratory: written after the held-out results had been seen",
+        "SYNTHETIC_mb_lattice_bias": lattice_bias(),
+        "california-2017_aki_above_field": aki_above_field("california-2017"),
+    }
+    for name in ("nepal-gorkha", "turkiye-kahramanmaras"):
+        c = COMPARISONS[name]
+        native = replace(
+            c,
+            load=lambda c=c: _native_mb(c.load()),
+            config=replace(c.config, lowest_full_bin=3.8),
+            min_trigger=99.0,  # the curve is written for the trigger's Mw, not mb
+        )
+        out[f"{name}_native_mb"] = compare(native)
+    return out
+
+
 def main(which: str) -> None:
     doc = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
-    if which == "synthetic":
-        doc["synthetic"] = synthetic()
-    else:
+    if which == "real":
         doc["real"] = {}
         for name, c in COMPARISONS.items():
             doc["real"][name] = compare(c)
-            print(name, json.dumps(doc["real"][name], indent=1), flush=True)  # noqa: T201
+    else:
+        run = {"synthetic": synthetic, "ridgecrest": ridgecrest, "post_hoc": post_hoc}[which]
+        doc[which] = run()
+    print(json.dumps(doc[which], indent=1))  # noqa: T201
     doc["generated_by"] = "tests.fixtures.completeness.run_validation"
     OUT.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 

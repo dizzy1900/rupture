@@ -1,0 +1,875 @@
+{
+  "generated_by": "tests.fixtures.completeness.run_validation",
+  "real": {
+    "california-2017": {
+      "b_early": {
+        "aki": {
+          "b": 0.761,
+          "mc": 1.0,
+          "n": 4695,
+          "sigma": 0.01
+        },
+        "b_positive_dm0.1": {
+          "b": 0.931,
+          "n": 3254,
+          "sigma": 0.016
+        },
+        "b_positive_dm0.2": {
+          "b": 0.948,
+          "n": 2669,
+          "sigma": 0.018
+        }
+      },
+      "b_later": {
+        "aki": {
+          "b": 0.795,
+          "mc": 1.0,
+          "n": 5989,
+          "sigma": 0.009
+        },
+        "b_positive_dm0.1": {
+          "b": 0.935,
+          "n": 4462,
+          "sigma": 0.014
+        },
+        "b_positive_dm0.2": {
+          "b": 0.94,
+          "n": 3615,
+          "sigma": 0.015
+        }
+      },
+      "catalog": "fixture-comcat-california-2017-m0.5",
+      "early": [
+        "2017-01-01T00:00:00+00:00",
+        "2017-07-01T00:00:00+00:00"
+      ],
+      "later": [
+        "2017-07-01T00:00:00+00:00",
+        "2018-01-01T00:00:00+00:00"
+      ],
+      "methods": {
+        "b_value_stability": {
+          "cell_error": {
+            "field": 0.1079,
+            "n_cells": 38,
+            "scalar": 0.8053
+          },
+          "field": {
+            "cells": 176,
+            "known": 57,
+            "mc_min_median_max": [
+              0.7,
+              1.1,
+              1.6
+            ],
+            "median_interval_width": 0.3,
+            "median_radius_km": 61.9,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 57 of 176 cells known, 7 of them with an interval reaching that bin. 7325 earthquakes used, 3 without Mw and 360 below the lowest full bin excluded.",
+            "null": {
+              "at_catalogue_floor": 17,
+              "method_refused": 57,
+              "too_few_events": 45
+            }
+          },
+          "heldout": {
+            "field_minus_scalar": {
+              "high": 0.06,
+              "low": 0.0357,
+              "mean": 0.0484,
+              "n_blocks": 27,
+              "n_events": 5448
+            },
+            "field_model": {
+              "b": 0.8913,
+              "delta_m": 0.1,
+              "lowest_bin": 0.6,
+              "offset": 0.0806,
+              "sigma": 0.2389
+            },
+            "later_field_minus_scalar": {
+              "high": 0.0536,
+              "low": 0.0287,
+              "mean": 0.0411,
+              "n_blocks": 27,
+              "n_events": 4251
+            },
+            "n_later": 10005,
+            "n_later_in_known_cells": 5448,
+            "scalar_model": {
+              "b": 0.8234,
+              "delta_m": 0.1,
+              "lowest_bin": 0.6,
+              "offset": 0.973,
+              "sigma": 0.2926
+            },
+            "shuffled_minus_scalar": {
+              "high": -0.226,
+              "low": -0.2744,
+              "mean": -0.2486,
+              "n_blocks": 27,
+              "n_events": 5448
+            },
+            "xt_minus_field": {
+              "high": 0.0023,
+              "low": -0.005,
+              "mean": -0.0009,
+              "n_blocks": 27,
+              "n_events": 5448
+            }
+          },
+          "later_field": {
+            "cells": 176,
+            "known": 65,
+            "mc_min_median_max": [
+              0.7,
+              0.9,
+              1.7
+            ],
+            "median_interval_width": 0.3,
+            "median_radius_km": 62.5,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 65 of 176 cells known, 15 of them with an interval reaching that bin. 10005 earthquakes used, 3 without Mw and 507 below the lowest full bin excluded.",
+            "null": {
+              "at_catalogue_floor": 14,
+              "method_refused": 48,
+              "too_few_events": 49
+            }
+          },
+          "scalar_mc": 1.8
+        },
+        "maximum_curvature": {
+          "cell_error": {
+            "field": 0.157,
+            "n_cells": 100,
+            "scalar": 0.366
+          },
+          "field": {
+            "cells": 176,
+            "known": 110,
+            "mc_min_median_max": [
+              0.9,
+              1.3,
+              2.4
+            ],
+            "median_interval_width": 0.5,
+            "median_radius_km": 67.0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 110 of 176 cells known, 18 of them with an interval reaching that bin. 7325 earthquakes used, 3 without Mw and 360 below the lowest full bin excluded.",
+            "null": {
+              "at_catalogue_floor": 21,
+              "too_few_events": 45
+            }
+          },
+          "heldout": {
+            "field_minus_scalar": {
+              "high": 0.1007,
+              "low": 0.0784,
+              "mean": 0.0894,
+              "n_blocks": 27,
+              "n_events": 8583
+            },
+            "field_model": {
+              "b": 0.9376,
+              "delta_m": 0.1,
+              "lowest_bin": 0.6,
+              "offset": 0.308,
+              "sigma": 0.2321
+            },
+            "later_field_minus_scalar": {
+              "high": 0.1095,
+              "low": 0.0831,
+              "mean": 0.0973,
+              "n_blocks": 27,
+              "n_events": 8031
+            },
+            "n_later": 10005,
+            "n_later_in_known_cells": 8583,
+            "scalar_model": {
+              "b": 0.9575,
+              "delta_m": 0.1,
+              "lowest_bin": 0.6,
+              "offset": -0.1167,
+              "sigma": 0.509
+            },
+            "shuffled_minus_scalar": {
+              "high": -0.8501,
+              "low": -0.9695,
+              "mean": -0.9089,
+              "n_blocks": 27,
+              "n_events": 8583
+            },
+            "xt_minus_field": {
+              "high": 0.0017,
+              "low": -0.001,
+              "mean": 0.0002,
+              "n_blocks": 27,
+              "n_events": 8583
+            }
+          },
+          "later_field": {
+            "cells": 176,
+            "known": 108,
+            "mc_min_median_max": [
+              0.9,
+              1.3,
+              2.4
+            ],
+            "median_interval_width": 0.5,
+            "median_radius_km": 68.5,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 108 of 176 cells known, 22 of them with an interval reaching that bin. 10005 earthquakes used, 3 without Mw and 507 below the lowest full bin excluded.",
+            "null": {
+              "at_catalogue_floor": 19,
+              "too_few_events": 49
+            }
+          },
+          "scalar_mc": 1.0
+        }
+      }
+    },
+    "california-2018-2019": {
+      "b_early": {
+        "aki": {
+          "b": 1.233,
+          "mc": 3.3,
+          "n": 127,
+          "sigma": 0.107
+        },
+        "b_positive_dm0.1": {
+          "b": 1.376,
+          "n": 66,
+          "sigma": 0.163
+        },
+        "b_positive_dm0.2": {
+          "b": 1.511,
+          "n": 52,
+          "sigma": 0.222
+        }
+      },
+      "b_later": {
+        "aki": {
+          "b": 1.069,
+          "mc": 3.3,
+          "n": 782,
+          "sigma": 0.037
+        },
+        "b_positive_dm0.1": {
+          "b": 1.249,
+          "n": 465,
+          "sigma": 0.058
+        },
+        "b_positive_dm0.2": {
+          "b": 1.342,
+          "n": 371,
+          "sigma": 0.076
+        }
+      },
+      "catalog": "fixture-comcat-california-2018-2019-m3",
+      "early": [
+        "2018-01-01T00:00:00+00:00",
+        "2019-07-04T00:00:00+00:00"
+      ],
+      "later": [
+        "2019-07-04T00:00:00+00:00",
+        "2020-01-01T00:00:00+00:00"
+      ],
+      "methods": {
+        "b_value_stability": {
+          "field": {
+            "cells": 176,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 0 of 176 cells known, 0 of them with an interval reaching that bin. 201 earthquakes used, 0 without Mw and 18 below the lowest full bin excluded.",
+            "null": {
+              "method_refused": 7,
+              "too_few_events": 169
+            }
+          },
+          "heldout": "no regional scalar: the estimator refused",
+          "later_field": {
+            "cells": 176,
+            "known": 3,
+            "mc_min_median_max": [
+              3.2,
+              3.2,
+              3.3
+            ],
+            "median_interval_width": 0.3,
+            "median_radius_km": 50.5,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 3 of 176 cells known, 3 of them with an interval reaching that bin. 1134 earthquakes used, 0 without Mw and 80 below the lowest full bin excluded.",
+            "null": {
+              "at_catalogue_floor": 6,
+              "method_refused": 10,
+              "too_few_events": 157
+            }
+          },
+          "scalar_mc": null
+        },
+        "maximum_curvature": {
+          "cell_error": null,
+          "field": {
+            "cells": 176,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 0 of 176 cells known, 0 of them with an interval reaching that bin. 201 earthquakes used, 0 without Mw and 18 below the lowest full bin excluded.",
+            "null": {
+              "at_catalogue_floor": 7,
+              "too_few_events": 169
+            }
+          },
+          "heldout": "not computed: too few events in resolved cells to compare: 0 earlier (need 50), 0 later (need 20)",
+          "later_field": {
+            "cells": 176,
+            "known": 5,
+            "mc_min_median_max": [
+              3.4,
+              3.5,
+              3.7
+            ],
+            "median_interval_width": 0.4,
+            "median_radius_km": 55.9,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 5 of 176 cells known, 5 of them with an interval reaching that bin. 1134 earthquakes used, 0 without Mw and 80 below the lowest full bin excluded.",
+            "null": {
+              "at_catalogue_floor": 14,
+              "too_few_events": 157
+            }
+          },
+          "scalar_mc": 3.3
+        }
+      }
+    },
+    "nepal-gorkha": {
+      "b_early": {
+        "aki": {
+          "b": 1.439,
+          "mc": 5.1,
+          "n": 54,
+          "sigma": 0.232
+        },
+        "b_positive_dm0.1": {
+          "b": 1.23,
+          "n": 130,
+          "sigma": 0.102
+        },
+        "b_positive_dm0.2": {
+          "b": 1.364,
+          "n": 107,
+          "sigma": 0.139
+        }
+      },
+      "b_later": {
+        "aki": {
+          "b": 1.032,
+          "mc": 5.1,
+          "n": 55,
+          "sigma": 0.18
+        },
+        "b_positive_dm0.1": {
+          "b": 1.359,
+          "n": 101,
+          "sigma": 0.163
+        },
+        "b_positive_dm0.2": {
+          "b": 1.629,
+          "n": 86,
+          "sigma": 0.264
+        }
+      },
+      "catalog": "aftershock-fixture-gorkha",
+      "early": [
+        "2005-01-01T00:00:00+00:00",
+        "2015-04-25T06:11:00+00:00"
+      ],
+      "later": [
+        "2015-04-25T06:11:00+00:00",
+        "2015-06-10T00:00:00+00:00"
+      ],
+      "methods": {
+        "b_value_stability": {
+          "field": {
+            "cells": 45,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 307 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded.",
+            "null": {
+              "method_refused": 39,
+              "too_few_events": 6
+            }
+          },
+          "heldout": "no regional scalar: the estimator refused",
+          "later_field": {
+            "cells": 45,
+            "known": 1,
+            "mc_min_median_max": [
+              4.4,
+              4.4,
+              4.4
+            ],
+            "median_interval_width": 0.2,
+            "median_radius_km": 177.1,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 1 of 45 cells known, 1 of them with an interval reaching that bin. 255 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "null": {
+              "method_refused": 26,
+              "too_few_events": 18
+            }
+          },
+          "scalar_mc": null
+        },
+        "maximum_curvature": {
+          "cell_error": {
+            "field": 0.3056,
+            "n_cells": 18,
+            "scalar": 0.2111
+          },
+          "field": {
+            "cells": 45,
+            "known": 28,
+            "mc_min_median_max": [
+              4.6,
+              4.8,
+              5.1
+            ],
+            "median_interval_width": 0.65,
+            "median_radius_km": 293.0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 28 of 45 cells known, 27 of them with an interval reaching that bin. 307 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded.",
+            "null": {
+              "at_catalogue_floor": 11,
+              "too_few_events": 6
+            }
+          },
+          "heldout": {
+            "field_minus_scalar": {
+              "high": -0.009,
+              "low": -0.2025,
+              "mean": -0.1457,
+              "n_blocks": 33,
+              "n_events": 225
+            },
+            "field_model": {
+              "b": 1.6568,
+              "delta_m": 0.1,
+              "lowest_bin": 4.3,
+              "offset": -0.0991,
+              "sigma": 0.4621
+            },
+            "later_field_minus_scalar": {
+              "high": 0.0274,
+              "low": -0.0591,
+              "mean": -0.0199,
+              "n_blocks": 33,
+              "n_events": 224
+            },
+            "n_later": 255,
+            "n_later_in_known_cells": 225,
+            "scalar_model": {
+              "b": 1.8078,
+              "delta_m": 0.1,
+              "lowest_bin": 4.3,
+              "offset": 0.057,
+              "sigma": 0.3979
+            },
+            "shuffled_minus_scalar": {
+              "high": -0.0221,
+              "low": -0.1136,
+              "mean": -0.0819,
+              "n_blocks": 33,
+              "n_events": 225
+            },
+            "xt_minus_field": {
+              "high": 0.0432,
+              "low": 0.0,
+              "mean": 0.0196,
+              "n_blocks": 33,
+              "n_events": 225
+            }
+          },
+          "later_field": {
+            "cells": 45,
+            "known": 27,
+            "mc_min_median_max": [
+              4.6,
+              4.8,
+              5.1
+            ],
+            "median_interval_width": 0.5,
+            "median_radius_km": 207.2,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 27 of 45 cells known, 0 of them with an interval reaching that bin. 255 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "null": {
+              "too_few_events": 18
+            }
+          },
+          "scalar_mc": 5.1
+        }
+      }
+    },
+    "nepal-quiet": {
+      "b_early": {
+        "aki": {
+          "b": 1.021,
+          "mc": 4.5,
+          "n": 158,
+          "sigma": 0.064
+        },
+        "b_positive_dm0.1": {
+          "b": 1.242,
+          "n": 94,
+          "sigma": 0.124
+        },
+        "b_positive_dm0.2": {
+          "b": 1.395,
+          "n": 78,
+          "sigma": 0.173
+        }
+      },
+      "b_later": {
+        "aki": {
+          "b": 0.902,
+          "mc": 4.5,
+          "n": 70,
+          "sigma": 0.08
+        },
+        "b_positive_dm0.1": "b-positive needs >= 30 positive differences, have 22",
+        "b_positive_dm0.2": "b-positive needs >= 30 positive differences, have 17"
+      },
+      "catalog": "aftershock-fixture-gorkha",
+      "early": [
+        "2005-01-01T00:00:00+00:00",
+        "2011-01-01T00:00:00+00:00"
+      ],
+      "later": [
+        "2011-01-01T00:00:00+00:00",
+        "2015-04-25T00:00:00+00:00"
+      ],
+      "methods": {
+        "b_value_stability": {
+          "field": {
+            "cells": 45,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 224 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded.",
+            "null": {
+              "method_refused": 21,
+              "too_few_events": 24
+            }
+          },
+          "heldout": "no regional scalar: the estimator refused",
+          "later_field": {
+            "cells": 45,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 83 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "null": {
+              "too_few_events": 45
+            }
+          },
+          "scalar_mc": null
+        },
+        "maximum_curvature": {
+          "cell_error": null,
+          "field": {
+            "cells": 45,
+            "known": 1,
+            "mc_min_median_max": [
+              5.1,
+              5.1,
+              5.1
+            ],
+            "median_interval_width": 0.7,
+            "median_radius_km": 276.3,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 1 of 45 cells known, 1 of them with an interval reaching that bin. 224 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded.",
+            "null": {
+              "at_catalogue_floor": 20,
+              "too_few_events": 24
+            }
+          },
+          "heldout": "not computed: too few events in resolved cells to compare: 0 earlier (need 50), 0 later (need 20)",
+          "later_field": {
+            "cells": 45,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 83 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "null": {
+              "too_few_events": 45
+            }
+          },
+          "scalar_mc": 4.5
+        }
+      }
+    },
+    "turkiye-kahramanmaras": {
+      "b_early": {
+        "aki": {
+          "b": 1.533,
+          "mc": 4.8,
+          "n": 66,
+          "sigma": 0.215
+        },
+        "b_positive_dm0.1": {
+          "b": 1.443,
+          "n": 67,
+          "sigma": 0.194
+        },
+        "b_positive_dm0.2": {
+          "b": 1.586,
+          "n": 52,
+          "sigma": 0.275
+        }
+      },
+      "b_later": {
+        "aki": {
+          "b": 1.651,
+          "mc": 4.8,
+          "n": 208,
+          "sigma": 0.17
+        },
+        "b_positive_dm0.1": {
+          "b": 1.916,
+          "n": 198,
+          "sigma": 0.141
+        },
+        "b_positive_dm0.2": {
+          "b": 2.162,
+          "n": 140,
+          "sigma": 0.22
+        }
+      },
+      "catalog": "aftershock-fixture-kahramanmaras",
+      "early": [
+        "2013-01-01T00:00:00+00:00",
+        "2023-02-06T01:17:00+00:00"
+      ],
+      "later": [
+        "2023-02-06T01:17:00+00:00",
+        "2023-03-20T00:00:00+00:00"
+      ],
+      "methods": {
+        "b_value_stability": {
+          "field": {
+            "cells": 35,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 187 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded.",
+            "null": {
+              "method_refused": 30,
+              "too_few_events": 5
+            }
+          },
+          "heldout": "no regional scalar: the estimator refused",
+          "later_field": {
+            "cells": 35,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 473 earthquakes used, 0 without Mw and 26 below the lowest full bin excluded.",
+            "null": {
+              "method_refused": 31,
+              "too_few_events": 4
+            }
+          },
+          "scalar_mc": null
+        },
+        "maximum_curvature": {
+          "cell_error": {
+            "field": 0.0655,
+            "n_cells": 29,
+            "scalar": 0.0862
+          },
+          "field": {
+            "cells": 35,
+            "known": 30,
+            "mc_min_median_max": [
+              4.8,
+              4.8,
+              4.9
+            ],
+            "median_interval_width": 0.4,
+            "median_radius_km": 242.1,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 30 of 35 cells known, 0 of them with an interval reaching that bin. 187 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded.",
+            "null": {
+              "too_few_events": 5
+            }
+          },
+          "heldout": {
+            "field_minus_scalar": {
+              "high": 0.0136,
+              "low": -0.0839,
+              "mean": -0.054,
+              "n_blocks": 39,
+              "n_events": 464
+            },
+            "field_model": {
+              "b": 1.5761,
+              "delta_m": 0.1,
+              "lowest_bin": 4.3,
+              "offset": 0.354,
+              "sigma": 0.1154
+            },
+            "later_field_minus_scalar": {
+              "high": -0.0055,
+              "low": -0.1134,
+              "mean": -0.0403,
+              "n_blocks": 39,
+              "n_events": 464
+            },
+            "n_later": 473,
+            "n_later_in_known_cells": 464,
+            "scalar_model": {
+              "b": 1.5743,
+              "delta_m": 0.1,
+              "lowest_bin": 4.3,
+              "offset": 0.3066,
+              "sigma": 0.1155
+            },
+            "shuffled_minus_scalar": {
+              "high": -0.0243,
+              "low": -0.035,
+              "mean": -0.032,
+              "n_blocks": 39,
+              "n_events": 464
+            },
+            "xt_minus_field": {
+              "high": 0.0076,
+              "low": 0.0,
+              "mean": 0.0045,
+              "n_blocks": 39,
+              "n_events": 464
+            }
+          },
+          "later_field": {
+            "cells": 35,
+            "known": 31,
+            "mc_min_median_max": [
+              4.7,
+              4.9,
+              5.1
+            ],
+            "median_interval_width": 0.3,
+            "median_radius_km": 172.6,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 31 of 35 cells known, 0 of them with an interval reaching that bin. 473 earthquakes used, 0 without Mw and 26 below the lowest full bin excluded.",
+            "null": {
+              "too_few_events": 4
+            }
+          },
+          "scalar_mc": 4.8
+        }
+      }
+    },
+    "turkiye-quiet": {
+      "b_early": {
+        "aki": {
+          "b": 1.475,
+          "mc": 4.9,
+          "n": 36,
+          "sigma": 0.314
+        },
+        "b_positive_dm0.1": {
+          "b": 1.421,
+          "n": 48,
+          "sigma": 0.247
+        },
+        "b_positive_dm0.2": {
+          "b": 1.44,
+          "n": 35,
+          "sigma": 0.315
+        }
+      },
+      "b_later": {
+        "aki": {
+          "b": 1.737,
+          "mc": 4.9,
+          "n": 10,
+          "sigma": 0.373
+        },
+        "b_positive_dm0.1": "b-positive needs >= 30 positive differences, have 13",
+        "b_positive_dm0.2": "b-positive needs >= 30 positive differences, have 11"
+      },
+      "catalog": "aftershock-fixture-kahramanmaras",
+      "early": [
+        "2013-01-01T00:00:00+00:00",
+        "2021-01-01T00:00:00+00:00"
+      ],
+      "later": [
+        "2021-01-01T00:00:00+00:00",
+        "2023-02-06T00:00:00+00:00"
+      ],
+      "methods": {
+        "b_value_stability": {
+          "field": {
+            "cells": 35,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 140 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded.",
+            "null": {
+              "method_refused": 25,
+              "too_few_events": 10
+            }
+          },
+          "heldout": "no regional scalar: the estimator refused",
+          "later_field": {
+            "cells": 35,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 47 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "null": {
+              "too_few_events": 35
+            }
+          },
+          "scalar_mc": null
+        },
+        "maximum_curvature": {
+          "cell_error": null,
+          "field": {
+            "cells": 35,
+            "known": 25,
+            "mc_min_median_max": [
+              4.8,
+              4.9,
+              4.9
+            ],
+            "median_interval_width": 0.3,
+            "median_radius_km": 273.2,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 25 of 35 cells known, 0 of them with an interval reaching that bin. 140 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded.",
+            "null": {
+              "too_few_events": 10
+            }
+          },
+          "heldout": {
+            "field_minus_scalar": {
+              "high": 0.0459,
+              "low": -0.0442,
+              "mean": -0.0025,
+              "n_blocks": 19,
+              "n_events": 42
+            },
+            "field_model": {
+              "b": 1.5453,
+              "delta_m": 0.1,
+              "lowest_bin": 4.3,
+              "offset": 0.3495,
+              "sigma": 0.1398
+            },
+            "later_field_minus_scalar": null,
+            "n_later": 47,
+            "n_later_in_known_cells": 42,
+            "scalar_model": {
+              "b": 1.527,
+              "delta_m": 0.1,
+              "lowest_bin": 4.3,
+              "offset": 0.3838,
+              "sigma": 0.1272
+            },
+            "shuffled_minus_scalar": {
+              "high": -0.0031,
+              "low": -0.0467,
+              "mean": -0.0232,
+              "n_blocks": 19,
+              "n_events": 42
+            },
+            "xt_minus_field": {
+              "high": 0.0,
+              "low": 0.0,
+              "mean": 0.0,
+              "n_blocks": 19,
+              "n_events": 42
+            }
+          },
+          "later_field": {
+            "cells": 35,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 47 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "null": {
+              "too_few_events": 35
+            }
+          },
+          "scalar_mc": 4.9
+        }
+      }
+    }
+  }
+}

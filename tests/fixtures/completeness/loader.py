@@ -20,30 +20,39 @@ FIXTURE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = FIXTURE_DIR.parents[2]
 
 
-def california_2017() -> Catalog:
-    """ComCat M >= 0.5, 2017. The digest is checked before the payload is parsed."""
+def _comcat(name: str) -> Catalog:
+    """One committed ComCat slice. The digest is checked before the payload is parsed."""
     meta = json.loads((FIXTURE_DIR / "provenance.json").read_text(encoding="utf-8"))
-    packed = (FIXTURE_DIR / meta["file"]).read_bytes()
-    if sha256_hex(packed) != meta["sha256"]:
-        msg = f"{meta['file']} does not match its recorded sha256 (edited by hand?)"
+    record = meta["files"][name]
+    packed = (FIXTURE_DIR / name).read_bytes()
+    if sha256_hex(packed) != record["sha256"]:
+        msg = f"{name} does not match its recorded sha256 (edited by hand?)"
         raise ValueError(msg)
     provenance = Provenance(
         source=meta["source"],
-        source_url=meta["source_url"],
-        retrieved_at=meta["retrieved_at"],
-        sha256=meta["sha256_uncompressed"],
+        source_url=record["source_url"],
+        retrieved_at=record["retrieved_at"],
+        sha256=record["sha256_uncompressed"],
         licence=meta["licence"],
         adapter_version=meta["adapter_version"],
     )
     events = parse_comcat_geojson(gzip.decompress(packed), provenance=provenance)
     return Catalog(
-        id="fixture-comcat-california-2017-m0.5",
+        id=f"fixture-{name.removesuffix('.geojson.gz')}",
         events=tuple(homogenise(events, policy=MagnitudePolicy.NETWORK_PREFERRED_AS_MW)),
         sources=(meta["source"],),
         built_at=provenance.retrieved_at,
         builder_version="tests.fixtures.completeness.loader",
         notes="reported ml/md taken as Mw-equivalent (ADR-0019)",
     )
+
+
+def california_2017() -> Catalog:
+    return _comcat("comcat-california-2017-m0.5.geojson.gz")
+
+
+def ridgecrest_2019() -> Catalog:
+    return _comcat("comcat-ridgecrest-2019-14d-m1.5.geojson.gz")
 
 
 def california_2018_2019() -> Catalog:
