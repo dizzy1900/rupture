@@ -17,6 +17,7 @@ the time argument untested; its settings were in turn committed before it was ru
 
 from __future__ import annotations
 
+import functools
 import json
 import sys
 from collections.abc import Callable
@@ -28,6 +29,7 @@ from typing import Any
 import numpy as np
 
 from rupture.domain import Catalog, EventType, MagnitudeType, McMethod
+from rupture.domain.completeness import HELMSTETTER_2006, StaiCoefficients
 from rupture.domain.completeness_field import CompletenessField
 from rupture.domain.completeness_xt import compose_completeness
 from rupture.pipelines.b_positive import b_positive_pooled
@@ -41,6 +43,7 @@ from rupture.pipelines.completeness import (
 from rupture.pipelines.completeness_field import FieldConfig, estimate_completeness_field
 from rupture.pipelines.completeness_validation import (
     SYNTHETIC_START,
+    MagnitudeModel,
     StepTruth,
     block_bootstrap,
     fit_magnitude_model,
@@ -287,29 +290,43 @@ def compare(c: Comparison) -> dict[str, Any]:
     return out
 
 
-def ridgecrest() -> dict[str, Any]:
+@functools.cache
+def _california_background(
+    start: datetime, end: datetime
+) -> tuple[CompletenessField, MagnitudeModel]:
+    """The 2017 field, and the detection model fitted to the 2017 events in its known cells."""
+    cat = loader.california_2017()
+    field = estimate_completeness_field(
+        cat, window_start=start, window_end=end, area=CALIFORNIA, config=DENSE
+    )
+    lookup = {(c.lon, c.lat): c.mc for c in field.cells}
+    seen = [
+        (e.mw, lookup.get((e.longitude // 0.5 * 0.5, e.latitude // 0.5 * 0.5)))
+        for e in cat.events
+        if e.mw is not None and e.mw >= 0.55
+    ]
+    known = [(m, mc) for m, mc in seen if mc is not None]
+    model = fit_magnitude_model(
+        bin_magnitudes([m for m, _ in known]), np.array([mc for _, mc in known]), lowest_bin=0.6
+    )
+    return field, model
+
+
+def ridgecrest(
+    *, coefficients: StaiCoefficients = HELMSTETTER_2006, min_trigger: float = 3.5
+) -> dict[str, Any]:
     """Does Mc(x, t) describe the first two weeks at Ridgecrest better than Mc(x) alone?
 
     Background and detection model come from 2017 only. The later slice is cut at 1.5, so the model
     is renormalised above 1.6. The third candidate is the best *constant* threshold fitted to the
     later slice itself: it has seen the answer, and Mc(x, t) has not.
     """
-    cat, later = loader.california_2017(), loader.ridgecrest_2019()
     start, end = _t("2017-01-01"), _t("2018-01-01")
     mainshock, lowest = _t("2019-07-04T17:33:49"), 1.6
-    field = estimate_completeness_field(
-        cat, window_start=start, window_end=end, area=CALIFORNIA, config=DENSE
-    )
-    xt = compose_completeness(field, later.events, min_trigger_magnitude=3.5)
-    lookup = {(c.lon, c.lat): c.mc for c in field.cells}
-
-    def background(lon: float, lat: float) -> float | None:
-        return lookup.get((lon // 0.5 * 0.5, lat // 0.5 * 0.5))
-
-    seen = [(e.mw, background(e.longitude, e.latitude)) for e in cat.events if e.mw is not None]
-    seen = [(m, mc) for m, mc in seen if mc is not None and m >= 0.55]
-    model = fit_magnitude_model(
-        bin_magnitudes([m for m, _ in seen]), np.array([mc for _, mc in seen]), lowest_bin=0.6
+    later = loader.ridgecrest_2019()
+    field, model = _california_background(start, end)
+    xt = compose_completeness(
+        field, later.events, min_trigger_magnitude=min_trigger, coefficients=coefficients
     )
     rows = []
     for e in later.events:
@@ -426,10 +443,34 @@ def aki_above_field(name: str) -> dict[str, Any]:
     return out
 
 
+def curve_sensitivity() -> list[dict[str, Any]]:
+    """The Ridgecrest check with fewer triggers and a lower curve. Tuned on the scored data."""
+    rows = []
+    for min_trigger in (3.5, 5.0, 6.0):
+        for offset in (4.5, 5.0, 5.5, 6.0):
+            curve = HELMSTETTER_2006.model_copy(
+                update={"offset": offset, "citation": "sensitivity check, not a measurement"}
+            )
+            got = ridgecrest(coefficients=curve, min_trigger=min_trigger)
+            rows.append(
+                {
+                    "min_trigger": min_trigger,
+                    "offset": offset,
+                    "recorded_below_mc_xt": got["periods"]["all"]["recorded_below_mc_xt"],
+                    "xt_minus_field": {
+                        k: [v["xt_minus_field"][x] for x in ("mean", "low", "high")]
+                        for k, v in got["periods"].items()
+                    },
+                }
+            )
+    return rows
+
+
 def post_hoc() -> dict[str, Any]:
     out: dict[str, Any] = {
         "label": "exploratory: written after the held-out results had been seen",
         "SYNTHETIC_mb_lattice_bias": lattice_bias(),
+        "ridgecrest_curve_sensitivity": curve_sensitivity(),
         "california-2017_aki_above_field": aki_above_field("california-2017"),
     }
     for name in ("nepal-gorkha", "turkiye-kahramanmaras"):

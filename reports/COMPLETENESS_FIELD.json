@@ -1,5 +1,740 @@
 {
   "generated_by": "tests.fixtures.completeness.run_validation",
+  "post_hoc": {
+    "SYNTHETIC_mb_lattice_bias": [
+      {
+        "on_converted_mw": {
+          "mean_error": 0.069,
+          "sd": 0.013
+        },
+        "on_mb_then_converted": {
+          "mean_error": -0.068,
+          "sd": 0.085
+        },
+        "true_mc_mb": 4.0,
+        "true_mc_mw": 4.43
+      },
+      {
+        "on_converted_mw": {
+          "mean_error": -0.015,
+          "sd": 0.0
+        },
+        "on_mb_then_converted": {
+          "mean_error": -0.057,
+          "sd": 0.081
+        },
+        "true_mc_mb": 4.1,
+        "true_mc_mw": 4.515
+      },
+      {
+        "on_converted_mw": {
+          "mean_error": -0.1,
+          "sd": 0.0
+        },
+        "on_mb_then_converted": {
+          "mean_error": -0.057,
+          "sd": 0.087
+        },
+        "true_mc_mb": 4.2,
+        "true_mc_mw": 4.6
+      },
+      {
+        "on_converted_mw": {
+          "mean_error": -0.182,
+          "sd": 0.022
+        },
+        "on_mb_then_converted": {
+          "mean_error": -0.064,
+          "sd": 0.086
+        },
+        "true_mc_mb": 4.3,
+        "true_mc_mw": 4.685
+      },
+      {
+        "on_converted_mw": {
+          "mean_error": -0.099,
+          "sd": 0.217
+        },
+        "on_mb_then_converted": {
+          "mean_error": -0.058,
+          "sd": 0.085
+        },
+        "true_mc_mb": 4.4,
+        "true_mc_mw": 4.77
+      },
+      {
+        "on_converted_mw": {
+          "mean_error": 0.179,
+          "sd": 0.122
+        },
+        "on_mb_then_converted": {
+          "mean_error": -0.058,
+          "sd": 0.078
+        },
+        "true_mc_mb": 4.5,
+        "true_mc_mw": 4.855
+      }
+    ],
+    "california-2017_aki_above_field": {
+      "early_mc_plus_0.0": {
+        "b": 0.893,
+        "n": 3355,
+        "sigma": 0.014
+      },
+      "early_mc_plus_0.2": {
+        "b": 0.919,
+        "n": 2270,
+        "sigma": 0.018
+      },
+      "later_mc_plus_0.0": {
+        "b": 0.899,
+        "n": 4220,
+        "sigma": 0.013
+      },
+      "later_mc_plus_0.2": {
+        "b": 0.906,
+        "n": 2807,
+        "sigma": 0.015
+      }
+    },
+    "label": "exploratory: written after the held-out results had been seen",
+    "nepal-gorkha_native_mb": {
+      "b_early": {
+        "aki": {
+          "b": 1.115,
+          "mc": 4.2,
+          "n": 167,
+          "sigma": 0.062
+        },
+        "b_positive_dm0.1": {
+          "b": 1.221,
+          "n": 114,
+          "sigma": 0.092
+        },
+        "b_positive_dm0.2": {
+          "b": 1.303,
+          "n": 91,
+          "sigma": 0.111
+        }
+      },
+      "b_later": {
+        "aki": {
+          "b": 1.073,
+          "mc": 4.2,
+          "n": 185,
+          "sigma": 0.067
+        },
+        "b_positive_dm0.1": {
+          "b": 1.36,
+          "n": 96,
+          "sigma": 0.123
+        },
+        "b_positive_dm0.2": {
+          "b": 1.566,
+          "n": 79,
+          "sigma": 0.177
+        }
+      },
+      "catalog": "aftershock-fixture-gorkha/native-mb",
+      "early": [
+        "2005-01-01T00:00:00+00:00",
+        "2015-04-25T06:11:00+00:00"
+      ],
+      "later": [
+        "2015-04-25T06:11:00+00:00",
+        "2015-06-10T00:00:00+00:00"
+      ],
+      "methods": {
+        "b_value_stability": {
+          "field": {
+            "cells": 45,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha/native-mb; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.80 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 274 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
+            "null": {
+              "method_refused": 37,
+              "too_few_events": 8
+            }
+          },
+          "heldout": "no regional scalar: the estimator refused",
+          "later_field": {
+            "cells": 45,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha/native-mb; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.80 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 245 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
+            "null": {
+              "method_refused": 27,
+              "too_few_events": 18
+            }
+          },
+          "scalar_mc": null
+        },
+        "maximum_curvature": {
+          "cell_error": {
+            "field": 0.113,
+            "n_cells": 23,
+            "scalar": 0.1478
+          },
+          "field": {
+            "cells": 45,
+            "known": 37,
+            "mc_min_median_max": [
+              4.2,
+              4.2,
+              4.8
+            ],
+            "median_interval_width": 0.8,
+            "median_radius_km": 287.2,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha/native-mb; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.80 (declared); 37 of 45 cells known, 7 of them with an interval reaching that bin. 274 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
+            "null": {
+              "too_few_events": 8
+            }
+          },
+          "heldout": {
+            "field_minus_scalar": {
+              "high": -0.0279,
+              "low": -0.0656,
+              "mean": -0.0537,
+              "n_blocks": 36,
+              "n_events": 244
+            },
+            "field_model": {
+              "b": 4.4817,
+              "delta_m": 0.1,
+              "lowest_bin": 3.8,
+              "offset": -2.8711,
+              "sigma": 0.5607
+            },
+            "later_field_minus_scalar": {
+              "high": 0.058,
+              "low": -0.0854,
+              "mean": -0.0049,
+              "n_blocks": 36,
+              "n_events": 243
+            },
+            "n_later": 245,
+            "n_later_in_known_cells": 244,
+            "scalar_model": {
+              "b": 4.4817,
+              "delta_m": 0.1,
+              "lowest_bin": 3.8,
+              "offset": -2.0432,
+              "sigma": 0.4599
+            },
+            "shuffled_minus_scalar": {
+              "high": 0.0012,
+              "low": -0.077,
+              "mean": -0.0272,
+              "n_blocks": 36,
+              "n_events": 244
+            },
+            "xt_minus_field": {
+              "high": 0.0,
+              "low": 0.0,
+              "mean": 0.0,
+              "n_blocks": 36,
+              "n_events": 244
+            }
+          },
+          "later_field": {
+            "cells": 45,
+            "known": 27,
+            "mc_min_median_max": [
+              4.2,
+              4.4,
+              4.5
+            ],
+            "median_interval_width": 0.4,
+            "median_radius_km": 209.8,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha/native-mb; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.80 (declared); 27 of 45 cells known, 0 of them with an interval reaching that bin. 245 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
+            "null": {
+              "too_few_events": 18
+            }
+          },
+          "scalar_mc": 4.2
+        }
+      }
+    },
+    "ridgecrest_curve_sensitivity": [
+      {
+        "min_trigger": 3.5,
+        "offset": 4.5,
+        "recorded_below_mc_xt": 0.733,
+        "xt_minus_field": {
+          "all": [
+            -0.1379,
+            -0.4071,
+            0.207
+          ],
+          "day 0-1": [
+            -0.0686,
+            -0.0934,
+            -0.0149
+          ],
+          "day 1-3": [
+            -0.2006,
+            -0.8457,
+            0.7331
+          ],
+          "day 3-14": [
+            -0.0971,
+            -0.1314,
+            -0.0604
+          ]
+        }
+      },
+      {
+        "min_trigger": 3.5,
+        "offset": 5.0,
+        "recorded_below_mc_xt": 0.319,
+        "xt_minus_field": {
+          "all": [
+            0.2416,
+            0.0223,
+            0.4924
+          ],
+          "day 0-1": [
+            0.2239,
+            0.0096,
+            0.4007
+          ],
+          "day 1-3": [
+            0.4997,
+            0.0262,
+            1.1168
+          ],
+          "day 3-14": [
+            0.0048,
+            0.001,
+            0.0091
+          ]
+        }
+      },
+      {
+        "min_trigger": 3.5,
+        "offset": 5.5,
+        "recorded_below_mc_xt": 0.043,
+        "xt_minus_field": {
+          "all": [
+            0.1375,
+            0.0109,
+            0.2994
+          ],
+          "day 0-1": [
+            0.111,
+            0.0005,
+            0.2032
+          ],
+          "day 1-3": [
+            0.2916,
+            0.0224,
+            0.6962
+          ],
+          "day 3-14": [
+            0.0003,
+            0.0001,
+            0.0006
+          ]
+        }
+      },
+      {
+        "min_trigger": 3.5,
+        "offset": 6.0,
+        "recorded_below_mc_xt": 0.0,
+        "xt_minus_field": {
+          "all": [
+            0.0409,
+            0.0003,
+            0.1116
+          ],
+          "day 0-1": [
+            0.0261,
+            0.0,
+            0.0481
+          ],
+          "day 1-3": [
+            0.0888,
+            0.0005,
+            0.2629
+          ],
+          "day 3-14": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "min_trigger": 5.0,
+        "offset": 4.5,
+        "recorded_below_mc_xt": 0.733,
+        "xt_minus_field": {
+          "all": [
+            -0.1397,
+            -0.4083,
+            0.2045
+          ],
+          "day 0-1": [
+            -0.0698,
+            -0.0937,
+            -0.0155
+          ],
+          "day 1-3": [
+            -0.2015,
+            -0.8457,
+            0.7309
+          ],
+          "day 3-14": [
+            -0.0998,
+            -0.1334,
+            -0.0643
+          ]
+        }
+      },
+      {
+        "min_trigger": 5.0,
+        "offset": 5.0,
+        "recorded_below_mc_xt": 0.319,
+        "xt_minus_field": {
+          "all": [
+            0.2408,
+            0.0204,
+            0.4913
+          ],
+          "day 0-1": [
+            0.2232,
+            0.0084,
+            0.4005
+          ],
+          "day 1-3": [
+            0.4993,
+            0.0262,
+            1.1157
+          ],
+          "day 3-14": [
+            0.0037,
+            0.0001,
+            0.008
+          ]
+        }
+      },
+      {
+        "min_trigger": 5.0,
+        "offset": 5.5,
+        "recorded_below_mc_xt": 0.043,
+        "xt_minus_field": {
+          "all": [
+            0.1374,
+            0.0108,
+            0.2992
+          ],
+          "day 0-1": [
+            0.1108,
+            0.0002,
+            0.2031
+          ],
+          "day 1-3": [
+            0.2914,
+            0.0224,
+            0.6959
+          ],
+          "day 3-14": [
+            0.0001,
+            0.0,
+            0.0003
+          ]
+        }
+      },
+      {
+        "min_trigger": 5.0,
+        "offset": 6.0,
+        "recorded_below_mc_xt": 0.0,
+        "xt_minus_field": {
+          "all": [
+            0.0409,
+            0.0003,
+            0.1116
+          ],
+          "day 0-1": [
+            0.0261,
+            0.0,
+            0.0481
+          ],
+          "day 1-3": [
+            0.0888,
+            0.0005,
+            0.2629
+          ],
+          "day 3-14": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      {
+        "min_trigger": 6.0,
+        "offset": 4.5,
+        "recorded_below_mc_xt": 0.732,
+        "xt_minus_field": {
+          "all": [
+            -0.1405,
+            -0.4094,
+            0.2034
+          ],
+          "day 0-1": [
+            -0.0768,
+            -0.0965,
+            -0.0389
+          ],
+          "day 1-3": [
+            -0.2015,
+            -0.8457,
+            0.7309
+          ],
+          "day 3-14": [
+            -0.0998,
+            -0.1334,
+            -0.0643
+          ]
+        }
+      },
+      {
+        "min_trigger": 6.0,
+        "offset": 5.0,
+        "recorded_below_mc_xt": 0.319,
+        "xt_minus_field": {
+          "all": [
+            0.2402,
+            0.0202,
+            0.4907
+          ],
+          "day 0-1": [
+            0.218,
+            -0.0004,
+            0.3973
+          ],
+          "day 1-3": [
+            0.4992,
+            0.0262,
+            1.1156
+          ],
+          "day 3-14": [
+            0.0037,
+            0.0001,
+            0.008
+          ]
+        }
+      },
+      {
+        "min_trigger": 6.0,
+        "offset": 5.5,
+        "recorded_below_mc_xt": 0.043,
+        "xt_minus_field": {
+          "all": [
+            0.1372,
+            0.0106,
+            0.2991
+          ],
+          "day 0-1": [
+            0.1097,
+            -0.0,
+            0.2024
+          ],
+          "day 1-3": [
+            0.2914,
+            0.0224,
+            0.6959
+          ],
+          "day 3-14": [
+            0.0001,
+            0.0,
+            0.0003
+          ]
+        }
+      },
+      {
+        "min_trigger": 6.0,
+        "offset": 6.0,
+        "recorded_below_mc_xt": 0.0,
+        "xt_minus_field": {
+          "all": [
+            0.0409,
+            0.0003,
+            0.1116
+          ],
+          "day 0-1": [
+            0.026,
+            0.0,
+            0.048
+          ],
+          "day 1-3": [
+            0.0888,
+            0.0005,
+            0.2629
+          ],
+          "day 3-14": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    ],
+    "turkiye-kahramanmaras_native_mb": {
+      "b_early": {
+        "aki": {
+          "b": 2.259,
+          "mc": 4.4,
+          "n": 45,
+          "sigma": 0.315
+        },
+        "b_positive_dm0.1": {
+          "b": 1.854,
+          "n": 49,
+          "sigma": 0.234
+        },
+        "b_positive_dm0.2": {
+          "b": 2.079,
+          "n": 35,
+          "sigma": 0.337
+        }
+      },
+      "b_later": {
+        "aki": {
+          "b": 1.691,
+          "mc": 4.4,
+          "n": 176,
+          "sigma": 0.154
+        },
+        "b_positive_dm0.1": {
+          "b": 1.916,
+          "n": 158,
+          "sigma": 0.168
+        },
+        "b_positive_dm0.2": {
+          "b": 2.118,
+          "n": 110,
+          "sigma": 0.259
+        }
+      },
+      "catalog": "aftershock-fixture-kahramanmaras/native-mb",
+      "early": [
+        "2013-01-01T00:00:00+00:00",
+        "2023-02-06T01:17:00+00:00"
+      ],
+      "later": [
+        "2023-02-06T01:17:00+00:00",
+        "2023-03-20T00:00:00+00:00"
+      ],
+      "methods": {
+        "b_value_stability": {
+          "field": {
+            "cells": 35,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras/native-mb; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.80 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 149 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
+            "null": {
+              "method_refused": 27,
+              "too_few_events": 8
+            }
+          },
+          "heldout": "no regional scalar: the estimator refused",
+          "later_field": {
+            "cells": 35,
+            "known": 0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras/native-mb; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.80 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 384 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
+            "null": {
+              "method_refused": 31,
+              "too_few_events": 4
+            }
+          },
+          "scalar_mc": null
+        },
+        "maximum_curvature": {
+          "cell_error": {
+            "field": 0.0808,
+            "n_cells": 26,
+            "scalar": 0.0962
+          },
+          "field": {
+            "cells": 35,
+            "known": 27,
+            "mc_min_median_max": [
+              4.4,
+              4.4,
+              4.5
+            ],
+            "median_interval_width": 0.3,
+            "median_radius_km": 280.0,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras/native-mb; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.80 (declared); 27 of 35 cells known, 0 of them with an interval reaching that bin. 149 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
+            "null": {
+              "too_few_events": 8
+            }
+          },
+          "heldout": {
+            "field_minus_scalar": {
+              "high": -0.0001,
+              "low": -0.0159,
+              "mean": -0.0107,
+              "n_blocks": 34,
+              "n_events": 377
+            },
+            "field_model": {
+              "b": 2.5011,
+              "delta_m": 0.1,
+              "lowest_bin": 3.8,
+              "offset": 0.2017,
+              "sigma": 0.1374
+            },
+            "later_field_minus_scalar": {
+              "high": -0.0611,
+              "low": -0.1538,
+              "mean": -0.1047,
+              "n_blocks": 34,
+              "n_events": 377
+            },
+            "n_later": 384,
+            "n_later_in_known_cells": 377,
+            "scalar_model": {
+              "b": 2.4142,
+              "delta_m": 0.1,
+              "lowest_bin": 3.8,
+              "offset": 0.2182,
+              "sigma": 0.1306
+            },
+            "shuffled_minus_scalar": {
+              "high": 0.0115,
+              "low": -0.025,
+              "mean": 0.002,
+              "n_blocks": 34,
+              "n_events": 377
+            },
+            "xt_minus_field": {
+              "high": 0.0,
+              "low": 0.0,
+              "mean": 0.0,
+              "n_blocks": 34,
+              "n_events": 377
+            }
+          },
+          "later_field": {
+            "cells": 35,
+            "known": 31,
+            "mc_min_median_max": [
+              4.3,
+              4.5,
+              4.6
+            ],
+            "median_interval_width": 0.2,
+            "median_radius_km": 182.8,
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras/native-mb; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.80 (declared); 31 of 35 cells known, 0 of them with an interval reaching that bin. 384 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
+            "null": {
+              "too_few_events": 4
+            }
+          },
+          "scalar_mc": 4.4
+        }
+      }
+    }
+  },
   "real": {
     "california-2017": {
       "b_early": {
@@ -64,7 +799,7 @@
             ],
             "median_interval_width": 0.3,
             "median_radius_km": 61.9,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 57 of 176 cells known, 7 of them with an interval reaching that bin. 7325 earthquakes used, 3 without Mw and 360 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 57 of 176 cells known, 7 of them with an interval reaching that bin. 7325 earthquakes used, 3 without Mw and 360 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
             "null": {
               "at_catalogue_floor": 17,
               "method_refused": 57,
@@ -127,7 +862,7 @@
             ],
             "median_interval_width": 0.3,
             "median_radius_km": 62.5,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 65 of 176 cells known, 15 of them with an interval reaching that bin. 10005 earthquakes used, 3 without Mw and 507 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 65 of 176 cells known, 15 of them with an interval reaching that bin. 10005 earthquakes used, 3 without Mw and 507 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
             "null": {
               "at_catalogue_floor": 14,
               "method_refused": 48,
@@ -152,7 +887,7 @@
             ],
             "median_interval_width": 0.5,
             "median_radius_km": 67.0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 110 of 176 cells known, 18 of them with an interval reaching that bin. 7325 earthquakes used, 3 without Mw and 360 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 110 of 176 cells known, 18 of them with an interval reaching that bin. 7325 earthquakes used, 3 without Mw and 360 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
             "null": {
               "at_catalogue_floor": 21,
               "too_few_events": 45
@@ -214,7 +949,7 @@
             ],
             "median_interval_width": 0.5,
             "median_radius_km": 68.5,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 108 of 176 cells known, 22 of them with an interval reaching that bin. 10005 earthquakes used, 3 without Mw and 507 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2017-m0.5; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 0.60 (declared); 108 of 176 cells known, 22 of them with an interval reaching that bin. 10005 earthquakes used, 3 without Mw and 507 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
             "null": {
               "at_catalogue_floor": 19,
               "too_few_events": 49
@@ -275,7 +1010,7 @@
           "field": {
             "cells": 176,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 0 of 176 cells known, 0 of them with an interval reaching that bin. 201 earthquakes used, 0 without Mw and 18 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 0 of 176 cells known, 0 of them with an interval reaching that bin. 201 earthquakes used, 0 without Mw and 18 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
             "null": {
               "method_refused": 7,
               "too_few_events": 169
@@ -292,7 +1027,7 @@
             ],
             "median_interval_width": 0.3,
             "median_radius_km": 50.5,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 3 of 176 cells known, 3 of them with an interval reaching that bin. 1134 earthquakes used, 0 without Mw and 80 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 3 of 176 cells known, 3 of them with an interval reaching that bin. 1134 earthquakes used, 0 without Mw and 80 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
             "null": {
               "at_catalogue_floor": 6,
               "method_refused": 10,
@@ -306,7 +1041,7 @@
           "field": {
             "cells": 176,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 0 of 176 cells known, 0 of them with an interval reaching that bin. 201 earthquakes used, 0 without Mw and 18 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 0 of 176 cells known, 0 of them with an interval reaching that bin. 201 earthquakes used, 0 without Mw and 18 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
             "null": {
               "at_catalogue_floor": 7,
               "too_few_events": 169
@@ -323,7 +1058,7 @@
             ],
             "median_interval_width": 0.4,
             "median_radius_km": 55.9,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 5 of 176 cells known, 5 of them with an interval reaching that bin. 1134 earthquakes used, 0 without Mw and 80 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue fixture-comcat-california-2018-2019-m3; nearest 150 events within 100 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 3.10 (declared); 5 of 176 cells known, 5 of them with an interval reaching that bin. 1134 earthquakes used, 0 without Mw and 80 below the lowest full bin excluded; 0 of those used have an Mw converted from mb or Ms.",
             "null": {
               "at_catalogue_floor": 14,
               "too_few_events": 157
@@ -384,7 +1119,7 @@
           "field": {
             "cells": 45,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 307 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 307 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded; 274 of those used have an Mw converted from mb or Ms.",
             "null": {
               "method_refused": 39,
               "too_few_events": 6
@@ -401,7 +1136,7 @@
             ],
             "median_interval_width": 0.2,
             "median_radius_km": 177.1,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 1 of 45 cells known, 1 of them with an interval reaching that bin. 255 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 1 of 45 cells known, 1 of them with an interval reaching that bin. 255 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 245 of those used have an Mw converted from mb or Ms.",
             "null": {
               "method_refused": 26,
               "too_few_events": 18
@@ -425,7 +1160,7 @@
             ],
             "median_interval_width": 0.65,
             "median_radius_km": 293.0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 28 of 45 cells known, 27 of them with an interval reaching that bin. 307 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 28 of 45 cells known, 27 of them with an interval reaching that bin. 307 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded; 274 of those used have an Mw converted from mb or Ms.",
             "null": {
               "at_catalogue_floor": 11,
               "too_few_events": 6
@@ -487,7 +1222,7 @@
             ],
             "median_interval_width": 0.5,
             "median_radius_km": 207.2,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 27 of 45 cells known, 0 of them with an interval reaching that bin. 255 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 27 of 45 cells known, 0 of them with an interval reaching that bin. 255 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 245 of those used have an Mw converted from mb or Ms.",
             "null": {
               "too_few_events": 18
             }
@@ -539,7 +1274,7 @@
           "field": {
             "cells": 45,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 224 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 224 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded; 193 of those used have an Mw converted from mb or Ms.",
             "null": {
               "method_refused": 21,
               "too_few_events": 24
@@ -549,7 +1284,7 @@
           "later_field": {
             "cells": 45,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 83 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 83 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 81 of those used have an Mw converted from mb or Ms.",
             "null": {
               "too_few_events": 45
             }
@@ -568,7 +1303,7 @@
             ],
             "median_interval_width": 0.7,
             "median_radius_km": 276.3,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 1 of 45 cells known, 1 of them with an interval reaching that bin. 224 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 1 of 45 cells known, 1 of them with an interval reaching that bin. 224 earthquakes used, 3 without Mw and 0 below the lowest full bin excluded; 193 of those used have an Mw converted from mb or Ms.",
             "null": {
               "at_catalogue_floor": 20,
               "too_few_events": 24
@@ -578,7 +1313,7 @@
           "later_field": {
             "cells": 45,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 83 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-gorkha; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 45 cells known, 0 of them with an interval reaching that bin. 83 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 81 of those used have an Mw converted from mb or Ms.",
             "null": {
               "too_few_events": 45
             }
@@ -638,7 +1373,7 @@
           "field": {
             "cells": 35,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 187 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 187 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded; 149 of those used have an Mw converted from mb or Ms.",
             "null": {
               "method_refused": 30,
               "too_few_events": 5
@@ -648,7 +1383,7 @@
           "later_field": {
             "cells": 35,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 473 earthquakes used, 0 without Mw and 26 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 473 earthquakes used, 0 without Mw and 26 below the lowest full bin excluded; 384 of those used have an Mw converted from mb or Ms.",
             "null": {
               "method_refused": 31,
               "too_few_events": 4
@@ -672,7 +1407,7 @@
             ],
             "median_interval_width": 0.4,
             "median_radius_km": 242.1,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 30 of 35 cells known, 0 of them with an interval reaching that bin. 187 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 30 of 35 cells known, 0 of them with an interval reaching that bin. 187 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded; 149 of those used have an Mw converted from mb or Ms.",
             "null": {
               "too_few_events": 5
             }
@@ -733,7 +1468,7 @@
             ],
             "median_interval_width": 0.3,
             "median_radius_km": 172.6,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 31 of 35 cells known, 0 of them with an interval reaching that bin. 473 earthquakes used, 0 without Mw and 26 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 31 of 35 cells known, 0 of them with an interval reaching that bin. 473 earthquakes used, 0 without Mw and 26 below the lowest full bin excluded; 384 of those used have an Mw converted from mb or Ms.",
             "null": {
               "too_few_events": 4
             }
@@ -785,7 +1520,7 @@
           "field": {
             "cells": 35,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 140 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 140 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded; 112 of those used have an Mw converted from mb or Ms.",
             "null": {
               "method_refused": 25,
               "too_few_events": 10
@@ -795,7 +1530,7 @@
           "later_field": {
             "cells": 35,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 47 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 47 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 37 of those used have an Mw converted from mb or Ms.",
             "null": {
               "too_few_events": 35
             }
@@ -814,7 +1549,7 @@
             ],
             "median_interval_width": 0.3,
             "median_radius_km": 273.2,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 25 of 35 cells known, 0 of them with an interval reaching that bin. 140 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 25 of 35 cells known, 0 of them with an interval reaching that bin. 140 earthquakes used, 2 without Mw and 2 below the lowest full bin excluded; 112 of those used have an Mw converted from mb or Ms.",
             "null": {
               "too_few_events": 10
             }
@@ -862,7 +1597,7 @@
           "later_field": {
             "cells": 35,
             "known": 0,
-            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 47 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded.",
+            "notes": "catalogue-derived Mc(x) (ADR-0074), circular: completeness is inferred from the catalogue in question, not from stations. Catalogue aftershock-fixture-kahramanmaras; nearest 100 events within 300 km of the cell centre, minimum 50; 200 iid bootstrap replicates, 95% percentile interval, seed 0; bins 0.1; lowest full bin 4.30 (declared); 0 of 35 cells known, 0 of them with an interval reaching that bin. 47 earthquakes used, 0 without Mw and 0 below the lowest full bin excluded; 37 of those used have an Mw converted from mb or Ms.",
             "null": {
               "too_few_events": 35
             }
@@ -870,6 +1605,350 @@
           "scalar_mc": 4.9
         }
       }
+    }
+  },
+  "ridgecrest": {
+    "background_window": [
+      "2017-01-01T00:00:00+00:00",
+      "2018-01-01T00:00:00+00:00"
+    ],
+    "constant_fitted_to_the_later_slice": {
+      "b": 1.2456,
+      "delta_m": 0.1,
+      "lowest_bin": 1.6,
+      "offset": -3.0,
+      "sigma": 1.5184
+    },
+    "model_from_2017": {
+      "b": 0.9688,
+      "delta_m": 0.1,
+      "lowest_bin": 1.6,
+      "offset": 0.3561,
+      "sigma": 0.2754
+    },
+    "n_earthquakes_without_mw": 1,
+    "periods": {
+      "all": {
+        "median_background_mc": 1.0,
+        "median_mc_xt": 2.37,
+        "n": 9782,
+        "recorded_below_mc_xt": 0.733,
+        "xt_minus_field": {
+          "high": 0.207,
+          "low": -0.4071,
+          "mean": -0.1379,
+          "n_blocks": 54,
+          "n_events": 9782
+        },
+        "xt_minus_hindsight_constant": {
+          "high": 0.0986,
+          "low": -0.4491,
+          "mean": -0.2106,
+          "n_blocks": 54,
+          "n_events": 9782
+        }
+      },
+      "day 0-1": {
+        "median_background_mc": 1.0,
+        "median_mc_xt": 2.35,
+        "n": 1145,
+        "recorded_below_mc_xt": 0.711,
+        "xt_minus_field": {
+          "high": -0.0149,
+          "low": -0.0934,
+          "mean": -0.0686,
+          "n_blocks": 4,
+          "n_events": 1145
+        },
+        "xt_minus_hindsight_constant": {
+          "high": 0.0103,
+          "low": -0.2756,
+          "mean": -0.1644,
+          "n_blocks": 4,
+          "n_events": 1145
+        }
+      },
+      "day 1-3": {
+        "median_background_mc": 1.0,
+        "median_mc_xt": 2.8,
+        "n": 4173,
+        "recorded_below_mc_xt": 0.848,
+        "xt_minus_field": {
+          "high": 0.7331,
+          "low": -0.8457,
+          "mean": -0.2006,
+          "n_blocks": 8,
+          "n_events": 4173
+        },
+        "xt_minus_hindsight_constant": {
+          "high": 0.2957,
+          "low": -0.8872,
+          "mean": -0.3955,
+          "n_blocks": 8,
+          "n_events": 4173
+        }
+      },
+      "day 3-14": {
+        "median_background_mc": 1.0,
+        "median_mc_xt": 2.09,
+        "n": 4464,
+        "recorded_below_mc_xt": 0.632,
+        "xt_minus_field": {
+          "high": -0.0604,
+          "low": -0.1314,
+          "mean": -0.0971,
+          "n_blocks": 42,
+          "n_events": 4464
+        },
+        "xt_minus_hindsight_constant": {
+          "high": -0.01,
+          "low": -0.0866,
+          "mean": -0.0495,
+          "n_blocks": 42,
+          "n_events": 4464
+        }
+      }
+    },
+    "scored_from": "2019-07-04T17:33:49+00:00",
+    "triggers": 381
+  },
+  "synthetic": {
+    "label": "SYNTHETIC",
+    "rows": [
+      {
+        "detection_sigma": 0.0,
+        "method": "maximum_curvature",
+        "n_nearest": 75,
+        "one_side": {
+          "cells": 540,
+          "coverage": 0.0,
+          "known": 538,
+          "mean_abs_error": 0.244,
+          "mean_error": 0.244
+        },
+        "straddling": {
+          "cells": 100,
+          "coverage": 0.62,
+          "known": 100,
+          "mean_abs_error": 0.627,
+          "mean_error": -0.489
+        }
+      },
+      {
+        "detection_sigma": 0.0,
+        "method": "maximum_curvature",
+        "n_nearest": 150,
+        "one_side": {
+          "cells": 400,
+          "coverage": 0.0,
+          "known": 398,
+          "mean_abs_error": 0.238,
+          "mean_error": 0.238
+        },
+        "straddling": {
+          "cells": 240,
+          "coverage": 0.087,
+          "known": 240,
+          "mean_abs_error": 0.414,
+          "mean_error": -0.102
+        }
+      },
+      {
+        "detection_sigma": 0.0,
+        "method": "maximum_curvature",
+        "n_nearest": 300,
+        "one_side": {
+          "cells": 400,
+          "coverage": 0.0,
+          "known": 398,
+          "mean_abs_error": 0.23,
+          "mean_error": 0.23
+        },
+        "straddling": {
+          "cells": 240,
+          "coverage": 0.075,
+          "known": 240,
+          "mean_abs_error": 0.411,
+          "mean_error": -0.11
+        }
+      },
+      {
+        "detection_sigma": 0.2,
+        "method": "maximum_curvature",
+        "n_nearest": 75,
+        "one_side": {
+          "cells": 539,
+          "coverage": 0.983,
+          "known": 533,
+          "mean_abs_error": 0.137,
+          "mean_error": -0.087
+        },
+        "straddling": {
+          "cells": 101,
+          "coverage": 0.673,
+          "known": 101,
+          "mean_abs_error": 0.778,
+          "mean_error": -0.764
+        }
+      },
+      {
+        "detection_sigma": 0.2,
+        "method": "maximum_curvature",
+        "n_nearest": 150,
+        "one_side": {
+          "cells": 400,
+          "coverage": 0.985,
+          "known": 394,
+          "mean_abs_error": 0.127,
+          "mean_error": -0.091
+        },
+        "straddling": {
+          "cells": 240,
+          "coverage": 0.683,
+          "known": 240,
+          "mean_abs_error": 0.439,
+          "mean_error": -0.409
+        }
+      },
+      {
+        "detection_sigma": 0.2,
+        "method": "maximum_curvature",
+        "n_nearest": 300,
+        "one_side": {
+          "cells": 400,
+          "coverage": 0.982,
+          "known": 394,
+          "mean_abs_error": 0.123,
+          "mean_error": -0.097
+        },
+        "straddling": {
+          "cells": 240,
+          "coverage": 0.654,
+          "known": 240,
+          "mean_abs_error": 0.449,
+          "mean_error": -0.425
+        }
+      },
+      {
+        "detection_sigma": 0.0,
+        "method": "b_value_stability",
+        "n_nearest": 75,
+        "one_side": {
+          "cells": 540,
+          "coverage": 1.0,
+          "known": 8,
+          "mean_abs_error": 0.0,
+          "mean_error": 0.0
+        },
+        "straddling": {
+          "cells": 100,
+          "coverage": 0.0,
+          "known": 78,
+          "mean_abs_error": 0.999,
+          "mean_error": -0.999
+        }
+      },
+      {
+        "detection_sigma": 0.0,
+        "method": "b_value_stability",
+        "n_nearest": 150,
+        "one_side": {
+          "cells": 400,
+          "coverage": 1.0,
+          "known": 267,
+          "mean_abs_error": 0.009,
+          "mean_error": 0.009
+        },
+        "straddling": {
+          "cells": 240,
+          "coverage": 0.608,
+          "known": 204,
+          "mean_abs_error": 0.405,
+          "mean_error": -0.394
+        }
+      },
+      {
+        "detection_sigma": 0.0,
+        "method": "b_value_stability",
+        "n_nearest": 300,
+        "one_side": {
+          "cells": 400,
+          "coverage": 1.0,
+          "known": 286,
+          "mean_abs_error": 0.022,
+          "mean_error": 0.022
+        },
+        "straddling": {
+          "cells": 240,
+          "coverage": 0.619,
+          "known": 215,
+          "mean_abs_error": 0.391,
+          "mean_error": -0.373
+        }
+      },
+      {
+        "detection_sigma": 0.2,
+        "method": "b_value_stability",
+        "n_nearest": 75,
+        "one_side": {
+          "cells": 539,
+          "coverage": 0.0,
+          "known": 25,
+          "mean_abs_error": 0.532,
+          "mean_error": -0.532
+        },
+        "straddling": {
+          "cells": 101,
+          "coverage": 0.0,
+          "known": 65,
+          "mean_abs_error": 1.428,
+          "mean_error": -1.428
+        }
+      },
+      {
+        "detection_sigma": 0.2,
+        "method": "b_value_stability",
+        "n_nearest": 150,
+        "one_side": {
+          "cells": 400,
+          "coverage": 0.005,
+          "known": 182,
+          "mean_abs_error": 0.36,
+          "mean_error": -0.36
+        },
+        "straddling": {
+          "cells": 240,
+          "coverage": 0.006,
+          "known": 156,
+          "mean_abs_error": 0.795,
+          "mean_error": -0.795
+        }
+      },
+      {
+        "detection_sigma": 0.2,
+        "method": "b_value_stability",
+        "n_nearest": 300,
+        "one_side": {
+          "cells": 400,
+          "coverage": 0.49,
+          "known": 259,
+          "mean_abs_error": 0.26,
+          "mean_error": -0.259
+        },
+        "straddling": {
+          "cells": 240,
+          "coverage": 0.26,
+          "known": 181,
+          "mean_abs_error": 0.662,
+          "mean_error": -0.661
+        }
+      }
+    ],
+    "seeds": 10,
+    "truth": {
+      "boundary_lon": 2.0,
+      "mc_east": 2.5,
+      "mc_west": 1.5
     }
   }
 }

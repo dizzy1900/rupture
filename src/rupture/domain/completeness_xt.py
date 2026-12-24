@@ -15,6 +15,13 @@ the mode of a smoothed magnitude distribution; both were read there. It also lim
 a background estimated on a window that itself contained a sequence: such a background is already
 partly raised, and a sum would count the raise twice.
 
+**The default curve is too high where it has been checked.** On ComCat for the first two weeks at
+Ridgecrest (2019), 73 % of the recorded M >= 1.6 earthquakes lie below the Mc(x, t) this module
+returns with :data:`~rupture.domain.completeness.HELMSTETTER_2006`, and Mc(x, t) did not describe
+the recorded magnitudes better than Mc(x) alone (ADR-0074). The coefficients were
+illustrated on sequences of the 1990s. Pass your own ``coefficients`` if you have measured them, and
+do not read the default as a statement about a modern catalogue.
+
 **The reach R(m) is an assumption with no measurement behind it here.** The curve has no spatial
 argument. Applied without one, an M7 in California would raise the threshold in Oregon. This module
 cuts it off at the radius the aftershock service already uses for a sequence window, which was

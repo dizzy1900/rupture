@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import numpy as np
 import pytest
@@ -19,9 +19,11 @@ from rupture.pipelines.completeness_field import (
 from rupture.pipelines.completeness_validation import (
     SYNTHETIC_START,
     StepTruth,
+    recorded_magnitudes,
     step_recovery,
     synthetic_step_catalog,
 )
+from tests.fixtures.completeness import loader
 
 TRUTH = StepTruth(boundary_lon=2.0, mc_west=1.5, mc_east=2.5)
 BBOX = (0.0, 0.0, 4.0, 4.0)
@@ -183,3 +185,37 @@ def test_config_refuses_impossible_settings() -> None:
         FieldConfig(n_nearest=40, min_events=50)
     with pytest.raises(ValueError, match="min_events"):
         FieldConfig(min_events=5)
+
+
+def test_the_real_slice_cut_at_m3_yields_no_field_before_ridgecrest() -> None:
+    """The network does better than the query, so the slice cannot say where Mc is."""
+    field = estimate_completeness_field(
+        loader.california_2018_2019(),
+        window_start=datetime(2018, 1, 1, tzinfo=UTC),
+        window_end=datetime(2019, 7, 4, tzinfo=UTC),
+        area=(-122.0, 32.0, -114.0, 37.5),
+        config=FieldConfig(lowest_full_bin=3.1, n_bootstrap=20),
+    )
+    assert {c.mc for c in field.cells} == {None}
+    assert UnknownMcReason.AT_CATALOGUE_FLOOR in {c.unknown_reason for c in field.cells}
+
+
+def test_converted_magnitudes_are_counted_and_bias_the_mode() -> None:
+    """A known defect (ADR-0074), pinned on SYNTHETIC mb so that a fix has to change this test."""
+    cat = loader.turkiye()
+    field = estimate_completeness_field(
+        cat,
+        window_start=datetime(2013, 1, 1, tzinfo=UTC),
+        window_end=datetime(2023, 1, 1, tzinfo=UTC),
+        area=(37.0, 37.0, 38.0, 38.0),
+        config=FieldConfig(cell_size_deg=1.0, max_radius_km=300.0, n_bootstrap=20),
+    )
+    assert field.notes is not None
+    assert " 0 of those used have an Mw converted" not in field.notes
+    rng = np.random.default_rng(0)
+    errors = {}
+    for mc_mb in (4.3, 4.5):
+        mb = recorded_magnitudes(rng, 5000, mc=mc_mb, sigma=0.2, b=1.0)
+        errors[mc_mb] = maximum_curvature(0.85 * mb + 1.03) - (0.85 * mc_mb + 1.03)
+        assert abs(0.85 * maximum_curvature(mb) + 1.03 - (0.85 * mc_mb + 1.03)) < 0.15
+    assert errors[4.5] - errors[4.3] > 0.2

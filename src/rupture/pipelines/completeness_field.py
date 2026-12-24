@@ -24,6 +24,12 @@ sequences violates, and it measures sampling noise only: not the bias of the est
 smearing of a real boundary across ``neighbourhood_radius_km``. Neighbouring cells share events, so
 their estimates are not independent either.
 
+**Converted magnitudes.** Scordilis (2006) maps the 0.1 mb lattice onto a 0.085 Mw lattice, so about
+every seventh 0.1 bin receives two mb values, and maximum curvature looks for the fullest bin. On a
+SYNTHETIC catalogue the resulting error ran from -0.18 to +0.18 depending on where the threshold
+fell on the lattice, twice with no scatter at all, so the bootstrap interval cannot reveal it
+(ADR-0074). The notes count converted magnitudes; treat a field built mostly on them as unreliable.
+
 **Leakage.** Only events with ``window_start <= origin_time < window_end`` are read.
 """
 
@@ -54,6 +60,7 @@ from rupture.pipelines.completeness import (
     bin_magnitudes,
     maximum_curvature,
 )
+from rupture.pipelines.magnitudes import SCORDILIS_2006
 
 BBox = tuple[float, float, float, float]
 """``(min_longitude, min_latitude, max_longitude, max_latitude)``."""
@@ -240,6 +247,11 @@ def estimate_completeness_field(
         floor, floor_text = 0.0, "undefined, no events"
     keep = mw >= floor - cfg.delta_m / 2 - 1e-9
     lon, lat, mw = lon[keep], lat[keep], mw[keep]
+    converted = sum(
+        (e.mw_conversion or "").startswith(SCORDILIS_2006)
+        for e, k in zip(used, keep, strict=True)
+        if k
+    )
 
     cells: list[CompletenessCell] = []
     half = cfg.cell_size_deg / 2.0
@@ -287,7 +299,8 @@ def estimate_completeness_field(
         f"lowest full bin {floor:.2f} ({floor_text}); {known} of {len(cells)} cells known, "
         f"{censored} of them with an interval reaching that bin. "
         f"{int(mw.size)} earthquakes used, {len(quakes) - len(used)} without Mw and "
-        f"{int((~keep).sum())} below the lowest full bin excluded."
+        f"{int((~keep).sum())} below the lowest full bin excluded; {converted} of those used have "
+        f"an Mw converted from mb or Ms."
     )
     return CompletenessField(
         region_id=area.id if isinstance(area, Region) else catalog.region_id,
