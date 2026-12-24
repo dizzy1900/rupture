@@ -1,0 +1,3161 @@
+{
+ "alpha": 0.05,
+ "blocked": {
+  "CL": "needs the forecast's spatial density per cell; the grids are in data/forecasts/, which is not in git, and no committed file determines them",
+  "L": "needs the forecast's spatial density per cell; the grids are in data/forecasts/, which is not in git, and no committed file determines them",
+  "S": "needs the forecast's spatial density per cell; the grids are in data/forecasts/, which is not in git, and no committed file determines them"
+ },
+ "m_test_simulations": 2000,
+ "summary": {
+  "all": {
+   "m_high_b_detectable": 1,
+   "m_low_b_detectable": 11,
+   "m_observed_median": 1,
+   "m_power_b+0.3_at_least_target": 0,
+   "m_power_b+0.3_median": 0.014,
+   "m_power_b-0.3_at_least_target": 1,
+   "m_power_b-0.3_median": 0.1265,
+   "m_undecidable": 59,
+   "m_windows": 57,
+   "n_cannot_reject_over_forecast": 100,
+   "n_detectable_high_rate_median": 6.800831698621266,
+   "n_expected_median": 0.8109991158462804,
+   "n_power_x0.5_at_least_target": 0,
+   "n_power_x0.5_median": 0.0012286435820298804,
+   "n_power_x2_at_least_target": 2,
+   "n_power_x2_median": 0.10556320831671129,
+   "windows": 116
+  },
+  "california": {
+   "m_high_b_detectable": 0,
+   "m_low_b_detectable": 1,
+   "m_observed_median": 2.0,
+   "m_power_b+0.3_at_least_target": 0,
+   "m_power_b+0.3_median": 0.012,
+   "m_power_b-0.3_at_least_target": 0,
+   "m_power_b-0.3_median": 0.17025,
+   "m_undecidable": 0,
+   "m_windows": 6,
+   "n_cannot_reject_over_forecast": 0,
+   "n_detectable_high_rate_median": 2.663778984339566,
+   "n_expected_median": 5.046639724199708,
+   "n_power_x0.5_at_least_target": 0,
+   "n_power_x0.5_median": 0.08540052522451208,
+   "n_power_x2_at_least_target": 0,
+   "n_power_x2_median": 0.45459786208162034,
+   "windows": 6
+  },
+  "nepal-himalaya": {
+   "m_high_b_detectable": 0,
+   "m_low_b_detectable": 6,
+   "m_observed_median": 1.0,
+   "m_power_b+0.3_at_least_target": 0,
+   "m_power_b+0.3_median": 0.0145,
+   "m_power_b-0.3_at_least_target": 0,
+   "m_power_b-0.3_median": 0.11925,
+   "m_undecidable": 33,
+   "m_windows": 22,
+   "n_cannot_reject_over_forecast": 54,
+   "n_detectable_high_rate_median": 7.26672878391851,
+   "n_expected_median": 0.6955675686549546,
+   "n_power_x0.5_at_least_target": 0,
+   "n_power_x0.5_median": 0.0010436082534479617,
+   "n_power_x2_at_least_target": 0,
+   "n_power_x2_median": 0.098770662042225,
+   "windows": 55
+  },
+  "turkiye-eaf": {
+   "m_high_b_detectable": 1,
+   "m_low_b_detectable": 4,
+   "m_observed_median": 1,
+   "m_power_b+0.3_at_least_target": 0,
+   "m_power_b+0.3_median": 0.0145,
+   "m_power_b-0.3_at_least_target": 1,
+   "m_power_b-0.3_median": 0.13,
+   "m_undecidable": 26,
+   "m_windows": 29,
+   "n_cannot_reject_over_forecast": 46,
+   "n_detectable_high_rate_median": 6.107377294411348,
+   "n_expected_median": 0.9147572082648626,
+   "n_power_x0.5_at_least_target": 0,
+   "n_power_x0.5_median": 0.001210007219186113,
+   "n_power_x2_at_least_target": 2,
+   "n_power_x2_median": 0.10577989056111452,
+   "windows": 55
+  }
+ },
+ "target_power": 0.8,
+ "windows": [
+  {
+   "b_value": 0.9282756110066528,
+   "expected": 5.663195287920713,
+   "forecast_id": "etas-mizrahi-california-20220101T000000Z-30d",
+   "issue_time": "2022-01-01T00:00:00Z",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": 0.2614306359564423,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.002,
+    "b-0.3": 0.2125
+   },
+   "m_size": 0.057,
+   "n_accepts": [
+    2,
+    11
+   ],
+   "n_detectable_high_rate": 2.609228711767643,
+   "n_detectable_low_rate": 0.14556946518473296,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.22579411906413982,
+    "x2": 0.45978376551018685
+   },
+   "n_size": 0.03664299653219444,
+   "observed": 4,
+   "region_id": "california"
+  },
+  {
+   "b_value": 0.9282756110066528,
+   "expected": 5.41613821216067,
+   "forecast_id": "etas-mizrahi-california-20220131T000000Z-30d",
+   "issue_time": "2022-01-31T00:00:00Z",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0115,
+    "b-0.3": 0.1215
+   },
+   "m_size": 0.047,
+   "n_accepts": [
+    1,
+    10
+   ],
+   "n_detectable_high_rate": 2.5203771265989756,
+   "n_detectable_low_rate": 0.04119975203239733,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.06678856976582004,
+    "x2": 0.5199630126210915
+   },
+   "n_size": 0.027384380360404786,
+   "observed": 1,
+   "region_id": "california"
+  },
+  {
+   "b_value": 0.9282756110066528,
+   "expected": 5.129696126083333,
+   "forecast_id": "etas-mizrahi-california-20220302T000000Z-30d",
+   "issue_time": "2022-03-02T00:00:00Z",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0095,
+    "b-0.3": 0.175
+   },
+   "m_size": 0.05,
+   "n_accepts": [
+    1,
+    10
+   ],
+   "n_detectable_high_rate": 2.66111491380917,
+   "n_detectable_low_rate": 0.04350034501645753,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.07700792103640051,
+    "x2": 0.4494119586530539
+   },
+   "n_size": 0.022121831537704976,
+   "observed": 2,
+   "region_id": "california"
+  },
+  {
+   "b_value": 0.9282756110066528,
+   "expected": 4.963583322316083,
+   "forecast_id": "etas-mizrahi-california-20220401T000000Z-30d",
+   "issue_time": "2022-04-01T00:00:00Z",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0125,
+    "b-0.3": 0.1755
+   },
+   "m_size": 0.0525,
+   "n_accepts": [
+    1,
+    10
+   ],
+   "n_detectable_high_rate": 2.750172602735474,
+   "n_detectable_low_rate": 0.04495614092161294,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.08365112504118469,
+    "x2": 0.4078977045732102
+   },
+   "n_size": 0.020034711896884938,
+   "observed": 2,
+   "region_id": "california"
+  },
+  {
+   "b_value": 0.9282756110066528,
+   "expected": 4.881396620975741,
+   "forecast_id": "etas-mizrahi-california-20220501T000000Z-30d",
+   "issue_time": "2022-05-01T00:00:00Z",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0135,
+    "b-0.3": 0.1135
+   },
+   "m_size": 0.0425,
+   "n_accepts": [
+    1,
+    10
+   ],
+   "n_detectable_high_rate": 2.7964764849818273,
+   "n_detectable_low_rate": 0.045713054816185886,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.08714992540783947,
+    "x2": 0.3873689987861126
+   },
+   "n_size": 0.01925557481594449,
+   "observed": 1,
+   "region_id": "california"
+  },
+  {
+   "b_value": 0.9282756110066528,
+   "expected": 4.694907975908693,
+   "forecast_id": "etas-mizrahi-california-20220531T000000Z-30d",
+   "issue_time": "2022-05-31T00:00:00Z",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.015,
+    "b-0.3": 0.1655
+   },
+   "m_size": 0.041,
+   "n_accepts": [
+    1,
+    9
+   ],
+   "n_detectable_high_rate": 2.6664430548699625,
+   "n_detectable_low_rate": 0.04752884453951447,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0957815339966487,
+    "x2": 0.4638946472971838
+   },
+   "n_size": 0.031205073637843354,
+   "observed": 2,
+   "region_id": "california"
+  },
+  {
+   "b_value": 1.022713695191086,
+   "expected": 0.5426498607673861,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20220101T000000Z-30d",
+   "issue_time": "2022-01-01T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.022,
+    "b-0.3": 0.121
+   },
+   "m_size": 0.043,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.885434364756238,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.002719882686483152,
+    "x2": 0.09664118157218489
+   },
+   "n_size": 0.017828947394779072,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5527372329010775,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20220131T000000Z-30d",
+   "issue_time": "2022-01-31T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.741526362656205,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0028636993398527175,
+    "x2": 0.10068866853018967
+   },
+   "n_size": 0.01870385799832936,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5387026281933329,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20220302T000000Z-30d",
+   "issue_time": "2022-03-02T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.943213261231107,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.002664847313730126,
+    "x2": 0.09507587016352166
+   },
+   "n_size": 0.01749295866254059,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5330010700308118,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20220401T000000Z-30d",
+   "issue_time": "2022-04-01T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 8.028182494789311,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.002586575329776402,
+    "x2": 0.09283350837847182
+   },
+   "n_size": 0.01701395831996215,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.566771837608822,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20220501T000000Z-30d",
+   "issue_time": "2022-05-01T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.549827948717982,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0030714475059106586,
+    "x2": 0.1064304264039571
+   },
+   "n_size": 0.019960084557418413,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.022713695191086,
+   "expected": 0.6176472796743958,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20220531T000000Z-30d",
+   "issue_time": "2022-05-31T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0155,
+    "b-0.3": 0.103
+   },
+   "m_size": 0.049,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 6.927950629655816,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0039010365154408047,
+    "x2": 0.12825541841346075
+   },
+   "n_size": 0.024894472545049093,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5816836051108005,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20220630T000000Z-30d",
+   "issue_time": "2022-06-30T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.356284107939148,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0033020674604159416,
+    "x2": 0.11266740144296089
+   },
+   "n_size": 0.021344555698436237,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.022713695191086,
+   "expected": 0.570719070182875,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20220730T000000Z-30d",
+   "issue_time": "2022-07-30T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": 0.2880272718198696,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.012,
+    "b-0.3": 0.178
+   },
+   "m_size": 0.045,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.497611493434428,
+   "n_detectable_low_rate": null,
+   "n_passed": false,
+   "n_power": {
+    "x0.5": 0.0031314968027287937,
+    "x2": 0.10806792699233468
+   },
+   "n_size": 0.020321574007431054,
+   "observed": 4,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.7176438382170756,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20220829T000000Z-30d",
+   "issue_time": "2022-08-29T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.684934254926808,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0005192758217002589,
+    "x2": 0.05778493929858058
+   },
+   "n_size": 0.0062689722351004385,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.022713695191086,
+   "expected": 0.5597545352549497,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20220928T000000Z-30d",
+   "issue_time": "2022-09-28T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0175,
+    "b-0.3": 0.109
+   },
+   "m_size": 0.0425,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.644475552442605,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.002966453484232134,
+    "x2": 0.10354370246167786
+   },
+   "n_size": 0.01932630093021775,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.022713695191086,
+   "expected": 0.6255417448225021,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20221028T000000Z-30d",
+   "issue_time": "2022-10-28T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": 0.2880272718198696,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.012,
+    "b-0.3": 0.2175
+   },
+   "m_size": 0.0595,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 8.816431134770163,
+   "n_detectable_low_rate": null,
+   "n_passed": false,
+   "n_power": {
+    "x0.5": 0.00031088724853973494,
+    "x2": 0.038370180729274325
+   },
+   "n_size": 0.0038888988824337125,
+   "observed": 4,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.7514146057950859,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20221127T000000Z-30d",
+   "issue_time": "2022-11-27T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.339550858631477,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.000615868961359508,
+    "x2": 0.06599805291132026
+   },
+   "n_size": 0.0073392499465262575,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.022713695191086,
+   "expected": 0.7562390011633731,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20221227T000000Z-30d",
+   "issue_time": "2022-12-27T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0255,
+    "b-0.3": 0.1105
+   },
+   "m_size": 0.052,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.2927284980904075,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0006306361509485707,
+    "x2": 0.0672183347151139
+   },
+   "n_size": 0.007501328317310051,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.868398467040036,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20230126T000000Z-30d",
+   "issue_time": "2023-01-26T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.350823872305724,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00104907802820998,
+    "x2": 0.098770662042225
+   },
+   "n_size": 0.011954752680024246,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.6887528024596965,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20230225T000000Z-30d",
+   "issue_time": "2023-02-25T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 8.007293321284541,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0004456296176285984,
+    "x2": 0.05122105437058034
+   },
+   "n_size": 0.005440038761683489,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0239060455882256,
+   "expected": 0.6685974352140975,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20230327T000000Z-30d",
+   "issue_time": "2023-03-27T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0185,
+    "b-0.3": 0.116
+   },
+   "m_size": 0.0435,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 8.248679137373044,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0003988778610627371,
+    "x2": 0.04689740269507175
+   },
+   "n_size": 0.004907294834320785,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0239060455882256,
+   "expected": 0.6550144703311938,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20230426T000000Z-30d",
+   "issue_time": "2023-04-26T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0145,
+    "b-0.3": 0.1175
+   },
+   "m_size": 0.043,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 8.419731112753881,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00036941754169840155,
+    "x2": 0.04410282283348662
+   },
+   "n_size": 0.004568734973717889,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5954246889094226,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20230526T000000Z-30d",
+   "issue_time": "2023-05-26T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.18651735446642,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.003523723676722003,
+    "x2": 0.11853457780526301
+   },
+   "n_size": 0.022665723392119957,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5686969193011282,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20230625T000000Z-30d",
+   "issue_time": "2023-06-25T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.524271215296605,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.003100644477706575,
+    "x2": 0.1072278176534665
+   },
+   "n_size": 0.020135935887492015,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0239060455882256,
+   "expected": 0.7614873886068585,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20230725T000000Z-30d",
+   "issue_time": "2023-07-25T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0235,
+    "b-0.3": 0.121
+   },
+   "m_size": 0.0545,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.2424649412005815,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0006469841055462369,
+    "x2": 0.06855907358004637
+   },
+   "n_size": 0.007680305125948744,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5717640404037194,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20230824T000000Z-30d",
+   "issue_time": "2023-08-24T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.483908671668009,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0031475137610939394,
+    "x2": 0.10850306728976394
+   },
+   "n_size": 0.020417874043911682,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0239060455882256,
+   "expected": 0.5888522865467273,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20230923T000000Z-30d",
+   "issue_time": "2023-09-23T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": 0.38631064529989995,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.009,
+    "b-0.3": 0.248
+   },
+   "m_size": 0.044,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.26672878391851,
+   "n_detectable_low_rate": null,
+   "n_passed": false,
+   "n_power": {
+    "x0.5": 0.0034166034419293514,
+    "x2": 0.11571422925127461
+   },
+   "n_size": 0.022028373069247615,
+   "observed": 7,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0239060455882256,
+   "expected": 1.0896693465841127,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20231023T000000Z-30d",
+   "issue_time": "2023-10-23T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.016,
+    "b-0.3": 0.136
+   },
+   "m_size": 0.04,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 5.06121029506802,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.002384108049769875,
+    "x2": 0.1766001695764823
+   },
+   "n_size": 0.024985780439470178,
+   "observed": 2,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 1.0484822917778884,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20231122T000000Z-30d",
+   "issue_time": "2023-11-22T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 5.26002752588436,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00207688709602197,
+    "x2": 0.16078379612040217
+   },
+   "n_size": 0.022105990275417153,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0239060455882256,
+   "expected": 0.7930349199477961,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20231222T000000Z-30d",
+   "issue_time": "2023-12-22T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.01,
+    "b-0.3": 0.135
+   },
+   "m_size": 0.04,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.954354185963192,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0007516315815692334,
+    "x2": 0.07690524695438612
+   },
+   "n_size": 0.008815348959549078,
+   "observed": 2,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.8671583870874748,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20240121T000000Z-30d",
+   "issue_time": "2024-01-21T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.359905868724794,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0010436082534479617,
+    "x2": 0.09838968206586962
+   },
+   "n_size": 0.011898043461944926,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.7083268859230138,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20240220T000000Z-30d",
+   "issue_time": "2024-02-20T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.786017762074572,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0004946475464518736,
+    "x2": 0.05562126635696343
+   },
+   "n_size": 0.005993088723082504,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.6577295933082964,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20240321T000000Z-30d",
+   "issue_time": "2024-03-21T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 8.384974267938249,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0003751777790614202,
+    "x2": 0.04465374581482814
+   },
+   "n_size": 0.00463511393880997,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5996527009157511,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20240420T000000Z-30d",
+   "issue_time": "2024-04-20T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.135846888689415,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.003593707107475962,
+    "x2": 0.12036230566115685
+   },
+   "n_size": 0.023080993333676688,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5802937367849026,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20240520T000000Z-30d",
+   "issue_time": "2024-05-20T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.3739032301695175,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0032801379461869103,
+    "x2": 0.11208027925269808
+   },
+   "n_size": 0.021213348151045124,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.6687290047462784,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20240619T000000Z-30d",
+   "issue_time": "2024-06-19T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 8.24705624551773,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00039917115834114426,
+    "x2": 0.046924941993690655
+   },
+   "n_size": 0.004910653986207021,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.6009726302883088,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20240719T000000Z-30d",
+   "issue_time": "2024-07-19T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.120174271614502,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0036157277284713228,
+    "x2": 0.12093502338337747
+   },
+   "n_size": 0.023211479126527924,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.018773032396651,
+   "expected": 0.6414504643800829,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20240818T000000Z-30d",
+   "issue_time": "2024-08-18T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0145,
+    "b-0.3": 0.099
+   },
+   "m_size": 0.0345,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 8.597773361161195,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00034158325183549567,
+    "x2": 0.041408183165518746
+   },
+   "n_size": 0.004246683473551074,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.6181317121315608,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20240917T000000Z-30d",
+   "issue_time": "2024-09-17T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 6.922521165221647,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.003909523665591529,
+    "x2": 0.1284704106791416
+   },
+   "n_size": 0.02494432411762625,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.018773032396651,
+   "expected": 0.6955675686549546,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20241017T000000Z-30d",
+   "issue_time": "2024-10-17T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0195,
+    "b-0.3": 0.1155
+   },
+   "m_size": 0.056,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.9288425218217125,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00046228313551131085,
+    "x2": 0.05273056492358145
+   },
+   "n_size": 0.005628543505408458,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.6480501112428722,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20241116T000000Z-30d",
+   "issue_time": "2024-11-16T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 8.510214903866686,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0003549315610357514,
+    "x2": 0.04270727824841783
+   },
+   "n_size": 0.004401400253671798,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.018773032396651,
+   "expected": 0.6110920888112523,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20241216T000000Z-30d",
+   "issue_time": "2024-12-16T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": 0.5864002713307829,
+   "m_passed": false,
+   "m_power": {
+    "b+0.3": 0.0015,
+    "b-0.3": 0.455
+   },
+   "m_size": 0.042,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.002266824382612,
+   "n_detectable_low_rate": null,
+   "n_passed": false,
+   "n_power": {
+    "x0.5": 0.003787295260657461,
+    "x2": 0.1253589602129672
+   },
+   "n_size": 0.024225208687870325,
+   "observed": 22,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0250742246862914,
+   "expected": 5.0188290350237885,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20250115T000000Z-30d",
+   "issue_time": "2025-01-15T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": 0.3047563903507089,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.014,
+    "b-0.3": 0.204
+   },
+   "m_size": 0.058,
+   "n_accepts": [
+    1,
+    10
+   ],
+   "n_detectable_high_rate": 2.719899556085139,
+   "n_detectable_low_rate": 0.04446127767194454,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.08137952106573135,
+    "x2": 0.42171526319826286
+   },
+   "n_size": 0.020652182853133666,
+   "observed": 4,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0250742246862914,
+   "expected": 2.3634505791380445,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20250214T000000Z-30d",
+   "issue_time": "2025-02-14T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": 0.37846410413634407,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0085,
+    "b-0.3": 0.2525
+   },
+   "m_size": 0.0515,
+   "n_accepts": [
+    0,
+    6
+   ],
+   "n_detectable_high_rate": 3.8398879000524997,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0002291046971266428,
+    "x2": 0.19907149759232617
+   },
+   "n_size": 0.010737913054277574,
+   "observed": 6,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0250742246862914,
+   "expected": 2.02944896986656,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20250316T000000Z-30d",
+   "issue_time": "2025-03-16T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.009,
+    "b-0.3": 0.137
+   },
+   "m_size": 0.05,
+   "n_accepts": [
+    0,
+    5
+   ],
+   "n_detectable_high_rate": 3.8956353317265346,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0006406724731664305,
+    "x2": 0.2241414121439014
+   },
+   "n_size": 0.017650030554341226,
+   "observed": 2,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 1.63591365304472,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20250415T000000Z-30d",
+   "issue_time": "2025-04-15T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    5
+   ],
+   "n_detectable_high_rate": 4.832769196733561,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00020743710576186973,
+    "x2": 0.11375907077424885
+   },
+   "n_size": 0.006698404391871766,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0250742246862914,
+   "expected": 1.3273014190520644,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20250515T000000Z-30d",
+   "issue_time": "2025-05-15T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.021,
+    "b-0.3": 0.107
+   },
+   "m_size": 0.0535,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 5.063641680038709,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0006198727764515973,
+    "x2": 0.13041088931336792
+   },
+   "n_size": 0.011573801183571906,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 1.2016677862068272,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20250614T000000Z-30d",
+   "issue_time": "2025-06-14T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 5.593042323870416,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0003969631746042858,
+    "x2": 0.09628736437073396
+   },
+   "n_size": 0.007789273878303927,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 1.114993711979103,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20250714T000000Z-30d",
+   "issue_time": "2025-07-14T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 6.027817659668129,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00028290941803355517,
+    "x2": 0.07577919380965586
+   },
+   "n_size": 0.005745822800574928,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.9110032140492057,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20250813T000000Z-30d",
+   "issue_time": "2025-08-13T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.053815870350677,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0012494648126562462,
+    "x2": 0.11226997737508018
+   },
+   "n_size": 0.01400925615618405,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.937705832876939,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20250912T000000Z-30d",
+   "issue_time": "2025-09-12T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 5.881424133015209,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0013878626338429275,
+    "x2": 0.12112376046768472
+   },
+   "n_size": 0.01540400498625286,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0250742246862914,
+   "expected": 0.9105654661995706,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20251012T000000Z-30d",
+   "issue_time": "2025-10-12T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.013,
+    "b-0.3": 0.114
+   },
+   "m_size": 0.0485,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.056726199127335,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0012472799448736479,
+    "x2": 0.11212730424635996
+   },
+   "n_size": 0.013987085894054223,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.0250742246862914,
+   "expected": 0.8637264462886286,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20251111T000000Z-30d",
+   "issue_time": "2025-11-11T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0105,
+    "b-0.3": 0.0925
+   },
+   "m_size": 0.0385,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.385176393346926,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.001028574906725245,
+    "x2": 0.09733890902178004
+   },
+   "n_size": 0.01174199961634927,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.8698549161835182,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20251211T000000Z-30d",
+   "issue_time": "2025-12-11T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.340190315126088,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.001055527810765775,
+    "x2": 0.09921899368886435
+   },
+   "n_size": 0.012021577298693464,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.7912225808490416,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20260110T000000Z-30d",
+   "issue_time": "2026-01-10T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.9702835189956796,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0007453169598166613,
+    "x2": 0.07641257126116582
+   },
+   "n_size": 0.008747356841411614,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": 1.036749788628501,
+   "expected": 0.9364947365235187,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20260209T000000Z-30d",
+   "issue_time": "2026-02-09T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.021,
+    "b-0.3": 0.1135
+   },
+   "m_size": 0.0435,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 5.889030124851166,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.001381364673827863,
+    "x2": 0.12071586336493094
+   },
+   "n_size": 0.015338930880181963,
+   "observed": 1,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.743087627774812,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20260311T000000Z-30d",
+   "issue_time": "2026-03-11T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.421797253799594,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.000590959683115507,
+    "x2": 0.06391931303326528
+   },
+   "n_size": 0.0070649577123259345,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.7730093553614952,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20260410T000000Z-30d",
+   "issue_time": "2026-04-10T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.134513543594131,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0006839220851177088,
+    "x2": 0.07155048626104565
+   },
+   "n_size": 0.008083003300677447,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.7253080505131595,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20260510T000000Z-30d",
+   "issue_time": "2026-05-10T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.60372880357474,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0005401785726577925,
+    "x2": 0.059598092937645154
+   },
+   "n_size": 0.006502131831881465,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.6502869074335041,
+   "forecast_id": "etas-mizrahi-nepal-himalaya-20260609T000000Z-30d",
+   "issue_time": "2026-06-09T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 8.480942261190306,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0003595390388964734,
+    "x2": 0.04315273634248445
+   },
+   "n_size": 0.00445468682029258,
+   "observed": 0,
+   "region_id": "nepal-himalaya"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5059997922318114,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20220101T000000Z-30d",
+   "issue_time": "2022-01-01T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 8.45658422358601,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.002235275169461422,
+    "x2": 0.08252178690133205
+   },
+   "n_size": 0.014846656684001614,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9074377431591052,
+   "expected": 0.4145568079840778,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20220131T000000Z-30d",
+   "issue_time": "2022-01-31T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0185,
+    "b-0.3": 0.1545
+   },
+   "m_size": 0.0465,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 10.321938459854909,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0012715982136765529,
+    "x2": 0.05169958016826242
+   },
+   "n_size": 0.008729770234282718,
+   "observed": 2,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.44776504963193897,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20220302T000000Z-30d",
+   "issue_time": "2022-03-02T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 9.556417732117946,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0015827027823157303,
+    "x2": 0.06212293015346801
+   },
+   "n_size": 0.010735596871962365,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9074377431591052,
+   "expected": 0.6003304496663155,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20220401T000000Z-30d",
+   "issue_time": "2022-04-01T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0115,
+    "b-0.3": 0.1175
+   },
+   "m_size": 0.041,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.127790806716534,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.003605003832380061,
+    "x2": 0.12065625529905911
+   },
+   "n_size": 0.023147944169530293,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.4597970212434828,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20220501T000000Z-30d",
+   "issue_time": "2022-05-01T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 9.306345327233862,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.001706123126231819,
+    "x2": 0.06612173318941117
+   },
+   "n_size": 0.011522515558787664,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.4025248363725339,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20220531T000000Z-30d",
+   "issue_time": "2022-05-31T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 10.63047413095558,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0011692704596961354,
+    "x2": 0.04815141171835405
+   },
+   "n_size": 0.008062411948145776,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.4347705202914715,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20220630T000000Z-30d",
+   "issue_time": "2022-06-30T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 9.842042319832329,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0014558665788507793,
+    "x2": 0.05793564175448832
+   },
+   "n_size": 0.009921827046744762,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9074377431591052,
+   "expected": 0.42803261618900695,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20220730T000000Z-30d",
+   "issue_time": "2022-07-30T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0115,
+    "b-0.3": 0.1265
+   },
+   "m_size": 0.042,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 9.9969714883534,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0013926987649846266,
+    "x2": 0.05581906269582249
+   },
+   "n_size": 0.009514535889477338,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9074377431591052,
+   "expected": 0.4530591171410182,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20220829T000000Z-30d",
+   "issue_time": "2022-08-29T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.016,
+    "b-0.3": 0.12
+   },
+   "m_size": 0.042,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 9.444749478010069,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0016362931444597842,
+    "x2": 0.06386812767719549
+   },
+   "n_size": 0.01107786705414901,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9074377431591052,
+   "expected": 0.5454646591176753,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20220928T000000Z-30d",
+   "issue_time": "2022-09-28T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0175,
+    "b-0.3": 0.116
+   },
+   "m_size": 0.0405,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.844742621908713,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00275955398990199,
+    "x2": 0.09776380422502588
+   },
+   "n_size": 0.01807073025129984,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.5112938597408907,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20221028T000000Z-30d",
+   "issue_time": "2022-10-28T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 8.369022585747118,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.002301657572269432,
+    "x2": 0.084502744122117
+   },
+   "n_size": 0.015258460234385708,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9074377431591052,
+   "expected": 0.4174444811708483,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20221127T000000Z-30d",
+   "issue_time": "2022-11-27T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0145,
+    "b-0.3": 0.121
+   },
+   "m_size": 0.0485,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 10.250536426122691,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0012969660676256346,
+    "x2": 0.052569465315392784
+   },
+   "n_size": 0.008894601544647414,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9074377431591052,
+   "expected": 0.5651970925606074,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20221227T000000Z-30d",
+   "issue_time": "2022-12-27T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0145,
+    "b-0.3": 0.132
+   },
+   "m_size": 0.0475,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 7.570863184627022,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.003047690185304434,
+    "x2": 0.10577989056111452
+   },
+   "n_size": 0.019816870596739384,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 0.45359556937427653,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20230126T000000Z-30d",
+   "issue_time": "2023-01-26T00:00:00+00:00",
+   "m_detectable_high_b": 1.8359248385618925,
+   "m_detectable_low_b": 0.7002208846539971,
+   "m_passed": false,
+   "m_power": {
+    "b+0.3": 0.006,
+    "b-0.3": 0.992
+   },
+   "m_size": 0.0565,
+   "n_accepts": [
+    0,
+    2
+   ],
+   "n_detectable_high_rate": 9.433579490267386,
+   "n_detectable_low_rate": null,
+   "n_passed": false,
+   "n_power": {
+    "x0.5": 0.001641785974387325,
+    "x2": 0.06404622595972288
+   },
+   "n_size": 0.011112897634991278,
+   "observed": 160,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 25.159884828361335,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20230225T000000Z-30d",
+   "issue_time": "2023-02-25T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": 0.4395219121307168,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.004,
+    "b-0.3": 0.4355
+   },
+   "m_size": 0.053,
+   "n_accepts": [
+    16,
+    35
+   ],
+   "n_detectable_high_rate": 1.6267253706433116,
+   "n_detectable_low_rate": 0.4997595693666816,
+   "n_passed": false,
+   "n_power": {
+    "x0.5": 0.7995025773017749,
+    "x2": 0.9854421437359147
+   },
+   "n_size": 0.045098538224370086,
+   "observed": 12,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 12.605909300605951,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20230327T000000Z-30d",
+   "issue_time": "2023-03-27T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.009,
+    "b-0.3": 0.165
+   },
+   "m_size": 0.041,
+   "n_accepts": [
+    6,
+    20
+   ],
+   "n_detectable_high_rate": 1.9616159988260113,
+   "n_detectable_low_rate": 0.3096693585943521,
+   "n_passed": false,
+   "n_power": {
+    "x0.5": 0.39832622994801353,
+    "x2": 0.8252737378743268
+   },
+   "n_size": 0.03261096506396374,
+   "observed": 2,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 9.049639047073285,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20230426T000000Z-30d",
+   "issue_time": "2023-04-26T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": 0.34633905726160075,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0045,
+    "b-0.3": 0.307
+   },
+   "m_size": 0.0475,
+   "n_accepts": [
+    4,
+    15
+   ],
+   "n_detectable_high_rate": 2.1252843909539,
+   "n_detectable_low_rate": 0.25379872174686235,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.33814744199323443,
+    "x2": 0.7210993231200221
+   },
+   "n_size": 0.04351061647935624,
+   "observed": 7,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 7.416535095937967,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20230526T000000Z-30d",
+   "issue_time": "2023-05-26T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.012,
+    "b-0.3": 0.1175
+   },
+   "m_size": 0.041,
+   "n_accepts": [
+    3,
+    13
+   ],
+   "n_detectable_high_rate": 2.2939527760505034,
+   "n_detectable_low_rate": 0.2069759243580922,
+   "n_passed": false,
+   "n_power": {
+    "x0.5": 0.28407115738601096,
+    "x2": 0.6206934644895804
+   },
+   "n_size": 0.041452264615339504,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 6.236082343040744,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20230625T000000Z-30d",
+   "issue_time": "2023-06-25T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    2,
+    12
+   ],
+   "n_detectable_high_rate": 2.5492405475578335,
+   "n_detectable_low_rate": 0.1321965079517688,
+   "n_passed": false,
+   "n_power": {
+    "x0.5": 0.18222152936551084,
+    "x2": 0.4779233186355088
+   },
+   "n_size": 0.025982050665827084,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 5.33703336375594,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20230725T000000Z-30d",
+   "issue_time": "2023-07-25T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": 0.2944066158956654,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.008,
+    "b-0.3": 0.2515
+   },
+   "m_size": 0.055,
+   "n_accepts": [
+    1,
+    10
+   ],
+   "n_detectable_high_rate": 2.557733844635687,
+   "n_detectable_low_rate": 0.04181040966121557,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.06946357180276795,
+    "x2": 0.500701984765596
+   },
+   "n_size": 0.025715389871559254,
+   "observed": 5,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 5.122012018790553,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20230824T000000Z-30d",
+   "issue_time": "2023-08-24T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0185,
+    "b-0.3": 0.137
+   },
+   "m_size": 0.052,
+   "n_accepts": [
+    1,
+    10
+   ],
+   "n_detectable_high_rate": 2.6651071521017617,
+   "n_detectable_low_rate": 0.04356560478491438,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.07730306416466645,
+    "x2": 0.44749576626168003
+   },
+   "n_size": 0.02200995404541867,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 3.9612815816507827,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20230923T000000Z-30d",
+   "issue_time": "2023-09-23T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.018,
+    "b-0.3": 0.149
+   },
+   "m_size": 0.0515,
+   "n_accepts": [
+    1,
+    8
+   ],
+   "n_detectable_high_rate": 2.8727141180554905,
+   "n_detectable_low_rate": 0.056331151098078666,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.13820208049683588,
+    "x2": 0.39700734790840114
+   },
+   "n_size": 0.03927164894850432,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 4.365829570724363,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20231023T000000Z-30d",
+   "issue_time": "2023-10-23T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0115,
+    "b-0.3": 0.119
+   },
+   "m_size": 0.0395,
+   "n_accepts": [
+    1,
+    9
+   ],
+   "n_detectable_high_rate": 2.867428643930657,
+   "n_detectable_low_rate": 0.05111137475695176,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.11280727263766462,
+    "x2": 0.3774455307996671
+   },
+   "n_size": 0.026892124641074724,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 3.389334424684688,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20231122T000000Z-30d",
+   "issue_time": "2023-11-22T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0085,
+    "b-0.3": 0.188
+   },
+   "m_size": 0.049,
+   "n_accepts": [
+    0,
+    7
+   ],
+   "n_detectable_high_rate": 3.0190410165399726,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0003798675750695995,
+    "x2": 0.3683462515198664
+   },
+   "n_size": 0.02270508586214583,
+   "observed": 3,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9080741402120255,
+   "expected": 3.6543831071811708,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20231222T000000Z-30d",
+   "issue_time": "2023-12-22T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.012,
+    "b-0.3": 0.1165
+   },
+   "m_size": 0.046,
+   "n_accepts": [
+    0,
+    8
+   ],
+   "n_detectable_high_rate": 3.1140065441387264,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0001226190138532857,
+    "x2": 0.3119605325600144
+   },
+   "n_size": 0.01274610267766526,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9860979788595128,
+   "expected": 1.880030348102489,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20240121T000000Z-30d",
+   "issue_time": "2024-01-21T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0165,
+    "b-0.3": 0.107
+   },
+   "m_size": 0.037,
+   "n_accepts": [
+    0,
+    5
+   ],
+   "n_detectable_high_rate": 4.205247600884763,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.000431163656196911,
+    "x2": 0.17858179189521803
+   },
+   "n_size": 0.012612857414581133,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 1.8344070075578176,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20240220T000000Z-30d",
+   "issue_time": "2024-02-20T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    5
+   ],
+   "n_detectable_high_rate": 4.309835864328652,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00037928633346669295,
+    "x2": 0.16548078047117784
+   },
+   "n_size": 0.011301278346867527,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9860979788595128,
+   "expected": 1.5828010601976006,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20240321T000000Z-30d",
+   "issue_time": "2024-03-21T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0215,
+    "b-0.3": 0.13
+   },
+   "m_size": 0.0445,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 4.246256182471533,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0013464909763941262,
+    "x2": 0.21328821096359865
+   },
+   "n_size": 0.022746278225866827,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 1.453610214694868,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20240420T000000Z-30d",
+   "issue_time": "2024-04-20T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 4.623645816147888,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.000927340557754802,
+    "x2": 0.1693953426560658
+   },
+   "n_size": 0.01647613682862463,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 1.1934216587173365,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20240520T000000Z-30d",
+   "issue_time": "2024-05-20T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 5.631688295912155,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00038482876220316694,
+    "x2": 0.09422587834761745
+   },
+   "n_size": 0.007575909453322131,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 1.322612504220069,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20240619T000000Z-30d",
+   "issue_time": "2024-06-19T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 5.081593260340337,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0006101719423130872,
+    "x2": 0.12904952400674774
+   },
+   "n_size": 0.011413754232096866,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9860979788595128,
+   "expected": 1.2611790951698187,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20240719T000000Z-30d",
+   "issue_time": "2024-07-19T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.016,
+    "b-0.3": 0.144
+   },
+   "m_size": 0.051,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 5.329123209564119,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0004932978455535827,
+    "x2": 0.11182904302925026
+   },
+   "n_size": 0.009454113378551536,
+   "observed": 2,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9860979788595128,
+   "expected": 1.2435621616921733,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20240818T000000Z-30d",
+   "issue_time": "2024-08-18T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.016,
+    "b-0.3": 0.1135
+   },
+   "m_size": 0.0375,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 5.40461827685271,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00046312764504610954,
+    "x2": 0.10710842433106593
+   },
+   "n_size": 0.008937975629600307,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9860979788595128,
+   "expected": 1.0972060989548118,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20240917T000000Z-30d",
+   "issue_time": "2024-09-17T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": false,
+   "m_power": {
+    "b+0.3": 0.012,
+    "b-0.3": 0.116
+   },
+   "m_size": 0.0425,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 6.125539033999389,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00026296670628179233,
+    "x2": 0.07189336290359478
+   },
+   "n_size": 0.005378767721563508,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9860979788595128,
+   "expected": 2.4207346909932967,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20241017T000000Z-30d",
+   "issue_time": "2024-10-17T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.01,
+    "b-0.3": 0.173
+   },
+   "m_size": 0.051,
+   "n_accepts": [
+    0,
+    6
+   ],
+   "n_detectable_high_rate": 3.749021036867305,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0002643337164338831,
+    "x2": 0.21502248003059643
+   },
+   "n_size": 0.012101145227345882,
+   "observed": 3,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 1.5687978566640874,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20241116T000000Z-30d",
+   "issue_time": "2024-11-16T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 4.284158573353825,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0012953583039543252,
+    "x2": 0.2083627915335457
+   },
+   "n_size": 0.022002126283804564,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 1.1848390501000219,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20241216T000000Z-30d",
+   "issue_time": "2024-12-16T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 5.672482508842996,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00037249865833202195,
+    "x2": 0.09210454405623583
+   },
+   "n_size": 0.007358190191129428,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 1.2530589431358097,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20250115T000000Z-30d",
+   "issue_time": "2025-01-15T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 5.363657331768214,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0004792135813400048,
+    "x2": 0.1096408409545289
+   },
+   "n_size": 0.009213731727508159,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9862216936202722,
+   "expected": 0.9147572082648626,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20250214T000000Z-30d",
+   "issue_time": "2025-02-14T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0185,
+    "b-0.3": 0.105
+   },
+   "m_size": 0.049,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.02897213088121,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0012683115156741985,
+    "x2": 0.1134968106228286
+   },
+   "n_size": 0.014200296593583064,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.9445675079998194,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20250316T000000Z-30d",
+   "issue_time": "2025-03-16T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 5.838699371345104,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0014250808061988763,
+    "x2": 0.12344593234662465
+   },
+   "n_size": 0.015775974817116088,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9862216936202722,
+   "expected": 1.0019297514292056,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20250415T000000Z-30d",
+   "issue_time": "2025-04-15T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.015,
+    "b-0.3": 0.093
+   },
+   "m_size": 0.036,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 5.504423545946743,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0017638442138248021,
+    "x2": 0.14357364649393994
+   },
+   "n_size": 0.01910670458920695,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.9030137568541221,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20250515T000000Z-30d",
+   "issue_time": "2025-05-15T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.107377294411348,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.001210007219186113,
+    "x2": 0.1096787814083644
+   },
+   "n_size": 0.01360811868498192,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.8790751828245358,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20250614T000000Z-30d",
+   "issue_time": "2025-06-14T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.273690604518366,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.001097005936255335,
+    "x2": 0.10207912520909712
+   },
+   "n_size": 0.012450172502984696,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.8180995697303064,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20250714T000000Z-30d",
+   "issue_time": "2025-07-14T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.741289103684103,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0008428819674896083,
+    "x2": 0.08388130668887821
+   },
+   "n_size": 0.00979122393611421,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.826681322684309,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20250813T000000Z-30d",
+   "issue_time": "2025-08-13T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.671307992351519,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0008758403904263554,
+    "x2": 0.08633860199956082
+   },
+   "n_size": 0.010140768640435813,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.8894636206109601,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20250912T000000Z-30d",
+   "issue_time": "2025-09-12T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.200417405900589,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0011450926379348247,
+    "x2": 0.10534652607230804
+   },
+   "n_size": 0.012944623378858343,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 1.3420381711325746,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20251012T000000Z-30d",
+   "issue_time": "2025-10-12T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    4
+   ],
+   "n_detectable_high_rate": 5.0080384686931705,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.000651114263666899,
+    "x2": 0.13473156301712214
+   },
+   "n_size": 0.012086725141014693,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.7503488885144959,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20251111T000000Z-30d",
+   "issue_time": "2025-11-11T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.349975190967465,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0006126402170103371,
+    "x2": 0.06573006342508785
+   },
+   "n_size": 0.007303760299873851,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.822164610603255,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20251211T000000Z-30d",
+   "issue_time": "2025-12-11T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.707958046387998,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0008583828822235491,
+    "x2": 0.0850409565245562
+   },
+   "n_size": 0.009955807711305558,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.7957887358771579,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20260110T000000Z-30d",
+   "issue_time": "2026-01-10T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.9302887393524815,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0007612987050051357,
+    "x2": 0.07765690996547142
+   },
+   "n_size": 0.00891932002506137,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9893017402558894,
+   "expected": 0.7002718286526879,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20260209T000000Z-30d",
+   "issue_time": "2026-02-09T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.023,
+    "b-0.3": 0.1325
+   },
+   "m_size": 0.0525,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.875578438964786,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.00047403450352856376,
+    "x2": 0.05378658146086326
+   },
+   "n_size": 0.005761177745024607,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.7831732953003411,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20260311T000000Z-30d",
+   "issue_time": "2026-03-11T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.041922583732348,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0007177234298996428,
+    "x2": 0.07424374562527385
+   },
+   "n_size": 0.008449514940534959,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": null,
+   "expected": 0.6957663141609677,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20260410T000000Z-30d",
+   "issue_time": "2026-04-10T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": null,
+   "m_power": null,
+   "m_size": null,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 7.926577649569314,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0004627753654565246,
+    "x2": 0.05277494842070305
+   },
+   "n_size": 0.005634105439702214,
+   "observed": 0,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9893017402558894,
+   "expected": 0.8038986619622543,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20260510T000000Z-30d",
+   "issue_time": "2026-05-10T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.0095,
+    "b-0.3": 0.153
+   },
+   "m_size": 0.0465,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.860374293558428,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0007902777580408926,
+    "x2": 0.07989183864711406
+   },
+   "n_size": 0.009230145602129418,
+   "observed": 2,
+   "region_id": "turkiye-eaf"
+  },
+  {
+   "b_value": 0.9893017402558894,
+   "expected": 0.859767041659586,
+   "forecast_id": "etas-mizrahi-turkiye-eaf-20260609T000000Z-30d",
+   "issue_time": "2026-06-09T00:00:00+00:00",
+   "m_detectable_high_b": null,
+   "m_detectable_low_b": null,
+   "m_passed": true,
+   "m_power": {
+    "b+0.3": 0.026,
+    "b-0.3": 0.122
+   },
+   "m_size": 0.051,
+   "n_accepts": [
+    0,
+    3
+   ],
+   "n_detectable_high_rate": 6.414581448139985,
+   "n_detectable_low_rate": null,
+   "n_passed": true,
+   "n_power": {
+    "x0.5": 0.0010114206046110523,
+    "x2": 0.09613322546715634
+   },
+   "n_size": 0.011563611329653516,
+   "observed": 1,
+   "region_id": "turkiye-eaf"
+  }
+ ]
+}

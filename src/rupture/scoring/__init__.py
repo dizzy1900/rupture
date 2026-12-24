@@ -11,8 +11,10 @@ from rupture.scoring.consistency_power import (
     ConsistencyTest,
     RejectionRegion,
     events_needed,
+    exact_number_test_power,
     minimum_detectable_concentration,
     minimum_detectable_rate_multiplier,
+    number_test_acceptance,
     simulated_power,
 )
 from rupture.scoring.errors import (
@@ -43,9 +45,11 @@ __all__ = [
     "ScoringError",
     "UniformReferenceRefusedError",
     "events_needed",
+    "exact_number_test_power",
     "implemented_arms",
     "minimum_detectable_concentration",
     "minimum_detectable_rate_multiplier",
+    "number_test_acceptance",
     "registry_table",
     "score",
     "scorer_for",

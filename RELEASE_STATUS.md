@@ -58,7 +58,7 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 | `Vintage` / a vintaged data store / `catalog.as_of(t)` | **partly.** `catalog.as_of(t, policy)` and `VintageSummary` exist; **there is no vintaged store.** One vintage is held, so the exposure is measurable and past values are not reconstructible |
 | `CompletenessField`, Mc(x, t) as a field | **the type only, 2026-09-27.** `rupture.domain.CompletenessField` is Mc(x) on a declared `[start, end)` window — a grid of cells, each with a named estimator and either an Mc (optionally with an interval that must contain it) or `mc = None` when unknown — and `Catalog.completeness_field` carries it, published in `contracts/catalog.v0.json`. **Nothing produces one**: no estimator bins space, every catalogue in the tree has `completeness_field = null`, `Catalog.labelled_scalar_only()` is therefore true everywhere, and `validate-catalog` does not yet require the field (ADR-0060 decision 2). It has no time argument, so it is Mc(x), not Mc(x, t). The time filters (`before`, `between`, `as_of`) carry the field over unchanged, as they already do the scalar estimates, so nothing yet checks a field's window against a forecast cutoff. Mc remains a scalar per region, estimated from the catalogue itself |
 | `Hypothesis` sum type (`RateForecast` \| `SimulatedCatalogues` \| `AlarmSet` \| `HazardFunction` \| `StateEstimate`) | **partly, 2026-09-10.** `HypothesisArm` names all five (`src/rupture/domain/hypothesis.py`) and `AlarmSet` is a real domain type with a real scorer. The other four arms have no type of their own; `ForecastGrid` is still the only other output shape |
-| `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry and still reports no power**, so the 116 scored windows are unchanged |
+| `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry.** Power for the published N- and M-tests is reported separately (2026-12-24, `reports/protocol/consistency-power.md`); S, L and CL have none |
 | Alarm scoring (Molchan, area skill score, probability gain against a clustering-aware reference) | **yes, 2026-09-10** (ADR-0063). `rupture.scoring.molchan` / `.alarm` / `.schedule` / `.power`, gated by `validate-alarm`, 83 unit tests. Not upstreamed to pyCSEP |
 | ETAS-I as a fitted baseline | no. The pinned `lmizrahi/etas@097f08b6` ships the incompleteness machinery and the adapter calls one of its factors, but `baselines/` holds plain ETAS only and nothing in the tree fits ETAS-I |
 | Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link, no.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. **No experiment is registered**, so on this tree it passes on an empty directory and has adjudicated nothing. No scoring path refuses to run without a passing registration |
@@ -146,8 +146,8 @@ is not new information about ETAS; what is new is that the alarm arm can express
   ADR-0053's falsification condition — that no external group submits a hypothesis within twelve
   months — is untouched by this work.
 - **It did not give the consistency tests their power figures.** `power.minimum_detectable_information_gain`
-  exists and is tested, and nothing calls it from the pyCSEP path. Every one of the 116 scored
-  windows and every challenger information gain still ships without power, exactly as before.
+  exists and is tested, and nothing calls it from the pyCSEP path. (Since closed for the challenger
+  comparisons, and for N and M on the 116 windows; see "Power for the consistency tests".)
 - **It did not build ETAS-I**, the reference ADR-0059 requires whenever sub-completeness events
   enter a score. The alarm arm inherits plain ETAS.
 - **It does not enforce vintage.** ADR-0054 is unbuilt, so every alarm score carries a note saying
@@ -268,7 +268,7 @@ was luck, not design; `sd_per_event` was wrong by sqrt(198/217) and is now right
 **What this does not fix.** It re-intervals what was already scored. It rescores nothing, and it
 cannot repair a schedule in which three quarters of the evidence is one sequence — the remedy is
 more independent sequences, meaning more regions or a longer schedule, and California's is 6
-windows of 55. The N/M/S/L/CL consistency tests still report no power.
+windows of 55.
 
 ## ETAS-I, consistency power, generic aftershock parameters (2026-09-10)
 
@@ -319,12 +319,38 @@ rejection rate from a named alternative, with three parameterised alternative fa
 multiplier, spatial concentration, b-value tilt), their inverses, and `events_needed` — the general
 form of Khawaja et al.'s roughly 32,000 events.
 
-**It does not power the published tests, and the docstring now says so in a section of its own.**
-N and L match pycsep. M, S and CL do not: pycsep conditions those on the observed count
-(`use_observed_counts=True`) and this module draws a Poisson-varying total, with CL additionally
-rescaling the rates. The figures are correct for the tests as defined in the module and are **not**
-a statement about the M, S or CL results in `reports/protocol/`. An earlier docstring claimed the
-equivalence outright; it was wrong and was corrected in review. Nothing calls this module yet.
+As first written, M, S and CL were not pycsep's tests: pycsep conditions those on the observed
+count (`use_observed_counts=True`) and the module drew a Poisson-varying total, with CL also
+rescaling the rates. **2026-12-24: passing `n_observed` now gives the conditioned tests**, checked
+against `csep.core.poisson_evaluations` itself: the same statistic on the same arrays, the same
+null distribution, and the same rejection rate under a named alternative within Monte Carlo error
+(`tests/unit/scoring/test_consistency_power_pycsep.py`). Without `n_observed` the old planning
+figure is still returned, and still says nothing about a published M, S or CL result.
+
+**Power of the published tests** (`rupture evaluate power`, alpha = 0.05, nothing refitted;
+`reports/protocol/consistency-power.md`). Two of the five tests can be powered from what is in git:
+
+| | N-test | M-test |
+|---|---|---|
+| windows with a figure | 116 of 116 (exact) | 57 of 116 (the other 59 had no target event, so no test) |
+| median events | 0.81 expected | 1 observed |
+| alternative | true rate 2x the forecast | true b lower by 0.3 |
+| median power | 0.106 | 0.127 |
+| windows with power of at least 0.8 | 2 of 116 | 1 of 57 |
+
+**A pass from either test in these windows is close to uninformative.** In 100 of the 116 windows
+the forecast expects so few events that even an empty window passes the N-test, so it cannot
+reject an over-forecast there at all. The median rate error the N-test would find at 80 % power is
+6.8x. The windows ETAS failed are still failures. These figures assume independent events, as the
+tests themselves do, so clustering is not allowed for.
+
+The M-test needs the forecast's magnitude marginal, which was not published for the yearly refits.
+It has one unknown, the ETAS `beta`, which was solved from the recorded M statistics; one value per
+fit reproduces all 57 to 1e-6, and the 2022 values match `docs/ETAS_BASELINE.md`.
+
+**S, L and CL are blocked, not computed.** They need the forecast's spatial density per cell. The
+grids are in `data/forecasts/`, which is not in git, and no committed file determines them.
+Regenerating them means refitting, which was not done.
 
 ### Generic Reasenberg–Jones parameters for the aftershock service
 
@@ -492,7 +518,7 @@ each of these belongs to a file another owner is editing:
   sentence; nothing checks it. A machine-readable bibliography with status tags would make that
   mechanical and does not exist.
 - ~~**No consistency-test or challenger result reports its statistical power.**~~ **Closed for
-  the challenger comparisons, still open for the consistency tests (2026-09-10).** Every
+  the challenger comparisons (2026-09-10), partly for the consistency tests (2026-12-24).** Every
   comparison in the committed schedules now carries its minimum detectable effect, derived from
   the interval it already published — arithmetic on committed numbers, nothing re-run
   (`rupture alarm evidence-power`, and `validate-challengers` prints it):
@@ -511,9 +537,10 @@ each of these belongs to a file another owner is editing:
   it. And Nepal's gridded result is significant *in the wrong direction*, which the sign-aware
   rendering now states rather than reporting a magnitude that reads as skill.
 
-  **Still open:** the N/M/S/L/CL consistency tests. The 116 scored windows report no power, the
-  pyCSEP path does not call the power module, and simulation-based power for those tests is not
-  built. Khawaja et al.'s point stands unanswered for them.
+  **Partly closed for the consistency tests (2026-12-24):** N and M have power figures on the 116
+  windows, and they are low (median 0.11 against a doubled rate, 0.13 against b lower by 0.3).
+  **Still open:** S, L and CL, whose forecast grids are not in git, so Khawaja et al.'s point about
+  the S-test stands unanswered here. The pyCSEP path still does not emit power with each result.
 
   **The assumption travels with the figures.** They are derived from intervals that assume
   independent events, which a clustered catalogue violates, so the true detectable effects are
