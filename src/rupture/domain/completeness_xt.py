@@ -15,12 +15,15 @@ the mode of a smoothed magnitude distribution; both were read there. It also lim
 a background estimated on a window that itself contained a sequence: such a background is already
 partly raised, and a sum would count the raise twice.
 
-**The default curve is too high where it has been checked.** On ComCat for the first two weeks at
-Ridgecrest (2019), 73 % of the recorded M >= 1.6 earthquakes lie below the Mc(x, t) this module
-returns with :data:`~rupture.domain.completeness.HELMSTETTER_2006`, and Mc(x, t) did not describe
-the recorded magnitudes better than Mc(x) alone (ADR-0074). The coefficients were
-illustrated on sequences of the 1990s. Pass your own ``coefficients`` if you have measured them, and
-do not read the default as a statement about a modern catalogue.
+**The default curve did not hold up in its one real check.** On ComCat for the first two weeks at
+Ridgecrest (2019), Mc(x, t) with :data:`~rupture.domain.completeness.HELMSTETTER_2006` did not
+describe the recorded M >= 1.6 magnitudes better than Mc(x) alone: inconclusive overall, worse on
+days 3 to 14 (ADR-0074). It also put 73 % of the recorded events below the threshold, where 54 %
+would be expected if the threshold were right and detection were as in 2017, so its level looks too
+high there. Most recorded events lying below a completeness magnitude is normal in itself; only the
+excess counts against the curve. The coefficients were illustrated on sequences of the 1990s. Pass
+your own ``coefficients`` if you have measured them, and do not read the default as a statement
+about a modern catalogue.
 
 **The reach R(m) is an assumption with no measurement behind it here.** The curve has no spatial
 argument. Applied without one, an M7 in California would raise the threshold in Oregon. This module

@@ -21,14 +21,16 @@ detection look the same to it. The station-based version is unbuilt.
 **The interval** is a percentile bootstrap over the events of the neighbourhood, widened outward to
 the 0.1 grid and to contain the estimate. It treats events as independent, which a catalogue with
 sequences violates, and it measures sampling noise only: not the bias of the estimator, and not the
-smearing of a real boundary across ``neighbourhood_radius_km``. Neighbouring cells share events, so
-their estimates are not independent either.
+smearing of a real boundary across ``neighbourhood_radius_km``. On the poorly monitored side of a
+SYNTHETIC step ``mc_high`` was below the true Mc in 47 % of cells (ADR-0074), so it is not a safe
+threshold there. Neighbouring cells share events, so their estimates are not independent either.
 
 **Converted magnitudes.** Scordilis (2006) maps the 0.1 mb lattice onto a 0.085 Mw lattice, so about
-every seventh 0.1 bin receives two mb values, and maximum curvature looks for the fullest bin. On a
-SYNTHETIC catalogue the resulting error ran from -0.18 to +0.18 depending on where the threshold
-fell on the lattice, twice with no scatter at all, so the bootstrap interval cannot reveal it
-(ADR-0074). The notes count converted magnitudes; treat a field built mostly on them as unreliable.
+every sixth 0.1 bin (3 in 17) receives two mb values, and maximum curvature looks for the fullest
+bin. On a SYNTHETIC catalogue the resulting error ran from -0.18 to +0.18 depending on where the
+threshold fell on the lattice, twice with no scatter at all, so the bootstrap interval cannot reveal
+it (ADR-0074). The notes count converted magnitudes; treat a field built mostly on them as
+unreliable.
 
 **Leakage.** Only events with ``window_start <= origin_time < window_end`` are read.
 """

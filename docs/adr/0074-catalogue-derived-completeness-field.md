@@ -62,21 +62,29 @@ run. The `post_hoc` block was written after seeing the results and is exploratio
 ### Known answer (SYNTHETIC)
 
 A step in Mc from 1.5 to 2.5, ten recorded events on the low side for each one on the high side,
-10 catalogues, 0.5 degree cells, 150 nearest events. "One side" means the neighbourhood does not
-cross the step. Coverage is of a nominal 95 % interval.
+10 catalogues, 0.5 degree cells, 150 nearest events. **With gradual detection "true Mc" here means
+the magnitude at which 97.7 % of events are recorded** (two sigma above the 50 % point). "One side"
+means the neighbourhood does not reach the step; "astride" means it does, split by the side the cell
+centre is on. Each entry is the mean error, then the coverage of a nominal 95 % interval.
 
-| Estimator | Detection | One side: mean error | Coverage | Straddling: mean error | Coverage |
+| Estimator | Detection | One side | Astride, well monitored (true Mc 1.5) | Astride, poorly monitored (true Mc 2.5) | `mc_high` below true Mc, poorly monitored |
 |---|---|---|---|---|---|
-| maximum curvature | sharp | +0.24 | 0 % | -0.10 | 9 % |
-| maximum curvature | gradual (sigma 0.2) | -0.09 | 98 % | -0.41 | 68 % |
-| b-value stability | sharp | +0.01 | 100 % | -0.39 | 61 % |
-| b-value stability | gradual (sigma 0.2) | -0.36 | 0.5 % | -0.80 | 0.6 % |
+| maximum curvature | sharp | +0.24, 0 % | +0.22, 0 % | -0.26, 13 % | 43 % |
+| maximum curvature | gradual (sigma 0.2) | -0.09, 98 % | -0.07, 99 % | **-0.58, 53 %** | **47 %** |
+| b-value stability | sharp | +0.01, 100 % | +0.01, 100 % | -0.63, 38 % | 62 % |
+| b-value stability | gradual (sigma 0.2) | -0.36, 0.5 % | -0.31, 2 % | -1.06, 0 % | 100 % |
 
-So the interval is calibrated for one estimator, under one detection model, away from boundaries.
-Near a boundary the estimate is pulled toward the better-monitored side, because that side supplies
-most of the nearest events: **the field is too optimistic exactly where completeness changes.**
-b-value stability also returned no estimate in a third of the one-side cells with sharp detection and
-in over half with gradual detection.
+- **On the poorly monitored side of a step the field is too optimistic, and its upper bound does not
+  repair that.** The better monitored side supplies most of the nearest events and pulls the estimate
+  down. On the well monitored side the step does little harm. Pooled,
+  the two sides read -0.41 and 68 %, which hides where the error is.
+- Away from the step, the maximum-curvature interval covers the magnitude of 97.7 % detection in 98 %
+  of cells when detection is gradual. That is a statement about this definition of completeness. The
+  same intervals cover the magnitude of 99.4 % detection in 88 % of cells and that of 99.9 % in 60 %.
+  A consumer who needs nearly every event recorded should not read `mc_high` as that threshold,
+  even far from a boundary.
+- b-value stability is accurate only with sharp detection away from the step, and even there returned
+  no estimate in a third of the cells. With gradual detection it returned none in over half.
 
 ### Held out in time (real)
 
@@ -96,9 +104,12 @@ supports. Intervals are 95 %, resampling blocks of time. Maximum curvature, fiel
 | Turkiye M >= 3.8, 2023 sequence | 2013 to 2023-02-06 / 42 days | 30 of 35 | 464 of 473 | -0.054 [-0.084, +0.014] | -0.040 [-0.113, -0.006] |
 
 - **California 2017: the field is better than the scalar**, and recovers most of what the later
-  window's own field achieves. On cells known in both halves the mean absolute difference from the
-  later estimate is 0.16 for the field against 0.37 for the scalar (100 cells). With b-value stability
-  the gain is +0.048 [+0.036, +0.060] over 57 cells.
+  window's own field achieves. A second reading weighs cells alike: on the 100 cells known in
+  both halves the mean absolute difference from the later estimate is 0.16 for the field, 0.24 for the
+  best constant the earlier window supports for this error (1.3, the median of the earlier field's own
+  cells) and 0.37 for the pooled regional estimate (1.0), which the densest cells dominate and which
+  is a weak adversary here. With b-value stability the likelihood gain is +0.048 [+0.036, +0.060]
+  over 57 cells.
 - **Nepal and Turkiye: the field is no better, and in the Gorkha split it is worse.** The later
   window's own field does not beat the scalar there either, so the test has no power on these slices:
   they neither support a field nor show that completeness is uniform. In the Gorkha split 27 of the
@@ -116,10 +127,18 @@ ComCat M >= 1.5 for 14 days from 2019-07-04 around Ridgecrest, background and de
 
 - **Mc(x, t) with the default curve did not describe the recorded magnitudes better than Mc(x)**:
   -0.138 nats/event [-0.407, +0.207] overall, and worse on days 3 to 14 (-0.097 [-0.131, -0.060]).
-- **73 % of the recorded earthquakes lie below the Mc(x, t) it returns.** A threshold that most of
-  the catalogue sits under is not the catalogue's completeness.
+- **73 % of the recorded earthquakes lie below the Mc(x, t) it returns, against 54 % expected if it
+  were right** and detection were as fitted to 2017: an excess of 0.19 [0.16, 0.22], present in each
+  period (71 against 55 % on day 0 to 1, 85 against 58 % on days 1 to 3, 63 against 49 % after that).
+  The 73 % alone would mean little, because detection is gradual and small earthquakes are many, so
+  over half of what is recorded lies below a *correct* threshold too. The excess suggests that the
+  level is too high. It leans on the 2017 detection width still holding during a sequence, which was
+  not checked.
+- Taken together: inconclusive overall, evidence against the default curve on days 3 to 14, and no
+  support for it in any period.
 - Exploratory, tuned on the scored data: lowering the curve by 0.5 (offset 5.0 in place of 4.5) turns
-  the difference into +0.242 [+0.022, +0.492]. The trigger cut (3.5, 5.0 or 6.0) hardly matters. This
+  the difference into +0.242 [+0.022, +0.492], and the share recorded below it (0.319)
+  is then close to the share expected (0.315). The trigger cut (3.5, 5.0 or 6.0) hardly matters. This
   suggests that the shape is useful and the level is wrong for this catalogue. It is not a
   measurement of a new coefficient, and the default is unchanged.
 
@@ -135,15 +154,16 @@ The gap says 1.0 is too low for the region as a whole. Holding each event to its
 
 ### A defect in maximum curvature on converted magnitudes
 
-Scordilis (2006) turns the 0.1 mb lattice into a 0.085 Mw lattice, so about every seventh 0.1 bin
-collects two mb values, and maximum curvature picks the fullest bin. On SYNTHETIC mb catalogues of 300
-events the error of maximum curvature on converted Mw runs from **-0.18 to +0.18** as the true
+Scordilis (2006) turns the 0.1 mb lattice into a 0.085 Mw lattice, so about every sixth 0.1 bin
+(3 in 17) collects two mb values, and maximum curvature picks the fullest bin. On SYNTHETIC mb
+catalogues of 300 events the error of maximum curvature on converted Mw runs from **-0.18 to +0.18** as the true
 threshold moves from mb 4.3 to 4.5, with zero scatter at mb 4.1 and 4.2, where a bootstrap would
 report a width of nothing. Estimating on mb and converting the answer gives -0.06 to -0.07 throughout.
 On the Nepal slice before Gorkha the two routes give Mw 5.1 and 4.6. Most magnitudes in the Nepal and
 Turkiye slices are converted mb, so their fields above are affected. Rerunning those two splits in
-native mb (exploratory) still showed no gain (-0.054 and -0.011), though the magnitude model fitted
-Nepal with b = 4.5, which is not credible, so that figure means little.
+native mb (exploratory) still showed no gain (-0.054 and -0.011), but both Nepal fits stopped on
+the upper edge of the search box (b = 4.48, flagged `at_bound` in the evidence file), so the Nepal
+figure is not a maximum-likelihood comparison and should not be used.
 
 The published regional Mc for both regions uses the same estimator on catalogues that also contain
 converted magnitudes. Whether it is affected was **not** tested.
@@ -153,10 +173,14 @@ converted magnitudes. Whether it is affected was **not** tested.
 - T5 and T6 can start in a densely recorded region. Nothing here unblocks them for Nepal or Turkiye.
 - `contracts/catalog.v0.json` gains three optional properties and one enum. Older payloads validate;
   a consumer pinned to the older schema will reject cells that carry the new properties.
-- ETAS-I (ADR-0066) uses the same curve. It discards events below it, so on a modern catalogue it may
-  discard many that were recorded. That was not measured here and should be.
-- A field near a completeness boundary is optimistic. A consumer that needs a safe threshold should
-  use `mc_high`, and expect the interval to miss about a third of the time in cells astride a step.
+- ETAS-I (ADR-0066) uses the same curve. It discards events below it. Discarding recorded events
+  below a correct threshold is what a completeness cut does; if the level is too high, as the excess at
+  Ridgecrest suggests, it discards more than it needs to. The effect on a fit was not measured here.
+- **`mc_high` is not a safe threshold near a completeness boundary.** On the poorly monitored side of
+  the SYNTHETIC step it was below the true Mc in 47 % of cells, with a mean error of -0.58. Nothing
+  in the field marks those cells. A neighbourhood radius that reaches cells with a clearly different
+  Mc is a warning sign, but no such flag was built or tested. T5 and T6 should leave cells near a
+  change in Mc out, or add a margin they have tested, instead of relying on the interval.
 
 ## Failure criterion
 
