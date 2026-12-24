@@ -431,9 +431,9 @@ class MizrahiETAS:
         ``None`` (default) fits plain ETAS. Supplying STAI coefficients switches the model to
         ETAS-I: a per-event ``mc_current`` is attached to the catalogue and the package's
         variable-completeness inversion (``mc="var"``, ``m_ref``) is used instead of a scalar cut.
-        The default must stay ``None``: every fit under ``baselines/`` and every number in
-        ``reports/`` was produced by the plain model, and a default that quietly changed the
-        inversion would move all of them without anybody editing a line.
+        The default must stay ``None``: every fit under ``baselines/etas/`` and every
+        forecast scored in ``reports/`` was produced by the plain model, and a default that quietly
+        changed the inversion would move all of them without anybody editing a line.
     """
 
     model_id: str = MODEL_ID
@@ -559,9 +559,12 @@ class MizrahiETAS:
 
         parameters = self._parameters_from(theta, calc.beta)
         finite = all(math.isfinite(v) for v in parameters.values())
-        converged = em_converged and finite
+        undefined = self._undefined_correction(calc) if finite else None
+        converged = em_converged and finite and undefined is None
         if not finite:
             em_reason = "non-finite parameter(s)"
+        elif undefined is not None:
+            em_reason = undefined
         at_bound = sorted(
             k
             for k, (lo, hi) in ETAS_RANGES.items()
@@ -636,6 +639,24 @@ class MizrahiETAS:
         )
         self.load_fit(result, region)
         return result
+
+    def _undefined_correction(self, calc: Any) -> str | None:
+        """Why an ETAS-I inversion's own responsibility factor does not exist, if it does not.
+
+        Every EM step multiplies by that factor, and the package evaluates it without complaint
+        for ``alpha >= beta``. A fit that ends there was fitted with a meaningless correction, so
+        it is persisted as not converged rather than left for issuance to discover.
+        """
+        if self.incompleteness is None:
+            return None
+        above_ref = calc.source_events["source_completeness_above_ref"].to_numpy(dtype=np.float64)
+        if not np.any(above_ref > MC_TOLERANCE):
+            return None
+        try:
+            refuse_unless_correction_exists(calc.theta, float(calc.beta))
+        except ValueError as exc:
+            return str(exc)
+        return None
 
     def _score_fit(self, calc: Any, region_id: str) -> tuple[LogLikelihood | None, str]:
         """The likelihood of a finished inversion and its note; ``None`` with the reason if none."""
@@ -803,6 +824,15 @@ class MizrahiETAS:
             f"magnitudes: analytic GR with beta={fit.parameters['beta']:.4f}; "
             f"history: {len(spatial)} events inside the region; seed={seed}"
         )
+        # Appended only when they apply, so a plain-ETAS grid's notes stay what they were.
+        if superpose != 1:
+            notes += f"; superpose={superpose} (another random stream for the same seed)"
+        if self.incompleteness is not None:
+            notes += (
+                f"; ETAS-I: Mc(t) offset={self.incompleteness.offset} "
+                f"decay={self.incompleteness.decay}, {len(state.sources)} events at or above "
+                "their own Mc(t) used as sources"
+            )
         return ForecastGrid(
             id=ForecastGrid.make_id(self.model_id, region.id, issue_time, horizon),
             region_id=region.id,
@@ -889,7 +919,7 @@ class MizrahiETAS:
         define the background-location law.
 
         Under ETAS-I every source carries ``xi_plus_1 = exp((beta - alpha)(Mc(t_j) - m_ref))``,
-        the same factor the inversion and the likelihood use, evaluated at the fitted parameters.
+        the same factor the inversion uses, evaluated at the fitted parameters.
         Under plain ETAS it is 1.
         """
         fit, region, _ = self._require_fit()

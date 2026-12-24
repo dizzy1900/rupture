@@ -60,7 +60,7 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 | `Hypothesis` sum type (`RateForecast` \| `SimulatedCatalogues` \| `AlarmSet` \| `HazardFunction` \| `StateEstimate`) | **partly, 2026-09-10.** `HypothesisArm` names all five (`src/rupture/domain/hypothesis.py`) and `AlarmSet` is a real domain type with a real scorer. The other four arms have no type of their own; `ForecastGrid` is still the only other output shape |
 | `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry.** Power for the published N- and M-tests is reported separately (2026-12-24, `reports/protocol/consistency-power.md`); S, L and CL have none |
 | Alarm scoring (Molchan, area skill score, probability gain against a clustering-aware reference) | **yes, 2026-09-10** (ADR-0063). `rupture.scoring.molchan` / `.alarm` / `.schedule` / `.power`, gated by `validate-alarm`, 83 unit tests. Not upstreamed to pyCSEP |
-| ETAS-I as a fitted baseline | **fits and issues, not scored, 2026-12-24** (ADR-0066, ADR-0073 proposed). It has its own `baselines/etas-i/` layout, CLI choice and DVC stage. It has no log-likelihood, its fitted parameters are not validated, and it has not been compared with plain ETAS |
+| ETAS-I as a fitted baseline | **fits and issues, not scored, 2026-12-24** (ADR-0066, ADR-0073 proposed). It has its own `baselines/etas-i/` layout, CLI choice and DVC stage. It has no log-likelihood, its fitted parameters are not validated, and it has not been compared with plain ETAS. Its `Mc(t)` is declared from outside; it is not Mizrahi et al.'s (2021) detection model |
 | Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold, alarm fraction, model, issue time or reference model is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. The catalogue, simulation count and seed are read from the registration, and an existing `result.json` is never overwritten. **Not covered:** the alarm's model id is its own label, so an alarm built from the targets and labelled with the registered model would be scored; test data edited after registration does not fail the registration; the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration |
 | floatCSEP containerisation / registration in a live CSEP experiment | no |
 | The `asof`, `prereg` and evidence/licence gates named in ADRs 0054, 0056, 0058 and 0062 | **`asof` and `prereg` yes; evidence/licence no.** `validate-asof` (ADR-0064) and `validate-prereg` (ADR-0056) each have a module, an `mk/<name>.mk`, a CI step and an entry in `covered`. The evidence-status and licence gates of ADRs 0058 and 0062 have none of those |
@@ -526,23 +526,29 @@ artefact.
 **The artefacts are still not recoverable from a fresh clone.** They exist in one working tree.
 `docs/DEPLOYMENT.md` lists remote options with sizes and costs. None has been chosen or provisioned.
 
-**ETAS-I can issue a forecast (ADR-0073, proposed).** Each recorded source is weighted by
+**ETAS-I can issue a forecast (ADR-0073, proposed).** This is the package's variable-completeness inversion with an externally declared
+Helmstetter et al. (2006) `Mc(t)`, not the rate- and magnitude-dependent
+detection model that Mizrahi et al. (2021) also publish, which is not implemented; nor does it claim to
+reproduce their `Mc(t)`. ADR-0059's reference is therefore only partly delivered. Each recorded source is weighted by
 `exp((β − α)ΔMc)`, which issuance had fixed at 1. On 2,000 synthetic catalogues with known
 parameters, the direct aftershocks issued from sources with `Mc` raised by up to one unit come to
 0.998 ± 0.003 of the truth, against 0.604 ± 0.007 with the factor left at 1. Above one unit the
 comparison has infinite variance and is listed without a verdict (0.954 ± 0.036). The statistic,
-tolerance and seed were committed before that run; they replaced a version that could not have
-shown anything. The check is at true parameters: **whether an ETAS-I fit recovers them is untested.**
+tolerance and seed were changed after three earlier runs at another seed had been seen, and then
+committed before this run. The earlier issuance statistic had infinite variance; its likelihood
+column already showed the bias (ADR-0073). The check is at true parameters: **whether an ETAS-I fit recovers them is untested.**
 
 **ETAS-I still has no likelihood.** The obvious one is biased low, by 0.61 % ± 0.03 % on the same
 catalogues, because a recorded event raises `Mc(t)` for its own aftershocks and a missed one does
 not. `log_likelihood()` refuses, and ETAS-I fits persist `null` with the reason.
 
 **Two ETAS-I fits exist at 2022-01-01.** Türkiye's is identical to plain ETAS, to the same snapshot
-hash. Nepal's differs (branching 0.642 against 0.689). That is a difference between two fits, not
+hash. Nepal's differs (branching 0.642 against 0.689, `a` 3.53 against 2.46), and three of its parameters
+are outside the plausibility bands of `validate-etas`, which checks no regional fit
+(`docs/ETAS_BASELINE.md` § ETAS-I). That is a difference between two fits, not
 evidence that either is better.
 
-**No comparison with plain ETAS has been scored, and no experiment is registered.** Two draft
+**No comparison with plain ETAS has been scored, and no experiment comparing them is registered.** Two draft
 registrations were revised after review and are not committed. The reason to wait is the baseline
 itself: both published fits have `α ≥ β/2` (Türkiye 1.64 against 2.09, Nepal 1.31 against 2.35)
 with no maximum magnitude, so the productivity of simulated events has infinite variance and the

@@ -198,8 +198,8 @@ touched an event these fits train on. The rebuilt `fit_result.json` files now ca
 Two diagnostics deserve a reader's attention rather than a footnote.
 
 **Türkiye's branching ratio is 1.04**, at or just above criticality: on the fitted parameters an
-average event's descendants do not die out in expectation, and simulated sequences stay finite
-only because the simulator caps magnitudes. It rests on 405 training events. rupture publishes
+average event's descendants do not die out in expectation. No maximum magnitude is applied, so
+what keeps a simulated sequence finite is only the forecast horizon. It rests on 405 training events. rupture publishes
 this rather than tuning it away; it is the reason to treat Türkiye rates as weakly constrained,
 and the schedule below shows the model still scoring well there.
 
@@ -218,6 +218,31 @@ catalogues, and says why `log_likelihood()` still refuses. Fits go to `baselines
 At 2022-01-01 Türkiye's equals plain ETAS exactly and Nepal's does not. The parameters themselves are
 not validated, and no comparison between the two models has been scored.
 Plain ETAS is still the default everywhere.
+
+**This is not the detection model of Mizrahi et al. (2021)**, who also publish an ETAS-I whose
+probability of recording an event depends on the rate and the magnitude. It is the package's
+variable-completeness inversion with an `Mc(t)` declared from outside, and it does not claim to
+reproduce their `Mc(t)`.
+
+**Nepal's ETAS-I fit leaves the plausibility bands** that `validate-etas` applies to the plain fit of
+its fixture. The 33 events that change it were all recorded between 06:15 and 07:14 UTC on
+2015-04-25. No gate looks at `baselines/etas-i/`, or at the regional plain fits.
+
+| Nepal at 2022-01-01 | plain ETAS | ETAS-I | band |
+|---|---|---|---|
+| `log10_mu` | −7.143 | −7.115 | −9 to −2 |
+| `log10_k0` | 1.514 | **2.344** | −6 to 2 |
+| `a` | 2.458 | **3.528** | 0.5 to 3.5 |
+| `log10_c` | −2.490 | −2.735 | −6 to 0 |
+| `omega` | −0.003 | 0.013 | −0.9 to 1 |
+| `log10_tau` | 3.573 | 3.591 | 1 to 5 |
+| `log10_d` | **2.178** | **2.181** | −4 to 2 |
+| `gamma` | 0.724 | 0.999 | 0 to 3 |
+| `rho` | 1.585 | 1.980 | 0.05 to 3 |
+| `beta` | 2.355 | 2.432 | 1.15 to 3.91 |
+| branching ratio | 0.689 | 0.642 | 0 to 1 |
+
+Bold values are outside the band.
 
 `superpose=k` draws `k` continuations per simulator call. It has the same distribution as the
 default loop and is several times faster, but a different random stream, so the default stays 1.

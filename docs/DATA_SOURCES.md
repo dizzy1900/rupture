@@ -122,7 +122,9 @@ synthetic; neither is a candidate. The bundled neural models have separate terms
 CC BY-NC 4.0) and are not needed.
 
 **Why they matter for ETAS-I.** The share of events recorded while the Helmstetter et al. (2006)
-`Mc(t)` stood above the catalogue's own Mc, counted before each test period begins:
+`Mc(t)` stood above the catalogue's own Mc, counted before each test period begins. **The seven
+external rows are an unreproduced scoping measurement:** the counting script, the EarthquakeNPP
+revision and the file checksums were not recorded. The two rupture rows were recounted in review.
 
 | Dataset | Events with raised `Mc(t)` | Events below it |
 |---|---|---|

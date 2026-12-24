@@ -156,9 +156,10 @@ in two others, and its own headline is that nothing beat ETAS, which is what the
 This is tractable here because the pinned `etas` dependency already ships the incompleteness
 machinery — `responsibility_factor` and `observation_factor` in `etas/inversion.py` — and
 `src/rupture/adapters/forecasting/etas_mizrahi.py` already calls `responsibility_factor` inside
-its log-likelihood. What does not exist is ETAS-I fitted and published as a *second baseline*
-alongside plain ETAS: `baselines/` holds `etas/` and `ntpp/` and nothing else. Building that, and
-then re-scoring the existing challengers against it, is the highest-value multi-month ML task in
+its log-likelihood. A form of ETAS-I with a declared `Mc(t)` can be fitted and issued since
+2026-12-24 (ADR-0073), without a likelihood. What does not exist is an ETAS-I baseline whose fitted
+parameters have been validated and whose forecasts have been scored. Building that, and then
+re-scoring the existing challengers against it, is the highest-value multi-month ML task in
 the repository, and its failure criterion is stated in advance: if the challenger gains over plain
 ETAS are fully absorbed by ETAS-I on every region, the small-event ML result is an artefact of
 baseline choice, and that is the publication.
@@ -691,9 +692,9 @@ or that it could not verify:
   `make validate-prereg` enforces ADR-0056 on every `experiments/<id>/preregistration.yaml`, and
   `rupture alarm score` and `rupture alarm one-neuron` refuse to run without a passing one. The
   rate-forecast schedules, the challenger runs and a direct call to `rupture.scoring` do not.
-- **ETAS-I is not a fitted baseline here.** The pinned `etas` dependency carries the incompleteness
-  terms and Rupture's adapter calls `responsibility_factor`, but `baselines/` contains plain ETAS
-  and the NTPP challenger only. Any claim in this file that a submission "must beat ETAS-I" is a
+- **ETAS-I is not a scored baseline here.** `--model etas-i` fits and issues a form with a declared
+  `Mc(t)` (ADR-0073), but its parameters are not validated, it has no log-likelihood, and nothing has
+  been scored with it. Any claim in this file that a submission "must beat ETAS-I" is a
   standard being set, not a comparator you can currently run.
 - **No `as_of` reader, no `available_time` field, no latency gate.** The entire Path C weekend
   programme above is greenfield.

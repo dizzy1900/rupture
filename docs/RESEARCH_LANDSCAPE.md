@@ -232,7 +232,9 @@ Reasenberg–Jones and ETAS code. pyCSEP (BSD-3-Clause) is the scoring engine.
 **Status.** `established`, and the baseline every claim in this repository is measured against.
 **Rupture already depends on it**: `pyproject.toml` pins `etas` to commit `097f08b6` from
 `lmizrahi/etas` and `pycsep==0.8.0`, and `src/rupture/adapters/forecasting/etas_mizrahi.py` is the
-adapter. **ETAS-I is not wired in**, which is a named gap (§ 7).
+adapter. *Updated 2026-12-24:* a form of ETAS-I with a declared `Mc(t)` can now be fitted and issued
+(ADR-0066, ADR-0073). The rate-dependent detection model of Mizrahi et al. (2021) is not wired in, and
+no comparison with ETAS-I has been scored (§ 7).
 
 ---
 
