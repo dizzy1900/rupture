@@ -439,19 +439,42 @@ What it did not do:
 ## The one-neuron comparator (2026-09-27)
 
 ADR-0059 names the two-parameter logistic of Mignan & Broccardo (2019, `contested`) and
-distance-plus-slip as the mandatory comparator for any spatial aftershock claim. It is
-**implemented and unscored**.
+distance-plus-slip as the mandatory comparator for any spatial aftershock claim. The distance
+logistic is **implemented and scored on two sequences**; distance-plus-slip is implemented and
+unscored.
 
 | Component | Maturity | What actually ran |
 |---|---|---|
 | `rupture.models.comparators` — `OneNeuronAftershockModel` (`one-neuron-logistic`), `DistanceSlipAftershockModel` (`distance-slip-logistic`), `alarm_from_logistic` | working | 19 unit tests, offline, fitting on the committed ComCat California fixture (Ridgecrest box) and the Gorkha 30-day slice with the USGS NEIC finite-fault table; `assert_all_before` / `assert_issue_after_fit` fire on real timestamps. The fits are test fixtures, not results |
 
+**Two pre-registered experiments, 2026-12-24, both null.** One alarm per sequence, issued a day
+after the mainshock for the next 30 days, against the plain ETAS forecast already published for that
+window (`experiments/one-neuron-*/`). Both registrations are weak: the data was already in the tree.
+
+| | Gorkha 2015 | Kahramanmaraş 2023 |
+|---|---|---|
+| targets | 65 (M ≥ 4.7) | 150 (M ≥ 4.6) |
+| alarm fraction of the ETAS measure | 0.210 | 0.204 |
+| targets inside the alarm | 5 | 39 |
+| **probability gain G** | **0.37** | **1.28** |
+| p(G), one-sided, registered alpha 0.025 | 0.999 | 0.056 |
+| power against G = 2 | 0.96 | > 0.99 |
+| smallest gain detectable at 80 % power | 1.75 | 1.48 |
+| area skill score (ETAS itself is 0.5) | 0.353 | 0.495 |
+| p against random alarms on the same number of cells | 0.12 | 0.0005 |
+
+The alarm did not beat ETAS on either sequence, and each test could have seen G = 2 at better than
+95 % power. On Kahramanmaraş it did beat random alarms covering as many cells. Against a uniform reference, as a labelled contrast, the same alarms score G = 3.5 and
+9.0 with p of 0.014 and below 0.001. Power and p assume independent targets, which aftershocks are
+not; the catalogue is the revised one.
+
 What it did not do:
 
-- **It has not been scored.** No protocol window, no region, no Molchan trajectory, no area
-  skill, no information gain. `reports/MODEL_CARD_one_neuron.md` says "not scored" and is not
-  machine-read by `validate-challengers`.
-- **Its single feature is not Mignan & Broccardo's.** Their two-parameter fit was on a scalar
+- **It has not been scored on the protocol.** No CSEP window, no information gain, and two
+  sequences are two. `reports/MODEL_CARD_one_neuron.md` is not machine-read by
+  `validate-challengers`.
+- **Its single feature is not Mignan & Broccardo's**, so these nulls are not about their model.
+  Their two-parameter fit was on a scalar
   stress metric, which rupture does not compute; this one uses log distance to the nearest
   `mw >= m_main` training event. The functional form matches; the input does not.
 - **Nothing requires it.** No scoring path refuses a spatial claim that was not scored against

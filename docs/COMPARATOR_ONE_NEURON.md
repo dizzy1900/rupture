@@ -1,8 +1,8 @@
 # The one-neuron spatial aftershock comparator
 
 This is the field's mandatory straw-man for any spatial aftershock or static-stress
-classification claim. It is a `ForecastModel` implementation, not a challenger, and it is not
-scored on the protocol windows in the pull request that added it.
+classification claim. It is a `ForecastModel` implementation, not a challenger. It has been scored
+on two aftershock sequences, and beat plain ETAS on neither (§ Results).
 
 DeVries et al. 2018 Nature doi 10.1038/s41586-018-0438-y reported AUC 0.849 on aftershock
 location — `rebutted`; Mignan & Broccardo 2019 Nature 574 E1–E3 doi 10.1038/s41586-019-1582-8
@@ -97,12 +97,48 @@ interval that does not rest on independent-event assumptions the aftershocks vio
 Matching that published AUC, or beating Coulomb failure stress, is not a result. Beating this
 logistic, and distance-plus-slip when a slip field exists, on the AlarmSet arm, might be.
 
-This PR does not run that comparison. The model card says so.
+## Results
+
+Two pre-registered experiments, run on 2026-12-24 with `rupture alarm one-neuron --experiment <id>`:
+[Gorkha](../experiments/one-neuron-gorkha-2015/preregistration.yaml) and
+[Kahramanmaraş](../experiments/one-neuron-kahramanmaras-2023/preregistration.yaml). Each issues one
+alarm a day after the mainshock for the next 30 days, over the cells holding a fifth of the
+ETAS-expected events. The reference is the plain ETAS forecast already published for that window in
+`reports/aftershock/`. Both registrations are `weak (data predates registration)`.
+
+| | Gorkha 2015 | Kahramanmaraş 2023 |
+|---|---|---|
+| targets | 65 (M ≥ 4.7) | 150 (M ≥ 4.6) |
+| alarm fraction of the ETAS measure | 0.210 | 0.204 |
+| targets inside the alarm | 5 | 39 |
+| **probability gain G** | **0.37** | **1.28** |
+| p(G), one-sided, registered alpha 0.025 | 0.999 | 0.056 |
+| power against G = 2 | 0.96 | > 0.99 |
+| smallest gain detectable at 80 % power | 1.75 | 1.48 |
+| area skill score (ETAS itself is 0.5) | 0.353 | 0.495 |
+| p against random alarms on the same number of cells | 0.12 | 0.0005 |
+
+**Neither beats ETAS, and both tests had the power to see a doubling.** The registered hypothesis,
+G above 1, is not supported on either sequence. On Gorkha the alarm caught fewer targets than ETAS
+expected there, and the test was not set up to call that direction significant.
+
+On Kahramanmaraş the alarm does beat random alarms covering as many cells. Knowing the distance to
+the mainshock is worth something there; ETAS already has it.
+
+Against a spatially uniform reference the same alarms score an area skill of 0.878 and 0.796 and
+G = 3.5 (p = 0.014) and 9.0 (p < 0.001). That is a labelled contrast, not a result: it is what
+knowing where the mainshock was is worth, and it is why the reference is not uniform.
+
+Limits. Two sequences, both M7.8 continental events. The p-values and power assume independent
+targets, which aftershocks are not. The catalogue is the revised one, not the one available a day
+after each mainshock. 2 of 67 and 14 of 164 targets fell outside the lattice and were dropped.
+**This is a model on distance, so it says nothing about Mignan & Broccardo's, whose input was a
+stress metric.** The distance-plus-slip sibling has not been scored.
 
 ## Wiring the orchestrator must do
 
-The CLI and the model registry are untouched; `RELEASE_STATUS.md` records the comparator as
-implemented and unscored. A later change that scores spatial claims needs to:
+`rupture alarm one-neuron` runs the two registered experiments; the model registry is untouched. A
+later change that scores spatial claims needs to:
 
 - instantiate `OneNeuronAftershockModel` (and `DistanceSlipAftershockModel` when a finite-fault
   table exists) alongside the challenger;

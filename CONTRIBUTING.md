@@ -117,9 +117,10 @@ thing that will decide whether your model is real.
   is on the record beside it. The audit behind this document found the critique tagged `replicated`,
   which overstates how closed the exchange is; `docs/RESEARCH_LANDSCAPE.md` § 5 is the register and
   this line cites it rather than restating it.* **The comparator now exists** —
-  `rupture.models.comparators`, documented in `docs/COMPARATOR_ONE_NEURON.md` — and has never
-  been scored. Running it on the AlarmSet arm against a clustering-aware reference, and making
-  the harness refuse a spatial claim that skipped it, is the weekend task that remains.
+  `rupture.models.comparators`, documented in `docs/COMPARATOR_ONE_NEURON.md` — with log distance
+  in place of their stress metric. It has been scored on the AlarmSet arm for two sequences and
+  beat ETAS on neither. Adding sequences, and making the harness refuse a spatial claim that
+  skipped it, is the weekend task that remains.
 - **Replace the Student-t interval with a block bootstrap.** `RELEASE_STATUS.md` records that the
   one metric a Rupture challenger ever beat — the Türkiye log-linear ensemble, +0.335 nats/event
   information gain over ETAS — "rests on an interval that assumes independent events". Aftershocks
@@ -409,7 +410,7 @@ challenger, the baseline against itself, or a fixture.
 forecasting that is ETAS, and — whenever your model uses events below the completeness threshold —
 ETAS-I. For an alarm-based claim it is a random alarm set matched on alarm rate and spatial
 footprint. For a spatial aftershock model it is the two-parameter logistic regression, which is
-implemented (`rupture.models.comparators`) and has not yet been scored on any schedule. Rupture
+implemented (`rupture.models.comparators`) and scored on two aftershock sequences. Rupture
 has plain ETAS fitted and published for all three regions; the other baselines are not fitted and
 published there, which is why that work is listed above as wanted rather than assumed as present.
 
@@ -686,7 +687,8 @@ or that it could not verify:
   alarm-based claim cannot be adjudicated in this repository at all.
 - **The pre-registration ancestry check checks registrations, not scoring runs.**
   `make validate-prereg` enforces ADR-0056 on every `experiments/<id>/preregistration.yaml`, and
-  no experiment is registered yet. No scoring path refuses to run without a passing registration.
+  `rupture alarm score` and `rupture alarm one-neuron` refuse to run without a passing one. The
+  rate-forecast schedules, the challenger runs and a direct call to `rupture.scoring` do not.
 - **ETAS-I is not a fitted baseline here.** The pinned `etas` dependency carries the incompleteness
   terms and Rupture's adapter calls `responsibility_factor`, but `baselines/` contains plain ETAS
   and the NTPP challenger only. Any claim in this file that a submission "must beat ETAS-I" is a

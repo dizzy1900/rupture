@@ -38,8 +38,9 @@ timestamp, so anyone can verify from public history that the hypothesis preceded
 is the one thing an open repository can do that a closed lab cannot easily do. The mechanical
 `git merge-base --is-ancestor` check specified in ADR-0056 is **built** as `make validate-prereg`:
 it reads every `experiments/<id>/preregistration.yaml`, refuses in-place amendments and shallow
-clones, and labels a replay on data already in the tree as *weak*. **No experiment is registered
-yet**, so the gate currently passes on an empty directory; see [experiments/README.md](experiments/README.md).
+clones, and labels a replay on data already in the tree as *weak*. The commands that
+score an experiment refuse to run unless that check passes. **Two experiments are registered**, both
+weak; see [experiments/README.md](experiments/README.md).
 
 **No leakage, and latency is a leakage class.** All evaluation is time-forward with a hard cut, and
 this is asserted in tests against real catalogue timestamps rather than in prose. Rupture holds its
@@ -205,9 +206,9 @@ full; this is the shape.
 
 **A — ML and computational research, no seismology required.** Get a green tree, redraw the
 committed figures, read the 50 lines of `src/rupture/adapters/forecasting/leakage.py`, then look at
-what the leaky ablation bought. The open work is scoring the one-neuron comparator (implemented,
-never run on a schedule), simulation-based power for the N/M/S/L/CL consistency tests — the alarm arm and the paired
-challenger comparisons carry power now, and the 116 CSEP windows still do not — and more
+what the leaky ablation bought. The open work is more aftershock sequences for the
+one-neuron comparator (scored on two, and it beat ETAS on neither), power for the S, L and CL
+consistency tests on the 116 CSEP windows, which needs their forecast grids published, and more
 independent sequences, because the block bootstrap (ADR-0065) shows Türkiye's 217 scored events
 are worth about 1.8 independent windows and no interval can fix that. The
 multi-month version is: **beat ETAS-I, not ETAS.** The pinned `etas` package already ships the
