@@ -150,9 +150,13 @@ def test_history_before_2013_is_labelled_unavailable_not_invented(
     """ComCat kept no version from 2010 of a 2010 event, and the source says so."""
     instant = datetime(2011, 1, 1, tzinfo=UTC)
     standings = nepal.standings(instant)
-    lost = [k for k, s in standings.items() if s is ch.Standing.HISTORY_UNAVAILABLE]
-    assert lost
+    lost = {k for k, s in standings.items() if s is ch.Standing.HISTORY_UNAVAILABLE}
+    past = {h.event_id for h in nepal.histories if (h.first_origin_time() or instant) < instant}
+    assert lost == past, "an event that has not happened yet has lost no history"
     assert len(nepal.available_as_of(instant, policy=STRICT)) == 0
+    assert f"history-unavailable: {len(lost)}" in (
+        nepal.available_as_of(instant, policy=STRICT).notes or ""
+    )
     permissive = nepal.available_as_of(instant, policy=VintagePolicy.INCLUDE_UNKNOWN)
     assert len(permissive) > 0
     assert all(e.available_time is None for e in permissive.events)

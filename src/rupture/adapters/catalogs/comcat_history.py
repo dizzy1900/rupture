@@ -203,7 +203,7 @@ class EventHistory:
             if v.available_time(clock) < instant:
                 latest[v.source, v.code] = v
         if not latest:
-            return self._absence(), None
+            return self._absence(instant), None
         live = [v for v in latest.values() if not v.deleted]
         if not live:
             return Standing.DELETED, None
@@ -212,11 +212,12 @@ class EventHistory:
             return Standing.NO_MAGNITUDE, None
         return Standing.PRESENT, best
 
-    def _absence(self) -> Standing:
+    def _absence(self, instant: datetime) -> Standing:
+        """Why no version precedes ``instant``. An event still to come was not published yet."""
         origin = self.first_origin_time()
-        if not self.versions or origin is None:
-            return Standing.HISTORY_UNAVAILABLE
-        if origin < HISTORY_START:
+        if origin is not None and origin >= instant:
+            return Standing.NOT_YET_PUBLISHED
+        if origin is None or not self.versions or origin < HISTORY_START:
             return Standing.HISTORY_UNAVAILABLE
         return Standing.NOT_YET_PUBLISHED
 
@@ -507,13 +508,12 @@ class ComCatHistorySource:
             standing, version = history.preferred_before(instant, self.clock)
             if version is not None:
                 events.append(_event_from_version(history, version, self.clock))
-            elif standing is Standing.HISTORY_UNAVAILABLE:
-                current = _event_from_summary(history)
-                origin = history.first_origin_time()
-                if origin is None or origin >= instant:
-                    standing = Standing.NOT_YET_PUBLISHED
-                elif policy is VintagePolicy.INCLUDE_UNKNOWN and current is not None:
-                    events.append(current)
+            elif (
+                standing is Standing.HISTORY_UNAVAILABLE
+                and policy is VintagePolicy.INCLUDE_UNKNOWN
+                and (current := _event_from_summary(history)) is not None
+            ):
+                events.append(current)
             tally[standing] += 1
         events.sort(key=lambda e: (e.origin_time, e.source_event_id))
         counts = ", ".join(f"{s.value}: {tally[s]}" for s in Standing if tally[s])
