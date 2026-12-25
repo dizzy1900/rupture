@@ -88,6 +88,12 @@ yet produced an experiment.
 > episodes on a regular clock (SYNTHETIC). An audit of the published result on data to 2017 is
 > proposed. No seismic feature was computed, nothing was fitted to data and nothing is registered.
 
+> **Note, 2026-12-24.** A draft protocol exists for the two-hour GNSS precursor claim (T4,
+> [protocol](docs/GNSS_PRECURSOR_PROTOCOL.md)). It recommends not running the test on the earthquakes
+> that exist now: at a 1 % false-alarm rate, a precursor of the published size is detected in 3 to 22 %
+> of runs, depending on how the threshold is set (SYNTHETIC precursors, real noise). No real earthquake
+> was stacked, nothing is registered and no geodesist has reviewed it.
+
 Two claims that underwrite the whole programme are hypotheses and are recorded as such rather than
 as findings. First, that latency leakage is material: nobody has measured (final-data skill − as-of
 skill) for a set of published models, and if that difference sits inside bootstrap noise everywhere
