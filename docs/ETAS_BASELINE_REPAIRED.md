@@ -1,0 +1,237 @@
+# The repaired ETAS baseline, `era-aligned-v1`
+
+A second, named way to configure the Nepal and Türkiye ETAS fits. It repairs three faults in the
+published configuration ([ADR-0084](adr/0084-era-aligned-baseline-recipe.md), proposed). The published fits, their
+numbers and the defaults are unchanged. Rule and pass marks were committed in `54d6a9d`, before the
+first refit in `0f5a889`; the marks are an
+[unregistered draft](../experiments/_drafts/repaired-baseline-exploratory.md).
+
+**In short**
+
+- At the 2022 cutoff Türkiye's branching ratio falls from 1.044 to 0.827. Nepal's goes from 0.689 to
+  0.700, and its b from 1.02 to 1.29.
+- On SYNTHETIC catalogues with the same defects and known parameters, the repaired recipe recovers b,
+  the branching ratio and the background rate. The published recipe does not.
+- On 2015-2021 the repaired Nepal fit scores **worse**: -94.5 nats over 85 windows, -0.70 per target
+  event. The six-window Gorkha block accounts for -91.3 of it. Türkiye shows no difference that
+  stands out from simulation noise.
+- Most of that Nepal loss has a found cause: the repair also removed the early years from the map of
+  where earthquakes happen. The recipe needs a second version before anyone adopts it.
+- Türkiye at 2015 is not repaired in any useful sense: too few events, and a parameter at its bound.
+
+## What changed
+
+| Switch | Published | Repaired |
+|---|---|---|
+| **E** first year of targets | 1978 | T0, found by a test on the share of small events |
+| **V** Mc | from the catalogue to 2026-08 | from events before the cutoff |
+| **A** training cut | `mw >= Mc`, with the law starting at `Mc - 0.05` | both at `Mc - 0.05` |
+
+Events before T0 still trigger; they are no longer targets. The rule is in ADR-0084.
+
+| Region, cutoff | Mc | T0 | Targets, published | Targets, repaired | b, published | b, repaired |
+|---|---|---|---|---|---|---|
+| Nepal 2015 | 4.5 | 1994 | 382 | 215 | 0.960 | 1.508 |
+| Nepal 2022 | 4.4 | 1995 | 761 | 710 | 1.023 | 1.292 |
+| Türkiye 2015 | 4.6 | none | 303 | 204 | 0.882 | 1.184 |
+| Türkiye 2022 | 4.3 | 1996 | 389 | 293 | 0.907 | 1.076 |
+
+Fewer targets is the cost of the repair. Those early years hold real earthquakes, and the fit now
+uses them only as triggers.
+
+## What each repair did
+
+Eight fits per region and cutoff, one for each combination. "First" is the change from the published
+recipe with that repair alone; "last" is the change when it completes the set; "mean" averages all
+six orders and sums to the whole difference. Where first and last disagree, the repairs interact.
+
+**Branching ratio** (unbounded magnitude law)
+
+| Region, cutoff | Published | E first / last / mean | V first / last / mean | A first / last / mean | Repaired |
+|---|---|---|---|---|---|
+| Nepal 2015 | 0.668 | +0.080 / +0.052 / +0.069 | +0.002 / -0.100 / -0.046 | +0.027 / -0.027 / +0.003 | 0.694 |
+| Nepal 2022 | 0.689 | +0.020 / +0.072 / +0.043 | -0.042 / 0 / -0.023 | -0.005 / -0.009 / -0.009 | 0.700 |
+| Türkiye 2015 | 1.405 | -0.539 / 0 / -0.221 | -0.686 / -0.130 / -0.359 | -0.348 / -0.037 / -0.144 | 0.681 |
+| Türkiye 2022 | 1.044 | -0.177 / -0.062 / -0.119 | 0 / 0 / 0 | -0.156 / -0.040 / -0.098 | 0.827 |
+
+**b-value**
+
+| Region, cutoff | Published | E first / last / mean | V first / last / mean | A first / last / mean | Repaired |
+|---|---|---|---|---|---|
+| Nepal 2015 | 0.960 | +0.312 / +0.412 / +0.363 | +0.073 / +0.086 / +0.081 | +0.069 / +0.136 / +0.104 | 1.508 |
+| Nepal 2022 | 1.023 | +0.134 / +0.134 / +0.133 | +0.048 / 0 / +0.023 | +0.096 / +0.135 / +0.114 | 1.292 |
+| Türkiye 2015 | 0.882 | +0.137 / 0 / +0.074 | +0.205 / +0.096 / +0.156 | +0.037 / +0.097 / +0.073 | 1.184 |
+| Türkiye 2022 | 0.907 | +0.109 / +0.131 / +0.120 | 0 / 0 / 0 | +0.038 / +0.060 / +0.049 | 1.076 |
+
+**Background, events a year above one common magnitude** (4.75 Nepal, 4.65 Türkiye): Nepal 2015 1.75 to
+1.07; Nepal 2022 2.32 to 1.99; Türkiye 2015 1.45 to 1.66; Türkiye 2022 1.41 to 0.96.
+
+### Mc raised by 0.1 and 0.2
+
+| Region, cutoff | Mc | Targets | b | Branching ratio |
+|---|---|---|---|---|
+| Nepal 2015 | 4.5 / 4.6 / 4.7 | 215 / 158 / 143 | 1.508 / 1.580 / 1.596 | 0.694 / 0.719 / 0.672 |
+| Nepal 2022 | 4.4 / 4.5 / 4.6 | 710 / 547 / 410 | 1.292 / 1.327 / 1.355 | 0.700 / 0.660 / 0.667 |
+| Türkiye 2015 | 4.6 / 4.7 / 4.8 | 204 / 158 / 130 | 1.184 / 1.207 / 1.329 | 0.681 / 0.638 / 0.614 |
+| Türkiye 2022 | 4.3 / 4.4 / 4.5 | 293 / 235 / 180 | 1.076 / 1.110 / 1.096 | 0.827 / 0.802 / 0.792 |
+
+### With and without a maximum magnitude
+
+The bound is applied after the fit and changes no parameter. It is a hard top bin, 8.5 for Nepal and
+8.0 for Türkiye: the bins nearest the corner magnitudes of Bird & Kagan (2004) for continental
+convergent boundaries and transforms.
+
+| Region, cutoff | Published: unbounded, bounded | Repaired: unbounded, bounded |
+|---|---|---|
+| Nepal 2015 | 0.668, 0.665 | 0.694, 0.694 |
+| Nepal 2022 | 0.689, 0.681 | 0.700, 0.699 |
+| Türkiye 2015 | 1.405, 0.921 | 0.681, 0.669 |
+| Türkiye 2022 | 1.044, 0.853 | 0.827, 0.816 |
+
+The bound alone brings Türkiye's published fits under 1. With the bound, the repairs move the 2022
+ratio by only 0.04. The two remedies overlap, so neither should be credited with the whole change.
+
+## Is the recipe right? SYNTHETIC checks
+
+**Recovery.** 16 catalogues per bed from a known ETAS model, with early small events removed the way the
+real catalogues lack them. The oracle fit sees the complete catalogue and the true Mc and T0.
+Medians over 16:
+
+| SYNTHETIC bed | Quantity | Truth | Oracle | Repaired | Published |
+|---|---|---|---|---|---|
+| like Nepal 2015 | b | 1.200 | 1.203 | 1.203 | 0.937 |
+| | branching ratio | 0.649 | 0.647 | 0.646 | 0.716 |
+| like Türkiye 2022 | b | 1.100 | 1.098 | 1.097 | 0.884 |
+| | branching ratio | 0.850 | 0.835 | 0.837 | 1.021 |
+
+The published recipe returns a ratio of 1 or more in 8 of the 16 Türkiye-like catalogues, the
+repaired one in 1, and so does the oracle. A single fit is still loose: repaired ratios run
+from 0.56 to 1.02 there. The model that generated these catalogues is the model being fitted, so this
+tests the configuration and not ETAS.
+
+**The rule.** 400 catalogues in each of 34 settings, no ETAS. Without a step it reports one in at most
+4.8 %. With a strong step it finds it in at least 93 %. Mean b error is within 0.020 without a burst;
+the published recipe is low by 0.10 to 0.27. With a large aftershock burst and its hours of
+missing small events, the repaired b is still low, by up to 0.12.
+
+**Stability on the real data.** Share of 300 year resamples that give the adopted answer:
+
+| Region, cutoff | Mc | T0 | Arms needed |
+|---|---|---|---|
+| Nepal 2015 | 95 % | 96 % | no |
+| Nepal 2022 | 47 % | 92 % | yes |
+| Türkiye 2015 | 39 % | 94 % (no T0) | yes |
+| Türkiye 2022 | 51 % | 56 % | yes |
+
+## Pass marks
+
+| Mark | Result |
+|---|---|
+| A1, A2, A3 rule on SYNTHETIC catalogues | pass |
+| **A4** declared failures reproduced at the stated rates | **fail**: 64 % and 66 % against 80 %; 67 % and 68 % against 75 % |
+| A5 no event at or after the cutoff changes the recipe | pass |
+| B1, B2, B3 counts, beta and edges, all 24 aligned fits | pass |
+| B5 the published recipe reproduces the published 2022 hashes | pass, both regions |
+| C1 convergence, 40 fits | pass |
+| **C2** no parameter at a bound | **fail** for all six Türkiye 2015 fits at Mc 4.6 or above, the repaired one included; pass elsewhere |
+| **C3** plausibility bands | **fail** for all 20 Nepal fits and for seven Türkiye 2015 fits, published ones included |
+| **C4** branching ratio below 1 | **fail** for the published recipe in Türkiye at both cutoffs, and for V alone (2022) and A alone (2015); pass for every repaired fit |
+| **C5** at least 60 % of resamples agree | **fail** for three of the four repaired fits |
+| D0 to D7 recovery (SYNTHETIC) | pass |
+| E1 windows end by 2022-01-01, no later event loaded | pass |
+| E2 five seeds, small differences called unresolved | pass |
+| E3 attribution closes | pass |
+| E4 no significance statement in the output | pass |
+
+## Exploratory comparison, 2015-2021
+
+**Not registered, and not evidence that either recipe forecasts better.** Both recipes are fitted before
+2015-01-01 and issue 85 consecutive 30-day forecasts, the last ending 2021-12-25. Nothing from 2022 on
+was loaded. The score is the joint Poisson log-likelihood on the cell-by-magnitude grid, in
+nats, averaged over five seeds of 500 continuations. "Seed SD" is the scatter of the total between
+seeds; under twice that, a difference is called unresolved. No test or interval is given, because none is valid with
+the events this clustered (ADR-0082). The published recipe also has an unfair advantage: its Mc was estimated on data
+that include these windows.
+
+Targets are M 4.75 and above in Nepal, 4.65 and above in Türkiye. On these 85 windows each region has one
+sequence block: the window of an M 6 or larger event and the five after it.
+
+| Repaired minus published | Nepal, bounded | Nepal, no bound | Türkiye, bounded | Türkiye, no bound |
+|---|---|---|---|---|
+| Target events | 135 | 135 | 29 | 29 |
+| Forecast events, published / repaired | 91.7 / 81.0 | 91.7 / 81.0 | 35.9 / 32.3 | 40.5 / 32.4 |
+| **Total difference** | **-94.5** | **-93.9** | **+0.7** | **+3.8** |
+| Per target event | -0.70 | -0.70 | +0.03 | +0.13 |
+| Seed SD | 13.4 | 12.2 | 5.4 | 7.8 |
+| Resolved above simulation noise | yes | yes | no | no |
+| count / space / magnitude part | -15.5 / -75.8 / -3.2 | -15.9 / -74.8 / -3.2 | +1.1 / +1.0 / -1.4 | +3.6 / +1.5 / -1.3 |
+| Largest single window | -81.1 | -80.0 | +1.6 | -2.2 |
+| Sequence block | -91.3 (103 events) | -90.8 | -2.9 (12 events) | -2.9 |
+| Everything outside the block | -3.1 (32 events) | -3.1 | +3.6 (17 events) | +6.6 |
+| Same, scoring the average of the five forecasts | -79.1 | -76.7 | +1.8 | +4.3 |
+
+The blocks are Gorkha 2015 (M 7.9, 25 April) and the M 6.8 of 24 January 2020. The last row was added
+after the first scoring: averaging scores penalises a noisier forecast, and scoring the average does so
+less. With the published thresholds (4.7 and 4.6) the bounded totals are -99.6 and +0.6.
+
+**One sequence decides Nepal.** The window opened on 1 April 2015, before the mainshock. Both fits
+expected 0.3 events; 66 came. The repaired fit expected about a fifth fewer and put less of its rate where
+they fell. It still scores higher in 69 of the 85 windows, by tiny amounts, because windows without
+events reward a lower rate.
+
+**The era repair is the cause.** One seed, bounded tail, averaged over the orders: E -103.0, V -10.6, A -2.0
+of a total -115.7 in Nepal, of which E's space part is -85.1.
+
+**Why: the repair also emptied the background map.** The adapter draws its long-term map of where
+earthquakes happen from target events only. Moving the first target year to 1994 took every earlier
+epicentre out of that map as well. The window that decides the result was issued before the mainshock, so its
+space score rests on that map. For its 66 events, map alone:
+
+| Background map | Published | Repaired |
+|---|---|---|
+| target events only, as issued | -463.0 (385 events) | -519.2 (218 events) |
+| every year, same fit | -456.0 (396 events) | -458.6 (363 events) |
+
+On the map alone the repaired fit is 56.3 nats behind the published one. Putting the early years back
+gains 60.7. An event too early to count in a rate still shows where earthquakes occur, so the early
+years should leave the rate and stay in the map. That is a fault in the recipe as designed. It is **not** fixed here: the idea came from reading this score, so it
+needs a new recipe name and a declaration of its own. This diagnostic was added after the scores.
+
+For Türkiye, E averages +4.4, V -5.8, A +0.2 of -1.3, all below the noise. The Türkiye fit scored here is the one that
+fails C2. Its Mc + 0.1 arm, required by C5, scores -11.8 against the published recipe with the same
+seed.
+
+
+## Limits
+
+- The catalogue is as it stood when rebuilt. Later revisions of pre-cutoff events are in it.
+- The people who designed the rule had seen these catalogues. It was frozen before it was run on them,
+  but not before they were known.
+- Six constants are choices: ten reference years, three low bins, the ratio limit of 7.0, the 0.75 odds
+  limit, and the 10 and 50 event minimums. The limit of 7.0 was set on SYNTHETIC catalogues.
+- The package keeps targets strictly after T0 and the rule counts from T0. No event falls exactly on
+  one here; mark B1 checks it.
+
+## California
+
+The code applies. It was not run. The published fit took 94 minutes for 14 iterations on 55,828
+events. At about 9 % more events with the aligned cut, one repaired fit should take 1.5 to 2 hours or
+more with the package's own steps, and the eight combinations 13 to 16 hours. That is extrapolated from
+[`ETAS_BASELINE.md`](ETAS_BASELINE.md), not measured. The faster optimisation step used here cut a small fit to a sixth of
+the time; its gain at that size is untested. The present California catalogue would be refused,
+because its fullest bin is its lowest one. It has to be rebuilt with a lower magnitude floor first.
+
+## Reproduce
+
+```
+C=<directory of rebuilt catalogues>
+python -m rupture.pipelines.repaired_rule_check synthetic --out reports/repaired-baseline/synthetic-rule.json
+python -m rupture.pipelines.repaired_rule_check resample --catalogs $C --out reports/repaired-baseline/resampled-years.json
+python -m rupture.pipelines.repaired_baseline fit --catalogs $C        # exit 3: run again
+python -m rupture.pipelines.repaired_baseline attribute --catalogs $C --out reports/repaired-baseline/attribution.json
+python -m rupture.pipelines.repaired_recovery fit                      # exit 3: run again
+python -m rupture.pipelines.repaired_recovery summarise
+python -m rupture.pipelines.repaired_compare issue --region nepal-himalaya --catalogs $C   # exit 3: run again
+python -m rupture.pipelines.repaired_compare score --region nepal-himalaya --catalogs $C
+python -m rupture.pipelines.repaired_compare background --region nepal-himalaya --catalogs $C
+```

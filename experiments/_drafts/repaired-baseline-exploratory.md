@@ -129,3 +129,9 @@ Mark C5 failed for the scored Türkiye fit, so its Mc + 0.1 arm is issued too, w
 bounded tail. The Mc + 0.2 arm is not: its magnitude law starts at 4.75, above the lowest target
 of 4.65, so it says nothing about part of what is scored. The repaired Türkiye fit also fails C2
 (`a` at its lower bound). It is scored anyway, as the recipe produced it.
+
+## Added after the scores
+
+Two diagnostics, neither of which replaces a declared number: the same difference scored on the
+average of the five seeds' rates, and the background map of the first Gorkha window with and without
+the years before T0. Results are in `docs/ETAS_BASELINE_REPAIRED.md`.

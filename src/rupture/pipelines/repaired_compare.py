@@ -28,9 +28,14 @@ from typing import Any
 
 import numpy as np
 import numpy.typing as npt
+from etas import inversion as etas_inversion
 from scipy.special import gammaln
 
-from rupture.adapters.forecasting.etas_mizrahi import gr_bin_probabilities
+from rupture.adapters.forecasting.etas_mizrahi import (
+    gr_bin_probabilities,
+    smoothed_background_mass,
+)
+from rupture.adapters.forecasting.etas_objective import background_probabilities
 from rupture.adapters.forecasting.etas_repaired import RecipeETAS
 from rupture.adapters.forecasting.grid import build_lattice, magnitude_bin_indices
 from rupture.domain import Catalog, FitResult, Region
@@ -385,8 +390,25 @@ def compare(args: argparse.Namespace, region_id: str) -> dict[str, Any]:
                         abs(float(difference.sum())) >= 2.0 * scatter
                     ),
                 }
+            pooled = [
+                score(
+                    np.mean([rates[ForecastSet(region_id, x, tail, s)] for s in SEEDS], axis=0),
+                    magnitude_law(fits[x], M_MAX[region_id] if tail == "bounded" else None, edges),
+                    t,
+                )
+                for x in CORNERS
+            ]
             table["tails"][tail] = {
                 "repaired_minus_published": parts,
+                # Added after the first scoring. The logarithm of a noisy rate is low on average, so
+                # averaging five scores penalises the noisier forecast; one score of the averaged
+                # rates does so less.
+                "repaired_minus_published_from_averaged_rates": {
+                    part: concentration(
+                        pooled[1][part] - pooled[0][part], pooled[0]["observed"], blocks
+                    )
+                    for part in ("joint", "count", "space", "magnitude")
+                },
                 "per_window": {
                     "observed": mean[0]["observed"].tolist(),
                     **{
@@ -423,9 +445,64 @@ def compare(args: argparse.Namespace, region_id: str) -> dict[str, Any]:
     return out
 
 
+def background_maps(args: argparse.Namespace) -> dict[str, Any]:
+    """Added after the scores: where each fit's *background map* put the first Gorkha window.
+
+    That window was issued on 2015-04-01, before the mainshock, so its space score rests on the
+    long-term map. The adapter builds the map from target events only, and the era repair removes
+    the years before T0 from the targets. The second map puts them back, with each event's
+    background probability under the same fit. It changes nothing else and is not a forecast.
+    """
+    region_id = "nepal-himalaya"
+    catalog, region = load_inputs(args.catalogs, args.regions, region_id)
+    window = next(b["windows"][0] for b in sequence_blocks(catalog, region))
+    issue = windows()[window][0]
+    t = targets(catalog, region, THRESHOLDS[0])
+    cells = t.cell[t.window == window]
+    lattice = build_lattice(region)
+    out: dict[str, Any] = {"label": LABEL, "issued": issue.isoformat(), "events": int(cells.size)}
+    for label in LABELS:
+        model = load_model(cell_of(region_id, label), catalog, region, args.baselines, None)
+        fit = model.fit_result
+        if fit is None:  # pragma: no cover - load_model loaded it
+            raise RuntimeError(label)
+        history = model.history_for(catalog, issue)
+        state = model.issuance_state(model._inside_region(history, region), issue)
+        events = state.sources
+        every = background_probabilities(
+            events,
+            np.ones(len(events), dtype=bool),
+            etas_inversion.parameter_dict2array(state.calc.theta),
+            fit.mc - 0.05,
+            float(fit.diagnostics["coppersmith_multiplier"]),
+        )
+        found: dict[str, Any] = {}
+        for name, lats, lons, weights in (
+            (
+                "targets_only",
+                state.background_lats,
+                state.background_lons,
+                state.background_weights,
+            ),
+            (
+                "every_year",
+                events["latitude"].to_numpy(dtype=np.float64),
+                events["longitude"].to_numpy(dtype=np.float64),
+                every,
+            ),
+        ):
+            mass = smoothed_background_mass(lattice, lats, lons, weights, model.gaussian_scale)
+            found[name] = {
+                "events_in_map": len(weights),
+                "space_score": float(np.log(mass[cells] / mass.sum()).sum()),
+            }
+        out[label] = found
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m rupture.pipelines.repaired_compare")
-    parser.add_argument("command", choices=("issue", "score"))
+    parser.add_argument("command", choices=("issue", "score", "background"))
     parser.add_argument("--region", choices=tuple(PUBLISHED_MC), required=True)
     common_arguments(parser)
     args = parser.parse_args()
@@ -433,6 +510,10 @@ def main() -> None:
         code = run_pending(pending_windows(args, args.region), args.budget)
         say("windows remain" if code == EXIT_UNFINISHED else "every window is issued")
         sys.exit(code)
+    if args.command == "background":
+        path = args.out or Path("reports/repaired-baseline/gorkha-window-background.json")
+        write_json(path, background_maps(args))
+        return
     out = args.out or Path(f"reports/repaired-baseline/exploratory-2015-2021-{args.region}.json")
     write_json(out, compare(args, args.region))
 
