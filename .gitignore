@@ -31,6 +31,8 @@ htmlcov/
 # files. The hazard predates the risk layer (it already applied to reports/protocol/) but
 # now costs a committed document; see docs/RISK.md.
 !/reports/MODEL_CARD_*.md
+# ...and the regional Mc audit: evidence that cannot be rebuilt from a clone, and its report.
+!/reports/regional-mc-audit.*
 .scratch/
 
 # DVC-managed directories (contents tracked by .dvc files / dvc.yaml outs)

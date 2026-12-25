@@ -1,15 +1,17 @@
 # Audit of the published regional Mc values
 
 Research output, not an operational alert. No model was refitted, no forecast was rescored and no
-published value was changed. Written by `reports/regional_mc_audit.py` from
-`reports/regional-mc-audit.json`; the numbers in tables are filled in from that file.
+published value was changed. Written by `rupture.reporting.regional_mc_audit` from
+`reports/regional-mc-audit.json`: every number measured here is filled in from that file, and the
+renderer refuses if a main conclusion no longer follows from it. Published numbers quoted for comparison
+come from the pages named beside them.
 
 ## Answer
 
 | Published value | Moved by the converted-magnitude defect? | Verdict |
 |---|---|---|
 | Nepal 4.40 | Barely: +0.04 on average, at most +0.2 | **Wrong for 1976 to 1994**, where completeness is about 4.7 to 5.2. **Since 1995 it is supported only by 2015**, the Gorkha year; without that year the same estimators give 4.5 to 4.6 |
-| Türkiye 4.30 | No net shift; up to 0.3 either way when resampled | **Wrong for 1976 to 1994**, where completeness is about 4.5 to 5.0. **Not rejected since 1995**, but a shortfall of up to about a third is not excluded |
+| Türkiye 4.30 | No net shift; up to 0.3 either way when resampled | **Wrong for 1976 to 1994**, where completeness is about 4.5 to 5.0. **Not rejected since 1995**, but a shortfall of up to about 33 % is not excluded |
 | California 2.70 | No: nothing near 2.7 is converted | **Not a completeness estimate.** It is the query floor (2.45) plus the +0.2 correction. As a cut it is not rejected from 1985; for 1976 to 1984 it is about 0.2 too low |
 
 The defect is real but is not what is wrong with these numbers. Three other things are:
@@ -19,9 +21,8 @@ The defect is real but is not what is wrong with these numbers. Three other thin
    The published fits train on those years.
 2. **The published values were estimated on data up to 2026-08-01**, past every fit cutoff and
    across the scored period. The value happens to survive for California, and for Türkiye with an
-   interval of 4.3 to 4.8. For Nepal the
-   published method gives 4.5, not 4.4, before 2022-01-01, on a margin of one event
-   (242 in bin 4.3, 241 in bin 4.2).
+   interval of 4.3 to 4.8. For Nepal the published method gives 4.5, not 4.4, before
+   2022-01-01, on a thin margin (242 in bin 4.3, 241 in bin 4.2).
 3. **The fits cut at Mc but assume the lowest bin starts at Mc - 0.05**, which biases every published
    beta low. This is separate from Mc and was found while checking it.
 
@@ -45,8 +46,7 @@ assumption and not a conversion: 97 % of all and 100 % of the modal bin.
 - Nepal and Türkiye used the rebuilt catalogues. Above Mc and before the cutoff they are the published
   ones: the training slices hash to the published `training_catalog_hash` values. The published
   catalogues themselves are not recoverable, and below Mc the rebuilt ones may differ. California was
-  rebuilt for this audit and gives 65,590 events from
-  2.65 against 65,544 published.
+  rebuilt for this audit and gives 65,590 events from 2.65 against 65,544 published.
 
 ## Could the defect have moved them?
 
@@ -138,11 +138,11 @@ with the most events:
   in those years is unusually steep, so the law may not hold there and the test is weak.
 - **It is also a hindsight problem.** "4.4 since 1995" could not have been derived before the Gorkha
   sequence that the aftershock service was validated on: 1995 to 2014 gives 4.5.
-- **Türkiye since 1995 is not rejected**, with or without 2020, but the lower ends of the intervals leave
-  room for a shortfall of about a third (1995 to 2021), or 40 % without 2020.
+- **Türkiye since 1995 is not rejected**, with or without 2020, but the lower ends of the intervals
+  leave room for a shortfall of 33 %, or 41 % without 2020.
 
-Nepal's target threshold, 4.7, is also incomplete before 1995: 0.61 [0.43, 0.85] of the
-events expected from 4.7 to 5.0. No scored window falls in those years.
+Nepal's target threshold, 4.7, is also incomplete before 1995: 0.61 [0.43, 0.85] of the events
+expected from 4.7 to 5.0. No scored window falls in those years.
 
 **California.** The query stops at 2.45, and the fullest bin is the lowest one. ComCat counts below
 that floor, for the enclosing box, show where the distribution really turns over:
@@ -218,9 +218,9 @@ their rows below, not an estimate of where it would end:
 **This changes how a maximum magnitude should be declared.** The last column is the share of the
 branching ratio that comes from parents above M 8.05 under an unbounded law. For Türkiye it is
 18 % at the published beta, 12 % with the cut aligned and 4 % aligned from 1995. So part
-of what a cap or taper appears to remove is this bias: a third of that share by alignment alone. The tail law, the cut and the training start should be declared
-in one pre-registration and fitted together. The California rows start from this audit's own event set,
-so their first branching ratio is not the published 0.95.
+of what a cap or taper appears to remove is this bias: 34 % of that share by alignment alone. The tail
+law, the cut and the training start should be declared in one pre-registration and fitted together. The
+California rows start from this audit's own event set, not the published one.
 
 ## Which published results depend on this, and which way they would move
 
@@ -279,8 +279,8 @@ window. A lower b makes large aftershocks more probable, a higher one less.
 ## Proposed changes, none applied
 
 1. **Repair the estimator.** Give `maximum_curvature` an optional half-width per magnitude and share
-   each count among the bins its cell overlaps. `spread_matrix` in the script is that code. It costs a
-   few lines, leaves unconverted 0.1 data unchanged, and handles mixed scales, which estimating in
+   each count among the bins its cell overlaps. `spread_matrix` in
+   `src/rupture/pipelines/regional_mc_audit/counts.py` is that code. It costs a few lines, leaves unconverted 0.1 data unchanged, and handles mixed scales, which estimating in
    native mb does not. Record each magnitude's rounding step when it is ingested instead of inferring it.
 2. **Refuse to report the query.** Return no estimate, with a reason, when the fullest bin is the
    lowest one the query or the conversion can fill.
@@ -319,10 +319,10 @@ any maximum magnitude or taper.
 ## Reproduce
 
 ```sh
-uv run python reports/regional_mc_audit.py build-california --raw RAW --out CALIFORNIA   # network
-uv run python reports/regional_mc_audit.py measure --nepal data/catalogs/nepal-himalaya \
-    --turkiye data/catalogs/turkiye-eaf --california CALIFORNIA --raw RAW
-uv run python reports/regional_mc_audit.py render
+uv run python -m rupture.pipelines.regional_mc_audit build-california --raw RAW --out CALIFORNIA   # network
+uv run python -m rupture.pipelines.regional_mc_audit measure --nepal data/catalogs/nepal-himalaya \
+    --turkiye data/catalogs/turkiye-eaf --california CALIFORNIA --raw RAW --out reports/regional-mc-audit.json
+uv run python -m rupture.reporting.regional_mc_audit
 ```
 
 Seed 20220101. Input checksums are in the JSON. The catalogues are not in git, so a fresh clone has to
