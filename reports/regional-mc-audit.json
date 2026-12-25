@@ -661,6 +661,11 @@
      1.021,
      0.04,
      434
+    ],
+    "b_at_published_mc_after_split": [
+     1.435,
+     0.083,
+     278
     ]
    },
    "epochs": [
@@ -1523,6 +1528,127 @@
      "implied_at_m6_per_year": 0.175
     }
    ],
+   "support": {
+    "busiest_year": 2015,
+    "busiest_year_n_with_mw": 696,
+    "busiest_year_share_of_late_era": 0.457,
+    "windows": [
+     {
+      "window": "1976 to 1994",
+      "n_with_mw": 159,
+      "b_above_the_band": 1.08,
+      "recorded_over_expected": 0.12,
+      "interval": [
+       0.06,
+       0.18
+      ],
+      "with_b_of_one": 0.13,
+      "maximum_curvature": 5.1,
+      "b_stability": null
+     },
+     {
+      "window": "1995 to 2021",
+      "n_with_mw": 1523,
+      "b_above_the_band": 1.35,
+      "recorded_over_expected": 0.94,
+      "interval": [
+       0.51,
+       1.11
+      ],
+      "with_b_of_one": 1.46,
+      "maximum_curvature": 4.4,
+      "b_stability": 4.3
+     },
+     {
+      "window": "1995 to 2021 without 2015",
+      "n_with_mw": 827,
+      "b_above_the_band": 1.7,
+      "recorded_over_expected": 0.69,
+      "interval": [
+       0.47,
+       0.98
+      ],
+      "with_b_of_one": 1.56,
+      "maximum_curvature": 4.5,
+      "b_stability": 4.6
+     },
+     {
+      "window": "1995 to 2014",
+      "n_with_mw": 516,
+      "b_above_the_band": 1.68,
+      "recorded_over_expected": 0.69,
+      "interval": [
+       0.43,
+       1.03
+      ],
+      "with_b_of_one": 1.51,
+      "maximum_curvature": 4.5,
+      "b_stability": 4.5
+     }
+    ]
+   },
+   "direction": {
+    "published_window_per_year": 7.59,
+    "aligned_late_window_per_year": 9.08,
+    "change": 1.49,
+    "change_interval": [
+     -0.98,
+     6.35
+    ],
+    "share_of_resamples_with_increase": 0.7,
+    "busiest_year": 2015,
+    "aligned_late_window_without_it_per_year": 4.41
+   },
+   "b_against_cut": [
+    {
+     "case": "as published",
+     "n": 761,
+     "b": 1.023,
+     "b_se": 0.037,
+     "branching_ratio": 0.689,
+     "share_above_8.05": 0.0209
+    },
+    {
+     "case": "aligned, cut 4.4",
+     "n": 855,
+     "b": 1.14,
+     "b_se": 0.039,
+     "branching_ratio": 0.61,
+     "share_above_8.05": 0.0077
+    },
+    {
+     "case": "aligned, cut 4.5",
+     "n": 681,
+     "b": 1.178,
+     "b_se": 0.045,
+     "branching_ratio": 0.591,
+     "share_above_8.05": 0.0056
+    },
+    {
+     "case": "aligned, cut 4.6",
+     "n": 537,
+     "b": 1.225,
+     "b_se": 0.053,
+     "branching_ratio": 0.571,
+     "share_above_8.05": 0.0037
+    },
+    {
+     "case": "aligned, cut 4.7",
+     "n": 418,
+     "b": 1.259,
+     "b_se": 0.062,
+     "branching_ratio": 0.558,
+     "share_above_8.05": 0.0028
+    },
+    {
+     "case": "aligned, cut 4.4, from 1995",
+     "n": 710,
+     "b": 1.32,
+     "b_se": 0.05,
+     "branching_ratio": 0.537,
+     "share_above_8.05": 0.0017
+    }
+   ],
    "inputs_sha256": {
     "events.parquet": "75af38f78762f55ecb7a611d8516921085c8b6e069bccdddde36ae9c24052faf"
    }
@@ -2087,6 +2213,11 @@
      0.939,
      0.037,
      441
+    ],
+    "b_at_published_mc_after_split": [
+     1.064,
+     0.06,
+     311
     ]
    },
    "epochs": [
@@ -2891,6 +3022,127 @@
      "ratio": 1.013,
      "recorded_at_target_per_year": 4.6,
      "implied_at_m6_per_year": 0.147
+    }
+   ],
+   "support": {
+    "busiest_year": 2020,
+    "busiest_year_n_with_mw": 156,
+    "busiest_year_share_of_late_era": 0.243,
+    "windows": [
+     {
+      "window": "1976 to 1994",
+      "n_with_mw": 133,
+      "b_above_the_band": 1.29,
+      "recorded_over_expected": 0.08,
+      "interval": [
+       0.04,
+       0.12
+      ],
+      "with_b_of_one": 0.11,
+      "maximum_curvature": 5.0,
+      "b_stability": null
+     },
+     {
+      "window": "1995 to 2021",
+      "n_with_mw": 642,
+      "b_above_the_band": 1.09,
+      "recorded_over_expected": 0.97,
+      "interval": [
+       0.67,
+       1.32
+      ],
+      "with_b_of_one": 1.09,
+      "maximum_curvature": 4.3,
+      "b_stability": 4.3
+     },
+     {
+      "window": "1995 to 2021 without 2020",
+      "n_with_mw": 486,
+      "b_above_the_band": 1.1,
+      "recorded_over_expected": 0.95,
+      "interval": [
+       0.59,
+       1.38
+      ],
+      "with_b_of_one": 1.08,
+      "maximum_curvature": 4.3,
+      "b_stability": 4.3
+     },
+     {
+      "window": "1995 to 2019",
+      "n_with_mw": 461,
+      "b_above_the_band": 1.11,
+      "recorded_over_expected": 0.92,
+      "interval": [
+       0.57,
+       1.35
+      ],
+      "with_b_of_one": 1.07,
+      "maximum_curvature": 4.6,
+      "b_stability": 4.3
+     }
+    ]
+   },
+   "direction": {
+    "published_window_per_year": 4.25,
+    "aligned_late_window_per_year": 4.65,
+    "change": 0.4,
+    "change_interval": [
+     -0.49,
+     1.4
+    ],
+    "share_of_resamples_with_increase": 0.81,
+    "busiest_year": 2020,
+    "aligned_late_window_without_it_per_year": 3.91
+   },
+   "b_against_cut": [
+    {
+     "case": "as published",
+     "n": 389,
+     "b": 0.907,
+     "b_se": 0.046,
+     "branching_ratio": 1.044,
+     "share_above_8.05": 0.1827
+    },
+    {
+     "case": "aligned, cut 4.3",
+     "n": 412,
+     "b": 0.956,
+     "b_se": 0.047,
+     "branching_ratio": 0.881,
+     "share_above_8.05": 0.1199
+    },
+    {
+     "case": "aligned, cut 4.4",
+     "n": 349,
+     "b": 1.015,
+     "b_se": 0.054,
+     "branching_ratio": 0.751,
+     "share_above_8.05": 0.071
+    },
+    {
+     "case": "aligned, cut 4.5",
+     "n": 292,
+     "b": 1.076,
+     "b_se": 0.063,
+     "branching_ratio": 0.663,
+     "share_above_8.05": 0.0419
+    },
+    {
+     "case": "aligned, cut 4.6",
+     "n": 246,
+     "b": 1.173,
+     "b_se": 0.075,
+     "branching_ratio": 0.57,
+     "share_above_8.05": 0.0178
+    },
+    {
+     "case": "aligned, cut 4.3, from 1995",
+     "n": 298,
+     "b": 1.071,
+     "b_se": 0.062,
+     "branching_ratio": 0.668,
+     "share_above_8.05": 0.0435
     }
    ],
    "inputs_sha256": {
@@ -4305,6 +4557,127 @@
      "ratio": 0.918,
      "recorded_at_target_per_year": 65.98,
      "implied_at_m6_per_year": 0.445
+    }
+   ],
+   "support": {
+    "busiest_year": 1992,
+    "busiest_year_n_with_mw": 7896,
+    "busiest_year_share_of_late_era": 0.098,
+    "windows": [
+     {
+      "window": "1976 to 1984",
+      "n_with_mw": 17739,
+      "b_above_the_band": 1.06,
+      "recorded_over_expected": 0.63,
+      "interval": [
+       0.5,
+       0.77
+      ],
+      "with_b_of_one": 0.69,
+      "maximum_curvature": 2.7,
+      "b_stability": 4.1
+     },
+     {
+      "window": "1985 to 2021",
+      "n_with_mw": 80842,
+      "b_above_the_band": 1.02,
+      "recorded_over_expected": 1.05,
+      "interval": [
+       0.98,
+       1.13
+      ],
+      "with_b_of_one": 1.08,
+      "maximum_curvature": 2.7,
+      "b_stability": 2.5
+     },
+     {
+      "window": "1985 to 2021 without 1992",
+      "n_with_mw": 72946,
+      "b_above_the_band": 1.02,
+      "recorded_over_expected": 1.03,
+      "interval": [
+       0.96,
+       1.11
+      ],
+      "with_b_of_one": 1.06,
+      "maximum_curvature": 2.7,
+      "b_stability": 2.5
+     },
+     {
+      "window": "1985 to 1991",
+      "n_with_mw": 16560,
+      "b_above_the_band": 1.1,
+      "recorded_over_expected": 0.97,
+      "interval": [
+       0.86,
+       1.08
+      ],
+      "with_b_of_one": 1.11,
+      "maximum_curvature": 2.7,
+      "b_stability": 2.5
+     }
+    ]
+   },
+   "direction": {
+    "published_window_per_year": 77.14,
+    "aligned_late_window_per_year": 60.56,
+    "change": -16.57,
+    "change_interval": [
+     -26.2,
+     -10.58
+    ],
+    "share_of_resamples_with_increase": 0.0,
+    "busiest_year": 1992,
+    "aligned_late_window_without_it_per_year": 57.23
+   },
+   "b_against_cut": [
+    {
+     "case": "as published",
+     "n": 55804,
+     "b": 0.935,
+     "b_se": 0.004,
+     "branching_ratio": 0.948,
+     "share_above_8.05": 0.0009
+    },
+    {
+     "case": "aligned, cut 2.7",
+     "n": 60912,
+     "b": 1.016,
+     "b_se": 0.004,
+     "branching_ratio": 0.901,
+     "share_above_8.05": 0.0003
+    },
+    {
+     "case": "aligned, cut 2.8",
+     "n": 48603,
+     "b": 1.02,
+     "b_se": 0.005,
+     "branching_ratio": 0.899,
+     "share_above_8.05": 0.0003
+    },
+    {
+     "case": "aligned, cut 2.9",
+     "n": 38247,
+     "b": 1.014,
+     "b_se": 0.005,
+     "branching_ratio": 0.902,
+     "share_above_8.05": 0.0003
+    },
+    {
+     "case": "aligned, cut 3.0",
+     "n": 30588,
+     "b": 1.026,
+     "b_se": 0.006,
+     "branching_ratio": 0.896,
+     "share_above_8.05": 0.0003
+    },
+    {
+     "case": "aligned, cut 2.7, from 1985",
+     "n": 50505,
+     "b": 1.041,
+     "b_se": 0.005,
+     "branching_ratio": 0.889,
+     "share_above_8.05": 0.0002
     }
    ],
    "inputs_sha256": {

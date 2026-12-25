@@ -517,6 +517,164 @@ def share_just_above(d: pd.DataFrame, mc: float, b: float) -> dict[str, Any]:
     }
 
 
+class YearSums:
+    """Counts and binned-magnitude sums of ``mw >= edge`` per calendar year, for year resampling."""
+
+    def __init__(self, d: pd.DataFrame, years: np.ndarray, lo: float, hi: float = np.inf) -> None:
+        part = d[(d.mw >= lo - 1e-9) & (d.mw < hi - 1e-9)]
+        year = part.origin_time.dt.year.to_numpy()
+        binned = np.floor(part.mw.to_numpy() / DM + 0.5) * DM
+        self.n = np.array([(year == y).sum() for y in years], dtype=float)
+        self.total = np.array([binned[year == y].sum() for y in years])
+
+    def beta(self, weights: np.ndarray, mc: float) -> tuple[np.ndarray, np.ndarray]:
+        """(events, Tinti beta) for each row of year weights; NaN with fewer than 10 events."""
+        n = weights @ self.n
+        with np.errstate(divide="ignore", invalid="ignore"):
+            beta = np.log1p(DM / (weights @ self.total / n - mc)) / DM
+        return n, np.where(n < 10, np.nan, beta)
+
+
+def year_draws(rng: np.random.Generator, k: int) -> np.ndarray:
+    return rng.multinomial(k, np.full(k, 1 / k), size=N_BOOT)
+
+
+def quantiles(values: np.ndarray, digits: int = 2) -> list[float]:
+    return [round(float(np.nanquantile(values, q)), digits) for q in (0.025, 0.975)]
+
+
+def recorded_over_expected(d: pd.DataFrame, mc: float, years: np.ndarray, rng: Any) -> Any:
+    """Events in [mc, mc + 0.3) over what the law of the events *above* that band implies.
+
+    b is measured above the band instead of assumed. Interval: calendar years resampled.
+    """
+    low = YearSums(d, years, mc - DM / 2, mc + 0.25)
+    high = YearSums(d, years, mc + 0.25)
+    weights = np.vstack([np.ones(len(years)), year_draws(rng, len(years))])
+    n_high, beta = high.beta(weights, mc + 0.3)
+    ratio = weights @ low.n / n_high / np.expm1(0.3 * beta)
+    b_one = weights[0] @ low.n / n_high[0] / (10**0.3 - 1)
+    return {
+        "n_with_mw": len(d),
+        "b_above_the_band": round(float(beta[0]) / math.log(10), 2),
+        "recorded_over_expected": round(float(ratio[0]), 2),
+        "interval": quantiles(ratio[1:]),
+        "with_b_of_one": round(float(b_one), 2),
+    }
+
+
+def largest_year(d: pd.DataFrame, mc: float) -> int:
+    return int(d[d.mw >= mc - DM / 2 - 1e-9].origin_time.dt.year.mode().iloc[0])
+
+
+def support(pre: pd.DataFrame, region: str, rng: np.random.Generator) -> dict[str, Any]:
+    """Whether the published Mc holds after the split, with and without the busiest year."""
+    mc, split = REGIONS[region]["mc"], int(ERA_SPLIT[region][:4])
+    year = pre.origin_time.dt.year
+    late = pre[year >= split]
+    busiest = largest_year(late, mc)
+    windows = {
+        f"{START[:4]} to {split - 1}": np.arange(int(START[:4]), split),
+        f"{split} to 2021": np.arange(split, 2022),
+        f"{split} to 2021 without {busiest}": np.array(
+            [y for y in range(split, 2022) if y != busiest]
+        ),
+        f"{split} to {busiest - 1}": np.arange(split, busiest),
+    }
+    rows = []
+    for label, years in windows.items():
+        part = pre[year.isin(years)]
+        st = b_value_stability(part.mw.to_numpy())
+        rows.append(
+            {
+                "window": label,
+                **recorded_over_expected(part, mc, years, rng),
+                "maximum_curvature": maximum_curvature(part.mw.to_numpy()),
+                "b_stability": None if st is None else st[0],
+            }
+        )
+    return {
+        "busiest_year": busiest,
+        "busiest_year_n_with_mw": int((year == busiest).sum()),
+        "busiest_year_share_of_late_era": round(
+            float((late.origin_time.dt.year == busiest).mean()), 3
+        ),
+        "windows": rows,
+    }
+
+
+def direction(primary: pd.DataFrame, region: str, rng: np.random.Generator) -> dict[str, Any]:
+    """Change in the law-implied target rate from the published window to the cut-aligned late one.
+
+    Calendar years are resampled once per draw and both windows are read from the same draw.
+    """
+    meta, split = REGIONS[region], int(ERA_SPLIT[region][:4])
+    mc, reach = meta["mc"], meta["target"] - (meta["mc"] - DM / 2)
+    years = np.arange(primary.origin_time.dt.year.min(), 2022)
+    late = (years >= split).astype(float)
+    published, aligned = YearSums(primary, years, mc), YearSums(primary, years, mc - DM / 2)
+
+    def rate(sums: YearSums, weights: np.ndarray) -> np.ndarray:
+        n, beta = sums.beta(weights, mc)
+        return np.asarray(n * np.exp(-beta * reach) / weights.sum(axis=1))
+
+    busiest = largest_year(primary[primary.origin_time.dt.year >= split], mc)
+    ones, draws = np.ones((1, len(years))), year_draws(rng, len(years))
+    change = rate(aligned, draws * late) - rate(published, draws)
+    before, after = float(rate(published, ones)[0]), float(rate(aligned, ones * late)[0])
+    without = late * (years != busiest)
+    return {
+        "published_window_per_year": round(before, 2),
+        "aligned_late_window_per_year": round(after, 2),
+        "change": round(after - before, 2),
+        "change_interval": quantiles(change),
+        "share_of_resamples_with_increase": round(float((change > 0).mean()), 2),
+        "busiest_year": busiest,
+        "aligned_late_window_without_it_per_year": round(float(rate(aligned, without[None])[0]), 2),
+    }
+
+
+def b_against_cut(primary: pd.DataFrame, region: str) -> list[dict[str, Any]]:
+    """b as the cut rises, each with its cut on a bin edge, and what that does to the published fit.
+
+    ``branching_ratio`` and ``share_above_8.05`` hold every other published parameter fixed.
+    """
+    fit, mc = FITS[region], REGIONS[region]["mc"]
+    alpha = fit["a"] - fit["rho"] * fit["gamma"]
+    factor = lambda beta: beta / (beta - alpha)  # noqa: E731
+    split = ERA_SPLIT[region]
+    cases: list[tuple[str, pd.DataFrame, float, float]] = [("as published", primary, mc, 0.0)]
+    cases += [
+        (f"aligned, cut {mc + k * DM:.1f}", primary, round(mc + k * DM, 1), DM / 2)
+        for k in range(4)
+    ]
+    cases.append(
+        (
+            f"aligned, cut {mc:.1f}, from {split[:4]}",
+            primary[primary.origin_time >= ts(split)],
+            mc,
+            DM / 2,
+        )
+    )
+    out = []
+    for label, d, cut, slack in cases:
+        sel = d[d.mw >= cut - slack - 1e-9]
+        beta = tinti_beta(sel.mw, cut)
+        out.append(
+            {
+                "case": label,
+                "n": len(sel),
+                "b": round(beta / math.log(10), 3),
+                "b_se": round(beta / math.log(10) / math.sqrt(len(sel)), 3),
+                "branching_ratio": round(
+                    fit["branching_ratio"] * factor(beta) / factor(fit["beta"]), 3
+                ),
+                "share_above_8.05": round(math.exp(-(beta - alpha) * (8.05 - (mc - DM / 2))), 4),
+            }
+        )
+    return out
+
+
 def as_of_sequence(known: pd.DataFrame, region: str) -> dict[str, Any] | None:
     """Mc and b from what preceded the sequence the aftershock service was validated on."""
     if region not in SEQUENCES:
@@ -527,6 +685,8 @@ def as_of_sequence(known: pd.DataFrame, region: str) -> dict[str, Any] | None:
     own = maximum_curvature(pre)
     b_own, s_own, n_own = b_value_aki(pre, own)
     b, sigma, n = b_value_aki(pre, mc)
+    late = known[(known.origin_time < ts(when)) & (known.origin_time >= ts(ERA_SPLIT[region]))]
+    b_late, s_late, n_late = b_value_aki(late.mw.to_numpy(), mc)
     return {
         "sequence": name,
         "before": when,
@@ -534,6 +694,7 @@ def as_of_sequence(known: pd.DataFrame, region: str) -> dict[str, Any] | None:
         "maximum_curvature": own,
         "b_there": [round(b_own, 3), round(s_own, 3), n_own],
         "b_at_published_mc": [round(b, 3), round(sigma, 3), n],
+        "b_at_published_mc_after_split": [round(b_late, 3), round(s_late, 3), n_late],
     }
 
 
@@ -752,6 +913,10 @@ def audit_region(region: str, d: pd.DataFrame, rng: np.random.Generator) -> dict
     primary = pre[pre.origin_time >= ts(FITS[region]["primary_start"])]
     out["cut_mismatch"] = cut_mismatch(primary, region)
     out["law_against_record"] = law_against_record(primary, region)
+    own = np.random.default_rng(SEED + 1)  # its own stream, so the results above do not move
+    out["support"] = support(pre, region, own)
+    out["direction"] = direction(primary, region, own)
+    out["b_against_cut"] = b_against_cut(primary, region)
     return out
 
 
@@ -1084,11 +1249,60 @@ def render_tables(regions: dict[str, Any]) -> dict[str, str]:
         ],
         rows,
     )
+    t["support"] = table(
+        ["Window", "Events with Mw", "b above the band", "Recorded / expected, that b",
+         "Recorded / expected, b = 1", "Maximum curvature", "b-value stability"],
+        [
+            [
+                f"{SHORT[r]} {w['window']}",
+                f"{w['n_with_mw']:,}",
+                f"{w['b_above_the_band']:.2f}",
+                f"{w['recorded_over_expected']:.2f} [{w['interval'][0]:.2f}, {w['interval'][1]:.2f}]",
+                f"{w['with_b_of_one']:.2f}",
+                f"{w['maximum_curvature']:.1f}",
+                "none" if w["b_stability"] is None else f"{w['b_stability']:.1f}",
+            ]
+            for r in ("nepal-himalaya", "turkiye-eaf")
+            for w in regions[r]["support"]["windows"]
+        ],
+    )  # fmt: skip
+    t["direction"] = table(
+        ["Law-implied events at the target, per year", "Published window",
+         "Cut aligned, from 1995", "Change", "Resamples with an increase",
+         "From 1995 without the busiest year"],
+        [
+            [
+                SHORT[r],
+                f"{e['published_window_per_year']:.2f}",
+                f"{e['aligned_late_window_per_year']:.2f}",
+                f"{e['change']:+.2f} [{e['change_interval'][0]:+.2f}, {e['change_interval'][1]:+.2f}]",
+                f"{e['share_of_resamples_with_increase']:.0%}",
+                f"{e['aligned_late_window_without_it_per_year']:.2f} ({e['busiest_year']})",
+            ]
+            for r in ("nepal-himalaya", "turkiye-eaf")
+            for e in [regions[r]["direction"]]
+        ],
+    )  # fmt: skip
+    t["bcut"] = table(
+        ["Training events", "Events", "b", "Branching ratio, all else fixed",
+         "Share of it from parents above M 8.05"],
+        [
+            [
+                f"{SHORT[r]}, {e['case']}",
+                f"{e['n']:,}",
+                f"{e['b']:.2f} ± {max(e['b_se'], 0.01):.2f}",
+                f"{e['branching_ratio']:.2f}",
+                f"{e['share_above_8.05']:.1%}",
+            ]
+            for r, v in regions.items()
+            for e in v["b_against_cut"]
+        ],
+    )  # fmt: skip
     return t
 
 
-def render() -> None:
-    d = json.loads(JSON_PATH.read_text(encoding="utf-8"))
+def report_text(d: dict[str, Any]) -> str:
+    """The Markdown report, entirely from the JSON."""
     regions = d["regions"]
     t = render_tables(regions)
     nep, tur, cal = (regions[r] for r in SHORT)
@@ -1131,17 +1345,20 @@ def render() -> None:
         e = v["eras"][0]["just_above"][0]
         missing[name] = e["n_just_above"] / e["recorded_over_expected"] - e["n_just_above"]
     rate = {}
-    for name, v, last in (("nep", nep, 2), ("tur", tur, 2), ("cal", cal, 1)):
-        law = v["law_against_record"]
-        rate[name] = [law[i]["ratio"] * law[i]["recorded_at_target_per_year"] for i in (0, last)]
+    law = cal["law_against_record"]
+    rate["cal"] = [law[i]["ratio"] * law[i]["recorded_at_target_per_year"] for i in (0, 1)]
     seq = {k: v["as_of_sequence"] for k, v in (("nep", nep), ("tur", tur))}
     top = nep["composition"]["top_bins"]
     text = TEMPLATE.format(
         t=t, syn=syn, floor=floor, cuts=cuts, missing=missing, rate=rate, seq=seq, top=top,
         nep=nep, tur=tur, cal=cal, boot=d["settings"]["bootstrap"], seed=d["settings"]["seed"],
     )  # fmt: skip
-    text = re.sub(r"(?<=\d)%", " %", text)
-    MD_PATH.write_text(text, encoding="utf-8")
+    return re.sub(r"(?<=\d)%", " %", text)
+
+
+def render() -> None:
+    d = json.loads(JSON_PATH.read_text(encoding="utf-8"))
+    MD_PATH.write_text(report_text(d), encoding="utf-8")
     say(f"wrote {MD_PATH}")
 
 
@@ -1156,9 +1373,9 @@ published value was changed. Written by `reports/regional_mc_audit.py` from
 
 | Published value | Moved by the converted-magnitude defect? | Verdict |
 |---|---|---|
-| Nepal 4.40 | Barely: +0.04 on average, at most +0.2 | **Usable since 1995 (4.3 to 4.6). Wrong for 1976 to 1994**, where completeness is about 4.7 to 5.2 |
-| Türkiye 4.30 | No net shift; up to 0.3 either way when resampled | **Usable since 1995 (4.3 to 4.6). Wrong for 1976 to 1994**, where completeness is about 4.5 to 5.0 |
-| California 2.70 | No: nothing near 2.7 is converted | **Not a completeness estimate.** It is the query floor (2.45) plus the +0.2 correction. As a cut it holds from 1985; for 1976 to 1984 it is about 0.2 too low |
+| Nepal 4.40 | Barely: +0.04 on average, at most +0.2 | **Wrong for 1976 to 1994**, where completeness is about 4.7 to 5.2. **Since 1995 it is supported only by 2015**, the Gorkha year; without that year the same estimators give 4.5 to 4.6 |
+| Türkiye 4.30 | No net shift; up to 0.3 either way when resampled | **Wrong for 1976 to 1994**, where completeness is about 4.5 to 5.0. **Not rejected since 1995**, but a shortfall of up to about a third is not excluded |
+| California 2.70 | No: nothing near 2.7 is converted | **Not a completeness estimate.** It is the query floor (2.45) plus the +0.2 correction. As a cut it is not rejected from 1985; for 1976 to 1984 it is about 0.2 too low |
 
 The defect is real but is not what is wrong with these numbers. Three other things are:
 
@@ -1166,7 +1383,8 @@ The defect is real but is not what is wrong with these numbers. Three other thin
    the published Mc, the catalogues for 1976 to 1994 hold {nep[eras][0][just_above][0][recorded_over_expected]:.0%} (Nepal) and {tur[eras][0][just_above][0][recorded_over_expected]:.0%} (Türkiye).
    The published fits train on those years.
 2. **The published values were estimated on data up to 2026-08-01**, past every fit cutoff and
-   across the scored period. The value happens to survive for Türkiye and California. For Nepal the
+   across the scored period. The value happens to survive for California, and for Türkiye with an
+   interval of 4.3 to 4.8. For Nepal the
    published method gives 4.5, not 4.4, before 2022-01-01, on a margin of one event
    ({top[0][n]} in bin {top[0][bin]}, {top[1][n]} in bin {top[1][bin]}).
 3. **The fits cut at Mc but assume the lowest bin starts at Mc - 0.05**, which biases every published
@@ -1226,11 +1444,27 @@ resamples of single events, and of calendar years). It covers sampling only.
 ## Completeness changed, and the published value did not
 
 "Recorded / expected" compares events in the 0.3 units from the published Mc with what those above
-imply under b = 1. A steeper law gives values above 1, as in Nepal since 1995. The split years were
+imply. A value well below 1 rejects the cut; a value near 1 does not certify it. The split years were
 chosen after seeing four finer epochs, so this is exploratory; the JSON has all four. For Nepal since
-1995 b-positive points higher (4.6), but its interval includes 4.4.
+1995 b-positive points higher (4.6), but its interval includes 4.4. This first table assumes b = 1:
 
 {t[era]}
+
+An interval wholly above 1, as for Nepal since 1995, says b = 1 is wrong there, not that the cut is
+complete. The next table measures b above the band, resamples calendar years, and takes out the year
+with the most events:
+
+{t[support]}
+
+- **1976 to 1994 is rejected either way**, in both regions.
+- **Nepal since 1995 rests on 2015.** That year holds {nep[support][busiest_year_n_with_mw]:,} of the {nep[support][windows][1][n_with_mw]:,} events with Mw. Without it, or
+  before it, the published method gives 4.5, b-value stability 4.5 to 4.6, and about 0.7 of the expected
+  events are there just above 4.4. The interval for 1995 to 2014 reaches 1. The b of about 1.7 measured
+  in those years is unusually steep, so the law may not hold there and the test is weak.
+- **It is also a hindsight problem.** "4.4 since 1995" could not have been derived before the Gorkha
+  sequence that the aftershock service was validated on: 1995 to 2014 gives 4.5.
+- **Türkiye since 1995 is not rejected**, with or without 2020, but the lower ends of the intervals leave
+  room for a shortfall of about a third (1995 to 2021), or 40 % without 2020.
 
 Nepal's target threshold, 4.7, is also incomplete before 1995: {nep[eras][0][just_above][3][recorded_over_expected]:.2f} [{nep[eras][0][just_above][3][low]:.2f}, {nep[eras][0][just_above][3][high]:.2f}] of the
 events expected from 4.7 to 5.0. No scored window falls in those years.
@@ -1266,6 +1500,19 @@ is not (3 % more events here; the cause was not traced). The last column rescale
 branching ratio by beta / (beta - alpha) with every other parameter held fixed. **It is arithmetic,
 not a refit**, and a refit would move the other parameters too.
 
+Aligning the cut is not the end of it. For Nepal and Türkiye b keeps rising as the cut is raised, so the
+aligned value is not a settled b, and the movement in their branching ratios above is the smallest of
+their rows below, not an estimate of where it would end:
+
+{t[bcut]}
+
+**This changes how a maximum magnitude should be declared.** The last column is the share of the
+branching ratio that comes from parents above M 8.05 under an unbounded law. For Türkiye it is
+{tur[b_against_cut][0][share_above_8.05]:.0%} at the published beta, {tur[b_against_cut][1][share_above_8.05]:.0%} with the cut aligned and {tur[b_against_cut][5][share_above_8.05]:.0%} aligned from 1995. So part
+of what a cap or taper appears to remove is this bias: a third of that share by alignment alone. The tail law, the cut and the training start should be declared
+in one pre-registration and fitted together. The California rows start from this audit's own event set,
+so their first branching ratio is not the published 0.95.
+
 ## Which published results depend on this, and which way they would move
 
 Directions only. Nothing was rescored. The table applies each magnitude law to its own training
@@ -1277,13 +1524,21 @@ With the cut aligned and the early years left out, the law and the record agree 
 and Türkiye. That is a consistency check, not independent evidence: the split year was chosen on much
 the same counts.
 
+It does not give a direction for the expected counts. Resampling calendar years, and reading both windows
+from each resample:
+
+{t[direction]}
+
+Both intervals include zero, and leaving out one year reverses the sign in both regions. These are also
+averages over clustered years, not what a forecast for a quiet window would issue.
+
 | Result | Uses | Direction |
 |---|---|---|
-| ETAS fits (`docs/ETAS_BASELINE.md`) | all three Mc | Aligning the cut: b up, branching ratio down. Correcting the early years as well: background rate up for Nepal and Türkiye, where about {missing[nep]:.0f} and {missing[tur]:.0f} events are missing just above Mc in 1976 to 1994 (b = 1) |
-| CSEP schedules (`docs/BASELINE_RESULTS.md`) | those fits | Expected counts at the target: up for Nepal and Türkiye, down for California. By the law alone, per year: {rate[nep][0]:.1f} to {rate[nep][1]:.1f}, {rate[tur][0]:.1f} to {rate[tur][1]:.1f}, and {rate[cal][0]:.0f} to {rate[cal][1]:.0f} (California: cut aligned only). The effect on pass rates is unknown |
+| ETAS fits (`docs/ETAS_BASELINE.md`) | all three Mc | Aligning the cut: b up, branching ratio down. About {missing[nep]:.0f} (Nepal) and {missing[tur]:.0f} (Türkiye) events are missing just above Mc in 1976 to 1994 (b = 1); what starting in 1995 would do to the background rate is unknown |
+| CSEP schedules (`docs/BASELINE_RESULTS.md`) | those fits | Expected counts at the target: **unknown sign** for Nepal and Türkiye. Down for California by aligning the cut alone, {rate[cal][0]:.0f} to {rate[cal][1]:.0f} per year by the law. The effect on pass rates is unknown |
 | Challengers and gains over ETAS (`reports/CHALLENGER_EVALUATION.md`, model cards) | the same Mc, the same baseline | **Unknown sign.** Model and baseline both move |
-| Aftershock service (`docs/AFTERSHOCK.md`) | Mc, and b fixed at 1.138 and 1.026 | **Unknown sign overall.** Using earlier data only lowers b, which raises the probability of large aftershocks |
-| Nepal event-based loss (`docs/RISK.md`) | the Nepal fit, and b = 1.138 | Event rate up. The b used there already equals the bin-edge value, so its size law would change little |
+| Aftershock service (`docs/AFTERSHOCK.md`) | Mc, and b fixed at 1.138 and 1.026 | **Unknown sign.** It depends on the window: b is lower from all earlier years and higher from 1995 on (below) |
+| Nepal event-based loss (`docs/RISK.md`) | the Nepal fit, and b = 1.138 | **Unknown sign** for the event rate. The b used there already equals the bin-edge value, so its size law would change little |
 
 These follow from the magnitude law and the event counts with the rest of the model held still. A
 refit would also move the triggering parameters, and could offset them.
@@ -1295,8 +1550,9 @@ sequences being forecast. From earlier events only, at the published Mc:
   ({seq[nep][b_there][0]:.2f} at that date's own Mc of {seq[nep][maximum_curvature]:.1f}).
 - {seq[tur][sequence]}: b = {seq[tur][b_at_published_mc][0]:.2f} ± {seq[tur][b_at_published_mc][1]:.2f}, against 1.026 used.
 
-These earlier values are themselves lowered by the incomplete decades, so they show that the input
-changes, not what it should be.
+From 1995 to the mainshock only, the same estimate is {seq[nep][b_at_published_mc_after_split][0]:.2f} ± {seq[nep][b_at_published_mc_after_split][1]:.2f} (Gorkha) and {seq[tur][b_at_published_mc_after_split][0]:.2f} ± {seq[tur][b_at_published_mc_after_split][1]:.2f}
+(Kahramanmaras), both above the values used. So the input changes, and its direction depends on the
+window. A lower b makes large aftershocks more probable, a higher one less.
 
 ## Proposed changes, none applied
 
@@ -1310,9 +1566,11 @@ changes, not what it should be.
    `_resolve_mc` should refuse a completeness window that ends after the fit cutoff.
 4. **Use completeness by era**, or start training in 1995 for Nepal and Türkiye. A start date
    must be fixed before any scoring. This audit saw only data before the cutoff, but it did see it.
+   For Nepal a 1995 start does not by itself make 4.4 safe.
 5. **Align the cut**: keep `mw >= mc - delta_m / 2` in the training slice and the forecast history.
 
-Items 3 to 5 change published fits, so they need an ADR and a new pre-registered run.
+Items 3 to 5 change published fits, so they need an ADR and a new pre-registered run, together with
+any maximum magnitude or taper.
 
 ## Limits
 

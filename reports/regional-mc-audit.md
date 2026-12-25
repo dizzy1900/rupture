@@ -8,9 +8,9 @@ published value was changed. Written by `reports/regional_mc_audit.py` from
 
 | Published value | Moved by the converted-magnitude defect? | Verdict |
 |---|---|---|
-| Nepal 4.40 | Barely: +0.04 on average, at most +0.2 | **Usable since 1995 (4.3 to 4.6). Wrong for 1976 to 1994**, where completeness is about 4.7 to 5.2 |
-| Türkiye 4.30 | No net shift; up to 0.3 either way when resampled | **Usable since 1995 (4.3 to 4.6). Wrong for 1976 to 1994**, where completeness is about 4.5 to 5.0 |
-| California 2.70 | No: nothing near 2.7 is converted | **Not a completeness estimate.** It is the query floor (2.45) plus the +0.2 correction. As a cut it holds from 1985; for 1976 to 1984 it is about 0.2 too low |
+| Nepal 4.40 | Barely: +0.04 on average, at most +0.2 | **Wrong for 1976 to 1994**, where completeness is about 4.7 to 5.2. **Since 1995 it is supported only by 2015**, the Gorkha year; without that year the same estimators give 4.5 to 4.6 |
+| Türkiye 4.30 | No net shift; up to 0.3 either way when resampled | **Wrong for 1976 to 1994**, where completeness is about 4.5 to 5.0. **Not rejected since 1995**, but a shortfall of up to about a third is not excluded |
+| California 2.70 | No: nothing near 2.7 is converted | **Not a completeness estimate.** It is the query floor (2.45) plus the +0.2 correction. As a cut it is not rejected from 1985; for 1976 to 1984 it is about 0.2 too low |
 
 The defect is real but is not what is wrong with these numbers. Three other things are:
 
@@ -18,7 +18,8 @@ The defect is real but is not what is wrong with these numbers. Three other thin
    the published Mc, the catalogues for 1976 to 1994 hold 13 % (Nepal) and 11 % (Türkiye).
    The published fits train on those years.
 2. **The published values were estimated on data up to 2026-08-01**, past every fit cutoff and
-   across the scored period. The value happens to survive for Türkiye and California. For Nepal the
+   across the scored period. The value happens to survive for California, and for Türkiye with an
+   interval of 4.3 to 4.8. For Nepal the
    published method gives 4.5, not 4.4, before 2022-01-01, on a margin of one event
    (242 in bin 4.3, 241 in bin 4.2).
 3. **The fits cut at Mc but assume the lowest bin starts at Mc - 0.05**, which biases every published
@@ -102,9 +103,9 @@ resamples of single events, and of calendar years). It covers sampling only.
 ## Completeness changed, and the published value did not
 
 "Recorded / expected" compares events in the 0.3 units from the published Mc with what those above
-imply under b = 1. A steeper law gives values above 1, as in Nepal since 1995. The split years were
+imply. A value well below 1 rejects the cut; a value near 1 does not certify it. The split years were
 chosen after seeing four finer epochs, so this is exploratory; the JSON has all four. For Nepal since
-1995 b-positive points higher (4.6), but its interval includes 4.4.
+1995 b-positive points higher (4.6), but its interval includes 4.4. This first table assumes b = 1:
 
 | Era | Events with Mw | Recorded / expected just above published Mc | Lowest cut where that reaches 1 | Maximum curvature, repaired | b-value stability | Maximum curvature, native mb | Agreement with b-positive, native mb |
 |---|---|---|---|---|---|---|---|
@@ -114,6 +115,31 @@ chosen after seeing four finer epochs, so this is exploratory; the JSON has all 
 | Türkiye 1995 to 2021 | 642 | 1.09 [0.87, 1.37] | 4.3 | 4.30 [4.20, 4.60] | 4.30 [4.10, 4.40] | 4.26 [4.17, 4.60] | 4.17 [4.09, 4.34] |
 | California 1976 to 1984 | 17,739 | 0.69 [0.66, 0.71] | 2.9 | 2.70 [2.70, 2.70] | 4.10 [2.90, 5.00] |  |  |
 | California 1985 to 2021 | 80,842 | 1.08 [1.06, 1.10] | 2.7 | 2.70 [2.70, 2.70] | 2.50 [2.50, 3.80] |  |  |
+
+An interval wholly above 1, as for Nepal since 1995, says b = 1 is wrong there, not that the cut is
+complete. The next table measures b above the band, resamples calendar years, and takes out the year
+with the most events:
+
+| Window | Events with Mw | b above the band | Recorded / expected, that b | Recorded / expected, b = 1 | Maximum curvature | b-value stability |
+|---|---|---|---|---|---|---|
+| Nepal 1976 to 1994 | 159 | 1.08 | 0.12 [0.06, 0.18] | 0.13 | 5.1 | none |
+| Nepal 1995 to 2021 | 1,523 | 1.35 | 0.94 [0.51, 1.11] | 1.46 | 4.4 | 4.3 |
+| Nepal 1995 to 2021 without 2015 | 827 | 1.70 | 0.69 [0.47, 0.98] | 1.56 | 4.5 | 4.6 |
+| Nepal 1995 to 2014 | 516 | 1.68 | 0.69 [0.43, 1.03] | 1.51 | 4.5 | 4.5 |
+| Türkiye 1976 to 1994 | 133 | 1.29 | 0.08 [0.04, 0.12] | 0.11 | 5.0 | none |
+| Türkiye 1995 to 2021 | 642 | 1.09 | 0.97 [0.67, 1.32] | 1.09 | 4.3 | 4.3 |
+| Türkiye 1995 to 2021 without 2020 | 486 | 1.10 | 0.95 [0.59, 1.38] | 1.08 | 4.3 | 4.3 |
+| Türkiye 1995 to 2019 | 461 | 1.11 | 0.92 [0.57, 1.35] | 1.07 | 4.6 | 4.3 |
+
+- **1976 to 1994 is rejected either way**, in both regions.
+- **Nepal since 1995 rests on 2015.** That year holds 696 of the 1,523 events with Mw. Without it, or
+  before it, the published method gives 4.5, b-value stability 4.5 to 4.6, and about 0.7 of the expected
+  events are there just above 4.4. The interval for 1995 to 2014 reaches 1. The b of about 1.7 measured
+  in those years is unusually steep, so the law may not hold there and the test is weak.
+- **It is also a hindsight problem.** "4.4 since 1995" could not have been derived before the Gorkha
+  sequence that the aftershock service was validated on: 1995 to 2014 gives 4.5.
+- **Türkiye since 1995 is not rejected**, with or without 2020, but the lower ends of the intervals leave
+  room for a shortfall of about a third (1995 to 2021), or 40 % without 2020.
 
 Nepal's target threshold, 4.7, is also incomplete before 1995: 0.61 [0.43, 0.85] of the
 events expected from 4.7 to 5.0. No scored window falls in those years.
@@ -164,6 +190,38 @@ is not (3 % more events here; the cause was not traced). The last column rescale
 branching ratio by beta / (beta - alpha) with every other parameter held fixed. **It is arithmetic,
 not a refit**, and a refit would move the other parameters too.
 
+Aligning the cut is not the end of it. For Nepal and Türkiye b keeps rising as the cut is raised, so the
+aligned value is not a settled b, and the movement in their branching ratios above is the smallest of
+their rows below, not an estimate of where it would end:
+
+| Training events | Events | b | Branching ratio, all else fixed | Share of it from parents above M 8.05 |
+|---|---|---|---|---|
+| Nepal, as published | 761 | 1.02 ± 0.04 | 0.69 | 2.1 % |
+| Nepal, aligned, cut 4.4 | 855 | 1.14 ± 0.04 | 0.61 | 0.8 % |
+| Nepal, aligned, cut 4.5 | 681 | 1.18 ± 0.04 | 0.59 | 0.6 % |
+| Nepal, aligned, cut 4.6 | 537 | 1.23 ± 0.05 | 0.57 | 0.4 % |
+| Nepal, aligned, cut 4.7 | 418 | 1.26 ± 0.06 | 0.56 | 0.3 % |
+| Nepal, aligned, cut 4.4, from 1995 | 710 | 1.32 ± 0.05 | 0.54 | 0.2 % |
+| Türkiye, as published | 389 | 0.91 ± 0.05 | 1.04 | 18.3 % |
+| Türkiye, aligned, cut 4.3 | 412 | 0.96 ± 0.05 | 0.88 | 12.0 % |
+| Türkiye, aligned, cut 4.4 | 349 | 1.01 ± 0.05 | 0.75 | 7.1 % |
+| Türkiye, aligned, cut 4.5 | 292 | 1.08 ± 0.06 | 0.66 | 4.2 % |
+| Türkiye, aligned, cut 4.6 | 246 | 1.17 ± 0.07 | 0.57 | 1.8 % |
+| Türkiye, aligned, cut 4.3, from 1995 | 298 | 1.07 ± 0.06 | 0.67 | 4.3 % |
+| California, as published | 55,804 | 0.94 ± 0.01 | 0.95 | 0.1 % |
+| California, aligned, cut 2.7 | 60,912 | 1.02 ± 0.01 | 0.90 | 0.0 % |
+| California, aligned, cut 2.8 | 48,603 | 1.02 ± 0.01 | 0.90 | 0.0 % |
+| California, aligned, cut 2.9 | 38,247 | 1.01 ± 0.01 | 0.90 | 0.0 % |
+| California, aligned, cut 3.0 | 30,588 | 1.03 ± 0.01 | 0.90 | 0.0 % |
+| California, aligned, cut 2.7, from 1985 | 50,505 | 1.04 ± 0.01 | 0.89 | 0.0 % |
+
+**This changes how a maximum magnitude should be declared.** The last column is the share of the
+branching ratio that comes from parents above M 8.05 under an unbounded law. For Türkiye it is
+18 % at the published beta, 12 % with the cut aligned and 4 % aligned from 1995. So part
+of what a cap or taper appears to remove is this bias: a third of that share by alignment alone. The tail law, the cut and the training start should be declared
+in one pre-registration and fitted together. The California rows start from this audit's own event set,
+so their first branching ratio is not the published 0.95.
+
 ## Which published results depend on this, and which way they would move
 
 Directions only. Nothing was rescored. The table applies each magnitude law to its own training
@@ -185,13 +243,24 @@ With the cut aligned and the early years left out, the law and the record agree 
 and Türkiye. That is a consistency check, not independent evidence: the split year was chosen on much
 the same counts.
 
+It does not give a direction for the expected counts. Resampling calendar years, and reading both windows
+from each resample:
+
+| Law-implied events at the target, per year | Published window | Cut aligned, from 1995 | Change | Resamples with an increase | From 1995 without the busiest year |
+|---|---|---|---|---|---|
+| Nepal | 7.59 | 9.08 | +1.49 [-0.98, +6.35] | 70 % | 4.41 (2015) |
+| Türkiye | 4.25 | 4.65 | +0.40 [-0.49, +1.40] | 81 % | 3.91 (2020) |
+
+Both intervals include zero, and leaving out one year reverses the sign in both regions. These are also
+averages over clustered years, not what a forecast for a quiet window would issue.
+
 | Result | Uses | Direction |
 |---|---|---|
-| ETAS fits (`docs/ETAS_BASELINE.md`) | all three Mc | Aligning the cut: b up, branching ratio down. Correcting the early years as well: background rate up for Nepal and Türkiye, where about 119 and 103 events are missing just above Mc in 1976 to 1994 (b = 1) |
-| CSEP schedules (`docs/BASELINE_RESULTS.md`) | those fits | Expected counts at the target: up for Nepal and Türkiye, down for California. By the law alone, per year: 7.7 to 9.1, 4.3 to 4.7, and 77 to 66 (California: cut aligned only). The effect on pass rates is unknown |
+| ETAS fits (`docs/ETAS_BASELINE.md`) | all three Mc | Aligning the cut: b up, branching ratio down. About 119 (Nepal) and 103 (Türkiye) events are missing just above Mc in 1976 to 1994 (b = 1); what starting in 1995 would do to the background rate is unknown |
+| CSEP schedules (`docs/BASELINE_RESULTS.md`) | those fits | Expected counts at the target: **unknown sign** for Nepal and Türkiye. Down for California by aligning the cut alone, 77 to 66 per year by the law. The effect on pass rates is unknown |
 | Challengers and gains over ETAS (`reports/CHALLENGER_EVALUATION.md`, model cards) | the same Mc, the same baseline | **Unknown sign.** Model and baseline both move |
-| Aftershock service (`docs/AFTERSHOCK.md`) | Mc, and b fixed at 1.138 and 1.026 | **Unknown sign overall.** Using earlier data only lowers b, which raises the probability of large aftershocks |
-| Nepal event-based loss (`docs/RISK.md`) | the Nepal fit, and b = 1.138 | Event rate up. The b used there already equals the bin-edge value, so its size law would change little |
+| Aftershock service (`docs/AFTERSHOCK.md`) | Mc, and b fixed at 1.138 and 1.026 | **Unknown sign.** It depends on the window: b is lower from all earlier years and higher from 1995 on (below) |
+| Nepal event-based loss (`docs/RISK.md`) | the Nepal fit, and b = 1.138 | **Unknown sign** for the event rate. The b used there already equals the bin-edge value, so its size law would change little |
 
 These follow from the magnitude law and the event counts with the rest of the model held still. A
 refit would also move the triggering parameters, and could offset them.
@@ -203,8 +272,9 @@ sequences being forecast. From earlier events only, at the published Mc:
   (1.09 at that date's own Mc of 4.5).
 - Kahramanmaras 2023: b = 0.94 ± 0.04, against 1.026 used.
 
-These earlier values are themselves lowered by the incomplete decades, so they show that the input
-changes, not what it should be.
+From 1995 to the mainshock only, the same estimate is 1.44 ± 0.08 (Gorkha) and 1.06 ± 0.06
+(Kahramanmaras), both above the values used. So the input changes, and its direction depends on the
+window. A lower b makes large aftershocks more probable, a higher one less.
 
 ## Proposed changes, none applied
 
@@ -218,9 +288,11 @@ changes, not what it should be.
    `_resolve_mc` should refuse a completeness window that ends after the fit cutoff.
 4. **Use completeness by era**, or start training in 1995 for Nepal and Türkiye. A start date
    must be fixed before any scoring. This audit saw only data before the cutoff, but it did see it.
+   For Nepal a 1995 start does not by itself make 4.4 safe.
 5. **Align the cut**: keep `mw >= mc - delta_m / 2` in the training slice and the forecast history.
 
-Items 3 to 5 change published fits, so they need an ADR and a new pre-registered run.
+Items 3 to 5 change published fits, so they need an ADR and a new pre-registered run, together with
+any maximum magnitude or taper.
 
 ## Limits
 
