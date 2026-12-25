@@ -17,11 +17,14 @@ that does not match the file beside it. An existing `result.json` is never overw
 gives the same numbers leaves it alone, and one that does not is refused.
 
 `rupture evaluate replay --experiment <id>` makes the same check, and also requires the registered arm,
-region, horizon and minimum magnitude to be the ones it runs. It writes `reports/replay/<id>.json`, and
-the gate fails a report there that does not name its registration.
+region, horizon, minimum magnitude and `as_of` (the first issue time) to be the ones it runs. It writes
+`reports/replay/<id>.json` with the plan it ran, and the gate fails a report there that does not name
+its registration.
 
 What this does not check:
 
+- A replay's fit cutoff, number of windows, Mc, auxiliary years, simulation count and seeds. The
+  registration states them in prose only; compare them with `plan` in the report.
 - The model id is what the alarm file says about itself. An alarm built from the targets and given the
   registered model id would be scored.
 - Only the commit that *added* each `test_data_paths` entry is examined. Data edited afterwards,
@@ -30,11 +33,11 @@ What this does not check:
 
 ## What is registered
 
-Eight experiments, all **weak**. Two are the one-neuron comparator (`one-neuron-gorkha-2015`,
-`one-neuron-kahramanmaras-2023`), each scored once and null (`docs/COMPARATOR_ONE_NEURON.md`).
+Eight experiments, all **weak**, because the sequences happened years before they were registered.
+Two are the one-neuron comparator (`one-neuron-gorkha-2015`, `one-neuron-kahramanmaras-2023`), each
+scored once and null (`docs/COMPARATOR_ONE_NEURON.md`).
 
-The other six are ETAS vintage replays (ADR-0072). All are **weak**, because the
-sequences happened years before they were registered, and all are **superseded** (ADR-0056 decision 4):
+The other six are ETAS vintage replays (ADR-0072), all **superseded** (ADR-0056 decision 4):
 
 | Registration | State |
 |---|---|

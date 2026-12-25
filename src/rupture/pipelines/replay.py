@@ -31,7 +31,7 @@ import math
 import multiprocessing
 from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
 from typing import Any
@@ -50,6 +50,7 @@ from rupture.domain import (
     Region,
     TestName,
     VintagePolicy,
+    format_horizon,
 )
 from rupture.ports.observation_source import ObservationSource
 from rupture.scoring.blocks import block_length_sensitivity
@@ -71,7 +72,7 @@ Homogenise = Callable[[Event], Event]
 
 @dataclass(frozen=True, slots=True)
 class ReplayPlan:
-    """Everything a replay fixes before it runs. The pre-registration states these values."""
+    """Everything a replay fixes before it runs, and all of it goes into the report."""
 
     fit_cutoff: datetime
     first_issue: datetime
@@ -85,6 +86,16 @@ class ReplayPlan:
 
     def issues(self) -> list[datetime]:
         return [self.first_issue + k * self.horizon for k in range(self.n_windows)]
+
+    def record(self) -> dict[str, Any]:
+        """The plan as JSON values."""
+        return {
+            **asdict(self),
+            "fit_cutoff": self.fit_cutoff.isoformat(),
+            "first_issue": self.first_issue.isoformat(),
+            "horizon": format_horizon(self.horizon),
+            "seeds": list(self.seeds),
+        }
 
 
 def homogenised(catalog: Catalog, homogenise: Homogenise) -> Catalog:

@@ -6,6 +6,7 @@ The windows here are not those of any registered experiment, so running this sco
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -15,9 +16,20 @@ from typer.testing import CliRunner
 
 from rupture.adapters.catalogs import history_download
 from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
-from rupture.commands import replay as command
 from rupture.commands.evaluate import app
-from rupture.commands.replay import (
+from rupture.domain import Catalog, FitResult, VintagePolicy, VintageSummary
+from rupture.pipelines import replay_experiments as experiments
+from rupture.pipelines.replay import (
+    SERIES,
+    Outcome,
+    ReplayPlan,
+    fit_summary,
+    outcome,
+    run_replay,
+    summarise,
+    usable_block_lengths,
+)
+from rupture.pipelines.replay_experiments import (
     CLOSED,
     EXPERIMENTS,
     SEQUENCES,
@@ -26,16 +38,6 @@ from rupture.commands.replay import (
     plan_for,
     refuse_unless_registered,
     region_for,
-)
-from rupture.domain import Catalog, VintagePolicy, VintageSummary
-from rupture.pipelines.replay import (
-    SERIES,
-    Outcome,
-    ReplayPlan,
-    outcome,
-    run_replay,
-    summarise,
-    usable_block_lengths,
 )
 from rupture.preregistration.check import (
     RegistrationRefusedError,
@@ -54,6 +56,7 @@ class NothingIsEverRevised:
     source_id = "test-double-no-revision"
 
     def __init__(self, catalog: Catalog) -> None:
+        self.asked: list[datetime] = []
         self._catalog = catalog.model_copy(
             update={
                 "events": tuple(
@@ -64,31 +67,47 @@ class NothingIsEverRevised:
         )
 
     def available_as_of(self, instant: datetime, *, policy: VintagePolicy) -> Catalog:
+        self.asked.append(instant)
         return self._catalog.as_of(instant, policy)
 
     def vintage(self, reference_time: datetime | None = None) -> VintageSummary:
         return self._catalog.vintage_summary(reference_time)
 
 
+PLAN = ReplayPlan(
+    fit_cutoff=datetime(2018, 4, 1, tzinfo=UTC),
+    # The magnitude 4.3 of 2018-10-10 was published later, so the two arms' inputs differ here.
+    first_issue=datetime(2018, 10, 13, tzinfo=UTC),
+    horizon=timedelta(days=180),
+    n_windows=1,
+    mc=4.3,
+    auxiliary_years=2.0,
+    n_simulations=5,
+    seeds=(1, 2),
+    evaluation_simulations=20,
+)
+
+
 @pytest.fixture(scope="module")
 def replayed() -> dict[str, dict[str, Any]]:
     final, source, region, convert = inputs_for(ROOT, SEQUENCES["turkiye"])
-    plan = ReplayPlan(
-        fit_cutoff=datetime(2018, 4, 1, tzinfo=UTC),
-        # The magnitude 4.3 of 2018-10-10 was published later, so the two arms' inputs differ here.
-        first_issue=datetime(2018, 10, 13, tzinfo=UTC),
-        horizon=timedelta(days=180),
-        n_windows=1,
-        mc=4.3,
-        auxiliary_years=2.0,
-        n_simulations=5,
-        seeds=(1, 2),
-        evaluation_simulations=20,
-    )
+    unrevised = NothingIsEverRevised(final)
     return {
-        "unrevised": run_replay(final, NothingIsEverRevised(final), region, plan, convert),
-        "restored": run_replay(final, source, region, plan, convert),
+        "unrevised": {
+            **run_replay(final, unrevised, region, PLAN, convert),
+            "asked": unrevised.asked,
+        },
+        "restored": run_replay(final, source, region, PLAN, convert),
     }
+
+
+def test_the_as_of_arm_is_given_no_instant_but_the_cut_the_issue_and_the_window_end(
+    replayed: dict[str, dict[str, Any]],
+) -> None:
+    """The fit is first and gets the cutoff's catalogue. A later one would hold later revisions,
+    which the vintage assertion cannot see because it is told the same instant."""
+    closes = PLAN.first_issue + PLAN.horizon
+    assert replayed["unrevised"]["asked"] == [PLAN.fit_cutoff, PLAN.first_issue, closes]
 
 
 def test_without_revisions_the_two_arms_are_identical(
@@ -126,7 +145,7 @@ def test_missing_events_and_revised_values_add_up_to_the_delta(
 def test_an_event_published_below_mc_is_revised_and_not_missing() -> None:
     """Today it is in the slice; at issue it was public but below Mc, so not in the as-of slice."""
     final, _, region, convert = inputs_for(ROOT, SEQUENCES["turkiye"])
-    issue = datetime(2018, 10, 13, tzinfo=UTC)
+    issue = PLAN.first_issue
     raised = MizrahiETAS.training_slice(final, region, issue, 4.3).events[-1]
 
     class PublishedLower(NothingIsEverRevised):
@@ -142,17 +161,7 @@ def test_an_event_published_below_mc_is_revised_and_not_missing() -> None:
                 }
             )
 
-    plan = ReplayPlan(
-        fit_cutoff=datetime(2018, 4, 1, tzinfo=UTC),
-        first_issue=issue,
-        horizon=timedelta(days=180),
-        n_windows=1,
-        mc=4.3,
-        auxiliary_years=2.0,
-        n_simulations=2,
-        seeds=(1,),
-        evaluation_simulations=20,
-    )
+    plan = replace(PLAN, n_simulations=2, seeds=(1,))
     window = run_replay(final, PublishedLower(final), region, plan, convert)["windows"][0]
     assert window["inputs"]["only_in_final"] == 1
     assert window["expected"]["published_only"] == window["expected"]["final"]
@@ -222,40 +231,93 @@ def test_the_unstable_turkiye_fit_is_flagged_and_nepals_is_not() -> None:
     flagged = {}
     for name in ("turkiye", "nepal"):
         path = ROOT / "reports" / "replay" / f"vintage-replay-etas-{name}-30d.json"
-        p = json.loads(path.read_text(encoding="utf-8"))["fits"]["final"]["parameters"]
-        flagged[name] = p["a"] - p["rho"] * p["gamma"] >= p["beta"] / 2.0
+        scored = json.loads(path.read_text(encoding="utf-8"))["fits"]["final"]
+        fit = FitResult.model_construct(
+            parameters=scored["parameters"],
+            n_events=scored["n_events"],
+            mc=scored["mc"],
+            converged=scored["converged"],
+            diagnostics={},
+        )
+        flagged[name] = not fit_summary(fit)["offspring_variance_finite"]
     assert flagged == {"turkiye": True, "nepal": False}
 
 
 # ------------------------------------------------------------------ the command's refusals
-def test_every_registered_daily_replay_states_the_plan_the_command_runs() -> None:
-    """The check a replacement must pass, tried on the closed registrations it descends from."""
-    for name, sequence in SEQUENCES.items():
-        region = region_for(ROOT, sequence)
-        daily = require_passing(ROOT, f"vintage-replay-etas-{name}-1d")
-        refuse_unless_registered(daily, region, plan_for(sequence))
-        monthly = require_passing(ROOT, f"vintage-replay-etas-{name}-30d")
-        with pytest.raises(RegistrationRefusedError, match="horizon is 1 day"):
-            refuse_unless_registered(monthly, region, plan_for(sequence))
+@pytest.mark.parametrize("name", SEQUENCES)
+def test_a_closed_registration_does_not_cover_the_replay_that_replaces_it(name: str) -> None:
+    """The daily ones open a day earlier than today's plan. On their own first day they pass."""
+    sequence = SEQUENCES[name]
+    region = region_for(ROOT, sequence)
+    plan = plan_for(sequence)
+    daily = require_passing(ROOT, f"vintage-replay-etas-{name}-1d")
+    with pytest.raises(RegistrationRefusedError, match="first issue time is") as refused:
+        refuse_unless_registered(daily, region, plan)
+    assert "horizon" not in str(refused.value)
+    refuse_unless_registered(
+        daily, region, replace(plan, first_issue=plan.first_issue - timedelta(days=1))
+    )
+    monthly = require_passing(ROOT, f"vintage-replay-etas-{name}-30d")
+    with pytest.raises(RegistrationRefusedError, match="horizon is 1 day"):
+        refuse_unless_registered(monthly, region, plan)
+
+
+@pytest.fixture
+def reopened(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Closed daily registrations stand in for the replacements that do not exist yet."""
+    monkeypatch.setattr(experiments, "CLOSED", {})
+    monkeypatch.setattr(
+        experiments, "EXPERIMENTS", {f"vintage-replay-etas-{n}-1d": n for n in SEQUENCES}
+    )
+    monkeypatch.setattr(
+        experiments,
+        "plan_for",
+        lambda s: replace(plan_for(s), first_issue=plan_for(s).first_issue - timedelta(days=1)),
+    )
+    monkeypatch.setattr(experiments, "_git", lambda *_a: "")
+
+
+def test_a_report_states_the_whole_plan_it_ran(
+    reopened: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """The seeds, windows and cutoff are prose in a registration, so the report has to give them."""
+    summary = {"delta": {"nats_per_event": 0.0, "n_events": 0}, "outcome": "inconclusive"}
+    monkeypatch.setattr(experiments, "run_replay", lambda *_a, **_k: {})
+    monkeypatch.setattr(experiments, "summarise", lambda *_a, **_k: summary)
+    name = "vintage-replay-etas-nepal-1d"
+    result = CliRunner().invoke(app, ["replay", "--experiment", name, "--out", str(tmp_path)])
+    assert result.exit_code == 0, result.output
+    report = json.loads((tmp_path / f"{name}.json").read_text(encoding="utf-8"))
+    assert report["plan"] == {
+        "fit_cutoff": "2015-04-01T00:00:00+00:00",
+        "first_issue": "2015-04-25T00:00:00+00:00",
+        "horizon": "1d",
+        "n_windows": 29,
+        "mc": 4.4,
+        "auxiliary_years": 2.0,
+        "n_simulations": 200,
+        "seeds": list(range(23, 33)),
+        "evaluation_simulations": 500,
+    }
+    assert "data/fixtures/comcat_history/nepal-2005-2015.jsonl.gz" in report["inputs_sha256"]
+    assert set(report["clocks"]) == {"updated", "indexed"}
 
 
 def test_every_input_file_is_hashed_and_uncommitted_ones_or_an_old_report_stop_the_run(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    reopened: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     names = {n: {f.name for f in input_files(ROOT, s)} for n, s in SEQUENCES.items()}
     assert {"california-2018-2019.jsonl.gz", "loader.py"} < names["california"]
     assert "comcat-california-2018-2019-m3.geojson" in names["california"]
     assert names["nepal"] == {"nepal-2005-2015.jsonl.gz", "region.json", "region.geojson"}
 
-    # A closed registration stands in for the replacement that does not exist yet.
-    monkeypatch.setattr(command, "CLOSED", {})
-    monkeypatch.setattr(command, "EXPERIMENTS", {"vintage-replay-etas-nepal-1d": "nepal"})
-    monkeypatch.setattr(command, "run_replay", lambda *_a, **_k: pytest.fail("scored anyway"))
-    monkeypatch.setattr(command, "_git", lambda *_a: " M data/regions/nepal-himalaya/region.json")
+    monkeypatch.setattr(experiments, "run_replay", lambda *_a, **_k: pytest.fail("scored anyway"))
+    edited = " M data/regions/nepal-himalaya/region.json"
+    monkeypatch.setattr(experiments, "_git", lambda *_a: edited)
     args = ["replay", "--experiment", "vintage-replay-etas-nepal-1d", "--out", str(tmp_path)]
     assert "uncommitted inputs" in CliRunner().invoke(app, args).output
 
-    monkeypatch.setattr(command, "_git", lambda *_a: "")
+    monkeypatch.setattr(experiments, "_git", lambda *_a: "")
     (tmp_path / "vintage-replay-etas-nepal-1d.json").write_text("{}", encoding="utf-8")
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 1
@@ -263,12 +325,10 @@ def test_every_input_file_is_hashed_and_uncommitted_ones_or_an_old_report_stop_t
 
 
 def test_a_replay_whose_history_is_not_downloaded_names_the_command(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    reopened: None, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """A closed registration stands in again; only the bundle's location is changed."""
-    monkeypatch.setattr(command, "CLOSED", {})
-    monkeypatch.setattr(command, "EXPERIMENTS", {"vintage-replay-etas-california-1d": "california"})
-    monkeypatch.setattr(command, "run_replay", lambda *_a, **_k: pytest.fail("scored anyway"))
+    """Only the bundle's location is changed."""
+    monkeypatch.setattr(experiments, "run_replay", lambda *_a, **_k: pytest.fail("scored anyway"))
     monkeypatch.setattr(history_download, "DIRECTORY", tmp_path / "nothing-here")
     args = ["replay", "--experiment", "vintage-replay-etas-california-1d", "--out", str(tmp_path)]
     result = CliRunner().invoke(app, args)

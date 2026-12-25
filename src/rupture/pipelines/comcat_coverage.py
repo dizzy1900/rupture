@@ -40,9 +40,11 @@ from rupture.adapters.catalogs.history_download import (
     open_history,
 )
 from rupture.domain import VintagePolicy
+from rupture.pipelines.replay_experiments import EXPERIMENTS, SEQUENCES, plan_for
+from rupture.preregistration.load import REPLAY_REPORTS
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-REPORT = Path("reports") / "replay" / "comcat-coverage.json"
+REPORT = REPLAY_REPORTS / "comcat-coverage.json"
 
 
 def _quantiles(values: Sequence[float]) -> dict[str, float | int]:
@@ -245,8 +247,6 @@ def late_against_prompt(histories: Iterable[EventHistory], late_days: int = 30) 
 
 def measure_replay_bundle(root: Path, experiment: str) -> dict[str, Any]:
     """The measurements on one replay's history bundle, and on the month it covers."""
-    from rupture.commands.replay import EXPERIMENTS, SEQUENCES, plan_for  # noqa: PLC0415
-
     sequence = SEQUENCES[EXPERIMENTS[experiment]]
     source = open_history(root, sequence.bundle)
     issues = plan_for(sequence).issues()
@@ -282,8 +282,6 @@ def measure_replay_bundle(root: Path, experiment: str) -> dict[str, Any]:
 
 def measure(root: Path) -> dict[str, Any]:
     """Everything ADR-0072 quotes. Needs both downloads."""
-    from rupture.commands.replay import EXPERIMENTS, SEQUENCES  # noqa: PLC0415
-
     return {
         "sample": _describe(open_history(root, COVERAGE_SAMPLE)),
         "bundles": {
