@@ -131,6 +131,15 @@ much as a pass, so neither result should be read as ruling out a gain of 2. The 
 a pass. Post hoc, the Gorkha alarm caught 3 of the 17 targets before the M7.3 and 2 of the 48 from
 it on. With 17 independent targets the power against G = 2 would be 0.42.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *Power and detectable gain, 0.42 included*: `power-withdrawn`. Power figure withdrawn: it treats
+>   target events as independent, and events in a sequence are not (ADR-0082). The nulls themselves
+>   stand.
+> - *p-values*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+>   nominal level on a schedule of this length and concentration. The point value describes this
+>   schedule. See ADR-0082; calibration test CAL-B decides.
+
 **Gorkha points the other way.** The alarm holds 21 % of what ETAS expected and 8 % of what happened,
 so ETAS put too large a *share* near those epicentres. It did not put too many events there: it
 expected 1.1 in those 30 cells, where 5 occurred, and 5.3 in the whole zone, where 65 did. The

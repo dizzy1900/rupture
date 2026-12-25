@@ -87,7 +87,12 @@ frequency–magnitude distribution), and a low b inflates the large-magnitude ta
 freely gave b = 0.76 and a **branching ratio of 1.07** for Kahramanmaraş at +1 d: a supercritical
 model whose stochastic continuations do not terminate. With b fixed, every fit below is
 sub-critical. `FitResult.diagnostics['beta_fixed']` records which was done. Simulated magnitudes
-are additionally capped at `Region.magnitude_max` (8.95).
+are additionally capped at `Region.magnitude_max` (8.95, so 9.0 at the bin's upper edge). That bound is the
+top of the forecast grid, not a declared maximum magnitude, and is not one of the laws ADR-0080 proposes.
+
+**The fixed b was estimated on data that includes the validated sequences** (the regional catalogue to
+2026-08-01). `reports/regional-mc-audit.md` gives b from earlier events only: lower than the values used over
+all earlier years, higher from 1995 on. The validation below has not been rerun.
 
 ### Running the schedule
 
@@ -175,6 +180,11 @@ the published numbers); the background part and the magnitude distribution are a
 the same fit differed by tens of per cent in testing. A published expected count is not precise to
 better than about 10 %.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).** *"About 10
+> %", here and in § 7*: `interval-suspended`. It is a judgement, not a measured error. Totals of
+> clustered simulations scatter more than independent counts would. This service caps simulated
+> magnitudes at 8.95, which keeps their variance finite but does not say how large it is.
+
 ---
 
 ## 4. Validation: two real sequences, pseudo-prospective
@@ -224,9 +234,20 @@ Gridded totals above each region's target threshold, and the CSEP N-test verdict
 
 **This is the main result, and it is not a good one.** At +1 h and +1 d the forecast under-counts
 by roughly a factor of 3 to 12. By +7 d, when the fit has 166 (Gorkha) or 446 (Kahramanmaraş)
-training events of which most are aftershocks, the counts are consistent with what happened —
-every +7 d N-test passes except the Gorkha 30-day window, which contains the M7.3 of 12 May and
-its own aftershocks.
+training events of which most are aftershocks, the counts are ~~consistent with what happened~~ not
+rejected by a Poisson test — every +7 d N-test passes except the Gorkha 30-day window, which
+contains the M7.3 of 12 May and its own aftershocks.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Ratios of observed to expected*: `stands-as-description`. Describes this schedule. No
+>   inferential reading is attached (ADR-0082).
+> - *N-test pass and fail*: `verdict-suspended`. Verdict suspended, not reversed: it rested on a
+>   statistic whose error rate is not established here. Nothing in this note says the opposite holds
+>   (ADR-0082). The horizons overlap and contain the same events; they are one family, not
+>   independent confirmations.
+> - *"Consistent"*: `wording-correction`. A Poisson test can pass a wrong clustered forecast, so not
+>   being rejected is not agreement.
 
 The reason is structural, not a coding error. In the first hours the training slice is a decade of
 mostly isolated background seismicity in the zone plus a handful of sequence events, so the EM has
@@ -277,9 +298,17 @@ low.
 Every 30-day window issued for Gorkha put the probability of an M ≥ 6.8 at about **2 %**, and one
 occurred. Under the Poisson check that is inconsistent at alpha = 0.05 — the forecast was too low
 on the large-magnitude rung too, by roughly the same factor as on the counts. A 2 % statement is
-not falsified by a single event in any strong sense, but three independent windows all giving
-about 2 % for something that happened is a consistent under-forecast, and the count tables above
-say the same thing.
+not falsified by a single event in any strong sense, but ~~three independent windows~~ three
+overlapping windows that contain the same event (one observation on a ladder) all giving about 2 %
+for something that happened is a consistent under-forecast, and the count tables above say the same
+thing.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *"Three independent windows"*: `wording-correction`. They were issued at +1 h, +1 d and +7 d and
+>   each contains the M7.3, so they add up to one observation, not three.
+> - *Verdict columns in § 4.2 and § 4.3*: `verdict-suspended`. Read "consistent" as "not rejected by
+>   a Poisson test".
 
 ### 4.3 Where the ladder and the grid disagree, and why
 
@@ -494,6 +523,13 @@ Over all 18 windows, against the same observations at alpha = 0.05:
 
 **The pass/fail gain comes entirely from Gorkha.** Kahramanmaraş does not improve, and loses one rung.
 The day-one count ratio in the table above improves in both.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Ratios*: `stands-as-description`. As above.
+> - *N-test passes and "consistent" rungs*: `verdict-suspended`. Read "consistent" as "not rejected
+>   by a Poisson test". The horizons overlap and contain the same events; they are one family, not
+>   independent confirmations.
 
 What it breaks: Gorkha +7 d / 7 d now fails the N-test by over-forecasting (8.0 expected, 2
 observed; ETAS expected 3.4), and the Kahramanmaraş M ≥ 4.8 rung at +1 d becomes inconsistent for

@@ -18,11 +18,13 @@ availability is labelled by using these constants rather than a publish stamp in
 (tenv3 has none).
 
 Cite Blewitt, Hammond & Kreemer (2018), *Eos*, 99, https://doi.org/10.1029/2018EO104623 as
-NGL requests on its homepage. No SPDX identifier is published; the licence field records that.
+NGL requests on its homepage. Its disclaimer page applies the data products policy of the Nevada
+Bureau of Mines and Geology, which grants CC BY 4.0 (:data:`LICENCE`; ADR-0067, amended).
 """
 
 from __future__ import annotations
 
+from collections.abc import Collection, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import assert_never
@@ -41,10 +43,9 @@ from rupture.domain.observation import (
 
 SOURCE_ID = "ngl-gnss"
 ADAPTER_VERSION = "0.1.0"
-# Recorded from https://geodesy.unr.edu/ on 2026-09-13: citation required, no SPDX.
 LICENCE = (
-    "no SPDX; NGL homepage requires citation of Blewitt, Hammond & Kreemer (2018), Eos, 99, "
-    "https://doi.org/10.1029/2018EO104623"
+    "CC-BY-4.0: https://geodesy.unr.edu/Disclaimer.php applies the data products policy at "
+    "https://nbmg.unr.edu/Copyright.html, which grants it (both read 2026-12-24)"
 )
 CITATION = (
     "Blewitt, G., W. C. Hammond, and C. Kreemer (2018), Harnessing the GPS data explosion "
@@ -71,7 +72,9 @@ DOCUMENTED_TENV3_TEMPLATE = "https://geodesy.unr.edu/gps_timeseries/tenv3/IGS14/
 CURRENT_IGS14_TENV3_TEMPLATE = (
     "https://geodesy.unr.edu/gps_timeseries/IGS14/tenv3/IGS14/{site}.tenv3"
 )
+IGS20_TENV3_TEMPLATE = "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/{site}.tenv3"
 HOLDINGS_URL = "https://geodesy.unr.edu/NGLStationPages/DataHoldings.txt"
+STEPS_URL = "https://geodesy.unr.edu/NGLStationPages/steps.txt"
 
 NGL_LATENCY = LatencyModel(
     source_id=SOURCE_ID,
@@ -145,9 +148,12 @@ def _mjd_to_utc(mjd: int) -> datetime:
     return MJD_EPOCH + timedelta(days=mjd)
 
 
-def _require_header(line: str) -> list[str]:
+_POSITION_COLUMNS = ("site", "YYMMMDD", "__MJD", "_e0(m)", "__east(m)", "sig_e(m)")
+_COORDINATE_COLUMNS = ("_latitude(deg)", "_longitude(deg)")
+
+
+def _require_header(line: str, needed: Sequence[str]) -> list[str]:
     cols = line.split()
-    needed = ("site", "YYMMMDD", "__MJD", "_e0(m)", "__east(m)", "sig_e(m)")
     missing = [name for name in needed if name not in cols]
     if missing:
         msg = f"tenv3 header missing columns {missing}: {line[:160]}"
@@ -171,7 +177,7 @@ def parse_tenv3(
     if not lines:
         msg = "tenv3 payload is empty"
         raise ValueError(msg)
-    header = _require_header(lines[0])
+    header = _require_header(lines[0], _POSITION_COLUMNS)
     index = {name: i for i, name in enumerate(header)}
     positions: list[GnssPosition] = []
     for raw in lines[1:]:
@@ -210,6 +216,41 @@ def parse_tenv3(
             )
         )
     return tuple(positions)
+
+
+def parse_tenv3_coordinates(payload: bytes | str) -> tuple[float, float]:
+    """Nominal latitude and longitude in degrees, longitude in [-180, 180), from the first row."""
+    text = payload.decode("utf-8") if isinstance(payload, bytes) else payload
+    lines = [line for line in text.splitlines() if line.strip()]
+    if len(lines) < 2:
+        msg = "tenv3 payload has no data row to read coordinates from"
+        raise ValueError(msg)
+    header = _require_header(lines[0], _COORDINATE_COLUMNS)
+    row = lines[1].split()
+    if len(row) < len(header):
+        msg = f"tenv3 row has {len(row)} columns, expected {len(header)}: {lines[1][:120]}"
+        raise ValueError(msg)
+    latitude, longitude = (float(row[header.index(name)]) for name in _COORDINATE_COLUMNS)
+    return latitude, (longitude + 180.0) % 360.0 - 180.0
+
+
+def parse_steps(payload: bytes | str, sites: Collection[str]) -> dict[str, list[datetime]]:
+    """The days on which NGL's ``steps.txt`` lists a potential step, for the stations asked for.
+
+    Equipment changes and earthquakes alike: either can offset a series. A station NGL lists no
+    step for maps to an empty list.
+    """
+    text = payload.decode("utf-8") if isinstance(payload, bytes) else payload
+    out: dict[str, list[datetime]] = {site: [] for site in sites}
+    for line in text.splitlines():
+        cols = line.split()
+        if not cols or cols[0] not in out:
+            continue
+        if len(cols) < 4:
+            msg = f"steps row has {len(cols)} columns, expected at least 4: {line[:120]}"
+            raise ValueError(msg)
+        out[cols[0]].append(_parse_yymmdd(cols[1]))
+    return out
 
 
 def parse_data_holdings(payload: bytes | str) -> dict[str, str]:

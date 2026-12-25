@@ -407,12 +407,10 @@ def build_router(state: AftershockState) -> APIRouter:
                 fit=fit,
                 n_simulations=request.n_simulations,
             )
-        except (KeyError, ValueError, RuntimeError) as exc:
-            # KeyError is a zone whose tectonic setting has no generic-parameter regime.
-            reason = exc.args[0] if isinstance(exc, KeyError) and exc.args else exc
+        except (ValueError, RuntimeError) as exc:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"cannot issue for region {region.id}: {reason}",
+                detail=f"cannot issue for region {region.id}: {exc}",
             ) from exc
         state.grids.put(issuance.grid)
         return issuance.forecast

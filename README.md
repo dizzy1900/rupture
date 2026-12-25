@@ -25,10 +25,27 @@ in this repository today.
 
 | Layer | What it measures | What it is measured against | State here |
 |---|---|---|---|
-| **1. Paired information gain** | mean per-event log-likelihood difference from a reference model, in nats per event, with a bootstrap interval | fitted ETAS; **ETAS-I** whenever any event below the completeness limit enters the score; Reasenberg–Jones for aftershock claims; a two-parameter logistic regression for any spatial aftershock model | **built against ETAS** — `lmizrahi/etas` pinned at commit `097f08b6` (MIT), scored through `pycsep==0.8.0`. ETAS-I is **not built**, and it is the baseline most ML claims should have been measured against |
+| **1. Paired information gain** | mean per-event log-likelihood difference from a reference model, in nats per event, with a bootstrap interval | fitted ETAS; **ETAS-I** whenever any event below the completeness limit enters the score; Reasenberg–Jones for aftershock claims; a two-parameter logistic regression for any spatial aftershock model | **built against ETAS** — `lmizrahi/etas` pinned at commit `097f08b6` (MIT), scored through `pycsep==0.8.0`. ETAS-I **fits and issues but nothing has been scored against it**, and it has no log-likelihood here ([ADR-0073](docs/adr/0073-etas-i-issuance-and-likelihood.md)). It is the baseline most ML claims should have been measured against |
 | **2. Consistency tests** | whether a forecast is consistent with what happened, in number, magnitude, space and likelihood | the forecast's own simulated catalogues | **built** — N/M/S/L/CL over 116 scored pseudo-prospective windows. Catalogue-based (non-Poissonian) tests are **not built**, and **power is reported for the N- and M-tests only** ([consistency-power.md](reports/protocol/consistency-power.md)): the median N-test power against a true rate twice the forecast is 0.11 over the 116 windows, so a pass there says little. S, L and CL need forecast grids that are not in git. The *paired comparisons* carry power too: every committed challenger result carries its minimum detectable effect (ADR-0055 decision 4, retrofitted from the intervals already published), which is how we know the one metric ever beaten here is 3.9x its detectable effect and that two of the four nulls are near-blind. Power matters: Khawaja et al. (2023, `single-study`) show the S-test cannot reject a uniform global forecast on a 0.1° grid without roughly 32,000 events |
 | **3. Alarm scoring** | for any claim that is not a rate grid — Molchan trajectory, area skill score, probability gain *G* at a declared alarm fraction | a **clustering-aware** reference, never a uniform Poisson one. Zhang et al. (2024, `single-study`) found an LSTM's apparent skill vanished when the reference moved from uniform to spatially varying Poisson; Luen & Stark showed a trivial post-M5.5 rule reaches p < 0.001 on clustering alone | **built** (ADR-0063) — `rupture.scoring`, gated by `make validate-alarm`, with a uniform reference refused as the reference of record and the schedule rather than the window as the unit of evidence. The reference effect is now **measured here**, not cited: the trivial post-M5.5 rule scores *G* = 4.91 (p = 0.042) against a uniform reference and *G* = 1.09 (p = 0.85) against fitted ETAS, same window, same targets. **Not upstreamed to pyCSEP**, whose 0.8.0 release plots a Molchan diagram with an area skill score against cell count, with no choice of reference, no probability gain and no power. That is still the paper-sized contribution — see [CONTRIBUTING.md](CONTRIBUTING.md) |
 | **4. Predictability budget** | the gain as a fraction of the estimated remaining headroom, rather than as a bare likelihood | the entropy gap between a Poisson process and the generating process | **not built**, and the framework it rests on (Zhuang & Sornette, 2026) is a `preprint` weeks old at the time of writing. Adoptable as a method; its specific numbers are untested |
+
+> **Note, 2026-12-24 ([ADR-0082](docs/adr/0082-inference-under-clustering.md), proposed).**
+> Earthquakes come in clusters. The figures listed here were computed as if they did not, or by a
+> resampling not shown to correct for it, so they are not relied on until calibration tests have
+> run. The 0.11 power of the N-test also assumes independent events. Every note of this kind is
+> listed in [reports/inference/ANNOTATIONS.md](reports/inference/ANNOTATIONS.md).
+>
+> - *The p-values of* G *in layer 3, and any interval this project has published on an information
+>   gain*: `interval-suspended`. Interval and p-value suspended: not shown to hold their nominal
+>   level on a schedule of this length and concentration. The point value describes this schedule.
+>   See ADR-0082; calibration test CAL-B decides.
+> - *The contrast between the two* G *values*: `stands-as-description`. Describes this schedule. No
+>   inferential reading is attached (ADR-0082).
+> - *"3.9x its detectable effect" and "near-blind" in layer 2*: `power-suspended`. Detectable-effect
+>   figure suspended with the interval it was derived from (ADR-0082). Whether the comparison had
+>   power is not known until history-conditional power is computed (INFERENCE_DESIGN § 7). The
+>   direction of the finding — that the nulls were weak — stands.
 
 Four rules travel with the scoring function and bind every result published here.
 
@@ -132,12 +149,17 @@ The evidence, in numbers:
   holding and four deliberately injected violations correctly refused.
 - **ETAS baseline of record**: Nepal N 0.93 / M 0.95 / S 0.73 / L 0.77 / CL 0.86 over 55 windows;
   Türkiye 0.91 / 0.93 / 0.69 / 0.90 / 0.86 over 55; California 6 of 55 windows, stopped for a stated
-  cost reason. A pass means a test did not reject at α = 0.05. It is not a skill claim.
+  cost reason. A pass means a test did not reject at α = 0.05. It is not a skill claim. These tests
+  assume independent events, so they can reject a correct clustered forecast and pass a wrong one:
+  the rates describe this schedule.
 - **The negative result.** No challenger was promoted. The neural temporal point process scored
   +0.394 nats/event on Türkiye but with **1 paired-T win in 10 windows and 0 Wilcoxon wins in 29**,
   and −0.346 nats/event on Nepal; a positive mean carried by one window in ten is a heavy tail, not
   a win. The log-linear ensemble beat ETAS on information gain in Türkiye alone (+0.335 nats/event)
-  and the promotion rule requires two regions of three. This is a published deliverable, not an
+  and the promotion rule requires two regions of three. **What this rests on:** the point estimates
+  and a missing region (California was not run), not on any interval or p-value. The Türkiye gain
+  describes one schedule, in which one 30-day window holds 160 of the 217 target events; it is not
+  evidence that the ensemble would beat ETAS again. This is a published deliverable, not an
   omission — [reports/CHALLENGER_EVALUATION.md](reports/CHALLENGER_EVALUATION.md) has the figures,
   drawn from the committed schedule JSON by a module that loads no model and issues no forecast.
 - **What the leakage controls were worth.** Across the four cases where a leaked variant had any
@@ -150,6 +172,25 @@ The evidence, in numbers:
   `make validate-rupture` completed offline in 1 min 38 s to 2 min 51 s on an arm64 laptop when
   there were ten gates (not re-timed since), with `validate-hazard` skipped for a printed reason
   (the pinned OpenQuake image is amd64-only). A skip without a printed reason is a bug, not a pass.
+
+> **Note, 2026-12-24 (ADR-0082).** How to read the list above.
+>
+> - *Baseline pass rates*: `stands-as-description`, `pending-reference`. To be examined against
+>   simulated reference sets (ADR-0082). This figure stays; a new result will be printed beside it.
+>   Poisson consistency tests (legacy; not a verdict). For a clustered model a Poisson test can
+>   reject a correct forecast and can pass a wrong one, so a pass rate is a description of this
+>   schedule.
+> - *"No challenger beat ETAS"; no challenger was promoted*: `stands`. This rests on the point
+>   estimates and on a missing region. It does not depend on any suspended interval.
+> - *Türkiye ensemble gain, +0.335*: `stands-as-description`, `pending-reference`. It is a point
+>   value from one schedule. Its published interval, p-value and the statement that it "survives" a
+>   block bootstrap are suspended.
+> - *Paired-T and Wilcoxon win counts*: `interval-suspended`. A tally of per-window tests has no
+>   error rate in either direction. "Not a win" stands. In Nepal, "worse than ETAS" is a statement
+>   about the point estimate on this schedule.
+> - *What the leakage controls were worth, here and in the leakage rule above*:
+>   `stands-as-description`. Specific to this schedule. The size of the leakage effect on another
+>   schedule is not estimated.
 
 [RELEASE_STATUS.md](RELEASE_STATUS.md) is the ledger and it under-claims by design; its "Known
 gaps" section is the honest list of what this repository cannot do, and its re-aim section says
@@ -183,11 +224,16 @@ opt-in (`make test-integration`, `make validate-hazard`). Rupture is not on PyPI
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | the nine principles, the repository conventions and the gate wiring. Read first; every one of them binds a pull request from a stranger exactly as it binds the owner |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | the research programme: what is being attempted, in what order, with each line's success and abandon criteria |
+| [docs/FORECASTER_DESIGN.md](docs/FORECASTER_DESIGN.md) | the proposed design for roadmap track T5, a catalogue forecaster to test against ETAS-I. Not accepted and not fitted or scored; § 13 lists the open decisions |
+| [docs/SLOW_SLIP_FEASIBILITY.md](docs/SLOW_SLIP_FEASIBILITY.md) | why roadmap track T7, a Cascadia slow-slip forecast, should not be started as written, and the audit proposed instead. Nothing was fitted to data or registered |
+| [docs/GNSS_PRECURSOR_PROTOCOL.md](docs/GNSS_PRECURSOR_PROTOCOL.md) | whether the disputed two-hour GNSS precursor can be tested on earthquakes since 2024: only as a bound, and not on the ones that exist now. A draft; no real earthquake was stacked and nothing is registered |
 | [docs/RESEARCH_LANDSCAPE.md](docs/RESEARCH_LANDSCAPE.md) | the evidence the roadmap was built from — fourteen research lines, the closed doors, and the citation rules. Read the closed doors before proposing a direction; a large fraction of the obvious ideas were tried between 1975 and 2000 and the reasons they failed are usually still true |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Part I is the unbuilt re-architecture — latency-aware observation sources, a hypothesis sum type, a scorer registry. Part II documents the system that actually exists. The two are kept strictly apart |
+| [docs/DENSE_BENCHMARK.md](docs/DENSE_BENCHMARK.md) | the EarthquakeNPP catalogues for the ETAS-I comparison (roadmap T5): how to download them, what their licences allow, and where the two baselines can differ. No model has been scored on them |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | how to contribute, by path, with weekend-sized first tasks |
 | [RELEASE_STATUS.md](RELEASE_STATUS.md) | what actually ran, under-claimed on purpose |
 | [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) · [docs/GLOSSARY.md](docs/GLOSSARY.md) · [docs/adr/](docs/adr/) | the protocol, the two-way glossary, and 59 architecture decision records (numbered to 0062; 0036–0038 were consumed by an earlier renumbering and left as a gap) |
+| [docs/INFERENCE_DESIGN.md](docs/INFERENCE_DESIGN.md) | a proposal, not built (ADR-0082): how to test and compare forecasts when earthquakes come in clusters, and what cannot be concluded until calibration tests have run |
 
 Where those documents overlap, the precedence is fixed and worth knowing before you find a
 disagreement: `RELEASE_STATUS.md` is authoritative on anything this repository has actually run,
@@ -212,8 +258,8 @@ ETAS on neither), power for the S, L and CL
 consistency tests on the 116 CSEP windows, which needs their forecast grids published, and more
 independent sequences, because the block bootstrap (ADR-0065) shows Türkiye's 217 scored events
 are worth about 1.8 independent windows and no interval can fix that. The
-multi-month version is: **beat ETAS-I, not ETAS.** The pinned `etas` package already ships the
-incompleteness machinery and `baselines/` holds plain ETAS only.
+multi-month version is: **beat ETAS-I, not ETAS.** A form of ETAS-I now fits and issues
+forecasts (`--model etas-i`). Its parameters are not validated and nothing has been scored against it.
 
 **B — Seismology and geodesy.** Your deliverable is not code, it is the null. A hypothesis card
 declares a claim, region, magnitude range, lead time, alarm fraction, null model and decision
@@ -226,10 +272,11 @@ tests as a pre-registered protocol.
 and the vintaged catalogue store, `available_time` on every provenance record, floatCSEP
 containerisation and registration in a live CSEP experiment, and building the Docker image that the
 ledger records has never been run anywhere. Rupture interoperates and does not fork: pyCSEP,
-floatCSEP, EarthquakeNPP and the CSEP archives exist and are permissively licensed, and extending
-them buys the adjudication that a parallel benchmark would not. Be warned that several third-party
-assets in this field carry no licence grant at all, which means all rights reserved; the traps are
-catalogued in [docs/RESEARCH_LANDSCAPE.md](docs/RESEARCH_LANDSCAPE.md) § 9 and ADR-0062.
+floatCSEP, EarthquakeNPP (its code, not most of its data) and the CSEP archives exist and are
+permissively licensed, and extending them buys the adjudication that a parallel benchmark would not.
+Be warned that several third-party assets in this field carry no licence grant at all, which means
+all rights reserved; the traps are catalogued in
+[docs/RESEARCH_LANDSCAPE.md](docs/RESEARCH_LANDSCAPE.md) § 9 and ADR-0062.
 
 Negative results are first-class contributions here, with the same treatment as positive ones. A
 line pursued properly and published with its evidence is the thing the literature is worst at
@@ -253,6 +300,7 @@ src/rupture/
   pipelines/        build_catalog · fit_etas · run_forecast · evaluate
   risk/             ground motion → damage → loss → avoided loss (F2)
   cascade/          earthquake-triggered ground failure and slope exposure (F3)
+  geodesy/          how small a slow slip a GNSS network could have detected (docs/DETECTABILITY.md)
   models/           challenger forecast models and the ensemble
   services/         operational products (the aftershock forecast service)
   validation/       the make validate-* gates (eleven, listed in validation/registry.py)

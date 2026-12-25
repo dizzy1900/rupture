@@ -61,3 +61,12 @@ unchanged.
 - **[ADR-0059](0059-reference-baseline-set.md)** fixes which baseline a comparison must use, per
   task. Rule 6's leaky ablation keeps its role and its numbers: **+0.31 to +2.16 nats per event** of
   manufactured skill, and a −0.346 nats-per-event Nepal loss turned into a +0.429 apparent win.
+
+## Note (2026-12-24)
+
+The text above is unchanged. [ADR-0082](0082-inference-under-clustering.md) (proposed) sets how
+these figures are to be read.
+
+- *+0.31 to +2.16 nats per event*: `stands-as-description`. Describes this schedule. No inferential
+  reading is attached (ADR-0082). Specific to this schedule. The size of the leakage effect on
+  another schedule is not estimated.

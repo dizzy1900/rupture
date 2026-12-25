@@ -128,3 +128,13 @@ conditions under which the re-aim was wrong
   *primary* comparison, accepted as a reported column: operational relevance and scientific
   novelty are different claims, and conflating them is how "beats the USGS baseline" becomes a
   headline.
+
+## Note (2026-12-24)
+
+The text above is unchanged. See [ADR-0082](0082-inference-under-clustering.md) (proposed).
+
+- *Rupture's own win counts in § Context*: `interval-suspended`. Interval and p-value suspended: not
+  shown to hold their nominal level on a schedule of this length and concentration. The point value
+  describes this schedule. See ADR-0082; calibration test CAL-B decides. A tally of per-window tests
+  has no error rate in either direction. "Not a win" stands. In Nepal, "worse than ETAS" is a
+  statement about the point estimate on this schedule.

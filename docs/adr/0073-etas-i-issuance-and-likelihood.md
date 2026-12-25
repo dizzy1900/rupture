@@ -82,10 +82,7 @@ fits. None was committed.
 5. ETAS-I fits live in `baselines/etas-i/<region>/`. Plain ETAS keeps `baselines/etas/<region>/`, so
    no DVC output moves. `--model etas-i` selects it in `forecast fit`, `forecast issue` and
    `evaluate schedule`, and `dvc.yaml` gains a `fit_etas_i` stage.
-6. `forecast(superpose=k)` draws `k` continuations per simulator call by repeating each source `k`
-   times and scaling the background. Continuations are independent and offspring counts are Poisson,
-   so the sum has the same law. **The default stays 1**, the path behind every published number.
-7. **Plain ETAS is unchanged.** Rebuilding the catalogues and refitting at 2022-01-01 with this
+6. **Plain ETAS is unchanged.** Rebuilding the catalogues and refitting at 2022-01-01 with this
    code reproduces the published snapshot hashes for Türkiye and Nepal exactly.
 
 ## Evidence

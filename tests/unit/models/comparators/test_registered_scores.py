@@ -9,7 +9,9 @@ import numpy as np
 import pytest
 
 from rupture.models.comparators import _fit as lf
-from rupture.pipelines.one_neuron import TRANSCRIBED, build_inputs
+from rupture.pipelines import one_neuron
+from rupture.pipelines.experiment import write_result
+from rupture.pipelines.one_neuron import TRANSCRIBED, build_inputs, run_one_neuron
 from rupture.preregistration import parse_preregistration_yaml
 from rupture.scoring.alarm import cell_index_of_events, target_events
 
@@ -41,11 +43,20 @@ ANCHORS = {
     ("experiment", "sequence"),
     [("one-neuron-gorkha-2015", "gorkha"), ("one-neuron-kahramanmaras-2023", "kahramanmaras")],
 )
-def test_the_committed_result_is_reproduced(experiment: str, sequence: str) -> None:
+def test_the_committed_result_is_reproduced(
+    experiment: str, sequence: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     directory = ROOT / "experiments" / experiment
     record = parse_preregistration_yaml((directory / "preregistration.yaml").read_text("utf-8"))
     score = json.loads((directory / "result.json").read_text("utf-8"))["score"]
-    alarm, catalog, reference = build_inputs(ROOT, record)
+    alarm, catalog, reference = inputs = build_inputs(ROOT, record)
+
+    # The whole registered run, every recorded number included. ``write_result`` leaves a result it
+    # reproduces untouched and raises on one it does not. The inputs are built once: they are slow.
+    monkeypatch.setattr(one_neuron, "build_inputs", lambda *_: inputs)
+    before = (directory / "result.json").read_bytes()
+    assert write_result(ROOT, run_one_neuron(ROOT, experiment)) == directory / "result.json"
+    assert (directory / "result.json").read_bytes() == before
 
     # The run transcribed from the registration's prose is the one the pipeline builds, and the
     # committed result was scored with it.
