@@ -530,10 +530,11 @@ def test_later_generations_against_a_real_frequency_inversion(
 
     The module inverts a Laplace transform on a complex contour. Here the characteristic function
     of the same cascade is formed at real frequencies with its own magnitude quadrature, inverted
-    by a Hankel transform and integrated over each cell. The time solution, the source weights, the
-    law's constants and the km per degree are the module's own, so an error in one of those is
-    invisible here; each has its own test above. With ``alpha = beta - 0.02`` the branching ratio is
-    kept at its published value; the magnitude integral then reaches widths that overflow.
+    by a Hankel transform and integrated over each cell. The time solver (on a finer mesh), the
+    source weights, the law's constants and the km per degree are the module's own, so an error in
+    one of those is invisible here; each has its own test above. With ``alpha = beta - 0.02`` the
+    branching ratio is kept at its published value; the magnitude integral then reaches widths that
+    overflow.
     """
     par, m_ref = published_parameters(name)
     published = ee.TriggeringLaw.from_fit(par, m_ref=m_ref, delta_m=DELTA_M)
@@ -579,7 +580,8 @@ def test_later_generations_against_a_real_frequency_inversion(
     widths = law.d * np.exp(law.gamma * x)
     blocks = np.array_split(xi[:, None], 40)
     z = np.concatenate([step_characteristic(q, widths, law.rho) @ x_weight for q in blocks])
-    solver = ee._TimeSolver.build(law, horizon_days, 48)
+    # twice the module's own finest mesh, so that its time error does not cancel in the comparison
+    solver = ee._TimeSolver.build(law, horizon_days, 96)
     in_time = solver.source_weights(np.array([age]))[0] @ solver.descendants(z)
     transform = float(law.productivity(excess)) * in_time
     transform = transform * step_characteristic(xi, source_width, law.rho)
@@ -833,6 +835,29 @@ def test_an_unknown_parameter_is_refused_and_never_becomes_zero_events() -> None
     for key in ("a", "gamma", "omega", "beta", "rho", "log10_mu", "log10_k0", "log10_c", "log10_d"):
         with pytest.raises(ee.ExpectedRateError):
             ee.TriggeringLaw.from_fit({**par, key: math.nan}, m_ref=M_REF, delta_m=DELTA_M)
+    for m_max in (math.nan, math.inf, -math.inf):
+        with pytest.raises(ee.ExpectedRateError):
+            ee.TriggeringLaw.from_fit(par, m_ref=M_REF, delta_m=DELTA_M, m_max=m_max)
+
+
+@pytest.mark.parametrize("key", ["log10_mu", "log10_k0", "log10_c", "log10_d", "log10_tau"])
+@pytest.mark.parametrize("value", [-math.inf, -400.0, 400.0, math.inf])
+def test_a_scale_that_leaves_the_float_range_is_refused(key: str, value: float) -> None:
+    """``log10_mu = -400`` underflows to a rate of zero: the background would silently vanish."""
+    par = {**synthetic_parameters(n=0.9), key: value}
+    with pytest.raises(ee.ExpectedRateError, match=key.removeprefix("log10_")):
+        ee.TriggeringLaw.from_fit(par, m_ref=M_REF, delta_m=DELTA_M)
+
+
+@pytest.mark.parametrize("area", [math.nan, math.inf, 0.0, -1.0])
+def test_a_background_area_must_be_finite_and_positive(area: float) -> None:
+    with pytest.raises(ee.ExpectedRateError, match="area_km2"):
+        ee.BackgroundParents(Polygon([(30, 36), (31, 36), (31, 37)]), area)
+
+
+def test_an_unknown_excess_stays_unknown_in_the_mixing_transform() -> None:
+    law = ee.TriggeringLaw.from_fit(synthetic_parameters(n=0.9), m_ref=M_REF, delta_m=DELTA_M)
+    assert np.isnan(law.mixing_transform(1e-3, math.nan)).all()
 
 
 @pytest.mark.parametrize("bad", [math.nan, math.inf])
@@ -923,6 +948,11 @@ def test_declared_ceiling_and_tolerance_are_enforced() -> None:
     hotter = synthetic_parameters(n=3.0, alpha=1.5, m_max=5.9)
     with pytest.raises(ee.NotForecastableError, match="direct offspring"):
         run(hotter, 1.0, m_max=5.9, max_horizon_branching_ratio=1.0)
+    # an unknown ceiling is not "no ceiling": every comparison with NaN is false
+    for name in ("max_mean_progeny", "max_horizon_branching_ratio"):
+        for unknown in (math.nan, math.inf):
+            with pytest.raises(ee.ExpectedRateError, match=name):
+                run(hotter, 1.0, m_max=5.9, **{name: unknown})
     # a fit whose mean grows by more than e^30 over the horizon is refused, not computed
     hot = synthetic_parameters(n=4.0, alpha=1.5, m_max=5.9)
     with pytest.raises(ee.NotForecastableError, match="e-folds"):

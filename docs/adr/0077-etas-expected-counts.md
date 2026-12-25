@@ -189,7 +189,7 @@ larger of the two in many cells. Every result names it in `diagnostics.not_cover
 | Magnitude quadrature for `Z(p)`: 24-point Gauss–Legendre on panels of 0.5, stopped at `34.5/(β−α)` | measured against 48 points on panels of 0.125 on the whole contour: at most 1.6e-10 (γ = 1.5), 1e-15 (γ = 0.45) |
 | Polygon as strips, 32 per cell row | a sloping edge becomes a staircase. Measured against 128 strips on the real polygons with the published parameters: largest cell change 2.9e-5 (Türkiye), 8.6e-5 (Nepal). With a 0.6 km kernel (California's table parameters on the Türkiye polygon, a synthetic combination): 7.0e-5 at 32, 1.8e-5 at 64. East-west polygon edges are exact at any setting |
 | All of the above together | the function returns the per-cell change between the requested resolution and its refinement and refuses (`ToleranceError`) when the lattice total or the largest cell moved by more than `rtol` (1e-4). Measured on 26 real issue times: total 1.5e-5 to 2.3e-5 |
-| **Frozen east-west scale.** From the second generation on, east-west distances use the km-per-degree of the *observed ancestor's* latitude; the simulator uses each parent's own. The first generation is exact | **not a resolution setting and not covered by `rtol`.** Measured for the second generation of one source by quadrature over the intermediate parent's latitude, largest relative cell error on a 3.5° × 6° box: 0.128 % (Türkiye kernel, M7.8 at 37.7° N), 0.059 % (same, M4.3), 0.145 % (Nepal kernel, M7.8 at 27.7° N), 0.027 % and 0.007 % (California kernel, M6.0 and M3.0 at 36.2° N), **0.290 % at 60.2° N**; mean absolute error 0.001 % to 0.05 %; the box total moves by less than 1e-6. It grows as `tan(latitude)`. **All later generations together, measured on 2026-12-25** (SYNTHETIC source one day old, 30 days, the same box): Fourier in longitude and convolution in latitude, every parent at its own scale, against the same scheme with the scale frozen. Largest relative cell error of the later generations: **0.262 %** (Türkiye, M7.8), 0.193 % (Türkiye, M4.3), 0.263 % (Nepal, M7.8), 0.036 % and 0.025 % (California, M6.0 and M3.0), **0.595 % at 60.2° N**; of the whole cell, first generation included: 0.225 %, 0.189 %, 0.147 %, 0.021 %, 0.022 % and 0.513 %; the average over expected events is 0.001 % to 0.042 %. So the whole cascade is about twice the second generation alone. The scheme's own second generation gives 0.128 %, 0.059 %, 0.144 %, 0.007 % (California M3.0) and 0.290 %, the figures above, but 0.017 % for California M6.0. A third calculation, in real space and written by the reviewer, also gives 0.017 %, so the earlier 0.027 % is superseded; a step too coarse in the parent's latitude would explain it, which was not confirmed. Towards the regions' northern limits it is larger: 0.295 % for Nepal's kernel at 30.5° N, and 0.305 % for Türkiye's at 42° N, beyond its region's 39.5° N. **Not measured for background parents, for many sources together or for other horizons.** The simulator comparisons below could not resolve an error this small |
+| **Frozen east-west scale.** From the second generation on, east-west distances use the km-per-degree of the *observed ancestor's* latitude; the simulator uses each parent's own. The first generation is exact | **not a resolution setting and not covered by `rtol`.** Measured for the second generation of one source by quadrature over the intermediate parent's latitude, largest relative cell error on a 3.5° × 6° box: 0.128 % (Türkiye kernel, M7.8 at 37.7° N), 0.059 % (same, M4.3), 0.145 % (Nepal kernel, M7.8 at 27.7° N), 0.027 % and 0.007 % (California kernel, M6.0 and M3.0 at 36.2° N), **0.290 % at 60.2° N**; mean absolute error 0.001 % to 0.05 %; the box total moves by less than 1e-6. It grows as `tan(latitude)`. **All later generations together, measured on 2026-12-25** (SYNTHETIC source one day old, 30 days, the same box): Fourier in longitude and convolution in latitude, every parent at its own scale, against the same scheme with the scale frozen. Largest relative cell error of the later generations: **0.262 %** (Türkiye, M7.8), 0.193 % (Türkiye, M4.3), 0.263 % (Nepal, M7.8), 0.036 % and 0.025 % (California, M6.0 and M3.0), **0.595 % at 60.2° N**; of the whole cell, first generation included: 0.225 %, 0.189 %, 0.147 %, 0.021 %, 0.022 % and 0.513 %; the average over expected events is 0.001 % to 0.042 %. So the whole cascade is about twice the second generation alone for the M6.0 and M7.8 sources, and over three times for the M4.3 and M3.0 ones. The scheme's own second generation gives 0.128 %, 0.059 %, 0.144 %, 0.007 % (California M3.0) and 0.290 %, the figures above, but 0.017 % for California M6.0. A third calculation, in real space and written by the reviewer, also gives 0.017 %, so the earlier 0.027 % is superseded; a step too coarse in the parent's latitude would explain it, which was not confirmed. Towards the regions' northern limits it is larger: 0.295 % for Nepal's kernel at 30.5° N, and 0.305 % for Türkiye's at 42° N, beyond its region's 39.5° N. **Not measured for background parents, for many sources together or for other horizons.** The simulator comparisons below could not resolve an error this small |
 | Background parents share the simulator's law | none against the simulator, which also places them uniformly (ADR-0018). Its difference from the smoothed background law was not measured; switching is a model change the method supports by adding the smoothing variance |
 
 **What was wrong in the first version, and is recorded because it was found by measuring.**
@@ -308,7 +308,7 @@ The mean is not replaced by the median in a Poisson score: the median does not o
 
 ## Evidence
 
-Unit suite, 42 tests, offline, about two minutes in one process (`tests/unit/forecasting/test_etas_expected.py`):
+Unit suite, 67 tests, offline, about two minutes in one process (`tests/unit/forecasting/test_etas_expected.py`):
 
 - **The package's definitions**: productivity against `expected_aftershocks`, the delay law
   against `upper_gamma_ext`, both distance scales against `haversine`, the branching ratio
@@ -339,15 +339,21 @@ Unit suite, 42 tests, offline, about two minutes in one process (`tests/unit/for
     χ² = 136.9 on 144 cells; without later generations χ² = 607,315.
 - **Space, by a second route** (synthetic source, the three published kernels, an 8 × 8 cell
   lattice): the characteristic function of all later generations at real frequencies, with its own
-  magnitude quadrature, inverted by a Hankel transform. No random draws. Largest cell difference
-  1.3e-5; the test allows 1e-4.
+  magnitude quadrature, inverted by a Hankel transform. No random draws. The time solver, source
+  weights and law constants are shared with the module, so this does not test them; the reference
+  uses twice the module's finest time mesh. Largest cell difference 1.3e-5, nearly all of it the
+  module's time mesh: on the same mesh the two agree to 5e-10 (2.6e-8 at β − α = 0.02). The test
+  allows 1e-4.
 - **α just below β.** The same comparison at β − α = 0.02, with each kernel's published branching
   ratio kept: largest cell difference 5e-6. The magnitude integral then reaches kernel widths
   that overflow a float: the first version gave NaN at 7 of 160 sampled contour points (Nepal)
   and 9 of 150 (California), and was finite but about a hundred times slower for Türkiye. The
   transform is now formed from its logarithm and is zero beyond its reach; where the first
-  version was finite the two agree to 1.1e-14; any result that is still not finite raises `NonFiniteResultError`, whatever `rtol` is, and a
-  parameter or reference magnitude that is not finite is refused before anything is calculated.
+  version was finite the two agree to 1.1e-14; any result that is still not finite raises
+  `NonFiniteResultError`, whatever `rtol` is. Refused before anything is calculated: a parameter,
+  `m_ref`, `delta_m`, `m_max`, declared ceiling or source position, magnitude or weight that is not
+  finite; a `log10_*` parameter whose value overflows or underflows to zero; and a horizon or
+  background area that is not positive. A missing source time is caught by the check on the result.
 - **Convergence under refinement**, **ETAS-I weights** (weights of 1 are plain ETAS bit for bit;
   a weight acts linearly on its own source's whole cascade; a duplicated source is a weight of
   two), **refusals**, **no boundary** (a cell's value does not depend on which other cells

@@ -190,19 +190,36 @@ class TriggeringLaw:
         handed ``mc = m_ref - delta_m / 2`` and ``m_max + delta_m / 2``, so those are the edges
         used here.
         """
+        logs = {name: float(parameters[f"log10_{name}"]) for name in ("k0", "c", "tau", "d", "mu")}
+        scales: dict[str, float] = {}
+        for name, value in logs.items():
+            try:
+                scales[name] = 10.0**value
+            except OverflowError:
+                scales[name] = math.inf
+        # an underflow to zero is a lost parameter: with mu = 0 the background would just vanish.
+        # tau = inf is a kernel of the package, refused as unsupported by __post_init__
+        lost = [
+            f"log10_{name}={logs[name]}"
+            for name, scale in scales.items()
+            if not (0.0 < scale < math.inf or (name == "tau" and scale == math.inf))
+        ]
+        if lost:
+            msg = f"parameters must be finite and representable as positive numbers: {lost}"
+            raise ExpectedRateError(msg)
         m0 = float(m_ref) - float(delta_m) / 2.0
         x_max = None if m_max is None else float(m_max) + float(delta_m) / 2.0 - m0
         return cls(
-            k0=10.0 ** float(parameters["log10_k0"]),
+            k0=scales["k0"],
             a=float(parameters["a"]),
-            c=10.0 ** float(parameters["log10_c"]),
+            c=scales["c"],
             omega=float(parameters["omega"]),
-            tau=10.0 ** float(parameters["log10_tau"]),
-            d=10.0 ** float(parameters["log10_d"]),
+            tau=scales["tau"],
+            d=scales["d"],
             gamma=float(parameters["gamma"]),
             rho=float(parameters["rho"]),
             beta=float(parameters["beta"]),
-            mu=10.0 ** float(parameters["log10_mu"]),
+            mu=scales["mu"],
             m0=m0,
             x_max=x_max,
         )
@@ -489,6 +506,11 @@ class BackgroundParents:
 
     polygon: Polygon
     area_km2: float
+
+    def __post_init__(self) -> None:
+        if not (0.0 < self.area_km2 < math.inf):
+            msg = f"area_km2 must be finite and positive, got {self.area_km2}"
+            raise ExpectedRateError(msg)
 
 
 @dataclass(frozen=True)
@@ -1171,6 +1193,14 @@ def expected_triggered_counts(
     if horizon <= timedelta(0):
         msg = "horizon must be positive"
         raise ExpectedRateError(msg)
+    ceilings = {
+        "max_mean_progeny": max_mean_progeny,
+        "max_horizon_branching_ratio": max_horizon_branching_ratio,
+    }
+    for name, ceiling in ceilings.items():
+        if ceiling is not None and not math.isfinite(ceiling):
+            msg = f"{name} must be finite, got {ceiling}; None declares no ceiling"
+            raise ExpectedRateError(msg)
     law = TriggeringLaw.from_fit(parameters, m_ref=m_ref, delta_m=delta_m, m_max=m_max)
     ages = sources.ages_days(issue_time)
     horizon_days = horizon / timedelta(days=1)
