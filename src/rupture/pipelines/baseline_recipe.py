@@ -213,7 +213,7 @@ def _refuse_query_floor(bins: IntArray, where: str) -> None:
 
 
 def _fixed_point(
-    times: Times, bins: Bins, cut: int, years_back: Callable[[int], float]
+    times: Times, bins: IntArray, cut: int, years_back: Callable[[int], float]
 ) -> tuple[int, list[tuple[int, float | None]]]:
     """Alternate the era test and Mc until Mc is the one its own era gives."""
     rounds: list[tuple[int, float | None]] = []

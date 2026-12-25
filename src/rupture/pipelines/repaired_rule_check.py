@@ -230,7 +230,6 @@ def pending(work: Path, catalogues: int) -> Iterator[Callable[[float], None]]:
         path = _row_path(work, catalogues, i)
         if not path.exists():
 
-
             def task(
                 _left: float,
                 path: Path = path,
@@ -268,7 +267,7 @@ def resample(catalogs: Path, regions: Path, draws: int = 300) -> dict[str, Any]:
     out: dict[str, Any] = {
         "draws": draws,
         "seed": SEED,
-        "note": "years drawn with replacement on each side of T0; from all years where there is none",
+        "note": "years drawn with replacement on each side of T0, or from all years without one",
     }
     for region_id in PUBLISHED_MC:
         catalog, region = load_inputs(catalogs, regions, region_id)
@@ -297,9 +296,7 @@ def resample(catalogs: Path, regions: Path, draws: int = 300) -> dict[str, Any]:
                         times.append(t[chosen] - year + slot)
                         magnitudes.append(m[chosen])
                 try:
-                    d = decide_arrays(
-                        np.concatenate(times), np.concatenate(magnitudes), years_back
-                    )
+                    d = decide_arrays(np.concatenate(times), np.concatenate(magnitudes), years_back)
                 except RecipeRefusedError:
                     refused += 1
                     continue

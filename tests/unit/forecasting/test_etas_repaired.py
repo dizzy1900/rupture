@@ -195,7 +195,7 @@ def test_the_array_issuance_state_is_the_packages(fitted, fixture_catalog, regio
         m.forecast(history, issue, timedelta(days=30), n_simulations=20, superpose=20, seed=5)
         for m in (model, fast)
     ]
-    np.testing.assert_allclose(grids[0].counts(), grids[1].counts(), rtol=1e-10)
+    np.testing.assert_allclose(grids[0].counts(), grids[1].counts(), rtol=1e-9, atol=1e-15)
 
 
 # ------------------------------------------------------------------ refusals

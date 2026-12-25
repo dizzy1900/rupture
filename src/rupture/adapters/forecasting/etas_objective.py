@@ -1,10 +1,10 @@
 """Two steps of the ``etas`` package, computed on arrays instead of a table of every pair.
 
 :func:`optimise` is the EM optimisation step, with the objective, optimiser, bounds, tolerance and
-starting point of ``ETASParameterCalculation.optimize_parameters``. The package recomputes five elementary functions
-over every source-target pair on each call. Written out, the pair sum needs two of them, one
-depending only on ``c`` and one only on ``(d, gamma)``, so most calls inside a finite-difference
-gradient need neither.
+starting point of ``ETASParameterCalculation.optimize_parameters``. The package recomputes five
+elementary functions over every source-target pair on each call. Written out, the pair sum needs
+two of them, one depending only on ``c`` and one only on ``(d, gamma)``, so most calls inside a
+finite-difference gradient need neither.
 
 The value differs from the package's only in the order of floating-point additions. That is
 enough to change the last digits of a fit and so its hash, which is why nothing published uses

@@ -27,6 +27,9 @@ htmlcov/
 !/reports/protocol/*/eval/
 !/reports/protocol/*/eval/schedule-*.json
 !/reports/protocol/synthetic/eval/etas-i-synthetic-check.json
+# Evidence for ADR-0084 (small JSON; docs/ETAS_BASELINE_REPAIRED.md quotes it).
+!/reports/repaired-baseline/
+!/reports/repaired-baseline/*.json
 # ...and the model cards, which are documentation rather than generated output.
 # NOTE for the architect: `make clean` does `rm -rf reports`, which deletes these tracked
 # files. The hazard predates the risk layer (it already applied to reports/protocol/) but
