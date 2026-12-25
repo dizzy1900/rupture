@@ -207,7 +207,8 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
     own timestamp. The level of every row up to ``m``, the rate and the space-integrated rate at
     every target up to ``m``, and the compensator of every interval between consecutive targets up
     to ``m`` are then compared **bit for bit** with the unaltered catalogue's. The returned counts
-    are of values that differ; all should be zero.
+    are of values that differ, and ``largest_ulp`` is the largest difference in units of the last
+    place: a rounding difference is one or two, a look-ahead is millions.
 
     ``relevel(days, bins)`` returns the level and raw curve of every row, and ``make_steps`` the
     level function, so that the curve stays whatever the caller declared.
@@ -242,6 +243,7 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
         ("instants", "level", "thinning", "rate", "temporal_rate", "compensator"), 0
     )
     out |= {"compared_levels": 0, "compared_rates": 0, "compared_compensators": 0}
+    out["largest_ulp"] = 0
     top = law.top_level
     for pick in rng.choice(targets[1:-1], size=min(instants, targets.size - 2), replace=False):
         m = int(pick)
@@ -290,14 +292,18 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
             ref = base[model.name]
             upto = int(np.searchsorted(ref.target_row, m, side="right"))
             keep = table.target_row <= m
-            out["rate"] += _differs(table.log_rate[keep], ref.log_rate[:upto])
-            out["temporal_rate"] += _differs(
-                table.log_temporal_rate[keep], ref.log_temporal_rate[:upto]
-            )
-            out["thinning"] += _differs(table.log_thinning()[keep], ref.log_thinning()[:upto])
-            out["compensator"] += _differs(
-                table.exposure_by_level[:n_before], ref.exposure_by_level[:n_before]
-            )
+            for name, now, then in (
+                ("rate", table.log_rate[keep], ref.log_rate[:upto]),
+                ("temporal_rate", table.log_temporal_rate[keep], ref.log_temporal_rate[:upto]),
+                ("thinning", table.log_thinning()[keep], ref.log_thinning()[:upto]),
+                (
+                    "compensator",
+                    table.exposure_by_level[:n_before],
+                    ref.exposure_by_level[:n_before],
+                ),
+            ):
+                out[name] += _differs(now, then)
+                out["largest_ulp"] = max(out["largest_ulp"], _largest_ulp(now, then))
             out["compared_rates"] += upto
             out["compared_compensators"] += n_before
     return out
@@ -307,6 +313,19 @@ def _differs(a: npt.NDArray[Any], b: npt.NDArray[Any]) -> int:
     if a.shape != b.shape:
         return max(a.size, b.size)
     return int(np.sum(a.view(np.int64) != b.view(np.int64)))
+
+
+def _largest_ulp(a: npt.NDArray[Any], b: npt.NDArray[Any]) -> int:
+    """The largest gap in representable numbers; the maximum integer if the shapes differ."""
+    if a.shape != b.shape:
+        return int(np.iinfo(np.int64).max)
+    if not a.size:
+        return 0
+    x, y = a.astype(np.float64), b.astype(np.float64)
+    with np.errstate(invalid="ignore"):
+        gap = np.abs(x - y) / np.spacing(np.maximum(np.abs(x), np.abs(y)))
+    gap = np.where(x == y, 0.0, gap)
+    return int(np.max(np.nan_to_num(gap, nan=1e18, posinf=1e18)))
 
 
 # --------------------------------------------------------------------------- replicates

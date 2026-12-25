@@ -118,7 +118,7 @@ def test_changing_rows_at_or_after_t_leaves_everything_before_t_bit_identical(
     assert counts["compared_rates"] > 5_000
     assert counts["compared_compensators"] > 2_000
     for key in ("level", "thinning", "rate", "temporal_rate", "compensator"):
-        assert counts[key] == 0, counts
+        assert counts[key] == 0, f"{key}: {counts}"
 
 
 def test_the_leakage_check_can_fail() -> None:
@@ -177,6 +177,7 @@ def test_the_leakage_check_can_fail() -> None:
     )
     assert counts["rate"] > 0
     assert counts["compensator"] > 0
+    assert counts["largest_ulp"] > 1_000_000, "a look-ahead is not a rounding difference"
 
 
 # ----------------------------------------------------------------- the calendar
