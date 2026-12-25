@@ -330,16 +330,21 @@ off, and guessing one silently is worse than making the caller name it.
 """
 
 
+class NoGenericRegimeError(ValueError):
+    """There is no row of :data:`GENERIC_RJ` for this zone, so its level cannot come from one."""
+
+
 def regime_for_region(region: Region) -> str:
-    """The Garcia regime for ``region``'s tectonic setting, or a ``KeyError`` naming the problem."""
+    """The Garcia regime for ``region``'s tectonic setting, or :class:`NoGenericRegimeError`."""
     try:
         return SETTING_TO_REGIME[region.tectonic_setting]
     except KeyError:
         msg = (
             f"region {region.id!r} has tectonic_setting '{region.tectonic_setting}', which "
-            "has no generic-parameter regime; pass a regime from GENERIC_RJ explicitly"
+            "has no generic-parameter regime; use rate model 'etas', or set generic_regime on the "
+            "forecaster to a regime in GENERIC_RJ"
         )
-        raise KeyError(msg) from None
+        raise NoGenericRegimeError(msg) from None
 
 
 def generic_for_region(region: Region) -> GenericRJParameters:
