@@ -289,8 +289,14 @@ class Ledger:
 
     # ----------------------------------------------------------------- issue
     def next_slot(self, clock: datetime) -> v.Slot | None:
-        """The first slot whose window has not opened yet."""
-        return next((s for s in v.calendar(self.registration()) if s.start > clock), None)
+        """The first slot whose window has not opened yet; ``None`` after the term or a closure."""
+        reg = self.registration()
+        if self._closed(int(reg["cohort"])):
+            return None
+        return next((s for s in v.calendar(reg) if s.start > clock), None)
+
+    def _closed(self, cohort: int) -> bool:
+        return any(e.kind == "closure" and e.body["cohort"] == cohort for e in self.entries())
 
     def record_gaps(
         self, clock: datetime, reason: str = "not known", *, cohort: int | None = None
@@ -347,7 +353,7 @@ class Ledger:
         reg = self.registration()
         c, slot = int(reg["cohort"]), self.next_slot(clock)
         if slot is None:
-            msg = "the term is over"
+            msg = "the term is over or the cohort was closed; register a new cohort"
             raise RefusedError(msg)
         if slot.index in self._of("issue", c):
             msg = f"slot {slot.index} is already filled"
@@ -468,8 +474,15 @@ class Ledger:
         return self.append("score", body, clock)
 
     def close(self, reason: str, clock: datetime) -> v.Entry:
-        """Stop early, on the record. The next cohort still pays for this one's error budget."""
-        body = {"cohort": int(self.registration()["cohort"]), "reason": reason}
+        """Stop issuing for good. The slots left are losses if the cohort is scored to its end.
+
+        The next cohort still pays for this one's error budget.
+        """
+        cohort = int(self.registration()["cohort"])
+        if self._closed(cohort):
+            msg = f"cohort {cohort} is already closed"
+            raise RefusedError(msg)
+        body = {"cohort": cohort, "reason": reason}
         return self.append("closure", body, clock)
 
 

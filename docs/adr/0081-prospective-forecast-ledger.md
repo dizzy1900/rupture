@@ -31,7 +31,7 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
    repository at the registered commit, never the copy in the ledger**, which is the operator's
    file and is kept only as a record. A cohort registered with any other rule gets no verdict. The
    rule at this commit has sha256
-   `d79ee1c7509ab69d26eef128c9983c620bca7aa0fe2b23fb114504f54e9a4f2d`.
+   `f1f0c60b4ab030bdcb500c91ba7cb99184c82080df269e60d78be06679d12166`.
 3. **Late input, not early.** The ComCat snapshot is read at most 6.5 hours before the window
    opens. Each entry states when the snapshot was read and when the window opens, as separate
    times, and the registration states how each model treats the hours between.

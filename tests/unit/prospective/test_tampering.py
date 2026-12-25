@@ -12,7 +12,7 @@ import pytest
 from rupture.prospective import verifier as v
 from rupture.prospective.ledger import Claim, Ledger, RefusedError
 
-from .conftest import CA, LATE, SKIPPED, T0, R, doctor, plan, rechain, scoring
+from .conftest import CA, LATE, SKIPPED, T0, R, doctor, plan, rechain, scoring, snapshot
 
 ON = T0 + timedelta(days=1)
 
@@ -450,20 +450,55 @@ def test_scoring_query_that_covers_too_little_is_a_problem(term, change, says):
 
 
 # --------------------------------------------------------------- stopping without saying so
-def test_replaced_cohort_is_shown_as_abandoned(finished, raw):
-    led = Ledger(finished)
-    for path in v.chain_files(finished)[-4:]:  # as if the last scores had not been made yet
+def unscore(root, keep: int) -> None:
+    """Take the ledger back to when only the first ``keep`` slots had been scored."""
+    for path in v.chain_files(root)[-(6 - keep) :]:
         doc = json.loads(path.read_bytes())
-        (finished / doc["body"]["catalogs"][R]["path"]).unlink()
+        (root / doc["body"]["catalogs"][R]["path"]).unlink()
         path.unlink()
-    at = T0 + timedelta(days=400)
-    led.register(plan(raw, t0=at + timedelta(days=20), claims=[]), at)
-    claim = check(finished, now=at).cohorts[0].claims[0]
-    assert claim.verdict.endswith("undecided: abandoned after slot 5, replaced by cohort 2")
-    assert "This claim has not been tested" in v.render(check(finished, now=at))
-    for s in v.calendar(led.registration(1))[2:]:
+
+
+def test_handover_after_the_last_forecast_is_not_an_abandonment(finished, raw):
+    """Cohort 2 must be registered 14 days ahead, while cohort 1 waits for its last scores."""
+    unscore(finished, keep=3)
+    led = Ledger(finished)
+    at = T0 + timedelta(days=30 * 5 + 5)
+    led.register(plan(raw, t0=T0 + timedelta(days=180), claims=[]), at)
+    now = T0 + timedelta(days=215)
+    rep = check(finished, now=now)
+    assert rep.cohorts[0].claims[0].verdict.endswith("running")
+    page = v.render(rep)
+    assert "Wins are not shown" in page
+    assert "against broad" not in page, "a look before the registered one"
+    for s in v.calendar(led.registration(1))[3:]:
         led.score(s.index, scoring(raw, s), LATE, cohort=1)
-    assert check(finished).cohorts[0].claims[0].verdict.endswith(": not supported")
+    done = check(finished).cohorts[0].claims[0]
+    assert done.verdict.endswith(": not supported")
+    assert "against broad" in v.render(check(finished))
+
+
+def test_cohort_replaced_before_its_last_forecast_is_abandoned(raw, tmp_path):
+    led = Ledger(tmp_path / "x")
+    led.register(plan(raw), T0 - timedelta(days=14))
+    at = T0 - timedelta(hours=6)
+    led.issue(snapshot(raw, at), at)
+    led.register(plan(raw, t0=T0 + timedelta(days=30), claims=[]), T0 + timedelta(days=1))
+    page = v.render(check(tmp_path / "x", now=ON))
+    assert "undecided: abandoned after slot 0, replaced by cohort 2" in page
+    assert "This claim has not been tested" in page
+
+
+def test_closed_cohort_issues_nothing_more(raw, tmp_path):
+    led = Ledger(tmp_path / "x")
+    led.register(plan(raw), T0 - timedelta(days=14))
+    led.close("fell behind", T0 - timedelta(days=1))
+    at = T0 - timedelta(hours=6)
+    with pytest.raises(RefusedError, match="was closed"):
+        led.issue(snapshot(raw, at), at)
+    with pytest.raises(RefusedError, match="already closed"):
+        led.close("again", at)
+    claim = check(tmp_path / "x", now=ON).cohorts[0].claims[0]
+    assert claim.verdict.endswith("undecided: the operator stopped the cohort")
 
 
 def test_scoring_that_stops_is_a_verdict_not_a_footnote(live):

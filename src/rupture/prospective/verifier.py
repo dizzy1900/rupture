@@ -556,6 +556,7 @@ class ClaimState:
     needed_wins: int
     needed_evidence: float
     missed_charge: float
+    final: bool = False  # the one registered look, or the end of the term, has been reached
     wins: dict[str, int] = field(default_factory=dict)
     evidence: dict[str, float] = field(default_factory=dict)
     evidence_without_largest: dict[str, float] = field(default_factory=dict)
@@ -1002,13 +1003,18 @@ class Verifier:
                     if u is not None:
                         state.units.append(u)
         self._summarise(state, rivals)
-        state.verdict = self._verdict(state, rivals, c, complete=complete)
+        state.final = complete or len(state.units) >= state.needed_units
+        state.verdict = self._verdict(state, rivals, c)
         if c.reg["mode"] == "dry-run":
             state.verdict = f"DRY RUN, not evidence: {state.verdict}"
         return state
 
     @staticmethod
-    def _verdict(state: ClaimState, rivals: Sequence[str], c: Cohort, *, complete: bool) -> str:
+    def _verdict(state: ClaimState, rivals: Sequence[str], c: Cohort) -> str:
+        """Only the newest cohort issues, so one replaced before its last forecast is abandoned.
+
+        One replaced after it is an ordinary handover and goes on being scored.
+        """
         if len(state.units) >= state.needed_units:
             won = all(
                 state.wins[r] >= state.needed_wins and state.evidence[r] >= state.needed_evidence
@@ -1016,11 +1022,11 @@ class Verifier:
             )
             return "supported" if won else "not supported"
         why = None
-        if complete:
+        if state.final:
             why = "too few region-months with an earthquake"
         elif c.closed is not None:
             why = "the operator stopped the cohort"
-        elif c.superseded is not None:
+        elif c.superseded is not None and max(c.issues, default=-1) < len(c.slots) - 1:
             last = f"after slot {max(c.issues)}" if c.issues else "before its first forecast"
             why = f"abandoned {last}, replaced by cohort {c.superseded}"
         elif c.overdue is not None:
@@ -1153,8 +1159,8 @@ def render(rep: Report) -> str:
 
 def _claim_lines(cl: ClaimState) -> list[str]:
     out = [f"{len(cl.units)} of {cl.needed_units} region-months with an earthquake."]
-    if cl.verdict.endswith("running"):
-        return [*out, "Wins are not shown until the single registered look."]
+    if not cl.final:
+        return [*out, "Wins are not shown before the single registered look."]
     for r in cl.wins:
         out.append(
             f"- against {r}: {cl.wins[r]} wins (needs {cl.needed_wins}), evidence "
