@@ -1,0 +1,1285 @@
+{
+ "alternatives (fit fold)": {
+  "distance": {
+   "triggers_within": {
+    "100 km": {
+     "decay": 1.15,
+     "log_likelihood_over_quiet_law": 331.59100341796875,
+     "offset": 3.4,
+     "sigma": 0.65
+    },
+    "200 km": {
+     "decay": 1.15,
+     "log_likelihood_over_quiet_law": 334.8199157714844,
+     "offset": 3.4,
+     "sigma": 0.65
+    },
+    "400 km": {
+     "decay": 1.15,
+     "log_likelihood_over_quiet_law": 337.7833251953125,
+     "offset": 3.4,
+     "sigma": 0.65
+    },
+    "50 km": {
+     "decay": 1.15,
+     "log_likelihood_over_quiet_law": 330.0526428222656,
+     "offset": 3.4,
+     "sigma": 0.65
+    },
+    "any": {
+     "decay": 1.25,
+     "log_likelihood_over_quiet_law": 334.3609313964844,
+     "offset": 3.6,
+     "sigma": 0.65
+    }
+   }
+  },
+  "joint": {
+   "profile_by_tilt": {
+    "+0.0": {
+     "decay": 1.25,
+     "log_likelihood_over_quiet_law": 334.3609313964844,
+     "offset": 3.6,
+     "sigma": 0.65
+    },
+    "+0.2": {
+     "decay": 1.25,
+     "log_likelihood_over_quiet_law": 292.3441162109375,
+     "offset": 3.4,
+     "sigma": 0.65
+    },
+    "+0.4": {
+     "decay": 1.15,
+     "log_likelihood_over_quiet_law": 233.2876739501953,
+     "offset": 3.6,
+     "sigma": 0.55
+    },
+    "+0.6": {
+     "decay": 1.35,
+     "log_likelihood_over_quiet_law": 158.14443969726562,
+     "offset": 3.8,
+     "sigma": 0.55
+    },
+    "+0.8": {
+     "decay": 1.35,
+     "log_likelihood_over_quiet_law": 73.88436889648438,
+     "offset": 4.2,
+     "sigma": 0.45
+    },
+    "+1.0": {
+     "decay": 1.15,
+     "log_likelihood_over_quiet_law": 0.9232649803161621,
+     "offset": 4.4,
+     "sigma": 0.35
+    },
+    "-0.2": {
+     "decay": 1.35,
+     "log_likelihood_over_quiet_law": 358.6269226074219,
+     "offset": 4.0,
+     "sigma": 0.65
+    },
+    "-0.4": {
+     "decay": 1.35,
+     "log_likelihood_over_quiet_law": 369.1220703125,
+     "offset": 4.4,
+     "sigma": 0.55
+    },
+    "-0.6": {
+     "decay": 1.45,
+     "log_likelihood_over_quiet_law": 362.1427307128906,
+     "offset": 4.4,
+     "sigma": 0.65
+    },
+    "-0.8": {
+     "decay": 1.35,
+     "log_likelihood_over_quiet_law": 336.0455627441406,
+     "offset": 4.4,
+     "sigma": 0.65
+    },
+    "-1.0": {
+     "decay": 1.15,
+     "log_likelihood_over_quiet_law": 280.98541259765625,
+     "offset": 4.4,
+     "sigma": 0.55
+    }
+   }
+  },
+  "proportional": {
+   "decay": 1.6,
+   "log_likelihood_over_quiet_law": 308.5612487792969,
+   "offset": 4.5,
+   "tilt": -0.6
+  },
+  "quiet": {
+   "declared curve at background": [
+    {
+     "decay": 1.35,
+     "height at 1 hour": -2.1367148236893314,
+     "offset": 4.0,
+     "q at 1 unit above": 0.09005497251374313,
+     "sigma": 0.6
+    },
+    {
+     "decay": 1.25,
+     "height at 1 hour": -1.8747359478604924,
+     "offset": 3.6,
+     "q at 1 unit above": 0.08282933010771268,
+     "sigma": 0.65
+    },
+    {
+     "decay": 1.25,
+     "height at 1 hour": -1.8747359478604924,
+     "offset": 3.6,
+     "q at 1 unit above": 0.08150018031013344,
+     "sigma": 0.65
+    },
+    {
+     "decay": 1.25,
+     "height at 1 hour": -1.8747359478604924,
+     "offset": 3.6,
+     "q at 1 unit above": 0.08150018031013344,
+     "sigma": 0.65
+    }
+   ],
+   "declared exclusion": [
+    {
+     "decay": 1.25,
+     "height at 1 hour": -1.8747359478604924,
+     "offset": 3.6,
+     "q at 1 unit above": 0.08347608805628728,
+     "sigma": 0.65
+    },
+    {
+     "decay": 1.25,
+     "height at 1 hour": -1.8747359478604924,
+     "offset": 3.6,
+     "q at 1 unit above": 0.08150018031013344,
+     "sigma": 0.65
+    },
+    {
+     "decay": 1.25,
+     "height at 1 hour": -1.8747359478604924,
+     "offset": 3.6,
+     "q at 1 unit above": 0.08150018031013344,
+     "sigma": 0.65
+    }
+   ]
+  },
+  "step": {
+   "decay": 1.3,
+   "log_likelihood_over_quiet_law": 237.98794555664062,
+   "offset": 5.4,
+   "tilt": -1.25
+  }
+ },
+ "changed b above the curve (score fold, added after it was read)": {
+  "changed b, proportional": {
+   "block_length": 3.0,
+   "lower": -26.571299224113194,
+   "mean_change_of_b": -0.054734336173355755,
+   "rows": 1714.0,
+   "standard_error": 5.825709636609353,
+   "upper": -3.6758598739035606,
+   "value": -12.95962231987445
+  },
+  "changed b, step": {
+   "block_length": 8.0,
+   "lower": -55.59725503990979,
+   "mean_change_of_b": -0.022804261010089064,
+   "rows": 1714.0,
+   "standard_error": 13.26848812828127,
+   "upper": -6.491639509761157,
+   "value": -25.503158908318653
+  }
+ },
+ "check": {
+  "declared_curve": {
+   "pooled (partly in sample)": {
+    "count_below_curve_anchored_above": {
+     "block_length": 2.0,
+     "expected": 2020.3098039235877,
+     "lower": 0.3533910376242819,
+     "observed": 1107.0,
+     "standard_error": 0.08077492297989972,
+     "upper": 0.6910814538765939,
+     "value": 0.5479357660147597
+    },
+    "delta_b_above_curve": {
+     "block_length": 1.0,
+     "lower": -0.356121475160666,
+     "rows": 1914.0,
+     "standard_error": 0.0408572310023899,
+     "upper": -0.19108957203743018,
+     "value": -0.2518907995038855
+    },
+    "first_bin_at_curve": {
+     "block_length": 8.0,
+     "expected": 429.8662148422029,
+     "lower": 0.5009910350515262,
+     "observed": 296.0,
+     "standard_error": 0.07319780748653056,
+     "upper": 0.7886072939597587,
+     "value": 0.688586331700101
+    },
+    "raised_rows": 3104,
+    "retention_below_curve": {
+     "block_length": 8.0,
+     "lower": 0.22999999999999995,
+     "rows_below": 1190.0,
+     "rows_raised": 3104.0,
+     "standard_error": 0.07315961088149776,
+     "upper": 0.4749999999999999,
+     "value": 0.38499999999999995
+    },
+    "rules": {
+     "accepted": false,
+     "b_above_curve_within_0.1": false,
+     "count_below_within_limits": false,
+     "first_bin_within_3_standard_errors": false,
+     "first_bin_within_limits": false,
+     "grid_maximum_interior": true
+    },
+    "targets_in_raised_steps": 1914
+   },
+   "score fold": {
+    "count_below_curve_anchored_above": {
+     "block_length": 2.0,
+     "expected": 1304.418385107172,
+     "lower": 0.28477811043913437,
+     "observed": 797.0,
+     "standard_error": 0.13820529682780328,
+     "upper": 0.8935278944184476,
+     "value": 0.6110002811210897
+    },
+    "delta_b_above_curve": {
+     "block_length": 5.0,
+     "lower": -0.38217914407486114,
+     "rows": 1248.0,
+     "standard_error": 0.05751069399895418,
+     "upper": -0.19108957203743018,
+     "value": -0.2345190202277554
+    },
+    "first_bin_at_curve": {
+     "block_length": 1.0,
+     "expected": 280.3163870350264,
+     "lower": 0.45276722009229226,
+     "observed": 199.0,
+     "standard_error": 0.0845556332588242,
+     "upper": 0.7987297401628787,
+     "value": 0.7099121178924667
+    },
+    "raised_rows": 2102,
+    "retention_below_curve": {
+     "block_length": 1.0,
+     "lower": 0.17999999999999997,
+     "rows_below": 854.0,
+     "rows_raised": 2102.0,
+     "standard_error": 0.09754305981467365,
+     "upper": 0.5899999999999999,
+     "value": 0.44499999999999995
+    },
+    "rules": {
+     "accepted": false,
+     "b_above_curve_within_0.1": false,
+     "count_below_within_limits": false,
+     "first_bin_within_3_standard_errors": false,
+     "first_bin_within_limits": false,
+     "grid_maximum_interior": true
+    },
+    "targets_in_raised_steps": 1248
+   }
+  },
+  "e_q": {
+   "quiet": {
+    "point": 0.1808815024738284,
+    "upper_bound": 0.2829497629516855
+   },
+   "raised_above_curve": {
+    "point": 0.13670316214739264,
+    "upper_bound": 0.46543636184643256
+   }
+  },
+  "fitted_curve": {
+   "fit fold (in sample)": {
+    "count_below_curve_anchored_above": {
+     "block_length": 1.0,
+     "expected": 2415.778331021513,
+     "lower": 0.5884855268992427,
+     "observed": 1763.0,
+     "standard_error": 0.07675797006656318,
+     "upper": 0.8976625809717416,
+     "value": 0.7297855011616544
+    },
+    "delta_b_above_curve": {
+     "block_length": 2.0,
+     "lower": -0.12160245493290983,
+     "rows": 1290.0,
+     "standard_error": 0.0254820367504164,
+     "upper": -0.017371779276129314,
+     "value": -0.06948711710451957
+    },
+    "first_bin_at_curve": {
+     "block_length": 8.0,
+     "expected": 290.72392844907046,
+     "lower": 0.8617884911951661,
+     "observed": 283.0,
+     "standard_error": 0.05405764298760195,
+     "upper": 1.0759504505101314,
+     "value": 0.9734320855862281
+    },
+    "raised_rows": 4374,
+    "retention_below_curve": {
+     "block_length": 2.0,
+     "lower": 0.585,
+     "rows_below": 3084.0,
+     "rows_raised": 4374.0,
+     "standard_error": 0.0630687615074931,
+     "upper": 0.8299999999999998,
+     "value": 0.7099999999999999
+    },
+    "rules": {
+     "accepted": false,
+     "b_above_curve_within_0.1": true,
+     "count_below_within_limits": false,
+     "first_bin_within_3_standard_errors": true,
+     "first_bin_within_limits": true,
+     "grid_maximum_interior": true
+    },
+    "targets_in_raised_steps": 1290
+   },
+   "pooled (partly in sample)": {
+    "count_below_curve_anchored_above": {
+     "block_length": 8.0,
+     "expected": 5541.457565906205,
+     "lower": 0.6666941340078822,
+     "observed": 4625.0,
+     "standard_error": 0.07565540509750511,
+     "upper": 0.9519693878583764,
+     "value": 0.834617958360864
+    },
+    "delta_b_above_curve": {
+     "block_length": 1.0,
+     "lower": -0.0955447860187147,
+     "rows": 3004.0,
+     "standard_error": 0.03341789102955998,
+     "upper": 0.026057668914195902,
+     "value": -0.034743558552259406
+    },
+    "first_bin_at_curve": {
+     "block_length": 3.0,
+     "expected": 675.9862765246589,
+     "lower": 0.9004444137474299,
+     "observed": 699.0,
+     "standard_error": 0.06257694572062956,
+     "upper": 1.1366257164454374,
+     "value": 1.0340446607787037
+    },
+    "raised_rows": 10785,
+    "retention_below_curve": {
+     "block_length": 5.0,
+     "lower": 0.6699999999999999,
+     "rows_below": 7781.0,
+     "rows_raised": 10785.0,
+     "standard_error": 0.07610357187298052,
+     "upper": 0.9499999999999998,
+     "value": 0.8349999999999999
+    },
+    "rules": {
+     "accepted": true,
+     "b_above_curve_within_0.1": true,
+     "count_below_within_limits": true,
+     "first_bin_within_3_standard_errors": true,
+     "first_bin_within_limits": true,
+     "grid_maximum_interior": true
+    },
+    "targets_in_raised_steps": 3004
+   },
+   "score fold": {
+    "count_below_curve_anchored_above": {
+     "block_length": 8.0,
+     "expected": 3125.6792348846902,
+     "lower": 0.6467489602082377,
+     "observed": 2862.0,
+     "standard_error": 0.10582843864693636,
+     "upper": 1.014660570080962,
+     "value": 0.915640980705297
+    },
+    "delta_b_above_curve": {
+     "block_length": 2.0,
+     "lower": -0.0955447860187147,
+     "rows": 1714.0,
+     "standard_error": 0.03791290222277091,
+     "upper": 0.04342944819032599,
+     "value": -0.008685889638064272
+    },
+    "first_bin_at_curve": {
+     "block_length": 2.0,
+     "expected": 385.26234807558905,
+     "lower": 0.8661219790032799,
+     "observed": 416.0,
+     "standard_error": 0.08521717078411431,
+     "upper": 1.1909181926582701,
+     "value": 1.0797836904591056
+    },
+    "raised_rows": 6411,
+    "retention_below_curve": {
+     "block_length": 8.0,
+     "lower": 0.6649999999999999,
+     "rows_below": 4697.0,
+     "rows_raised": 6411.0,
+     "standard_error": 0.1086637589079266,
+     "upper": 1.035,
+     "value": 0.9249999999999998
+    },
+    "rules": {
+     "accepted": true,
+     "b_above_curve_within_0.1": true,
+     "count_below_within_limits": true,
+     "first_bin_within_3_standard_errors": true,
+     "first_bin_within_limits": true,
+     "grid_maximum_interior": true
+    },
+    "targets_in_raised_steps": 1714
+   }
+  },
+  "held_out_by_sequence": [
+   {
+    "fitted curve minus changed b, proportional": 1.0159885801897524,
+    "fitted curve minus changed b, step": 1.5829186158298603,
+    "fitted curve minus curve and changed b": 0.042680781091390674,
+    "fitted curve minus declared curve": 1.7301395488001512,
+    "magnitude": 6.9,
+    "rows": 10
+   },
+   {
+    "fitted curve minus changed b, proportional": 1.549286861039432,
+    "fitted curve minus changed b, step": 1.82221135682604,
+    "fitted curve minus curve and changed b": 0.1897721411973571,
+    "fitted curve minus declared curve": 2.344567374161537,
+    "magnitude": 6.0,
+    "rows": 60
+   },
+   {
+    "fitted curve minus changed b, proportional": -6.195623906046526,
+    "fitted curve minus changed b, step": -4.213708156359238,
+    "fitted curve minus curve and changed b": 4.5746061611532935,
+    "fitted curve minus declared curve": 27.120391686031944,
+    "magnitude": 6.1,
+    "rows": 713
+   },
+   {
+    "fitted curve minus changed b, proportional": 10.542537526328273,
+    "fitted curve minus changed b, step": 27.095798359700698,
+    "fitted curve minus curve and changed b": -5.990861200568627,
+    "fitted curve minus declared curve": 8.233522165214277,
+    "magnitude": 7.2,
+    "rows": 591
+   },
+   {
+    "fitted curve minus changed b, proportional": -5.899290648473336,
+    "fitted curve minus changed b, step": 11.114268590629528,
+    "fitted curve minus curve and changed b": 23.602028152132103,
+    "fitted curve minus declared curve": 75.18514964466111,
+    "magnitude": 7.3,
+    "rows": 3054
+   },
+   {
+    "fitted curve minus changed b, proportional": 1.0014646963870149,
+    "fitted curve minus changed b, step": 5.248544434288742,
+    "fitted curve minus curve and changed b": -0.4025818155829512,
+    "fitted curve minus declared curve": 11.355393192259687,
+    "magnitude": 6.1,
+    "rows": 109
+   },
+   {
+    "fitted curve minus changed b, proportional": -0.1258731557211534,
+    "fitted curve minus changed b, step": -0.8294682166293019,
+    "fitted curve minus curve and changed b": 0.18977126364537095,
+    "fitted curve minus declared curve": -0.3239072167042781,
+    "magnitude": 6.0,
+    "rows": 89
+   },
+   {
+    "fitted curve minus changed b, proportional": 13.860509252986324,
+    "fitted curve minus changed b, step": 33.41174331969452,
+    "fitted curve minus curve and changed b": -0.707002394531559,
+    "fitted curve minus declared curve": 77.5146090442835,
+    "magnitude": 6.7,
+    "rows": 923
+   },
+   {
+    "fitted curve minus changed b, proportional": 3.066675865706668,
+    "fitted curve minus changed b, step": 2.598608120282274,
+    "fitted curve minus curve and changed b": 0.2995801420437502,
+    "fitted curve minus declared curve": -2.9278856026547917,
+    "magnitude": 7.1,
+    "rows": 94
+   },
+   {
+    "fitted curve minus changed b, proportional": 3.6148474634029597,
+    "fitted curve minus changed b, step": 12.331455643661991,
+    "fitted curve minus curve and changed b": -0.2859812727175055,
+    "fitted curve minus declared curve": 18.465043090747844,
+    "magnitude": 6.1,
+    "rows": 368
+   },
+   {
+    "fitted curve minus changed b, proportional": 3.216701968375707,
+    "fitted curve minus changed b, step": 3.457540264468302,
+    "fitted curve minus curve and changed b": -0.518616772097938,
+    "fitted curve minus declared curve": -0.3485725380697209,
+    "magnitude": 6.6,
+    "rows": 46
+   }
+  ],
+  "held_out_log_likelihood": {
+   "fitted_curve_minus": {
+    "changed b, proportional": {
+     "block_length": 2.0,
+     "lower": -31.450161118877837,
+     "standard_error": 19.220767146262375,
+     "upper": 43.960199449633805,
+     "value": 7.541551772387925
+    },
+    "changed b, step": {
+     "block_length": 5.0,
+     "lower": 33.72183770029361,
+     "standard_error": 39.78544616206862,
+     "upper": 191.77287239913008,
+     "value": 103.8831522624915
+    },
+    "curve and changed b": {
+     "block_length": 5.0,
+     "lower": -21.255400156063832,
+     "standard_error": 23.44347482643777,
+     "upper": 63.20774521707351,
+     "value": 11.130276334282124
+    },
+    "declared curve": {
+     "block_length": 5.0,
+     "lower": 43.5048166741385,
+     "standard_error": 139.7547977518067,
+     "upper": 576.9608646996788,
+     "value": 266.5012836361802
+    }
+   },
+   "over_quiet_law": {
+    "changed b, proportional": {
+     "block_length": 5.0,
+     "lower": 63.576727870113096,
+     "standard_error": 166.27935887385922,
+     "upper": 694.5152576384882,
+     "value": 326.27459911002103
+    },
+    "changed b, step": {
+     "block_length": 3.0,
+     "lower": 35.7712936583161,
+     "standard_error": 124.55340343882212,
+     "upper": 510.6836771014063,
+     "value": 229.9329986199176
+    },
+    "curve and changed b": {
+     "block_length": 3.0,
+     "lower": 85.55040986829094,
+     "standard_error": 144.6522167793693,
+     "upper": 647.4279673212637,
+     "value": 322.6858745481269
+    },
+    "declared curve": {
+     "block_length": 5.0,
+     "lower": 21.28248329251775,
+     "standard_error": 26.651810435767857,
+     "upper": 127.66384181647989,
+     "value": 67.31486724622894
+    },
+    "fitted curve": {
+     "block_length": 5.0,
+     "lower": 71.43047956728847,
+     "standard_error": 162.79003571622718,
+     "upper": 687.3831391266204,
+     "value": 333.81615088240903
+    }
+   }
+  },
+  "raised_days_score_fold": {
+   "declared": 8.006846741974186,
+   "declared_and_not_fitted": 0.0,
+   "fitted": 100.38849441674392,
+   "fitted_and_not_declared": 92.38164767476974,
+   "window": 2922.0
+  },
+  "score_fold": [
+   "1990-01-01T00:00:00+00:00",
+   "1998-01-01T00:00:00+00:00"
+  ],
+  "thinning_out_of_fold": {
+   "quiet": [
+    {
+     "bins": 1.0,
+     "block_length": 5.0,
+     "expected": 6075.517950391643,
+     "lower": 0.983200851580736,
+     "observed": 6030.0,
+     "standard_error": 0.004808007302124806,
+     "upper": 1.0022521325592015,
+     "value": 0.992507972034103
+    },
+    {
+     "bins": 2.0,
+     "block_length": 8.0,
+     "expected": 4777.697780678852,
+     "lower": 0.9681245132634588,
+     "observed": 4739.0,
+     "standard_error": 0.012203633411546377,
+     "upper": 1.0150567479789345,
+     "value": 0.9919003288915957
+    },
+    {
+     "bins": 3.0,
+     "block_length": 8.0,
+     "expected": 3745.96409921671,
+     "lower": 0.970147505287324,
+     "observed": 3766.0,
+     "standard_error": 0.017214534671436795,
+     "upper": 1.0350591291473221,
+     "value": 1.005348663322075
+    },
+    {
+     "bins": 4.0,
+     "block_length": 8.0,
+     "expected": 2912.868798955614,
+     "lower": 0.9743445765679615,
+     "observed": 2951.0,
+     "standard_error": 0.019131747243603787,
+     "upper": 1.0478336904577972,
+     "value": 1.0130906002556854
+    },
+    {
+     "bins": 5.0,
+     "block_length": 5.0,
+     "expected": 2290.270887728459,
+     "lower": 0.947900136264438,
+     "observed": 2298.0,
+     "standard_error": 0.02696324013325225,
+     "upper": 1.0551318549739637,
+     "value": 1.0033747589915911
+    },
+    {
+     "bins": 6.0,
+     "block_length": 8.0,
+     "expected": 1721.7796997389032,
+     "lower": 0.949544386922125,
+     "observed": 1755.0,
+     "standard_error": 0.0340191138284285,
+     "upper": 1.0800099251621356,
+     "value": 1.0192941642105169
+    },
+    {
+     "bins": 7.0,
+     "block_length": 8.0,
+     "expected": 1262.9843342036554,
+     "lower": 1.0009674840458571,
+     "observed": 1351.0,
+     "standard_error": 0.03559531176576032,
+     "upper": 1.1396548303907954,
+     "value": 1.0696886441207054
+    },
+    {
+     "bins": 8.0,
+     "block_length": 8.0,
+     "expected": 945.0146866840729,
+     "lower": 1.068166512266845,
+     "observed": 1081.0,
+     "standard_error": 0.037665853494461166,
+     "upper": 1.2133210201651605,
+     "value": 1.1438975660717834
+    },
+    {
+     "bins": 9.0,
+     "block_length": 1.0,
+     "expected": 733.1106475277395,
+     "lower": 1.0738647612363486,
+     "observed": 840.0,
+     "standard_error": 0.038738113351817906,
+     "upper": 1.2222960909714455,
+     "value": 1.1458024826575937
+    },
+    {
+     "bins": 10.0,
+     "block_length": 5.0,
+     "expected": 568.7225879274853,
+     "lower": 1.076055251579015,
+     "observed": 656.0,
+     "standard_error": 0.04204771801228045,
+     "upper": 1.2376069652479866,
+     "value": 1.1534621868819512
+    },
+    {
+     "bins": 11.0,
+     "block_length": 5.0,
+     "expected": 441.195834559655,
+     "lower": 1.0835044128477884,
+     "observed": 521.0,
+     "standard_error": 0.05184187027250411,
+     "upper": 1.2829497629516855,
+     "value": 1.1808815024738284
+    },
+    {
+     "bins": 12.0,
+     "block_length": 1.0,
+     "expected": 342.26484854956,
+     "lower": 1.0467060315080752,
+     "observed": 394.0,
+     "standard_error": 0.056973594337022294,
+     "upper": 1.270254185966113,
+     "value": 1.1511553163279307
+    }
+   ],
+   "raised_above_curve": [
+    {
+     "bins": 1.0,
+     "block_length": 3.0,
+     "expected": 1328.737651924403,
+     "lower": 0.9441642940950938,
+     "observed": 1298.0,
+     "standard_error": 0.024751457614369015,
+     "upper": 1.0363532644206026,
+     "value": 0.9768670272270181
+    },
+    {
+     "bins": 2.0,
+     "block_length": 1.0,
+     "expected": 1025.9384273723413,
+     "lower": 0.8982520783177663,
+     "observed": 980.0,
+     "standard_error": 0.042821001617334084,
+     "upper": 1.0535804813240681,
+     "value": 0.9552230171453857
+    },
+    {
+     "bins": 3.0,
+     "block_length": 5.0,
+     "expected": 787.6879298952578,
+     "lower": 0.92709149748899,
+     "observed": 781.0,
+     "standard_error": 0.0565837767738197,
+     "upper": 1.1266418251758468,
+     "value": 0.991509416811621
+    },
+    {
+     "bins": 4.0,
+     "block_length": 5.0,
+     "expected": 602.747786382504,
+     "lower": 0.9236637234576671,
+     "observed": 592.0,
+     "standard_error": 0.047350869132837696,
+     "upper": 1.0921055614503767,
+     "value": 0.9821686837756655
+    },
+    {
+     "bins": 5.0,
+     "block_length": 1.0,
+     "expected": 457.2885934386795,
+     "lower": 0.9333122902751573,
+     "observed": 457.0,
+     "standard_error": 0.04296679332163035,
+     "upper": 1.0989460905698756,
+     "value": 0.9993689030454282
+    },
+    {
+     "bins": 6.0,
+     "block_length": 1.0,
+     "expected": 347.88564429369677,
+     "lower": 0.9304790789441839,
+     "observed": 352.0,
+     "standard_error": 0.051247836439708754,
+     "upper": 1.1283488377247521,
+     "value": 1.0118267475930387
+    },
+    {
+     "bins": 7.0,
+     "block_length": 5.0,
+     "expected": 267.5774874909572,
+     "lower": 0.911895965996749,
+     "observed": 267.0,
+     "standard_error": 0.05438999953884457,
+     "upper": 1.130563021204067,
+     "value": 0.9978417934319803
+    },
+    {
+     "bins": 8.0,
+     "block_length": 5.0,
+     "expected": 207.57748791201647,
+     "lower": 0.9281063870255872,
+     "observed": 222.0,
+     "standard_error": 0.060964011394192066,
+     "upper": 1.1859251319393982,
+     "value": 1.069480135987081
+    },
+    {
+     "bins": 9.0,
+     "block_length": 8.0,
+     "expected": 161.03149687726378,
+     "lower": 0.9685111975438583,
+     "observed": 182.0,
+     "standard_error": 0.06673238907560729,
+     "upper": 1.251767619524459,
+     "value": 1.1302136757675312
+    },
+    {
+     "bins": 10.0,
+     "block_length": 8.0,
+     "expected": 124.92267526707849,
+     "lower": 0.9768246073494206,
+     "observed": 142.0,
+     "standard_error": 0.102041419292433,
+     "upper": 1.393890863880374,
+     "value": 1.1367031621473926
+    },
+    {
+     "bins": 11.0,
+     "block_length": 8.0,
+     "expected": 96.91066028811494,
+     "lower": 0.8457493716672273,
+     "observed": 103.0,
+     "standard_error": 0.1316428829734471,
+     "upper": 1.3789666721088423,
+     "value": 1.0628345704567639
+    },
+    {
+     "bins": 12.0,
+     "block_length": 8.0,
+     "expected": 75.17987683434691,
+     "lower": 0.8308492537811761,
+     "observed": 81.0,
+     "standard_error": 0.1528133743212941,
+     "upper": 1.4654363618464326,
+     "value": 1.0774159710114621
+    }
+   ]
+  }
+ },
+ "dataset": {
+  "calendar_cut": "2007-01-01T00:00:00+00:00",
+  "commit": "26d18048e1ca8ff2b02c7016b993de48ed0760f5",
+  "name": "ComCat_25",
+  "read_before": "1998-01-01T00:00:00+00:00",
+  "sha256": "5380f71c826e0026634f4e044e18fcbc3e755dd041a031fbc72853e29a748c98"
+ },
+ "declared": {
+  "block_days": 30.0,
+  "block_lengths": [
+   1,
+   2,
+   3,
+   5,
+   8
+  ],
+  "count_below_limits": [
+   0.8,
+   1.25
+  ],
+  "delta_b_limit": 0.1,
+  "design_retention_limit_reported_not_a_rule": 0.5,
+  "first_bin_limits": [
+   0.9,
+   1.1
+  ],
+  "grid": {
+   "decay": [
+    0.25,
+    2.0,
+    0.05
+   ],
+   "offset": [
+    0.5,
+    6.0,
+    0.1
+   ],
+   "sigma": [
+    0.05,
+    2.0,
+    0.05
+   ]
+  },
+  "quiet_rules_min_magnitude_and_days": [
+   [
+    4.0,
+    3.0
+   ],
+   [
+    5.5,
+    30.0
+   ]
+  ],
+  "seed": 20261226,
+  "z": 2.0
+ },
+ "estimate-fit": {
+  "declared_curve": {
+   "log_likelihood_over_quiet_law": 140.59134535339544,
+   "sigma": 0.25
+  },
+  "grid_maximum_interior": true,
+  "heights_above_trigger": {
+   "1 day": -3.6,
+   "1 hour": -1.8747359478604924,
+   "1 minute": 0.34795311511906224
+  },
+  "log_likelihood_over_quiet_law": 334.36095071712043,
+  "magnitude_law": {
+   "beta_tail": 2.53903676892513,
+   "delta_m": 0.1,
+   "fitted_before": "1990-01-01T00:00:00Z",
+   "kind": "training-empirical",
+   "m_ref": 2.5,
+   "n_empirical_bins": 8,
+   "pmf": [
+    0.10824630113141863,
+    0.19049173194081812,
+    0.1514360313315927,
+    0.12228024369016537,
+    0.09138381201044386,
+    0.08344212358572672,
+    0.06734116623150566,
+    0.0466710182767624,
+    0.03110289727819366,
+    0.024128586467085635,
+    0.01871814962099374,
+    0.014520913842667694,
+    0.011264838838006035,
+    0.008738884854022142,
+    0.006779334315392242,
+    0.005259180608004193,
+    0.004079896252469598,
+    0.0031650469287139178,
+    0.002455337450038763,
+    0.0019047685956468704,
+    0.0014776557099739085,
+    0.0011463158318593429,
+    0.0008892734467859089,
+    0.0006898685695335717,
+    0.0005351769413001184,
+    0.0004151723547762128,
+    0.00032207681398172254,
+    0.0002498564100216446,
+    0.00019383023837427456,
+    0.00015036701001576642,
+    0.00011664969248720937,
+    9.049292631364925e-05,
+    7.020138277437357e-05,
+    5.445988260289884e-05,
+    4.224815375295134e-05,
+    3.277470332699556e-05,
+    2.5425517632176612e-05,
+    1.972426540110454e-05,
+    1.5301424782827692e-05,
+    1.1870333095975386e-05,
+    9.208607029035731e-06,
+    7.143729053732874e-06,
+    5.541865847053204e-06,
+    4.299193997382415e-06,
+    3.335170777718672e-06,
+    2.5873138368078035e-06,
+    2.0071514582878683e-06,
+    1.5570809073079534e-06,
+    1.2079312410091347e-06,
+    9.370726184861574e-07,
+    7.269495667509311e-07,
+    5.639431375693034e-07,
+    4.374882068269738e-07,
+    3.393887049280038e-07,
+    2.632863954622281e-07,
+    2.042487714792921e-07,
+    1.5844935921417567e-07,
+    1.2291970842002486e-07,
+    9.535699477105984e-08,
+    7.397476424770464e-08,
+    5.73871456272474e-08,
+    4.4519026410348954e-08,
+    3.4536370311896495e-08,
+    2.679215990319084e-08,
+    2.078446072345025e-08
+   ]
+  },
+  "n_targets": 21012,
+  "point": {
+   "decay": 1.25,
+   "offset": 3.6,
+   "sigma": 0.65
+  },
+  "sensitivity_set": {
+   "higher curve": {
+    "decay": 1.25,
+    "offset": 2.701309760736782,
+    "sigma": 0.65
+   },
+   "lower curve": {
+    "decay": 1.25,
+    "offset": 4.498690239263218,
+    "sigma": 0.65
+   },
+   "shift": 0.898690239263218,
+   "z=1": {
+    "decay": 1.25,
+    "offset": 4.25,
+    "sigma": 0.65
+   },
+   "z=3": {
+    "decay": 1.25,
+    "offset": 2.95,
+    "sigma": 0.65
+   }
+  },
+  "targets": [
+   "1981-01-01T00:00:00+00:00",
+   "1990-01-01T00:00:00+00:00"
+  ],
+  "uncertainty_95_widest_block": {
+   "50 % height at 1 day": {
+    "block_length": 8.0,
+    "lower": -5.7524999999999995,
+    "standard_error": 0.564922361523332,
+    "upper": -3.7
+   },
+   "50 % height at 1 hour": {
+    "block_length": 8.0,
+    "lower": -3.611271519138452,
+    "standard_error": 0.2714349690446508,
+    "upper": -2.630160495517087
+   },
+   "50 % height at 1 minute": {
+    "block_length": 5.0,
+    "lower": -1.4312281309285628,
+    "standard_error": 0.18508025051203433,
+    "upper": -0.6120603556268878
+   },
+   "decay": {
+    "block_length": 5.0,
+    "lower": 0.7237500000000004,
+    "standard_error": 0.21073200030347503,
+    "upper": 1.55
+   },
+   "height at 1 day": {
+    "block_length": 8.0,
+    "lower": -4.8,
+    "standard_error": 0.7577038142574448,
+    "upper": -2.0
+   },
+   "height at 1 hour": {
+    "block_length": 8.0,
+    "lower": -2.7312326093283117,
+    "standard_error": 0.4698359126769972,
+    "upper": -0.9338521308018757
+   },
+   "height at 1 minute": {
+    "block_length": 3.0,
+    "lower": -0.15987849754629035,
+    "standard_error": 0.2178595766883289,
+    "upper": 0.6637893643285877
+   },
+   "offset": {
+    "block_length": 8.0,
+    "lower": 2.0,
+    "standard_error": 0.7577038142574448,
+    "upper": 4.8
+   },
+   "sigma": {
+    "block_length": 1.0,
+    "lower": 0.45,
+    "standard_error": 0.09176923878061072,
+    "upper": 0.85
+   }
+  }
+ },
+ "estimate-train": {
+  "declared_curve": {
+   "log_likelihood_over_quiet_law": 248.41660338309262,
+   "sigma": 0.3
+  },
+  "grid_maximum_interior": true,
+  "heights_above_trigger": {
+   "1 day": -3.5,
+   "1 hour": -1.7747359478604923,
+   "1 minute": 0.44795311511906233
+  },
+  "log_likelihood_over_quiet_law": 635.6950703072944,
+  "magnitude_law": {
+   "beta_tail": 2.3345415096044446,
+   "delta_m": 0.1,
+   "fitted_before": "1998-01-01T00:00:00Z",
+   "kind": "training-empirical",
+   "m_ref": 2.5,
+   "n_empirical_bins": 11,
+   "pmf": [
+    0.11109028428616058,
+    0.1900656044985942,
+    0.14776632302405499,
+    0.12114964073726961,
+    0.09328334895345204,
+    0.08184942205560762,
+    0.06391752577319587,
+    0.043673851921274605,
+    0.03598875351452671,
+    0.024679787566385506,
+    0.018431740081224616,
+    0.014179657080810114,
+    0.01122736595086844,
+    0.008889759849362893,
+    0.007038857602502191,
+    0.005573324497832605,
+    0.0044129243283880445,
+    0.0034941265551022937,
+    0.0027666280848125738,
+    0.002190599235307207,
+    0.0017345031072557807,
+    0.0013733689762098593,
+    0.0010874251749250824,
+    0.0008610166179261018,
+    0.0006817477040624685,
+    0.0005398036719824813,
+    0.00042741325353854153,
+    0.0003384232060324522,
+    0.0002679614294434974,
+    0.0002121702247053267,
+    0.0001679950892372777,
+    0.00013301748653486885,
+    0.00010532243415200869,
+    8.339366067330082e-05,
+    6.603059164447738e-05,
+    5.228261953867702e-05,
+    4.1397059116835515e-05,
+    3.277793879962386e-05,
+    2.595337192720894e-05,
+    2.054972152183547e-05,
+    1.627114410448793e-05,
+    1.288339261374892e-05,
+    1.0200991655787668e-05,
+    8.07708294555881e-06,
+    6.3953849891076616e-06,
+    5.063826809082478e-06,
+    4.009507167442678e-06,
+    3.174703308758504e-06,
+    2.5137107075108635e-06,
+    1.9903407992874035e-06,
+    1.5759396996127489e-06,
+    1.247819437608229e-06,
+    9.880158163764306e-07,
+    7.823048944333463e-07,
+    6.194242417078876e-07,
+    4.904563347942627e-07,
+    3.88340333075406e-07,
+    3.0748550603669644e-07,
+    2.434651473718661e-07,
+    1.9277421803982606e-07,
+    1.526374495159497e-07,
+    1.2085740111740886e-07,
+    9.569415272054821e-08,
+    7.577004618862797e-08,
+    5.999426021558829e-08
+   ]
+  },
+  "n_targets": 40701,
+  "point": {
+   "decay": 1.25,
+   "offset": 3.5,
+   "sigma": 0.7
+  },
+  "sensitivity_set": {
+   "higher curve": {
+    "decay": 1.25,
+    "offset": 3.005514173862281,
+    "sigma": 0.7
+   },
+   "lower curve": {
+    "decay": 1.25,
+    "offset": 3.994485826137719,
+    "sigma": 0.7
+   },
+   "shift": 0.4944858261377193,
+   "z=1": {
+    "decay": 1.25,
+    "offset": 4.2,
+    "sigma": 0.7
+   },
+   "z=3": {
+    "decay": 1.25,
+    "offset": 2.8,
+    "sigma": 0.7
+   }
+  },
+  "targets": [
+   "1981-01-01T00:00:00+00:00",
+   "1998-01-01T00:00:00+00:00"
+  ],
+  "uncertainty_95_widest_block": {
+   "50 % height at 1 day": {
+    "block_length": 8.0,
+    "lower": -5.2,
+    "standard_error": 0.23590315937096393,
+    "upper": -4.3
+   },
+   "50 % height at 1 hour": {
+    "block_length": 1.0,
+    "lower": -3.4367148236893317,
+    "standard_error": 0.159650517717752,
+    "upper": -2.8640126263189627
+   },
+   "50 % height at 1 minute": {
+    "block_length": 1.0,
+    "lower": -1.1678831340904632,
+    "standard_error": 0.26128507900534054,
+    "upper": -0.14451591887784054
+   },
+   "decay": {
+    "block_length": 5.0,
+    "lower": 1.05,
+    "standard_error": 0.11630396909157016,
+    "upper": 1.5
+   },
+   "height at 1 day": {
+    "block_length": 3.0,
+    "lower": -4.1,
+    "standard_error": 0.2623235163962793,
+    "upper": -2.9475000000000025
+   },
+   "height at 1 hour": {
+    "block_length": 1.0,
+    "lower": -2.2529842785944014,
+    "standard_error": 0.2802465140368076,
+    "upper": -1.2640126263189628
+   },
+   "height at 1 minute": {
+    "block_length": 1.0,
+    "lower": 0.023802835074536673,
+    "standard_error": 0.3814793789755571,
+    "upper": 1.4554840811221597
+   },
+   "offset": {
+    "block_length": 3.0,
+    "lower": 2.947500000000001,
+    "standard_error": 0.2623235163962793,
+    "upper": 4.1
+   },
+   "sigma": {
+    "block_length": 1.0,
+    "lower": 0.55,
+    "standard_error": 0.0682066293594483,
+    "upper": 0.8
+   }
+  }
+ },
+ "thinning_rule": {
+  "levels_outside_in_bins": {
+   "quiet": [
+    8.0,
+    9.0,
+    10.0,
+    11.0
+   ],
+   "raised_above_curve": []
+  },
+  "rule": "gap at most max(0.02, 3 standard errors), levels with a tail share of 0.05"
+ },
+ "what": "Short-term completeness curve fitted to ComCat_25 magnitudes. Every row read is before 1998-01-01. The refit on the whole training period repeats the recipe; nothing was judged on it."
+}

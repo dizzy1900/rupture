@@ -90,6 +90,7 @@ def quiet_rows(
     return quiet
 
 
+@requires_cut
 def raw_curve(
     rows: RecordedRows,
     offset: float,
@@ -566,6 +567,41 @@ def thinning_gaps(
     return {"quiet": in_quiet, "raised_above_curve": in_raised}
 
 
+def outside_thinning_rule(entries: Sequence[dict[str, float]]) -> list[float]:
+    """Levels (bins) whose gap exceeds ``max(0.02, 3 standard errors)``."""
+    return [
+        e["bins"]
+        for e in entries
+        if abs(e["value"] - 1.0) > max(THINNING_FLOOR, Z_LIMIT * e["standard_error"])
+    ]
+
+
+def changed_b_above(
+    judged: Judged, lean: FloatArray, law: MagnitudeLaw, *, seed: int
+) -> dict[str, float]:
+    """Log-likelihood of a changed b-value over the quiet-time law, on rows above the curve only.
+
+    ``lean`` is the change of slope each row of ``judged`` is given. Magnitudes are conditioned on
+    reaching the row's own level, so nothing that detection does below the curve can enter.
+    """
+    keep = (judged.level > 0) & (judged.bin_index >= judged.level)
+    use, tilt = judged.where(keep), lean[keep]
+    k = np.arange(law.top_level + 1, dtype=np.float64)
+    p = law.probabilities()
+    exponent = -tilt[:, None] * law.delta_m * k[None, :]
+    exponent -= exponent.max(axis=1, keepdims=True)
+    above = k[None, :] >= use.level[:, None]
+    changed = np.where(above, p * np.exp(exponent), 0.0)
+    each = np.arange(use.level.size)
+    log_changed = np.log(changed[each, use.bin_index] / changed.sum(axis=1))
+    log_quiet = np.log(p[use.bin_index] / law.tail()[use.level])
+    return {
+        "rows": float(use.level.size),
+        "mean_change_of_b": float(tilt.mean() / math.log(10.0)),
+        **bootstrap_sum(use.per_block(log_changed - log_quiet), seed=seed),
+    }
+
+
 def largest_gap(entries: Sequence[dict[str, float]]) -> dict[str, float]:
     """The largest point gap and the largest 95 % bound on a gap, over levels."""
     return {
@@ -580,6 +616,7 @@ COUNT_BELOW_LIMITS = (0.80, 1.25)
 DELTA_B_LIMIT = 0.1
 DESIGN_RETENTION_LIMIT = 0.5
 Z_LIMIT = 3.0
+THINNING_FLOOR = 0.02
 """Fixed before the acceptance period (1990-1998) was read by this code. The first two are the
 specification's; the third is the design's b-value criterion. The design also asks for at most half
 of the events below the curve to have been recorded. That suits a curve placed where detection

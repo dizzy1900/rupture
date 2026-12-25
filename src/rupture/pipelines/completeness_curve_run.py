@@ -14,6 +14,7 @@ gathers the stages into one evidence file. Stages::
     alternatives                                   changed b-value, alone and with the curve;
                                                    distance; quiet set
     check                                          the score fold: reads 1990-1998
+    above                                          the same fold, one question added afterwards
     assemble --out FILE
 
 ``python -m rupture.pipelines.completeness_curve_run STAGE --work DIR --benchmark DIR``, where
@@ -65,6 +66,7 @@ def load(benchmark: Path, before: datetime) -> RecordedRows:
     return to_rows(catalog, region, DATASET, DATASETS[DATASET].auxiliary_start)
 
 
+@requires_cut
 def quiet_law(
     rows: RecordedRows, start: datetime, end: datetime, quiet: npt.NDArray[np.bool_] | None = None
 ) -> MagnitudeLaw:
@@ -509,6 +511,30 @@ def stage_check(benchmark: Path, work: Path) -> None:
     )
 
 
+def stage_above(benchmark: Path, work: Path) -> None:
+    """The changed-b readings against the quiet-time law, on score-fold rows above the curve.
+
+    **Added after the score fold was read.** The held-out likelihood could not separate the curve
+    from a b-value that falls in proportion to the curve's height, and this is the question that
+    can. No rule is attached to it.
+    """
+    estimate = _read(work / "estimate-fit.json")
+    point = _point(estimate)
+    law = MagnitudeLaw.model_validate(estimate["magnitude_law"])
+    rows = load(benchmark, WORKFLOW_READ_END)
+    start, end = rows.day_of(FIT_END), rows.day_of(WORKFLOW_READ_END)
+    held = (rows.days >= start) & (rows.days < end)
+    judged = ccf.judge(rows, law, point, start, end)
+    out: dict[str, Any] = {}
+    for shape in ("step", "proportional"):
+        alt = _read(work / f"alternatives-{shape}.json")
+        raw = ccf.raw_curve(rows, alt["offset"], alt["decay"], m_ref=law.m_ref)[held]
+        height = np.maximum(raw - law.m_ref, 0.0)
+        lean = alt["tilt"] * (height if shape == "proportional" else (height > 0.0))
+        out[f"changed b, {shape}"] = ccf.changed_b_above(judged, lean, law, seed=SEED + 40)
+    _write(work / "above.json", out)
+
+
 def read_curve(evidence: Path, *, fold: str = "fit", refused: bool = False) -> CompletenessCurve:
     """The fitted curve of an evidence file, with its sensitivity band.
 
@@ -542,6 +568,14 @@ def stage_assemble(work: Path, out: Path) -> None:
     payload["alternatives (fit fold)"] = {
         n: _read(work / f"alternatives-{n}.json")
         for n in ("step", "proportional", "joint", "distance", "quiet")
+    }
+    payload["changed b above the curve (score fold, added after it was read)"] = _read(
+        work / "above.json"
+    )
+    gaps = payload["check"]["thinning_out_of_fold"]
+    payload["thinning_rule"] = {
+        "rule": "gap at most max(0.02, 3 standard errors), levels with a tail share of 0.05",
+        "levels_outside_in_bins": {k: ccf.outside_thinning_rule(v) for k, v in gaps.items()},
     }
     payload["what"] = (
         "Short-term completeness curve fitted to ComCat_25 magnitudes. Every row read is before "
@@ -577,7 +611,7 @@ def stage_assemble(work: Path, out: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", 1)[0])
     parser.add_argument(
-        "stage", choices=("surface", "estimate", "alternatives", "check", "assemble")
+        "stage", choices=("surface", "estimate", "alternatives", "check", "above", "assemble")
     )
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--benchmark", type=Path)
@@ -600,6 +634,8 @@ def main() -> None:
         stage_estimate(args.benchmark, args.work, args.fold)
     elif args.stage == "alternatives":
         stage_alternatives(args.benchmark, args.work, args.which)
+    elif args.stage == "above":
+        stage_above(args.benchmark, args.work)
     else:
         stage_check(args.benchmark, args.work)
     sys.stdout.write(f"{args.stage} done\n")
