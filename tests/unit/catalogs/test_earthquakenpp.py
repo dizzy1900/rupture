@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from rupture.adapters._files import TrackedDestinationError
 from rupture.adapters._http import FetchError, RawPayload
 from rupture.adapters.catalogs import earthquakenpp as enpp
 from rupture.adapters.fixtures import load_fixture_dir
@@ -254,7 +255,7 @@ def test_a_missing_file_names_the_command_that_downloads_it(tmp_path: Path) -> N
 
 def test_a_cache_directory_that_git_does_not_ignore_is_refused(tmp_path: Path) -> None:
     for tracked in (FIXTURES / "earthquakenpp_comcat", REPO_ROOT / "docs" / "evidence", REPO_ROOT):
-        with pytest.raises(enpp.EarthquakeNppError, match="git does not report it as ignored"):
+        with pytest.raises(TrackedDestinationError, match="not ignored by git"):
             enpp.EarthquakeNppSource("ComCat_25", cache_dir=tracked)
     for allowed in (REPO_ROOT / enpp.LOCAL_DIR / "cache", tmp_path):
         enpp.EarthquakeNppSource("ComCat_25", cache_dir=allowed)
@@ -304,7 +305,7 @@ def test_nothing_is_downloaded_where_git_does_not_ignore_it(
     # Ignoring the file but not the name it is first written under is not enough.
     for rules in ("", "/data/raw/earthquakenpp/**/*.csv\n"):
         (tmp_path / ".gitignore").write_text(rules)
-        with pytest.raises(enpp.EarthquakeNppError, match="git does not report it as ignored"):
+        with pytest.raises(TrackedDestinationError, match="not ignored by git"):
             enpp.download(spec, tmp_path, say=lambda _: None)
     assert fetched == []
     assert not (tmp_path / enpp.LOCAL_DIR / spec.path).exists()
