@@ -22,17 +22,19 @@ detection look the same to it. The station-based version is unbuilt.
 the 0.1 grid and to contain the estimate. It treats events as independent, which a catalogue with
 sequences violates, and it measures sampling noise only: not the bias of the estimator, and not the
 smearing of a real boundary across ``neighbourhood_radius_km``. On the poorly monitored side of a
-SYNTHETIC step ``mc_high`` was below the true Mc in 47 % of cells (ADR-0074), so it is not a safe
+boundary ``mc_high`` is often below the true Mc (measured in ADR-0074), so it is not a safe
 threshold there. Neighbouring cells share events, so their estimates are not independent either.
 
 **Converted magnitudes.** Scordilis (2006) maps the 0.1 mb lattice onto a 0.085 Mw lattice, so about
 every sixth 0.1 bin (3 in 17) receives two mb values, and maximum curvature looks for the fullest
-bin. On a SYNTHETIC catalogue the resulting error ran from -0.18 to +0.18 depending on where the
-threshold fell on the lattice, twice with no scatter at all, so the bootstrap interval cannot reveal
-it (ADR-0074). The notes count converted magnitudes; treat a field built mostly on them as
-unreliable.
+bin. The error depends on where the threshold falls on the lattice and can come with no scatter at
+all, so the bootstrap interval cannot reveal it (ADR-0074). The notes count converted magnitudes;
+treat a field built mostly on them as unreliable.
 
-**Leakage.** Only events with ``window_start <= origin_time < window_end`` are read.
+**Leakage.** Only events with ``window_start <= origin_time < window_end`` are read. Record vintage
+is *not* checked: a magnitude is the one in the catalogue supplied, which may have been revised
+after ``window_end``. For a field that could have been computed at an issue time (ADR-0060 decision
+6), filter the catalogue with ``Catalog.as_of`` first (ADR-0064).
 """
 
 from __future__ import annotations

@@ -135,8 +135,7 @@ supports. Intervals are 95 %, resampling blocks of time. Maximum curvature, fiel
   28 known cells have an interval reaching the lowest usable bin, and the median neighbourhood
   radius is 293 km. **These two regions do not have a usable completeness field.**
 - **The M >= 3.0 California slice yields nothing**, as it should: the query, not the network, sets
-  its lower edge. That slice was named in the brief for this work and could not answer the question;
-  the 2017 slice was added for that reason.
+  its lower edge. It could not answer the question, so the 2017 slice was added.
 - California 2017 is one quiet year split in half. Other years and dense regions are untested.
 
 ### The time argument (real)
@@ -145,7 +144,11 @@ ComCat M >= 1.5 for 14 days from 2019-07-04 around Ridgecrest, background and de
 2017 only, scored from the M 6.4 on 9 782 events:
 
 - **Mc(x, t) with the default curve did not describe the recorded magnitudes better than Mc(x)**:
-  -0.138 nats/event [-0.407, +0.207] overall, and worse on days 3 to 14 (-0.097 [-0.131, -0.060]).
+  -0.138 nats/event [-0.407, +0.207] overall. By period: worse on day 0 to 1 (-0.069
+  [-0.093, -0.015], 1 145 events), undecided on days 1 to 3 (-0.201 [-0.846, +0.733]) and worse on
+  days 3 to 14 (-0.097 [-0.131, -0.060]). The first day is where the curve should help most, but it
+  holds only 4 of the six-hour blocks that are resampled, too few for its interval to be reliable;
+  days 1 to 3 hold 8 and days 3 to 14 hold 42.
 - **73 % of the recorded earthquakes lie below the Mc(x, t) it returns, against 54 % expected if it
   were right** and detection were as fitted to 2017: an excess of 0.19 [0.16, 0.22], present in each
   period (71 against 55 % on day 0 to 1, 85 against 58 % on days 1 to 3, 63 against 49 % after that).
@@ -153,8 +156,8 @@ ComCat M >= 1.5 for 14 days from 2019-07-04 around Ridgecrest, background and de
   over half of what is recorded lies below a *correct* threshold too. The excess suggests that the
   level is too high. It leans on the 2017 detection width still holding during a sequence, which was
   not checked.
-- Taken together: inconclusive overall, evidence against the default curve on days 3 to 14, and no
-  support for it in any period.
+- Taken together: inconclusive overall, evidence against the default curve on days 3 to 14, an
+  unfavourable but weakly supported first day, and no support for the curve in any period.
 - Exploratory, tuned on the scored data: lowering the curve by 0.5 (offset 5.0 in place of 4.5) turns
   the difference into +0.242 [+0.022, +0.492], and the share recorded below it (0.319)
   is then close to the share expected (0.315). The trigger cut (3.5, 5.0 or 6.0) hardly matters. This
@@ -196,16 +199,16 @@ converted magnitudes. Whether it is affected was **not** tested.
   catalogue, for one registered test (`docs/FORECASTER_DESIGN.md` § 8.1). No field, curve offset,
   setting or threshold from this record may choose, tune or accept anything in T5. A field for T5 must
   be re-estimated on earlier data, and a T5 registration must list this exposure.
-- `contracts/catalog.v0.json` gains three optional properties and one enum. Older payloads validate;
-  a consumer pinned to the older schema will reject cells that carry the new properties.
+- `contracts/catalog.v0.json` gains three optional properties and one enum, and a cell's Mc and
+  interval may go down to -2, the smallest Mw an event may carry, where the limit was 0. Older
+  payloads validate; a consumer pinned to the older schema will reject cells that use either change.
 - ETAS-I (ADR-0066) uses the same curve. It discards events below it. Discarding recorded events
   below a correct threshold is what a completeness cut does; if the level is too high, as the excess at
   Ridgecrest suggests, it discards more than it needs to. The effect on a fit was not measured here.
-- **`mc_high` is not a safe threshold near a completeness boundary.** On the poorly monitored side of
-  the SYNTHETIC step it was below the true Mc in 47 % of cells, with a mean error of -0.58. Nothing
-  in the field marks those cells. A neighbourhood radius that reaches cells with a clearly different
-  Mc is a warning sign, but no such flag was built or tested. T5 and T6 should leave cells near a
-  change in Mc out, or add a margin they have tested, instead of relying on the interval.
+- **`mc_high` is not a safe threshold near a completeness boundary**, and nothing in the field marks
+  the cells concerned. A neighbourhood radius that reaches cells with a clearly different Mc is a
+  warning sign, but no such flag was built or tested. T5 and T6 should leave cells near a change in
+  Mc out, or add a margin they have tested, instead of relying on the interval.
 
 ## Failure criterion
 
