@@ -1,0 +1,103 @@
+# Handover, 2026-12-25
+
+Work paused here on purpose. Nothing is running, nothing is scheduled and no money is being spent.
+[RELEASE_STATUS.md](../RELEASE_STATUS.md) remains the authority on what has run.
+
+## In one minute
+
+- `main` holds everything finished: pull requests 11 to 21, and the one that added this page.
+- Six pieces are unfinished, each in a **draft** pull request that lists its open problems in order.
+- **No forecasting result has changed.** No model has beaten ETAS here, and this period produced no
+  claim that one does.
+- The best next step is draft 27. It decides which significance tests may be used at all.
+
+## Set up
+
+```
+git clone https://github.com/dizzy1900/rupture && cd rupture
+uv sync
+make validate-rupture
+```
+
+Some checks need earthquake rows this repository may not publish. They skip and name the command that
+downloads the data.
+
+## What landed
+
+| Pull request | What it gives | What it found |
+|---|---|---|
+| 11 | Scoring refuses to run without a pre-registration; ETAS-I can issue forecasts | |
+| 12 | A harness for how small a slow slip GNSS could see (ADR-0076) | |
+| 13, 15 | A design for testing forecasts when earthquakes cluster (ADR-0082) | Published intervals, p-values and power figures are suspended until calibration has run |
+| 14 | A design for a catalogue forecaster against ETAS-I (track T5) | The possible gain is close to the smallest that would matter |
+| 16 | An audit of the regional completeness values (ADR-0080) | The published values are too low for 1976 to 1994 in Nepal and Türkiye |
+| 17 | A feasibility study for track T7, Cascadia slow slip | Not recommended as written: it needs 35 to 52 years of episodes |
+| 18 | A draft protocol for the two-hour GNSS precursor | It can be tested only as a bound; most runs would be inconclusive |
+| 19 | A map of where and when a catalogue is complete (ADR-0074) | It helps clearly only on California 2017 |
+| 20 | A reader for the EarthquakeNPP benchmark (ADR-0075) | Few independent windows separate ETAS-I from ETAS |
+| 21 | ComCat's past states since March 2013 (ADR-0072) | Both replays are inconclusive |
+
+## What is unfinished
+
+In the order recommended. Each description says what was checked and what was not.
+
+| Draft | What it is | First thing to do |
+|---|---|---|
+| [27](https://github.com/dizzy1900/rupture/pull/27) `feat/inference-calibration` | Which tests keep their error rate under clustering | Resume the run from its stored batches; it has no result yet |
+| [24](https://github.com/dizzy1900/rupture/pull/24) `feat/etas-expected-rate` | ETAS expected counts, calculated not simulated | Finish the review fixes, then audit the published scores for simulation noise |
+| [25](https://github.com/dizzy1900/rupture/pull/25) `feat/batched-etas-simulator` | A fast ETAS simulator | Run the two checks declared in `ff11bca` at full size |
+| [23](https://github.com/dizzy1900/rupture/pull/23) `feat/recorded-event-score` | A score for incomplete catalogues | Its CI is red: two leakage tests differ by rounding on Linux. Make them exact, then find why two of its own gates fail. Score nothing real before that |
+| [26](https://github.com/dizzy1900/rupture/pull/26) `feat/repaired-regional-baseline` | Repaired Nepal and Türkiye baselines | Check the answers to the review, then declare a second version |
+| [22](https://github.com/dizzy1900/rupture/pull/22) `feat/prospective-ledger` | A sealed record of forecasts made in advance | Add tests that pin its decision rule. **Do not switch it on** |
+
+To finish one: settle its list, have someone who did not write it check the fixes, merge `main` in, and
+merge when CI is green on that exact commit. Merge them one at a time.
+
+## Rules that are easy to break
+
+- **Merge commits only.** Never squash, rebase or force-push. Registrations and tests rely on commit
+  ids and their order (ADR-0056).
+- **Never edit a registration or a frozen file** after it is committed. Write a new dated one.
+- **No California earthquake from 2007-01-01 on** may be read for T5 before its one registered test.
+- **Rows without a clear sharing grant stay out of git, history included.** That covers regional
+  network records in ComCat (ids starting `ci`, `nc`, `nn`, `uu`, `uw`, `ak`), all EarthquakeNPP files but
+  WHITE, and bulk ISC rows. Counts, fitted values and scores from them may be published (ADR-0075 item
+  10, accepted by the owner). A later deletion does not remove a row from history.
+- `rupture.adapters._files.require_untracked` guards downloads. Use it for any new one.
+- Ask before a download over 5 GB, a paid service, or any new experiment on real test data.
+
+## Waiting for the owner
+
+1. **T5's success criterion.** "5 of the 7 datasets" cannot be met honestly
+   ([ROADMAP](ROADMAP.md) § 5, T5).
+2. **Which design governs the word "beats"**: ADR-0082 or the forecaster design
+   ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 15.1).
+3. **Whether plain ETAS joins the T5 comparators** ([FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13 item
+   11). In draft 23, ETAS-I scored below it on synthetic data.
+4. **T7**: accept the narrower audit proposed in [SLOW_SLIP_FEASIBILITY](SLOW_SLIP_FEASIBILITY.md), and
+   settle proposition 3's slow-slip clause.
+5. **T4**: the two conditions proposed in [ROADMAP](ROADMAP.md) § 5.
+6. **The ledger**: who would run it for about three years, and the questions in ADR-0081 (draft 22).
+7. **Three older California fixtures** were public before the sharing rule was settled. Keep or replace
+   them? The same goes for other agencies' solutions repeated in ComCat rows (ADR-0072).
+8. **Where private catalogue snapshots should be stored** (ADR-0072).
+9. **Acceptance of the proposed ADRs**, 0072 to 0084. Several need a seismologist, a geodesist or a
+   statistician. There is no record that one has read any of
+   them, and no rights holder has been asked anything.
+
+## Loose ends
+
+- The four rebuilt Nepal and Türkiye fits are not recorded in `dvc.lock`. Run `dvc commit` for them only
+  after confirming the fits are unchanged.
+- `McSteps.duration()` in `domain/completeness.py` has no caller.
+- `rupture.domain.geodesy` (a module) and `rupture.geodesy` (a package) have confusingly similar names.
+- Commits carry git's placeholder author, "Your Name". Set `user.name` before the next one.
+
+## Only on the original machine
+
+These branches hold rows that may not be published, or early copies of work that has since been cleaned.
+**Never push them, and never use `git push --all` or `--mirror` there:** `integrate/2026-12-local`,
+`feat/completeness-field-estimator`, `feat/dense-catalogue-benchmark`, `feat/comcat-vintage`,
+`feat/recorded-event-scoring`, `feat/gnss-precursor-protocol`, `feat/slow-slip-feasibility`, everything under
+`local/` and everything under `wip/`. Everything of value in them is in a pull request above, apart from
+the restricted rows.
