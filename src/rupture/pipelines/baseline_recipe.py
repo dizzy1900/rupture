@@ -212,6 +212,24 @@ def _refuse_query_floor(bins: IntArray, where: str) -> None:
         raise RecipeRefusedError(msg)
 
 
+def _fixed_point(
+    times: Times, bins: Bins, cut: int, years_back: Callable[[int], float]
+) -> tuple[int, list[tuple[int, float | None]]]:
+    """Alternate the era test and Mc until Mc is the one its own era gives."""
+    rounds: list[tuple[int, float | None]] = []
+    for _ in range(RULE.max_rounds):
+        start, _splits = era_start(times, bins, cut, years_back)
+        again = maximum_curvature_bin(bins[_in_era(times, start)])
+        rounds.append((cut, start))
+        if again == cut:
+            break
+        if any(again == seen for seen, _ in rounds):  # a cycle: the highest Mc in it
+            cut = max(again, *(seen for seen, _ in rounds))
+            break
+        cut = again
+    return cut, rounds
+
+
 def decide_arrays(
     times: Times,
     magnitudes: npt.ArrayLike,
@@ -247,17 +265,7 @@ def decide_arrays(
     else:
         if refuse_query_floor:
             _refuse_query_floor(bins[recent], "in the last ten years")
-        cut = maximum_curvature_bin(bins[recent])
-        for _ in range(RULE.max_rounds):
-            start, _splits = era_start(times, bins, cut, years_back)
-            again = maximum_curvature_bin(bins[_in_era(times, start)])
-            rounds.append((cut, start))
-            if again == cut:
-                break
-            if any(again == seen for seen, _ in rounds):  # a cycle: the highest Mc in it
-                cut = max(again, *(seen for seen, _ in rounds))
-                break
-            cut = again
+        cut, rounds = _fixed_point(times, bins, maximum_curvature_bin(bins[recent]), years_back)
 
     cut += shift_bins
     start, splits = era_start(times, bins, cut, years_back) if era else (None, ())

@@ -78,7 +78,7 @@ class RecipeRound(RuptureModel):
 class BaselineRecipe(RuptureModel):
     """The decided inputs of one baseline fit, from events strictly before ``design_cutoff``."""
 
-    name: Literal["era-aligned-v1"] = RECIPE_NAME
+    name: Literal["era-aligned-v1"] = "era-aligned-v1"
     region_id: str
     design_cutoff: UTCDatetime
     switches: RecipeSwitches

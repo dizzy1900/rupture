@@ -115,10 +115,10 @@ If the repaired recipe scores worse, that is the result. The reason to repair is
    peaks below Mc. They trigger nothing. The rule's own error in Mc is what A1 to A4 measure.
 5. **Two of the package's steps are computed on arrays** (`etas_objective.py`): the EM
    optimisation (same function, same optimiser) and the background probabilities at issuance. On
-   the committed California slice the first moved no parameter by more than 1.3e-5 and took a sixth
-   of the time; the EM stops at a change of 1e-3. It changes last digits, so the `---` fits use the
-   package's own step. 500 continuations a seed instead of the 1,000 usual here, for the same
-   reason: about 4,400 forecasts on a shared laptop.
+   two small fits of the committed California slice the first moved no parameter by more than
+   1.7e-4, where the EM stops at a change of 1e-3, and took about a sixth of the time. It
+   changes last digits, so the `---` fits use the package's own step. 500 continuations a seed
+   instead of the 1,000 usual here, for the same reason: about 4,400 forecasts on a shared laptop.
 6. **The era test is also run in the arms** at the raised Mc, so an arm can move T0.
 7. The scratch rule, on a sixth round without agreement, returned the last Mc with the T0 of the
    round before. The port recomputes T0. No catalogue tried reached that case.
