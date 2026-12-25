@@ -18,7 +18,7 @@ import pytest
 from etas import inversion as etas_inversion
 from etas import simulation as etas_sim
 from scipy import integrate, stats
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 
 from rupture.adapters.forecasting import etas_expected as ee
 from rupture.adapters.forecasting.etas_mizrahi import THETA_KEYS, MizrahiETAS
@@ -708,6 +708,15 @@ def test_declared_ceiling_and_tolerance_are_enforced() -> None:
     assert progeny > 1.4
     with pytest.raises(ee.NotForecastableError, match="ceiling"):
         run(warm, 3.0, m_max=5.9, max_mean_progeny=0.9 * progeny)
+    # the other ceiling: direct offspring of a simulated event that fall inside the horizon
+    in_horizon = run(warm, 3.0, m_max=5.9, refine=False).diagnostics.horizon_branching_ratio
+    assert 0.5 < in_horizon < 1.0  # n = 1.4: supercritical over all time, not over three days
+    assert run(warm, 3.0, m_max=5.9, refine=False, max_horizon_branching_ratio=1.0) is not None
+    with pytest.raises(ee.NotForecastableError, match="direct offspring"):
+        run(warm, 3.0, m_max=5.9, max_horizon_branching_ratio=0.9 * in_horizon)
+    hotter = synthetic_parameters(n=3.0, alpha=1.5, m_max=5.9)
+    with pytest.raises(ee.NotForecastableError, match="direct offspring"):
+        run(hotter, 1.0, m_max=5.9, max_horizon_branching_ratio=1.0)
     # a fit whose mean grows by more than e^30 over the horizon is refused, not computed
     hot = synthetic_parameters(n=4.0, alpha=1.5, m_max=5.9)
     with pytest.raises(ee.NotForecastableError, match="e-folds"):
@@ -748,6 +757,91 @@ def test_no_boundary_cuts_the_cascade() -> None:
         on_large.diagnostics.plane_total_history, rel=1e-13
     )
     assert float(on_large.triggered.sum()) < on_large.diagnostics.plane_total_history
+
+
+# ------------------------------------------------------------------ background parents
+TRIANGLE = [(30.03, 36.02), (30.77, 36.11), (30.21, 36.74)]  # (lon, lat); every edge cuts cells
+
+
+def triangle_problem(
+    par: dict[str, float], polygon: Polygon, area_km2: float, **kwargs: object
+) -> tuple[ee.ExpectedCounts, Lattice, pd.DataFrame]:
+    """SYNTHETIC. Descendants of in-window background events only, over a polygon that is not
+    made of cells. The simulator needs one source; this one is 2,500 days old and of the smallest
+    magnitude, and it is in the calculation too."""
+    lattice, _, _ = rectangle(30.0, 36.0, 8, 8)
+    old = source_frame([(36.4, 30.4, 3.0, 2500.0, 1.0)])
+    result = ee.expected_triggered_counts(
+        par,
+        ee.SourceTable.from_frame(old),
+        lattice,
+        ISSUE,
+        timedelta(days=7),
+        m_ref=M_REF,
+        delta_m=DELTA_M,
+        background=ee.BackgroundParents(polygon, area_km2),
+        **kwargs,  # type: ignore[arg-type]
+    )
+    return result, lattice, old
+
+
+def test_background_parents_fill_the_polygon_and_strips_converge() -> None:
+    par = synthetic_parameters(n=0.9)
+    polygon = Polygon(TRIANGLE)
+    area = float(etas_inversion.polygon_surface(Polygon([(lat, lon) for lon, lat in TRIANGLE])))
+
+    lattice, _, _ = rectangle(30.0, 36.0, 8, 8)
+    # the cells a region's lattice would hold: those whose centre the polygon covers
+    inside = np.array(
+        [polygon.covers(Point(lon + 0.05, lat + 0.05)) for lon, lat in lattice.origins]
+    )
+    assert 20 < int(inside.sum()) < 40
+
+    def field(strips: int) -> np.ndarray:
+        level = ee.Resolution(strips_per_cell=strips)
+        out, _, _ = triangle_problem(par, polygon, area, resolution=level, refine=False)
+        return out.background_descendants
+
+    reference = field(512)
+    errors = [float(np.abs(field(k) / reference - 1.0)[inside].max()) for k in (1, 4, 16, 64)]
+    # a staircase of a quarter of the step: measured 0.38, 0.034, 8e-4, 5e-5
+    assert all(a > 3.0 * b for a, b in itertools.pairwise(errors)), errors
+    assert errors[0] > 0.1  # one strip per cell row is plainly wrong in some cell
+    assert errors[-1] < 2e-4
+    # the default call refines the strips too, so its own error estimate covers them
+    result, _, _ = triangle_problem(par, polygon, area)
+    assert result.diagnostics.resolution.strips_per_cell >= 2 * ee.Resolution().strips_per_cell
+    assert result.cell_error is not None
+    behind = np.abs(result.background_descendants - reference)
+    assert float(behind.max()) < 1e-4 * float(reference.max())
+
+
+def test_background_descendants_agree_with_the_simulator_on_a_polygon_that_cuts_cells() -> None:
+    """SYNTHETIC. Parents are uniform in degrees over the polygon, as the simulator places them."""
+    par = synthetic_parameters(n=0.9)
+    par["log10_mu"] = -2.6  # many parents per continuation: this test is about where they are
+    polygon = Polygon(TRIANGLE)
+    lat_lon = Polygon([(lat, lon) for lon, lat in TRIANGLE])
+    area = float(etas_inversion.polygon_surface(lat_lon))
+    result, lattice, old = triangle_problem(par, polygon, area)
+    assert float(result.background_descendants.sum()) > 0.99 * float(result.triggered.sum())
+    grids, plane = simulate_as_the_adapter_does(
+        par, old, lat_lon, lattice, 7.0, m_max=None, copies=300, calls=16, seed=5
+    )
+    diag = result.diagnostics
+    assert abs(float(student(plane, diag.plane_total_history + diag.plane_total_background))) < 4.0
+    assert abs(float(student(grids.sum(axis=1), float(result.triggered.sum())))) < 4.0
+    per_cell = student(grids, result.triggered)
+    assert float(np.abs(per_cell).max()) < 6.0
+    assert float(np.mean(per_cell**2)) < 1.8
+
+    # the comparison can fail: the same number of parents spread over the polygon's bounding box
+    min_lon, min_lat, max_lon, max_lat = polygon.bounds
+    bounding_box = Polygon(
+        [(min_lon, min_lat), (max_lon, min_lat), (max_lon, max_lat), (min_lon, max_lat)]
+    )
+    wrong, _, _ = triangle_problem(par, bounding_box, area, refine=False)
+    assert float(np.mean(student(grids, wrong.triggered) ** 2)) > 20.0
 
 
 # ------------------------------------------------------------------ a real fit and a real history

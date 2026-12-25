@@ -14,7 +14,8 @@ adapter calls it, read from the pinned package's source, not a textbook ETAS:
   east-west scale is taken at the **parent's** latitude;
 * offspring are never cut by the polygon, so events leave the region and trigger back into it;
 * in-window background events are placed uniformly in degrees over the polygon; the adapter
-  discards them and keeps their descendants;
+  discards them and keeps their descendants (the polygon is cut into thin east-west strips, each
+  an exact interval, so a parent is uniform over the polygon itself and not over lattice cells);
 * observed sources carry the ETAS-I factor ``xi + 1`` on their own productivity; every simulated
   event carries 1;
 * the simulator also discards any delay longer than ``simulation_end - auxiliary_start``. No
@@ -341,9 +342,10 @@ class Resolution:
     log_variance_step: float = 1.0 / 3.0
     talbot_nodes: int = 20
     variance_max_km2: float = 4.0e10
+    strips_per_cell: int = 32
 
     def __post_init__(self) -> None:
-        if self.nodes_per_efold < 4 or self.talbot_nodes < 8:
+        if self.nodes_per_efold < 4 or self.talbot_nodes < 8 or self.strips_per_cell < 1:
             msg = "resolution too coarse to mean anything"
             raise ExpectedRateError(msg)
         if not (0.0 < self.log_variance_step <= 1.0) or self.variance_max_km2 <= 0.0:
@@ -357,6 +359,7 @@ class Resolution:
             log_variance_step=0.75 * self.log_variance_step,
             talbot_nodes=min(self.talbot_nodes + 4, max(self.talbot_nodes, _TALBOT_MAX)),
             variance_max_km2=self.variance_max_km2,
+            strips_per_cell=2 * self.strips_per_cell,
         )
 
 
@@ -488,6 +491,7 @@ class ExpectedDiagnostics:
             log_variance_step=self.resolution.log_variance_step,
             talbot_nodes=self.resolution.talbot_nodes,
             variance_max_km2=self.resolution.variance_max_km2,
+            strips_per_cell=self.resolution.strips_per_cell,
         )
         return out
 
@@ -850,61 +854,113 @@ def _deposit(
             np.add(target, (mass_y * weight[rows].reshape(-1, 1)).T @ mass_x, out=target)
 
 
-def _box_to_box(offset: FloatArray, box: FloatArray | float, sigma: float) -> FloatArray:
-    """P(uniform on ``[0, box]`` plus ``N(0, sigma^2)`` lands in ``[offset, offset + box]``)."""
-
-    def antiderivative(z: FloatArray) -> FloatArray:
-        scaled = z / sigma
-        out: FloatArray = z * ndtr(scaled) + sigma * np.exp(-0.5 * scaled**2) / math.sqrt(
-            2.0 * math.pi
-        )
-        return out
-
-    result: FloatArray = (
-        antiderivative(offset + box) - 2.0 * antiderivative(offset) + antiderivative(offset - box)
-    ) / box
-    return result
+def _antiderivative(z: FloatArray, sigma: float) -> FloatArray:
+    """``int_{-inf}^z Phi(t / sigma) dt``: the normal CDF integrated once."""
+    scaled = z / sigma
+    out: FloatArray = z * ndtr(scaled) + sigma * np.exp(-0.5 * scaled**2) / math.sqrt(2.0 * math.pi)
+    return out
 
 
-@lru_cache(maxsize=8)
-def _polygon_shares(polygon_wkb: bytes, frame: _Frame) -> FloatArray:
-    """Share of the polygon's area (in degrees) inside every box of the frame: ``[ny, nx]``."""
+def _interval_to_cells(
+    edges: FloatArray, low: FloatArray, high: FloatArray, scale: FloatArray | float, sigma: float
+) -> FloatArray:
+    """P(uniform on ``[low, high]`` plus ``N(0, sigma^2)`` lands in each consecutive cell).
+
+    ``edges``, ``low`` and ``high`` are in degrees and ``scale`` is km per degree; one row per
+    interval, one column per cell. Exact: the normal CDF integrated over the parent's interval.
+    """
+    km = np.asarray(scale, dtype=np.float64) * np.ones_like(low)
+    from_low = _antiderivative((edges[None, :] - low[:, None]) * km[:, None], sigma)
+    from_high = _antiderivative((edges[None, :] - high[:, None]) * km[:, None], sigma)
+    out: FloatArray = np.diff(from_low - from_high, axis=1) / ((high - low) * km)[:, None]
+    return out
+
+
+@dataclass(frozen=True)
+class _Strips:
+    """The polygon as thin east-west strips: where background parents are uniformly placed."""
+
+    row: npt.NDArray[np.int64]  # [n] which strip each interval lies in
+    lon_low: FloatArray  # [n]
+    lon_high: FloatArray  # [n]
+    share: FloatArray  # [n] of the polygon's area in degrees; sums to 1
+    lat_low: FloatArray  # [n_strips]
+    height: float
+    area_defect: float  # relative difference between the strips' area and the polygon's
+
+
+@lru_cache(maxsize=16)
+def _polygon_strips(polygon_wkb: bytes, frame: _Frame, per_cell: int) -> _Strips:
+    """Cut the polygon into ``per_cell`` strips per cell row, each an exact east-west interval.
+
+    A strip is the polygon's cross-section at the strip's mid-latitude, extended over the strip's
+    height. East-west edges of the polygon are therefore exact at any ``per_cell``; a sloping
+    edge is a staircase whose steps shrink with ``per_cell``, and the error falls as its square.
+    """
     polygon = shapely.from_wkb(polygon_wkb)
-    lon, lat = np.meshgrid(frame.lon_edges[:-1], frame.lat_edges[:-1])
-    boxes = shapely.box(lon, lat, lon + frame.step, lat + frame.step)
-    shares: FloatArray = np.asarray(
-        shapely.area(shapely.intersection(boxes, polygon)), dtype=np.float64
+    height = frame.step / per_cell
+    lat_low: FloatArray = frame.lat_edges[0] + height * np.arange(frame.ny * per_cell)
+    middle = lat_low + height / 2.0
+    west, east = frame.lon_edges[0] - 1.0, frame.lon_edges[-1] + 1.0
+    lines = shapely.linestrings(
+        np.stack(
+            [
+                np.stack([np.full_like(middle, west), middle], axis=1),
+                np.stack([np.full_like(middle, east), middle], axis=1),
+            ],
+            axis=1,
+        )
     )
-    total = float(shares.sum())
-    if not math.isclose(total, float(polygon.area), rel_tol=1e-9):  # pragma: no cover - invariant
-        msg = "the frame does not cover the background polygon"
+    parts, row = shapely.get_parts(shapely.intersection(lines, polygon), return_index=True)
+    bounds = shapely.bounds(parts)
+    keep = np.isfinite(bounds[:, 0]) & (bounds[:, 2] > bounds[:, 0])
+    lon_low: FloatArray = bounds[keep, 0]
+    lon_high: FloatArray = bounds[keep, 2]
+    length = lon_high - lon_low
+    total = float(length.sum())
+    if not total > 0.0:
+        msg = "the background polygon has no area inside the frame"
         raise ExpectedRateError(msg)
-    shares = shares / total
-    shares.setflags(write=False)
-    return shares
+    defect = abs(total * height / float(polygon.area) - 1.0)
+    if defect > 0.05:  # pragma: no cover - invariant: the frame is built to hold the polygon
+        msg = f"the strips hold {total * height:.6g} deg^2 of a polygon of {polygon.area:.6g}"
+        raise ExpectedRateError(msg)
+    out = _Strips(
+        row=row[keep].astype(np.int64),
+        lon_low=lon_low,
+        lon_high=lon_high,
+        share=length / total,
+        lat_low=lat_low,
+        height=height,
+        area_defect=defect,
+    )
+    for array in (out.row, out.lon_low, out.lon_high, out.share, out.lat_low):
+        array.setflags(write=False)
+    return out
 
 
 def _background_field(
-    frame: _Frame, shares: FloatArray, weights: FloatArray, variance: FloatArray
+    frame: _Frame, strips: _Strips, weights: FloatArray, variance: FloatArray
 ) -> FloatArray:
-    """Descendants of parents uniform in each box: a separable box-Gauss-box sum per variance."""
+    """Descendants of parents uniform over the polygon: per variance, a separable sum over strips.
+
+    Every parent uses the east-west scale of its own strip's mid-latitude, as the simulator uses
+    the parent's own latitude.
+    """
     out = np.zeros((frame.ny, frame.nx), dtype=np.float64)
-    lat_centres = (frame.lat_edges[:-1] + frame.lat_edges[1:]) / 2.0
-    box_y = frame.step * KM_PER_DEGREE_LAT
-    box_x = frame.step * km_per_degree_lon(lat_centres)  # one scale per parent row
-    rows = np.arange(frame.ny, dtype=np.float64)
-    row_offset: FloatArray = rows[:, None] - rows[None, :]
-    col_shift = np.arange(-(frame.nx - 1), frame.nx, dtype=np.float64)
-    pick = np.arange(frame.nx)[:, None] - np.arange(frame.nx)[None, :] + (frame.nx - 1)
+    lon_edges, lat_edges = frame.lon_edges, frame.lat_edges
+    middle = strips.lat_low + strips.height / 2.0
+    scale_x = km_per_degree_lon(middle)[strips.row]
     floor = 1e-16 * float(np.max(np.abs(weights), initial=0.0))
     for weight, var in zip(weights, variance, strict=True):
         if abs(weight) <= floor:
             continue
         sigma = math.sqrt(var)
-        along_y = _box_to_box(row_offset * box_y, box_y, sigma)  # [child, parent]
-        along_x = _box_to_box(col_shift[None, :] * box_x[:, None], box_x[:, None], sigma)
-        spread = np.einsum("rp,rcp->rc", shares, along_x[:, pick])  # [parent row, child col]
-        out += weight * (along_y @ spread)
+        along_y = _interval_to_cells(
+            lat_edges, strips.lat_low, strips.lat_low + strips.height, KM_PER_DEGREE_LAT, sigma
+        )
+        along_x = _interval_to_cells(lon_edges, strips.lon_low, strips.lon_high, scale_x, sigma)
+        out += weight * ((along_y[strips.row] * strips.share[:, None]).T @ along_x)
     return out
 
 
@@ -971,6 +1027,33 @@ class _Problem:
     horizon: float
 
 
+@lru_cache(maxsize=8)
+def _background_part(  # noqa: PLR0917 - a cache key, not an interface
+    law: TriggeringLaw,
+    horizon: float,
+    resolution: Resolution,
+    polygon_wkb: bytes,
+    area_km2: float,
+    frame: _Frame,
+) -> tuple[FloatArray, float]:
+    """Descendants of the in-window background events: the field and its whole-plane total.
+
+    It depends on the fit, the horizon and the region but on no source and no issue time, so a
+    schedule of windows issued from one fit computes it once.
+    """
+    tables = _tables(law, horizon, resolution)
+    per_day = law.mu * area_km2
+    in_time = tables.solver.window_weights()
+    transform = np.tensordot(in_time, tables.descendants, axes=(0, 0))  # [nv, nk]
+    density = np.sum((tables.contour_weight * transform).real, axis=1)
+    strips = _polygon_strips(polygon_wkb, frame, resolution.strips_per_cell)
+    field = _background_field(
+        frame, strips, per_day * density * tables.variance_weight, tables.variance
+    )
+    field.setflags(write=False)
+    return field, per_day * float(in_time @ tables.descendants_at_n)
+
+
 def _one_pass(problem: _Problem, resolution: Resolution) -> _Pass:
     law, frame, background = problem.law, problem.frame, problem.background
     tables = _tables(law, problem.horizon, resolution)
@@ -978,15 +1061,14 @@ def _one_pass(problem: _Problem, resolution: Resolution) -> _Pass:
     field = np.zeros_like(first)
     plane_background = 0.0
     if background is not None:
-        per_day = law.mu * background.area_km2
-        in_time = tables.solver.window_weights()
-        transform = np.tensordot(in_time, tables.descendants, axes=(0, 0))  # [nv, nk]
-        density = np.sum((tables.contour_weight * transform).real, axis=1)
-        shares = _polygon_shares(shapely.to_wkb(background.polygon), frame)
-        field = _background_field(
-            frame, shares, per_day * density * tables.variance_weight, tables.variance
+        field, plane_background = _background_part(
+            law,
+            problem.horizon,
+            resolution,
+            shapely.to_wkb(background.polygon),
+            background.area_km2,
+            frame,
         )
-        plane_background = per_day * float(in_time @ tables.descendants_at_n)
     return _Pass(first, later, field, plane_history, plane_background, tables)
 
 
@@ -1012,6 +1094,7 @@ def expected_triggered_counts(
     refine: bool = True,
     rtol: float | None = 1.0e-4,
     max_mean_progeny: float | None = None,
+    max_horizon_branching_ratio: float | None = None,
 ) -> ExpectedCounts:
     """Expected triggered events per cell over ``[issue_time, issue_time + horizon)``.
 
@@ -1026,9 +1109,15 @@ def expected_triggered_counts(
     at most three times in all, and ``diagnostics.resolution`` records where it stopped. ``rtol``
     (``None`` disables it) is enforced on the time discretisation, on the inversion self-check
     and, with ``refine``, on the last change of the lattice total and of the largest cell.
-    ``max_mean_progeny`` is a ceiling on ``M(L; n)`` declared by the caller: above it the mean is
-    refused as not forecastable instead of being returned (ADR-0077 explains why the ceiling is a
-    registration decision and not a constant).
+    ``max_mean_progeny`` is a ceiling on ``M(L; n)`` and ``max_horizon_branching_ratio`` one on
+    ``n * G(L)``, the mean direct offspring of a simulated event that fall inside the horizon;
+    both are declared by the caller, and above either the mean is refused as not forecastable
+    instead of being returned (ADR-0077 explains why a ceiling is a registration decision and not
+    a constant, and recommends ``max_horizon_branching_ratio=1``).
+
+    What ``rtol`` does not cover is the one approximation that is not a resolution setting: from
+    the second generation on, east-west distances use the scale of the observed ancestor's
+    latitude, where the simulator uses each parent's own (ADR-0077 gives the measured size).
     """
     if horizon <= timedelta(0):
         msg = "horizon must be positive"
@@ -1038,11 +1127,19 @@ def expected_triggered_counts(
     horizon_days = horizon / timedelta(days=1)
     base = resolution if resolution is not None else Resolution()
     progeny, _ = mean_progeny(law, horizon_days, nodes_per_efold=base.nodes_per_efold)
+    in_horizon = law.branching_ratio * float(1.0 - law.survival(horizon_days))
     if max_mean_progeny is not None and progeny > max_mean_progeny:
         msg = (
             f"one simulated event has {progeny:.4g} expected events within {horizon_days:g} days "
             f"(itself included), above the declared ceiling {max_mean_progeny:g}; branching "
             f"ratio {law.branching_ratio:.4g}"
+        )
+        raise NotForecastableError(msg)
+    if max_horizon_branching_ratio is not None and in_horizon > max_horizon_branching_ratio:
+        msg = (
+            f"one simulated event has {in_horizon:.4g} expected direct offspring within "
+            f"{horizon_days:g} days, above the declared ceiling {max_horizon_branching_ratio:g}; "
+            f"branching ratio {law.branching_ratio:.4g}"
         )
         raise NotForecastableError(msg)
     frame = _frame(lattice, None if background is None else background.polygon)
@@ -1077,7 +1174,7 @@ def expected_triggered_counts(
         beta=law.beta,
         m_max_upper=None if law.x_max is None else law.m0 + law.x_max,
         branching_ratio=law.branching_ratio,
-        horizon_branching_ratio=law.branching_ratio * float(1.0 - law.survival(horizon_days)),
+        horizon_branching_ratio=in_horizon,
         mean_progeny=progeny,
         growth_rate_per_day=law.growth_rate(),
         productivity_tail_index=law.productivity_tail_index,
