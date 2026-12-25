@@ -276,6 +276,26 @@ def test_an_existing_result_is_never_overwritten(repo: Path, inputs: dict[str, A
     assert path.read_bytes() == before
 
 
+@pytest.mark.parametrize(
+    ("field", "shift", "reproduced"),
+    [("threshold", 1e-6, True), ("threshold", 1e-3, False), ("tau", 1e-6, False)],
+)
+def test_only_a_threshold_may_carry_the_optimisers_stopping_error(
+    repo: Path, inputs: dict[str, Any], field: str, shift: float, reproduced: bool
+) -> None:
+    result = _score(repo, inputs)
+    path = experiment.write_result(repo, result)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    committed = payload["score"]["trajectory"][0][field]
+    payload["score"]["trajectory"][0][field] = committed * (1.0 + shift)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    if reproduced:
+        assert experiment.write_result(repo, result) == path
+        return
+    with pytest.raises(experiment.ResultExistsError, match=rf"trajectory\[0\]\.{field}: .*, now "):
+        experiment.write_result(repo, result)
+
+
 def test_the_gate_refuses_a_result_scored_with_another_run(
     repo: Path, inputs: dict[str, Any]
 ) -> None:
