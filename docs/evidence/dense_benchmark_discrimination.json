@@ -1,0 +1,1991 @@
+{
+  "datasets": {
+    "ComCat_25": {
+      "delta_m": 0.1,
+      "mc": 2.5,
+      "n_development_events": 70374,
+      "synthetic": false,
+      "training_and_validation": {
+        "end": "2007-01-01T00:00:00+00:00",
+        "episodes_over_1d": 4,
+        "episodes_over_1h": 22,
+        "hours_raised": 301.8942314123233,
+        "kish": [
+          {
+            "kish_effective_windows": 1296.145974875016,
+            "largest_window_share": 0.008333032718877385,
+            "n_windows": 9496,
+            "n_windows_with_events": 9123,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 133.7764802817117,
+            "largest_window_share": 0.04058295155297428,
+            "n_windows": 317,
+            "n_windows_with_events": 317,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 12.42333425523276,
+            "largest_window_share": 0.13558155540261527,
+            "n_windows": 9496,
+            "n_windows_with_events": 58,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 5.962907102528689,
+            "largest_window_share": 0.30901582931865107,
+            "n_windows": 317,
+            "n_windows_with_events": 42,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 55442,
+        "n_events_raised": 3861,
+        "n_events_removed": 1453,
+        "period_hours": 227904.0,
+        "retention": {
+          "b_above_curve": 0.9056835289948961,
+          "b_quiet": 1.0607065951893515,
+          "interval_95": [
+            0.3598911975310924,
+            0.42046967317372536
+          ],
+          "interval_95_at_b_above_curve": [
+            0.4687452287258463,
+            0.5464063031340833
+          ],
+          "lower_magnitude": 2.5,
+          "n_above_curve": 2402,
+          "n_quiet": 51581,
+          "n_raised": 3861,
+          "observed_below": 1459,
+          "retention": 0.3890552805571748,
+          "retention_at_b_above_curve": 0.5061538565897452
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 113,
+              "200km/90d": 86,
+              "50km/10d": 119
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 20,
+              "200km/90d": 19,
+              "50km/10d": 20
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 20,
+              "200km/90d": 19,
+              "50km/10d": 20
+            },
+            "m0": 6.0,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.06964034486490386,
+        "share_events_removed": 0.026207568269542944,
+        "share_time_raised": 0.0013246552557757796,
+        "start": "1981-01-01T00:00:00+00:00"
+      },
+      "validation": {
+        "end": "2007-01-01T00:00:00+00:00",
+        "episodes_over_1d": 1,
+        "episodes_over_1h": 3,
+        "hours_raised": 47.70943811838515,
+        "kish": [
+          {
+            "kish_effective_windows": 532.1226690240695,
+            "largest_window_share": 0.023200596974425072,
+            "n_windows": 3287,
+            "n_windows_with_events": 3098,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 58.67028638126371,
+            "largest_window_share": 0.08283020147886846,
+            "n_windows": 110,
+            "n_windows_with_events": 110,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 2.3665173169375673,
+            "largest_window_share": 0.6022304832713755,
+            "n_windows": 3287,
+            "n_windows_with_events": 8,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 1.568666131934358,
+            "largest_window_share": 0.7806691449814126,
+            "n_windows": 110,
+            "n_windows_with_events": 7,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 14741,
+        "n_events_raised": 765,
+        "n_events_removed": 269,
+        "period_hours": 78888.0,
+        "retention": {
+          "b_above_curve": 1.036322827980434,
+          "b_quiet": 1.0663019064523844,
+          "interval_95": [
+            0.28961465931026176,
+            0.41169633845199194
+          ],
+          "interval_95_at_b_above_curve": [
+            0.3042109601219388,
+            0.4320232266188577
+          ],
+          "lower_magnitude": 2.5,
+          "n_above_curve": 496,
+          "n_quiet": 13976,
+          "n_raised": 765,
+          "observed_below": 269,
+          "retention": 0.34563380909610597,
+          "retention_at_b_above_curve": 0.36287400947623744
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 24,
+              "200km/90d": 20,
+              "50km/10d": 25
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 2,
+              "200km/90d": 2,
+              "50km/10d": 2
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 2,
+              "200km/90d": 2,
+              "50km/10d": 2
+            },
+            "m0": 6.0,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.05189607217963503,
+        "share_events_removed": 0.018248422766433757,
+        "share_time_raised": 0.0006047743398030771,
+        "start": "1998-01-01T00:00:00+00:00"
+      }
+    },
+    "Japan_Deprecated": {
+      "delta_m": 0.1,
+      "mc": 2.5,
+      "n_development_events": 22213,
+      "synthetic": false,
+      "training_and_validation": {
+        "end": "2011-01-01T00:00:00+00:00",
+        "episodes_over_1d": 27,
+        "episodes_over_1h": 218,
+        "hours_raised": 5498.296433438015,
+        "kish": [
+          {
+            "kish_effective_windows": 1788.262758977214,
+            "largest_window_share": 0.0098557012166368,
+            "n_windows": 6940,
+            "n_windows_with_events": 6075,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 160.5722384054126,
+            "largest_window_share": 0.023955484296897103,
+            "n_windows": 232,
+            "n_windows_with_events": 232,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 6.211267605633803,
+            "largest_window_share": 0.2619047619047619,
+            "n_windows": 6940,
+            "n_windows_with_events": 11,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 5.841059602649007,
+            "largest_window_share": 0.2619047619047619,
+            "n_windows": 232,
+            "n_windows_with_events": 10,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 21206,
+        "n_events_raised": 2955,
+        "n_events_removed": 42,
+        "period_hours": 166560.0,
+        "retention": {
+          "b_above_curve": 0.2964804398776143,
+          "b_quiet": 0.22783289194847167,
+          "interval_95": [
+            0.020879007684027878,
+            0.03862167232036587
+          ],
+          "interval_95_at_b_above_curve": [
+            0.014339290646384928,
+            0.02654666171926848
+          ],
+          "lower_magnitude": 2.5,
+          "n_above_curve": 2913,
+          "n_quiet": 18251,
+          "n_raised": 2955,
+          "observed_below": 42,
+          "retention": 0.028821677187319115,
+          "retention_at_b_above_curve": 0.01980167625567285
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 1314,
+              "200km/90d": 707,
+              "50km/10d": 1583
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 204,
+              "200km/90d": 166,
+              "50km/10d": 217
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 204,
+              "200km/90d": 166,
+              "50km/10d": 217
+            },
+            "m0": 6.0,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.139347354522305,
+        "share_events_removed": 0.0019805715363576345,
+        "share_time_raised": 0.033010905580199416,
+        "start": "1992-01-01T00:00:00+00:00"
+      },
+      "validation": {
+        "end": "2011-01-01T00:00:00+00:00",
+        "episodes_over_1d": 5,
+        "episodes_over_1h": 45,
+        "hours_raised": 570.1461944282055,
+        "kish": [
+          {
+            "kish_effective_windows": 238.25657211038836,
+            "largest_window_share": 0.0420016077170418,
+            "n_windows": 1461,
+            "n_windows_with_events": 1282,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 27.74878741964694,
+            "largest_window_share": 0.1258038585209003,
+            "n_windows": 49,
+            "n_windows_with_events": 49,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 2.0,
+            "largest_window_share": 0.5,
+            "n_windows": 1461,
+            "n_windows_with_events": 2,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 2.0,
+            "largest_window_share": 0.5,
+            "n_windows": 49,
+            "n_windows_with_events": 2,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 4976,
+        "n_events_raised": 761,
+        "n_events_removed": 2,
+        "period_hours": 35064.0,
+        "retention": {
+          "b_above_curve": 0.2984558031278629,
+          "b_quiet": 0.2378683075792436,
+          "interval_95": [
+            0.001012385573415854,
+            0.018945109952113383
+          ],
+          "interval_95_at_b_above_curve": [
+            0.0007433776426191439,
+            0.013926118377644438
+          ],
+          "lower_magnitude": 2.5,
+          "n_above_curve": 759,
+          "n_quiet": 4215,
+          "n_raised": 761,
+          "observed_below": 2,
+          "retention": 0.006101925782326048,
+          "retention_at_b_above_curve": 0.0044820131888799715
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 268,
+              "200km/90d": 152,
+              "50km/10d": 301
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 42,
+              "200km/90d": 35,
+              "50km/10d": 43
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 42,
+              "200km/90d": 35,
+              "50km/10d": 43
+            },
+            "m0": 6.0,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.15293408360128619,
+        "share_events_removed": 0.00040192926045016077,
+        "share_time_raised": 0.01626015840828786,
+        "start": "2007-01-01T00:00:00+00:00"
+      }
+    },
+    "SCEDC_20": {
+      "delta_m": 0.1,
+      "mc": 2.0,
+      "n_development_events": 117290,
+      "synthetic": false,
+      "training_and_validation": {
+        "end": "2014-01-01T00:00:00+00:00",
+        "episodes_over_1d": 5,
+        "episodes_over_1h": 19,
+        "hours_raised": 847.9888869459828,
+        "kish": [
+          {
+            "kish_effective_windows": 1197.7003974607514,
+            "largest_window_share": 0.009760096075945747,
+            "n_windows": 10592,
+            "n_windows_with_events": 10357,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 76.78633386919577,
+            "largest_window_share": 0.07155179808801243,
+            "n_windows": 354,
+            "n_windows_with_events": 354,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 18.715817702698608,
+            "largest_window_share": 0.14361377062538194,
+            "n_windows": 10592,
+            "n_windows_with_events": 107,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 3.893137072917843,
+            "largest_window_share": 0.34141372988388674,
+            "n_windows": 354,
+            "n_windows_with_events": 57,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 104917,
+        "n_events_raised": 13990,
+        "n_events_removed": 4909,
+        "period_hours": 254208.0,
+        "retention": {
+          "b_above_curve": 0.9561847141443289,
+          "b_quiet": 1.0681872753503703,
+          "interval_95": [
+            0.3006601020903525,
+            0.3266206760090153
+          ],
+          "interval_95_at_b_above_curve": [
+            0.3645571690817237,
+            0.39565461123895235
+          ],
+          "lower_magnitude": 2.0,
+          "n_above_curve": 9033,
+          "n_quiet": 90927,
+          "n_raised": 13990,
+          "observed_below": 4957,
+          "retention": 0.3133872625165395,
+          "retention_at_b_above_curve": 0.3798061611396523
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 52,
+              "200km/90d": 41,
+              "50km/10d": 57
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 9,
+              "200km/90d": 8,
+              "50km/10d": 9
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 18,
+              "200km/90d": 15,
+              "50km/10d": 19
+            },
+            "m0": 5.5,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.13334350010007912,
+        "share_events_removed": 0.04678936683282976,
+        "share_time_raised": 0.00333580724031495,
+        "start": "1985-01-01T00:00:00+00:00"
+      },
+      "validation": {
+        "end": "2014-01-01T00:00:00+00:00",
+        "episodes_over_1d": 1,
+        "episodes_over_1h": 3,
+        "hours_raised": 233.11427258509502,
+        "kish": [
+          {
+            "kish_effective_windows": 209.2142003591743,
+            "largest_window_share": 0.04360415602112076,
+            "n_windows": 3287,
+            "n_windows_with_events": 3151,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 15.746211047062676,
+            "largest_window_share": 0.2308805995571453,
+            "n_windows": 110,
+            "n_windows_with_events": 110,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 4.289357361441686,
+            "largest_window_share": 0.4051724137931034,
+            "n_windows": 3287,
+            "n_windows_with_events": 38,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 1.1885833810321313,
+            "largest_window_share": 0.9166666666666666,
+            "n_windows": 110,
+            "n_windows_with_events": 22,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 23484,
+        "n_events_raised": 3980,
+        "n_events_removed": 1740,
+        "period_hours": 78888.0,
+        "retention": {
+          "b_above_curve": 0.9053419238561894,
+          "b_quiet": 0.9049299947588637,
+          "interval_95": [
+            0.4759985897451744,
+            0.5512395614068412
+          ],
+          "interval_95_at_b_above_curve": [
+            0.4756335820636699,
+            0.5508202153276984
+          ],
+          "lower_magnitude": 2.0,
+          "n_above_curve": 2216,
+          "n_quiet": 19504,
+          "n_raised": 3980,
+          "observed_below": 1764,
+          "retention": 0.5122662341075869,
+          "retention_at_b_above_curve": 0.511874982507072
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 14,
+              "200km/90d": 13,
+              "50km/10d": 16
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 1,
+              "200km/90d": 1,
+              "50km/10d": 1
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 3,
+              "200km/90d": 2,
+              "50km/10d": 3
+            },
+            "m0": 5.5,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.16947709078521547,
+        "share_events_removed": 0.0740929994890138,
+        "share_time_raised": 0.002955002948294988,
+        "start": "2005-01-01T00:00:00+00:00"
+      }
+    },
+    "SCEDC_25": {
+      "delta_m": 0.1,
+      "mc": 2.5,
+      "n_development_events": 43221,
+      "synthetic": false,
+      "training_and_validation": {
+        "end": "2014-01-01T00:00:00+00:00",
+        "episodes_over_1d": 3,
+        "episodes_over_1h": 10,
+        "hours_raised": 184.3377577918218,
+        "kish": [
+          {
+            "kish_effective_windows": 579.6156768645486,
+            "largest_window_share": 0.017589051075898317,
+            "n_windows": 10592,
+            "n_windows_with_events": 8567,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 54.05730139022951,
+            "largest_window_share": 0.09283688496864674,
+            "n_windows": 354,
+            "n_windows_with_events": 354,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 7.322248614410134,
+            "largest_window_share": 0.2625,
+            "n_windows": 10592,
+            "n_windows_with_events": 38,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 3.8098376864134464,
+            "largest_window_share": 0.34411764705882353,
+            "n_windows": 354,
+            "n_windows_with_events": 26,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 38433,
+        "n_events_raised": 3504,
+        "n_events_removed": 1360,
+        "period_hours": 254208.0,
+        "retention": {
+          "b_above_curve": 0.9395496904254811,
+          "b_quiet": 1.1148305893410315,
+          "interval_95": [
+            0.3118076901284527,
+            0.3653294301628688
+          ],
+          "interval_95_at_b_above_curve": [
+            0.41755421558368006,
+            0.487974186909147
+          ],
+          "lower_magnitude": 2.45,
+          "n_above_curve": 2128,
+          "n_quiet": 34929,
+          "n_raised": 3504,
+          "observed_below": 1376,
+          "retention": 0.3375628407820863,
+          "retention_at_b_above_curve": 0.45146198340856764
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 52,
+              "200km/90d": 41,
+              "50km/10d": 57
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 9,
+              "200km/90d": 8,
+              "50km/10d": 9
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 9,
+              "200km/90d": 8,
+              "50km/10d": 9
+            },
+            "m0": 6.0,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.09117164936382796,
+        "share_events_removed": 0.03538625660239898,
+        "share_time_raised": 0.000725145384062743,
+        "start": "1985-01-01T00:00:00+00:00"
+      },
+      "validation": {
+        "end": "2014-01-01T00:00:00+00:00",
+        "episodes_over_1d": 1,
+        "episodes_over_1h": 1,
+        "hours_raised": 50.5929573943431,
+        "kish": [
+          {
+            "kish_effective_windows": 121.31446883058943,
+            "largest_window_share": 0.06748527503244485,
+            "n_windows": 3287,
+            "n_windows_with_events": 2525,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 13.140014213803418,
+            "largest_window_share": 0.2581611260856544,
+            "n_windows": 110,
+            "n_windows_with_events": 110,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 1.649078631974533,
+            "largest_window_share": 0.7644539614561028,
+            "n_windows": 3287,
+            "n_windows_with_events": 9,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 1.250689605734767,
+            "largest_window_share": 0.8907922912205567,
+            "n_windows": 110,
+            "n_windows_with_events": 8,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 10017,
+        "n_events_raised": 1115,
+        "n_events_removed": 467,
+        "period_hours": 78888.0,
+        "retention": {
+          "b_above_curve": 0.9493588688216088,
+          "b_quiet": 0.9768920788931378,
+          "interval_95": [
+            0.4065439254141547,
+            0.5350993661610873
+          ],
+          "interval_95_at_b_above_curve": [
+            0.42647921338644795,
+            0.5609302119683077
+          ],
+          "lower_magnitude": 2.45,
+          "n_above_curve": 638,
+          "n_quiet": 8902,
+          "n_raised": 1115,
+          "observed_below": 477,
+          "retention": 0.4665706176500068,
+          "retention_at_b_above_curve": 0.48926970483227494
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 14,
+              "200km/90d": 13,
+              "50km/10d": 16
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 1,
+              "200km/90d": 1,
+              "50km/10d": 1
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 1,
+              "200km/90d": 1,
+              "50km/10d": 1
+            },
+            "m0": 6.0,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.11131077168813018,
+        "share_events_removed": 0.04662074473395228,
+        "share_time_raised": 0.0006413264044511599,
+        "start": "2005-01-01T00:00:00+00:00"
+      }
+    },
+    "SCEDC_30": {
+      "delta_m": 0.1,
+      "mc": 3.0,
+      "n_development_events": 12426,
+      "synthetic": false,
+      "training_and_validation": {
+        "end": "2014-01-01T00:00:00+00:00",
+        "episodes_over_1d": 0,
+        "episodes_over_1h": 6,
+        "hours_raised": 39.89234827344808,
+        "kish": [
+          {
+            "kish_effective_windows": 286.930036254947,
+            "largest_window_share": 0.03066164604626143,
+            "n_windows": 10592,
+            "n_windows_with_events": 4441,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 43.40329164125743,
+            "largest_window_share": 0.09584005737851892,
+            "n_windows": 354,
+            "n_windows_with_events": 354,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 5.3342195214584125,
+            "largest_window_share": 0.27547169811320754,
+            "n_windows": 10592,
+            "n_windows_with_events": 14,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 3.9735755106659876,
+            "largest_window_share": 0.37358490566037733,
+            "n_windows": 354,
+            "n_windows_with_events": 12,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 11154,
+        "n_events_raised": 750,
+        "n_events_removed": 265,
+        "period_hours": 254208.0,
+        "retention": {
+          "b_above_curve": 0.894845118942555,
+          "b_quiet": 1.0579552199362734,
+          "interval_95": [
+            0.27214153121808976,
+            0.3843337953316368
+          ],
+          "interval_95_at_b_above_curve": [
+            0.3594675205516955,
+            0.5051346045074941
+          ],
+          "lower_magnitude": 2.95,
+          "n_above_curve": 486,
+          "n_quiet": 10404,
+          "n_raised": 750,
+          "observed_below": 264,
+          "retention": 0.3237611899373917,
+          "retention_at_b_above_curve": 0.42657284800038126
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 52,
+              "200km/90d": 41,
+              "50km/10d": 57
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 9,
+              "200km/90d": 8,
+              "50km/10d": 9
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 5,
+              "200km/90d": 5,
+              "50km/10d": 5
+            },
+            "m0": 6.5,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.06724045185583648,
+        "share_events_removed": 0.02375829298906222,
+        "share_time_raised": 0.00015692798131234295,
+        "start": "1985-01-01T00:00:00+00:00"
+      },
+      "validation": {
+        "end": "2014-01-01T00:00:00+00:00",
+        "episodes_over_1d": 0,
+        "episodes_over_1h": 1,
+        "hours_raised": 10.913163017830811,
+        "kish": [
+          {
+            "kish_effective_windows": 71.0923181314953,
+            "largest_window_share": 0.09895833333333333,
+            "n_windows": 3287,
+            "n_windows_with_events": 1366,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 11.877375189438387,
+            "largest_window_share": 0.2734375,
+            "n_windows": 110,
+            "n_windows_with_events": 110,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 1.8251923421005547,
+            "largest_window_share": 0.6732673267326733,
+            "n_windows": 3287,
+            "n_windows_with_events": 3,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 1.8251923421005547,
+            "largest_window_share": 0.6732673267326733,
+            "n_windows": 110,
+            "n_windows_with_events": 3,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 3456,
+        "n_events_raised": 229,
+        "n_events_removed": 101,
+        "period_hours": 78888.0,
+        "retention": {
+          "b_above_curve": 1.0126342189881519,
+          "b_quiet": 0.996411906806394,
+          "interval_95": [
+            0.3471017249183356,
+            0.6273614740732504
+          ],
+          "interval_95_at_b_above_curve": [
+            0.3377174203250807,
+            0.6108635975704814
+          ],
+          "lower_magnitude": 2.95,
+          "n_above_curve": 129,
+          "n_quiet": 3227,
+          "n_raised": 229,
+          "observed_below": 100,
+          "retention": 0.46729328130257153,
+          "retention_at_b_above_curve": 0.4548347834753264
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 14,
+              "200km/90d": 13,
+              "50km/10d": 16
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 1,
+              "200km/90d": 1,
+              "50km/10d": 1
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 1,
+              "200km/90d": 1,
+              "50km/10d": 1
+            },
+            "m0": 6.5,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.06626157407407407,
+        "share_events_removed": 0.02922453703703704,
+        "share_time_raised": 0.00013833742797169166,
+        "start": "2005-01-01T00:00:00+00:00"
+      }
+    },
+    "SaltonSea_10": {
+      "delta_m": 0.1,
+      "mc": 1.0,
+      "n_development_events": 41466,
+      "synthetic": false,
+      "training_and_validation": {
+        "end": "2016-01-01T00:00:00+00:00",
+        "episodes_over_1d": 1,
+        "episodes_over_1h": 13,
+        "hours_raised": 139.18606348371213,
+        "kish": [
+          {
+            "kish_effective_windows": 109.5474451582516,
+            "largest_window_share": 0.03618839326585627,
+            "n_windows": 2556,
+            "n_windows_with_events": 2349,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 8.235519720404522,
+            "largest_window_share": 0.2979756879100758,
+            "n_windows": 86,
+            "n_windows_with_events": 86,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 4.31898978911063,
+            "largest_window_share": 0.4244399185336049,
+            "n_windows": 2556,
+            "n_windows_with_events": 58,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 2.9619435812781565,
+            "largest_window_share": 0.485132382892057,
+            "n_windows": 86,
+            "n_windows_with_events": 20,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 39322,
+        "n_events_raised": 5520,
+        "n_events_removed": 2455,
+        "period_hours": 61344.0,
+        "retention": {
+          "b_above_curve": 0.6525399309578597,
+          "b_quiet": 0.8824684840977807,
+          "interval_95": [
+            0.4648614941862939,
+            0.5280352626905613
+          ],
+          "interval_95_at_b_above_curve": [
+            0.7583547917109462,
+            0.8586132446923295
+          ],
+          "lower_magnitude": 1.0,
+          "n_above_curve": 3066,
+          "n_quiet": 33802,
+          "n_raised": 5520,
+          "observed_below": 2454,
+          "retention": 0.49545465624972745,
+          "retention_at_b_above_curve": 0.8069451149417206
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 3,
+              "200km/90d": 2,
+              "50km/10d": 3
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 0,
+              "200km/90d": 0,
+              "50km/10d": 0
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 5,
+              "200km/90d": 3,
+              "50km/10d": 7
+            },
+            "m0": 4.5,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.14037943136157877,
+        "share_events_removed": 0.06243324347693403,
+        "share_time_raised": 0.0022689433927313533,
+        "start": "2009-01-01T00:00:00+00:00"
+      },
+      "validation": {
+        "end": "2016-01-01T00:00:00+00:00",
+        "episodes_over_1d": 0,
+        "episodes_over_1h": 0,
+        "hours_raised": 1.8284738595575618,
+        "kish": [
+          {
+            "kish_effective_windows": 208.22333747939024,
+            "largest_window_share": 0.035780842340663435,
+            "n_windows": 730,
+            "n_windows_with_events": 617,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 22.08755565237936,
+            "largest_window_share": 0.06969809914275066,
+            "n_windows": 25,
+            "n_windows_with_events": 25,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 1.0,
+            "largest_window_share": 1.0,
+            "n_windows": 730,
+            "n_windows_with_events": 1,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 1.0,
+            "largest_window_share": 1.0,
+            "n_windows": 25,
+            "n_windows_with_events": 1,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 2683,
+        "n_events_raised": 40,
+        "n_events_removed": 7,
+        "period_hours": 17520.0,
+        "retention": {
+          "b_above_curve": 0.6800340641901454,
+          "b_quiet": 0.9921046830487211,
+          "interval_95": [
+            0.055468899068673375,
+            0.35025815994288945
+          ],
+          "interval_95_at_b_above_curve": [
+            0.10437521143652724,
+            0.6303252293642485
+          ],
+          "lower_magnitude": 1.0,
+          "n_above_curve": 33,
+          "n_quiet": 2643,
+          "n_raised": 40,
+          "observed_below": 7,
+          "retention": 0.14852179326985238,
+          "retention_at_b_above_curve": 0.27346970489692835
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 0,
+              "200km/90d": 0,
+              "50km/10d": 0
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 0,
+              "200km/90d": 0,
+              "50km/10d": 0
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 0,
+              "200km/90d": 0,
+              "50km/10d": 0
+            },
+            "m0": 4.5,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.014908684308609765,
+        "share_events_removed": 0.002609019754006709,
+        "share_time_raised": 0.00010436494632177865,
+        "start": "2014-01-01T00:00:00+00:00"
+      }
+    },
+    "SanJac_10": {
+      "delta_m": 0.1,
+      "mc": 1.0,
+      "n_development_events": 16891,
+      "synthetic": false,
+      "training_and_validation": {
+        "end": "2016-01-01T00:00:00+00:00",
+        "episodes_over_1d": 0,
+        "episodes_over_1h": 2,
+        "hours_raised": 32.651728299571914,
+        "kish": [
+          {
+            "kish_effective_windows": 830.1034717568086,
+            "largest_window_share": 0.01984361653196662,
+            "n_windows": 2556,
+            "n_windows_with_events": 2520,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 68.7814309882644,
+            "largest_window_share": 0.04310401471844405,
+            "n_windows": 86,
+            "n_windows_with_events": 86,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 2.1883201376177137,
+            "largest_window_share": 0.6444444444444445,
+            "n_windows": 2556,
+            "n_windows_with_events": 27,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 1.9549798049453255,
+            "largest_window_share": 0.6857142857142857,
+            "n_windows": 86,
+            "n_windows_with_events": 21,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 15219,
+        "n_events_raised": 515,
+        "n_events_removed": 315,
+        "period_hours": 61344.0,
+        "retention": {
+          "b_above_curve": 0.9226427834425309,
+          "b_quiet": 1.0863457227268793,
+          "interval_95": [
+            0.584759565819399,
+            0.9094818078985939
+          ],
+          "interval_95_at_b_above_curve": [
+            0.7773653016906433,
+            1.199343648084451
+          ],
+          "lower_magnitude": 1.0,
+          "n_above_curve": 198,
+          "n_quiet": 14704,
+          "n_raised": 515,
+          "observed_below": 317,
+          "retention": 0.7284715866560206,
+          "retention_at_b_above_curve": 0.9644547957283883
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 1,
+              "200km/90d": 1,
+              "50km/10d": 1
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 0,
+              "200km/90d": 0,
+              "50km/10d": 0
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 2,
+              "200km/90d": 2,
+              "50km/10d": 2
+            },
+            "m0": 4.5,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.033839279847558974,
+        "share_events_removed": 0.02069781194559432,
+        "share_time_raised": 0.0005322725661771634,
+        "start": "2009-01-01T00:00:00+00:00"
+      },
+      "validation": {
+        "end": "2016-01-01T00:00:00+00:00",
+        "episodes_over_1d": 0,
+        "episodes_over_1h": 0,
+        "hours_raised": 1.6643871431369917,
+        "kish": [
+          {
+            "kish_effective_windows": 553.5669877611801,
+            "largest_window_share": 0.004639025804581038,
+            "n_windows": 730,
+            "n_windows_with_events": 716,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 23.67184853966302,
+            "largest_window_share": 0.060307335459553496,
+            "n_windows": 25,
+            "n_windows_with_events": 25,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 3.0,
+            "largest_window_share": 0.3333333333333333,
+            "n_windows": 730,
+            "n_windows_with_events": 3,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 3.0,
+            "largest_window_share": 0.3333333333333333,
+            "n_windows": 25,
+            "n_windows_with_events": 3,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 3449,
+        "n_events_raised": 11,
+        "n_events_removed": 3,
+        "period_hours": 17520.0,
+        "retention": {
+          "b_above_curve": 0.5733260487171642,
+          "b_quiet": 1.1427227723311901,
+          "interval_95": [
+            0.07197252963003065,
+            1.4095743363144146
+          ],
+          "interval_95_at_b_above_curve": [
+            0.1894579851465851,
+            3.547675785872825
+          ],
+          "lower_magnitude": 1.0,
+          "n_above_curve": 8,
+          "n_quiet": 3438,
+          "n_raised": 11,
+          "observed_below": 3,
+          "retention": 0.3559393908234787,
+          "retention_at_b_above_curve": 0.9208740275946702
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 0,
+              "200km/90d": 0,
+              "50km/10d": 0
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 0,
+              "200km/90d": 0,
+              "50km/10d": 0
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 0,
+              "200km/90d": 0,
+              "50km/10d": 0
+            },
+            "m0": 4.5,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.0031893302406494637,
+        "share_events_removed": 0.0008698173383589446,
+        "share_time_raised": 9.499926616078719e-05,
+        "start": "2014-01-01T00:00:00+00:00"
+      }
+    },
+    "WHITE_06": {
+      "delta_m": 0.1,
+      "mc": 0.6,
+      "n_development_events": 34556,
+      "synthetic": false,
+      "training_and_validation": {
+        "end": "2017-01-01T00:00:00+00:00",
+        "episodes_over_1d": 2,
+        "episodes_over_1h": 7,
+        "hours_raised": 188.95139450487795,
+        "kish": [
+          {
+            "kish_effective_windows": 877.1116791916132,
+            "largest_window_share": 0.016532756489493202,
+            "n_windows": 2922,
+            "n_windows_with_events": 2916,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 73.74469117176054,
+            "largest_window_share": 0.04434487021013597,
+            "n_windows": 98,
+            "n_windows_with_events": 98,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 3.84798213554424,
+            "largest_window_share": 0.4438877755511022,
+            "n_windows": 2922,
+            "n_windows_with_events": 30,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 2.177743377150404,
+            "largest_window_share": 0.6182364729458918,
+            "n_windows": 98,
+            "n_windows_with_events": 21,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 32360,
+        "n_events_raised": 1740,
+        "n_events_removed": 998,
+        "period_hours": 70128.0,
+        "retention": {
+          "b_above_curve": 0.8173909696478543,
+          "b_quiet": 0.9456713724137035,
+          "interval_95": [
+            0.6138665519543266,
+            0.776119613557036
+          ],
+          "interval_95_at_b_above_curve": [
+            0.7883478148233837,
+            0.9930063644384489
+          ],
+          "lower_magnitude": 0.6,
+          "n_above_curve": 736,
+          "n_quiet": 30620,
+          "n_raised": 1740,
+          "observed_below": 1004,
+          "retention": 0.6900816972549477,
+          "retention_at_b_above_curve": 0.8845612988304827
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 2,
+              "200km/90d": 2,
+              "50km/10d": 2
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 0,
+              "200km/90d": 0,
+              "50km/10d": 0
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 7,
+              "200km/90d": 6,
+              "50km/10d": 7
+            },
+            "m0": 4.1,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.05377008652657602,
+        "share_events_removed": 0.030840543881334982,
+        "share_time_raised": 0.00269437877174421,
+        "start": "2009-01-01T00:00:00+00:00"
+      },
+      "validation": {
+        "end": "2017-01-01T00:00:00+00:00",
+        "episodes_over_1d": 1,
+        "episodes_over_1h": 2,
+        "hours_raised": 113.69170978033799,
+        "kish": [
+          {
+            "kish_effective_windows": 357.144036034282,
+            "largest_window_share": 0.038734433825658846,
+            "n_windows": 1096,
+            "n_windows_with_events": 1095,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 30.257065721303253,
+            "largest_window_share": 0.09918911091804228,
+            "n_windows": 37,
+            "n_windows_with_events": 37,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 1.8349281060488625,
+            "largest_window_share": 0.7088,
+            "n_windows": 1096,
+            "n_windows_with_events": 11,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 1.0260677014244775,
+            "largest_window_share": 0.9872,
+            "n_windows": 37,
+            "n_windows_with_events": 7,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 13812,
+        "n_events_raised": 997,
+        "n_events_removed": 625,
+        "period_hours": 26304.0,
+        "retention": {
+          "b_above_curve": 0.9645132304404745,
+          "b_quiet": 1.0302816849963434,
+          "interval_95": [
+            0.5633797720360683,
+            0.7770515099506864
+          ],
+          "interval_95_at_b_above_curve": [
+            0.6368266019534252,
+            0.8759742013612627
+          ],
+          "lower_magnitude": 0.6,
+          "n_above_curve": 366,
+          "n_quiet": 12815,
+          "n_raised": 997,
+          "observed_below": 631,
+          "retention": 0.6611748907623146,
+          "retention_at_b_above_curve": 0.7463479515775612
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 1,
+              "200km/90d": 1,
+              "50km/10d": 1
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 0,
+              "200km/90d": 0,
+              "50km/10d": 0
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 2,
+              "200km/90d": 2,
+              "50km/10d": 2
+            },
+            "m0": 4.1,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.07218360845641471,
+        "share_events_removed": 0.04525050680567622,
+        "share_time_raised": 0.004322221326807253,
+        "start": "2014-01-01T00:00:00+00:00"
+      }
+    },
+    "synthetic_California_25": {
+      "delta_m": 0.1,
+      "mc": 2.5,
+      "n_development_events": 56916,
+      "synthetic": true,
+      "training_and_validation": {
+        "end": "2007-01-01T00:00:00+00:00",
+        "episodes_over_1d": 1,
+        "episodes_over_1h": 11,
+        "hours_raised": 84.61845226641526,
+        "kish": [
+          {
+            "kish_effective_windows": 6717.8243260878,
+            "largest_window_share": 0.0004811768210251358,
+            "n_windows": 9496,
+            "n_windows_with_events": 9158,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 306.1510070679358,
+            "largest_window_share": 0.004743028664390624,
+            "n_windows": 317,
+            "n_windows_with_events": 317,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 35.48160535117057,
+            "largest_window_share": 0.07766990291262135,
+            "n_windows": 9496,
+            "n_windows_with_events": 59,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 33.67936507936508,
+            "largest_window_share": 0.07766990291262135,
+            "n_windows": 317,
+            "n_windows_with_events": 54,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 43643,
+        "n_events_raised": 171,
+        "n_events_removed": 103,
+        "period_hours": 227904.0,
+        "retention": {
+          "b_above_curve": 1.0897426114177546,
+          "b_quiet": 1.039794334849628,
+          "interval_95": [
+            0.6737921394166624,
+            1.3920999114591974
+          ],
+          "interval_95_at_b_above_curve": [
+            0.6238023743117513,
+            1.2929499123489883
+          ],
+          "lower_magnitude": 2.5,
+          "n_above_curve": 68,
+          "n_quiet": 43472,
+          "n_raised": 171,
+          "observed_below": 103,
+          "retention": 0.9665309549134152,
+          "retention_at_b_above_curve": 0.8962985882608998
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 112,
+              "200km/90d": 100,
+              "50km/10d": 115
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 11,
+              "200km/90d": 11,
+              "50km/10d": 11
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 11,
+              "200km/90d": 11,
+              "50km/10d": 11
+            },
+            "m0": 6.0,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.00391815411406182,
+        "share_events_removed": 0.0023600577412185232,
+        "share_time_raised": 0.0003712898951594323,
+        "start": "1981-01-01T00:00:00+00:00"
+      },
+      "validation": {
+        "end": "2007-01-01T00:00:00+00:00",
+        "episodes_over_1d": 0,
+        "episodes_over_1h": 3,
+        "hours_raised": 17.48535701565561,
+        "kish": [
+          {
+            "kish_effective_windows": 2317.419762320286,
+            "largest_window_share": 0.001405998928762721,
+            "n_windows": 3287,
+            "n_windows_with_events": 3162,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 105.78762438400753,
+            "largest_window_share": 0.013524370648098553,
+            "n_windows": 110,
+            "n_windows_with_events": 110,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 16.40909090909091,
+            "largest_window_share": 0.13157894736842105,
+            "n_windows": 3287,
+            "n_windows_with_events": 25,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 15.695652173913043,
+            "largest_window_share": 0.13157894736842105,
+            "n_windows": 110,
+            "n_windows_with_events": 24,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 14936,
+        "n_events_raised": 58,
+        "n_events_removed": 38,
+        "period_hours": 78888.0,
+        "retention": {
+          "b_above_curve": 1.1280376153331226,
+          "b_quiet": 1.0399860456714283,
+          "interval_95": [
+            0.6470338758187905,
+            2.3102952305760427
+          ],
+          "interval_95_at_b_above_curve": [
+            0.564108149600743,
+            2.034311784016052
+          ],
+          "lower_magnitude": 2.5,
+          "n_above_curve": 20,
+          "n_quiet": 14878,
+          "n_raised": 58,
+          "observed_below": 38,
+          "retention": 1.208049162620746,
+          "retention_at_b_above_curve": 1.058731720676833
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 40,
+              "200km/90d": 36,
+              "50km/10d": 40
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 3,
+              "200km/90d": 3,
+              "50km/10d": 3
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 3,
+              "200km/90d": 3,
+              "50km/10d": 3
+            },
+            "m0": 6.0,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.003883235136582753,
+        "share_events_removed": 0.002544188537761114,
+        "share_time_raised": 0.00022164786806175347,
+        "start": "1998-01-01T00:00:00+00:00"
+      }
+    },
+    "synthetic_incomplete_California_25": {
+      "delta_m": 0.1,
+      "mc": 2.5,
+      "n_development_events": 56266,
+      "synthetic": true,
+      "training_and_validation": {
+        "end": "2007-01-01T00:00:00+00:00",
+        "episodes_over_1d": 1,
+        "episodes_over_1h": 11,
+        "hours_raised": 84.59435824161483,
+        "kish": [
+          {
+            "kish_effective_windows": 6736.7604024902275,
+            "largest_window_share": 0.00048676463770803394,
+            "n_windows": 9496,
+            "n_windows_with_events": 9155,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 306.29983358852394,
+            "largest_window_share": 0.004798108571693477,
+            "n_windows": 317,
+            "n_windows_with_events": 317,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 26.133333333333333,
+            "largest_window_share": 0.07142857142857142,
+            "n_windows": 9496,
+            "n_windows_with_events": 27,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 23.058823529411764,
+            "largest_window_share": 0.10714285714285714,
+            "n_windows": 317,
+            "n_windows_with_events": 26,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 43142,
+        "n_events_raised": 60,
+        "n_events_removed": 28,
+        "period_hours": 227904.0,
+        "retention": {
+          "b_above_curve": 1.0690325708387747,
+          "b_quiet": 1.035627891764687,
+          "interval_95": [
+            0.39510918427198866,
+            1.2803702731429016
+          ],
+          "interval_95_at_b_above_curve": [
+            0.3754172380314825,
+            1.2204150700507261
+          ],
+          "lower_magnitude": 2.5,
+          "n_above_curve": 32,
+          "n_quiet": 43082,
+          "n_raised": 60,
+          "observed_below": 28,
+          "retention": 0.7139568793668893,
+          "retention_at_b_above_curve": 0.6794952193198768
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 112,
+              "200km/90d": 100,
+              "50km/10d": 115
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 11,
+              "200km/90d": 11,
+              "50km/10d": 11
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 11,
+              "200km/90d": 11,
+              "50km/10d": 11
+            },
+            "m0": 6.0,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.0013907561077372399,
+        "share_events_removed": 0.0006490195169440452,
+        "share_time_raised": 0.00037118417509835204,
+        "start": "1981-01-01T00:00:00+00:00"
+      },
+      "validation": {
+        "end": "2007-01-01T00:00:00+00:00",
+        "episodes_over_1d": 0,
+        "episodes_over_1h": 3,
+        "hours_raised": 17.47918384001241,
+        "kish": [
+          {
+            "kish_effective_windows": 2324.459482419905,
+            "largest_window_share": 0.0014193984454207503,
+            "n_windows": 3287,
+            "n_windows_with_events": 3161,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 105.93331668537142,
+            "largest_window_share": 0.013112538019601216,
+            "n_windows": 110,
+            "n_windows_with_events": 110,
+            "window_days": 30.0
+          }
+        ],
+        "kish_removed": [
+          {
+            "kish_effective_windows": 13.0,
+            "largest_window_share": 0.07692307692307693,
+            "n_windows": 3287,
+            "n_windows_with_events": 13,
+            "window_days": 1.0
+          },
+          {
+            "kish_effective_windows": 13.0,
+            "largest_window_share": 0.07692307692307693,
+            "n_windows": 110,
+            "n_windows_with_events": 13,
+            "window_days": 30.0
+          }
+        ],
+        "n_events": 14795,
+        "n_events_raised": 21,
+        "n_events_removed": 13,
+        "period_hours": 78888.0,
+        "retention": {
+          "b_above_curve": 1.1207599532987151,
+          "b_quiet": 1.0363526740597369,
+          "interval_95": [
+            0.4609155285086319,
+            3.630805466952061
+          ],
+          "interval_95_at_b_above_curve": [
+            0.4046418088092752,
+            3.2332406806889833
+          ],
+          "lower_magnitude": 2.5,
+          "n_above_curve": 8,
+          "n_quiet": 14774,
+          "n_raised": 21,
+          "observed_below": 13,
+          "retention": 1.262172024231156,
+          "retention_at_b_above_curve": 1.1166269321392064
+        },
+        "sequences": [
+          {
+            "by_rule": {
+              "100km/30d": 40,
+              "200km/90d": 36,
+              "50km/10d": 40
+            },
+            "m0": 5.0,
+            "threshold": "M>=5"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 3,
+              "200km/90d": 3,
+              "50km/10d": 3
+            },
+            "m0": 6.0,
+            "threshold": "M>=6"
+          },
+          {
+            "by_rule": {
+              "100km/30d": 3,
+              "200km/90d": 3,
+              "50km/10d": 3
+            },
+            "m0": 6.0,
+            "threshold": "M>=Mc+3.5"
+          }
+        ],
+        "share_events_raised": 0.0014193984454207503,
+        "share_events_removed": 0.0008786752281176073,
+        "share_time_raised": 0.00022156961565779852,
+        "start": "1998-01-01T00:00:00+00:00"
+      }
+    }
+  },
+  "earthquakenpp_commit": "26d18048e1ca8ff2b02c7016b993de48ed0760f5",
+  "mc_law": {
+    "citation": "Helmstetter, A., Kagan, Y. Y. & Jackson, D. D. (2006). Comparison of short-term and time-independent earthquake forecast models for southern California. BSSA 96(1), 90-106.",
+    "decay": 0.75,
+    "notes": "Mc(t) = Mm - 4.5 - 0.75*log10(t), t in days. Fitted to southern Californian sequences; applying it to another network is an assumption, not a measurement, and should be said out loud wherever it is done.",
+    "offset": 4.5
+  },
+  "overlap": [
+    {
+      "end": "2016-01-01T00:00:00+00:00",
+      "found_in": "SanJac_10",
+      "n_events": 26624,
+      "of": "WHITE_06",
+      "share": 0.2614933894230769,
+      "start": "2009-01-01T00:00:00+00:00"
+    },
+    {
+      "end": "2016-01-01T00:00:00+00:00",
+      "found_in": "WHITE_06",
+      "n_events": 15219,
+      "of": "SanJac_10",
+      "share": 0.457980156383468,
+      "start": "2009-01-01T00:00:00+00:00"
+    },
+    {
+      "end": "2007-01-01T00:00:00+00:00",
+      "found_in": "ComCat_25",
+      "n_events": 29570,
+      "of": "SCEDC_25",
+      "share": 0.8522150828542442,
+      "start": "1985-01-01T00:00:00+00:00"
+    }
+  ],
+  "protocol": "development periods only; no model fitted or scored",
+  "synthetic_ground_truth": {
+    "label": "synthetic",
+    "n_above_curve_raised": 68,
+    "n_above_curve_raised_removed": 36,
+    "n_below_helmstetter": 103,
+    "n_both": 75,
+    "n_events": 43643,
+    "n_removed_upstream": 501,
+    "relative_retention_true": 0.5776699029126213,
+    "share_kept_above_curve": 0.47058823529411764,
+    "share_kept_below_curve": 0.27184466019417475,
+    "share_removed_upstream": 0.011479504158742524
+  }
+}

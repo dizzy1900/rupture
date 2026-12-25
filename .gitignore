@@ -53,6 +53,9 @@ htmlcov/
 !/data/interim/**/provenance.json
 !/data/interim/**/*.provenance.json
 /data/catalogs/
+# ComCat slices behind the completeness-field checks: mostly regional networks' records, with no
+# redistribution grant found. They belong in data/raw/completeness/ (ignored above), never here.
+/tests/fixtures/completeness/*.geojson*
 /data/forecasts/
 # ETAS fits are outputs of the dvc.yaml `fit_etas` stages (DVC-tracked, not git-tracked).
 # The fitted parameters are published for review in docs/ETAS_BASELINE.md.

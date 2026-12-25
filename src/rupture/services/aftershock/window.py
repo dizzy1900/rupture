@@ -36,6 +36,7 @@ import numpy as np
 import numpy.typing as npt
 
 from rupture.domain import Catalog, Region
+from rupture.domain.geodesy import EARTH_RADIUS_KM, great_circle_km
 
 # Wells & Coppersmith (1994) Table 2A, subsurface rupture length, all slip types:
 # log10(RLD / km) = -2.44 + 0.59 * M
@@ -45,7 +46,6 @@ ZONE_MULTIPLIER = 1.5
 MIN_RADIUS_KM = 20.0
 MAX_RADIUS_KM = 600.0
 
-EARTH_RADIUS_KM = 6371.0088  # IUGG mean radius
 ZONE_VERTICES = 72  # 5-degree steps: the polygon is within 0.1 % of the circle it approximates
 
 
@@ -63,14 +63,11 @@ def aftershock_zone_radius_km(magnitude: float) -> float:
 def epicentral_distance_km(
     lat0: float, lon0: float, lats: npt.ArrayLike, lons: npt.ArrayLike
 ) -> npt.NDArray[np.float64]:
-    """Great-circle distance on a sphere from ``(lat0, lon0)`` to each ``(lat, lon)``, in km."""
-    phi0 = math.radians(lat0)
-    phi = np.radians(np.asarray(lats, dtype=np.float64))
-    dphi = phi - phi0
-    dlam = np.radians(np.asarray(lons, dtype=np.float64) - lon0)
-    a = np.sin(dphi / 2.0) ** 2 + math.cos(phi0) * np.cos(phi) * np.sin(dlam / 2.0) ** 2
-    out: npt.NDArray[np.float64] = 2.0 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0)))
-    return out
+    """Great-circle distance in km from ``(lat0, lon0)`` to each ``(lat, lon)``.
+
+    :func:`~rupture.domain.geodesy.great_circle_km` with latitude first, as this package orders it.
+    """
+    return great_circle_km(lon0, lat0, lons, lats)
 
 
 def zone_polygon(

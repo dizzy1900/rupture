@@ -177,7 +177,7 @@ weighted by three factors and the third is the one that moves things:
 | #3 completeness as a field, Mc(x,t) | medium-high | high — four lines stalled on it | high, with one caveat (§ T2 depends on station metadata this repository does not ingest) | **T2** |
 | measurement layer (synthesis § "The measurement problem"; parts of #4) | high | medium-high | very high — the alarm-forecast class is a gap in the field's own open toolchain | **T3** |
 | #2 adjudicate Bletery & Nocquet | high (as adjudication; the verdict itself is likely negative) | medium-high — the reusable product is the detectability harness | medium — needs a geodesist, the scarcest profile, and one data-access question is unresolved | **T4** |
-| #5 beat ETAS-I, not ETAS | high (most likely a negative) | high either way | very high — datasets, splits, harness and both baselines are permissively licensed | **T5** |
+| #5 beat ETAS-I, not ETAS | high (most likely a negative) | high either way | very high — splits, harness and both baselines are permissively licensed; the datasets can be downloaded, and only one may be redistributed | **T5** |
 | #7 residual non-cascading foreshocks | medium | high — would unify the foreshock and slow-slip literatures | medium-high | **T6** |
 | #6 prospective Cascadia slow-slip timing | medium | high — the only prospective test of the transferred lab result | medium-high — labels and stream are public and update themselves | **T7** |
 | #8 global reanalysis from 4.3 billion picks | medium-high | very high — the ERA5-shaped public good | **medium, not high** — see below | **T8**, staged regionally first |
@@ -376,8 +376,13 @@ engineering tail. Path C for the pipeline and the station-metadata ingestion. Pa
 the detection-probability models, which are ordinary supervised learning on pick residuals.
 
 **Depends on.** T1 in one direction only: the "across catalogue versions" test needs versioned
-catalogues, which is what T1's store provides. The catalogue-derived Mc estimate can start
-immediately using `pipelines/completeness.py`, which exists.
+catalogues, which is what T1's store provides.
+
+**Where it stands (2026-12-24).** The catalogue-derived version is built
+([ADR-0074](adr/0074-catalogue-derived-completeness-field.md)) and nothing reads it yet. Held out in
+time against one regional Mc it helped in California in 2017, the only dense slice tried; Nepal and
+Türkiye have no usable field. The success criterion above is untested, and the station-metadata
+version is unbuilt.
 
 **Known gap, stated.** ADR-0060 records it and it is the honest weakness of this track: the Mc(x, t)
 construction needs station metadata, pick residuals and noise power spectra that Rupture does not
@@ -489,6 +494,18 @@ pre-registered protocol, so each side's analysis is a demonstration rather than 
 > few events can decide anything has not been shown, and whether either side has since examined them
 > was not checked.
 
+> **Note, 2026-12-24 ([draft protocol](GNSS_PRECURSOR_PROTOCOL.md), not registered, not reviewed by a
+> geodesist).** So few events can give a bound, but would rarely decide anything. SYNTHETIC precursors
+> were added to two quiet years of real NGL five-minute noise at five unseen events. Fitting the moment
+> and a network-wide shift together, the stack detects an average precursor of about Mw 6.3 to 6.4 with
+> 80 % power at a 5 % false-alarm rate. At a 1 % rate it detects the published size (Mw 6.3) 12 to 22 %
+> of the time, or 3 to 11 % with the threshold at the safe end of its uncertainty, as that protocol
+> requires. The protocol recommends not running the test on the events that exist now.
+>
+> Myanmar 2025 and Kamchatka 2025 add almost nothing. They have 7 and 8 listed five-minute stations
+> within 500 km, and 0.27 % and 0.26 % of the weight if every station were equally noisy. The events
+> that matter are Hyuga-nada 2024, Hualien 2024, Cape Mendocino 2024, Aomori 2025 and Sand Point 2025.
+
 **Who came closest, and where they stopped.** Bletery & Nocquet (Science 2023; Seismica 2025)
 [`contested`, leaning `rebutted`] concede that the signal disappears under common-mode filtering but
 argue the filter removes real tectonic signal, and put the noise explanation below 1 %. Bradley &
@@ -513,6 +530,10 @@ argument into a measurement.
 > with no distance cut-off, 93 % at 200 km, 97.3 % at 329 km). It is not a detection rate for
 > signals injected into real noise.
 
+> **Note, 2026-12-24.** The authors' reply holds more evidence than the paragraph above gives, for and
+> against the claim: a floor of Mw 5.6, a second noise test, and one withdrawn interpretation. It is
+> summarised in [RESEARCH_LANDSCAPE.md](RESEARCH_LANDSCAPE.md) § 3.7.
+
 **What Rupture builds.** A pre-registered adversarial re-analysis: both pipelines reproduced end to
 end; synthetic near-field preslip (Mw 5.5–7, 1–48 h) injected into real NGL and, where licensing
 permits, GEONET series through realistic Green's functions; recovery scored under multiple denoisers
@@ -527,6 +548,13 @@ threshold curve — minimum detectable precursory moment against lead time and s
 a verdict carrying a false-positive rate estimated from shuffled-origin-time nulls. Ideally, a
 protocol that both original groups endorse before results are seen. That last clause is the whole
 point of the track: a project trusted to referee is worth more than a project trusted to model.
+
+> **Proposed, 2026-12-24, for this roadmap's owner to decide.** The
+> [draft protocol](GNSS_PRECURSOR_PROTOCOL.md) suggests two conditions to add before any unseen event is
+> opened, beside the geodesist. First, the null from shifted origin times holds its false-alarm rate
+> when each quiet year is tested against the others: with one year per threshold, matched by season and
+> time of day, a nominal 1 % test really ran at 0.2 % or 6.7 %. Second, a named second position solution
+> uses no data from after the origin time. The criterion above is unchanged until the owner decides.
 
 **Failure criterion (abandon).** Inverted, and deliberately so. If the signal survives independent
 processing, survives exclusion of the three dominant events, and reproduces on the post-2023 events
@@ -547,6 +575,9 @@ start; see below.
 harness exists (`rupture.geodesy`, ADR-0076 proposed, [DETECTABILITY.md](DETECTABILITY.md)):
 injection–recovery on real NGL noise for one hypothetical fault, not pre-registered and not reviewed
 by a geodesist. It has no learned denoiser and does not stack earthquakes.
+
+A [draft protocol](GNSS_PRECURSOR_PROTOCOL.md) for the stacked claim itself exists too, with its power
+calculation. It is not registered, not reviewed, and recommends waiting.
 
 **Who can work on it.** Path B, specifically a geodesist, and this is the scarcest profile in the
 project. The review recommends recruiting deliberately, ideally by co-authoring with participants
@@ -591,8 +622,11 @@ survives is the first real machine-learning forecasting result in this field.
 
 For the seismologist: this is the track where the ML community's own tools are turned on its own
 strongest claim, and the expected outcome is that the claim does not survive. For the ML researcher:
-this is the track that starts on day one, because the datasets, the splits, the harness and both
-baselines are already permissively licensed and downloadable.
+this is the track that starts on day one, because the splits, the harness and both baselines are
+permissively licensed and the datasets can be downloaded. The data are not all free to pass on: of
+the benchmark's files only WHITE carries an explicit redistribution grant.
+[`DENSE_BENCHMARK.md`](DENSE_BENCHMARK.md) has the licence of each file, the download command, and a
+count of where ETAS-I and ETAS can differ.
 
 **Why now, and not before.** ETAS-I has existed since 2021 under an MIT licence and **no
 machine-learning paper has ever used it as the comparator**. That sentence is the whole opening.
@@ -1063,7 +1097,7 @@ than about failing to predict.
 
 **A parallel benchmark of the arms CSEP already scores.** The architect's pre-review thesis
 proposed a continuously-running Rupture leaderboard as the contributor magnet, and the review
-contradicts it: pyCSEP (BSD-3), floatCSEP (BSD-3), EarthquakeNPP (MIT) and the CSEP California
+contradicts it: pyCSEP (BSD-3), floatCSEP (BSD-3), EarthquakeNPP (code MIT) and the CSEP California
 archive (56.4 GB, CC BY 4.0) exist and are permissively licensed, and extending them buys the
 adjudication Rupture needs while forking them buys isolation. The 2024 Delphi elicitation of 20
 experts found 74 % agreeing that a model is ready when tested by a third party such as CSEP and

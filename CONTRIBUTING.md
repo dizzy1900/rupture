@@ -699,10 +699,11 @@ the next one starts. A `qa-reviewer` finding is fixed before the next merge.
 Credentials go in `.env`, never committed, loaded with python-dotenv; nothing is required for the
 offline suite. See `docs/CREDENTIALS.md` and `docs/DATA_SOURCES.md`.
 
-**Interoperate; do not compete.** pyCSEP, floatCSEP, EarthquakeNPP, SeisBench and the CSEP
-archives exist and are permissively licensed. Extending them buys credibility with exactly the
-people whose adjudication Rupture needs; forking them buys isolation. If a scorer you write here is
-useful outside Rupture, upstream it.
+**Interoperate; do not compete.** pyCSEP, floatCSEP, EarthquakeNPP (code only: most of its data
+carries no redistribution grant, ADR-0075), SeisBench and the CSEP archives exist and are
+permissively licensed. Extending them buys credibility with exactly the people whose adjudication
+Rupture needs; forking them buys isolation. If a scorer you write here is useful outside Rupture,
+upstream it.
 
 **Licence.** By contributing you agree your work is licensed under Apache-2.0 (see [LICENSE](LICENSE)).
 

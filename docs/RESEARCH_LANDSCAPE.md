@@ -295,9 +295,10 @@ showed the earlier generation failed. That gap is a well-scoped opening, not a c
 temporal information gains over USGS forecasts for the Ridgecrest and Puerto Rico sequences and that
 generative neural point processes underperform in catalogue-based evaluation.
 
-**Open code and data.** EarthquakeNPP (MIT) — datasets, splits, ETAS baseline and five model
-wrappers. RECAST is under a **UC Santa Cruz Noncommercial licence**: reimplement, do not vendor.
-FusionEarthquake has **no licence at all** (§ 9.7).
+**Open code and data.** EarthquakeNPP (code MIT) — splits, ETAS baseline, five model wrappers, and
+datasets that carry their own terms (`DENSE_BENCHMARK.md` § 2). RECAST is under a **UC Santa Cruz
+Noncommercial licence**: reimplement, do not vendor. FusionEarthquake has **no licence at all**
+(§ 9.7).
 
 **Status.** `rebutted` for off-the-shelf neural point processes; `contested`, leaning promising, for
 magnitude-marked long-memory hybrids. The decisive experiment is cheap and nobody has run it: score
@@ -476,6 +477,28 @@ group has replicated the positive result.
 > the existence of such a phase. The reply also enlarges the stack to 109 earthquakes and 5,015
 > stations, through 2024-01-01.
 
+> **Note, 2026-12-24.** Further points from the same reply, each read in its text:
+>
+> - Its first page gives 31 December 2024 as the publication date, in volume 3(2) of 2024. Crossref
+>   dates it 2 January 2025.
+> - The authors allow that common-mode noise may explain part of the signal, but say the rest cannot be
+>   smaller than about Mw 5.6 (the full signal is Mw 6.3).
+> - They withdraw one 2023 interpretation: the oscillation in the day before Tohoku is not unusual, and
+>   they now attribute it to noise shared by the network.
+> - The general shape of the stack survives removing any single event. Removing the three heaviest, which
+>   weakens it strongly, also removes 39.3 % of the expected signal.
+> - Two noise tests use r, the last point of the stack's moving average over its earlier maximum, and n,
+>   the number of steadily rising points at its end. The 2023 test, on random time windows, gives r at
+>   or above the published 1.82 in 0.3 % of stacks, and r with n ≥ 23 in 0.03 %. A second test, with
+>   100,000 phase-shuffled stacks, gives 0.2 % and 0.02 %.
+>
+> The random-window rates should be rebuilt before they are reused. In the authors' `make_test_1.py`
+> (Zenodo 8064086) the per-station array is created once per earthquake, so a station missing from one
+> window appears to keep its values from an earlier one. The script was read, not run, and the size of
+> the effect is unknown. The phase-shuffled test does not use that array.
+>
+> The critics' 2024 post counts 110 events in the enlarged stack, not 109. The reason is not known.
+
 **Net position:** unresolved, leaning negative. It is also the single most tractable open dispute in
 precursor science, because **both sides released full code and data** and four new M 7.5+ events
 (Kahramanmaraş 2023, Noto 2024, Hyuga-nada 2024, Kamchatka 2025 M 8.8, Myanmar 2025 M 7.7) are
@@ -487,6 +510,15 @@ station density. Nobody has published one.
 > list (Zenodo record 11198744, file `scardec_2000_2024.txt`), so they are not out of sample. Of the
 > five events named (not four), only Hyuga-nada 2024 (Mw 7.1 in ComCat, not M 7.5+), Myanmar 2025
 > and Kamchatka 2025 come after that list ends on 2024-01-01.
+
+> **Note, 2026-12-24.** Of those three only Hyuga-nada 2024 has many stations: 449 listed five-minute
+> stations within 500 km, against 7 for Myanmar 2025 and 8 for Kamchatka 2025. A power calculation with
+> SYNTHETIC precursors in two quiet years of real noise finds that the events since 2024-01-01 would
+> give a 95 % upper bound of about Mw 6.2 to 6.3 if there is no precursor, but would detect the published
+> size only 3 to 22 % of the time at a 1 % false-alarm rate. It is a draft, not registered and not
+> reviewed by a geodesist: [GNSS_PRECURSOR_PROTOCOL.md](GNSS_PRECURSOR_PROTOCOL.md). It covers one stack
+> and one time shape, and is not the injection-recovery curve against lead time and station density
+> described above.
 
 **What geodesy does show.** Weeks-to-months-scale slow slip before *some* subduction earthquakes is
 not disputed: Tohoku 2011 (Kato et al. 2012, Science; Ito et al. 2013) [`replicated`], Iquique 2014
@@ -1328,7 +1360,7 @@ them. Maturity reflects the state at survey (2026-09-04) and should be re-checke
 |---|---|---|---|---|
 | [pyCSEP](https://github.com/cseptesting/pycsep) | library | BSD-3-Clause | v0.8.0; 66 stars, ~740 commits | mature, community standard; **repository moved from `SCECcode/pycsep`** |
 | [floatCSEP](https://github.com/cseptesting/floatcsep) | experiment runner | BSD-3-Clause | v0.5.1; ~475 commits; JOSS 2026 | young but official for new CSEP experiments |
-| [EarthquakeNPP](https://github.com/ss15859/EarthquakeNPP) | benchmark + datasets | MIT | 7 California catalogues 1971–2021, Mc 0.6–3.0, 12k–128k training events | published (TMLR 2026), single group, active; no model-plugin interface |
+| [EarthquakeNPP](https://github.com/ss15859/EarthquakeNPP) | benchmark + datasets | code MIT; data per file (`DENSE_BENCHMARK.md` § 2) | 7 California catalogues 1971–2021, Mc 0.6–3.0, 12k–128k training events | published (TMLR 2026), single group, active; no model-plugin interface |
 | [lmizrahi/etas](https://github.com/lmizrahi/etas) | ETAS + ETAS-I implementation | MIT | 102 stars, 33 forks, 351 commits | mature research code; the reference ETAS in EarthquakeNPP and QuakeGen |
 | [opensha-oaf](https://github.com/opensha/opensha-oaf) | operational forecast code | CC0-1.0 | 659 commits; operational since Aug 2018 | production at USGS |
 | [CSEP California next-day benchmark](https://zenodo.org/records/15076187) | forecast archive | CC BY 4.0 | 56.4 GB; 25 models; >50,000 daily forecasts; 571 M ≥ 3.95 targets, 2007–2018 | published (Scientific Data 12:1501) |

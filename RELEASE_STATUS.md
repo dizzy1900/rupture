@@ -57,7 +57,7 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 | `ObservationSource[T].available_as_of(t)` | **2026-09-27: two catalogue-shaped feeds implement it; nothing reconstructs a past state.** `catalogs.usgs_feed` and `catalogs.fdsn_events` implement the port by filtering the current payload with `Catalog.as_of`; NGL GNSS has the same method returning positions, not a `Catalog` (ADR-0067; see § Observation feeds). What follows is the 2026-09-10 text: **the port exists, nothing implements it** (ADR-0064 decision 5). `src/rupture/ports/observation_source.py` declares it; the catalogue adapters fetch the present and stamp the reported vintage, which measures exposure and cannot reconstruct a past state. Declared without an adapter on purpose, so the next person does not encode a vintage query as a `retrieved_at` filter |
 | `available_time` distinct from `valid_time` on every observation | **yes, 2026-09-10** (ADR-0064). `Event.available_time`, populated from ComCat's `updated`; `Catalog.as_of(t, policy)`; `assert_available_before` as rule 4. The sentence to the left was true and is now measured: **69 of the 217 events a 2019-07-01 fit trains on carry a record last modified after that cutoff, and 130 of 130 scored targets were last modified after the window they were scored in.** The new assertion is **not wired into the pipelines** — see below |
 | `Vintage` / a vintaged data store / `catalog.as_of(t)` | **partly.** `catalog.as_of(t, policy)` and `VintageSummary` exist; **there is no vintaged store.** One vintage is held, so the exposure is measurable and past values are not reconstructible |
-| `CompletenessField`, Mc(x, t) as a field | **the type only, 2026-09-27.** `rupture.domain.CompletenessField` is Mc(x) on a declared `[start, end)` window — a grid of cells, each with a named estimator and either an Mc (optionally with an interval that must contain it) or `mc = None` when unknown — and `Catalog.completeness_field` carries it, published in `contracts/catalog.v0.json`. **Nothing produces one**: no estimator bins space, every catalogue in the tree has `completeness_field = null`, `Catalog.labelled_scalar_only()` is therefore true everywhere, and `validate-catalog` does not yet require the field (ADR-0060 decision 2). It has no time argument, so it is Mc(x), not Mc(x, t). The time filters (`before`, `between`, `as_of`) carry the field over unchanged, as they already do the scalar estimates, so nothing yet checks a field's window against a forecast cutoff. Mc remains a scalar per region, estimated from the catalogue itself |
+| `CompletenessField`, Mc(x, t) as a field | **estimated from a catalogue, read by nothing, 2026-12-24** (ADR-0074). `rupture.pipelines.completeness_field` fills the type: Mc(x) per grid cell from the nearest earthquakes, with a bootstrap interval, or `mc = None` with a stated reason. `rupture.domain.completeness_xt` composes it with the Mc(t) curve into Mc(x, t) and refuses a time before the field's window ends. **Only the validation code and the tests use either.** No forecast, gate or `Region.mc` does; every catalogue in the tree still has `completeness_field = null`, so `Catalog.labelled_scalar_only()` is true everywhere and `validate-catalog` does not require the field (ADR-0060 decision 2). Mc in use remains a scalar per region. The method is circular (it infers what a catalogue is missing from that catalogue); the station-based form is unbuilt. Held out in time against one regional Mc, 95 % block-bootstrap intervals: **better in California 2017** (+0.089 nats/event [+0.078, +0.101], 8,583 events, one quiet year split in half); **no gain in Nepal or Türkiye, and worse in the Gorkha split** (−0.146 [−0.203, −0.009]), where the slices lack the power to decide, so neither region has a usable field. **Mc(x, t) with the default curve did not beat Mc(x) at Ridgecrest** (−0.138 [−0.407, +0.207]; worse on days 3 to 14, and on day 0 to 1 by an interval that rests on only 4 blocks). On the poorly monitored side of a SYNTHETIC step the interval's upper end is below the true Mc in 47 % of cells, so it is not a safe threshold near a boundary. The California 2017 and Ridgecrest slices are downloaded, not committed: the offline suite skips its checks on them when they are absent, and the two full downloads have not been run since the command was written. `Catalog`'s time filters (`before`, `between`, `as_of`) still carry a field over unchanged and do not check its window against a cutoff |
 | `Hypothesis` sum type (`RateForecast` \| `SimulatedCatalogues` \| `AlarmSet` \| `HazardFunction` \| `StateEstimate`) | **partly, 2026-09-10.** `HypothesisArm` names all five (`src/rupture/domain/hypothesis.py`) and `AlarmSet` is a real domain type with a real scorer. The other four arms have no type of their own; `ForecastGrid` is still the only other output shape |
 | `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry.** Power for the published N- and M-tests is reported separately (2026-12-24, `reports/protocol/consistency-power.md`); S, L and CL have none |
 | Alarm scoring (Molchan, area skill score, probability gain against a clustering-aware reference) | **yes, 2026-09-10** (ADR-0063). `rupture.scoring.molchan` / `.alarm` / `.schedule` / `.power`, gated by `validate-alarm`, 83 unit tests. Not upstreamed to pyCSEP |
@@ -87,6 +87,12 @@ yet produced an experiment.
 > question. For energy added to clock plus tremor, a strong precursor has power 0.13 to 0.22 at six
 > episodes on a regular clock (SYNTHETIC). An audit of the published result on data to 2017 is
 > proposed. No seismic feature was computed, nothing was fitted to data and nothing is registered.
+
+> **Note, 2026-12-24.** A draft protocol exists for the two-hour GNSS precursor claim (T4,
+> [protocol](docs/GNSS_PRECURSOR_PROTOCOL.md)). It recommends not running the test on the earthquakes
+> that exist now: at a 1 % false-alarm rate, a precursor of the published size is detected in 3 to 22 %
+> of runs, depending on how the threshold is set (SYNTHETIC precursors, real noise). No real earthquake
+> was stacked, nothing is registered and no geodesist has reviewed it.
 
 Two claims that underwrite the whole programme are hypotheses and are recorded as such rather than
 as findings. First, that latency leakage is material: nobody has measured (final-data skill − as-of
@@ -592,6 +598,34 @@ What it did not do:
   it, and no gate checks for it. ADR-0059's requirement for spatial claims is available, not
   enforced.
 
+## The dense benchmark, read and audited (2026-12-24)
+
+ADR-0075 (`proposed`) and `docs/DENSE_BENCHMARK.md`. The EarthquakeNPP catalogues (Stockman, Lawson
+& Werner, arXiv:2410.08226v3) can be read, and how much they could tell ETAS-I from ETAS has been
+counted. **No model has been fitted or scored on them.**
+
+| Component | Maturity | What actually ran |
+|---|---|---|
+| `adapters.catalogs.earthquakenpp`: ten datasets in eight files at one pinned commit, sha256-checked, with the published split dates | working | offline tests on a committed 400-row slice of WHITE_06 (CC BY 4.0). The other nine datasets are parsed only outside the offline suite |
+| `rupture catalog fetch-earthquakenpp`: downloads a pinned file into the git-ignored `data/raw/earthquakenpp/` | working | one real download (SanJac_10, 2.0 MB) matched its pinned digest; ComCat_25 was verified from a local copy |
+| `rupture.pipelines.baseline_discrimination`: counts and intervals under a declared Mc(t) law | working | development periods only; output committed as `docs/evidence/dense_benchmark_discrimination.json` |
+
+What it found, on training plus validation, with the Helmstetter et al. (2006) law declared rather
+than fitted: ComCat_25 holds 134 effective independent 30-day windows of 317 and SCEDC_25 54 of 354,
+against 1.8 of 55 for the Türkiye schedule (Kish count, all target events).
+
+What it did not do:
+
+- **It is not a forecast comparison.** Whether ETAS-I beats ETAS on these catalogues is untested.
+  Scoring needs a magnitude policy, a fitted Mc(t) and a declared evaluation measure first. The protocol in `docs/DENSE_BENCHMARK.md` is a draft and is not registered.
+- **The published counts are not reproduced.** Seven of the ten datasets do not give their published
+  training count at the pinned commit. The cause is unknown and has not been raised with the authors.
+- **Most of the data is not here.** No redistribution grant was found for any file but WHITE, so
+  the evidence cannot be regenerated from a fresh clone without downloading about 57 MB. That
+  ComCat_25's own file parses is checked only by an opt-in integration test.
+- **Counts and scores from these files may be published; their rows may not.** The owner accepted this
+  reading of ADR-0062 on 2026-12-25 (ADR-0075 item 10). No rights holder has been asked.
+
 ## Regional inputs: the published Mc and the magnitude tail (2026-12-24)
 
 An audit of three published inputs, and a proposed replacement for a fourth. **Nothing was refitted,
@@ -659,8 +693,8 @@ measured.**
 was recorded under a raised `Mc(t)`, so the two models should be identical until February 2023
 enters the history. That leaves at most 49 of 217 targets able to carry a difference, all from one
 sequence. In Nepal the raised events fall within one hour of the 2015 Gorkha mainshock (33 of 772).
-A real test needs catalogues complete to lower magnitudes; `docs/DATA_SOURCES.md` assesses the
-EarthquakeNPP ones. Nothing was imported.
+A real test needs catalogues complete to lower magnitudes; `docs/DENSE_BENCHMARK.md` audits the
+EarthquakeNPP ones, on which nothing has been fitted or scored.
 
 ## Prompt 1 — foundations
 
