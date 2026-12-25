@@ -84,6 +84,14 @@ whose `result.json` files hold the full scores. Reference: plain ETAS issued at 
 same 5 hits, scores G = 3.49 (p = 0.014) beside its registered G = 0.37, and the Kahramanmaraş alarm
 scores 8.99 beside 1.28. That contrast measures only that aftershocks happen near the mainshock.
 
+> **Note, 2026-12-24 ([ADR-0082](../docs/adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *The two power rows*: `power-withdrawn`. Power figure withdrawn: it treats target events as
+>   independent, and events in a sequence are not (ADR-0082). The nulls themselves stand.
+> - *p-values*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+>   nominal level on a schedule of this length and concentration. The point value describes this
+>   schedule. See ADR-0082; calibration test CAL-B decides.
+
 - **This tests nearest-epicentre ranking, not the fitted logistic.** With one feature and a negative
   slope the coefficients above do not affect any score in the table.
 - **The power and detectable gain are not bounds.** On Gorkha 48 of the 65 targets fall at or after

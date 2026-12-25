@@ -1,7 +1,8 @@
 # RELEASE_STATUS
 
 This ledger says what actually ran, and under-claims by
-design. Last updated 2026-09-10.
+design. Last updated 2026-09-10; notes on suspended intervals, p-values and power figures added
+2026-12-24 (every one is listed in `reports/inference/ANNOTATIONS.md`).
 
 **Phase:** Prompt 1 (foundations) and Prompt 2 (challengers, loss, cascades) both complete. The
 project was re-aimed at earthquake prediction on 2026-09-04; **that re-aim changed documents and
@@ -56,12 +57,12 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 | `ObservationSource[T].available_as_of(t)` | **2026-12-24: `catalogs.comcat_history` restores ComCat's past states from March 2013 on** (ADR-0072, § Past vintages from ComCat). Nothing does so for ISC or GCMT, so the merged protocol catalogues still cannot be rebuilt. What follows is the 2026-09-27 text: **two catalogue-shaped feeds implement it; nothing reconstructs a past state.** `catalogs.usgs_feed` and `catalogs.fdsn_events` implement the port by filtering the current payload with `Catalog.as_of`; NGL GNSS has the same method returning positions, not a `Catalog` (ADR-0067; see § Observation feeds). What follows is the 2026-09-10 text: **the port exists, nothing implements it** (ADR-0064 decision 5). `src/rupture/ports/observation_source.py` declares it; the catalogue adapters fetch the present and stamp the reported vintage, which measures exposure and cannot reconstruct a past state. Declared without an adapter on purpose, so the next person does not encode a vintage query as a `retrieved_at` filter |
 | `available_time` distinct from `valid_time` on every observation | **yes, 2026-09-10** (ADR-0064). `Event.available_time`, populated from ComCat's `updated`; `Catalog.as_of(t, policy)`; `assert_available_before` as rule 4. The sentence to the left was true and is now measured: **69 of the 217 events a 2019-07-01 fit trains on carry a record last modified after that cutoff, and 130 of 130 scored targets were last modified after the window they were scored in.** The new assertion is **not wired into the pipelines** — see below |
 | `Vintage` / a vintaged data store / `catalog.as_of(t)` | **partly.** `catalog.as_of(t, policy)` and `VintageSummary` exist; **there is no vintaged store.** Past values are reconstructible for ComCat events since March 2013 (ADR-0072) and for nothing else. A daily snapshot command is drafted and not scheduled |
-| `CompletenessField`, Mc(x, t) as a field | **the type only, 2026-09-27.** `rupture.domain.CompletenessField` is Mc(x) on a declared `[start, end)` window — a grid of cells, each with a named estimator and either an Mc (optionally with an interval that must contain it) or `mc = None` when unknown — and `Catalog.completeness_field` carries it, published in `contracts/catalog.v0.json`. **Nothing produces one**: no estimator bins space, every catalogue in the tree has `completeness_field = null`, `Catalog.labelled_scalar_only()` is therefore true everywhere, and `validate-catalog` does not yet require the field (ADR-0060 decision 2). It has no time argument, so it is Mc(x), not Mc(x, t). The time filters (`before`, `between`, `as_of`) carry the field over unchanged, as they already do the scalar estimates, so nothing yet checks a field's window against a forecast cutoff. Mc remains a scalar per region, estimated from the catalogue itself |
+| `CompletenessField`, Mc(x, t) as a field | **estimated from a catalogue, read by nothing, 2026-12-24** (ADR-0074). `rupture.pipelines.completeness_field` fills the type: Mc(x) per grid cell from the nearest earthquakes, with a bootstrap interval, or `mc = None` with a stated reason. `rupture.domain.completeness_xt` composes it with the Mc(t) curve into Mc(x, t) and refuses a time before the field's window ends. **Only the validation code and the tests use either.** No forecast, gate or `Region.mc` does; every catalogue in the tree still has `completeness_field = null`, so `Catalog.labelled_scalar_only()` is true everywhere and `validate-catalog` does not require the field (ADR-0060 decision 2). Mc in use remains a scalar per region. The method is circular (it infers what a catalogue is missing from that catalogue); the station-based form is unbuilt. Held out in time against one regional Mc, 95 % block-bootstrap intervals: **better in California 2017** (+0.089 nats/event [+0.078, +0.101], 8,583 events, one quiet year split in half); **no gain in Nepal or Türkiye, and worse in the Gorkha split** (−0.146 [−0.203, −0.009]), where the slices lack the power to decide, so neither region has a usable field. **Mc(x, t) with the default curve did not beat Mc(x) at Ridgecrest** (−0.138 [−0.407, +0.207]; worse on days 3 to 14, and on day 0 to 1 by an interval that rests on only 4 blocks). On the poorly monitored side of a SYNTHETIC step the interval's upper end is below the true Mc in 47 % of cells, so it is not a safe threshold near a boundary. The California 2017 and Ridgecrest slices are downloaded, not committed: the offline suite skips its checks on them when they are absent, and the two full downloads have not been run since the command was written. `Catalog`'s time filters (`before`, `between`, `as_of`) still carry a field over unchanged and do not check its window against a cutoff |
 | `Hypothesis` sum type (`RateForecast` \| `SimulatedCatalogues` \| `AlarmSet` \| `HazardFunction` \| `StateEstimate`) | **partly, 2026-09-10.** `HypothesisArm` names all five (`src/rupture/domain/hypothesis.py`) and `AlarmSet` is a real domain type with a real scorer. The other four arms have no type of their own; `ForecastGrid` is still the only other output shape |
 | `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry.** Power for the published N- and M-tests is reported separately (2026-12-24, `reports/protocol/consistency-power.md`); S, L and CL have none |
 | Alarm scoring (Molchan, area skill score, probability gain against a clustering-aware reference) | **yes, 2026-09-10** (ADR-0063). `rupture.scoring.molchan` / `.alarm` / `.schedule` / `.power`, gated by `validate-alarm`, 83 unit tests. Not upstreamed to pyCSEP |
 | ETAS-I as a fitted baseline | **fits and issues, not scored, 2026-12-24** (ADR-0066, ADR-0073 proposed). It has its own `baselines/etas-i/` layout, CLI choice and DVC stage. It has no log-likelihood, its fitted parameters are not validated, and it has not been compared with plain ETAS. Its `Mc(t)` is declared from outside; it is not Mizrahi et al.'s (2021) detection model |
-| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold, alarm fraction, model, issue time or reference model is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. The catalogue, simulation count and seed are read from the registration, and an existing `result.json` is never overwritten. **Not covered:** the alarm's model id is its own label, so an alarm built from the targets and labelled with the registered model would be scored; test data edited after registration does not fail the registration; the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration. The vintage replays (`rupture evaluate replay`) do, through the same check, and the gate holds `reports/replay/` to it. **Eight experiments are registered, all weak:** two one-neuron (scored, both null) and six vintage replays (two scored and inconclusive, four withdrawn unscored) |
+| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path, and the catalogue the experiment is scored on, as strong or weak (or the experiment as unverified, when that catalogue is not in git), and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold, alarm fraction, model, issue time or reference model is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. The catalogue, simulation count and seed are read from the registration, and an existing `result.json` is never overwritten. **Not covered:** the alarm's model id is its own label, so an alarm built from the targets and labelled with the registered model would be scored; test data edited after registration does not fail the registration; the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration. The vintage replays (`rupture evaluate replay`) do, through the same check, and the gate holds `reports/replay/` to it. **Eight experiments are registered, all weak:** two one-neuron (scored, both null) and six vintage replays (two scored and inconclusive, four withdrawn unscored) |
 | floatCSEP containerisation / registration in a live CSEP experiment | no |
 | The `asof`, `prereg` and evidence/licence gates named in ADRs 0054, 0056, 0058 and 0062 | **`asof` and `prereg` yes; evidence/licence no.** `validate-asof` (ADR-0064) and `validate-prereg` (ADR-0056) each have a module, an `mk/<name>.mk`, a CI step and an entry in `covered`. The evidence-status and licence gates of ADRs 0058 and 0062 have none of those |
 
@@ -77,8 +78,21 @@ Of the ten ranked openings the review produced — the as-of layer, the geodetic
 detectability harness, Mc as a field, the predictability budget, beating ETAS-I, prospective slow-slip
 timing, the non-cascading foreshock census, the global pick reanalysis, fault-state assimilation and
 a below-catalogue multimodal model — **none has been started.** No line of code, no fixture, no
-pre-registration file. The re-aim produced a target, a map and a design. It has not yet produced an
-experiment.
+pre-registration file. (True on 2026-09-04; the dated sections below record what has started since,
+the detectability harness included.) The re-aim produced a target, a map and a design. It has not
+yet produced an experiment.
+
+> **Note, 2026-12-24.** Prospective slow-slip timing (T7) has been assessed on paper and is not
+> recommended as written ([study](docs/SLOW_SLIP_FEASIBILITY.md)). Its criteria cannot decide the
+> question. For energy added to clock plus tremor, a strong precursor has power 0.13 to 0.22 at six
+> episodes on a regular clock (SYNTHETIC). An audit of the published result on data to 2017 is
+> proposed. No seismic feature was computed, nothing was fitted to data and nothing is registered.
+
+> **Note, 2026-12-24.** A draft protocol exists for the two-hour GNSS precursor claim (T4,
+> [protocol](docs/GNSS_PRECURSOR_PROTOCOL.md)). It recommends not running the test on the earthquakes
+> that exist now: at a 1 % false-alarm rate, a precursor of the published size is detected in 3 to 22 %
+> of runs, depending on how the threshold is set (SYNTHETIC precursors, real noise). No real earthquake
+> was stacked, nothing is registered and no geodesist has reviewed it.
 
 Two claims that underwrite the whole programme are hypotheses and are recorded as such rather than
 as findings. First, that latency leakage is material: nobody has measured (final-data skill − as-of
@@ -113,6 +127,18 @@ targets in both columns:
 | trivial rule vs uniform, **pooled over six windows** | 0.341 | 1 | 0.22 | 0.999 | 1.99 |
 | trivial rule vs fitted ETAS, **pooled over six windows** | 0.338 | 1 | 0.049 | 1 | 1.34 |
 | ETAS read as its own alarm, pooled | 0.029 | 1 | — | — | — |
+
+> **Note, 2026-12-24 ([ADR-0082](docs/adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *p-values*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+>   nominal level on a schedule of this length and concentration. The point value describes this
+>   schedule. See ADR-0082; calibration test CAL-B decides.
+> - *The contrast in* G *and in area skill between the two references*: `stands-as-description`.
+>   Describes this schedule. No inferential reading is attached (ADR-0082).
+> - *Minimum detectable G, the whole column, and "a powered null" with G = 1.34 below*:
+>   `power-withdrawn`. Power figure withdrawn: it treats target events as independent, and events in
+>   a sequence are not (ADR-0082). The null itself stands. "Powered" is withdrawn: the calculation
+>   treats targets as independent.
 
 Three things in that table are worth more than the headline.
 
@@ -358,6 +384,29 @@ Nepal's 66 events are worth 6.8.
   than 0.339.
 - **No promotion decision moves.** Nothing was promoted before and nothing is now.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Türkiye ensemble, point gain*: `stands-as-description`, `pending-reference`. To be examined
+>   against simulated reference sets (ADR-0082). This figure stays; a new result will be printed
+>   beside it.
+> - *Its Student-t interval and block-bootstrap figures, and those of the other three rows*:
+>   `interval-suspended`. The block-bootstrap figures are a resampling range, not a confidence
+>   interval. Whether any interval holds its level on a schedule in which one window carries most of
+>   the targets is not yet tested.
+> - *"Survives" at every block length*: `verdict-suspended`. Verdict suspended, not reversed: it
+>   rested on a statistic whose error rate is not established here. Nothing in this note says the
+>   opposite holds (ADR-0082).
+> - *Withdrawal of "significantly worse" for Nepal's gridded model*: `stands`. No interval now
+>   relied on supports the original claim.
+> - *Nepal ensemble null, Türkiye gridded null*: `stands-as-description`. A null is not evidence
+>   that the two forecasts are equal. Its power is not established.
+> - *Detectable effects, 0.456 to 1.61 and 0.339 to 0.54*: `power-suspended`. Detectable-effect
+>   figure suspended with the interval it was derived from (ADR-0082). More likely too small than
+>   too large, since the blocks resample a tail seen once. The direction of the finding — that the
+>   nulls were weak — stands.
+> - *No promotion decision moves*: `stands`. This rests on the point estimates and on a missing
+>   region. It does not depend on any suspended interval.
+
 **A defect in the power retrofit, found and fixed here.** `scoring/evidence.py` read
 `target_events` from `pooled_information_gain` (198 on Türkiye) while taking the interval from
 `pooled_paired_test` (217). They are different published quantities. The minimum detectable effect
@@ -494,6 +543,13 @@ rerun and matched the committed counts exactly. `docs/AFTERSHOCK.md` § 8 propos
 default for the first day only after a pre-registered test on unseen sequences; no such test
 exists.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Observed/expected ratios*: `stands-as-description`. As above.
+> - *N-test passes and "consistent" rungs, under either rate model*: `verdict-suspended`. Read
+>   "consistent" as "not rejected by a Poisson test". The horizons overlap and contain the same
+>   events; they are one family, not independent confirmations.
+
 A rescaled grid now also carries honest provenance: review found `rescaled_to_total` returning
 Reasenberg–Jones counts under ETAS's `model_id` and ETAS's `parameter_snapshot_hash` — the hash the
 schedule's leakage check compares — via a `model_copy` that skipped validation. It now rebuilds a
@@ -539,9 +595,9 @@ ADR-0067. The first adapters that read below the catalogue, and the first implem
 
 What it did not do:
 
-- **Nothing reads these feeds.** No forecast, fit, feature or score uses a GNSS position or a
-  real-time feed record. They are a data port, not an experiment, and not an adjudication of any
-  GNSS precursor claim.
+- **No forecast, fit, feature or score uses a GNSS position or a real-time feed record.** They are
+  a data port, not an experiment, and not an adjudication of any GNSS precursor claim. (Since
+  2026-12-24 the detectability demonstration below reads NGL positions, as noise.)
 - **No archived vintage exists.** NGL availability is reconstructed from a documented lag;
   USGS and FDSN availability is the `updated` stamp on the current record. A record revised after
   an as-of instant is dropped, never restored to what it said then — the limit ADR-0064 records.
@@ -550,6 +606,28 @@ What it did not do:
   moved into `catalogs`, and HTTP fetch and fixture loading moved to shared leaves
   (`rupture.adapters._http`, `rupture.adapters.fixtures`) that a new contract forbids from
   importing any family. The by-name exceptions stayed at six (ADR-0071 amendment).
+
+## Geodetic detectability (2026-12-24)
+
+ADR-0076, proposed. `docs/DETECTABILITY.md` holds the method, every number and its limits.
+
+| Component | Maturity | What actually ran |
+|---|---|---|
+| `rupture.geodesy` — how small a slow slip a declared detector would have found | working | surface displacements match Okada (1985) Table 2 to the last printed digit. On SYNTHETIC noise, 200 networks a row, the realised false-positive rate is 5.3 % at a declared 5 % with 40 independent calibration windows and 5.6 % with 24: slightly high, and not corrected |
+| `rupture.pipelines.detectability_demo` — real NGL noise, Wasatch Front | working, **demonstration only** | 60 daily and 49 five-minute configurations for **one hypothetical fault patch**. With all stations, no filter and a 10-day ramp, 80 % power at zero lead needs Mw 5.72 [5.68, 5.75] (realised rate 3.9 %, 0.04 m of slip on this patch); stopping 7 days early needs Mw 6.47 [6.44, 6.49] (4.9 %, 0.47 m) |
+
+What it did not do:
+
+- **It is not a result about any earthquake or any published precursor**, Bletery & Nocquet's
+  included. No earthquake origin time enters it. The numbers belong to one patch, one network and a
+  detector that is told the right fault and the right ramp, which is the best case.
+- **It is not pre-registered and no geodesist has reviewed it.** `docs/DETECTABILITY.md` lists 16
+  choices that need one before any claim is made with it.
+- **The declared rate is not exactly met on real noise.** At a declared 5 %, realised rates ran from 1.2 to
+  8.4 %, so no threshold is quoted without its own.
+- **The demonstration needs about 90 MB of downloads and does not run in CI.** CI tests the harness
+  on synthetic noise and on a committed two-year, five-station cut, and holds the document's tables to
+  the committed evidence.
 
 ## The one-neuron comparator (2026-09-27)
 
@@ -584,6 +662,11 @@ detectable gain are not bounds**: they assume independent targets, and 48 of Gor
 after the 12 May M7.3. That weakens the nulls as much as it would a pass, so neither should be read as
 ruling out G = 2.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *The two power rows*: `power-withdrawn`. The nulls themselves stand.
+> - *p(G) and the p-value against random alarms*: `interval-suspended`. As above.
+
 - **Possible leakage.** One Gorkha anchor, `us20002bi4`, is nearest to 13 of the 30 alarmed cells, and
   the earliest version ComCat retains is dated 18 days after issue
   (`data/fixtures/comcat_history/nepal-2005-2015.jsonl.gz`). Not rescored without it.
@@ -610,6 +693,29 @@ What it did not do:
 - **Nothing requires it.** No scoring path refuses a spatial claim that was not scored against
   it, and no gate checks for it. ADR-0059's requirement for spatial claims is available, not
   enforced.
+
+## Regional inputs: the published Mc and the magnitude tail (2026-12-24)
+
+An audit of three published inputs, and a proposed replacement for a fourth. **Nothing was refitted,
+rescored or changed.**
+
+| Component | Maturity | What actually ran |
+|---|---|---|
+| `rupture.pipelines.regional_mc_audit` and `rupture.reporting.regional_mc_audit` | validated | measured the Nepal, Türkiye and California catalogues; `reports/regional-mc-audit.md` is rendered from the committed JSON, and a test holds the two equal. The catalogues are not in git, so CI tests the estimators on synthetic magnitudes and does not repeat the measurement |
+| `rupture.domain.magnitude_tail` (ADR-0080, **proposed**) | working | declares a tapered magnitude law for each region from published, dated corners. Offline tests only. **No forecast, fit or service uses it**, and its effect on any score is untested |
+
+What the audit found in published work, all still open:
+
+- **The published Mc is wrong for 1976 to 1994 in Nepal and Türkiye**, years the published fits train on.
+  Of the events expected just above it, the catalogues hold 13 % and 11 %.
+- **The published ETAS fits bias beta low.** They keep events from Mc but assume a bin edge at Mc − 0.05.
+  Aligning the two would lower the Türkiye branching ratio from 1.04 to 0.88 with every other parameter held
+  fixed, which is arithmetic and not a refit.
+- **The Mc values and the aftershock service's b were estimated on data up to 2026-08-01**, past the fit
+  cutoffs. That b comes from a catalogue containing the two sequences the service was validated on.
+
+The effect on expected counts at the target magnitude has an unknown sign for Nepal and Türkiye. The fixes
+need an ADR and a pre-registered run.
 
 ## ETAS-I issuance and the rebuilt baselines (2026-12-24)
 
@@ -677,6 +783,10 @@ Baseline scores (`docs/BASELINE_RESULTS.md`): Nepal N 0.93 / M 0.95 / S 0.73 / L
 55 windows; Türkiye 0.91 / 0.93 / 0.69 / 0.90 / 0.86 over 55; California 6 windows, all passed.
 A pass means a test did not reject at α = 0.05. It is not a skill claim.
 
+> **Note, 2026-12-24 (ADR-0082).** *Pass rates*: `stands-as-description`, `pending-reference`.
+> Poisson consistency tests (legacy; not a verdict). For a clustered model a Poisson test can reject
+> a correct forecast and can pass a wrong one, so a pass rate is a description of this schedule.
+
 ## Prompt 2 — challengers, loss, cascades
 
 | Component | Maturity | What actually ran |
@@ -693,6 +803,15 @@ A pass means a test did not reject at α = 0.05. It is not a skill claim.
 | C4 aftershock service | validated | Gorkha and Kahramanmaraş at +1 h, +1 d, +7 d. **Under-forecasts the first day 3–12×** |
 | Gates | validated | **13 gates** (`registry.GATES`): nine after the `language` gate was removed on 2026-09-04, plus `alarm` (ADR-0063), `asof` (ADR-0064), `prereg` (ADR-0056) and `observe` (ADR-0067), all in the CI offline job; the timings below were measured when there were ten and have not been re-measured. `make validate-rupture` is green in 1 min 38 s to 2 min 51 s on an arm64 laptop, with `validate-hazard` **SKIPPED** for the printed reason (amd64-only image on an arm64 host) and the rest PASSED; `promote` refuses without a named approver. Twelve run in the CI offline job on every push and pull request, alongside `make underwriting-check`; `validate-hazard` runs in the Docker job on `main`. A CI step compares the workflow's gate list against `GATES` and fails if a gate is registered without one. **`validate-risk` does not start OpenQuake** — it checks rupture's native GSIMs against OpenQuake's own committed expected values instead (ADR-0020), because the container is amd64-only and gates must run offline from a fresh clone. A reader of the brief expecting "OpenQuake runs" inside the risk gate should read that as satisfied only by `validate-hazard`, in CI |
 | Evidence and figures | validated | `reports/CHALLENGER_EVALUATION.md` carries six figures — per-window information gain, cumulative pass rates, and honest-against-leaked — rendered from the committed schedule JSON by `python -m rupture.reporting.challenger_plots`, which loads no model and issues no forecast |
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Türkiye ensemble gain, +0.335*: `stands-as-description`. One 30-day window holds 160 of the 217
+>   target events. See the note in § Clustering.
+> - *No challenger was promoted*: `stands`. As above.
+> - *Leakage figures, here and in § What did not change*: `stands-as-description`. Specific to this
+>   schedule. The size of the leakage effect on another schedule is not estimated.
+> - *Aftershock under-forecast, 3–12×*: `stands-as-description`. As above.
 
 ## Known gaps
 
@@ -729,14 +848,15 @@ each of these belongs to a file another owner is editing:
   | türkiye / ensemble-loglinear | **+0.3354** | significant | **0.0866** — 3.9x the detectable effect |
   | türkiye / gridded-convlstm | +0.0587 | null | 0.4564 |
   | nepal / ensemble-loglinear | −0.0789 | null | 0.3390 |
-  | nepal / gridded-convlstm | −0.6215 | significant, and **worse** than ETAS | 0.6132 |
+  | nepal / gridded-convlstm | −0.6215 | ~~significant, and **worse** than ETAS~~ the point estimate is lower; no significance is claimed | 0.6132 |
 
   Three things follow. **The one metric ever beaten here is comfortably powered** — the Türkiye
   ensemble's gain is nearly four times the smallest effect its own test could have found, which
   it was not previously possible to say. **Two of the four nulls are near-blind**: Türkiye's
   gridded model saw +0.059 where only +0.456 was findable, so "no skill" says very little about
-  it. And Nepal's gridded result is significant *in the wrong direction*, which the sign-aware
-  rendering now states rather than reporting a magnitude that reads as skill.
+  it. And Nepal's gridded result is ~~significant~~ negative at the point estimate, *in the wrong
+  direction*, which the sign-aware rendering now states rather than reporting a magnitude that
+  reads as skill.
 
   **Partly closed for the consistency tests (2026-12-24):** N and M have power figures on the 116
   windows, and they are low (median 0.11 against a doubled rate, 0.13 against b lower by 0.3).
@@ -748,12 +868,31 @@ each of these belongs to a file another owner is editing:
   larger than the table says. A block bootstrap would fix the intervals and these together and is
   not built.
 
+  > **Note, 2026-12-24 (ADR-0082).**
+  >
+  > - *Nepal gridded row, and "significant" in the paragraph under it*: `wording-correction`. The
+  >   struck-through wording was withdrawn on 2026-09-10 (§ Clustering) and had been left here. The
+  >   point estimate is lower; no significance is claimed.
+  > - *"Significant" for the Türkiye ensemble*: `interval-suspended`. As above.
+  > - *Every detectable effect in the table, and "3.9x"*: `power-suspended`. "Comfortably powered"
+  >   is suspended with the figure. Whether the comparison had power is not known until
+  >   history-conditional power is computed (INFERENCE_DESIGN § 7).
+  > - *"A block bootstrap would fix the intervals ... is not built"*: `wording-correction`. It was
+  >   built on 2026-09-10 (ADR-0065). It gives a resampling range, and has not been shown to fix
+  >   either the intervals or these figures.
+
 The scientific gaps, unchanged by the re-aim:
 
 - **No challenger was promoted.** The one metric beaten (Türkiye ensemble information gain)
   corrects a baseline over-forecast rather than adding information.
   `reports/CHALLENGER_EVALUATION.md` has the evidence. **The independence assumption in its
   interval was tested on 2026-09-10 and the result survived** — see § Clustering.
+
+  > **Note, 2026-12-24 (ADR-0082).**
+  >
+  > - *No challenger was promoted*: `stands`. As above.
+  > - *"The result survived"*: `verdict-suspended`. See the note in § Clustering.
+
 - **The loss numbers are not underwriting-grade.** 27 % of the loss rests on fragility functions
   with no published source; all component value shares are assumed; the replacement-value interval
   is judgement. The central cost figure is sourced (IRENA 2024).

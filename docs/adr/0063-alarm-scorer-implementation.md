@@ -125,3 +125,16 @@ class and incomplete about the capability. pyCSEP 0.8.0, the version pinned here
 is an alarm type, a choice of reference (its alarmed fraction is a share of cells, so the reference
 is uniform), counting by event rather than by occupied cell, a score that can fall below 0.5, a
 p-value, a probability gain and power. The decision stands on those gaps.
+
+## Note (2026-12-24)
+
+The text above is unchanged. See [ADR-0082](0082-inference-under-clustering.md) (proposed).
+
+- *p-values in § Consequences*: `interval-suspended`. Interval and p-value suspended: not shown to
+  hold their nominal level on a schedule of this length and concentration. The point value describes
+  this schedule. See ADR-0082; calibration test CAL-B decides.
+- *The contrast between the two references*: `stands-as-description`. Describes this schedule. No
+  inferential reading is attached (ADR-0082).
+- *Power and minimum detectable* G *as decision 3 computes them*: `power-withdrawn`. Power figure
+  withdrawn: it treats target events as independent, and events in a sequence are not (ADR-0082).
+  The arithmetic is exact only for independent targets. The code still computes it.

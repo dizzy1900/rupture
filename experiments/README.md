@@ -3,7 +3,7 @@
 A pre-registration is a committed file at `experiments/<id>/preregistration.yaml`. Git
 ancestry is the timestamp (ADR-0056). The `validate-prereg` gate reads every such file,
 checks the schema, records the file's sha256, and classifies each declared test-data
-path against the registration's add-commit.
+path, and the catalogue an `alarm_run` is scored on, against the registration's add-commit.
 
 Zero registrations would be a **pass**, not a skip: the gate reports `no experiments registered`.
 
@@ -79,14 +79,18 @@ add-commit: later edits to the same path invalidate it, committed or not. Amendm
 | `data_vintage` | Prose description of that vintage |
 | `statistical_power` | `alpha`, `target_power`, and `effect` (the named alternative) |
 | `failure_criterion` | What result would count as the hypothesis being wrong |
-| `test_data_paths` | Repository-relative paths whose *add* commits are C_D. Use the DVC pointer, not the remote bytes. `[]` if the test data does not exist yet (prospective): ancestry is then vacuous |
+| `test_data_paths` | Repository-relative paths whose *add* commits are C_D. Use the DVC pointer, not the remote bytes. The `alarm_run` catalogue is checked whether or not it is listed. `[]` if the test data does not exist yet (prospective): with no `alarm_run` either, ancestry is then vacuous |
 | `preregistration_commit` | Optional, and normally absent. The gate never writes it. When set, it must equal the file's unique add-commit or the gate fails |
 
-Ancestry:
+Ancestry. An experiment with several data paths takes the weakest label among them:
 
 - **strong** — the registration commit is an ancestor of the data commit.
 - **weak (data predates registration)** — the data was already in the tree. Most of what
   rupture can do under the pseudo-prospective protocol is this, and the label says so.
+- **unverified (the scored catalogue is not in git)** — the `alarm_run` catalogue has no commit, so
+  git cannot show whether it existed before the registration. `data/catalogs/` is git-ignored, so
+  every experiment scored from there gets this label at best.
+- **vacuous (no test data in git at registration)** — no data path is declared at all.
 - **fail** — an in-place amendment, a path with more than one add-commit (deleted and
   re-added), a `preregistration_commit` that is not the add-commit, or registration and
   data on divergent histories (neither commit is an ancestor of the other).
@@ -119,10 +123,10 @@ alarm_run:
 scoring_rule: molchan_area_skill
 reference_baseline: >
   ETAS-derived alarms and a random alarm set matched on alarm rate and spatial footprint
-as_of: "2026-01-01T00:00:00Z"
+as_of: "2026-04-01T00:00:00Z"
 data_vintage: >
-  ComCat California fixture as of the as_of instant; C_D is the DVC pointer, not the
-  remote catalogue bytes.
+  ComCat as retrieved at the as_of instant, after the window closes, and built into
+  data/catalogs/california.
 statistical_power:
   alpha: 0.05
   target_power: 0.8
@@ -130,7 +134,6 @@ statistical_power:
 failure_criterion: >
   Area skill score consistent with 0.5, or a minimum detectable G greater than 2 at
   the declared alarm rate.
-test_data_paths:
-  - data/fixtures/catalogs/california/provenance.json
+test_data_paths: []  # the target catalogue does not exist yet; labelled "unverified", see above
 # preregistration_commit: omit; the gate derives C_P from git
 ```

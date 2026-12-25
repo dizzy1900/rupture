@@ -1,0 +1,45 @@
+{
+ "label": "SYNTHETIC noise: calibration of the harness, not a statement about any GNSS network.",
+ "synthetic_noise": true,
+ "cases": [
+  {
+   "independent_windows_per_half": 40,
+   "declared_fpr": 0.05,
+   "networks": 200,
+   "realised_fpr_mean": 0.052847993168232285,
+   "realised_fpr_standard_error": 0.0010060919198570642,
+   "realised_fpr_sd_of_one_network": 0.014228288380558451,
+   "white_noise_realised_fpr_mean": 0.08393680614859095,
+   "white_noise_realised_fpr_standard_error": 0.0009113008087030648,
+   "interval_level": 0.95,
+   "moment_interval_covers_median": 0.93,
+   "rate_interval_covers_declared": 0.965
+  },
+  {
+   "independent_windows_per_half": 40,
+   "declared_fpr": 0.1,
+   "networks": 200,
+   "realised_fpr_mean": 0.10322374039282664,
+   "realised_fpr_standard_error": 0.0013483853879371506,
+   "realised_fpr_sd_of_one_network": 0.019069049029264255,
+   "white_noise_realised_fpr_mean": 0.14106319385140903,
+   "white_noise_realised_fpr_standard_error": 0.0010537694478257515,
+   "interval_level": 0.95,
+   "moment_interval_covers_median": 0.955,
+   "rate_interval_covers_declared": 0.97
+  },
+  {
+   "independent_windows_per_half": 24,
+   "declared_fpr": 0.05,
+   "networks": 200,
+   "realised_fpr_mean": 0.05562952243125904,
+   "realised_fpr_standard_error": 0.0014183709764923524,
+   "realised_fpr_sd_of_one_network": 0.020058794714318554,
+   "white_noise_realised_fpr_mean": 0.0852821997105644,
+   "white_noise_realised_fpr_standard_error": 0.0011603987263672658,
+   "interval_level": 0.95,
+   "moment_interval_covers_median": 0.94,
+   "rate_interval_covers_declared": 0.935
+  }
+ ]
+}

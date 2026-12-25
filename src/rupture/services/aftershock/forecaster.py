@@ -79,6 +79,7 @@ from rupture.services.aftershock.generic import (
     SECONDS_PER_DAY,
     APosterior,
     GenericRJParameters,
+    NoGenericRegimeError,
     generic_for_region,
     generic_prior,
     sequence_observation,
@@ -335,10 +336,15 @@ class AftershockForecaster:
 
     # ------------------------------------------------------------------ generic prior
     def generic_parameters(self, region: Region) -> GenericRJParameters:
-        """The generic table row for ``region``, or a ``KeyError`` when it has no regime."""
+        """The generic table row for ``region``, or :class:`NoGenericRegimeError`."""
         if self.generic_regime is not None:
             return _generic_named(self.generic_regime)
         return generic_for_region(region)
+
+    def refuse_without_level(self, region: Region) -> None:
+        """Raise before minutes of fitting if this rate model could not issue for ``region``."""
+        if self.rate_model is RateModel.ETAS_RJ_GENERIC:
+            self.generic_parameters(region)
 
     def posterior_for(
         self, *, history: Catalog, region: Region, mainshock: Mainshock, issue_time: datetime
@@ -527,6 +533,7 @@ class AftershockForecaster:
     ) -> Issuance:
         """Full path: build the zone, refit on the schedule if needed, truncate, issue."""
         region = self.zone(mainshock, parent_region)
+        self.refuse_without_level(region)
         if fit is None:
             fit = self.refit_for(catalog, region, mainshock, issue_time)
         return self.issue(
@@ -547,7 +554,7 @@ def _generic_named(regime: str) -> GenericRJParameters:
         return GENERIC_RJ[regime]
     except KeyError:
         msg = f"unknown generic regime {regime!r}; known: {', '.join(sorted(GENERIC_RJ))}"
-        raise KeyError(msg) from None
+        raise NoGenericRegimeError(msg) from None
 
 
 def _slug(text: str) -> str:

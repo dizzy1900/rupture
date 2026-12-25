@@ -221,6 +221,29 @@ def _reregister(root: Path, text: str) -> None:
     _git(root, "commit", "-m", "register")
 
 
+@pytest.mark.parametrize(
+    ("catalog", "declared", "label"),
+    [
+        ("data.txt", "[]", "weak (data predates registration)"),
+        ("data.txt", "[later.txt]", "weak (data predates registration)"),
+        ("later.txt", "[]", "strong"),
+        ("ignored.txt", "[]", "unverified (the scored catalogue is not in git)"),
+        ("ignored.txt", "[later.txt]", "unverified (the scored catalogue is not in git)"),
+        ("ignored.txt", "[data.txt]", "weak (data predates registration)"),
+    ],
+)
+def test_the_scored_catalogue_counts_towards_the_label_when_it_is_not_declared(
+    repo: Path, catalog: str, declared: str, label: str
+) -> None:
+    text = YAML.replace("catalog: data.txt", f"catalog: {catalog}")
+    text = text.replace("test_data_paths:\n  - data.txt", f"test_data_paths: {declared}")
+    _reregister(repo, text)
+    (repo / "later.txt").write_text("events\n", encoding="utf-8")
+    _git(repo, "add", "later.txt")
+    _git(repo, "commit", "-m", "data after registration")
+    assert require_passing(repo, ID).ancestry == label
+
+
 def test_a_registration_without_the_run_needs_a_transcription_and_cannot_be_contradicted(
     repo: Path, inputs: dict[str, Any]
 ) -> None:
@@ -251,6 +274,26 @@ def test_an_existing_result_is_never_overwritten(repo: Path, inputs: dict[str, A
     with pytest.raises(experiment.ResultExistsError, match="already holds a different result"):
         experiment.write_result(repo, _score(repo, inputs))
     assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    ("field", "shift", "reproduced"),
+    [("threshold", 1e-6, True), ("threshold", 1e-3, False), ("tau", 1e-6, False)],
+)
+def test_only_a_threshold_may_carry_the_optimisers_stopping_error(
+    repo: Path, inputs: dict[str, Any], field: str, shift: float, reproduced: bool
+) -> None:
+    result = _score(repo, inputs)
+    path = experiment.write_result(repo, result)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    committed = payload["score"]["trajectory"][0][field]
+    payload["score"]["trajectory"][0][field] = committed * (1.0 + shift)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    if reproduced:
+        assert experiment.write_result(repo, result) == path
+        return
+    with pytest.raises(experiment.ResultExistsError, match=rf"trajectory\[0\]\.{field}: .*, now "):
+        experiment.write_result(repo, result)
 
 
 def test_the_gate_refuses_a_result_scored_with_another_run(

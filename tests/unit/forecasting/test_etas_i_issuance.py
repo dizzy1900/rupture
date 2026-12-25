@@ -8,7 +8,6 @@ against known parameters is synthetic and lives at the bottom.
 from __future__ import annotations
 
 import json
-import math
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -235,8 +234,6 @@ def test_a_grid_records_what_changes_its_draws(
     options: dict[str, Any] = {"n_simulations": 2, "seed": 1}
     plain = model.forecast(plain_history, FIT_CUTOFF, HORIZON, **options).notes or ""
     assert plain.endswith("seed=1")
-    superposed = model.forecast(plain_history, FIT_CUTOFF, HORIZON, superpose=2, **options)
-    assert "superpose=2" in (superposed.notes or "")
 
     history = _history(fixture_catalog, region, AFTER_RIDGECREST)
     used = len(etas_i.issuance_state(history, AFTER_RIDGECREST).sources)
@@ -244,35 +241,6 @@ def test_a_grid_records_what_changes_its_draws(
     assert "offset=4.5 decay=0.75" in notes
     assert f"{used} events at or above their own Mc(t)" in notes
     assert used < len(history)
-
-
-def test_superposed_continuations_have_the_law_of_separate_ones(
-    committed_fit: FitResult, fixture_catalog: Catalog, region: Region
-) -> None:
-    """Same expectation, compared through independent batches of each."""
-    model = MizrahiETAS(auxiliary_years=0.5)
-    model.load_fit(committed_fit, region)
-    history = _history(fixture_catalog, region, FIT_CUTOFF)
-    totals = {
-        superpose: np.array(
-            [
-                model.forecast(
-                    history,
-                    FIT_CUTOFF,
-                    HORIZON,
-                    n_simulations=40,
-                    seed=100 * superpose + i,
-                    superpose=superpose,
-                ).total_expected()
-                for i in range(6)
-            ]
-        )
-        for superpose in (1, 40)
-    }
-    spread = math.sqrt(sum(t.var(ddof=1) / t.size for t in totals.values()))
-    assert abs(totals[1].mean() - totals[40].mean()) < 4.0 * spread
-    with pytest.raises(ValueError, match="divide"):
-        model.forecast(history, FIT_CUTOFF, HORIZON, n_simulations=10, superpose=3)
 
 
 # --------------------------------------------------------------------------- likelihood

@@ -30,6 +30,19 @@ silently dropped. The spatial test is the weakest in both regions, which is the 
 a uniform-background ETAS fit to lose: it distributes background seismicity by a smoothed law
 rather than by mapped faults.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *Pass rates, and the per-window verdicts in the tables below*: `stands-as-description`,
+>   `pending-reference`. Describes this schedule. No inferential reading is attached (ADR-0082). To
+>   be examined against simulated reference sets (ADR-0082). This figure stays; a new result will be
+>   printed beside it. Poisson consistency tests (legacy; not a verdict). For a clustered model a
+>   Poisson test can reject a correct forecast and can pass a wrong one, so a pass rate is a
+>   description of this schedule.
+> - *Why the spatial test is the weakest*: `verdict-suspended`. Verdict suspended, not reversed: it
+>   rested on a statistic whose error rate is not established here. Nothing in this note says the
+>   opposite holds (ADR-0082). The stated cause is a hypothesis. The Poisson spatial test does not
+>   separate a spatial misfit from clustering.
+
 ## `nepal-himalaya` — M ≥ 4.7
 
 66 target events over 55 windows; 33 windows held none. The five busiest windows:
@@ -72,6 +85,10 @@ Thirty of thirty tests passed. Six quiet windows are not evidence of skill and m
 such; they are consistent with a well-calibrated background rate over a quiet half-year, and the
 test that matters is a window containing a sequence, which these do not.
 
+> **Note, 2026-12-24 (ADR-0082).** *"Consistent with a well-calibrated background rate"*:
+> `verdict-suspended`. Six windows with one to four events were not rejected by Poisson tests. That
+> is all they show.
+
 **Why it stopped.** Issuance cost grows with the conditioning history, and California's is
 55,828 events above Mc 2.70 against Nepal's 772. The first window took 12 minutes; by the sixth it
 was over an hour, putting the remaining 49 windows at an estimated **35–60 hours of one core**.
@@ -92,6 +109,10 @@ window would be evidence of leakage, not of skill.
 What the model does do is visible in the windows that follow it: 12 observed against 25.2
 expected, then 7 against 9.1, then 5 against 5.3 — the aftershock decay tracked to
 ratios of 2.1, 1.3 and 1.1 against observation, which is what the ETAS baseline is for and what any challenger in Prompt 2 has to beat.
+
+> **Note, 2026-12-24 (ADR-0082).** *Ratios of 2.1, 1.3 and 1.1*: `stands-as-description`,
+> `pending-reference`. The ratio of observed to expected totals is a description. It is not evidence
+> that either forecast's count distribution is right.
 
 Nepal's busiest window (2024-12-16, 22 targets against 0.6 expected) is the same story on a
 smaller sequence.

@@ -3,7 +3,7 @@
 ADR-0056. For each ``experiments/<id>/preregistration.yaml`` the gate validates the schema,
 records the file's sha256, requires a unique add-commit C_P, refuses in-place amendments
 (decision 4: amendments are new files), and classifies git ancestry of each declared
-``test_data_paths`` entry against C_P. The check itself is
+``test_data_paths`` entry, and of the ``alarm_run`` catalogue, against C_P. The check itself is
 :func:`rupture.preregistration.check.check_registration`, which the scoring path also calls.
 
 A committed ``experiments/<id>/result.json`` must name the registration it was scored under, by
