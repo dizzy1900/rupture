@@ -14,6 +14,9 @@ import tomllib
 from pathlib import Path
 from typing import Any, Final
 
+import pytest
+
+import rupture
 import rupture.adapters
 
 REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[3]
@@ -138,3 +141,20 @@ def test_shared_leaves_are_forbidden_every_family() -> None:
     assert "ignore_imports" not in contract
     families = set(_contract_named("adapters do not import each other across families")["modules"])
     assert families <= set(contract["forbidden_modules"])
+
+
+@pytest.mark.parametrize("layer", ["domain", "ports", "scoring", "reporting", "geodesy"])
+def test_a_layer_that_may_see_only_domain_is_forbidden_every_other_package(layer: str) -> None:
+    """A new top-level package missing from a list could be imported with lint-imports green."""
+    source = f"rupture.{layer}"
+    contracts = [
+        c
+        for c in _contracts()
+        if c.get("source_modules") == [source] and "rupture.adapters" in c["forbidden_modules"]
+    ]
+    assert len(contracts) == 1
+    on_disk = {f"rupture.{info.name}" for info in pkgutil.iter_modules(rupture.__path__)}
+    # ports sits beside domain and imports nothing else, so the contracts do not name it.
+    missing = on_disk - {source, "rupture.domain", "rupture.ports"}
+    missing -= set(contracts[0]["forbidden_modules"])
+    assert not missing, f"add {sorted(missing)} to the contract on {source} in pyproject.toml"
