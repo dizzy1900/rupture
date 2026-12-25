@@ -71,7 +71,8 @@ tables are in [`../DENSE_BENCHMARK.md`](../DENSE_BENCHMARK.md).
 ## Consequences
 
 - The benchmark cannot yet be scored: the ETAS adapter filters on `mw`, so it sees no event until
-  item 4's step exists, and ETAS-I can be fitted but not issued (ADR-0066). Scored: untested.
+  item 4's step exists. ETAS-I can issue a forecast (ADR-0073, proposed) but has no likelihood.
+  Scored: untested.
 - A comparison on these catalogues also needs a declared evaluation measure for targets under
   Mc(t): ETAS-I forecasts the complete rate and the recorded targets are thinned. It is not chosen
   here (DENSE_BENCHMARK.md sections 5 and 7).

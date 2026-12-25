@@ -142,12 +142,10 @@ Recorded as ADR-0001 and ADR-0002; summarised here.
   the typer sub-applications (one per CLI noun), `pipelines/` the orchestration they call,
   `risk/`, `cascade/`, `models/` and `services/` the Prompt-2 layers, and `reporting/` the code
   that draws committed evidence into figures.
-  **Two things the contracts do not cover, stated rather than implied.** The adapter-independence
-  contract lists five families (`catalogs`, `sources`, `forecasting`, `evaluation`, `hazard`); the
-  newer families — `groundmotion`, `exposure`, `vulnerability`, `cascade`, `storage` — are not in
-  it. And nothing forbids `cascade` importing `models`, or `models` importing `pipelines`, which it
-  already does in four places. Both are recorded in `RELEASE_STATUS.md` § Known gaps. Do not read
-  a green `lint-imports` as a statement about those edges.
+  Further contracts keep the eleven adapter families independent (ADR-0071), hold `scoring` and
+  `reporting` to `domain`, and set the Prompt-2 boundaries. **Existing violations are grandfathered
+  by name**, not fixed: six adapter edges and six `models` → `pipelines` imports, listed under
+  `ignore_imports` in `pyproject.toml`. A green `lint-imports` says nothing about those twelve.
 - **Tests** are split into `tests/unit` (offline; `make test` passes `--disable-socket
   --allow-unix-socket` so any network call fails), `tests/integration` (network or Docker; marked
   `integration`, opt-in via `make test-integration`) and `tests/contract` (JSON Schema round-trips
@@ -197,10 +195,12 @@ after `uv sync`.
 | `validate-aftershock` | the operational aftershock service's fits, horizons and refusals (`mk/aftershock.mk`) |
 | `validate-challengers` | challenger leakage controls and fit honesty (`mk/challengers.mk`) |
 | `validate-alarm` | the `AlarmSet` arm: registry refusals, the Molchan/area-skill calibration identity, exact power and minimum detectable gain, and the measured effect of the reference choice (`mk/alarm.mk`) |
+| `validate-prereg` | pre-registration: every `experiments/<id>/preregistration.yaml` is valid, frozen since its one add-commit and classified against its test data, and every `result.json` names the registration beside it; a shallow clone fails (`mk/prereg.mk`) |
+| `validate-observe` | the GNSS and open observation-feed adapters on their committed fixtures (`mk/observe.mk`) |
 | `validate-asof` | data vintage: what fraction of a fit and of a scored window rests on records revised after the cut, and what moves when they are dropped (`mk/asof.mk`) |
 | `schema-export` | regenerate contracts/*.json from the domain models |
 | `schema-check` | fail if contracts/*.json drift from the domain models |
-| `validate-rupture` | everything, offline (`lint typecheck test` + `$(VALIDATE_GATES)`); with every `mk/*.mk` fragment present that is eleven gates |
+| `validate-rupture` | everything, offline (`lint typecheck test` + `$(VALIDATE_GATES)`); with every `mk/*.mk` fragment present that is all thirteen gates |
 | `promote` | refuse unless every gate is green **and** `PROMOTE_APPROVED_BY` names a human approver; then print the promotion record, naming each skipped gate and its reason |
 | `underwriting-check` | run the serac Nepal corridor portfolio through the MHT scenario and print expected and avoided loss with intervals; exits non-zero if any figure is missing or the response is a stub |
 | `clean` | remove caches; `git clean -fdX reports` removes the *ignored* files under `reports/` and leaves the committed evidence and model cards alone |
@@ -209,11 +209,10 @@ How the gates are wired:
 
 - Each `validate-<name>` target runs `uv run rupture validate <name>` (equivalently `rupture
   validate gate <name>`). Gate names are the `GATES` tuple in
-  `src/rupture/validation/registry.py`, which holds ten: `schema`, `catalog`, `etas`, `eval`,
-  `hazard`, `cascade`, `risk`, `aftershock`, `challengers`, `alarm`, `asof`. (`language` was in this list
-  and was deleted with the positioning it enforced in `b641034`; `alarm` arrived with ADR-0063 and `asof` with ADR-0064.)
-  That
-  tuple is the single source of truth — if this list and the tuple ever disagree, the tuple is
+  `src/rupture/validation/registry.py`, which holds thirteen: `schema`, `catalog`, `etas`, `eval`,
+  `hazard`, `cascade`, `risk`, `aftershock`, `challengers`, `alarm`, `asof`, `prereg`, `observe`.
+  (`language` was deleted with the positioning it enforced in `b641034`; `alarm` arrived with
+  ADR-0063, `asof` with ADR-0064, `prereg` with ADR-0056 and `observe` with ADR-0067.) That tuple is the single source of truth — if this list and the tuple ever disagree, the tuple is
   right and this file is stale. Each gate is a module `src/rupture/validation/<name>.py` exposing
   `run(repo_root: Path) -> GateResult` (`rupture.validation.result.GateResult`, with
   `GateStatus` in `{PASSED, FAILED, SKIPPED, NOT_IMPLEMENTED}`); the registry imports it by
@@ -222,14 +221,14 @@ How the gates are wired:
   yet report `NOT_IMPLEMENTED`, exit 2 and name the phase that delivers them. `make schema-check`
   runs the same drift check as the `schema` gate through `rupture schema export --check`.
 - The `validate-rupture` aggregate depends on `$(VALIDATE_GATES)`, initialised to
-  register themselves by dropping a `mk/<name>.mk` file containing
+  `schema-check`. The other gates register themselves by dropping a `mk/<name>.mk` file containing
   `VALIDATE_GATES += validate-<name>`; they do not edit the Makefile itself, so several parallel
   worktrees can each add a gate without merge conflicts. A gate whose *name* is new to the
   Makefile also defines its own `.PHONY` target in that fragment (see `mk/cascade.mk`). Gates must
   be offline-safe or skip with a printed reason.
 - `make promote` refuses unless `validate-rupture` is green and prints the reason for any gate
   that was skipped.
-- **Every registered gate runs in CI.** `.github/workflows/ci.yml` runs the nine offline gates (`validate-hazard` has its own Docker job) plus
+- **Every registered gate runs in CI.** `.github/workflows/ci.yml` runs the twelve offline gates (`validate-hazard` has its own Docker job) plus
   `underwriting-check` on every push and pull request, and `validate-hazard` in the
   `hazard-integration` job on `main` (it needs the pinned OpenQuake container). The last step of
   the offline job compares `GATES` against the list of gates the workflow claims to cover and fails
@@ -251,18 +250,20 @@ over this table**; where an option list here is shorter than the module's, read 
 | `rupture catalog refresh-fixtures` | re-cut the committed ComCat/ISC/GCMT fixtures from the live services and rewrite each `provenance.json` (network) | catalog-engineer |
 | `rupture catalog fetch-earthquakenpp <dataset>... \| all` | download EarthquakeNPP files at the pinned commit into the git-ignored `data/raw/earthquakenpp/`, sha256-checked (network). Most carry no redistribution grant: never commit them (ADR-0075) | catalog-engineer |
 | `rupture region list` / `rupture region show <r>` / `rupture region init [--force]` | list the test regions; print one `Region` record (polygon, thresholds, fitted Mc); write the three default region files (refuses to overwrite a fitted `mc` without `--force`) | catalog-engineer |
-| `rupture forecast fit --model etas --region <r> --cutoff <utc> [--mc M] [--auxiliary-years 2.0] [--max-iterations 200] [--max-seconds 1800]` | fit the baseline on events with `origin_time < cutoff`; persist the `FitResult` + diagnostics to `baselines/etas/<region>/` and archive them under `fits/<cutoff>/`. The EM caps stop a runaway fit and persist it with `converged=false`; California needs `--max-seconds 21600` | forecast-engineer |
-| `rupture forecast issue --model etas --region <r> --horizon 30d --issue <utc>` | issue a `ForecastGrid` at `issue_time` from the persisted fit | forecast-engineer |
+| `rupture forecast fit --model etas\|etas-i --region <r> --cutoff <utc> [--mc M] [--auxiliary-years 2.0] [--max-iterations 200] [--max-seconds 1800]` | fit the baseline on events with `origin_time < cutoff`; persist the `FitResult` + diagnostics to `baselines/etas/<region>/` (`baselines/etas-i/<region>/` for ETAS-I, ADR-0073) and archive them under `fits/<cutoff>/`. The EM caps stop a runaway fit and persist it with `converged=false`; California needs `--max-seconds 21600` | forecast-engineer |
+| `rupture forecast issue --model etas\|etas-i --region <r> --horizon 30d --issue <utc>` | issue a `ForecastGrid` at `issue_time` from the persisted fit | forecast-engineer |
 | `rupture evaluate run --forecast <id>` | N/M/S/L(CL) tests + plot bundle → `reports/eval/<forecast_id>/` | forecast-engineer |
-| `rupture evaluate schedule --region <r> --model etas --from <utc> --to <utc> --step 30d` | rolling pseudo-prospective issue-and-evaluate; aggregates to `reports/eval/schedule-<region>-<model>.json` | forecast-engineer |
+| `rupture evaluate schedule --region <r> --model etas\|etas-i --from <utc> --to <utc> --step 30d` | rolling pseudo-prospective issue-and-evaluate; aggregates to `reports/eval/schedule-<region>-<model>.json` | forecast-engineer |
+| `rupture evaluate power [--root DIR] [--out DIR] [--n-simulations N]` | power of the published N- and M-tests on the 116 scored windows, from the committed bundles alone; refits and rescores nothing → `reports/protocol/consistency-power.{json,md}` | forecast-engineer |
+| `rupture alarm arms` / `score` / `one-neuron` / `power` / `evidence-power` / `clustering` | the AlarmSet arm: list the arms; score a stored alarm, or run the registered one-neuron experiments, both under `--experiment <id>` and refused without a passing pre-registration; power before an experiment; power and block-bootstrap intervals for the committed challenger schedules | architect |
 | `rupture hazard demo` / `rupture hazard classical` / `rupture hazard check` | run the OpenQuake bundled demo / a classical PSHA job in the pinned image; `check` exits 3 if the container cannot run here | hazard-engineer |
 | `rupture cascade run` / `exposure` / `reproduce` / `discriminate` | ground-failure susceptibility for a scenario; slope-unit and asset exposure overlays; the Gorkha reproduction against the published USGS product; the mass-movement discriminator | cascade-engineer |
 | `rupture risk scenarios` / `gsims` / `run` / `validate` | list the scenario ruptures and the native GSIM registry; price a portfolio against a scenario and report what an intervention avoids; validate an `avoided-loss.v1` payload | risk owner (worktree `../rupture-wt-risk`) |
-| `rupture aftershock forecast` / `validate` / `serve` | issue aftershock probabilities by magnitude and horizon for a mainshock; check a sequence pseudo-prospectively; serve the FastAPI app | ops-forecaster |
-| `python -m rupture.commands.challenger ntpp select \| fit \| issue \| schedule \| ablate` | the challenger pipeline, in the order it must be run in: freeze hyperparameters on validation windows, fit before the cutoff, issue, run the whole pseudo-prospective schedule, run the deliberately leaky ablations. **Not mounted on `rupture`** — `cli.py` has no `challenger` sub-app, so this noun is reached through `python -m` | npp-researcher |
+| `rupture aftershock forecast` / `validate` / `refit` / `serve` / `compare` | issue aftershock probabilities by magnitude and horizon for a mainshock; check a sequence pseudo-prospectively; run the refit schedule; serve the FastAPI app; tabulate the generic Reasenberg-Jones prior against the committed ETAS run. The first four take `--rate-model etas` (default) or `etas-rj-generic` | ops-forecaster |
+| `rupture challenger ntpp select \| fit \| issue \| schedule \| ablate` | the challenger pipeline, in the order it must be run in: freeze hyperparameters on validation windows, fit before the cutoff, issue, run the whole pseudo-prospective schedule, run the deliberately leaky ablations. `python -m rupture.commands.challenger` works too | npp-researcher |
 | `python -m rupture.reporting.challenger_plots` | redraw the figures in `reports/CHALLENGER_EVALUATION.md` from committed evidence; loads no model and issues no forecast | docs owner |
 | `rupture schema export [--out DIR] [--check]` | write (or drift-check) JSON Schema for every domain contract into `contracts/` | architect |
-| `rupture validate <gate>` | run one gate; `<gate>` is any name in the `GATES` tuple (`schema`, `catalog`, `etas`, `eval`, `hazard`, `cascade`, `risk`, `aftershock`, `challengers`, `alarm`, `asof`), and `rupture validate gate <name>` is the same by argument | gate owner |
+| `rupture validate <gate>` | run one gate; `<gate>` is any name in the `GATES` tuple (`schema`, `catalog`, `etas`, `eval`, `hazard`, `cascade`, `risk`, `aftershock`, `challengers`, `alarm`, `asof`, `prereg`, `observe`), and `rupture validate gate <name>` is the same by argument | gate owner |
 | `rupture promote --approved-by <person>` | re-run every gate and print the promotion record, naming each skipped gate and its reason; refuses if any gate blocks **or** if no approver is named | architect |
 | `rupture underwriting-check [--portfolio trishuli-corridor] [--scenario mht-m8-hypothetical]` | price the serac Nepal corridor portfolio against the MHT scenario and print expected loss and avoided loss, each with its interval, confidence tier and provenance; exits non-zero if a figure is missing or the response is a stub | architect |
 

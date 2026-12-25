@@ -103,6 +103,12 @@ thing that will decide whether your model is real.
    +2.16 nats/event. As a fraction of apparent skill, the leakage controls removed 9 %, 63 %,
    97 % and 181 % in the four cases where a leaked model had any advantage over ETAS to lose. The
    181 % is a sign flip. This is the single most useful hour you can spend in this repository.
+
+   > **Note, 2026-12-24 ([ADR-0082](docs/adr/0082-inference-under-clustering.md), proposed).** *The
+   > leakage figures, here and in the definition of leakage above*: `stands-as-description`.
+   > Describes this schedule. No inferential reading is attached (ADR-0082). Specific to this
+   > schedule. The size of the leakage effect on another schedule is not estimated.
+
 4. Read `src/rupture/adapters/forecasting/leakage.py`. It is fifty lines and three assertions:
    `assert_all_before`, `assert_within_window`, `assert_issue_after_fit`. Everything Rupture
    claims about leakage rests on them being called in the right places.
@@ -117,15 +123,27 @@ thing that will decide whether your model is real.
   is on the record beside it. The audit behind this document found the critique tagged `replicated`,
   which overstates how closed the exchange is; `docs/RESEARCH_LANDSCAPE.md` § 5 is the register and
   this line cites it rather than restating it.* **The comparator now exists** —
-  `rupture.models.comparators`, documented in `docs/COMPARATOR_ONE_NEURON.md` — and has never
-  been scored. Running it on the AlarmSet arm against a clustering-aware reference, and making
-  the harness refuse a spatial claim that skipped it, is the weekend task that remains.
+  `rupture.models.comparators`, documented in `docs/COMPARATOR_ONE_NEURON.md` — with log distance
+  in place of their stress metric. On two sequences it has been scored on the AlarmSet arm as a
+  nearest-epicentre ranking, which does not depend on the fitted coefficients, and that ranking beat
+  ETAS on neither. Adding sequences, and making the harness refuse a spatial claim that
+  skipped it, is the weekend task that remains.
 - **Replace the Student-t interval with a block bootstrap.** `RELEASE_STATUS.md` records that the
   one metric a Rupture challenger ever beat — the Türkiye log-linear ensemble, +0.335 nats/event
   information gain over ETAS — "rests on an interval that assumes independent events". Aftershocks
   are the opposite of independent. A bootstrap over contiguous blocks of windows, reported
   alongside the existing paired T-test rather than replacing it, would either firm that number up
   or dissolve it. Either outcome is a result.
+
+  > **Note, 2026-12-24 (ADR-0082).**
+  >
+  > - *This task*: `wording-correction`. It was done on 2026-09-10 (ADR-0065) and did not
+  >   settle the interval: the bootstrap gives a resampling range, not a confidence interval.
+  > - *The interval*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+  >   nominal level on a schedule of this length and concentration. The point value describes this
+  >   schedule. See ADR-0082; calibration test CAL-B decides. The open task is the calibration suite
+  >   in `docs/INFERENCE_DESIGN.md`.
+
 - **Make the harness refuse a bad metric.** Jover-Alfaro et al. (2026) replicated a 97.97 %-accuracy
   random forest and watched it fall to 21–24 % under walk-forward validation against a 27.69 %
   baseline, and to 16 % across regions. *Evidence status: negative result.* A unit test that fails
@@ -154,9 +172,10 @@ in two others, and its own headline is that nothing beat ETAS, which is what the
 This is tractable here because the pinned `etas` dependency already ships the incompleteness
 machinery — `responsibility_factor` and `observation_factor` in `etas/inversion.py` — and
 `src/rupture/adapters/forecasting/etas_mizrahi.py` already calls `responsibility_factor` inside
-its log-likelihood. What does not exist is ETAS-I fitted and published as a *second baseline*
-alongside plain ETAS: `baselines/` holds `etas/` and `ntpp/` and nothing else. Building that, and
-then re-scoring the existing challengers against it, is the highest-value multi-month ML task in
+its log-likelihood. A form of ETAS-I with a declared `Mc(t)` can be fitted and issued since
+2026-12-24 (ADR-0073), without a likelihood. What does not exist is an ETAS-I baseline whose fitted
+parameters have been validated and whose forecasts have been scored. Building that, and then
+re-scoring the existing challengers against it, is the highest-value multi-month ML task in
 the repository, and its failure criterion is stated in advance: if the challenger gains over plain
 ETAS are fully absorbed by ETAS-I on every region, the small-event ML result is an artefact of
 baseline choice, and that is the publication.
@@ -236,6 +255,11 @@ finds no acceleration, and bounds any Tohoku preslip below 5 × 10¹⁸ Nm (~Mw 
 status: negative result, and by the audit's assessment one of the most trustworthy entries in the
 whole bibliography.*
 
+> **Correction, 2026-12-24.** The 80–95 % is the share of a synthetic stacked signal left after the
+> correction, not a recovery rate in real noise. Kahramanmaraş 2023 and Noto 2024 are already in the
+> authors' extended stack, so a held-out test has to start after 2024-01-01. See track T4 in
+> `docs/ROADMAP.md`.
+
 Note the shape of that last result, because it is the template for every negative result Rupture
 publishes: not "we saw nothing" but "anything there was smaller than this number".
 
@@ -272,15 +296,14 @@ the entire review sits.
   aftershock incompleteness as roughly a 162 s blind time, meaning the real-time catalogue in the
   window that matters is a *different object* from the archive.
 
-  The prototype is small: a daily snapshot of one catalogue source with a revision diff, and a
-  `catalog.as_of(t)` reader over it. Every leakage assertion in this repository would pass while a
-  model read the future through data vintage; none of them can currently express the failure.
+  The prototype is small: a daily snapshot of one catalogue source with a revision diff.
+  `Catalog.as_of(t)` exists (ADR-0064), but it filters the one vintage held, so it can drop a record
+  revised after `t` and cannot say what that record read at `t`.
 
-- **Type every observation with two times.** Provenance today carries `source`, `source_url`,
-  `retrieved_at`, `sha256`, `licence` and `adapter_version`. It does not carry *available_time* —
-  when the value first existed in the form the model read. Adding it, and a gate that fails any
-  evaluation reading a value whose `available_time` is not strictly before the forecast issue time,
-  is the structural change that makes latency leakage detectable rather than arguable.
+- **Make the pipelines refuse late data.** `Event.available_time` and `assert_available_before` exist,
+  and `validate-asof` measures how much of a fit and of a scored window was revised after the cut.
+  No fit, forecast or evaluation calls the assertion, so a model can still read the future through
+  data vintage with every leakage check green.
 
 - **Containerise the ETAS baseline for floatCSEP.** floatCSEP (JOSS, February 2026) runs whole
   prospective experiments from a YAML file with Docker-pinned models and a `reproduce` command.
@@ -409,7 +432,7 @@ challenger, the baseline against itself, or a fixture.
 forecasting that is ETAS, and — whenever your model uses events below the completeness threshold —
 ETAS-I. For an alarm-based claim it is a random alarm set matched on alarm rate and spatial
 footprint. For a spatial aftershock model it is the two-parameter logistic regression, which is
-implemented (`rupture.models.comparators`) and has not yet been scored on any schedule. Rupture
+implemented (`rupture.models.comparators`) and scored on two aftershock sequences. Rupture
 has plain ETAS fitted and published for all three regions; the other baselines are not fitted and
 published there, which is why that work is listed above as wanted rather than assumed as present.
 
@@ -432,6 +455,13 @@ beaten — Türkiye ensemble information gain, +0.335 nats/event — held in one
 region of three and rests on an interval that assumes independent events. That is the published
 result, and it is in the ledger in exactly those words.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *"No challenger promoted"*: `stands`. This rests on the point estimates and on a missing region.
+>   It does not depend on any suspended interval.
+> - *Türkiye ensemble gain, and its interval*: `stands-as-description`, `interval-suspended`. One
+>   30-day window holds 160 of the 217 target events.
+
 ### The other kind of submission: a hypothesis card
 
 Not every contribution is a model. A **hypothesis card** is a declaration a seismologist or
@@ -439,12 +469,13 @@ geodesist can write without writing code: a claim, its region, magnitude range, 
 fraction, null model and decision thresholds, in a form the harness executes and scores. The
 review recommends this as the primary deliverable for Path B, and we agree.
 
-**It does not exist yet.** There is no hypothesis-card schema in `contracts/`, no runner, and no
-alarm-based scorer anywhere in the tree — `Evaluator` scores rate grids only, and pycsep has no
-alarm-forecast class either. Adjudicating an alarm claim needs a Molchan trajectory, an area skill
-score, probability gain against a clustering-aware reference, and the alarm fraction reported with
-it. Building that is one of the clearest paper-sized contributions available here, and upstreaming
-it to pyCSEP is worth more than keeping it.
+**The card does not exist yet**: there is no hypothesis-card schema in `contracts/`. What a card
+would be scored with does. `rupture.scoring` takes an alarm set and gives a Molchan trajectory, an
+area skill score and the probability gain against a clustering-aware reference, with the alarm
+fraction and the test's power (ADR-0063). pyCSEP 0.8.0 plots a Molchan diagram with an area skill
+score for a rate grid, but it has no alarm type, no choice of reference, no probability gain and no
+power. Upstreaming those is worth more than keeping them, and is one of the clearest paper-sized
+contributions available here.
 
 ## The review bar
 
@@ -611,8 +642,9 @@ contribution to this repository and to the field. That needs mechanism, so:
 | `make clean` | caches, plus `git clean -fdX reports` — the *ignored* files only; committed evidence and model cards are left alone |
 
 The gate names are the `GATES` tuple in `src/rupture/validation/registry.py`, which as of this
-commit holds **nine**: `schema`, `catalog`, `etas`, `eval`, `hazard`, `cascade`, `risk`,
-`aftershock`, `challengers`. That tuple is the single source of truth; if this file and the tuple
+commit holds **thirteen**: `schema`, `catalog`, `etas`, `eval`, `hazard`, `cascade`, `risk`,
+`aftershock`, `challengers`, `alarm`, `asof`, `prereg`, `observe`. That tuple is the single source
+of truth; if this file and the tuple
 disagree, the tuple is right and this file is stale.
 
 **Adding a gate.** Write `src/rupture/validation/<name>.py` exposing `run(repo_root: Path) ->
@@ -625,7 +657,7 @@ skip with a **printed** reason; a silent skip is a bug. `GateStatus` is one of `
 `SKIPPED`, `NOT_IMPLEMENTED`.
 
 **What CI runs, and when.** The **offline job** runs on every push, on any branch, and on every
-pull request: ruff, `mypy --strict`, import-linter, the offline suite, the eight offline gates and
+pull request: ruff, `mypy --strict`, import-linter, the offline suite, the twelve offline gates and
 `make underwriting-check`. A feature branch pushed before its pull request exists gets the same
 signal as one pushed after; the concurrency group cancels superseded runs. The
 **`hazard-integration` job** pulls the pinned `openquake/engine:3.26.2` image and runs
@@ -680,34 +712,26 @@ upstream it.
 Under-claiming applies to this file too. These are the things it describes that are not yet true,
 or that it could not verify:
 
-- **The hypothesis card, the alarm scorer and the null-model review board are proposed, not
-  built.** There is no card schema in `contracts/`, no runner, no Molchan or area-skill
-  implementation, and no standing review board — the sign-off described above is a norm this
-  document is establishing, not a mechanism the tooling enforces. Until a scorer exists, an
-  alarm-based claim cannot be adjudicated in this repository at all.
-- **The pre-registration ancestry check checks registrations, not scoring runs.**
+- **The hypothesis card and the null-model review board are proposed, not built.** There is no card
+  schema in `contracts/` and no standing review board — the sign-off described above is a norm this
+  document is establishing, not a mechanism the tooling enforces. The alarm scorer is built
+  (ADR-0063); no external claim has been scored with it.
+- **Pre-registration is required for experiments on the alarm arm only.**
   `make validate-prereg` enforces ADR-0056 on every `experiments/<id>/preregistration.yaml`, and
-  no experiment is registered yet. No scoring path refuses to run without a passing registration.
-- **ETAS-I is not a fitted baseline here.** The pinned `etas` dependency carries the incompleteness
-  terms and Rupture's adapter calls `responsibility_factor`, but `baselines/` contains plain ETAS
-  and the NTPP challenger only. Any claim in this file that a submission "must beat ETAS-I" is a
+  `rupture alarm score` and `rupture alarm one-neuron` refuse to run without a passing one. The
+  rate-forecast schedules, the challenger runs and a direct call to `rupture.scoring` do not.
+- **ETAS-I is not a scored baseline here.** `--model etas-i` fits and issues a form with a declared
+  `Mc(t)` (ADR-0073), but its parameters are not validated, it has no log-likelihood, and nothing has
+  been scored with it. Any claim in this file that a submission "must beat ETAS-I" is a
   standard being set, not a comparator you can currently run.
-- **No `as_of` reader, no `available_time` field, no latency gate.** The entire Path C weekend
-  programme above is greenfield.
-- **CLAUDE.md § Make targets says the `GATES` tuple holds ten and names a `language` gate.** The
-  tuple holds nine and there is no `src/rupture/validation/language.py`; the banned-word gate was
-  removed with the positioning it enforced. CLAUDE.md's own rule is that the tuple wins, so the
-  count in that section is stale. Flagged rather than silently corrected, because CLAUDE.md is not
-  this document's to edit.
+- **The as-of layer is a measurement, not a guard.** `available_time`, `Catalog.as_of` and
+  `validate-asof` exist (ADR-0064). There is no vintaged store, and no pipeline refuses data revised
+  after its cut.
 - **Parts of the tree still carry the old positioning.** `README.md`, `CLAUDE.md` and the documents
   under `docs/` were rewritten in the re-aim, but the creed sentence survives where it is a *data
-  value* rather than prose: `pyproject.toml`'s `description` field still reads "rupture does not
-  predict earthquakes", and it is repeated in `reports/PROMPT2_SUMMARY.md`,
-  `reports/MODEL_CARD_ntpp.md`, `reports/MODEL_CARD_aftershock.md` and `reports/MODEL_CARD_risk.md`,
-  plus the `note` field of the committed evaluation summaries under `reports/smoke/`. The model
-  cards and summaries are committed evidence and changing them changes an artefact, so this is not
-  a find-and-replace; the `pyproject.toml` description is, and it is a legitimate first pull
-  request on its own.
+  value* rather than prose: `reports/PROMPT2_SUMMARY.md`, `reports/MODEL_CARD_ntpp.md`,
+  `reports/MODEL_CARD_aftershock.md` and `reports/MODEL_CARD_risk.md`. These are committed evidence
+  and changing them changes an artefact, so this is not a find-and-replace.
 - **The contributor pathways are untested.** No external contributor has yet walked any of these
   three paths. The weekend tasks are sized by inspection of the code, not by measurement, and the
   first person to try one should record how long it actually took — including where it went wrong,

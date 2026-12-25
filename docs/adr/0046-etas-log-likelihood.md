@@ -1,6 +1,6 @@
 # ADR-0046: The ETAS log-likelihood rupture persists
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-12-24)
 - **Date:** 2026-09-04 (UTC)
 - **Supersedes:** the "no log-likelihood" limitation recorded in `docs/ETAS_BASELINE.md`
   (Known limitations) and in the `log_likelihood_note` diagnostic written before this ADR.
@@ -105,3 +105,9 @@ model.
   for Prompt 1: it would make the reported likelihood inconsistent with the objective the
   parameters were fitted under, which is the worse error. It is the natural content of a later
   ADR if edge effects are shown to matter for a region.
+
+## Amendment (2026-12-24)
+
+[ADR-0073](0073-etas-i-issuance-and-likelihood.md) finds that where completeness varies with time
+this expression is not the likelihood of the recorded events, and ETAS-I fits now persist `null`. At
+constant completeness `zeta_i + 1` is 1 and nothing here changes, including every published value.

@@ -1,0 +1,81 @@
+{
+  "source": "ngl-gnss",
+  "licence": "CC-BY-4.0. https://geodesy.unr.edu/Disclaimer.php states that the data products policy of the Nevada Bureau of Mines and Geology applies to data products on the NGL website and links https://nbmg.unr.edu/Copyright.html, which licenses the work under Creative Commons Attribution 4.0 International and asks for credit to the Nevada Bureau of Mines and Geology, University of Nevada, Reno (both read 2026-12-24; sha256 of the second page as retrieved cd55f057022cdb8f48a898fe9fa2cd02fb93272d492c9723854321476d90464e). Changes made: lines outside 2010-2011 were removed; the lines kept are byte-exact.",
+  "attribution": "Nevada Geodetic Laboratory, Nevada Bureau of Mines and Geology, University of Nevada, Reno",
+  "citation": "Blewitt, G., W. C. Hammond, and C. Kreemer (2018), Harnessing the GPS data explosion for interdisciplinary science, Eos, 99, https://doi.org/10.1029/2018EO104623",
+  "adapter_version": "0.1.0",
+  "rule": "never edited by hand; re-cut from the source files and re-record provenance",
+  "files": {
+    "P117.2010-2011.tenv3": {
+      "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P117.tenv3",
+      "retrieved_at": "2026-12-24T19:52:20Z",
+      "parent_sha256": "6fbe91ae703b9449a9e7efa1808053be8abe410586cb1caab17367604c7f0907",
+      "parent_size": 1524492,
+      "sha256": "fdd67853d762283ed1afbf2abfd0596627598bc0bfa1fa29d21c10346c947e5b",
+      "size": 143616,
+      "original_data_doi": ["10.7283/T57P8WCM"],
+      "query": {"excerpt": "header line plus every line with MJD in [55197, 55927), byte-exact"}
+    },
+    "P116.2010-2011.tenv3": {
+      "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P116.tenv3",
+      "retrieved_at": "2026-12-24T19:52:20Z",
+      "parent_sha256": "202d3218b5671cddd1eb13eaa0dcc5e0e5419e1b916e0e32948eb6960ee1975f",
+      "parent_size": 1445136,
+      "sha256": "a0983335f88753f4eaa4675f1ede2c51ec3ea77f90be2e4e175e27b560d5d9eb",
+      "size": 148920,
+      "original_data_doi": ["10.7283/T5028PHJ"],
+      "query": {"excerpt": "header line plus every line with MJD in [55197, 55927), byte-exact"}
+    },
+    "P088.2010-2011.tenv3": {
+      "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/P088.tenv3",
+      "retrieved_at": "2026-12-24T19:52:21Z",
+      "parent_sha256": "b98d6f553226ba00dac4c219f8b5be7fb4b492a48e3288475e5dae8652799ecd",
+      "parent_size": 1509804,
+      "sha256": "d092cb62178d4426879a5a68ef671492f07f66a39ad12eebfc9381d83165d17d",
+      "size": 148920,
+      "original_data_doi": ["10.7283/T5NG4NKJ"],
+      "query": {"excerpt": "header line plus every line with MJD in [55197, 55927), byte-exact"}
+    },
+    "RBUT.2010-2011.tenv3": {
+      "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/RBUT.tenv3",
+      "retrieved_at": "2026-12-24T19:52:21Z",
+      "parent_sha256": "dd80922e5c91a3367c2f6367aee11919453c225aa8857da7a720334eef387d32",
+      "parent_size": 1670148,
+      "sha256": "3a02916aa4cb027bfba23e3b9437f6377d56df48397710de4929669e1cbfcd95",
+      "size": 149124,
+      "original_data_doi": ["10.7283/T5222S1V"],
+      "query": {"excerpt": "header line plus every line with MJD in [55197, 55927), byte-exact"}
+    },
+    "COON.2010-2011.tenv3": {
+      "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/COON.tenv3",
+      "retrieved_at": "2026-12-24T19:52:21Z",
+      "parent_sha256": "e2a7935ee7634ce6e798d29cae86aaf3168de48b36245c4efaf9b76632aef73d",
+      "parent_size": 2156076,
+      "sha256": "b43efe91007956c63e23ebe123b899812c5b451333d94889766288562d973d95",
+      "size": 148104,
+      "original_data_doi": ["10.7283/T56D5RB9", "10.7283/T5B56H21", "10.7283/T5FX77S1"],
+      "query": {"excerpt": "header line plus every line with MJD in [55197, 55927), byte-exact"}
+    },
+    "P117.2018.001.kenv.gz": {
+      "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/kenv/P117/P117.2018.kenv.zip",
+      "retrieved_at": "2026-12-24T19:52:28Z",
+      "parent_sha256": "9437db227033fd8732cf3538079a7e9f9ccc45121aebb5ed30b6b49980bb0ed3",
+      "parent_size": 4201809,
+      "sha256": "77d3e061619fef62d125506b37babf3b590eccfbd6cea8d104f10706cd358b18",
+      "size": 11354,
+      "original_data_doi": ["10.7283/T57P8WCM"],
+      "query": {"excerpt": "archive member P117.2018.001.kenv.gz, byte-exact"}
+    },
+    "P117.2018.002.kenv.gz": {
+      "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/kenv/P117/P117.2018.kenv.zip",
+      "retrieved_at": "2026-12-24T19:52:28Z",
+      "parent_sha256": "9437db227033fd8732cf3538079a7e9f9ccc45121aebb5ed30b6b49980bb0ed3",
+      "parent_size": 4201809,
+      "sha256": "c9444788983fb0bf00fe61fc1a368c831c671b158703900f914d996ceb4fecc5",
+      "size": 11334,
+      "original_data_doi": ["10.7283/T57P8WCM"],
+      "query": {"excerpt": "archive member P117.2018.002.kenv.gz, byte-exact"}
+    }
+  },
+  "notes": "Real positions, used as noise by tests/unit/geodesy/test_real_noise.py. NGL lists no potential step for these five stations in 2010-2011."
+}

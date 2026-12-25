@@ -10,6 +10,9 @@
 and prints the :class:`~rupture.domain.AftershockForecast`. ``refit`` is the executor of the
 refit schedule (ADR-0028 item 3): it walks +0, 1, 3, 6, 12 h then daily to +30 d and fits every
 cutoff that is due and not already on disk, which is what a cron entry or a scheduled job runs.
+``--rate-model etas-rj-generic`` on any verb but ``compare`` takes the forecast level from the
+generic Reasenberg-Jones prior instead of the zone's own ETAS fit; the default is ``etas``.
+``compare`` prints the before/after of that choice on a committed sequence.
 ``validate`` runs the pseudo-prospective validation of a whole sequence and writes its report
 under ``reports/aftershock/``. ``serve`` runs the HTTP service — by default the combined
 application (``rupture.services.app``), which carries the avoided-loss surface too.
@@ -37,8 +40,11 @@ from rupture.services.aftershock.evaluation import (
 from rupture.services.aftershock.forecaster import (
     DEFAULT_HORIZONS,
     AftershockForecaster,
+    RateModel,
     scheduled_fit_cutoff,
 )
+from rupture.services.aftershock.generic import NoGenericRegimeError
+from rupture.services.aftershock.generic_validation import compare_sequence, render_comparison
 from rupture.services.aftershock.refit import run_refits
 from rupture.services.aftershock.sequences import (
     ISSUE_OFFSETS,
@@ -82,6 +88,10 @@ def forecast(  # noqa: PLR0917 - typer options are keyword-only in practice
     region_path: Annotated[
         Path | None, typer.Option("--region", help="Parent region file (with --catalog).")
     ] = None,
+    rate_model: Annotated[
+        RateModel,
+        typer.Option("--rate-model", help="What sets the forecast level. Default: plain ETAS."),
+    ] = RateModel.ETAS,
     n_simulations: Annotated[int, typer.Option("--simulations", min=1)] = 100,
     root: Annotated[Path, typer.Option("--root", help="Repository root.")] = REPO_ROOT,
     grid_out: Annotated[
@@ -91,7 +101,7 @@ def forecast(  # noqa: PLR0917 - typer options are keyword-only in practice
     """Issue one aftershock forecast and print it as JSON."""
     issue_time = parse_utc(issue)
     horizon_delta = parse_horizon(horizon)
-    engine = AftershockForecaster(n_simulations=n_simulations)
+    engine = AftershockForecaster(n_simulations=n_simulations, rate_model=rate_model)
 
     if catalog_dir is not None:
         if region_path is None:
@@ -115,14 +125,18 @@ def forecast(  # noqa: PLR0917 - typer options are keyword-only in practice
 
     cutoff = scheduled_fit_cutoff(shock.origin_time, issue_time)
     persisted = fits.get(cutoff.isoformat())
-    issuance = engine.forecast(
-        catalog=catalog,
-        parent_region=parent,
-        mainshock=shock,
-        issue_time=issue_time,
-        horizon=horizon_delta,
-        fit=persisted,  # type: ignore[arg-type]
-    )
+    try:
+        issuance = engine.forecast(
+            catalog=catalog,
+            parent_region=parent,
+            mainshock=shock,
+            issue_time=issue_time,
+            horizon=horizon_delta,
+            fit=persisted,  # type: ignore[arg-type]
+        )
+    except NoGenericRegimeError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(EXIT_FAIL) from exc
     typer.echo(json.dumps(issuance.forecast.model_dump(mode="json"), indent=2, sort_keys=True))
     if grid_out is not None:
         grid_out.parent.mkdir(parents=True, exist_ok=True)
@@ -146,6 +160,10 @@ def validate(  # noqa: PLR0917 - typer options are keyword-only in practice
         bool,
         typer.Option("--refit", help="Refit from the catalogue, not the committed fits."),
     ] = False,
+    rate_model: Annotated[
+        RateModel,
+        typer.Option("--rate-model", help="What sets the forecast level. Default: plain ETAS."),
+    ] = RateModel.ETAS,
     n_simulations: Annotated[int, typer.Option("--simulations", min=1)] = 100,
     csep_simulations: Annotated[int, typer.Option("--csep-simulations", min=1)] = 1000,
 ) -> None:
@@ -153,7 +171,7 @@ def validate(  # noqa: PLR0917 - typer options are keyword-only in practice
     outcome: SequenceOutcome = validate_sequence(
         sequence,
         root,
-        forecaster=AftershockForecaster(n_simulations=n_simulations),
+        forecaster=AftershockForecaster(n_simulations=n_simulations, rate_model=rate_model),
         use_committed_fits=not refit,
         issue_offsets=ISSUE_OFFSETS,
         horizons=DEFAULT_HORIZONS,
@@ -163,6 +181,30 @@ def validate(  # noqa: PLR0917 - typer options are keyword-only in practice
     typer.echo(render_markdown(outcome))
     typer.echo(f"wrote {json_path}", err=True)
     typer.echo(f"wrote {md_path}", err=True)
+
+
+@app.command("compare")
+def compare(
+    sequence: Annotated[
+        str, typer.Option("--sequence", help=f"One of: {', '.join(sorted(SEQUENCES))}.")
+    ],
+    root: Annotated[Path, typer.Option("--root", help="Repository root.")] = REPO_ROOT,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Report directory (default reports/aftershock).")
+    ] = None,
+) -> None:
+    """Put the generic and updated counts beside the committed ETAS counts, window for window.
+
+    Refits and re-simulates nothing: the ETAS and observed columns are read from the committed
+    report. Includes the generic prior before any update, which no rate model issues.
+    """
+    text = render_comparison(compare_sequence(sequence, root))
+    directory = out or (root / "reports" / "aftershock")
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{sequence}-generic-comparison.md"
+    path.write_text(text, encoding="utf-8")
+    typer.echo(text)
+    typer.echo(f"wrote {path}", err=True)
 
 
 @app.command("refit")
@@ -200,6 +242,10 @@ def refit(  # noqa: PLR0917 - typer options are keyword-only in practice
     dry_run: Annotated[
         bool, typer.Option("--dry-run", help="List what would be fitted and fit nothing.")
     ] = False,
+    rate_model: Annotated[
+        RateModel,
+        typer.Option("--rate-model", help="What sets the forecast level. Default: plain ETAS."),
+    ] = RateModel.ETAS,
     root: Annotated[Path, typer.Option("--root", help="Repository root.")] = REPO_ROOT,
 ) -> None:
     """Execute the refit schedule for a sequence, writing each fit as it completes.
@@ -223,20 +269,26 @@ def refit(  # noqa: PLR0917 - typer options are keyword-only in practice
     as_of = parse_utc(now) if now is not None else coverage_end
     typer.echo(
         f"refit: {shock.event_id} M{shock.magnitude:.1f} at {shock.origin_time.isoformat()}; "
-        f"schedule to +{through}, now={as_of.isoformat()}, fits in {fits_directory}"
+        f"schedule to +{through}, now={as_of.isoformat()}, fits in {fits_directory}, "
+        f"rate model {rate_model.value}"
     )
-    outcomes = run_refits(
-        catalog=catalog,
-        parent_region=parent,
-        mainshock=shock,
-        fits_dir=fits_directory,
-        now=as_of,
-        through=through_delta,
-        coverage_end=coverage_end,
-        force=force,
-        dry_run=dry_run,
-        on_outcome=lambda outcome: typer.echo(outcome.render()),
-    )
+    try:
+        outcomes = run_refits(
+            catalog=catalog,
+            parent_region=parent,
+            mainshock=shock,
+            fits_dir=fits_directory,
+            now=as_of,
+            forecaster=AftershockForecaster(rate_model=rate_model),
+            through=through_delta,
+            coverage_end=coverage_end,
+            force=force,
+            dry_run=dry_run,
+            on_outcome=lambda outcome: typer.echo(outcome.render()),
+        )
+    except NoGenericRegimeError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(EXIT_FAIL) from exc
     written = sum(1 for o in outcomes if o.status == "written")
     planned = sum(1 for o in outcomes if o.status == "planned")
     if dry_run:
@@ -307,6 +359,13 @@ def serve(  # noqa: PLR0917 - typer options are keyword-only in practice
         bool,
         typer.Option("--allow-refit", help="Let a request refit when no persisted fit covers it."),
     ] = False,
+    rate_model: Annotated[
+        RateModel | None,
+        typer.Option(
+            "--rate-model",
+            help="Service default (a request may override); else RUPTURE_AFTERSHOCK_RATE_MODEL.",
+        ),
+    ] = None,
 ) -> None:
     """Serve the HTTP API. Needs an API key configured, or the routes answer 503.
 
@@ -336,17 +395,20 @@ def serve(  # noqa: PLR0917 - typer options are keyword-only in practice
         typer.echo(f"unknown --surface {surface!r}; give 'all' or 'aftershock'", err=True)
         raise typer.Exit(EXIT_FAIL)
     if surface == "all":
-        if sources or allow_refit:
+        if sources or allow_refit or rate_model is not None:
             typer.echo(
-                "--catalog/--allow-refit apply to --surface aftershock; for the combined app set "
-                "RUPTURE_AFTERSHOCK_CATALOGS / RUPTURE_AFTERSHOCK_ALLOW_REFIT",
+                "--catalog/--allow-refit/--rate-model apply to --surface aftershock; for the "
+                "combined app set RUPTURE_AFTERSHOCK_CATALOGS / RUPTURE_AFTERSHOCK_ALLOW_REFIT / "
+                "RUPTURE_AFTERSHOCK_RATE_MODEL",
                 err=True,
             )
             raise typer.Exit(EXIT_FAIL)
         uvicorn.run(combined_app(root=root), host=host, port=port)
         return
     uvicorn.run(
-        aftershock_app(repo_root=root, sources=sources, allow_refit=allow_refit),
+        aftershock_app(
+            repo_root=root, sources=sources, allow_refit=allow_refit, rate_model=rate_model
+        ),
         host=host,
         port=port,
     )

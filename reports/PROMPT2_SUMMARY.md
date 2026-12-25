@@ -36,13 +36,25 @@ sequence evolves, and serves over an API. Validated pseudo-prospectively on Gork
 Kahramanmaraş 2023.
 
 **What it does badly, and why:** it **under-forecasts the first day by three to twelve times**.
-Every forecast issued at +1 hour and +1 day fails its consistency test low; it becomes consistent
-by +7 days. The cause is structural, not a bug: early in a sequence the training slice is a decade
-of quiet background plus a handful of events, so the fitted productivity is that of a quiet region.
-Real operational earthquake forecasting uses generic multi-sequence parameters; rupture has none.
-Issued at +1 hour, Kahramanmaraş gave a 7.2 % chance of M ≥ 6.8 within a day, and the M7.5 came
-nine hours later — but Gorkha's M7.3 tail probability was flagged **inconsistent** in all three
-windows.
+Every forecast issued at +1 hour and +1 day fails its consistency test low; it becomes
+~~consistent~~ not rejected by a Poisson test by +7 days. The cause is structural, not a bug: early
+in a sequence the training slice is a decade of quiet background plus a handful of events, so the
+fitted productivity is that of a quiet region. Real operational earthquake forecasting uses generic
+multi-sequence parameters; rupture has none. Issued at +1 hour, Kahramanmaraş gave a 7.2 % chance of
+M ≥ 6.8 within a day, and the M7.5 came nine hours later — but Gorkha's M7.3 tail probability was
+flagged **inconsistent** in all three windows.
+
+> **Note, 2026-12-24 ([ADR-0082](../docs/adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *"Three to twelve times"*: `stands-as-description`. Describes this schedule. No inferential
+>   reading is attached (ADR-0082).
+> - *"Consistent by +7 days"*: `wording-correction`, `verdict-suspended`. Verdict suspended, not
+>   reversed: it rested on a statistic whose error rate is not established here. Nothing in this
+>   note says the opposite holds (ADR-0082). It fails one of six windows at +7 days (Gorkha, 30
+>   days). The horizons overlap and contain the same events; they are one family, not independent
+>   confirmations.
+> - *"All three windows"*: `wording-correction`. Three overlapping windows that contain the same
+>   event: one observation on a ladder.
 
 **F3, the cascade layer** produces susceptibility and exposure, never a statement that a slope
 will fail. Both USGS ground-failure models are implemented against the published operational
@@ -62,6 +74,22 @@ aftershocks are not independent, and what it actually corrects is a baseline tha
 aftershock totals by two to six times. That is worth having. It is not a discovery, and under the
 promotion rule — two of three regions — it is not a promotion.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *The gain, +0.335*: `stands-as-description`, `pending-reference`. To be examined against
+>   simulated reference sets (ADR-0082). This figure stays; a new result will be printed beside it.
+>   One 30-day window holds 160 of the 217 target events.
+> - *Its interval*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+>   nominal level on a schedule of this length and concentration. The point value describes this
+>   schedule. See ADR-0082; calibration test CAL-B decides.
+> - *"Survives" the three checks*: `stands-as-description`. They are sensitivity descriptions, not
+>   tests.
+> - *"Two to six times"*: `stands-as-description`, `pending-reference`. The ratio of observed to
+>   expected totals is a description. It is not evidence that either forecast's count distribution
+>   is right.
+> - *Not a promotion*: `stands`. This rests on the point estimates and on a missing region. It does
+>   not depend on any suspended interval.
+
 **The most useful number in Prompt 2 is from the leaky ablation, and it is a fraction.** Leaked
 variants were run for two of the three models — the neural point process and the gridded ConvLSTM;
 none for the ensemble. Where a leaked model showed any apparent advantage over ETAS at all, the
@@ -79,6 +107,9 @@ information gain, so neither diagnostic catches it alone. Leakage arrives as goo
 region where the honest model is weakest, and it survives the checks a careful person would run.
 The full table, with the file and field each number comes from, and the figures drawn from it, are
 in `reports/CHALLENGER_EVALUATION.md`.
+
+> **Note, 2026-12-24 (ADR-0082).** *The leakage figures in this section*: `stands-as-description`.
+> Specific to this schedule. The size of the leakage effect on another schedule is not estimated.
 
 ## What needs partners
 

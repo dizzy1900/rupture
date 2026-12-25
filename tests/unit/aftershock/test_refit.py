@@ -23,7 +23,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from rupture.domain import Catalog, FitResult, Region
-from rupture.services.aftershock.forecaster import AftershockForecaster, scheduled_fit_cutoff
+from rupture.services.aftershock.forecaster import (
+    AftershockForecaster,
+    RateModel,
+    scheduled_fit_cutoff,
+)
 from rupture.services.aftershock.refit import (
     FitsStore,
     cutoff_label,
@@ -254,3 +258,36 @@ def test_a_fit_written_while_the_service_is_up_becomes_servable(  # noqa: PLR091
         (gorkha.mainshock.origin_time + timedelta(days=1)).isoformat(),
         cutoff.isoformat(),
     ]
+
+
+def test_the_provenance_names_the_model_a_fit_will_be_issued_under(
+    tmp_path: Path,
+    gorkha_catalog: Catalog,
+    nepal_region: Region,
+    shock: Mainshock,
+    gorkha_fits: dict[str, FitResult],
+) -> None:
+    """The ETAS fit is the same under both rate models; the record of what it is for is not."""
+    template = next(iter(gorkha_fits.values()))
+    records = {}
+    for model in RateModel:
+        out = tmp_path / model.value
+        out.mkdir()
+        run_refits(
+            catalog=gorkha_catalog,
+            parent_region=nepal_region,
+            mainshock=shock,
+            fits_dir=out,
+            now=shock.origin_time + timedelta(hours=1),
+            forecaster=AftershockForecaster(rate_model=model),
+            fitter=_stub_fitter(template),
+        )
+        meta = json.loads((out / "provenance.json").read_text(encoding="utf-8"))
+        records[model] = meta["fits"][(shock.origin_time + timedelta(hours=1)).isoformat()]
+    etas, generic = records[RateModel.ETAS], records[RateModel.ETAS_RJ_GENERIC]
+    assert etas["issue_model_id"] == "etas-mizrahi"
+    assert "generic_posterior" not in etas
+    assert generic["issue_model_id"] == "etas-mizrahi+rj-generic"
+    assert generic["generic_posterior"]["regime"] == "ANSR-SHALCON"
+    assert generic["generic_posterior"]["n_events"] == 20
+    assert etas["parameter_snapshot_hash"] == generic["parameter_snapshot_hash"]

@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from rupture.domain import Catalog, CompletenessCell, CompletenessField, McMethod
+from rupture.domain.completeness_field import UnknownMcReason
 
 START = datetime(2019, 1, 1, tzinfo=UTC)
 END = datetime(2019, 7, 1, tzinfo=UTC)
@@ -89,3 +90,30 @@ def test_catalog_field_label(catalog: Catalog) -> None:
 def test_field_round_trips_through_json() -> None:
     field = _field((_cell(mc_low=2.1, mc_high=2.6), _cell(lon=-117.1, mc=None, n_events=2)))
     assert CompletenessField.model_validate_json(field.model_dump_json()) == field
+
+
+def test_neighbourhood_counts_and_unknown_reason() -> None:
+    borrowed = _cell(n_events=0, n_neighbourhood=150, neighbourhood_radius_km=42.0)
+    assert borrowed.mc == 2.3
+    with pytest.raises(ValueError, match="no events cannot have an Mc"):
+        _cell(n_events=5, n_neighbourhood=0, neighbourhood_radius_km=0.0)
+    with pytest.raises(ValueError, match="must both be set"):
+        _cell(n_neighbourhood=10)
+    with pytest.raises(ValueError, match="cannot carry an unknown_reason"):
+        _cell(unknown_reason=UnknownMcReason.TOO_FEW_EVENTS)
+    assert _cell(mc=None, unknown_reason=UnknownMcReason.AT_CATALOGUE_FLOOR).mc is None
+
+
+@pytest.mark.parametrize("size", [0.1, 0.25, 0.5])
+def test_cells_meet_without_gap_or_overlap(size: float) -> None:
+    """Corners such as 3 * 0.1 are not exact in floating point; a corner opens its own cell."""
+    lons = [round(k * size, 6) for k in range(-12, 12)]
+    field = _field(tuple(_cell(lon=lon, lat=35.0) for lon in lons), cell_size_deg=size)
+    for k, lon in enumerate(lons, start=-12):
+        for asked in (lon, k * size, lon + size / 2):
+            cell = field.cell_at(asked, 35.0)
+            assert cell is not None
+            assert cell.lon == lon
+    assert field.cell_at(12 * size, 35.0) is None
+    assert field.cell_at(0.0, 35.0 + size) is None
+    assert field.cell_at(0.0, 34.999) is None

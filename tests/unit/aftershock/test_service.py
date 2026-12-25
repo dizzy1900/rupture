@@ -7,6 +7,7 @@ socket is opened and the offline suite's ``--disable-socket`` is satisfied.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -15,13 +16,16 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from rupture.domain import AftershockForecast
+from rupture.domain import AftershockForecast, TectonicSetting
 from rupture.services.aftershock.forecaster import AftershockForecaster
 from rupture.services.aftershock.sequences import SequenceSpec
 from rupture.services.aftershock.service import (
     API_KEY_ENV,
     API_KEY_HEADER,
+    RATE_MODEL_ENV,
+    AftershockState,
     LoadedSequence,
+    build_state,
     create_app,
     load_default_sequences,
 )
@@ -240,3 +244,76 @@ def _body(spec: SequenceSpec) -> dict[str, object]:
         "horizon": "1d",
         "n_simulations": 1,
     }
+
+
+# ---------------------------------------------------------------- selecting the rate model
+def test_a_request_can_select_the_generic_prior_and_the_response_names_it(
+    client: TestClient, gorkha: SequenceSpec
+) -> None:
+    default = client.post("/aftershock/forecast", json=_body(gorkha), headers={API_KEY_HEADER: KEY})
+    generic = client.post(
+        "/aftershock/forecast",
+        json=_body(gorkha) | {"rate_model": "etas-rj-generic"},
+        headers={API_KEY_HEADER: KEY},
+    )
+    assert default.status_code == generic.status_code == 200, generic.text
+    a, b = default.json(), generic.json()
+    assert a["model_id"] == "etas-mizrahi"
+    assert b["model_id"] == "etas-mizrahi+rj-generic"
+    assert "generic R-J regime ANSR-SHALCON" in b["notes"]
+    # Two models, one window: neither id nor snapshot may be shared.
+    assert a["id"] != b["id"]
+    assert a["parameter_snapshot_hash"] != b["parameter_snapshot_hash"]
+    assert a["forecast_grid_id"] != b["forecast_grid_id"]
+
+
+def test_an_unknown_rate_model_is_rejected(client: TestClient, gorkha: SequenceSpec) -> None:
+    body = _body(gorkha) | {"rate_model": "vibes"}
+    response = client.post("/aftershock/forecast", json=body, headers={API_KEY_HEADER: KEY})
+    assert response.status_code == 422
+
+
+def test_the_service_default_is_etas_and_the_environment_can_change_it(
+    loaded: dict[str, LoadedSequence], fast_forecaster: AftershockForecaster
+) -> None:
+    def state(env: dict[str, str]) -> AftershockState:
+        return build_state(api_key=KEY, forecaster=fast_forecaster, sequences=loaded, env=env)
+
+    assert state({}).health()["model_id"] == "etas-mizrahi"
+    chosen = state({RATE_MODEL_ENV: "etas-rj-generic"}).health()
+    assert chosen["model_id"] == "etas-mizrahi+rj-generic"
+    assert chosen["rate_model"] == "etas-rj-generic"
+    with pytest.raises(ValueError, match=RATE_MODEL_ENV):
+        state({RATE_MODEL_ENV: "typo"})
+
+
+def test_a_zone_with_no_generic_regime_is_refused_not_a_server_error(
+    loaded: dict[str, LoadedSequence],
+    fast_forecaster: AftershockForecaster,
+    gorkha: SequenceSpec,
+) -> None:
+    entry = loaded["gorkha"]
+    mixed = entry.parent_region.model_copy(update={"tectonic_setting": TectonicSetting.MIXED})
+    app = create_app(
+        api_key=KEY,
+        forecaster=fast_forecaster,
+        sequences={"gorkha": replace(entry, parent_region=mixed)},
+    )
+    response = TestClient(app).post(
+        "/aftershock/forecast",
+        json=_body(gorkha) | {"rate_model": "etas-rj-generic"},
+        headers={API_KEY_HEADER: KEY},
+    )
+    assert response.status_code == 422
+    assert "has no generic-parameter regime" in response.json()["detail"]
+
+
+def test_an_internal_key_error_is_not_reported_as_a_bad_request(
+    client: TestClient, gorkha: SequenceSpec, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(*_: object, **__: object) -> None:
+        raise KeyError("a missing column")
+
+    monkeypatch.setattr(AftershockForecaster, "forecast", broken)
+    with pytest.raises(KeyError, match="a missing column"):  # a 500 outside the test client
+        client.post("/aftershock/forecast", json=_body(gorkha), headers={API_KEY_HEADER: KEY})

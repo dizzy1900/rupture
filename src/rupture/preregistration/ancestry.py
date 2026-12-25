@@ -155,6 +155,26 @@ def commits_after(repo_root: Path, commit: str, path: str) -> tuple[str, ...]:
     return tuple(line.strip() for line in proc.stdout.splitlines() if line.strip())
 
 
+def blob_at(repo_root: Path, commit: str, path: str) -> bytes:
+    """The bytes of ``path`` as ``commit`` recorded them."""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo_root), "cat-file", "blob", f"{commit}:{path}"],
+            capture_output=True,
+            timeout=60.0,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise GitError(f"git cat-file failed: {exc}", exit_code=None) from exc
+    if proc.returncode != 0:
+        err = proc.stderr.decode("utf-8", "replace").strip()
+        raise GitError(
+            f"git cat-file exited {proc.returncode} for {commit}:{path}: {err}",
+            exit_code=proc.returncode,
+        )
+    return proc.stdout
+
+
 def classify(
     repo_root: Path,
     registration_commit: str,

@@ -1,0 +1,111 @@
+[
+ {
+  "label": "hyuganada2024",
+  "usgs_id": "us6000nith",
+  "noise_year": 2022,
+  "near": [
+   "J715",
+   "G086",
+   "G211",
+   "J481",
+   "G085",
+   "G087",
+   "J482",
+   "J095",
+   "J713",
+   "J483",
+   "X083",
+   "J714"
+  ],
+  "far": [
+   "G026",
+   "G130",
+   "J359",
+   "J403",
+   "J454",
+   "J684",
+   "QKBP"
+  ]
+ },
+ {
+  "label": "hualien2024",
+  "usgs_id": "us7000m9g4",
+  "noise_year": 2022,
+  "near": [
+   "HUA3",
+   "SCH7",
+   "CHNT",
+   "DNFU",
+   "TUNM",
+   "SLI1",
+   "YENL",
+   "HUAP",
+   "SHUL",
+   "HUYS",
+   "DPIN",
+   "GUK2"
+  ],
+  "far": [
+   "HENC",
+   "J747",
+   "J750",
+   "KMNM",
+   "MAT3",
+   "QMYP"
+  ]
+ },
+ {
+  "label": "mendocino2024",
+  "usgs_id": "nc75095651",
+  "noise_year": 2022,
+  "near": [
+   "P159",
+   "P162",
+   "P160",
+   "BCUT",
+   "P058",
+   "P169",
+   "P158",
+   "TRND"
+  ],
+  "far": [
+   "HOPL",
+   "P179",
+   "P341",
+   "SCCP"
+  ]
+ },
+ {
+  "label": "aomori2025",
+  "usgs_id": "us6000rtdt",
+  "noise_year": 2022,
+  "near": [
+   "J896",
+   "J152",
+   "J533",
+   "J024",
+   "S062",
+   "J537",
+   "J895"
+  ],
+  "far": [
+   "J012",
+   "J201",
+   "J785",
+   "J935"
+  ]
+ },
+ {
+  "label": "sandpoint2025",
+  "usgs_id": "us7000qd1y",
+  "noise_year": 2019,
+  "near": [
+   "AC28"
+  ],
+  "far": [
+   "AC52",
+   "AV15",
+   "AV40"
+  ]
+ }
+]

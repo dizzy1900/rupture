@@ -275,8 +275,8 @@ larger). ROADMAP T5's "at least 5 of the 7" could be met largely by one set of e
 **Blocking work before any score**, in order: the owner's decision on publishing results from files
 with no grant (ADR-0075 item 10; ComCat_25 depends on it); a magnitude-policy step (ADR-0075 item
 4); region records for the benchmark polygons; an Mc(t) fitted per catalogue on training data;
-ETAS-I persistence and issuance (ADR-0066 decisions 7 and 9); **a declared evaluation measure for
-targets under Mc(t)**.
+**a declared evaluation measure for targets under Mc(t)**. ETAS-I fits can now be stored and issued
+(ADR-0073, proposed), so that no longer blocks.
 
 That last one decides what the result means. ETAS-I forecasts the complete rate, the recorded
 targets are thinned while Mc(t) is raised, and ADR-0066 records that a like-for-like evaluation

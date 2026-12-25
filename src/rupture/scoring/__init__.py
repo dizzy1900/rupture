@@ -2,8 +2,9 @@
 
 This package imports only :mod:`rupture.domain`, numpy and scipy. That is a deliberate constraint
 rather than an accident of layering: ADR-0061 commits rupture to interoperating with CSEP rather
-than forking it, pyCSEP has no alarm-forecast class, and code that has not entangled itself with
-one repository's domain types is code that can be offered to another.
+than forking it, and code that has not entangled itself with one repository's domain types is code
+that can be offered to another. pyCSEP 0.8.0 plots a Molchan diagram for a rate grid; it has no
+alarm type, no choice of reference, no probability gain and no power.
 """
 
 from rupture.scoring.consistency_power import (
@@ -11,8 +12,10 @@ from rupture.scoring.consistency_power import (
     ConsistencyTest,
     RejectionRegion,
     events_needed,
+    exact_number_test_power,
     minimum_detectable_concentration,
     minimum_detectable_rate_multiplier,
+    number_test_acceptance,
     simulated_power,
 )
 from rupture.scoring.errors import (
@@ -43,9 +46,11 @@ __all__ = [
     "ScoringError",
     "UniformReferenceRefusedError",
     "events_needed",
+    "exact_number_test_power",
     "implemented_arms",
     "minimum_detectable_concentration",
     "minimum_detectable_rate_multiplier",
+    "number_test_acceptance",
     "registry_table",
     "score",
     "scorer_for",

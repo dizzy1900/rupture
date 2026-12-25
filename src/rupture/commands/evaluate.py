@@ -11,12 +11,16 @@ from typing import Annotated
 import typer
 
 from rupture.adapters.evaluation.pycsep import PyCSEPEvaluator
-from rupture.adapters.forecasting.etas_mizrahi import MODEL_ID, MizrahiETAS
+from rupture.adapters.forecasting.etas_mizrahi import (
+    MODEL_NAMES,
+    MizrahiETAS,
+    incompleteness_for,
+)
 from rupture.adapters.storage.run_log import JsonlTracker
 from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.commands._stub import EXIT_NOT_IMPLEMENTED
 from rupture.domain import Region, TestName, parse_horizon
-from rupture.pipelines import io
+from rupture.pipelines import consistency_power, io
 from rupture.pipelines.evaluate import DEFAULT_TESTS, evaluate_forecast
 from rupture.pipelines.schedule import run_schedule
 
@@ -127,7 +131,7 @@ def schedule(  # noqa: PLR0917 - typer options
     auxiliary_years: Annotated[float, typer.Option("--auxiliary-years")] = 2.0,
 ) -> None:
     """Rolling pseudo-prospective issue-and-evaluate; aggregates pass rates per test."""
-    if model not in {"etas", MODEL_ID}:
+    if model not in MODEL_NAMES:
         typer.echo(f"rupture evaluate schedule: model {model!r} not available", err=True)
         raise typer.Exit(EXIT_NOT_IMPLEMENTED)
     if refit not in {"yearly", "none"}:
@@ -146,7 +150,9 @@ def schedule(  # noqa: PLR0917 - typer options
         forecasts_dir=data_dir / "forecasts",
         reports_dir=reports,
         refit="yearly" if refit == "yearly" else "none",
-        model=MizrahiETAS(auxiliary_years=auxiliary_years),
+        model=MizrahiETAS(
+            auxiliary_years=auxiliary_years, incompleteness=incompleteness_for(model)
+        ),
         evaluator=PyCSEPEvaluator(),
         tracker=JsonlTracker(JsonlTracker.default_path(data_dir, region)),
         tests=_tests(tests) if tests else list(DEFAULT_TESTS),
@@ -164,3 +170,19 @@ def schedule(  # noqa: PLR0917 - typer options
         rate = "n/a" if agg["rate"] is None else f"{agg['rate']:.2f}"
         typer.echo(f"  {name:>2}: {agg['passed']}/{agg['scored']} passed (rate {rate})")
     typer.echo(f"wrote {report['report_path']}")
+
+
+@app.command("power")
+def power(
+    root: Annotated[Path, typer.Option("--root", help="Repository root.")] = Path(),
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Report dir (default reports/protocol).")
+    ] = None,
+    n_simulations: Annotated[int, typer.Option("--n-simulations", min=100)] = 2000,
+) -> None:
+    """Power of the published N- and M-tests, from committed evidence; refits nothing."""
+    report = consistency_power.build_report(root, n_simulations=n_simulations)
+    _, md_path = consistency_power.write_report(
+        report, out or root / consistency_power.PROTOCOL_DIR
+    )
+    typer.echo(md_path.read_text(encoding="utf-8"))
