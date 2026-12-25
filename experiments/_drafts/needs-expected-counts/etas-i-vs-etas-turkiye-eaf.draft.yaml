@@ -1,0 +1,67 @@
+# DRAFT. Not a registration: kept here unregistered, under a directory the gate ignores. Nothing has been
+# scored. Before it is committed: fill in the expected-rate engine and its commit, check every
+# figure under data_vintage against the catalogue in hand, and move the file to
+# experiments/<experiment_id>/preregistration.yaml. After that commit it can never be edited.
+experiment_id: etas-i-vs-etas-turkiye-eaf
+hypothesis: >
+  Where the two forecasts differ, ETAS-I with the Helmstetter et al. (2006) Mc(t) places target
+  events better in space than plain ETAS does on the turkiye-eaf protocol schedule, after the
+  difference in total rate is removed.
+arm: rate_forecast
+region_id: turkiye-eaf
+magnitude_min: 4.6
+magnitude_max: 9.0
+magnitude_scale: homogenised Mw (rupture catalogue; ComCat, ISC and GCMT merged)
+lead_time: 30d
+horizon: 30d
+scoring_rule: >
+  Both arms are evaluated on the same history, targets, grid and refit dates, over the 55 protocol
+  windows (30-day horizon, issued every 30 days from 2022-01-01 to the last window closing by
+  2026-08-01, refits yearly on 1 January). Expected counts come from a DETERMINISTIC calculation
+  [ENGINE AND COMMIT TO BE FILLED IN], not from simulation: the fitted parameters have
+  alpha >= beta/2 and no m_max, so simulated rates have infinite productivity variance.
+  PRIMARY estimand: the conditional gain per event, in which each window's ETAS-I grid is rescaled
+  to plain ETAS's total before scoring, pooled over windows whose two grids differ. It carries the
+  hypothesis because a uniform change in rate cannot produce it.
+  SECONDARY, reported separately and never as support: (a) the count term, being the ordinary
+  pooled information gain minus the conditional gain; (b) the ordinary pooled information gain per
+  event over all 55 windows. Interval for each: 95 % moving-block bootstrap over windows at block
+  lengths 1, 2, 3, 5 and 8, 20000 resamples, seed 0, with Kish's effective number of windows and the
+  block minimum detectable gain computed on the same set of windows as the estimand.
+  If simulation is used after all, the noise floor must be measured only on windows whose grids
+  differ, with several null seeds for ETAS against ETAS and for ETAS-I against ETAS-I, a seed
+  derived per window and shared by both arms, and a quantile of that spread declared here.
+  A target in a zero-rate bin makes the statistic undefined; no floor is added afterwards.
+reference_baseline: >
+  Plain ETAS (etas-mizrahi, etas 097f08b), same catalogue, Mc 4.3, auxiliary window, refit dates and
+  history. The fit at 2022-01-01 reproduces the published parameter snapshot exactly.
+as_of: "2026-12-24T00:00:00Z"
+data_vintage: >
+  Catalogue rebuilt 2026-12-24 with `rupture catalog build` (1976-01-01 to 2026-08-01), event hash
+  04b720fbf4fc267b259b1ec75040b47e4f20c5e9d52554b9cffab16cf112bce2. Final-vintage data, so the
+  result is pseudo-prospective, not prospective. Known before registering: at Mc 4.3 no training
+  event before 2022 has Mc(t) above background, so the grids should be identical until a large
+  event enters the history. The published plain-ETAS schedule (committed, 2026-09-03) puts 160 of
+  217 targets in the 2023-01-26 window, issued before the February 2023 mainshock, so those should
+  contribute exactly zero. In the 41 windows after it, plain ETAS expected 120.3 events and 49
+  occurred; it over-forecast in 35 of them. At equal parameters xi + 1 >= 1 can only raise the rate,
+  so the count term is likely to be negative. That is foreseeable now and is not a finding.
+statistical_power:
+  alpha: 0.05
+  target_power: 0.8
+  effect: >
+    A conditional gain of 0.05 nats per event on the windows whose grids differ. At most 49 of 217
+    targets can carry a difference, so a pooled gain of 0.10 over all targets would need about 0.44
+    on those 49. Kish's measure is 1.8 windows over all 55, which describes how concentrated the
+    targets are, and 9.2 over the 41 later ones. All of those follow one sequence, so they are not
+    9.2 independent tests either. The design is not expected to reach the target power.
+failure_criterion: >
+  Supported only if the interval for the primary estimand lies above +0.05 nats per event at every
+  block length. Contradicted if it lies below -0.05 at every block length. Anything else is a null,
+  reported with its minimum detectable gain and not as evidence that the models are equivalent.
+  UNDEFINED, and published as undefined, if either arm fails to converge at any yearly boundary or
+  if alpha >= beta at any boundary: no window is dropped, no cap changed and no refit date moved.
+  Whatever the verdict, it concerns one sequence, Kahramanmaras 2023, after its first weeks. It says
+  nothing about how either model forecasts the start of a sequence.
+test_data_paths:
+  - reports/protocol/turkiye-eaf/eval/schedule-turkiye-eaf-etas-mizrahi.json
