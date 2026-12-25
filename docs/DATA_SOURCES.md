@@ -78,6 +78,20 @@ their sources and licences in the Prompt 2 table above.
 | `tests/fixtures/geodesy/ngl_wasatch/` | five Wasatch Front stations (COON, P088, P116, P117, RBUT), IGS20 daily tenv3, every line of 2010-2011, byte-exact; and two five-minute days of P117, 1 and 2 January 2018 (parent sha256 recorded for each) | NGL GNSS (CC-BY-4.0) |
 | `usgs_feed/all_day.ridgecrest-2019-07-06.geojson` | one UTC day cut of the committed ComCat Ridgecrest GeoJSON (parent sha256 recorded), used to exercise the real-time feed parser offline without a live poll | USGS ComCat (same licence) |
 
+Two ComCat slices are **downloaded when needed and not committed**. Almost all of their records were
+contributed by regional networks (net codes `ci`, `nc`, `nn`, `uu`). The USGS public-domain statement
+does not separately cover those, and no redistribution grant was found.
+
+| Slice | Content | Command | Download |
+|---|---|---|---|
+| `california-2017` | 2017, M ≥ 0.5, bbox −122–−114E / 32–37.5N; 18 203 events in the original cut | `uv run python -m tests.fixtures.completeness.download california-2017` | 13.3 MB |
+| `ridgecrest-2019` | 14 days from 2019-07-04, M ≥ 1.5, bbox −118.5–−117E / 35–36.5N; 10 490 events in the original cut | `uv run python -m tests.fixtures.completeness.download ridgecrest-2019` | 7.6 MB |
+
+They are written to `data/raw/completeness/`, which git ignores. The query, digests and counts of the
+original cuts are in `tests/fixtures/completeness/recorded_cuts.json`, and the command says how a new
+download differs from them. They are the input to part of `reports/COMPLETENESS_FIELD.json`
+(ADR-0074).
+
 `rupture catalog refresh-fixtures` re-cuts the ComCat, ISC and GCMT files with the queries in
 `src/rupture/adapters/catalogs/refresh.py` and rewrites each `provenance.json`. There is no
 ISC-GEM fixture (form-gated download; ADR-0005).

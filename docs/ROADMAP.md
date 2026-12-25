@@ -376,8 +376,13 @@ engineering tail. Path C for the pipeline and the station-metadata ingestion. Pa
 the detection-probability models, which are ordinary supervised learning on pick residuals.
 
 **Depends on.** T1 in one direction only: the "across catalogue versions" test needs versioned
-catalogues, which is what T1's store provides. The catalogue-derived Mc estimate can start
-immediately using `pipelines/completeness.py`, which exists.
+catalogues, which is what T1's store provides.
+
+**Where it stands (2026-12-24).** The catalogue-derived version is built
+([ADR-0074](adr/0074-catalogue-derived-completeness-field.md)) and nothing reads it yet. Held out in
+time against one regional Mc it helped in California in 2017, the only dense slice tried; Nepal and
+Türkiye have no usable field. The success criterion above is untested, and the station-metadata
+version is unbuilt.
 
 **Known gap, stated.** ADR-0060 records it and it is the honest weakness of this track: the Mc(x, t)
 construction needs station metadata, pick residuals and noise power spectra that Rupture does not
