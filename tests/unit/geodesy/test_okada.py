@@ -156,6 +156,15 @@ def test_moment_is_linear_and_surface_breaking_faults_are_refused() -> None:
         okada85_rectangle(np.array(0.0), np.array(1.0), 1.0, 90.0, 3.0, 2.0, (1.0, 0.0, 0.0))
 
 
+def test_a_station_at_the_end_of_a_surface_trace_is_named_not_returned_as_nan() -> None:
+    fault = RectangularFault(0, 0, 5.0, 0.0, 90.0, 0.0, 20.0, 10.0)
+    assert fault.top_depth_km == 0.0
+    with pytest.raises(ValueError, match=r"\[\[0\.0, 10\.0\]\]"):
+        fault.displacement(np.array([0.0, 0.0]), np.array([10.0, 12.0]), moment_n_m=1e18)
+    beside = fault.displacement(np.array([0.0]), np.array([10.001]), moment_n_m=1e18)
+    assert np.all(np.isfinite(beside))
+
+
 def test_magnitude_round_trip_and_projection() -> None:
     assert moment_from_magnitude(moment_magnitude(4e18)) == pytest.approx(4e18)
     e, n = local_east_north_km(

@@ -308,7 +308,10 @@ class RectangularFault:
     def displacement(
         self, east_km: FloatArray, north_km: FloatArray, *, moment_n_m: float
     ) -> FloatArray:
-        """East, north, up surface displacement in metres, shape ``(n, 3)``."""
+        """East, north, up surface displacement in metres, shape ``(n, 3)``.
+
+        Refuses a station at the end of a surface trace, where the half-space solution is singular.
+        """
         e = np.asarray(east_km, dtype=np.float64) - self.east_km
         n = np.asarray(north_km, dtype=np.float64) - self.north_km
         phi = math.radians(self.strike_deg)
@@ -319,15 +322,26 @@ class RectangularFault:
         sd, cd = _sin_cos(self.dip_deg)
         rake = math.radians(self.rake_deg)
         slip = self.slip_for_moment(moment_n_m)
-        u = okada85_rectangle(
-            along + 0.5 * self.length_km,
-            left + 0.5 * self.width_km * cd,
-            self.top_depth_km + self.width_km * sd,
-            self.dip_deg,
-            self.length_km,
-            self.width_km,
-            (slip * math.cos(rake), slip * math.sin(rake), 0.0),
-        )
+        with np.errstate(divide="ignore", invalid="ignore"):  # refused by name just below
+            u = okada85_rectangle(
+                along + 0.5 * self.length_km,
+                left + 0.5 * self.width_km * cd,
+                self.top_depth_km + self.width_km * sd,
+                self.dip_deg,
+                self.length_km,
+                self.width_km,
+                (slip * math.cos(rake), slip * math.sin(rake), 0.0),
+            )
+        singular = np.flatnonzero(~np.isfinite(u).all(axis=-1))
+        if singular.size:
+            at = np.stack(np.broadcast_arrays(east_km, north_km), axis=-1).reshape(-1, 2)
+            where = at[singular].tolist()
+            msg = (
+                f"no finite displacement at [east, north] km {where}: the station is at the end of "
+                "the fault's surface trace, or its position is not finite. Move the patch or drop "
+                "the station"
+            )
+            raise ValueError(msg)
         ux, uy, uz = u[..., 0], u[..., 1], u[..., 2]
         return np.stack([ux * sin_s - uy * cos_s, ux * cos_s + uy * sin_s, uz], axis=-1)
 
