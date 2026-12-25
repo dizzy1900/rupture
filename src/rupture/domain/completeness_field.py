@@ -3,8 +3,8 @@
 ADR-0060 says completeness is a field with uncertainty, Mc(x, t). Helmstetter Mc(t) already
 lives in :mod:`rupture.domain.completeness`. This module is the *spatial* product: a coarse
 grid of cells, each of which either carries a named-estimator Mc or is explicitly unknown
-(``mc=None``). It is not a space-time cube. Combining the two into Mc(x, t) is the unbuilt
-remainder of ADR-0060 decision 1.
+(``mc=None``). It is not a space-time cube. :mod:`rupture.domain.completeness_xt` combines the two
+into Mc(x, t), and :mod:`rupture.pipelines.completeness_field` estimates the cells (ADR-0074).
 
 ``lon`` / ``lat`` on a cell are the **south-west corner** (the cell origin), not the centre.
 The cell covers ``[lon, lon + cell_size_deg)`` by ``[lat, lat + cell_size_deg)``. That is the

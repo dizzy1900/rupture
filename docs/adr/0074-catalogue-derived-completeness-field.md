@@ -63,8 +63,10 @@ run. The `post_hoc` block was written after seeing the results and is exploratio
 almost entirely solutions contributed by regional networks (net codes `ci`, `nc`, `nn`, `uu`), which
 the USGS public-domain statement does not separately cover, and no redistribution grant was found.
 The branch was rebuilt without them before it was published, so these commits carry new hashes
-(`640b675` was `7589515`); apart from the two data files their contents are the same. The evidence
-file was computed from the original cuts and has not been changed since. To repeat it:
+(`640b675` was `7589515`); apart from the two data files their contents are the same. Commits
+`640b675` to `9f7771c` still expect those files under `tests/fixtures/completeness/`, so their
+California 2017 test fails there; `00544f8` is the first commit that downloads them instead. The
+evidence file was computed from the original cuts and has not been changed since. To repeat it:
 
     uv run python -m tests.fixtures.completeness.download california-2017
     uv run python -m tests.fixtures.completeness.download ridgecrest-2019
