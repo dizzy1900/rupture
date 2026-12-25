@@ -1,6 +1,6 @@
 # ADR-0056 — Pre-registration is enforced mechanically, by git ancestry
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-12-24)
 - **Date:** 2026-09-04 (UTC)
 - **Amends:** [ADR-0022](0022-leakage-engineering-for-learned-models.md) (rule 4, frozen
   hyperparameters), by putting a machine behind the freeze
@@ -153,3 +153,11 @@ pre-registration exists to prevent.
   time. The intended reading is that the check is vacuous there and the benchmark's own issue log
   is the control; that needs writing down in [ADR-0057](0057-prospective-open-benchmark.md)'s
   operational protocol rather than being inferred.
+
+## Amendment (2026-12-24)
+
+Decision 2 is applied to the catalogue an `alarm_run` block names as well as to `test_data_paths`, so
+leaving the scored data out of that list no longer improves the label. A scored catalogue with no
+commit in git gets a third label, `unverified (the scored catalogue is not in git)`: failure mode 4
+applies to it in full, because there is not even a pointer to date. An experiment takes the weakest
+label among its paths. The format is in `experiments/README.md`.

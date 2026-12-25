@@ -99,6 +99,13 @@ away.
 neither of them in `nepal-himalaya`. Protocol § 10 needs both conditions in at least two of the
 three test regions; one region is not two, and `california` was not run at all.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *Not promoted*: `stands`. This rests on the point estimates and on a missing region. It does not
+>   depend on any suspended interval.
+> - *"Meets both promotion conditions"*: `verdict-suspended`. See the note under § Promotion
+>   decision.
+
 ### Pass rates, 30-day horizon, 55 windows per region
 
 | Region | Model | N | M | S | L | CL |
@@ -109,6 +116,13 @@ three test regions; one region is not two, and `california` was not run at all.
 | `turkiye-eaf` | ETAS baseline | 50/55 (0.91) | 27/29 (0.93) | 20/29 (0.69) | 26/29 (0.90) | 25/29 (0.86) |
 | `turkiye-eaf` | gridded (C1b) | 49/55 (0.89) | 28/29 (0.97) | 21/29 (0.72) | 20/29 (0.69) | 23/29 (0.79) |
 | `turkiye-eaf` | **ensemble** | 54/55 (0.98) | 27/29 (0.93) | 25/29 (0.86) | 26/29 (0.90) | 27/29 (0.93) |
+
+> **Note, 2026-12-24 (ADR-0082).** *Pass rates, and the flips tabulated below*:
+> `stands-as-description`, `pending-reference`. Describes this schedule. No inferential reading is
+> attached (ADR-0082). To be examined against simulated reference sets (ADR-0082). This figure
+> stays; a new result will be printed beside it. Poisson consistency tests (legacy; not a verdict).
+> For a clustered model a Poisson test can reject a correct forecast and can pass a wrong one, so a
+> pass rate is a description of this schedule.
 
 ### Paired comparison against ETAS, pooled over the schedule
 
@@ -122,6 +136,19 @@ decide the test at all: `nepal-himalaya` 1 win and 8 losses over the 9 decidable
 `turkiye-eaf` 2 wins and 8 losses over 10, with the W-test winning no individual window in either
 region. The pooled test is the one the promotion rule's wording asks for; the per-window counts are
 here so the reader can see how thin each window is.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Point gains*: `stands-as-description`, `pending-reference`. As above.
+> - *Intervals,* t *and W-test p-values*: `interval-suspended`. Interval and p-value suspended: not
+>   shown to hold their nominal level on a schedule of this length and concentration. The point
+>   value describes this schedule. See ADR-0082; calibration test CAL-B decides. The block-bootstrap
+>   figures are a resampling range, not a confidence interval. Whether any interval holds its level
+>   on a schedule in which one window carries most of the targets is not yet tested.
+> - *Nepal*: `stands-as-description`. A null is not evidence that the two forecasts are equal. Its
+>   power is not established.
+> - *Per-window wins and losses*: `interval-suspended`. A tally of per-window tests has no error
+>   rate in either direction.
 
 ### Fitted weights
 
@@ -166,6 +193,20 @@ ADR argues the choice from the protocol's wording and from the power of a test o
 one or two events, and records that it does not change any published verdict: with or without
 Türkiye, one region is not two.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Conditions 1 and 2 "met" in Türkiye*: `verdict-suspended`. Verdict suspended, not reversed: it
+>   rested on a statistic whose error rate is not established here. Nothing in this note says the
+>   opposite holds (ADR-0082). Conditions 1 and 2 were evaluated with statistics whose error rates
+>   are not established for this schedule. No calibrated rule for preferring one forecast to another
+>   exists yet (INFERENCE_DESIGN § 5.3), so this is neither confirmed nor reversed. The ensemble has
+>   no declared count law.
+> - *Not promoted*: `stands`. As above.
+>
+> On what a Californian pass would do: the rule is unchanged. ADR-0082 (proposed) would have no new
+> promotion verdict issued under these statistics until a successor to ADR-0040 is accepted
+> (decision 12).
+
 ### What the ensemble is actually doing
 
 The gridded component is, in operation, a near-static smoothed climatology: its total expected
@@ -195,6 +236,10 @@ There is no Türkiye window in which the ensemble fails a test the baseline pass
 are all in the months after the 2023 Kahramanmaraş doublet, where this ETAS fit over-forecasts the
 aftershock total by factors of two to six and the geometric shrinkage brings it back toward the
 observed count.
+
+> **Note, 2026-12-24 (ADR-0082).** *Ratios of observed to expected totals*: `stands-as-description`,
+> `pending-reference`. The ratio of observed to expected totals is a description. It is not evidence
+> that either forecast's count distribution is right.
 
 `nepal-himalaya` shows the other side of the same coin: seven windows differ, and three of them go
 against the ensemble. Shrinking toward a low climatology helps when the baseline over-forecasts
@@ -248,6 +293,13 @@ is not a p-value in any defensible sense; read the pooled test for the sign and 
 gain and nothing more. pycsep's own per-window paired test has the same problem at smaller scale,
 and it is the test the protocol names.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Every interval in this subsection: uniform field, one window removed, pooled*:
+>   `interval-suspended`. As above.
+> - *The checks' point values*: `stands-as-description`. They are sensitivity descriptions, not
+>   tests. "The sign and rough size" are those of this schedule.
+
 **Is it the same targets?** Yes. The 55 scored windows have identical issue times and identical
 target counts to the published ETAS schedule in both regions. The baseline used five parameter
 snapshots over the schedule (four yearly refits); the challenger used one.
@@ -256,6 +308,9 @@ snapshots over the schedule (four yearly refits); the challenger used one.
 `CHALLENGER_GRIDDED.md` § 6 buys 2.16 nats per event of apparent skill in `turkiye-eaf` — about six
 and a half times the ensemble's honest +0.335. That is the scale of the thing the leakage
 discipline is protecting against.
+
+> **Note, 2026-12-24 (ADR-0082).** *The leakage figure*: `stands-as-description`. Specific to this
+> schedule. The size of the leakage effect on another schedule is not estimated.
 
 ## 6. Limitations
 
