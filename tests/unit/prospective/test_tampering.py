@@ -224,6 +224,11 @@ def test_token_older_than_its_input_is_not_on_time(live):
     assert status(live, public_log=early) == v.INCONSISTENT
 
 
+def test_forecast_public_before_its_input_was_read_is_not_on_time(live):
+    early = log(live, **{live.issue.digest: T0 - timedelta(days=10)})
+    assert status(live, public_log=early) == v.INCONSISTENT
+
+
 @pytest.mark.parametrize("days", [-40, 1, 200])
 def test_undisclosed_log_entry_is_a_problem_whatever_its_date(live, days):
     twin = log(live, **{"f" * 64: T0 + timedelta(days=days)})
@@ -348,6 +353,24 @@ def test_score_sealed_before_the_lag_is_a_problem_whatever_the_ledger_says(term)
     d = score_digest(term, 1)
     term.sealed[d] -= timedelta(days=30)
     assert any("before the registered lag" in p for p in outcome(term)[0].problems)
+
+
+def test_score_public_before_the_lag_is_a_problem_whatever_its_token_says(term):
+    """A token can be made late on purpose; the log then shows that the score already existed."""
+    d = score_digest(term, 1)
+    early = [(x, t - timedelta(days=80) if x == d else t) for x, t in term.log]
+    rep, _ = outcome(term, public_log=early)
+    assert any("before the registered lag" in p for p in rep.problems)
+
+
+def test_score_older_than_its_catalogue_loses_the_slot(term):
+    d = score_digest(term, 1)
+    term.sealed[d] -= timedelta(minutes=30)
+    unit = outcome(term)[1].units[1]
+    assert (unit.counted, unit.why) == (
+        False,
+        "the score was sealed before its catalogue was read",
+    )
 
 
 def test_checkers_own_catalogue_exposes_a_doctored_one(finished, raw):

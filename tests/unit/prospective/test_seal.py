@@ -120,6 +120,38 @@ def test_libressl_is_named_when_it_refuses_a_good_token(sealed):
     assert "this is LibreSSL" in v.token_time(entry.digest, token, ca, None, str(old))[1]
 
 
+def der(tag: int, *parts: bytes) -> bytes:
+    body = b"".join(parts)
+    size = len(body).to_bytes((len(body).bit_length() + 7) // 8, "big")
+    head = size if len(body) < 128 else bytes([128 + len(size)]) + size
+    return bytes([tag]) + head + body
+
+
+def skip_one(data: bytes) -> tuple[int, int]:
+    """Where the contents of the first DER element begin and where the element ends."""
+    n = data[1] & 127
+    start = 2 + (n if data[1] & 128 else 0)
+    return start, start + (int.from_bytes(data[2:start], "big") if data[1] & 128 else n)
+
+
+@pytest.mark.parametrize("year", [2019, 2040])
+def test_time_is_read_from_the_signed_part_only(sealed, year):
+    """The reply's status text is not signed. A false time in it must change nothing."""
+    _, root, entry, honest = sealed
+    token, ca = root / f"witness/{entry.seq:06d}.tsr", root / "witness/tsa-ca.pem"
+    reply = token.read_bytes()
+    body = reply[skip_one(reply)[0] :]
+    signed = body[skip_one(body)[1] :]
+    lie = f"Time stamp: Jul  1 04:48:45 {year} GMT".encode()
+    status = der(0x30, der(0x02, b"\0"), der(0x30, der(0x0C, lie)))
+    token.write_bytes(der(0x30, status, signed))
+    shown = subprocess.run(
+        ["openssl", "ts", "-reply", "-in", str(token), "-text"], capture_output=True, check=True
+    ).stdout
+    assert shown.index(lie) < shown.rindex(b"Time stamp:"), "the forgery must be a real one"
+    assert v.token_time(entry.digest, token, ca, None) == (honest, "ok")
+
+
 def test_bad_reply_is_not_stored(sealed):
     _, root, _, _ = sealed
     entry = Ledger(root).entries()[2]

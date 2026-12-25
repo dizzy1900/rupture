@@ -201,6 +201,9 @@ def token_time(
 ) -> tuple[datetime | None, str]:
     """Time in an RFC 3161 token over ``digest``, or ``None`` and the reason it does not count.
 
+    Only the signed part of the authority's reply is printed and read (``-token_out``). The rest
+    is a status text that nobody signs, and anyone could write a false "Time stamp:" in it.
+
     The certificates are checked as of the token's own time, so a token outlives the certificate
     that signed it. The price is that a signing key stolen after it expired could backdate.
     """
@@ -212,7 +215,7 @@ def token_time(
     if not ca.exists():
         return None, "no authority certificate"
     text = subprocess.run(
-        [exe, "ts", "-reply", "-in", str(token), "-text"],
+        [exe, "ts", "-reply", "-in", str(token), "-token_out", "-text"],
         capture_output=True, text=True, check=False,
     ).stdout  # fmt: skip
     clock = r"Time stamp:\s*(\w{3})\s+(\d+) (\d\d):(\d\d):(\d\d)(?:\.\d+)? (\d{4}) GMT"
@@ -727,6 +730,8 @@ class Verifier:
         shown = self._published(e)
         if shown is None or shown >= slot.start:
             return UNPUBLISHED, "not in the public log before the window opened"
+        if shown < snap - CLOCK_SKEW:
+            return INCONSISTENT, f"public at {iso(shown)}, before its input was read"
         known = {x.digest for x in self.entries}
         lo = since or datetime.min.replace(tzinfo=UTC)
         if any(lo <= t < slot.start and d not in known for d, t in self.public_log):
@@ -828,9 +833,10 @@ class Verifier:
             scores[k] = x
             fetched = max(when(c["fetched_at"]) for c in x.body["catalogs"].values())
             shown = None if self.public_log is None else self._published(x)
-            if sealed < due:
+            existed = sealed if shown is None else min(sealed, shown)  # the earliest proof of it
+            if existed < due:
                 self.problems.append(f"slot {k}: scored before the registered lag")
-            elif sealed < fetched - CLOCK_SKEW:
+            elif existed < fetched - CLOCK_SKEW:
                 lost[k] = "the score was sealed before its catalogue was read"
             elif sealed > limit:
                 lost[k] = f"the score was sealed {(sealed - due).days} days after it was due"
