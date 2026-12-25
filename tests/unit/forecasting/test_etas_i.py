@@ -16,7 +16,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS, save_fit
+from rupture.adapters.forecasting.etas_mizrahi import (
+    MizrahiETAS,
+    fit_dir,
+    load_fit,
+    save_fit,
+)
 from rupture.domain import (
     HELMSTETTER_2006,
     Catalog,
@@ -212,15 +217,6 @@ def test_the_two_models_cannot_be_confused_for_one_another(
         etas_i.load_fit(committed_fit, region)
 
 
-def test_etas_i_refuses_to_issue_rather_than_issue_a_plain_etas_forecast(
-    region: Region, fixture_catalog: Catalog
-) -> None:
-    model = MizrahiETAS(auxiliary_years=0.5, incompleteness=HELMSTETTER_2006)
-    history = fixture_catalog.earthquakes().before(FIT_CUTOFF).at_least(3.0)
-    with pytest.raises(NotImplementedError, match="ADR-0066"):
-        model.forecast(history, FIT_CUTOFF, timedelta(days=30))
-
-
 def test_on_the_committed_fixture_window_etas_i_reduces_exactly_to_plain_etas(
     fixture_catalog: Catalog, region: Region
 ) -> None:
@@ -249,10 +245,27 @@ def test_on_the_committed_fixture_window_etas_i_reduces_exactly_to_plain_etas(
     assert "incompleteness" not in fit_p.diagnostics
 
 
-def test_an_etas_i_fit_cannot_overwrite_a_plain_etas_baseline(
+def test_the_two_baselines_live_in_different_directories(
     baselines_with_committed_fit: Path, committed_fit: FitResult
 ) -> None:
-    """``fit_dir`` keys on the region alone, so the two models resolve to one directory."""
+    baselines = baselines_with_committed_fit
+    before = (fit_dir(baselines, committed_fit.region_id) / "fit_result.json").read_bytes()
+    forged = committed_fit.model_copy(update={"model_id": "etas-i-mizrahi"})
+    out = save_fit(forged, baselines)
+
+    assert out == baselines / "etas-i" / committed_fit.region_id
+    assert load_fit(baselines, committed_fit.region_id).model_id == "etas-mizrahi"
+    assert load_fit(baselines, committed_fit.region_id, "etas-i-mizrahi") == forged
+    after = (fit_dir(baselines, committed_fit.region_id) / "fit_result.json").read_bytes()
+    assert after == before
+
+
+def test_a_fit_misfiled_in_the_other_models_directory_is_not_overwritten(
+    tmp_path: Path, committed_fit: FitResult
+) -> None:
+    misfiled = tmp_path / "etas-i" / committed_fit.region_id
+    misfiled.mkdir(parents=True)
+    (misfiled / "fit_result.json").write_text(committed_fit.model_dump_json(), encoding="utf-8")
     forged = committed_fit.model_copy(update={"model_id": "etas-i-mizrahi"})
     with pytest.raises(ValueError, match="refusing to overwrite"):
-        save_fit(forged, baselines_with_committed_fit)
+        save_fit(forged, tmp_path)

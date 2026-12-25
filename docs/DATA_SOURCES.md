@@ -102,6 +102,72 @@ Rules:
 4. `make validate-catalog` checks that `us7000tbwb` is present in the built offline catalogue
    with `event_type=landslide` and that no duplicates survive the merge.
 
+## Assessed, not imported: EarthquakeNPP
+
+Assessment of 2026-12-24. No adapter, region or fixture was added. `ss15859/EarthquakeNPP` holds
+seven official Californian datasets, cut from four catalogues. The repository's MIT licence covers
+its code; **each dataset carries its source's terms.**
+
+| Dataset | Mc | Training / test events | Test period | Data licence | Usable here |
+|---|---|---|---|---|---|
+| `ComCat_25` | 2.5 | 79,037 / 23,059 | 2007-01 to 2020-01 | US public domain | yes |
+| `SCEDC_20` | 2.0 | 128,265 / 14,351 | 2014 to 2019 | SCEDC grant, see below | with care |
+| `SCEDC_25` | 2.5 | 43,221 / 5,466 | 2014 to 2019 | SCEDC grant | with care |
+| `SCEDC_30` | 3.0 | 12,426 / 2,065 | 2014 to 2019 | SCEDC grant | with care |
+| `QTM_SanJac_10` | 1.0 | 18,664 / 4,837 | 2016 to 2017 | SCEDC grant | with care |
+| `QTM_SaltonSea_10` | 1.0 | 44,042 / 4,393 | 2016 to 2017 | SCEDC grant | with care |
+| `WHITE_06` | 0.6 | 38,556 / 26,914 | 2017 to 2020 | CC BY 4.0 (Mendeley record, checked) | yes, with attribution |
+
+The **SCEDC grant** is a "non-exclusive, royalty free, non-transferable" right to use, reproduce and
+publicly display (AWS Open Data registry). Non-transferable means rupture cannot pass it on under
+Apache-2.0: fetch at run time and do not commit a fixture without asking SCEDC. The grant names
+SCSN data; that it covers the QTM catalogue, a derived product, is EarthquakeNPP's reading.
+
+`Japan_Deprecated` is incomplete by its authors' own account, and the two `ETAS_*` sets are
+synthetic; neither is a candidate. The bundled neural models have separate terms (NSTPP is
+CC BY-NC 4.0) and are not needed.
+
+**Why they matter for ETAS-I.** The share of events recorded while the Helmstetter et al. (2006)
+`Mc(t)` stood above the catalogue's own Mc, counted before each test period begins. **The seven
+external rows are an unreproduced scoping measurement:** the counting script, the EarthquakeNPP
+revision and the file checksums were not recorded. The two rupture rows were recounted in review.
+
+| Dataset | Events with raised `Mc(t)` | Events below it |
+|---|---|---|
+| `SaltonSea_10` | 13.3 % | 5.9 % |
+| `SCEDC_20` | 12.1 % | 4.3 % |
+| `SCEDC_25` | 8.2 % | 3.2 % |
+| `ComCat_25` | 6.3 % | 2.3 % |
+| `SCEDC_30` | 6.1 % | 2.2 % |
+| `WHITE_06` | 5.0 % | 2.8 % |
+| `SanJac_10` | 3.0 % | 1.8 % |
+| rupture `nepal-himalaya` (Mc 4.4) | 4.3 % | 0.5 % |
+| rupture `turkiye-eaf` (Mc 4.3) | 0 % | 0 % |
+
+Events *below* the curve were recorded when the curve says they should not have been, so these
+columns also show how badly a law fitted to an older network fits a denser one. On the QTM and White
+catalogues it would need refitting before ETAS-I meant anything.
+
+**What importing would take:**
+
+1. *Adapter, small.* The CSVs are 2 to 12 MB each (32 MB for the five) with `time, longitude,
+   latitude, magnitude`. They carry **no depth, magnitude type or event type**. Those must stay null,
+   or the adapter must read the original SCEDC, QTM and Mendeley files and give up exact
+   comparability with the published tables.
+2. *Magnitudes, a decision.* They are network magnitudes, not homogenised Mw. They need their own
+   label, and no result may be pooled with Mw regions.
+3. *Protocol, a decision and an ADR.* EarthquakeNPP scores next-event log-likelihood and daily
+   simulations on fixed splits; rupture scores 30-day grids. Neither number can stand beside the
+   other. All seven are also Californian and overlap in time and space, so they are not seven
+   independent sequences.
+4. *Compute, the real cost.* The inversion's cost grows with event pairs. California's 55,828
+   events took 94 minutes. `SCEDC_30`, `SanJac_10`, `WHITE_06` and `SaltonSea_10` are smaller than
+   that; `ComCat_25` and `SCEDC_20` are larger. ETAS-I has no likelihood here (ADR-0073), so only
+   grid scores are available against it.
+
+**Recommendation:** start with `ComCat_25`, whose licence is clean and whose adapter exists, then
+`WHITE_06` once an `Mc(t)` has been fitted to it.
+
 ## The > 5 GB and paid-API rule
 
 Non-negotiable 7: **ask before downloads > 5 GB or paid API calls.**

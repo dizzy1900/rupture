@@ -48,6 +48,8 @@ class ReferenceMeasure:
     expects one, or a quiet month counts as much as an aftershock sequence."""
     source_forecast_id: str | None = None
     fit_cutoff_iso: str | None = None
+    issue_time_iso: str | None = None
+    """When the forecast behind this reference was issued; None when it is not a forecast."""
     notes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
@@ -113,6 +115,7 @@ def from_forecast_grid(
         expected_events=float(weights.sum()),
         source_forecast_id=grid.id,
         fit_cutoff_iso=grid.fit_cutoff.isoformat(),
+        issue_time_iso=grid.issue_time.isoformat(),
         notes=(
             f"spatial marginal of {grid.model_id} over magnitude bins >= "
             f"{min_magnitude if min_magnitude is not None else grid.magnitude_bin_edges[0]}",

@@ -232,7 +232,9 @@ Reasenberg–Jones and ETAS code. pyCSEP (BSD-3-Clause) is the scoring engine.
 **Status.** `established`, and the baseline every claim in this repository is measured against.
 **Rupture already depends on it**: `pyproject.toml` pins `etas` to commit `097f08b6` from
 `lmizrahi/etas` and `pycsep==0.8.0`, and `src/rupture/adapters/forecasting/etas_mizrahi.py` is the
-adapter. **ETAS-I is not wired in**, which is a named gap (§ 7).
+adapter. *Updated 2026-12-24:* a form of ETAS-I with a declared `Mc(t)` can now be fitted and issued
+(ADR-0066, ADR-0073). The rate-dependent detection model of Mizrahi et al. (2021) is not wired in, and
+no comparison with ETAS-I has been scored (§ 7).
 
 ---
 
@@ -690,7 +692,7 @@ Line by line:
 **Status.** `rebutted` for every specific mechanism with a published test. The correct posture for
 an open project is not to generate claims here but to **score submitted alarm functions** from these
 communities against a clustering-aware reference — which is a service the field has no home for, and
-which pyCSEP cannot currently provide because it has no alarm-forecast class (§ 3.14).
+which pyCSEP cannot currently provide: it has no alarm type and no choice of reference (§ 3.14).
 
 ---
 
@@ -847,15 +849,21 @@ by a third party such as CSEP** [`single-study`].
 
 **Three things the machine does not do.**
 
-1. **It cannot score alarms.** pyCSEP has no alarm-forecast class, so a claim of the form "this
-   region, this window, declare or do not" — which is the shape of most precursor claims — cannot be
-   adjudicated by the standard toolchain at all. Molchan diagrams, area skill score and probability
+1. **It cannot score an alarm claim against a clustering-aware reference.** pyCSEP 0.8.0 does have
+   `plot_Molchan_diagram` (`csep/plots.py`, and a deprecated copy in `csep/utils/plots.py`), which
+   ranks the cells of a rate grid and prints an area skill score. It is a plot, not a test. There is
+   no alarm type, so a claim of the form "this region, this window, declare or do not" — which is
+   the shape of most precursor claims — has to be dressed as a rate grid. The alarmed fraction is a
+   share of cells, so the reference is always uniform. A cell with ten events counts the same as a
+   cell with one. The score is floored at 0.5, so an alarm worse than the reference prints as equal
+   to it. No p-value, probability gain or power is computed, and the score is returned only inside
+   the legend text. Molchan diagrams, area skill score and probability
    gain against a **clustering-aware** reference are the right instruments. The reference matters
    enormously: Zhang et al. (2024, doi 10.1029/2023JB028037) [`single-study`] showed an LSTM's
    apparent Molchan skill vanishes when the reference moves from uniform Poisson to spatially varying
    Poisson, and Luen & Stark showed a trivial "declare an alarm after every M 5.5" rule reaches
-   p < 0.001 purely from clustering. Building an alarm-forecast class and upstreaming it to pyCSEP is
-   a concrete, paper-sized contribution.
+   p < 0.001 purely from clustering. Building an alarm type with those references and upstreaming
+   it to pyCSEP is a concrete, paper-sized contribution.
 2. **It does not report test power.** Khawaja et al. (2023, GJI 233(3):2053) [`single-study`]: the
    S-test cannot reject a uniform global forecast on a 0.1° grid without roughly 32,000 events,
    against roughly 8 on a data-driven quadtree grid. A "pass" without its power is not information.
@@ -1092,8 +1100,8 @@ evidence all live below the catalogue: continuous acoustic energy (the only lab 
 replicated), the Cascadia slow-slip build-up (explicitly below tremor-catalogue threshold), GNSS
 displacement, tremor rate, DAS strain. A catalogue-shaped port does not merely fail to support them;
 it makes them inexpressible. The output-poverty argument is confirmed from an unexpected direction:
-pyCSEP has no alarm-forecast class, so the gap the thesis identified in Rupture's architecture is
-also a gap in the field's standard toolchain, and closing it is an upstreamable contribution rather
+pyCSEP has no alarm type and scores its one Molchan plot against cell count alone (§ 3.14), so the
+gap the thesis identified in Rupture's architecture is also a gap in the field's standard toolchain, and closing it is an upstreamable contribution rather
 than a private convenience.
 
 **Disagreement 1 — "dead end" is too strong; the harness is the asset.** The review's clearest
@@ -1167,9 +1175,12 @@ authority; this is the orientation.
 machine-learning literature surveyed here and behind CSEP in exactly two respects: it is
 pseudo-prospective rather than prospective, and it is not containerised for third-party
 re-execution. Its ports are catalogue-shaped, which places every line in § 3.7 to § 3.13 outside what
-the current architecture can express. And it has **no ETAS-I**, no completeness field, no alarm
-scorer, no test-power reporting and no vintaged data store — five named gaps, each corresponding to a
-line above.
+the current architecture can express. *Updated 2026-12-24:* five gaps were named here, each
+corresponding to a line above. Two remain whole: nothing estimates a completeness field, and there
+is no vintaged data store. Three are partly closed. ETAS-I fits and issues, but has no likelihood and
+has not been scored against. Alarms are scored against a clustering-aware reference (ADR-0063), but
+only on two aftershock sequences and six windows of one California fixture. Test power is reported for alarm scores and for
+the N- and M-tests on the 116 windows, but not for S, L or CL.
 
 ---
 

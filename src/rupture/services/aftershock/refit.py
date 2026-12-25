@@ -19,7 +19,12 @@ the fit the schedule names and, against a live feed, would be a fit on data the 
 model should not yet have seen. A cutoff beyond the catalogue's coverage is refused for the same
 reason and named in the outcome, rather than producing a fit that looks current and is not.
 
-a fit is a set of rate parameters.
+**The rate model.** Both rate models need the same ETAS fit: under ``etas-rj-generic`` ETAS
+supplies the shape of the grid and the generic posterior its level, and the posterior is recomputed
+from the history at issue time rather than persisted. So the fits written are identical whichever
+is selected. What the selection changes is the record -- each fit's provenance names the model it
+will be issued under and, for the generic path, the posterior held at that cutoff -- and that a
+zone with no generic regime is refused before any fitting is done.
 """
 
 from __future__ import annotations
@@ -33,7 +38,11 @@ from pathlib import Path
 from typing import Literal
 
 from rupture.domain import Catalog, FitResult, Region, utc_now
-from rupture.services.aftershock.forecaster import REFIT_SCHEDULE, AftershockForecaster
+from rupture.services.aftershock.forecaster import (
+    REFIT_SCHEDULE,
+    AftershockForecaster,
+    RateModel,
+)
 from rupture.services.aftershock.sequences import Mainshock
 
 FIT_FILE = "fit_result.json"
@@ -160,6 +169,7 @@ def run_refits(
     engine = forecaster or AftershockForecaster()
     region = engine.zone(mainshock, parent_region)
     fit_one: Fitter = fitter if fitter is not None else engine.fit
+    engine.refuse_without_level(region)
     existing = {
         _read_cutoff(path): path for path in sorted(fits_dir.glob(f"*/{FIT_FILE}"))
     }  # ISO cutoff -> file
@@ -199,7 +209,10 @@ def run_refits(
             converged=fit.converged,
             runtime_s=runtime,
         )
-        written[entry.cutoff.isoformat()] = _fit_record(fit, entry.elapsed, runtime)
+        written[entry.cutoff.isoformat()] = {
+            **_fit_record(fit, entry.elapsed, runtime),
+            **_rate_model_record(engine, catalog, region, mainshock, entry.cutoff),
+        }
         out.append(done)
         if on_outcome is not None:
             on_outcome(done)
@@ -233,6 +246,30 @@ def _fit_record(fit: FitResult, elapsed: timedelta, runtime: float) -> dict[str,
         "training_catalog_hash": fit.training_catalog_hash,
         "runtime_s": round(runtime, 1),
     }
+
+
+def _rate_model_record(
+    engine: AftershockForecaster,
+    catalog: Catalog,
+    region: Region,
+    mainshock: Mainshock,
+    cutoff: datetime,
+) -> dict[str, object]:
+    """Which model this fit was written for, and the generic posterior held at its cutoff."""
+    record: dict[str, object] = {
+        "issue_model_id": engine.model_id,
+        "rate_model": engine.rate_model.value,
+    }
+    if engine.rate_model is RateModel.ETAS_RJ_GENERIC:
+        posterior = engine.posterior_for(
+            history=catalog.before(cutoff), region=region, mainshock=mainshock, issue_time=cutoff
+        )
+        record["generic_posterior"] = {
+            "regime": posterior.parameters.regime,
+            "mean_a": posterior.mean_a(),
+            "n_events": posterior.observation.n_events if posterior.observation else 0,
+        }
+    return record
 
 
 def _merge_provenance(
