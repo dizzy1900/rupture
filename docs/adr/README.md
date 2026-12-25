@@ -80,6 +80,7 @@ is waiting for its branch.
 | [0066](0066-etas-i.md) | ETAS-I: a declared Mc(t), an opt-in inversion, and a fit that is not a forecast | accepted (amended 2026-12-24) |
 | [0067](0067-ngl-gnss-observation-source.md) | NGL GNSS as the first continuous ObservationSource | accepted (amended 2026-12-24) |
 | [0071](0071-reporting-and-adapter-family-contracts.md) | Import-linter contracts for reporting and the remaining adapter families | accepted |
+| [0072](0072-comcat-stored-history-as-a-vintage.md) | ComCat's stored product history is a past vintage, from March 2013 | accepted |
 | [0073](0073-etas-i-issuance-and-likelihood.md) | ETAS-I can be issued; its likelihood is still refused, and why | proposed |
 | [0074](0074-catalogue-derived-completeness-field.md) | A completeness field estimated from the catalogue, and what it could not show | accepted |
 | [0075](0075-earthquakenpp-adapter-and-split-policy.md) | EarthquakeNPP is read at a pinned commit; its split dates are kept, its counts are not | proposed (item 10 accepted) |

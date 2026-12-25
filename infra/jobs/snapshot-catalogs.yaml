@@ -1,0 +1,67 @@
+# rupture job manifest (schema: infra/jobs/schema.json, ADR-0016). Placeholders: <r> is a region id
+# from `rupture region list`; ${...} are environment variables.
+# DRAFT, NOT ENABLED (ADR-0072 decision 6). `schedule` is null on purpose: the store's location is
+# an open choice, set out in docs/SCHEDULER.md under "Daily vintage snapshots".
+manifest_version: "0"
+name: snapshot-catalogs
+description: >-
+  Store one region's raw provider responses for the day (ComCat records changed since the last good
+  snapshot, the ISC bulletin's trailing two years, the GCMT quick file), content-addressed, with a
+  manifest naming the parent snapshot. Intended cadence is daily at 02:00 UTC, before issuance.
+  The store must be private (docs/SCHEDULER.md): if the DVC remote is public, use another bucket.
+  Network required. Not enabled.
+status: not-run
+image: ${RUPTURE_IMAGE}
+command:
+  - rupture
+  - catalog
+  - snapshot
+  - --region
+  - <r>
+  - --store
+  - data/vintages
+inputs:
+  - path: data/regions/<r>
+    remote: ${RUPTURE_DVC_REMOTE_URL}/data/regions/<r>
+    kind: source
+    note: region polygon (git-tracked; listed for completeness)
+  - path: data/vintages
+    remote: ${RUPTURE_DVC_REMOTE_URL}/data/vintages
+    kind: dvc
+    note: the existing store; the parent manifest decides how far back ComCat is asked
+outputs:
+  - path: data/vintages
+    remote: ${RUPTURE_DVC_REMOTE_URL}/data/vintages
+    kind: dvc
+    note: new objects and one manifest; nothing already stored is rewritten
+resources:
+  cpu: 1
+  memory_gib: 1
+  timeout_minutes: 15
+  core_hours_estimate: 0.01
+  core_hours_basis: guess
+  core_hours_note: >-
+    Guess. The job is three HTTP requests, a sha256 and a gzip of under half a megabyte per region.
+    Fetching the same responses by hand on 2026-12-24 took under 10 seconds of wall clock per
+    request; no run of the command as written has been timed.
+  gpu: none
+schedule: null
+env:
+  - RUPTURE_DVC_REMOTE_URL
+  - RUPTURE_CONTACT_EMAIL
+  - AWS_REGION
+aws:
+  service: batch-fargate
+  region: ${AWS_REGION}
+  batch:
+    job_definition_name: rupture-snapshot-catalogs
+    vcpus: 1
+    memory_mib: 1024
+    attempts: 3
+    timeout_seconds: 900
+    compute_environment_note: Fargate is enough; outbound internet to ComCat, ISC and GCMT required
+  s3:
+    bucket_env: RUPTURE_DVC_REMOTE_URL
+    prefix: data/vintages/
+  iam_role_name: rupture-batch-job-role
+  log_group: /rupture/batch/snapshot-catalogs

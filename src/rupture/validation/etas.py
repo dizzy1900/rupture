@@ -31,7 +31,7 @@ from rupture.adapters.forecasting.etas_mizrahi import (
     save_fit,
 )
 from rupture.domain import Catalog, FitResult, snapshot_hash
-from rupture.validation._fixture import load_fixture
+from rupture.pipelines.california_fixture import load_fixture
 from rupture.validation.result import GateResult, GateStatus
 
 FIT_CUTOFF = datetime(2019, 7, 1, tzinfo=UTC)

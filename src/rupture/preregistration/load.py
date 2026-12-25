@@ -14,6 +14,10 @@ from rupture.domain.preregistration import Preregistration
 REGISTRATION_FILENAME = "preregistration.yaml"
 EXPERIMENTS_DIRNAME = "experiments"
 RESULT_FILENAME = "result.json"
+REPLAY_REPORTS = Path("reports") / "replay"
+"""Where ``rupture evaluate replay`` writes ``<experiment id>.json`` (ADR-0072)."""
+REPLAY_NOT_RESULTS = frozenset({"comcat-coverage.json"})
+"""Files there that describe the data and score nothing."""
 
 
 def file_sha256(path: Path) -> str:

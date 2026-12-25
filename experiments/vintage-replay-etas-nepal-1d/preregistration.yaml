@@ -1,0 +1,49 @@
+experiment_id: vintage-replay-etas-nepal-1d
+hypothesis: >
+  ETAS given today's catalogue scores a higher information gain per target event than the
+  same ETAS given the catalogue as ComCat held it strictly before each issue time, over
+  30 consecutive 1-day windows of the Gorkha 2015 sequence.
+arm: rate_forecast
+region_id: nepal-himalaya
+magnitude_min: 4.7
+magnitude_max: 9.0
+magnitude_scale: "Mw under the strict policy (ADR-0017) from the one magnitude ComCat states"
+# The window opens at the issue time. The schema needs a positive lead, so this repeats the horizon.
+lead_time: 1d
+horizon: 1d
+scoring_rule: >
+  Primary: delta = final-arm minus as-of-arm information gain in nats per target event
+  (Rhoades et al. 2011), pooled over 30 consecutive windows of 1 day, the first issued at 00:00 UTC on 2015-04-25, the day of the first mainshock of Gorkha 2015. Both arms are scored on the same targets, taken
+  from the final catalogue. No refit after fit cutoff 2015-04-01. Rates come from 200 simulations
+  per forecast, seed 23 in both arms, floored at 1e-6 of the grid's mean rate. A null arm
+  repeats the final arm at null seed 1023 and measures simulation noise. Intervals are the 95 percent
+  moving-block bootstrap over windows (ADR-0065), 20000 resamples, block lengths
+  1, 2, 3, 5 and 8 (none longer than half the schedule, because a longer circular block has
+  zero width). Also reported and not decisive: the same delta at the Bonferroni level for the
+  six replays registered together, each arm's gain over a stationary uniform Poisson process
+  (a common zero that cancels in delta, not a baseline beaten), the as-of arm scored on the
+  targets as catalogued when each window closed, and consistency-test verdicts that differ.
+reference_baseline: >
+  The as-of arm: the same ETAS code, region, mc 4.4 and seed, fitted and conditioned only on
+  records whose stored updateTime is strictly before the instant.
+as_of: "2015-04-25T00:00:00Z"
+data_vintage: >
+  30 consecutive windows of 1 day, the first issued at 00:00 UTC on 2015-04-25, the day of the first mainshock of Gorkha 2015; fit cutoff 2015-04-01; mc 4.4. Final arm: the same bundle's current state, retrieved 2026-12-24.
+  As-of arm: ComCat's stored origin versions (ADR-0072), bundle nepal-2005-2015.jsonl.gz.
+  All of it predates this registration, the sequence was chosen because it is known to be
+  large, and counts of targets and of revised records had been seen. No forecast had been
+  issued or scored from an as-of catalogue for any registered window; the harness's own unit test
+  issues one on a Türkiye window of 2018 and prints no score. This registration is therefore weak. This is a ComCat-only catalogue. The protocol catalogue merges ISC and GCMT, which serve no past versions, so it cannot be rebuilt and is not what is scored here. Training events from before 2013 exist only as ComCat reloaded them in 2014 and later, which is how they stood at the cutoff.
+statistical_power:
+  alpha: 0.05
+  target_power: 0.8
+  effect: >
+    delta of 0.10 nats per event. Whether 30 windows can find it is not known in advance.
+    The minimum detectable delta implied by the widest interval is reported with the result.
+failure_criterion: >
+  No vintage effect is shown if any of the listed block lengths gives an interval containing
+  zero, or if the size of delta does not exceed that of the null arm. If that is so for all six
+  replays registered together, T1's abandon criterion is met for ETAS on these sequences. A
+  negative delta outside its interval counts against the hypothesis and is reported as such.
+test_data_paths:
+  - data/fixtures/comcat_history/nepal-2005-2015.jsonl.gz
