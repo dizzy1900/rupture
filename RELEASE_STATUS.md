@@ -304,6 +304,11 @@ those solutions was found. `rupture catalog download-history` fetches them (abou
 - **CI no longer checks** the California and sample figures, or the preference rule on events with
   several contributing networks. Those tests skip, naming the command, unless the files are present.
 - The two scored replays used the Nepal and Türkiye bundles, which are still committed.
+- **The committed bundles restate other catalogues' solutions, and whether they may stay is open.** USGS
+  or NOAA issued every product in them, but some repeat values from ISC-GEM (CC BY-SA 3.0), GCMT, HRV,
+  KOERI, DMN, Duputel or NDI. Records that do so are labelled with the catalogue they restate.
+- **The drafted daily snapshots may not go to a public store**, because ComCat's responses hold
+  contributed solutions (`docs/SCHEDULER.md`). The command refuses a store that git would track.
 
 ### What limits any replay on this history
 

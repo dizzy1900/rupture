@@ -1,6 +1,6 @@
 {
   "source": "usgs-comcat-history",
-  "licence": "public-domain (USGS)",
+  "licence": "public-domain (USGS) for USGS-authored data; restates values from dmn, duputel, gcmt [free for research with citation of Ekström, Nettles & Dziewoński (2012); see globalcmt.org], hrv, iscgem [CC-BY-SA-3.0 (ISC-GEM terms; (C) International Seismological Centre and GEM Foundation); cite Storchak et al. (2013, 2015), Di Giacomo et al. (2015)], isk, ndi, which that statement does not separately address",
   "adapter_version": "0.1.0",
   "rule": "never edited by hand; regenerate with the adapter and re-record provenance",
   "files": {

@@ -135,7 +135,15 @@ the mainshock. For later windows it is an upper bound.
    `data/raw/comcat_history/`, which git ignores. `manifest.json` there is tracked and records each
    original cut's query, counts and digests. The command compares a download with them and says when
    they differ, and a replay refuses a download that is not the recorded cut. The re-cut command for
-   the committed bundles refuses to write a contributed solution.
+   the committed bundles refuses to write a contributed solution. `download-history` and `snapshot`
+   both refuse a destination that a git repository would track.
+
+8. **A restated solution is labelled as one.** Some `us` products in the committed bundles reissue
+   another catalogue's solution: ISC-GEM, GCMT, HRV, KOERI (`isk`), Nepal's DMN, Duputel and NDI.
+   USGS issued them, but its public-domain statement does not separately address the values. Each
+   such record's licence label names the catalogue, with its terms where rupture has them on record
+   (ISC-GEM: CC BY-SA 3.0; GCMT: free for research with citation). Whether they stay committed is
+   the owner's decision and is open.
 
 ## Consequences
 

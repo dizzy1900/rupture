@@ -315,11 +315,17 @@ def refresh_comcat_history(
 
 
 def write_history_provenance(directory: Path, files: dict[str, dict[str, Any]]) -> Path:
-    """``provenance.json`` for the committed stored-version bundles."""
+    """``provenance.json`` for the committed stored-version bundles, labelled from their records."""
+    histories = [
+        h for name in files for h in comcat_history.read_bundle((directory / name).read_bytes())
+    ]
     return write_fixture_provenance(
         directory,
         source=comcat_history.SOURCE_ID,
-        licence=comcat.LICENCE,
+        licence=comcat_history.licence_for(
+            (v.source for h in histories for v in h.versions),
+            (n for h in histories for n in h.restated_catalogues()),
+        ),
         adapter_version=comcat_history.ADAPTER_VERSION,
         files=files,
         notes=(

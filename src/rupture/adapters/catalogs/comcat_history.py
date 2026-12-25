@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import threading
 import time
 from collections import Counter
@@ -44,6 +45,7 @@ from urllib.parse import urlencode
 import requests
 
 from rupture.adapters._http import FetchError, RawPayload, fetch_bytes
+from rupture.adapters.catalogs import gcmt, isc_gem
 from rupture.adapters.catalogs._common import identity_mw, normalise_magnitude_type
 from rupture.adapters.catalogs.comcat import BASE_URL, LICENCE, map_event_type
 from rupture.adapters.fixtures import load_fixture_dir
@@ -65,6 +67,14 @@ FIXTURE_SUBDIR = "comcat_history"
 US_GOVERNMENT_SOURCES = frozenset({"us", "atlas", "pt", "at"})
 """Producers that are the US government itself: USGS (NEIC, the ShakeMap Atlas) and NOAA's two
 tsunami warning centres. Any other is treated as a contributing network."""
+
+RESTATED_TERMS = {
+    "iscgem": f"{isc_gem.LICENCE}; cite Storchak et al. (2013, 2015), Di Giacomo et al. (2015)",
+    "gcmt": gcmt.LICENCE,
+}
+"""Terms on record for catalogues whose solutions ``us`` reissues as its own products."""
+
+_RESTATED_CODE = re.compile(r"(iscgem|gcmt|duputel)")
 
 MAX_CONCURRENT_REQUESTS = 3
 MIN_REQUEST_INTERVAL_S = 0.75
@@ -167,6 +177,10 @@ class EventHistory:
         """Networks outside the US government whose solutions this history holds."""
         return _contributing_networks(v.source for v in self.versions)
 
+    def restated_catalogues(self) -> set[str]:
+        """Other catalogues whose solutions US government producers reissued in this history."""
+        return {n for v in self.versions if (n := _restated(v)) is not None}
+
     def first_origin_time(self) -> datetime | None:
         """Origin time in the oldest version that states one, else the current summary's."""
         for v in self.versions:
@@ -206,15 +220,38 @@ def _contributing_networks(sources: Iterable[str]) -> set[str]:
     return set(sources) - US_GOVERNMENT_SOURCES
 
 
-def licence_for(sources: Iterable[str]) -> str:
-    """The licence label of a record that holds these producers' solutions."""
+def _restated(v: OriginVersion) -> str | None:
+    """The catalogue a US government product restates, or ``None`` when it states its own values.
+
+    ComCat names it in the product code (``iscgem607260025``) or in ``magnitude-source`` (``GCMT``,
+    ``isk``, ``us_isk``). The code comes first: some such products state no magnitude source.
+    """
+    if v.source not in US_GOVERNMENT_SOURCES:
+        return None
+    if (code := _RESTATED_CODE.match(v.code)) is not None:
+        return code[1]
+    stated = v.properties.get("magnitude-source", "").lower().removeprefix("us_")
+    return None if stated in {"", "us", "neic"} else stated
+
+
+def licence_for(sources: Iterable[str], restated: Iterable[str] = ()) -> str:
+    """The licence label of a record: who issued its solutions, and whose they restate."""
     contributed = _contributing_networks(sources)
-    if not contributed:
+    others = set(restated) - contributed
+    if not contributed and not others:
         return LICENCE
-    return (
-        f"{LICENCE} for USGS-authored data; also holds solutions contributed by "
-        f"{', '.join(sorted(contributed))}, which that statement does not separately address"
-    )
+    label = f"{LICENCE} for USGS-authored data"
+    if contributed:
+        label += (
+            f"; also holds solutions contributed by {', '.join(sorted(contributed))}, which that "
+            "statement does not separately address"
+        )
+    if others:
+        named = ", ".join(
+            f"{n} [{RESTATED_TERMS[n]}]" if n in RESTATED_TERMS else n for n in sorted(others)
+        )
+        label += f"; restates values from {named}, which that statement does not separately address"
+    return label
 
 
 def _from_ms(ms: float) -> datetime:
@@ -290,6 +327,7 @@ def parse_cut(record: dict[str, Any]) -> EventHistory:
         for o in record["origins"]
     ]
     versions.sort(key=lambda v: v.update_time)
+    restated = {n for v in versions if (n := _restated(v)) is not None}
     coords = record.get("coordinates")
     return EventHistory(
         event_id=str(record["event_id"]),
@@ -305,7 +343,7 @@ def parse_cut(record: dict[str, Any]) -> EventHistory:
             source_url=record["source_url"],
             retrieved_at=datetime.fromisoformat(record["retrieved_at"]),
             sha256=record["response_sha256"],
-            licence=licence_for(v.source for v in versions),
+            licence=licence_for((v.source for v in versions), restated),
             adapter_version=ADAPTER_VERSION,
         ),
     )

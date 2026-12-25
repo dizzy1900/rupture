@@ -10,6 +10,9 @@ A snapshot stores the bytes each provider returned, never a parsed or merged for
 ``objects/<sha256>.gz``; a manifest per region and instant names them and its parent. An object
 already in the store is not written twice. A provider that fails is recorded as failed in the
 manifest and the command exits non-zero: a gap has to be visible, because it cannot be refilled.
+
+A ComCat response holds whatever regional networks contributed, so a store that a git repository
+would track is refused (ADR-0072 decision 7).
 """
 
 from __future__ import annotations
@@ -25,6 +28,7 @@ from urllib.parse import urlencode
 
 from rupture.adapters._http import FetchError, RawPayload, fetch_bytes
 from rupture.adapters.catalogs import comcat, gcmt, isc
+from rupture.adapters.catalogs.history_download import require_untracked
 from rupture.domain import Region
 
 SNAPSHOT_VERSION = "0.1.0"
@@ -107,6 +111,7 @@ def take_snapshot(
     fetch: Callable[[str], RawPayload] = fetch_bytes,
 ) -> dict[str, Any]:
     """Fetch, store and record one snapshot; the returned manifest is what was written."""
+    require_untracked(store / "objects" / "00" / "object.gz")
     history = manifests(store, region.id)
     previous = datetime.fromisoformat(history[-1]["snapshot_time"]) if history else None
     if previous is not None and previous >= at:

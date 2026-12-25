@@ -270,8 +270,9 @@ def download_history(
 ) -> None:
     """Fetch a ComCat history bundle that is not in the repository (network, resumable).
 
-    Prints the source, size and terms, writes under ``data/raw/comcat_history/`` (ignored by git),
-    and says whether the result matches the cut behind the published numbers.
+    Prints the source, size and terms, writes under ``data/raw/comcat_history/``, and says whether
+    the result matches the cut behind the published numbers. Refuses a root whose git would track
+    the files.
     """
     from rupture.adapters._http import FetchError  # noqa: PLC0415
     from rupture.adapters.catalogs import history_download  # noqa: PLC0415
@@ -282,6 +283,9 @@ def download_history(
         raise typer.Exit(1)
     try:
         history_download.download(root, names[dataset], say=typer.echo)
+    except history_download.TrackedDestinationError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(1) from exc
     except FetchError as exc:
         typer.echo(f"download failed: {exc}. Run the command again to resume.", err=True)
         raise typer.Exit(1) from exc
@@ -290,17 +294,25 @@ def download_history(
 @app.command("snapshot")
 def snapshot(
     region: Annotated[str, typer.Option("--region", help="Region id.")],
-    store: Annotated[Path, typer.Option("--store", help="Snapshot store directory.")],
+    store: Annotated[Path, typer.Option("--store", help="Store directory; git must not track it.")],
     root: Annotated[Path, typer.Option(help="Repository root.")] = REPO_ROOT,
 ) -> None:
     """Store today's raw provider responses for one region (network). Draft: not scheduled.
 
-    Exits 1 when any provider failed, after recording the failure in the manifest.
+    Exits 1 when any provider failed, after recording the failure in the manifest. Refuses a store
+    that git would track: ComCat's responses hold regional networks' contributed solutions.
     """
+    from rupture.adapters.catalogs.history_download import (  # noqa: PLC0415
+        TrackedDestinationError,
+    )
     from rupture.pipelines.snapshot import take_snapshot  # noqa: PLC0415
 
     record = load_region(root / "data" / "regions", region)
-    manifest = take_snapshot(record, store, datetime.now(tz=UTC))
+    try:
+        manifest = take_snapshot(record, store, datetime.now(tz=UTC))
+    except TrackedDestinationError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(1) from exc
     for entry in manifest["entries"]:
         what = f"{entry['bytes']} bytes, sha256 {entry['sha256'][:12]}" if entry["ok"] else "FAILED"
         typer.echo(f"{region} {entry['source_id']}: {what}")

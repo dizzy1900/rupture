@@ -53,6 +53,9 @@ htmlcov/
 !/data/interim/**/provenance.json
 !/data/interim/**/*.provenance.json
 /data/catalogs/
+# raw provider responses, contributed solutions included (`rupture catalog snapshot`, ADR-0072);
+# the manifests beside them hold only urls, times and digests
+/data/vintages/objects/
 /data/forecasts/
 # ETAS fits are outputs of the dvc.yaml `fit_etas` stages (DVC-tracked, not git-tracked).
 # The fitted parameters are published for review in docs/ETAS_BASELINE.md.

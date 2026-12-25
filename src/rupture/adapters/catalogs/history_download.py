@@ -9,8 +9,8 @@ the published numbers.
     uv run rupture catalog download-history california-2018-2019
     uv run rupture catalog download-history coverage-sample
 
-Downloads go to ``data/raw/comcat_history/``, which git ignores apart from the manifest. The
-destination is not an option, so that none can point into a tracked folder.
+Downloads go to ``data/raw/comcat_history/`` of the checkout, which git ignores apart from the
+manifest. :func:`require_untracked` refuses a checkout whose git would not ignore them.
 
 ComCat revises its records, so a later download may not be the original cut. Each line also stores
 when it was fetched, so the *file* digest of a new download never matches. ``content_sha256``
@@ -22,6 +22,7 @@ from __future__ import annotations
 import gzip
 import json
 import random
+import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -68,6 +69,37 @@ class HistoryNotDownloadedError(FileNotFoundError):
 
 class NotTheRecordedCutError(RuntimeError):
     """A download holds other records than the cut whose digests the manifest carries."""
+
+
+class TrackedDestinationError(RuntimeError):
+    """The destination is in a git repository that would track what is written there."""
+
+
+def require_untracked(*paths: Path) -> None:
+    """Refuse a file that a git repository would track.
+
+    These records may not be published, and in a repository that does not ignore them one
+    ``git add`` publishes them. A path outside any repository passes.
+    """
+    for given in paths:
+        path = given.resolve()
+        repo = next((d for d in path.parents if (d / ".git").exists()), None)
+        if repo is None:
+            continue
+        done = subprocess.run(
+            ["git", "-C", str(repo), "check-ignore", "--quiet", str(path)],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+        if done.returncode != 0:
+            msg = (
+                f"{path} is not ignored by git in {repo}. It may hold records contributed by "
+                "regional networks, which must not be published. Nothing was fetched. Use an "
+                f"ignored folder. {done.stderr.strip()}"
+            )
+            raise TrackedDestinationError(msg.strip())
 
 
 # ------------------------------------------------------------------------ which events
@@ -268,7 +300,7 @@ def notice(root: Path, filename: str) -> str:
             f"in {n} requests at ComCat's rate limit, so at least "
             f"{n * MIN_REQUEST_INTERVAL_S / 60:.0f} minutes; {recorded['size'] / 1e6:.2f} MB kept",
             f"terms:   {recorded['licence']}",
-            f"to:      {root / DIRECTORY} (ignored by git; do not commit or republish it)",
+            f"to:      {root / DIRECTORY} (kept out of git; do not commit or republish it)",
         ]
     )
 
@@ -283,11 +315,12 @@ def download(
     """Fetch one bundle into the ignored folder and compare it with the recorded cut.
 
     Resumable: each event is kept as it arrives. A bundle that is already there is compared, not
-    fetched again.
+    fetched again. Refuses a ``root`` whose git would track the files.
     """
-    say(notice(root, filename))
     path = bundle_path(root, filename)
     cache = root / DIRECTORY / filename.split(".", maxsplit=1)[0]
+    require_untracked(path, cache / "event.json")
+    say(notice(root, filename))
     if path.exists():
         say(f"already downloaded; to fetch it afresh, delete {path} and {cache}")
     else:

@@ -11,7 +11,7 @@ import gzip
 import json
 import shutil
 import subprocess
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
@@ -23,8 +23,10 @@ from rupture.adapters._http import FetchError, RawPayload
 from rupture.adapters.catalogs import comcat_history as ch
 from rupture.adapters.catalogs import history_download as hd
 from rupture.adapters.catalogs import refresh
+from rupture.adapters.sources.regions import load_region
 from rupture.commands.catalog import app
 from rupture.pipelines import comcat_coverage
+from rupture.pipelines.snapshot import take_snapshot
 
 ROOT = Path(__file__).resolve().parents[3]
 HISTORY = ROOT / "data" / "fixtures" / ch.FIXTURE_SUBDIR
@@ -161,7 +163,72 @@ def test_the_committed_bundles_hold_no_contributed_solution() -> None:
     for name in names:
         for history in ch.read_bundle((HISTORY / name).read_bytes()):
             assert history.contributing_networks() == set(), history.event_id
-            assert history.provenance.licence == "public-domain (USGS)"
+            restated = history.restated_catalogues()
+            label = history.provenance.licence or ""
+            assert (label == "public-domain (USGS)") == (not restated), history.event_id
+            assert all(name in label for name in restated), history.event_id
+
+
+def test_a_restated_solution_carries_the_terms_of_the_catalogue_it_restates() -> None:
+    """USGS issued these products, but the values are ISC-GEM's, GCMT's and others'."""
+    restated: dict[str, set[str]] = {}
+    labels: dict[str, str | None] = {}
+    for name in ("nepal-2005-2015.jsonl.gz", "turkiye-2013-2023.jsonl.gz"):
+        histories = ch.read_bundle((HISTORY / name).read_bytes())
+        restated[name] = set().union(*(h.restated_catalogues() for h in histories))
+        labels |= {h.event_id: h.provenance.licence for h in histories}
+    assert restated["nepal-2005-2015.jsonl.gz"] == {
+        "iscgem",
+        "gcmt",
+        "hrv",
+        "dmn",
+        "duputel",
+        "ndi",
+    }
+    assert restated["turkiye-2013-2023.jsonl.gz"] == {"iscgem", "gcmt", "isk"}
+    assert "iscgem [CC-BY-SA-3.0" in (labels["iscgem607260025"] or "")
+    whole = json.loads((HISTORY / "provenance.json").read_text(encoding="utf-8"))["licence"]
+    assert whole == ch.licence_for(["us"], set().union(*restated.values()))
+
+
+@pytest.mark.parametrize("ignored", [False, True])
+def test_a_repository_that_would_track_the_records_is_refused(
+    checkout: Path, *, ignored: bool
+) -> None:
+    subprocess.run(["git", "init", "--quiet", str(checkout)], check=True)
+    if ignored:
+        shutil.copy(ROOT / ".gitignore", checkout / ".gitignore")
+    comcat = NepalForComCat(2)
+    store = checkout / "data" / "vintages"
+    region = load_region(ROOT / "data" / "regions", "california")
+    at = datetime(2026, 12, 24, tzinfo=UTC)
+    if ignored:
+        hd.download(checkout, CALIFORNIA, fetch=comcat, say=lambda _line: None)
+        take_snapshot(region, store, at, fetch=comcat)
+        shown = subprocess.run(
+            ["git", "-C", str(checkout), "status", "--porcelain", "--untracked-files=all"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.split()
+        assert [p for p in shown if p.endswith((".gz", ".json"))] == [
+            hd.MANIFEST.as_posix(),
+            "data/vintages/manifests/california/20261224T000000Z.json",
+        ]
+        return
+    with pytest.raises(hd.TrackedDestinationError, match="not ignored by git"):
+        hd.download(checkout, CALIFORNIA, fetch=comcat, say=lambda _line: None)
+    with pytest.raises(hd.TrackedDestinationError, match="not ignored by git"):
+        take_snapshot(region, store, at, fetch=comcat)
+    assert comcat.requests == []
+    for command in (
+        ["download-history", "california-2018-2019", "--root", str(checkout)],
+        ["snapshot", "--region", "california", "--store", str(store)],
+    ):
+        result = CliRunner().invoke(app, command)
+        assert result.exit_code == 1
+        assert "refused" in result.output
+    assert not store.exists()
 
 
 def test_a_refresh_refuses_to_commit_a_contributed_solution(
