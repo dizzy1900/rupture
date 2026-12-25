@@ -122,3 +122,10 @@ If the repaired recipe scores worse, that is the result. The reason to repair is
 6. **The era test is also run in the arms** at the raised Mc, so an arm can move T0.
 7. The scratch rule, on a sixth round without agreement, returned the last Mc with the T0 of the
    round before. The port recomputes T0. No catalogue tried reached that case.
+
+## Added after the fits and before any score
+
+Mark C5 failed for the scored Türkiye fit, so its Mc + 0.1 arm is issued too, with one seed and the
+bounded tail. The Mc + 0.2 arm is not: its magnitude law starts at 4.75, above the lowest target
+of 4.65, so it says nothing about part of what is scored. The repaired Türkiye fit also fails C2
+(`a` at its lower bound). It is scored anyway, as the recipe produced it.

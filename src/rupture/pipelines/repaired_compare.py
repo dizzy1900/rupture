@@ -63,6 +63,11 @@ SEEDS = (11, 12, 13, 14, 15)
 ATTRIBUTION_SEED = SEEDS[0]
 CORNERS = ("---", "EVA")
 TAILS = ("none", "bounded")
+# Mark C5: where resampled years give another Mc too often, the raised arms go beside the result.
+# At the 2015 cutoff that is Türkiye. Its +0.2 arm has no completeness at the lowest target
+# magnitude (its law starts at 4.75, the targets at 4.65), so only the +0.1 arm can be scored.
+ARM_SHIFT = 0.1
+ARMS: dict[str, tuple[str, ...]] = {"nepal-himalaya": (), "turkiye-eaf": (f"EVA+{ARM_SHIFT:.1f}",)}
 BLOCK_LENGTH = 6  # an anchor event's window and the five after it (ADR-0082)
 ANCHOR_MAGNITUDE = 6.0
 
@@ -110,7 +115,13 @@ class ForecastSet:
 
     @property
     def cell(self) -> Cell:
-        return Cell(self.region_id, FIT_CUTOFF, self.label)
+        return cell_of(self.region_id, self.label)
+
+
+def cell_of(region_id: str, label: str) -> Cell:
+    """The 2015 fit called ``label``, which may name an arm."""
+    base, _, shift = label.partition("+")
+    return Cell(region_id, FIT_CUTOFF, base, float(shift or 0.0))
 
 
 def forecast_sets(region_id: str) -> Iterator[ForecastSet]:
@@ -118,7 +129,7 @@ def forecast_sets(region_id: str) -> Iterator[ForecastSet]:
         for tail in reversed(TAILS):
             for label in CORNERS:
                 yield ForecastSet(region_id, label, tail, seed)
-    for label in LABELS:
+    for label in (*LABELS, *ARMS[region_id]):
         if label not in CORNERS:
             yield ForecastSet(region_id, label, "bounded", ATTRIBUTION_SEED)
 
@@ -153,7 +164,7 @@ def pending_windows(args: argparse.Namespace, region_id: str) -> Iterator[Callab
     """One task per window: every missing forecast set of that window, sharing its state."""
     catalog, region = load_inputs(args.catalogs, args.regions, region_id)
     sets = list(forecast_sets(region_id))
-    fits = {label: read_fit(Cell(region_id, FIT_CUTOFF, label), args.baselines) for label in LABELS}
+    fits = {s.label: read_fit(s.cell, args.baselines) for s in sets}
     models: dict[tuple[str, str], RecipeETAS] = {}
     n_cells = build_lattice(region).n_cells
     for label in dict.fromkeys(s.label for s in sets):
@@ -318,8 +329,8 @@ def concentration(
 def compare(args: argparse.Namespace, region_id: str) -> dict[str, Any]:
     catalog, region = load_inputs(args.catalogs, args.regions, region_id)
     blocks = sequence_blocks(catalog, region)
-    fits = {label: read_fit(Cell(region_id, FIT_CUTOFF, label), args.baselines) for label in LABELS}
     rates = {s: read_rates(args, s) for s in forecast_sets(region_id)}
+    fits = {s.label: read_fit(s.cell, args.baselines) for s in rates}
     out: dict[str, Any] = {
         "label": LABEL,
         "region_id": region_id,
@@ -399,6 +410,15 @@ def compare(args: argparse.Namespace, region_id: str) -> dict[str, Any]:
             for part in ("joint", "count", "space", "magnitude", "forecast")
             if all(math.isfinite(eight[x][part].sum()) for x in LABELS)
         }
+        if threshold.name == "bin-edge":
+            table["arms_bounded_tail_one_seed"] = {
+                label: {
+                    part: float((arm[part] - eight["---"][part]).sum())
+                    for part in ("joint", "count", "space", "magnitude", "forecast")
+                }
+                for label in ARMS[region_id]
+                for arm in [scored(ForecastSet(region_id, label, "bounded", ATTRIBUTION_SEED))]
+            }
         out["tables"][threshold.name] = table
     return out
 

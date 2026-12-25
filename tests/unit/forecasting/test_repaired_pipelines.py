@@ -19,6 +19,7 @@ from rupture.pipelines.repaired_compare import (
     THRESHOLDS,
     Targets,
     concentration,
+    forecast_sets,
     score,
     sequence_blocks,
     targets,
@@ -65,6 +66,15 @@ def test_no_window_reaches_the_spent_period() -> None:
     assert spans[0][0] == datetime(2015, 1, 1, tzinfo=UTC)
     assert all(a_end == b_start for (_, a_end), (b_start, _) in pairwise(spans))
     assert spans[-1][1] == datetime(2021, 12, 25, tzinfo=UTC) < SPENT_FROM
+
+
+def test_the_forecast_sets_name_fits_that_exist() -> None:
+    known = {(c.region_id, c.cutoff, c.name) for c in cells()}
+    for region_id in THRESHOLDS[0].lowest:
+        sets = list(forecast_sets(region_id))
+        assert len(sets) == len(set(sets))
+        assert {(s.region_id, s.cell.cutoff, s.cell.name) for s in sets} <= known
+        assert all(s.cell.name == s.label for s in sets)
 
 
 def test_a_schedule_that_would_reach_it_is_refused(monkeypatch) -> None:
