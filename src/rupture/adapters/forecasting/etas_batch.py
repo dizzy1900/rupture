@@ -352,9 +352,20 @@ class ContinuationProblem:
         return np.asarray(src.weight * law.amplitude * scale * kernel, dtype=np.float64)
 
     def fingerprint(self) -> str:
-        """sha256 of everything that decides the law of the output."""
+        """sha256 of every field: what decides the events, and the cells and bins they fall in."""
         digest = hashlib.sha256()
-        digest.update(repr((self.law, self.horizon_days, self.area_km2)).encode())
+        grid = self.lattice
+        scalars = (
+            self.law,
+            self.horizon_days,
+            self.area_km2,
+            self.issue_time.astimezone(UTC).isoformat(),
+            (float(grid.lon0), float(grid.lat0), float(grid.cell_size_deg)),
+            sorted((int(x), int(y), int(cell)) for (x, y), cell in grid.index_of.items()),
+            tuple(float(edge) for edge in self.magnitude_edges),
+            float(self.magnitude_width),
+        )
+        digest.update(repr(scalars).encode())
         digest.update(self.polygon_lat_lon.wkb)
         columns = [getattr(self.sources, n) for n in self.sources.__dataclass_fields__]
         bg = self.smoothed_background
@@ -427,7 +438,8 @@ class SimulationResult:
 
     ``events`` counts what was stored. For a catalogue that is not ``censored`` that is all of its
     events and equals ``lower_bound``. For one that is, ``lower_bound`` is the certified minimum of
-    its true size, strictly above the cap, and ``events`` is the smaller number kept.
+    its true size, strictly above the cap, and ``events`` is the smaller number kept: the
+    generations completed before the one that would have passed the cap, so never more than the cap.
     """
 
     problem: ContinuationProblem
@@ -1041,7 +1053,9 @@ class _BatchRun:
                     _, _, keep = self._child_proposals(subset, row, ordinal)
                     arriving += np.bincount(subset.batch[row[keep]], minlength=self.size)
                 self._censor(arriving)
-                rows = rows.take(~self.censored[rows.batch])
+            # Whether or not another catalogue was at risk: a catalogue censored earlier, by its
+            # direct offspring say, must stop here in every batch, or the cap bounds nothing.
+            rows = rows.take(~self.censored[rows.batch])
         parts = []
         for row, ordinal in _slices(rows.proposals, self.limits.live):
             event, time, keep = self._child_proposals(rows, row, ordinal)

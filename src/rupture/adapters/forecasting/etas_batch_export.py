@@ -9,7 +9,9 @@ the file would be divided by too small a number. The writer closes the file with
 marker row for the last catalogue, which the reader understands.
 
 Depth is not simulated and is written as unknown. Times are floored to pyCSEP's millisecond, which
-cannot move an event out of the window.
+cannot move an event out of the window. Coordinates and magnitudes are written with the digits that
+restore the same float64, because rounding a magnitude can lift it over a bin edge and never lowers
+it below one.
 
 Everything written here is SYNTHETIC. Nothing here contacts CSEP or any other service.
 """
@@ -102,7 +104,7 @@ def write_csep_ascii(
             table = _table(result, allow_censored)
             times = _epoch_ms(result, table).astype("datetime64[ms]").astype(str)
             out.writelines(
-                f"{lon:.6f},{lat:.6f},{mag:.4f},{when}000,,{number},{event:016x}\n"
+                f"{lon!r},{lat!r},{mag!r},{when}000,,{number},{event:016x}\n"
                 for lon, lat, mag, when, number, event in zip(
                     table.longitude.tolist(),
                     table.latitude.tolist(),
