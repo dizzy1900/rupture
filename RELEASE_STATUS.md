@@ -77,8 +77,9 @@ Of the ten ranked openings the review produced — the as-of layer, the geodetic
 detectability harness, Mc as a field, the predictability budget, beating ETAS-I, prospective slow-slip
 timing, the non-cascading foreshock census, the global pick reanalysis, fault-state assimilation and
 a below-catalogue multimodal model — **none has been started.** No line of code, no fixture, no
-pre-registration file. The re-aim produced a target, a map and a design. It has not yet produced an
-experiment.
+pre-registration file. (True on 2026-09-04; the dated sections below record what has started since,
+the detectability harness included.) The re-aim produced a target, a map and a design. It has not
+yet produced an experiment.
 
 Two claims that underwrite the whole programme are hypotheses and are recorded as such rather than
 as findings. First, that latency leakage is material: nobody has measured (final-data skill − as-of
@@ -444,9 +445,9 @@ ADR-0067. The first adapters that read below the catalogue, and the first implem
 
 What it did not do:
 
-- **Nothing reads these feeds.** No forecast, fit, feature or score uses a GNSS position or a
-  real-time feed record. They are a data port, not an experiment, and not an adjudication of any
-  GNSS precursor claim.
+- **No forecast, fit, feature or score uses a GNSS position or a real-time feed record.** They are
+  a data port, not an experiment, and not an adjudication of any GNSS precursor claim. (Since
+  2026-12-24 the detectability demonstration below reads NGL positions, as noise.)
 - **No archived vintage exists.** NGL availability is reconstructed from a documented lag;
   USGS and FDSN availability is the `updated` stamp on the current record. A record revised after
   an as-of instant is dropped, never restored to what it said then — the limit ADR-0064 records.
@@ -455,6 +456,28 @@ What it did not do:
   moved into `catalogs`, and HTTP fetch and fixture loading moved to shared leaves
   (`rupture.adapters._http`, `rupture.adapters.fixtures`) that a new contract forbids from
   importing any family. The by-name exceptions stayed at six (ADR-0071 amendment).
+
+## Geodetic detectability (2026-12-24)
+
+ADR-0076, proposed. `docs/DETECTABILITY.md` holds the method, every number and its limits.
+
+| Component | Maturity | What actually ran |
+|---|---|---|
+| `rupture.geodesy` — how small a slow slip a declared detector would have found | working | surface displacements match Okada (1985) Table 2 to the last printed digit. On SYNTHETIC noise, 200 networks a row, the realised false-positive rate is 5.3 % at a declared 5 % with 40 independent calibration windows and 5.6 % with 24: slightly high, and not corrected |
+| `rupture.pipelines.detectability_demo` — real NGL noise, Wasatch Front | working, **demonstration only** | 60 daily and 49 five-minute configurations for **one hypothetical fault patch**. With all stations, no filter and a 10-day ramp, 80 % power at zero lead needs Mw 5.72 [5.68, 5.75] (realised rate 3.9 %, 0.04 m of slip on this patch); stopping 7 days early needs Mw 6.47 [6.44, 6.49] (4.9 %, 0.47 m) |
+
+What it did not do:
+
+- **It is not a result about any earthquake or any published precursor**, Bletery & Nocquet's
+  included. No earthquake origin time enters it. The numbers belong to one patch, one network and a
+  detector that is told the right fault and the right ramp, which is the best case.
+- **It is not pre-registered and no geodesist has reviewed it.** `docs/DETECTABILITY.md` lists 16
+  choices that need one before any claim is made with it.
+- **The declared rate is not exactly met on real noise.** At a declared 5 %, realised rates ran from 1.2 to
+  8.4 %, so no threshold is quoted without its own.
+- **The demonstration needs about 90 MB of downloads and does not run in CI.** CI tests the harness
+  on synthetic noise and on a committed two-year, five-station cut, and holds the document's tables to
+  the committed evidence.
 
 ## The one-neuron comparator (2026-09-27)
 
