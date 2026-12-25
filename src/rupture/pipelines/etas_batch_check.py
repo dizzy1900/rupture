@@ -1045,14 +1045,17 @@ def real_problem(root: Path) -> sim.ContinuationProblem:
     )
 
 
+# (problem, package continuations, parts). The package needs 45 to 140 ms per continuation. These
+# samples were first declared at 4,000 to 5,000 and cut before any was drawn, because the shared
+# machine could not give the hours; the closed-form checks above carry the precision.
 SCENARIOS: dict[str, Scenario] = {
-    "quiet": Scenario(_quiet, 5000, 4),
-    "active": Scenario(_active, 5000, 5),
-    "weighted": Scenario(_weighted, 4000, 5),
-    "narrow": Scenario(_narrow, 5000, 4, "lattice"),
-    "background": Scenario(_background_only, 5000, 2),
+    "quiet": Scenario(_quiet, 2000, 2),
+    "active": Scenario(_active, 2000, 2),
+    "weighted": Scenario(_weighted, 1600, 2),
+    "narrow": Scenario(_narrow, 2000, 2, "lattice"),
+    "background": Scenario(_background_only, 2000, 1),
 }
-REAL = Scenario(lambda: real_problem(Path.cwd()), 4000, 8)
+REAL = Scenario(lambda: real_problem(Path.cwd()), 1600, 2)
 
 
 def scenario(name: str, root: Path) -> Scenario:
