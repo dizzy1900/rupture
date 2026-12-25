@@ -320,6 +320,27 @@ def snapshot(
         raise typer.Exit(1)
 
 
+@app.command("fetch-earthquakenpp")
+def fetch_earthquakenpp(
+    datasets: Annotated[
+        list[str], typer.Argument(help="Benchmark dataset names, e.g. ComCat_25; or `all`.")
+    ],
+) -> None:
+    """Download pinned EarthquakeNPP files into the git-ignored data/raw/earthquakenpp (network).
+
+    Prints the source, size and terms first. Most of these files carry no redistribution grant:
+    they are for local use and must not be committed (ADR-0075).
+    """
+    from rupture.adapters.catalogs import earthquakenpp as enpp  # noqa: PLC0415
+
+    try:
+        for name in enpp.DATASETS if datasets == ["all"] else datasets:
+            enpp.download(enpp.dataset(name), REPO_ROOT, say=typer.echo)
+    except (enpp.EarthquakeNppError, ValueError) as exc:
+        typer.echo(f"rupture catalog fetch-earthquakenpp: {exc}", err=True)
+        raise typer.Exit(EXIT_FAIL) from exc
+
+
 @app.command("vintage")
 def vintage(
     catalog: Annotated[Path, typer.Option("--catalog", help="Catalogue directory.")],

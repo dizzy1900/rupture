@@ -694,6 +694,34 @@ What it did not do:
   it, and no gate checks for it. ADR-0059's requirement for spatial claims is available, not
   enforced.
 
+## The dense benchmark, read and audited (2026-12-24)
+
+ADR-0075 (`proposed`) and `docs/DENSE_BENCHMARK.md`. The EarthquakeNPP catalogues (Stockman, Lawson
+& Werner, arXiv:2410.08226v3) can be read, and how much they could tell ETAS-I from ETAS has been
+counted. **No model has been fitted or scored on them.**
+
+| Component | Maturity | What actually ran |
+|---|---|---|
+| `adapters.catalogs.earthquakenpp`: ten datasets in eight files at one pinned commit, sha256-checked, with the published split dates | working | offline tests on a committed 400-row slice of WHITE_06 (CC BY 4.0). The other nine datasets are parsed only outside the offline suite |
+| `rupture catalog fetch-earthquakenpp`: downloads a pinned file into the git-ignored `data/raw/earthquakenpp/` | working | one real download (SanJac_10, 2.0 MB) matched its pinned digest; ComCat_25 was verified from a local copy |
+| `rupture.pipelines.baseline_discrimination`: counts and intervals under a declared Mc(t) law | working | development periods only; output committed as `docs/evidence/dense_benchmark_discrimination.json` |
+
+What it found, on training plus validation, with the Helmstetter et al. (2006) law declared rather
+than fitted: ComCat_25 holds 134 effective independent 30-day windows of 317 and SCEDC_25 54 of 354,
+against 1.8 of 55 for the Türkiye schedule (Kish count, all target events).
+
+What it did not do:
+
+- **It is not a forecast comparison.** Whether ETAS-I beats ETAS on these catalogues is untested.
+  Scoring needs a magnitude policy, a fitted Mc(t) and a declared evaluation measure first. The protocol in `docs/DENSE_BENCHMARK.md` is a draft and is not registered.
+- **The published counts are not reproduced.** Seven of the ten datasets do not give their published
+  training count at the pinned commit. The cause is unknown and has not been raised with the authors.
+- **Most of the data is not here.** No redistribution grant was found for any file but WHITE, so
+  the evidence cannot be regenerated from a fresh clone without downloading about 57 MB. That
+  ComCat_25's own file parses is checked only by an opt-in integration test.
+- **Counts and scores from these files may be published; their rows may not.** The owner accepted this
+  reading of ADR-0062 on 2026-12-25 (ADR-0075 item 10). No rights holder has been asked.
+
 ## Regional inputs: the published Mc and the magnitude tail (2026-12-24)
 
 An audit of three published inputs, and a proposed replacement for a fourth. **Nothing was refitted,
@@ -761,8 +789,8 @@ measured.**
 was recorded under a raised `Mc(t)`, so the two models should be identical until February 2023
 enters the history. That leaves at most 49 of 217 targets able to carry a difference, all from one
 sequence. In Nepal the raised events fall within one hour of the 2015 Gorkha mainshock (33 of 772).
-A real test needs catalogues complete to lower magnitudes; `docs/DATA_SOURCES.md` assesses the
-EarthquakeNPP ones. Nothing was imported.
+A real test needs catalogues complete to lower magnitudes; `docs/DENSE_BENCHMARK.md` audits the
+EarthquakeNPP ones, on which nothing has been fitted or scored.
 
 ## Prompt 1 — foundations
 
