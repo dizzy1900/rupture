@@ -86,8 +86,11 @@ without it.
 
 > **Note, 2026-12-24 ([ADR-0082](../docs/adr/0082-inference-under-clustering.md), proposed).**
 >
-> - *Not promoted*: `stands`. Condition 1 fails in both regions on the pass rates as counted, which
->   is enough on its own. No suspended interval is needed.
+> - *Not promoted*: `stands`. This rests on the point estimates and on a missing region. It does not
+>   depend on any suspended interval.
+> - *"Fails both conditions in both evaluated regions"*: `verdict-suspended`. Verdict suspended, not
+>   reversed: it rested on a statistic whose error rate is not established here. Nothing in this
+>   note says the opposite holds (ADR-0082).
 > - *Nepal and Türkiye point gains, and -1.19 with one window left out*: `stands-as-description`.
 >   Describes this schedule. No inferential reading is attached (ADR-0082). The last is a
 >   sensitivity description, not a test.

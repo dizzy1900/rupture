@@ -137,8 +137,8 @@ thing that will decide whether your model is real.
 
   > **Note, 2026-12-24 (ADR-0082).**
   >
-  > - *This task*: `wording-correction`. It was done on 2026-09-10 (ADR-0065) and settled nothing:
-  >   the bootstrap gives a resampling range, not a confidence interval.
+  > - *This task*: `wording-correction`. It was done on 2026-09-10 (ADR-0065) and did not
+  >   settle the interval: the bootstrap gives a resampling range, not a confidence interval.
   > - *The interval*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
   >   nominal level on a schedule of this length and concentration. The point value describes this
   >   schedule. See ADR-0082; calibration test CAL-B decides. The open task is the calibration suite

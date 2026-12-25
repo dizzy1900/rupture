@@ -1373,8 +1373,9 @@ them. Maturity reflects the state at survey (2026-09-04) and should be re-checke
 | [Raspberry Shake FDSN](https://data.raspberryshake.org/) | citizen network | open via FDSN | 28,028 stations (2026-09-04) | operational; ~0.3 magnitude units worse than broadband |
 
 > **Correction, 2026-12-24.** The GEONET row describes the source agency's own service. NGL also
-> serves final 5-minute positions for Japanese stations. Its lists of rapid solutions, checked on
-> this date, hold none.
+> serves final 5-minute positions for GEONET-coded stations (`J` and three digits). Its lists of
+> rapid solutions, checked on this date, hold none of those and only about 38 other stations in
+> Japan, counted by coordinates.
 
 ### 9.6 Simulation, laboratory data and replication packages
 

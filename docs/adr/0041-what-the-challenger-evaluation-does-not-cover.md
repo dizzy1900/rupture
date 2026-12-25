@@ -90,7 +90,7 @@ own output where the gate can see them. Do not approximate any of them.
 
 The text above is unchanged. See [ADR-0082](0082-inference-under-clustering.md) (proposed).
 
-- *"A Californian pass would promote it"*: `verdict-suspended`. Verdict suspended, not reversed: it
-  rested on a statistic whose error rate is not established here. Nothing in this note says the
-  opposite holds (ADR-0082). Its Türkiye half rests on a suspended interval. No new promotion
-  verdict is issued under these statistics (ADR-0082, decision 12).
+That a Californian pass would promote the ensemble is what the present rule says, and the rule is
+unchanged. The Türkiye half of that promotion rests on an interval ADR-0082 would suspend. ADR-0082
+proposes that no new promotion verdict be issued under these statistics until a successor to
+ADR-0040 is accepted (decision 12).

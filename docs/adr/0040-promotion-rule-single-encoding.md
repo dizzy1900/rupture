@@ -134,8 +134,9 @@ state-estimate arms of [ADR-0055](0055-hypothesis-sum-type-and-scorer-registry.m
 The text above is unchanged. [ADR-0082](0082-inference-under-clustering.md) (proposed) finds that
 the statistics conditions 1 and 2 use have no established error rate for clustered events.
 
-- *The rule*: `stands`. This note does not change it. No new promotion verdict is issued under these
-  statistics (ADR-0082, decision 12). A successor to this ADR has to be accepted first.
+This note does not change the rule. ADR-0082 proposes that no new promotion verdict be issued under
+these statistics until a successor to this ADR is accepted (decision 12).
+
 - *Condition 2 "met" and "meets both conditions in Türkiye"*: `verdict-suspended`. Verdict
   suspended, not reversed: it rested on a statistic whose error rate is not established here.
   Nothing in this note says the opposite holds (ADR-0082). Conditions 1 and 2 were evaluated with

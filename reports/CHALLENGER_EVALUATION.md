@@ -197,13 +197,15 @@ and Nepal is a loss.
 
 > **Note, 2026-12-24 (ADR-0082).**
 >
-> - *"Meets both conditions in Türkiye"*: `verdict-suspended`. Conditions 1 and 2 were evaluated
->   with statistics whose error rates are not established for this schedule. No calibrated rule for
->   preferring one forecast to another exists yet (INFERENCE_DESIGN § 5.3), so this is neither
->   confirmed nor reversed. The ensemble has no declared count law.
+> - *"Meets both conditions in Türkiye", and every "fails" on condition 1 or 2 in this document*:
+>   `verdict-suspended`. Conditions 1 and 2 were evaluated with statistics whose error rates are not
+>   established for this schedule. No calibrated rule for preferring one forecast to another exists
+>   yet (INFERENCE_DESIGN § 5.3), so this is neither confirmed nor reversed. The ensemble has no
+>   declared count law.
 > - *Neither model passes the rule*: `stands`. This rests on the point estimates and on a missing
->   region. It does not depend on any suspended interval. No new promotion verdict is issued under
->   these statistics (ADR-0082, decision 12).
+>   region. It does not depend on any suspended interval. ADR-0082 proposes that no new promotion
+>   verdict be issued under these statistics until a successor to ADR-0040 is accepted (decision
+>   12).
 
 ## The schedule, window by window
 
@@ -261,8 +263,8 @@ where or when earthquakes occur. That is worth having and it is not a discovery.
 > - *"Two to six times", and the gain as a calibration correction*: `stands-as-description`,
 >   `pending-reference`. The ratio of observed to expected totals is a description. It is not
 >   evidence that either forecast's count distribution is right.
-> - *"Is the interval trustworthy? No"*: `interval-suspended`. The earlier advice to read the sign
->   is also withdrawn as an inference: the sign describes this schedule.
+> - *"Is the interval trustworthy? No"*: `interval-suspended`. The advice above to read the
+>   sign is not relied on as an inference either: the sign describes this schedule.
 > - *+0.528 with the Kahramanmaraş window removed*: `stands-as-description`. It is a sensitivity
 >   description, not a test.
 

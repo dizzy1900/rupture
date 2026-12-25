@@ -202,8 +202,10 @@ Türkiye, one region is not two.
 >   exists yet (INFERENCE_DESIGN § 5.3), so this is neither confirmed nor reversed. The ensemble has
 >   no declared count law.
 > - *Not promoted*: `stands`. As above.
-> - *What a Californian pass would do*: `verdict-suspended`. No new promotion verdict is issued
->   under these statistics (ADR-0082, decision 12).
+>
+> On what a Californian pass would do: the rule is unchanged. ADR-0082 (proposed) would have no new
+> promotion verdict issued under these statistics until a successor to ADR-0040 is accepted
+> (decision 12).
 
 ### What the ensemble is actually doing
 

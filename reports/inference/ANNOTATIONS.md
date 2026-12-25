@@ -8,8 +8,11 @@ labels, their wording and the reason for each are in `docs/INFERENCE_DESIGN.md` 
 until a calibration test shows whether it holds. No published number was changed.
 
 Rows are listed by section heading, because line numbers move. A label's fixed wording is printed at
-its first use on a page and not repeated. § 14 asks for a gate that compares this file with the
-documents. **It is not built**, so for now the match is checked by hand.
+its first use on a page and not repeated. The one exception is "about 10 %" in `docs/AFTERSHOCK.md`,
+which is a judgement and not an interval or a p-value, so its note has its own words.
+
+§ 14 asks for a gate that compares this file with the documents. **It is not built**, so for now the
+match is checked by hand.
 
 ## Labels
 
@@ -47,9 +50,9 @@ documents. **It is not built**, so for now the match is checked by hand.
 | Prompt 1 — foundations | Pass rates | `stands-as-description`, `pending-reference` | 2026-12-24 |
 | Prompt 2 — challengers, loss, cascades | Türkiye ensemble gain, +0.335 | `stands-as-description` | 2026-12-24 |
 | Prompt 2 — challengers, loss, cascades | No challenger was promoted | `stands` | 2026-12-24 |
-| Prompt 2 — challengers, loss, cascades | Leakage figures | `stands-as-description` | 2026-12-24 |
+| Prompt 2 — challengers, loss, cascades | Leakage figures, here and in § What did not change | `stands-as-description` | 2026-12-24 |
 | Prompt 2 — challengers, loss, cascades | Aftershock under-forecast, 3–12× | `stands-as-description` | 2026-12-24 |
-| Known gaps | Nepal gridded row, and "significant in the wrong direction" | `wording-correction` | 2026-12-24 |
+| Known gaps | Nepal gridded row, and "significant" in the paragraph under it | `wording-correction` | 2026-12-24 |
 | Known gaps | "Significant" for the Türkiye ensemble | `interval-suspended` | 2026-12-24 |
 | Known gaps | Every detectable effect in the table, and "3.9x" | `power-suspended` | 2026-12-24 |
 | Known gaps | "A block bootstrap would fix the intervals ... is not built" | `wording-correction` | 2026-12-24 |
@@ -70,7 +73,7 @@ documents. **It is not built**, so for now the match is checked by hand.
 | C1b — gridded deep model, and the ensemble | Nepal gridded: the withdrawal of "significantly worse" | `stands` | 2026-12-24 |
 | C1b — gridded deep model, and the ensemble | Türkiye gridded and Nepal ensemble nulls | `stands-as-description` | 2026-12-24 |
 | C1b — gridded deep model, and the ensemble | Detectable effects, from either column | `power-suspended` | 2026-12-24 |
-| C1b — gridded deep model, and the ensemble | "Meets both conditions in Türkiye" | `verdict-suspended` | 2026-12-24 |
+| C1b — gridded deep model, and the ensemble | "Meets both conditions in Türkiye", and every "fails" on condition 1 or 2 in this document | `verdict-suspended` | 2026-12-24 |
 | C1b — gridded deep model, and the ensemble | Neither model passes the rule | `stands` | 2026-12-24 |
 | The one positive result, and why it is not a promotion | "Two to six times", and the gain as a calibration correction | `stands-as-description`, `pending-reference` | 2026-12-24 |
 | The one positive result, and why it is not a promotion | "Is the interval trustworthy? No" | `interval-suspended` | 2026-12-24 |
@@ -103,13 +106,13 @@ documents. **It is not built**, so for now the match is checked by hand.
 | Scores | Pass rates | `stands-as-description`, `pending-reference` | 2026-12-24 |
 | Scores | Over-forecast "by factors of two to six" | `stands-as-description`, `pending-reference` | 2026-12-24 |
 | Scores | The checks | `stands-as-description` | 2026-12-24 |
-| Known limitations | What a Californian pass would do | `verdict-suspended` | 2026-12-24 |
 
 ### `reports/MODEL_CARD_gridded.md`
 
 | Section | Claim | Label | Date |
 |---|---|---|---|
 | Scores | Not promoted | `stands` | 2026-12-24 |
+| Scores | "Fails both conditions in both evaluated regions" | `verdict-suspended` | 2026-12-24 |
 | Scores | Nepal and Türkiye point gains, and -1.19 with one window left out | `stands-as-description` | 2026-12-24 |
 | Scores | Every interval in this card, block bootstrap included | `interval-suspended` | 2026-12-24 |
 | Scores | Pass rates; "wins the spatial test" | `stands-as-description`, `pending-reference` | 2026-12-24 |
@@ -154,7 +157,6 @@ documents. **It is not built**, so for now the match is checked by hand.
 | Paired comparison against ETAS, pooled over the schedule | Per-window wins and losses | `interval-suspended` | 2026-12-24 |
 | Promotion decision | Conditions 1 and 2 "met" in Türkiye | `verdict-suspended` | 2026-12-24 |
 | Promotion decision | Not promoted | `stands` | 2026-12-24 |
-| Promotion decision | What a Californian pass would do | `verdict-suspended` | 2026-12-24 |
 | What the ensemble is actually doing | Ratios of observed to expected totals | `stands-as-description`, `pending-reference` | 2026-12-24 |
 | Checks run to try to make the result go away | Every interval in this subsection: uniform field, one window removed, pooled | `interval-suspended` | 2026-12-24 |
 | Checks run to try to make the result go away | The checks' point values | `stands-as-description` | 2026-12-24 |
@@ -164,7 +166,8 @@ documents. **It is not built**, so for now the match is checked by hand.
 
 | Section | Claim | Label | Date |
 |---|---|---|---|
-| 6. Results | This headline | `stands` | 2026-12-24 |
+| 6. Results | Not promoted | `stands` | 2026-12-24 |
+| 6. Results | "In either region, on either condition", and the tests lost | `verdict-suspended` | 2026-12-24 |
 | Pass rates, 30-day horizon, 55 windows per region | Pass rates, and "wins the spatial test" as a count | `stands-as-description`, `pending-reference` | 2026-12-24 |
 | Pass rates, 30-day horizon, 55 windows per region | Why it wins the spatial test | `verdict-suspended` | 2026-12-24 |
 | Paired comparison against ETAS | Full-schedule gains, both regions | `stands-as-description` | 2026-12-24 |
@@ -180,6 +183,7 @@ documents. **It is not built**, so for now the match is checked by hand.
 | Section | Claim | Label | Date |
 |---|---|---|---|
 | Challenger C1a — a neural temporal point process | Not promoted | `stands` | 2026-12-24 |
+| Challenger C1a — a neural temporal point process | "Neither region satisfies protocol § 10", and "condition 1 fails in both regions" in § 6 | `verdict-suspended` | 2026-12-24 |
 | Challenger C1a — a neural temporal point process | Pass rates here and in § 6 | `stands-as-description`, `pending-reference` | 2026-12-24 |
 | Challenger C1a — a neural temporal point process | Win counts here and in § 6 | `interval-suspended` | 2026-12-24 |
 | Challenger C1a — a neural temporal point process | Where it loses, and why (§ 8, isotropic triggering) | `verdict-suspended` | 2026-12-24 |
@@ -270,16 +274,9 @@ documents. **It is not built**, so for now the match is checked by hand.
 
 | Section | Claim | Label | Date |
 |---|---|---|---|
-| Note (2026-12-24) | The rule | `stands` | 2026-12-24 |
 | Note (2026-12-24) | Condition 2 "met" and "meets both conditions in Türkiye" | `verdict-suspended` | 2026-12-24 |
 | Note (2026-12-24) | The interval [+0.267, +0.404] | `interval-suspended` | 2026-12-24 |
 | Note (2026-12-24) | No challenger is promoted | `stands` | 2026-12-24 |
-
-### `docs/adr/0041-what-the-challenger-evaluation-does-not-cover.md`
-
-| Section | Claim | Label | Date |
-|---|---|---|---|
-| Note (2026-12-24) | "A Californian pass would promote it" | `verdict-suspended` | 2026-12-24 |
 
 ### `docs/adr/0053-rupture-targets-earthquake-prediction.md`
 
@@ -318,6 +315,7 @@ In these places the old words are struck through beside the new ones.
 | File | Old wording | New wording |
 |---|---|---|
 | `RELEASE_STATUS.md`, § Known gaps, Nepal gridded row | significant, and worse than ETAS | the point estimate is lower; no significance is claimed |
+| `RELEASE_STATUS.md`, § Known gaps, paragraph under that table | significant | negative at the point estimate |
 | `docs/AFTERSHOCK.md`, § 4.1 | consistent with what happened | not rejected by a Poisson test |
 | `docs/AFTERSHOCK.md`, § 4.2 | three independent windows | three overlapping windows that contain the same event (one observation on a ladder) |
 | `reports/MODEL_CARD_aftershock.md`, § Evaluation | consistent with the Poisson check | not rejected by a Poisson test |
@@ -326,7 +324,10 @@ In these places the old words are struck through beside the new ones.
 ## Found and left alone
 
 - `docs/EVALUATION_PROTOCOL.md` and `src/rupture/models/promotion.py`: the promotion rule is
-  unchanged. A successor to ADR-0040 would change it.
+  unchanged. A successor to ADR-0040 would change it. § 14 gives the rule, and "a Californian pass
+  would promote", no label. A plain dated sentence stands beside them in ADR-0040, ADR-0041,
+  `reports/MODEL_CARD_ensemble.md`, `docs/CHALLENGER_ENSEMBLE.md` and
+  `reports/CHALLENGER_EVALUATION.md`.
 - `CLAUDE.md`: repeats the leakage range and "no challenger beat ETAS". It holds the project's rules
   and was not edited.
 - `reports/aftershock/`, `reports/challenger/`, `reports/protocol/`, `experiments/`: evidence and

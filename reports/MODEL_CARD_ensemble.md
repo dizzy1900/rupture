@@ -152,8 +152,8 @@ Two more that bear on how much the verdict is worth:
   the arithmetic is stated rather than left implicit, and `make validate-challengers` recomputes
   it.
 
-  > **Note, 2026-12-24 (ADR-0082).** *What a Californian pass would do*: `verdict-suspended`. No new
-  > promotion verdict is issued under these statistics (ADR-0082, decision 12).
+  > **Note, 2026-12-24.** The rule is unchanged. ADR-0082 (proposed) would have no new promotion
+  > verdict issued under these statistics until a successor to ADR-0040 is accepted (decision 12).
 
 ## Ethical and operational notes
 

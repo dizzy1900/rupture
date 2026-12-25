@@ -150,9 +150,14 @@ the N-test and the L-test to the baseline in both regions, and its pooled inform
 ETAS is negative in `nepal-himalaya` and indistinguishable from zero in `turkiye-eaf`. That is the
 expected outcome and it is reported here without softening.
 
-> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).** *This
-> headline*: `stands`. Condition 1 fails in both regions on the pass rates as counted, which is
-> enough on its own. No suspended interval is needed.
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *Not promoted*: `stands`. This rests on the point estimates and on a missing region. It does not
+>   depend on any suspended interval.
+> - *"In either region, on either condition", and the tests lost*: `verdict-suspended`. Verdict
+>   suspended, not reversed: it rested on a statistic whose error rate is not established here.
+>   Nothing in this note says the opposite holds (ADR-0082). The same applies to "no route to
+>   promotion" under § Promotion decision.
 
 ### Pass rates, 30-day horizon, 55 windows per region
 
@@ -180,10 +185,8 @@ sequence is already running.
 >   printed beside it. Poisson consistency tests (legacy; not a verdict). For a clustered model a
 >   Poisson test can reject a correct forecast and can pass a wrong one, so a pass rate is a
 >   description of this schedule.
-> - *Why it wins the spatial test*: `verdict-suspended`. Verdict suspended, not reversed: it rested
->   on a statistic whose error rate is not established here. Nothing in this note says the opposite
->   holds (ADR-0082). The stated cause is a hypothesis. The Poisson spatial test does not separate a
->   spatial misfit from clustering.
+> - *Why it wins the spatial test*: `verdict-suspended`. As above. The stated cause is a hypothesis.
+>   The Poisson spatial test does not separate a spatial misfit from clustering.
 
 ### Paired comparison against ETAS
 

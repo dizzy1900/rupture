@@ -125,7 +125,7 @@ Guidance:
 > suspended: not shown to hold their nominal level on a schedule of this length and concentration.
 > The point value describes this schedule. See ADR-0082; calibration test CAL-B decides. The error
 > formula assumes a finite variance that a simulated total under these fits may not have without a
-> maximum magnitude. Read it as a lower bound on the error.
+> maximum magnitude.
 
 Zero-rate cells: cells with no simulated triggered event and negligible background mass have
 expected count 0. An observed event in such a cell makes the M/S/L/CL log-likelihood −∞; the
@@ -211,7 +211,9 @@ this rather than tuning it away; it is the reason to treat Türkiye rates as wea
 and the schedule below shows the model still scoring well there.
 
 > **Note, 2026-12-24 (ADR-0082).** *"Still scoring well there"*: `stands-as-description`,
-> `pending-reference`. A pass rate under Poisson tests is a description of this schedule.
+> `pending-reference`. Describes this schedule. No inferential reading is attached (ADR-0082). To be
+> examined against simulated reference sets (ADR-0082). This figure stays; a new result will be
+> printed beside it.
 
 **California cost 94 minutes of EM** over 55,828 events at Mc 2.70 (14 iterations). An earlier
 attempt under the default 1800 s cap stopped after 6 iterations and was persisted with

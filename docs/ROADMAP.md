@@ -127,6 +127,9 @@ programme's own strongest counter-evidence and it is quoted here rather than bur
 | 2. The ML gain is a baseline artefact | Positive paired information gain per event over **ETAS-I** with a 95 % interval excluding zero on ≥ 5 of the 7 EarthquakeNPP California datasets — i.e. Rupture is wrong about proposition 2, which is the better outcome | Gains over plain ETAS fully absorbed by ETAS-I on every dataset. Publish the null; stop work on catalogue-only forecasting |
 | 3. Below-catalogue future-state information exists | Any one of: pre-registered Cascadia slow-slip onset forecasts beating an inter-event-time baseline across 3–5 successive events; a non-cascading foreshock census with geodetic transients significantly above shuffled-time nulls; out-of-sequence probe skill above ETAS nulls on ≥ 20 held-out mainshock sequences | All three failing at their stated thresholds. Then the Kīlauea negative generalises: continuous data carries present state and not future state, and the largest remaining hope closes with a number attached |
 
+> **Note, 2026-12-24.** Proposition 2's "≥ 5 of the 7" is an open decision for the owner. See the note
+> under T5's success criterion (§ 5).
+
 Proposition 3 is a decade. Propositions 1 and 2 are not, and they come first for that reason as
 well as because they gate the third.
 
@@ -552,8 +555,9 @@ unrestricted). And GEONET data is by application. Neither is resolved.
 > NGL serves final 5-minute solutions for Japanese stations: 898 of the 2,317 station directories
 > checked carry Japanese network codes (`J` and three digits), with files into 2026. An application
 > to Japan's survey authority is needed for its raw GEONET observations, which that test does not
-> use. NGL's list of rapid 5-minute solutions holds no Japanese station, which matters for any
-> real-time version. The DataCite "Embargoed Access" flag was not looked up again.
+> use. NGL's list of rapid 5-minute solutions, checked on this date, holds no station with such a
+> code and only about 38 others in Japan (counted by coordinates), which matters for any real-time
+> version. The DataCite "Embargoed Access" flag was not looked up again.
 
 ---
 
@@ -1367,4 +1371,5 @@ Stated rather than smoothed over.
     datasets" cannot be met honestly with data ADR-0062 allows; the note in T5 says why. The owner
     also has to decide what replaces "a 95 % interval excluding zero", there and in the 60-month
     scorecard of § 10.3, because no interval has yet been shown to hold its level
-    (`docs/INFERENCE_DESIGN.md` § 15). No replacement is chosen here.
+    (`docs/INFERENCE_DESIGN.md` § 15). § 1.3 repeats the T5 criterion and needs the same decision.
+    No replacement is chosen here.

@@ -122,7 +122,7 @@ targets in both columns:
 >   schedule. See ADR-0082; calibration test CAL-B decides.
 > - *The contrast in* G *and in area skill between the two references*: `stands-as-description`.
 >   Describes this schedule. No inferential reading is attached (ADR-0082).
-> - *Minimum detectable* G*, the whole column, and "a powered null" with* G *= 1.34 below*:
+> - *Minimum detectable G, the whole column, and "a powered null" with G = 1.34 below*:
 >   `power-withdrawn`. Power figure withdrawn: it treats target events as independent, and events in
 >   a sequence are not (ADR-0082). The null itself stands. "Powered" is withdrawn: the calculation
 >   treats targets as independent.
@@ -655,8 +655,8 @@ A pass means a test did not reject at α = 0.05. It is not a skill claim.
 > - *Türkiye ensemble gain, +0.335*: `stands-as-description`. One 30-day window holds 160 of the 217
 >   target events. See the note in § Clustering.
 > - *No challenger was promoted*: `stands`. As above.
-> - *Leakage figures*: `stands-as-description`. Specific to this schedule. The size of the leakage
->   effect on another schedule is not estimated.
+> - *Leakage figures, here and in § What did not change*: `stands-as-description`. Specific to this
+>   schedule. The size of the leakage effect on another schedule is not estimated.
 > - *Aftershock under-forecast, 3–12×*: `stands-as-description`. As above.
 
 ## Known gaps
@@ -700,8 +700,9 @@ each of these belongs to a file another owner is editing:
   ensemble's gain is nearly four times the smallest effect its own test could have found, which
   it was not previously possible to say. **Two of the four nulls are near-blind**: Türkiye's
   gridded model saw +0.059 where only +0.456 was findable, so "no skill" says very little about
-  it. And Nepal's gridded result is significant *in the wrong direction*, which the sign-aware
-  rendering now states rather than reporting a magnitude that reads as skill.
+  it. And Nepal's gridded result is ~~significant~~ negative at the point estimate, *in the wrong
+  direction*, which the sign-aware rendering now states rather than reporting a magnitude that
+  reads as skill.
 
   **Partly closed for the consistency tests (2026-12-24):** N and M have power figures on the 116
   windows, and they are low (median 0.11 against a doubled rate, 0.13 against b lower by 0.3).
@@ -715,7 +716,7 @@ each of these belongs to a file another owner is editing:
 
   > **Note, 2026-12-24 (ADR-0082).**
   >
-  > - *Nepal gridded row, and "significant* in the wrong direction*"*: `wording-correction`. The
+  > - *Nepal gridded row, and "significant" in the paragraph under it*: `wording-correction`. The
   >   struck-through wording was withdrawn on 2026-09-10 (§ Clustering) and had been left here. The
   >   point estimate is lower; no significance is claimed.
   > - *"Significant" for the Türkiye ensemble*: `interval-suspended`. As above.

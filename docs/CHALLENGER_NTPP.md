@@ -16,6 +16,9 @@ where the paired test is defined, with the W-test losing all 29. Neither region 
 >
 > - *Not promoted*: `stands`. This rests on the point estimates and on a missing region. It does not
 >   depend on any suspended interval.
+> - *"Neither region satisfies protocol § 10", and "condition 1 fails in both regions" in § 6*:
+>   `verdict-suspended`. Verdict suspended, not reversed: it rested on a statistic whose error rate
+>   is not established here. Nothing in this note says the opposite holds (ADR-0082).
 > - *Pass rates here and in § 6*: `stands-as-description`, `pending-reference`. Describes this
 >   schedule. No inferential reading is attached (ADR-0082). To be examined against simulated
 >   reference sets (ADR-0082). This figure stays; a new result will be printed beside it. Poisson
@@ -32,9 +35,8 @@ against this same ETAS implementation and finds none of them ahead, with the gap
 the spatial component. That is where this model loses too.
 
 > **Note, 2026-12-24 (ADR-0082).** *Where it loses, and why (§ 8, isotropic triggering)*:
-> `verdict-suspended`. Verdict suspended, not reversed: it rested on a statistic whose error rate is
-> not established here. Nothing in this note says the opposite holds (ADR-0082). The stated cause is
-> a hypothesis. The Poisson spatial test does not separate a spatial misfit from clustering.
+> `verdict-suspended`. As above. The stated cause is a hypothesis. The Poisson spatial test does not
+> separate a spatial misfit from clustering.
 
 **The number the ablation exists to produce:** fitting the parameters on the whole catalogue —
 target windows included — buys **+0.68 nats per target event** on `turkiye-eaf` and **+0.77** on

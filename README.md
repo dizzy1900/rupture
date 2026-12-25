@@ -175,9 +175,11 @@ The evidence, in numbers:
 
 > **Note, 2026-12-24 (ADR-0082).** How to read the list above.
 >
-> - *Baseline pass rates*: `stands-as-description`, `pending-reference`. Poisson consistency tests
->   (legacy; not a verdict). For a clustered model a Poisson test can reject a correct forecast and
->   can pass a wrong one, so a pass rate is a description of this schedule.
+> - *Baseline pass rates*: `stands-as-description`, `pending-reference`. To be examined against
+>   simulated reference sets (ADR-0082). This figure stays; a new result will be printed beside it.
+>   Poisson consistency tests (legacy; not a verdict). For a clustered model a Poisson test can
+>   reject a correct forecast and can pass a wrong one, so a pass rate is a description of this
+>   schedule.
 > - *"No challenger beat ETAS"; no challenger was promoted*: `stands`. This rests on the point
 >   estimates and on a missing region. It does not depend on any suspended interval.
 > - *Türkiye ensemble gain, +0.335*: `stands-as-description`, `pending-reference`. It is a point
