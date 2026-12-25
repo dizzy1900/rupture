@@ -116,3 +116,12 @@ choices the mathematics does not make for you, each of which is a way the result
 - **Bin the reference by magnitude as well as space.** Deferred, not rejected. An alarm declares a
   magnitude threshold rather than a magnitude distribution, so the spatial marginal above that
   threshold is the matching object; a magnitude-resolved alarm would need its own arm.
+
+## Correction (2026-12-24)
+
+This record says pyCSEP has no alarm-forecast class. That is true of the
+class and incomplete about the capability. pyCSEP 0.8.0, the version pinned here, ships
+`plot_Molchan_diagram` with an area skill score. It ranks the cells of a rate grid. What is missing
+is an alarm type, a choice of reference (its alarmed fraction is a share of cells, so the reference
+is uniform), counting by event rather than by occupied cell, a score that can fall below 0.5, a
+p-value, a probability gain and power. The decision stands on those gaps.

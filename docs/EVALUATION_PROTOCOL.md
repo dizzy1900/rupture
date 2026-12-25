@@ -70,6 +70,9 @@ All tests are the pycsep Poisson-forecast implementations (`csep.core.poisson_ev
 Each outcome is an `EvaluationResult`: one-sided tests fill `quantile`, the N-test fills
 `quantile_low`/`quantile_high`, comparisons fill `p_value` and `benchmark_model_id`; `alpha`,
 `n_simulations` and the seed are recorded so that the run is reproducible; the seed is recorded in `notes` as `{"seed": N}` (the domain model has no seed field). Passing a consistency test means "not rejected at α"; it is not evidence of skill.
+How much a pass is worth depends on the test's power. `reports/protocol/consistency-power.md` gives
+it for the N- and M-tests on the 116 published windows: the median N-test power against a true rate
+twice the forecast is 0.11.
 Skill is only ever claimed from the paired comparison against ETAS.
 
 ## 5. Minimum target events

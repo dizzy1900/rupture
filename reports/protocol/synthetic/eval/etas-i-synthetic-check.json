@@ -1,0 +1,91 @@
+{
+  "fraction_missed": 0.15912498987584445,
+  "issuance_beyond_the_tested_range": {
+    "largest_replicate_share_of_variance": 0.15772948922833568,
+    "ratio": 0.9541243153194225,
+    "standard_error": 0.036271916243343756
+  },
+  "issuance_over_truth": {
+    "factor_1_control": {
+      "largest_replicate_share_of_variance": 0.02671411137933673,
+      "passes": false,
+      "ratio": 0.6044527771602408,
+      "standard_error": 0.0067724735886738364,
+      "z": -58.405133318093
+    },
+    "with_factor": {
+      "largest_replicate_share_of_variance": 0.03623440604679128,
+      "passes": true,
+      "ratio": 0.9979381682794229,
+      "standard_error": 0.0029977433439113614,
+      "z": -0.6877946121587698
+    }
+  },
+  "label": "SYNTHETIC: simulated catalogues with declared parameters; no observation enters",
+  "length_days": 800.0,
+  "likelihood_curve_from_elsewhere": {
+    "largest_replicate_share_of_variance": 0.006552663509846818,
+    "passes": true,
+    "ratio": 1.0006266681467504,
+    "standard_error": 0.0009106401492235288,
+    "z": 0.6881622200434402
+  },
+  "likelihood_integral_over_recorded_events": {
+    "exact": {
+      "largest_replicate_share_of_variance": 0.007904289389192182,
+      "passes": true,
+      "ratio": 0.9997217158943573,
+      "standard_error": 0.0009747108567664386,
+      "z": -0.2855042638653969
+    },
+    "plug_in": {
+      "largest_replicate_share_of_variance": 0.00762749802481491,
+      "passes": false,
+      "ratio": 0.9936473428548919,
+      "standard_error": 0.0009829044319949053,
+      "z": -6.463148337030903
+    },
+    "uncorrected_control": {
+      "largest_replicate_share_of_variance": 0.006995606134272385,
+      "passes": false,
+      "ratio": 0.9607002600395714,
+      "standard_error": 0.0011000134285908748,
+      "z": -35.726600184119455
+    }
+  },
+  "likelihood_plug_in_over_exact": {
+    "largest_replicate_share_of_variance": 0.03149390203821449,
+    "passes": false,
+    "ratio": 0.9939239360885231,
+    "standard_error": 0.00025234476694312153,
+    "z": -24.078422489523785
+  },
+  "mean_events_complete": 635.8555,
+  "mean_events_recorded": 534.675,
+  "replicates": 2000,
+  "rules": {
+    "ratio_tolerance": 0.02,
+    "tested_above": 1.0,
+    "z_limit": 3.0
+  },
+  "seed": 20261225,
+  "stai": {
+    "citation": "synthetic: declared for this check, not measured anywhere",
+    "decay": 0.75,
+    "notes": null,
+    "offset": 2.0
+  },
+  "true_branching_ratio": 0.5722063867405808,
+  "true_parameters": {
+    "a": 2.0,
+    "beta": 2.302585092994046,
+    "gamma": 1.0,
+    "log10_c": -2.0,
+    "log10_d": -1.0,
+    "log10_k0": -2.98,
+    "log10_mu": -5.7,
+    "log10_tau": 2.5,
+    "omega": 0.1,
+    "rho": 1.0
+  }
+}

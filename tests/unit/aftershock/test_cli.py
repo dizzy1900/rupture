@@ -8,10 +8,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from rupture.cli import app as root_app
 from rupture.commands import aftershock as cli
+from rupture.domain import TectonicSetting
+from rupture.services.aftershock.forecaster import AftershockForecaster
 
 runner = CliRunner()
 
@@ -19,7 +22,7 @@ runner = CliRunner()
 def test_the_verbs_are_mounted_on_the_root_application() -> None:
     result = runner.invoke(root_app, ["aftershock", "--help"])
     assert result.exit_code == 0
-    for verb in ("forecast", "refit", "validate", "serve"):
+    for verb in ("forecast", "refit", "validate", "compare", "serve"):
         assert verb in result.output
 
 
@@ -74,3 +77,60 @@ def test_the_combined_surface_does_not_take_per_request_refit_flags() -> None:
     result = runner.invoke(cli.app, ["serve", "--allow-refit"])
     assert result.exit_code == 1
     assert "RUPTURE_AFTERSHOCK_ALLOW_REFIT" in result.output
+
+
+def test_refit_names_the_selected_rate_model(repo_root: Path) -> None:
+    args = ["refit", "--sequence", "gorkha", "--dry-run", "--root", str(repo_root)]
+    assert "rate model etas" in runner.invoke(cli.app, args).output
+    chosen = runner.invoke(cli.app, [*args, "--rate-model", "etas-rj-generic"])
+    assert chosen.exit_code == 0, chosen.output
+    assert "rate model etas-rj-generic" in chosen.output
+
+
+@pytest.mark.parametrize(
+    "verb",
+    [
+        ["forecast", "--mainshock", "us20002926", "--horizon", "1d", "--issue", "2015-04-26"],
+        ["refit", "--sequence", "gorkha", "--force"],
+    ],
+)
+def test_a_zone_with_no_generic_regime_is_refused_before_any_fitting(
+    repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: list[str]
+) -> None:
+    load = cli.load_parent_region
+    monkeypatch.setattr(
+        cli,
+        "load_parent_region",
+        lambda *a: load(*a).model_copy(update={"tectonic_setting": TectonicSetting.MIXED}),
+    )
+    monkeypatch.setattr(cli, "load_committed_fits", lambda *_: {})
+    monkeypatch.setattr(AftershockForecaster, "fit", lambda *_: pytest.fail("fitted anyway"))
+    out = ["--out", str(tmp_path)] if verb[0] == "refit" else []
+    result = runner.invoke(
+        cli.app, [*verb, *out, "--root", str(repo_root), "--rate-model", "etas-rj-generic"]
+    )
+    assert result.exit_code == 1, result.output
+    assert isinstance(result.exception, SystemExit)  # a message, not a traceback
+    assert "has no generic-parameter regime; use rate model 'etas'" in result.output
+
+
+def test_compare_shows_the_window_where_the_untouched_prior_loses(
+    repo_root: Path, tmp_path: Path
+) -> None:
+    """Kahramanmaras +1d/1d: obs/ETAS 2.83, obs/generic 5.29, obs/updated 2.28."""
+    result = runner.invoke(
+        cli.app,
+        [
+            "compare",
+            "--sequence",
+            "kahramanmaras",
+            "--root",
+            str(repo_root),
+            "--out",
+            str(tmp_path),
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    text = (tmp_path / "kahramanmaras-generic-comparison.md").read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if line.startswith("| +1d | 1d |"))
+    assert "| 2.83 | 5.29 | 2.28 |" in row

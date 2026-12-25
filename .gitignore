@@ -26,6 +26,7 @@ htmlcov/
 !/reports/protocol/*/
 !/reports/protocol/*/eval/
 !/reports/protocol/*/eval/schedule-*.json
+!/reports/protocol/synthetic/eval/etas-i-synthetic-check.json
 # ...and the model cards, which are documentation rather than generated output.
 # NOTE for the architect: `make clean` does `rm -rf reports`, which deletes these tracked
 # files. The hazard predates the risk layer (it already applied to reports/protocol/) but
@@ -54,6 +55,7 @@ htmlcov/
 # ETAS fits are outputs of the dvc.yaml `fit_etas` stages (DVC-tracked, not git-tracked).
 # The fitted parameters are published for review in docs/ETAS_BASELINE.md.
 /baselines/etas/
+/baselines/etas-i/
 # Gridded challenger fits (C1b): model weights and normalisation state, the same kind of
 # artefact as an ETAS fit. The fitted parameters and scores are published in
 # docs/CHALLENGER_GRIDDED.md and reports/MODEL_CARD_gridded.md.

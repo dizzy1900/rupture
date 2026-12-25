@@ -12,7 +12,12 @@ from typing import Annotated
 
 import typer
 
-from rupture.adapters.forecasting.etas_mizrahi import MODEL_ID, MizrahiETAS, load_fit
+from rupture.adapters.forecasting.etas_mizrahi import (
+    MODEL_NAMES,
+    MizrahiETAS,
+    incompleteness_for,
+    load_fit,
+)
 from rupture.adapters.storage.run_log import JsonlTracker
 from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.commands._stub import EXIT_NOT_IMPLEMENTED
@@ -23,15 +28,13 @@ from rupture.pipelines.run_forecast import issue_forecast
 
 app = typer.Typer(help="Fit models and issue forecasts.", no_args_is_help=True)
 
-MODELS = {"etas": MODEL_ID, MODEL_ID: MODEL_ID}
-
 
 def _model(
     name: str, *, auxiliary_years: float, max_iterations: int = 200, max_seconds: float = 1800.0
 ) -> MizrahiETAS:
-    if name not in MODELS:
+    if name not in MODEL_NAMES:
         typer.echo(
-            f"rupture forecast: model {name!r} is not available; Prompt 1 ships {MODEL_ID} only",
+            f"rupture forecast: model {name!r} is not available; one of {', '.join(MODEL_NAMES)}",
             err=True,
         )
         raise typer.Exit(EXIT_NOT_IMPLEMENTED)
@@ -39,6 +42,7 @@ def _model(
         auxiliary_years=auxiliary_years,
         max_iterations=max_iterations,
         max_seconds=max_seconds,
+        incompleteness=incompleteness_for(name),
     )
 
 
@@ -52,7 +56,7 @@ def fit(  # noqa: PLR0917 - typer options
     cutoff: Annotated[
         str, typer.Option("--cutoff", help="Hard cutoff, ISO 8601 UTC; only earlier events.")
     ],
-    model: Annotated[str, typer.Option("--model", help="Model: etas.")] = "etas",
+    model: Annotated[str, typer.Option("--model", help="Model: etas or etas-i.")] = "etas",
     catalog: Annotated[
         Path | None,
         typer.Option("--catalog", help="Catalogue dir (events.parquet + catalog.meta.json)."),
@@ -118,7 +122,7 @@ def issue(  # noqa: PLR0917 - typer options
     region: Annotated[str, typer.Option("--region", help="Region id.")],
     issue: Annotated[str, typer.Option("--issue", help="Issue time, ISO 8601 UTC.")],
     horizon: Annotated[str, typer.Option("--horizon", help="Horizon, e.g. 30d, 7d, 1d.")] = "30d",
-    model: Annotated[str, typer.Option("--model", help="Model: etas.")] = "etas",
+    model: Annotated[str, typer.Option("--model", help="Model: etas or etas-i.")] = "etas",
     catalog: Annotated[Path | None, typer.Option("--catalog", help="Catalogue dir.")] = None,
     n_simulations: Annotated[
         int, typer.Option("--n-simulations", help="Stochastic continuations to average.")
@@ -134,7 +138,7 @@ def issue(  # noqa: PLR0917 - typer options
     region_obj = io.load_region(data_dir / "regions" / region)
     cat = io.load_catalog(_catalog_path(catalog, data_dir, region))
     m = _model(model, auxiliary_years=2.0)
-    m.load_fit(load_fit(baselines, region), region_obj)
+    m.load_fit(load_fit(baselines, region, m.model_id), region_obj)
     store = ZarrGridStore(data_dir / "forecasts")
     tracker = JsonlTracker(JsonlTracker.default_path(data_dir, region))
     grid = issue_forecast(
