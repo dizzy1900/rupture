@@ -18,11 +18,12 @@ import pytest
 from rupture.adapters.catalogs import earthquakenpp as enpp
 from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.domain import Catalog, MagnitudePolicy
-from rupture.domain.recorded_events import MagnitudeLaw
+from rupture.domain.recorded_events import CompletenessCurve, MagnitudeLaw
 from rupture.pipelines import completeness_curve_fit as ccf
 from rupture.pipelines import completeness_curve_run as ccr
 from rupture.pipelines import etas_pin_regression as pin
 from rupture.pipelines import recorded_event_data as red
+from rupture.pipelines import recorded_event_inputs as inputs
 from tests.unit.catalogs.conftest import FIXTURES, REPO_ROOT
 from tests.unit.pipelines.conftest import N_INSIDE, ORIGIN, synthetic_lines, write_benchmark
 
@@ -124,10 +125,17 @@ def test_every_entry_point_refuses_one_row_at_the_cut(catalog: Catalog, instant:
         "quiet_law": lambda: ccr.quiet_law(late, red.FIT_START, red.FIT_END),
         "sequences": lambda: ccr.sequences(late, 0.0, 1.0),
         "invert": lambda: pin.invert(bad, region, instant, MizrahiETAS()),
+        "scoring_inputs": lambda: inputs.scoring_inputs(
+            late,
+            region,
+            law=law,
+            curve=CompletenessCurve(coefficients=point.coefficients(), sigma=0.25),
+            window=(0.0, 1.0),
+        ),
     }
     guarded = {
         f.__name__
-        for module in (ccf, ccr, pin)
+        for module in (ccf, ccr, pin, inputs)
         for f in vars(module).values()
         if getattr(f, "__requires_cut__", False)
     }
