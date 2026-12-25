@@ -295,8 +295,8 @@ generative neural point processes underperform in catalogue-based evaluation.
 
 **Open code and data.** EarthquakeNPP (code MIT) — splits, ETAS baseline, five model wrappers, and
 datasets that carry their own terms (`DENSE_BENCHMARK.md` § 2). RECAST is under a **UC Santa Cruz
-Noncommercial licence**: reimplement, do not vendor. FusionEarthquake has **no licence at all** (§
-9.7).
+Noncommercial licence**: reimplement, do not vendor. FusionEarthquake has **no licence at all**
+(§ 9.7).
 
 **Status.** `rebutted` for off-the-shelf neural point processes; `contested`, leaning promising, for
 magnitude-marked long-memory hybrids. The decisive experiment is cheap and nobody has run it: score
