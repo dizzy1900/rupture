@@ -89,9 +89,9 @@ in NSTPP under CC BY-NC 4.0 as a submodule. That is not a grant over the underly
 
 **What may be published from them.** This page publishes aggregate counts only. ADR-0062 decision 1
 bars a `no-explicit-grant` asset from being "used in anything rupture publishes", which read
-literally would bar those counts, and any score, for every row above except SCEDC and WHITE. ADR-0075
-item 10 proposes that aggregates may be published and rows may not. That is not yet accepted, and no
-request to a rights holder is recorded. ADR-0075 item 7 gives the evidence that ComCat_25 holds
+literally would bar those counts, and any score, for every row above except SCEDC and WHITE. The
+repository owner settled this on 2026-12-25 (ADR-0075 item 10): aggregates may be published and rows
+may not. No request to a rights holder is recorded. ADR-0075 item 7 gives the evidence that ComCat_25 holds
 regional-network solutions.
 
 **Getting the files.** `rupture catalog fetch-earthquakenpp ComCat_25` (or another dataset of
@@ -272,8 +272,7 @@ larger). ROADMAP T5's "at least 5 of the 7" could be met largely by one set of e
    hour or more, so there is next to nothing to choose or check an Mc(t) on; no licence), SCEDC_30
    (a subset), Japan (incomplete), the synthetic sets (controls only).
 
-**Blocking work before any score**, in order: the owner's decision on publishing results from files
-with no grant (ADR-0075 item 10; ComCat_25 depends on it); a magnitude-policy step (ADR-0075 item
+**Blocking work before any score**, in order: a magnitude-policy step (ADR-0075 item
 4); region records for the benchmark polygons; an Mc(t) fitted per catalogue on training data;
 **a declared evaluation measure for targets under Mc(t)**. ETAS-I fits can now be stored and issued
 (ADR-0073, proposed), so that no longer blocks.

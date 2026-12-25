@@ -1,6 +1,6 @@
 # ADR-0062 — No explicit grant means all rights reserved: the third-party licence quarantine
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-12-25)
 - **Date:** 2026-09-04 (UTC)
 - **Extends:** [ADR-0039](0039-gem-exposure-licence.md) (GEM products are not openly licensed),
   [ADR-0033](0033-gsim-coefficient-provenance-and-licence.md) (the AGPL question),
@@ -98,3 +98,11 @@ makes work look permissible.
   already does both. The rule is quarantine and label, not exclusion.
 - **Keep the list in an ADR only.** Rejected: an ADR records the decision and does not rot
   gracefully. The list lives in `docs/DATA_SOURCES.md` with check dates; this ADR is the rule.
+
+## Amendment (2026-12-25)
+
+The repository owner accepted item 10 of [ADR-0075](0075-earthquakenpp-adapter-and-split-policy.md),
+which settles how decision 1 reads for results. Aggregates computed from a `no-explicit-grant` file,
+from which no row can be recovered (counts, fitted parameters, scores), may be published. The file and
+its rows still may not be vendored or redistributed, and decision 2 still asks for the rights holder to
+be asked.

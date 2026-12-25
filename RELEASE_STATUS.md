@@ -623,9 +623,8 @@ What it did not do:
 - **Most of the data is not here.** No redistribution grant was found for any file but WHITE, so
   the evidence cannot be regenerated from a fresh clone without downloading about 57 MB. That
   ComCat_25's own file parses is checked only by an opt-in integration test.
-- **Whether a score from most of these files may be published is undecided.** ADR-0062 decision 1,
-  read literally, bars it for every file but SCEDC and WHITE. ADR-0075 item 10 proposes a
-  clarification for the owner to accept or refuse.
+- **Counts and scores from these files may be published; their rows may not.** The owner accepted this
+  reading of ADR-0062 on 2026-12-25 (ADR-0075 item 10). No rights holder has been asked.
 
 ## Regional inputs: the published Mc and the magnitude tail (2026-12-24)
 

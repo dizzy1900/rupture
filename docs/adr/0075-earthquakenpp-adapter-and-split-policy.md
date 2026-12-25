@@ -1,10 +1,10 @@
 # ADR-0075 — EarthquakeNPP is read at a pinned commit; its split dates are kept, its counts are not
 
-- **Status:** proposed
+- **Status:** proposed (item 10 accepted 2026-12-25)
 - **Date:** 2026-12-24 (UTC)
 - **Implements:** [ADR-0061](0061-interoperate-with-csep-do-not-fork.md) (consume benchmarks, do
   not fork them), [ADR-0062](0062-third-party-licence-quarantine.md) (licence quarantine; item 10
-  asks for a clarification of its decision 1)
+  clarifies its decision 1)
 - **Related:** [ADR-0019](0019-target-thresholds-and-california-magnitude-policy.md) (magnitude
   policy), [ADR-0059](0059-reference-baseline-set.md) (the reference set),
   [ADR-0066](0066-etas-i.md) (ETAS-I)
@@ -57,16 +57,15 @@ tables are in [`../DENSE_BENCHMARK.md`](../DENSE_BENCHMARK.md).
    file, 85 % of SCEDC_25's 1985–2006 events have a counterpart in ComCat_25, and WHITE_06 and
    SanJac_10 cover overlapping ground. A claim counts catalogues with disjoint earthquakes, or says
    that it does not.
-10. **Publishing results computed from a file with no grant needs the owner's decision.** ADR-0062
-    decision 1 says a `no-explicit-grant` asset may not be "vendored, redistributed, or used in
-    anything rupture publishes". Read literally, that covers scores and counts as well as rows, for
-    ComCat_25, Japan_Deprecated, both QTM sets and both synthetic sets. The SCEDC files are not in
-    this class: their grant covers use and public display. The proposed clarification, to be accepted
-    or refused with this ADR, is that aggregates from which no row can be recovered (counts, fitted
-    parameters, scores) may be published, and rows may not. The counts in `DENSE_BENCHMARK.md` already
-    rest on that reading. No score from these files is published before the decision; if the
-    clarification is refused, their counts come out too. ADR-0062 decision 2 asks for the rights
-    holder to be asked and the asking recorded: no such request is recorded in this repository.
+10. **Aggregates from a file with no grant may be published; its rows may not.** *Accepted by the
+    repository owner on 2026-12-25; the other decisions here are still proposed.* ADR-0062 decision 1
+    says a `no-explicit-grant` asset may not be "vendored, redistributed, or used in anything rupture
+    publishes". Read literally, that covers counts and scores as well as rows, for ComCat_25,
+    Japan_Deprecated, both QTM sets and both synthetic sets. (The SCEDC files have a grant for use and
+    public display.) The accepted reading is that aggregates from which no row can be recovered
+    (counts, fitted parameters, scores) may be published, and rows may not. ADR-0062 decision 2 still
+    asks for the rights holder to be asked and the asking recorded: no such request is recorded in
+    this repository.
 
 ## Consequences
 
