@@ -232,7 +232,9 @@ Reasenberg–Jones and ETAS code. pyCSEP (BSD-3-Clause) is the scoring engine.
 **Status.** `established`, and the baseline every claim in this repository is measured against.
 **Rupture already depends on it**: `pyproject.toml` pins `etas` to commit `097f08b6` from
 `lmizrahi/etas` and `pycsep==0.8.0`, and `src/rupture/adapters/forecasting/etas_mizrahi.py` is the
-adapter. **ETAS-I is not wired in**, which is a named gap (§ 7).
+adapter. *Updated 2026-12-24:* a form of ETAS-I with a declared `Mc(t)` can now be fitted and issued
+(ADR-0066, ADR-0073). The rate-dependent detection model of Mizrahi et al. (2021) is not wired in, and
+no comparison with ETAS-I has been scored (§ 7).
 
 ---
 
@@ -446,6 +448,18 @@ that **three events** (El Mayor-Cucapah 2010 plus two Tohoku-related) drive the 
 110-event stack, and that the common-mode filter **preserves 80–95% of injected earthquake-like
 signal** (93–97% in one framing), so the removal is not deleting real slip.
 
+> **Correction, 2026-12-24.** The three events are not "El Mayor-Cucapah plus two Tohoku-related".
+> The authors' reply reports that the signal "strongly weakens" without the three events of largest
+> weight: Baja California 2010 (Mw 7.1, El Mayor-Cucapah), Northern California 2014 (Mw 7.0) and
+> Tohoku 2011 (Mw 9.0). In their first follow-up the critics name the same three as the
+> largest-amplitude noise that swings upward before the mainshock. The three in their 2024 post are
+> named only in a figure, which was not checked.
+>
+> The 80–95 % is a preservation ratio: the share of a synthetic stacked signal left after the
+> correction, computed by the critics. It varies by event and by cut-off distance (Tohoku: 81.3 %
+> with no distance cut-off, 93 % at 200 km, 97.3 % at 329 km). It is not a detection rate for
+> signals injected into real noise. The same applies to this claim's row in § 5.
+
 The peer-reviewed piece of the record is Hirose, Kato & Kimura (2024, GRL,
 doi 10.1029/2024GL109384) [`negative-result`]: an independent stack of tiltmeter records before
 Tohoku shows no acceleration-like deformation in the two hours before the mainshock, bounding any
@@ -458,12 +472,21 @@ spatial and rake consistency, put the probability that common-mode noise produce
 1%", and conclude their tests "do not irrefutably demonstrate" a precursory phase. No independent
 group has replicated the positive result.
 
+> **Correction, 2026-12-24.** The quoted sentence goes on: the authors say their tests do support
+> the existence of such a phase. The reply also enlarges the stack to 109 earthquakes and 5,015
+> stations, through 2024-01-01.
+
 **Net position:** unresolved, leaning negative. It is also the single most tractable open dispute in
 precursor science, because **both sides released full code and data** and four new M 7.5+ events
 (Kahramanmaraş 2023, Noto 2024, Hyuga-nada 2024, Kamchatka 2025 M 8.8, Myanmar 2025 M 7.7) are
 out-of-sample with respect to the original stack. What is missing is not data but an
 injection-recovery curve: the minimum detectable precursory moment as a function of lead time and
 station density. Nobody has published one.
+
+> **Correction, 2026-12-24.** Kahramanmaraş 2023 and Noto 2024 are in the authors' extended event
+> list (Zenodo record 11198744, file `scardec_2000_2024.txt`), so they are not out of sample. Of the
+> five events named (not four), only Hyuga-nada 2024 (Mw 7.1 in ComCat, not M 7.5+), Myanmar 2025
+> and Kamchatka 2025 come after that list ends on 2024-01-01.
 
 **What geodesy does show.** Weeks-to-months-scale slow slip before *some* subduction earthquakes is
 not disputed: Tohoku 2011 (Kato et al. 2012, Science; Ito et al. 2013) [`replicated`], Iquique 2014
@@ -493,6 +516,12 @@ been released.
 DataCite also lists an "Embargoed Access" flag, so confirm the files download before scheduling
 work); `kyleedwardbradley/BN24` (CC0-1.0) and `precursordenoise` (MIT); NGL GNSS series (open, daily,
 5-minute rapid); EarthScope GNSS as an independent second processing.
+
+> **Correction, 2026-12-24.** Files from the package were downloaded on this date. Zenodo lists it
+> as open access: 24 files, 76 MB, scripts and results. The authors' later records are 11198744 (180
+> MB, with the event list to 2024-01-01) and 11371894 (6 MB). The published stack used the 5-minute
+> series in NGL's `kenv/` directory, which NGL describes as final solutions, not the 5-minute rapid
+> ones.
 
 **Status.** `contested`, leaning `rebutted` for the two-hour stack; `replicated` for weeks-scale
 slow slip before some events; `single-study` for every machine-learning transient detector.
@@ -690,7 +719,7 @@ Line by line:
 **Status.** `rebutted` for every specific mechanism with a published test. The correct posture for
 an open project is not to generate claims here but to **score submitted alarm functions** from these
 communities against a clustering-aware reference — which is a service the field has no home for, and
-which pyCSEP cannot currently provide because it has no alarm-forecast class (§ 3.14).
+which pyCSEP cannot currently provide: it has no alarm type and no choice of reference (§ 3.14).
 
 ---
 
@@ -847,15 +876,21 @@ by a third party such as CSEP** [`single-study`].
 
 **Three things the machine does not do.**
 
-1. **It cannot score alarms.** pyCSEP has no alarm-forecast class, so a claim of the form "this
-   region, this window, declare or do not" — which is the shape of most precursor claims — cannot be
-   adjudicated by the standard toolchain at all. Molchan diagrams, area skill score and probability
+1. **It cannot score an alarm claim against a clustering-aware reference.** pyCSEP 0.8.0 does have
+   `plot_Molchan_diagram` (`csep/plots.py`, and a deprecated copy in `csep/utils/plots.py`), which
+   ranks the cells of a rate grid and prints an area skill score. It is a plot, not a test. There is
+   no alarm type, so a claim of the form "this region, this window, declare or do not" — which is
+   the shape of most precursor claims — has to be dressed as a rate grid. The alarmed fraction is a
+   share of cells, so the reference is always uniform. A cell with ten events counts the same as a
+   cell with one. The score is floored at 0.5, so an alarm worse than the reference prints as equal
+   to it. No p-value, probability gain or power is computed, and the score is returned only inside
+   the legend text. Molchan diagrams, area skill score and probability
    gain against a **clustering-aware** reference are the right instruments. The reference matters
    enormously: Zhang et al. (2024, doi 10.1029/2023JB028037) [`single-study`] showed an LSTM's
    apparent Molchan skill vanishes when the reference moves from uniform Poisson to spatially varying
    Poisson, and Luen & Stark showed a trivial "declare an alarm after every M 5.5" rule reaches
-   p < 0.001 purely from clustering. Building an alarm-forecast class and upstreaming it to pyCSEP is
-   a concrete, paper-sized contribution.
+   p < 0.001 purely from clustering. Building an alarm type with those references and upstreaming
+   it to pyCSEP is a concrete, paper-sized contribution.
 2. **It does not report test power.** Khawaja et al. (2023, GJI 233(3):2053) [`single-study`]: the
    S-test cannot reject a uniform global forecast on a 0.1° grid without roughly 32,000 events,
    against roughly 8 on a data-driven quadtree grid. A "pass" without its power is not information.
@@ -1092,8 +1127,8 @@ evidence all live below the catalogue: continuous acoustic energy (the only lab 
 replicated), the Cascadia slow-slip build-up (explicitly below tremor-catalogue threshold), GNSS
 displacement, tremor rate, DAS strain. A catalogue-shaped port does not merely fail to support them;
 it makes them inexpressible. The output-poverty argument is confirmed from an unexpected direction:
-pyCSEP has no alarm-forecast class, so the gap the thesis identified in Rupture's architecture is
-also a gap in the field's standard toolchain, and closing it is an upstreamable contribution rather
+pyCSEP has no alarm type and scores its one Molchan plot against cell count alone (§ 3.14), so the
+gap the thesis identified in Rupture's architecture is also a gap in the field's standard toolchain, and closing it is an upstreamable contribution rather
 than a private convenience.
 
 **Disagreement 1 — "dead end" is too strong; the harness is the asset.** The review's clearest
@@ -1163,13 +1198,35 @@ authority; this is the orientation.
   pass rate from 12/22 to 18/22. On Türkiye the same leak barely moves pass rates while nearly
   tripling information gain, so neither diagnostic catches it alone.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *Spatial test "weakest", as a count*: `stands-as-description`, `pending-reference`. Describes
+>   this schedule. No inferential reading is attached (ADR-0082). To be examined against simulated
+>   reference sets (ADR-0082). This figure stays; a new result will be printed beside it.
+> - *"Where a uniform-background ETAS is expected to lose"*: `verdict-suspended`. Verdict suspended,
+>   not reversed: it rested on a statistic whose error rate is not established here. Nothing in this
+>   note says the opposite holds (ADR-0082). The stated cause is a hypothesis. The Poisson spatial
+>   test does not separate a spatial misfit from clustering.
+> - *"No challenger beat ETAS"*: `stands`. This rests on the point estimates and on a missing
+>   region. It does not depend on any suspended interval.
+> - *Win counts*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+>   nominal level on a schedule of this length and concentration. The point value describes this
+>   schedule. See ADR-0082; calibration test CAL-B decides. A tally of per-window tests has no error
+>   rate in either direction. "Not a win" stands. In Nepal, "worse than ETAS" is a statement about
+>   the point estimate on this schedule.
+> - *Leakage figures*: `stands-as-description`. Specific to this schedule. The size of the leakage
+>   effect on another schedule is not estimated.
+
 **Where this repository sits relative to the map.** Its evaluation discipline is ahead of most of the
 machine-learning literature surveyed here and behind CSEP in exactly two respects: it is
 pseudo-prospective rather than prospective, and it is not containerised for third-party
 re-execution. Its ports are catalogue-shaped, which places every line in § 3.7 to § 3.13 outside what
-the current architecture can express. And it has **no ETAS-I**, no completeness field, no alarm
-scorer, no test-power reporting and no vintaged data store — five named gaps, each corresponding to a
-line above.
+the current architecture can express. *Updated 2026-12-24:* five gaps were named here, each
+corresponding to a line above. Two remain whole: nothing estimates a completeness field, and there
+is no vintaged data store. Three are partly closed. ETAS-I fits and issues, but has no likelihood and
+has not been scored against. Alarms are scored against a clustering-aware reference (ADR-0063), but
+only on two aftershock sequences and six windows of one California fixture. Test power is reported for alarm scores and for
+the N- and M-tests on the 116 windows, but not for S, L or CL.
 
 ---
 
@@ -1212,6 +1269,10 @@ Stated rather than smoothed over.
    Zenodo record (8064086) is actually downloadable today given its "Embargoed Access" flag, and what
    the ISC Bulletin's licence terms are — ISC-GEM is CC BY-SA 3.0 but the Bulletin has no explicit
    licence found. Both should be resolved in writing before work depends on them.
+
+   > **Correction, 2026-12-24.** The first question is closed: record 8064086 is open access and
+   > files from it were downloaded on this date. The second is still open.
+
 10. **The claim that latency leakage is material is a hypothesis, not a finding.** It is
     well-motivated by the Anchorage case and the New Zealand testing-centre admission, but nobody has
     measured (final-data skill − as-of skill) for a set of published models. If that difference turns
@@ -1314,6 +1375,11 @@ them. Maturity reflects the state at survey (2026-09-04) and should be re-checke
 | [DAS-N2N-torch](https://github.com/sachalapins/DAS-N2N-torch) | DAS denoiser | GPL-3.0 | released weights | maintained |
 | [Raspberry Shake FDSN](https://data.raspberryshake.org/) | citizen network | open via FDSN | 28,028 stations (2026-09-04) | operational; ~0.3 magnitude units worse than broadband |
 
+> **Correction, 2026-12-24.** The GEONET row describes the source agency's own service. NGL also
+> serves final 5-minute positions for GEONET-coded stations (`J` and three digits). Its lists of
+> rapid solutions, checked on this date, hold none of those and only about 38 other stations in
+> Japan, counted by coordinates.
+
 ### 9.6 Simulation, laboratory data and replication packages
 
 | Asset | Kind | Licence | Scale | Maturity |
@@ -1336,6 +1402,10 @@ them. Maturity reflects the state at survey (2026-09-04) and should be re-checke
 | [OpenQuake engine](https://github.com/gem/oq-engine) | hazard and risk | **AGPL-3.0** | 448 stars; v3.26 | production; network copyleft if served |
 | GEM hazard map, exposure, vulnerability | models | **CC BY-NC-SA 4.0** | global | mature; non-commercial and ShareAlike |
 | [GEM Global Active Faults](https://github.com/GEMScienceTools/gem-global-active-faults) | fault database | CC BY-SA 4.0 | ~13,500 fault traces | **last updated 2021**; ShareAlike propagates to derived fault layers |
+
+> **Correction, 2026-12-24.** The Bletery & Nocquet record is open access, and files from it were
+> downloaded on this date. It lists 24 files totalling 76 MB. No 14.6 GB item was found in it or in
+> the authors' two later records.
 
 ### 9.7 Licence hazards — read before depending on anything above
 

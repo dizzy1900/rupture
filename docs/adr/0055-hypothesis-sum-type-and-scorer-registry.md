@@ -155,3 +155,12 @@ hundreds to thousands.
 - **Adopt pyCSEP's class hierarchy directly as rupture's domain types.** Rejected on the standing
   rule that adapters never expose third-party types to the domain (ADR-0010), and because the arms
   rupture needs do not exist there.
+
+## Correction (2026-12-24)
+
+This record says pyCSEP has no alarm-forecast class and that the area skill score lives outside it. That is true of the
+class and incomplete about the capability. pyCSEP 0.8.0, the version pinned here, ships
+`plot_Molchan_diagram` with an area skill score. It ranks the cells of a rate grid. What is missing
+is an alarm type, a choice of reference (its alarmed fraction is a share of cells, so the reference
+is uniform), counting by event rather than by occupied cell, a score that can fall below 0.5, a
+p-value, a probability gain and power. The decision stands on those gaps.

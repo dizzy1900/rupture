@@ -3,10 +3,26 @@
 A pre-registration is a committed file at `experiments/<id>/preregistration.yaml`. Git
 ancestry is the timestamp (ADR-0056). The `validate-prereg` gate reads every such file,
 checks the schema, records the file's sha256, and classifies each declared test-data
-path against the registration's add-commit.
+path, and the catalogue an `alarm_run` is scored on, against the registration's add-commit.
 
-There are no scored experiments in this directory yet. Zero registrations is a **pass**,
-not a skip: the gate reports `no experiments registered`.
+Zero registrations is a **pass**, not a skip: the gate reports `no experiments registered`.
+
+Scoring goes through the same check. `rupture alarm score --experiment <id>` and
+`rupture alarm one-neuron --experiment <id>` refuse to run unless the registration passes and the
+alarm is the one registered: region, horizon, minimum magnitude, alarm fraction, alarm model and
+version, issue time and reference model. Alpha, target power, the catalogue, the simulation count and
+the seed come from the registration and are not options. The score is written to
+`experiments/<id>/result.json` with the registration's commit and sha256, and the gate fails a result
+that does not match the file beside it. An existing `result.json` is never overwritten: a re-score that
+gives the same numbers leaves it alone, and one that does not is refused.
+
+What this does not check:
+
+- The model id is what the alarm file says about itself. An alarm built from the targets and given the
+  registered model id would be scored.
+- Only the commit that *added* each `test_data_paths` entry is examined. Data edited afterwards,
+  committed or not, does not fail the registration. The two aftershock slices are protected
+  separately, by the sha256 in their `provenance.json`; the committed ETAS fits are not.
 
 Names starting with `_` are ignored (templates, notes). `README.md` is not an experiment.
 Do not put a fake experiment here to "have an example" — the YAML below is a template
@@ -14,10 +30,10 @@ in a fenced block, not a registration the gate will score.
 
 ## File format
 
-Every field is required except `alarm_rate` (required only when `arm` is `alarm_set`)
+Every field is required except `alarm_rate` and `alarm_run` (for `alarm_set` only)
 and `preregistration_commit` (leave it off: a file cannot name its own add-commit, and
 setting it later is an in-place amendment, which fails). Extra keys are forbidden. The document is frozen after its
-add-commit: later edits to the same path invalidate it. Amendments are a **new** file.
+add-commit: later edits to the same path invalidate it, committed or not. Amendments are a **new** file.
 
 | Field | What it is |
 |---|---|
@@ -28,20 +44,25 @@ add-commit: later edits to the same path invalidate it. Amendments are a **new**
 | `magnitude_min`, `magnitude_max`, `magnitude_scale` | Closed range and the named scale (e.g. `Mw (ANSS preferred)`) |
 | `lead_time`, `horizon` | Durations as `7d` / `12h` / `1w` / `1y`, or ISO-8601 (`P7D`) |
 | `alarm_rate` | Declared alarm fraction in `(0, 1]`; required for `alarm_set` |
+| `alarm_run` | `alarm_set` only: `alarm_model_id`, `alarm_model_version`, `issue_time`, `reference_model_id`, `catalog` (repository-relative), `n_simulations`, `seed`. `rupture alarm score` refuses a registration without it. The two one-neuron files predate the block; their pipeline transcribes the same facts from their prose |
 | `scoring_rule` | How the arm will be scored |
 | `reference_baseline` | The adversary the claim must beat (ADR-0059) |
 | `as_of` | UTC instant for the evaluation vintage (quote it, e.g. `"2026-01-01T00:00:00Z"`) |
 | `data_vintage` | Prose description of that vintage |
 | `statistical_power` | `alpha`, `target_power`, and `effect` (the named alternative) |
 | `failure_criterion` | What result would count as the hypothesis being wrong |
-| `test_data_paths` | Repository-relative paths whose *add* commits are C_D. Use the DVC pointer, not the remote bytes. `[]` if the test data does not exist yet (prospective): ancestry is then vacuous |
+| `test_data_paths` | Repository-relative paths whose *add* commits are C_D. Use the DVC pointer, not the remote bytes. The `alarm_run` catalogue is checked whether or not it is listed. `[]` if the test data does not exist yet (prospective): with no `alarm_run` either, ancestry is then vacuous |
 | `preregistration_commit` | Optional, and normally absent. The gate never writes it. When set, it must equal the file's unique add-commit or the gate fails |
 
-Ancestry:
+Ancestry. An experiment with several data paths takes the weakest label among them:
 
 - **strong** — the registration commit is an ancestor of the data commit.
 - **weak (data predates registration)** — the data was already in the tree. Most of what
   rupture can do under the pseudo-prospective protocol is this, and the label says so.
+- **unverified (the scored catalogue is not in git)** — the `alarm_run` catalogue has no commit, so
+  git cannot show whether it existed before the registration. `data/catalogs/` is git-ignored, so
+  every experiment scored from there gets this label at best.
+- **vacuous (no test data in git at registration)** — no data path is declared at all.
 - **fail** — an in-place amendment, a path with more than one add-commit (deleted and
   re-added), a `preregistration_commit` that is not the add-commit, or registration and
   data on divergent histories (neither commit is an ancestor of the other).
@@ -63,13 +84,21 @@ magnitude_scale: Mw (ANSS preferred)
 lead_time: 7d
 horizon: 30d
 alarm_rate: 0.05
+alarm_run:
+  alarm_model_id: etas-matched-random
+  alarm_model_version: 0.1.0
+  issue_time: "2026-02-01T00:00:00Z"
+  reference_model_id: etas-mizrahi
+  catalog: data/catalogs/california
+  n_simulations: 10000
+  seed: 1
 scoring_rule: molchan_area_skill
 reference_baseline: >
   ETAS-derived alarms and a random alarm set matched on alarm rate and spatial footprint
-as_of: "2026-01-01T00:00:00Z"
+as_of: "2026-04-01T00:00:00Z"
 data_vintage: >
-  ComCat California fixture as of the as_of instant; C_D is the DVC pointer, not the
-  remote catalogue bytes.
+  ComCat as retrieved at the as_of instant, after the window closes, and built into
+  data/catalogs/california.
 statistical_power:
   alpha: 0.05
   target_power: 0.8
@@ -77,7 +106,6 @@ statistical_power:
 failure_criterion: >
   Area skill score consistent with 0.5, or a minimum detectable G greater than 2 at
   the declared alarm rate.
-test_data_paths:
-  - data/fixtures/catalogs/california/provenance.json
+test_data_paths: []  # the target catalogue does not exist yet; labelled "unverified", see above
 # preregistration_commit: omit; the gate derives C_P from git
 ```

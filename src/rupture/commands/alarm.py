@@ -1,15 +1,15 @@
 """`rupture alarm ...` — the AlarmSet arm: build an alarm, score it, and see what it beat.
 
-Three verbs. ``arms`` prints the hypothesis sum type and which of its five arms can actually be
-scored, because the honest answer today is one of five and a table beats a paragraph. ``score``
-scores a stored alarm against a stored forecast's spatial marginal. ``power`` answers the question
-that should be asked before an experiment rather than after it: how many target events would this
-alarm fraction need before a gain worth having could be seen at all.
+``arms`` prints the hypothesis sum type and which of its five arms can actually be scored, because
+the honest answer today is one of five and a table beats a paragraph. ``score`` scores a stored
+alarm against a stored forecast's spatial marginal, and ``one-neuron`` runs the registered
+comparator experiments; both refuse without a passing pre-registration. ``power`` answers the
+question that should be asked before an experiment rather than after it: how many target events
+would this alarm fraction need before a gain worth having could be seen at all.
 """
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import Annotated
 
@@ -18,11 +18,21 @@ import typer
 from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.domain.alarm import AlarmScore, AlarmSet
 from rupture.pipelines import io
+from rupture.pipelines.experiment import (
+    ExperimentResult,
+    ResultExistsError,
+    registered_run,
+    score_registered_alarm,
+    write_result,
+)
+from rupture.pipelines.one_neuron import run_one_neuron
+from rupture.preregistration.check import RegistrationRefusedError, require_passing
 from rupture.scoring import power as power_mod
 from rupture.scoring import reference as refmod
-from rupture.scoring.alarm import DEFAULT_ALTERNATIVE_GAIN, score_alarm_set
 from rupture.scoring.evidence import read_all, read_all_with_blocks
 from rupture.scoring.registry import registry_table
+
+INDEPENDENCE = "  (assuming independent targets; not a bound for a clustered catalogue)"
 
 app = typer.Typer(
     help="Alarm-based hypotheses: Molchan, area skill, probability gain.", no_args_is_help=True
@@ -44,72 +54,60 @@ def arms() -> None:
 
 
 @app.command("score")
-def score(  # noqa: PLR0917 - typer options
+def score(
+    experiment: Annotated[
+        str, typer.Option("--experiment", help="Registered id, i.e. experiments/<id>/.")
+    ],
     alarm: Annotated[Path, typer.Option("--alarm", help="AlarmSet JSON.")],
     reference_forecast: Annotated[
         str, typer.Option("--reference-forecast", help="Forecast id supplying the reference.")
     ],
-    catalog: Annotated[Path | None, typer.Option("--catalog", help="Catalogue dir.")] = None,
-    out: Annotated[
-        Path | None, typer.Option("--out", help="Where to write the score JSON.")
-    ] = None,
     data_dir: Annotated[Path, typer.Option("--data-dir")] = Path("data"),
-    alpha: Annotated[float, typer.Option("--alpha")] = 0.05,
-    target_power: Annotated[float, typer.Option("--target-power")] = 0.8,
-    alternative_gain: Annotated[
-        float, typer.Option("--alternative-gain", help="The gain the power figure is against.")
-    ] = DEFAULT_ALTERNATIVE_GAIN,
-    n_simulations: Annotated[int, typer.Option("--n-simulations")] = 10_000,
-    seed: Annotated[int | None, typer.Option("--seed")] = None,
-    uniform_contrast: Annotated[
-        bool,
-        typer.Option(
-            "--uniform-contrast",
-            help="Also score against an area-uniform reference, labelled as a contrast.",
-        ),
-    ] = False,
 ) -> None:
-    """Score one alarm set against the spatial marginal of one fitted forecast."""
-    alarm_set = AlarmSet.model_validate_json(alarm.read_text(encoding="utf-8"))
-    grid = ZarrGridStore(data_dir / "forecasts").load(reference_forecast)
-    cat = io.load_catalog(catalog or data_dir / "catalogs" / alarm_set.region_id)
-    ref = refmod.from_forecast_grid(grid, min_magnitude=alarm_set.target_min_magnitude)
-    result = score_alarm_set(
-        alarm_set,
-        cat,
-        ref,
-        alpha=alpha,
-        target_power=target_power,
-        alternative_gain=alternative_gain,
-        n_simulations=n_simulations,
-        seed=seed,
-    )
-    _echo(result)
-    out_dir = out or Path("reports") / "alarm" / alarm_set.id
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "score.json").write_text(
-        json.dumps(json.loads(result.model_dump_json()), indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    if uniform_contrast:
-        contrast = score_alarm_set(
-            alarm_set,
-            cat,
-            refmod.uniform_like(ref),
-            alpha=alpha,
-            target_power=target_power,
-            alternative_gain=alternative_gain,
-            n_simulations=n_simulations,
-            seed=seed,
-            as_contrast=True,
-        )
-        typer.echo("\n-- uniform contrast (NOT the reference of record) --")
-        _echo(contrast)
-        (out_dir / "score-uniform-contrast.json").write_text(
-            json.dumps(json.loads(contrast.model_dump_json()), indent=2, sort_keys=True) + "\n",
-            encoding="utf-8",
-        )
-    typer.echo(f"wrote {out_dir}")
+    """Score one stored alarm under its pre-registration; refuses without a passing one.
+
+    The catalogue, simulation count and seed are the registration's, so they are not options.
+    """
+    try:
+        run = registered_run(require_passing(Path(), experiment), None)
+        alarm_set = AlarmSet.model_validate_json(alarm.read_text(encoding="utf-8"))
+        grid = ZarrGridStore(data_dir / "forecasts").load(reference_forecast)
+        cat = io.load_catalog(Path(run.catalog))
+        ref = refmod.from_forecast_grid(grid, min_magnitude=alarm_set.target_min_magnitude)
+        result = score_registered_alarm(Path(), experiment, alarm_set, cat, ref)
+    except RegistrationRefusedError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    _publish(result)
+
+
+@app.command("one-neuron")
+def one_neuron(
+    experiment: Annotated[
+        str, typer.Option("--experiment", help="Registered id, i.e. experiments/<id>/.")
+    ],
+) -> None:
+    """Run a registered one-neuron comparator experiment on its committed sequence."""
+    try:
+        result = run_one_neuron(Path(), experiment)
+    except RegistrationRefusedError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    _publish(result)
+
+
+def _publish(result: ExperimentResult) -> None:
+    registration = result.registration
+    typer.echo(f"pre-registration {registration.registration_commit}: {registration.ancestry}")
+    _echo(result.score)
+    typer.echo("\n-- uniform contrast (NOT the reference of record) --")
+    _echo(result.uniform_contrast)
+    try:
+        path = write_result(Path(), result)
+    except ResultExistsError as exc:
+        typer.echo(f"refused: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"result: {path}")
 
 
 @app.command("power")
@@ -140,6 +138,7 @@ def power(
         )
     else:
         typer.echo(f"  minimum detectable gain at {target_power:.0%} power: G = {mdg:.3f}")
+    typer.echo(INDEPENDENCE)
     if gain > 1.0:
         needed = power_mod.events_needed_for_gain(tau, gain, alpha=alpha, target_power=target_power)
         text = "more than the search cap" if needed is None else str(needed)
@@ -171,6 +170,7 @@ def _echo(result: AlarmScore) -> None:
                 else f"G = {result.minimum_detectable_gain:.3f}"
             )
         )
+        typer.echo(INDEPENDENCE)
     for note in result.notes:
         typer.echo(f"  note: {note}")
 

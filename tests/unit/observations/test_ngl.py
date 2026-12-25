@@ -14,7 +14,9 @@ from rupture.adapters.observations.ngl import (
     RAPID_ORBIT_LAG,
     NglGnssSource,
     lag_for_product,
+    parse_steps,
     parse_tenv3,
+    parse_tenv3_coordinates,
     stamp_available_time,
 )
 from rupture.domain import Provenance
@@ -79,3 +81,31 @@ def test_offline_source_loads_the_fixture_without_fetching() -> None:
     series = source.series()
     assert series[0].station_id == "P595"
     assert len(series) == 21
+
+
+def test_coordinates_come_from_the_first_row_and_longitude_is_wrapped() -> None:
+    content = fixture_file("ngl_gnss", "P595.tenv3.head").content.decode("ascii")
+    header, first = (line.split() for line in content.splitlines()[:2])
+    latitude, longitude = parse_tenv3_coordinates(content)
+    assert latitude == float(first[header.index("_latitude(deg)")])
+    assert -180.0 <= longitude < 180.0
+    assert (longitude - float(first[header.index("_longitude(deg)")])) % 360.0 == pytest.approx(0.0)
+    with pytest.raises(ValueError, match="no data row"):
+        parse_tenv3_coordinates(content.splitlines()[0])
+    with pytest.raises(ValueError, match=r"missing columns \['_latitude\(deg\)'\]"):
+        parse_tenv3_coordinates(content.replace("_latitude(deg)", "_other"))
+
+
+def test_steps_table_keeps_equipment_and_earthquake_rows() -> None:
+    text = (  # rows of https://geodesy.unr.edu/NGLStationPages/steps.txt, read 2026-12-24
+        "P117  12AUG08  1  Antenna_Type_Changed\n"
+        "PELL  15SEP16  2   512.861   486.697  7.0 us20003k7w\n"
+        "ZLC1  03MAY16  1  Antenna_Type_Changed\n"
+    )
+    assert parse_steps(text, ("P117", "PELL", "P595")) == {
+        "P117": [datetime(2012, 8, 8, tzinfo=UTC)],
+        "PELL": [datetime(2015, 9, 16, tzinfo=UTC)],
+        "P595": [],
+    }
+    with pytest.raises(ValueError, match="steps row has 2 columns"):
+        parse_steps("P117  12AUG08\n", ("P117",))
