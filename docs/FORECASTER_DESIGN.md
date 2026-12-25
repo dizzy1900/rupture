@@ -99,7 +99,8 @@ period.
 | ETAS-I can issue forecasts with source weight ξ+1 = exp((β−α)Δ). Its likelihood is refused: the recorded-source substitute under-counts the compensator, ratio 0.9939 ± 0.0003 on synthetic catalogues with 15.9 % of events missed | proposed ADR-0073, worktree `rupture-wt-etasi` (uncommitted edits; not merged) | [repo] |
 | Simulated rates have infinite variance at the fitted parameters (α ≥ β/2, no magnitude cap) | same | [repo] |
 | At Mc 4.3 the curve stays raised for about an hour after an M7.8; at Mc 2.5, about 12 days. ETAS and ETAS-I are nearly one model on the sparse regions | same | [repo] |
-| On dense catalogues the declared curve is contradicted: 64–93 % of the events expected below it in development periods were in fact recorded (ComCat_25 0.70, SCEDC_20 0.64, WHITE_06 0.91) | `rupture-wt-dense/docs/DENSE_BENCHMARK.md` § 3 (untracked; analysis in progress) | [repo] |
+| The declared curve is not what the dense catalogues record. *Retention*, how often an event below the curve is recorded relative to one at or above it, is 0.39 or 0.51 on ComCat_25, 0.31 or 0.38 on SCEDC_20 and 0.69 or 0.88 on WHITE_06, over training plus validation. The two values in each pair come from two choices of b. So ComCat_25 and SCEDC_20 are heavily censored below the curve, and the hard cut still drops events that were recorded. This replaces an earlier "recovery ratio", withdrawn by its source because it overstated what is recorded (old values in § 16.3) | `DENSE_BENCHMARK.md` § 3 (branch `feat/dense-benchmark`) | [repo] |
+| Before the cut, the declared curve is also too low in places. On ComCat_25's 1990–1998, b above the curve is 0.23 below the quiet-time b [0.19, 0.38] and events in the first bin at the curve are 0.71 ± 0.08 of the number expected. A curve fitted on 1981–1990 passes that branch's acceptance rules on 1990–1998, but discards 4,697 of 19,689 rows there | `docs/evidence/completeness_curve_comcat25.json` (branch `feat/recorded-event-scoring`) | [repo] |
 | The events on which ETAS and ETAS-I differ sit in 1.0–1.8 effective 30-day windows per validation period (ComCat_25 1.57, SCEDC_20 1.19, WHITE_06 1.03) | `rupture-wt-dense/docs/evidence/dense_benchmark_discrimination.json`, `kish_removed` | [repo] |
 | Effective 30-day windows over **all** validation events: ComCat_25 58.7 of 110, SCEDC_20 15.8 of 110, WHITE_06 30.3 of 37 | same, `kish` | [repo] |
 | SCEDC_20/25/30 are one file at three cuts. 85 % of SCEDC_25 events (1985–2006) match a ComCat_25 event. QTM (SanJac_10, SaltonSea_10) carries no licence statement that was found | `DENSE_BENCHMARK.md` §§ 2, 4 | [repo] |
@@ -138,10 +139,11 @@ as evidence in this document. They are named in § 15 so the next reader can ope
 
 ### 1.3 Five consequences that shape everything below
 
-1. **The reference baseline is mis-specified on exactly the catalogues that matter.** The declared
-   curve discards events the dense networks recorded. A model that beats ETAS-I with that curve has
-   beaten an inefficient baseline. The baseline has to be repaired first, and the repair is not a
-   challenger result.
+1. **The reference baseline's completeness curve is wrong on the catalogues that matter.** It
+   discards some events the networks recorded and, on ComCat_25, events are missing above it too
+   (§ 1.1). How far that weakens ETAS-I as a baseline is untested. Until it is known, a model that
+   beats ETAS-I with that curve may only have beaten a poor curve. So the curve is repaired first,
+   and the repair is not a challenger result.
 2. **Where an effect lives decides whether it can be detected.** Anything that acts only while
    Mc(t) is raised rests on one or two effective windows per validation period. No per-dataset
    interval on such an effect is valid. An effect that acts on every moderately large parent in the
@@ -410,8 +412,8 @@ The **scoring domain** is
 Because `𝒟` is fixed by the past, any model's intensity restricted to it is a proper density for
 the events that fall in it. Every model in the ladder is scored on `𝒟` and only on `𝒟`. Recorded
 events below `Mc(t, x)` are neither targets nor sources in the primary analysis. That throws away
-events the network did record: by the acceptance contract of § 4.3, up to half of the number
-expected below the fitted curve. The published detection-probability model keeps them as sources,
+events the network did record: 24 % of ComCat_25's rows in 1990–1998 under the first fitted curve
+(§ 1.1). The published detection-probability model keeps them as sources,
 which is one reason § 8.2 requires it beside any sentence that says "beats ETAS-I".
 
 Version 1 uses Mc(t) only, with a curve **fitted per catalogue on training data** (§ 4.3).
@@ -475,7 +477,8 @@ is a claim:
   on **D-score**, both inside the training period (§ 8.1); the b-value of events above the curve
   inside raised episodes within 0.1 of the quiet-time b-value; and the recovery ratio below the
   curve (as defined in `DENSE_BENCHMARK.md` § 3) at or below 0.5, pooled over every raised episode
-  in D-score. The validation period neither accepts nor chooses a curve: the events that would
+  in D-score. **That last criterion cannot be evaluated as written**, because its source has
+  withdrawn the ratio; it is open (§ 13 item 10). The validation period neither accepts nor chooses a curve: the events that would
   inform the choice sit in 1.6 effective windows there [repo], which cannot tell one curve from
   another. The two thresholds are proposed defaults for the T2 owner to confirm before any fit.
 
@@ -1401,8 +1404,8 @@ calendar_cut: >-
   the first of which contains Ridgecrest (RELEASE_STATUS.md), and test fixtures of two other
   models were fitted to the same 2018-2019 slice;
   (4) the published California exponents this design was planned on come from fits to 1970-2019;
-  (5) event counts, effective-window counts and completeness ratios for SCEDC to 2014 and WHITE_06
-  2009-2017 were computed in the dense-benchmark analysis, with no model fitted or scored;
+  (5) event counts, effective-window counts and completeness ratios for SCEDC to 2014, WHITE_06
+  2009-2017 and the two QTM sets 2009-2016 were computed in the dense-benchmark analysis, with no model fitted or scored;
   (6) ADR-0074 fitted and scored completeness models, not forecasts, on ComCat California 2017 and
   on the first 14 days of Ridgecrest 2019.
   Nothing from any of these may choose, start, bound or accept anything here.
@@ -1704,7 +1707,10 @@ registration where the effect is largest — holds more strongly at the larger f
 - **By the dense-benchmark analysis** (`rupture-wt-dense`, untracked there): event counts,
   effective-window counts, raised-episode counts, sequence counts and completeness recovery
   ratios over SCEDC's 1985–2014, WHITE_06's 2009–2017 and the two QTM sets' 2009–2016. No model
-  was fitted or scored. Its ComCat_25 figures stop at 2007.
+  was fitted or scored. Its ComCat_25 figures stop at 2007. The recovery ratios quoted here were
+  0.70 (ComCat_25), 0.64 (SCEDC_20) and 0.91 (WHITE_06), given as "64–93 %". They have since
+  been withdrawn and replaced by retention estimates over the same periods (§ 1.1), which are the
+  same exposure.
 - **By the completeness-field work** (ADR-0074, `feat/completeness-field-estimator`): completeness
   models, not forecasts, were fitted and scored on ComCat California 2017 and on the first 14 days of
   Ridgecrest 2019, and one curve offset was tuned there. None of it may choose or accept anything here.
