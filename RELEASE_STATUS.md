@@ -422,6 +422,34 @@ What it did not do:
   it, and no gate checks for it. ADR-0059's requirement for spatial claims is available, not
   enforced.
 
+## The dense benchmark, read and audited (2026-12-24)
+
+ADR-0075 (`proposed`) and `docs/DENSE_BENCHMARK.md`. The EarthquakeNPP catalogues (Stockman, Lawson
+& Werner, arXiv:2410.08226v3) can be read, and how much they could tell ETAS-I from ETAS has been
+counted. **No model has been fitted or scored on them.**
+
+| Component | Maturity | What actually ran |
+|---|---|---|
+| `adapters.catalogs.earthquakenpp`: ten datasets in eight files at one pinned commit, sha256-checked, with the published split dates | working | offline tests on a committed 400-row slice of WHITE_06 (CC BY 4.0). The other nine datasets are parsed only outside the offline suite |
+| `rupture catalog fetch-earthquakenpp`: downloads a pinned file into the git-ignored `data/raw/earthquakenpp/` | working | one real download (SanJac_10, 2.0 MB) matched its pinned digest; ComCat_25 was verified from a local copy |
+| `rupture.pipelines.baseline_discrimination`: counts and intervals under a declared Mc(t) law | working | development periods only; output committed as `docs/evidence/dense_benchmark_discrimination.json` |
+
+What it found, on training plus validation, with the Helmstetter et al. (2006) law declared rather
+than fitted: ComCat_25 holds 134 effective independent 30-day windows of 317 and SCEDC_25 54 of 354,
+against 1.8 of 55 for the Türkiye schedule (Kish count, all target events).
+
+What it did not do:
+
+- **It is not a forecast comparison.** Whether ETAS-I beats ETAS on these catalogues is untested.
+  Scoring needs a magnitude policy, a fitted Mc(t), ETAS-I issuance and a declared evaluation
+  measure first. The protocol in `docs/DENSE_BENCHMARK.md` is a draft and is not registered.
+- **The published counts are not reproduced.** Seven of the ten datasets do not give their published
+  training count at the pinned commit. The cause is unknown and has not been raised with the authors.
+- **Most of the data is not here.** No redistribution grant was found for any file but WHITE, so
+  the evidence cannot be regenerated from a fresh clone without downloading about 57 MB. That
+  ComCat_25's own file parses, and that the recorded digest of a 300-row slice is reproduced from it,
+  is checked only by an opt-in integration test.
+
 ## Prompt 1 — foundations
 
 | Component | Maturity | What actually ran |

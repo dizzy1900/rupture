@@ -253,7 +253,6 @@ def fetch_earthquakenpp(
     datasets: Annotated[
         list[str], typer.Argument(help="Benchmark dataset names, e.g. ComCat_25; or `all`.")
     ],
-    root: Annotated[Path, typer.Option(help="Repository root.")] = REPO_ROOT,
 ) -> None:
     """Download pinned EarthquakeNPP files into the git-ignored data/raw/earthquakenpp (network).
 
@@ -264,7 +263,7 @@ def fetch_earthquakenpp(
 
     try:
         for name in enpp.DATASETS if datasets == ["all"] else datasets:
-            enpp.download(enpp.dataset(name), root, say=typer.echo)
+            enpp.download(enpp.dataset(name), REPO_ROOT, say=typer.echo)
     except (enpp.EarthquakeNppError, ValueError) as exc:
         typer.echo(f"rupture catalog fetch-earthquakenpp: {exc}", err=True)
         raise typer.Exit(EXIT_FAIL) from exc

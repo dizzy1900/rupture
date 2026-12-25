@@ -47,8 +47,10 @@ tables are in [`../DENSE_BENCHMARK.md`](../DENSE_BENCHMARK.md).
    same origin time and magnitude as rows of the SCEDC file. That slice is not published; its digest,
    count and query are in `data/raw/earthquakenpp/manifest.json`.
    `rupture catalog fetch-earthquakenpp <dataset>` downloads a pinned file into the git-ignored
-   `data/raw/earthquakenpp/`, a destination that cannot be changed, and cuts and compares any
-   recorded slice. The fixture writer refuses every dataset but WHITE_06.
+   `data/raw/earthquakenpp/` of the checkout it runs from, and cuts and compares any recorded slice.
+   The command has no option for another destination. The adapter refuses to download to, or cache
+   in, a path inside a git work tree unless `git check-ignore` reports it as ignored; a path outside
+   every work tree is allowed. The fixture writer refuses every dataset but WHITE_06.
 8. **Simulated datasets are named `synthetic_*`** and every catalogue built from them says so.
 9. **Dataset names are not independent samples.** SCEDC_20/25/30 are nested thresholds of one
    file, 85 % of SCEDC_25's 1985–2006 events have a counterpart in ComCat_25, and WHITE_06 and

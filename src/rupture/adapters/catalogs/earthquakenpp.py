@@ -38,6 +38,7 @@ import csv
 import io
 import json
 import math
+import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -447,6 +448,25 @@ def cut_rows(spec: EarthquakeNppDataset, content: bytes, *, first: int, n_rows: 
     return body
 
 
+def _refuse_unignored(path: Path) -> None:
+    """Raise unless ``path`` is git-ignored or outside every git work tree.
+
+    A file already tracked counts as not ignored, and so does one git cannot answer for.
+    """
+    path = path.resolve()
+    repo = next((p for p in path.parents if (p / ".git").exists()), None)
+    if repo is None:
+        return
+    command = ["git", "-C", str(repo), "check-ignore", "-q", "--", str(path)]
+    try:
+        ignored = subprocess.run(command, check=False, capture_output=True).returncode == 0
+    except OSError:
+        ignored = False
+    if not ignored:
+        msg = f"refusing to download to {path}: git does not report it as ignored in {repo}"
+        raise EarthquakeNppError(msg)
+
+
 def recorded_slices(root: Path, spec: EarthquakeNppDataset) -> dict[str, dict[str, Any]]:
     """Slices of this dataset's file recorded in the tracked manifest, by file name."""
     path = root / LOCAL_DIR / "manifest.json"
@@ -460,17 +480,19 @@ def recorded_slices(root: Path, spec: EarthquakeNppDataset) -> dict[str, dict[st
 def download(spec: EarthquakeNppDataset, root: Path, *, say: Callable[[str], None]) -> Path:
     """Put the pinned file under ``root / LOCAL_DIR`` and re-cut any slice the manifest records.
 
-    ``say`` receives the source, size, terms and destination before anything is fetched. The
-    destination is not configurable, so this cannot write into a tracked directory. A file already
-    there is verified, not fetched again.
+    ``say`` receives the source, size, terms and destination before anything is fetched. Nothing is
+    fetched or written if a file it would write lies in a git work tree and is not ignored there.
+    A file already there is verified, not fetched again.
     """
     directory = root / LOCAL_DIR
     path = directory / spec.path
     slices = recorded_slices(root, spec)
+    for target in (path, *(directory / name for name in slices)):
+        _refuse_unignored(target)
     say(f"{spec.name}: {spec.url}")
     say(f"  download size: about {spec.size_bytes / 1e6:.1f} MB, {spec.n_rows} rows")
     say(f"  terms: {spec.licence}")
-    say(f"  destination: {path} (git-ignored; keep it out of git)")
+    say(f"  destination: {path} (not under version control; keep it that way)")
     if path.is_file():
         content = path.read_bytes()
         _verified(spec, content, str(path))
@@ -568,9 +590,8 @@ class EarthquakeNppSource:
         offline_fixtures: Path | None = None,
     ) -> None:
         self.spec = dataset(name)
-        if cache_dir is not None and "fixtures" in cache_dir.resolve().parts:
-            msg = f"refusing to cache downloads in {cache_dir}: fixture directories are published"
-            raise EarthquakeNppError(msg)
+        if cache_dir is not None:
+            _refuse_unignored(cache_dir / f"{sha256_hex(self.spec.url.encode())}.bin")
         self.local_root = local_root
         self.cache_dir = cache_dir
         self.offline_fixtures = offline_fixtures

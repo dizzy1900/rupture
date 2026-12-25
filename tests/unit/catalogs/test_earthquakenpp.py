@@ -16,10 +16,12 @@ from itertools import pairwise
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
 from rupture.adapters._http import FetchError, RawPayload
 from rupture.adapters.catalogs import earthquakenpp as enpp
 from rupture.adapters.fixtures import load_fixture_dir
+from rupture.cli import app
 from rupture.domain import EventType, MagnitudeType, Provenance, sha256_hex
 from rupture.ports.catalog_source import CatalogSource
 from tests.unit.catalogs.conftest import FIXTURES, REPO_ROOT
@@ -183,9 +185,12 @@ def test_a_missing_file_names_the_command_that_downloads_it(tmp_path: Path) -> N
             source.load_development()
 
 
-def test_downloads_are_not_cached_among_the_fixtures() -> None:
-    with pytest.raises(enpp.EarthquakeNppError, match="refusing to cache"):
-        enpp.EarthquakeNppSource("ComCat_25", cache_dir=FIXTURES / "earthquakenpp_comcat")
+def test_a_cache_directory_that_git_does_not_ignore_is_refused(tmp_path: Path) -> None:
+    for tracked in (FIXTURES / "earthquakenpp_comcat", REPO_ROOT / "docs" / "evidence", REPO_ROOT):
+        with pytest.raises(enpp.EarthquakeNppError, match="git does not report it as ignored"):
+            enpp.EarthquakeNppSource("ComCat_25", cache_dir=tracked)
+    for allowed in (REPO_ROOT / enpp.LOCAL_DIR / "cache", tmp_path):
+        enpp.EarthquakeNppSource("ComCat_25", cache_dir=allowed)
 
 
 def test_downloaded_files_are_git_ignored() -> None:
@@ -239,6 +244,39 @@ def test_download_states_its_terms_first_then_verifies_and_recuts_the_recorded_s
     assert (tmp_path / enpp.LOCAL_DIR / "cut.csv").read_bytes() == cut
     enpp.download(spec, tmp_path, say=said.append)
     assert fetched == [spec.url]
+
+
+def test_nothing_is_downloaded_where_git_does_not_ignore_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, _ = _slice("earthquakenpp_white")
+    cut = b"".join(content.splitlines(keepends=True)[i] for i in (0, *range(11, 16)))
+    spec = _downloadable(tmp_path, sha256_hex(cut))
+    fetched: list[str] = []
+
+    def serve(url: str, **_: object) -> RawPayload:
+        fetched.append(url)
+        return RawPayload(url, content, datetime(2026, 12, 24, tzinfo=UTC), 200)
+
+    monkeypatch.setattr(enpp, "fetch_bytes", serve)
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    # Ignoring the file but not the slice cut from it is not enough.
+    for rules in ("", "/data/raw/earthquakenpp/Datasets/\n"):
+        (tmp_path / ".gitignore").write_text(rules)
+        with pytest.raises(enpp.EarthquakeNppError, match="git does not report it as ignored"):
+            enpp.download(spec, tmp_path, say=lambda _: None)
+    assert fetched == []
+    assert not (tmp_path / enpp.LOCAL_DIR / spec.path).exists()
+    (tmp_path / ".gitignore").write_text("/data/raw/**\n!/data/raw/**/\n")
+    enpp.download(spec, tmp_path, say=lambda _: None)
+    assert fetched == [spec.url]
+
+
+def test_the_download_command_has_no_destination_option() -> None:
+    result = CliRunner().invoke(
+        app, ["catalog", "fetch-earthquakenpp", "ComCat_25", "--root", "data/fixtures"]
+    )
+    assert result.exit_code == 2
 
 
 def test_a_download_that_differs_is_reported_with_both_digests_and_counts(
