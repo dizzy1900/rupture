@@ -144,6 +144,10 @@ mention:
    extending past a segment's estimated horizon is not a finer measurement, it is a longer
    extrapolation.
 
+   > **Correction, 2026-12-24.** The 2–65 days do not bound a real-time forecast. They apply to slip
+   > rate after a filter whose delay is longer than the horizon. This holds wherever this page cites
+   > the figure. See the correction in `docs/RESEARCH_LANDSCAPE.md` § 3.8.
+
 So the design keeps continuous re-issuance and adds two obligations to it: every score reports its
 statistical power, and every lead-time claim reports the estimated predictability horizon it sits
 inside. Both are fields on `Score` in § 2. Solving dependent-window scoring is named as an open

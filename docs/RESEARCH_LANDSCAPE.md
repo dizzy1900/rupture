@@ -544,6 +544,15 @@ Second — and this is the architectural point — **a model trained on catalogu
 do this**: the predictive energy build-up lies below the tremor-catalogue detection threshold and
 appears only in continuous-signal features.
 
+> **Correction, 2026-12-24.** The 0.56 was not found in the article's text; the figures and
+> supplement were not read [`unverified`]. The result was not scored against a recurrence clock. A
+> clock alone reaches a median correlation of 0.93 with time to the next onset, for a cycle with CV
+> 0.14 (SYNTHETIC, [SLOW_SLIP_FEASIBILITY.md](SLOW_SLIP_FEASIBILITY.md) § 4.5).
+>
+> The 100-day rise is a stack over training and test cycles together, on 90-day trailing means. The
+> authors chose tremor logs over GPS because smoothing GPS can misplace onsets by days to weeks and
+> flatter the result.
+
 Earlier in the same line, Rouet-Leduc et al. (2019, Nature Geoscience 12:75–79) [`single-study`]
 showed a random forest on 40 Hz continuous data estimating GPS-derived plate displacement rate on
 Vancouver Island at correlation above 0.6 for 60-day windows — a *nowcast* of the present state, not
@@ -559,6 +568,12 @@ be rejected. Keane, Veveakis & Poulet (2026, arXiv:2608.30861) [`single-study`, 
 14.0; it was four days old at survey, is unreviewed, its repository carries no licence, and it must
 not be load-bearing for anything.
 
+> **Correction, 2026-12-24.** Read the first tag as [`single-study`]. The 2–65 days are the envelope
+> of bounds over 13 segments for slip rate after a causal filter. Its delay is longer than the
+> horizon, and the authors say the approach cannot be used in real time. They cannot tell the
+> unfiltered series from a linear stochastic process, and they say a stochastic approach remains the
+> best tool at longer range. The bound does not support rejecting a claim.
+
 **And the base-rate problem.** Dascher-Cousineau & Bürgmann (2024, Science Advances,
 doi 10.1126/sciadv.ado2191) [`single-study`] examined three decades of circum-Pacific slow slip and
 found earthquake rates rise **only up to about 3×** during slow-slip events and relax quickly. Most
@@ -573,12 +588,29 @@ with roughly two-day latency, explicitly positioned as a base for prospective fo
 Costantino's detectors supply independent event catalogues. A forecaster can now be scored against
 labels it did not construct.
 
+> **Correction, 2026-12-24.** There is one prospective experiment, unreviewed: Gualandi, Darcy and
+> Corbi (2026, doi 10.21203/rs.3.rs-9510758/v1) [`single-study`, `preprint`]. It forecasts from slip
+> and catalogued tremor since 2024-08-01, against a renewal clock among other baselines, and two
+> northern episodes fall in its test period.
+>
+> No forecast from continuous seismic energy on an episode after 2018 was found; the search was not
+> exhaustive. Papin and Thomas (SSA 2023) [`single-study`, abstract only] examined noise power
+> before Cascadia onsets and do not name the episodes. The daily stream is run by the author of that
+> experiment, and its past is re-estimated every day. Costantino's catalogues end in September 2022.
+
 **Open code and data.** EarthScope borehole seismic and GNSS archives; PNSN tremor logs; the
 near-real-time Cascadia slip stream (open web directory, licence not stated);
 `Geolandi/labquakesde` for predictability-horizon estimation (no licence, dormant since 2023).
 
 **Status.** `single-study` throughout, with a clear and cheap prospective test available. This is the
 strongest surviving transfer path from the laboratory literature to a real fault.
+
+> **Correction, 2026-12-24.** No forecast test with enough power is available. For energy added to a
+> clock-plus-tremor model seven days ahead, 80 % power needs 29 to 46 episodes on a regular clock,
+> even if the energy precedes 95 % of onsets (SYNTHETIC). Published for 2019 to 2022-09: three near
+> the Olympic Peninsula stations, or six counting both patches (ALREADY SEEN). An audit of the
+> published result on data to 2017 is possible and has not been started
+> ([SLOW_SLIP_FEASIBILITY.md](SLOW_SLIP_FEASIBILITY.md)).
 
 ---
 
@@ -1161,6 +1193,9 @@ Cascadia slow slip is low-dimensional chaos with a predictability horizon of 2�
 Any lead-time claim should be published alongside an embedding-estimated horizon bound, and a claim
 exceeding that bound should be rejected mechanically rather than argued about.
 
+> **Correction, 2026-12-24.** The 2–65 days do not bound a real-time forecast, so they should not
+> reject a claim mechanically. See the correction in § 3.8.
+
 **One addition the thesis did not have.** Latency is the leakage class the thesis identified as
 highest-value, and the review confirms it and supplies the missing evidence: a published Nature
 Communications detection that depends on catalogue events later deleted, a testing centre that could
@@ -1379,6 +1414,17 @@ them. Maturity reflects the state at survey (2026-09-04) and should be re-checke
 > serves final 5-minute positions for GEONET-coded stations (`J` and three digits). Its lists of
 > rapid solutions, checked on this date, hold none of those and only about 38 other stations in
 > Japan, counted by coordinates.
+
+> **Correction, 2026-12-24.** The Cascadia slip stream is not a ready testbed. Its author runs a
+> forecast on it, it states no licence, and the past is re-estimated every day (§ 3.8). Three assets
+> are missing from the table:
+>
+> - EarthScope MUSTANG `noise-psd`: hourly power spectra for seismic stations, 149 KB for the one
+>   station-day measured. Terms for the network used here (PB) were not checked.
+> - [Costantino et al. slow-slip catalogues](https://github.com/gcostantino/sse-cascadia), 2007 to
+>   2022-09: GPL-3.0 repository, no separate data licence seen.
+> - Seen in summaries only [`unverified`]: Perez-Silva et al. (2025) on Hikurangi, Ide and Nomura
+>   (2022) on Nankai, and Itoh, Socquet and Radiguet (2025) on tremor before slow slip.
 
 ### 9.6 Simulation, laboratory data and replication packages
 
