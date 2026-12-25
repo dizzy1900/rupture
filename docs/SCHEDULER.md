@@ -18,6 +18,37 @@ schedule issues rate forecasts and records how they scored.
 
 The 365 d horizon is issued at refit boundaries only.
 
+## Daily vintage snapshots: drafted, not enabled
+
+`rupture catalog snapshot --region <r> --store <dir>` stores what each provider served that day
+(ADR-0072). Nothing runs it. It waits on one decision: where the store lives.
+
+**The store has to be private.** A California response holds solutions contributed by regional
+networks, for which no redistribution grant was found, and any region's may. A public repository or
+a Zenodo deposit would publish them, so neither is open until there is such a grant, or a filter
+that removes those solutions, which is not written. The same goes for the project's DVC remote if it
+gets the public read URL that `docs/DEPLOYMENT.md` recommends: the store then needs a bucket of its
+own. The command refuses a store inside a git repository that would track it, which also rules out
+committing each day to a private data repository.
+
+It matters most for ISC and GCMT, which serve no past versions, so an uncaptured day is lost for
+good. ComCat keeps its own history; a snapshot of it measures how late ComCat serves a change and
+which versions it never kept.
+
+**Size.** The three test regions came to about 115 KB compressed on 2026-12-24: ComCat's changed
+records 32 KB, the ISC trailing two years 20 KB, the GCMT quick file 63 KB. That is at most
+42 MB a year, less in practice because an unchanged response is stored once. A day after a large
+earthquake will be bigger; that has not been measured.
+
+| Option | Cost | For | Against |
+|---|---|---|---|
+| **A. Private S3 bucket with Object Lock, run by AWS Batch** | storage under 1 US cent a month at about 0.023 USD/GB-month, plus a few seconds of Fargate a day (list prices, not checked against a bill) | Write-once storage, reliable schedule | Needs an AWS account, a role and someone to pay and watch it. The timestamp is only as trusted as the account |
+| **B. A cron job on a lab machine, pushed to a private DVC remote** | nothing | Works today | Misses every day the machine is off, and a missed day cannot be refilled. No outside timestamp |
+
+A is the more dependable of the two. Whichever is chosen, alert on a non-zero exit. The command
+exits 1 when any provider fails or when ComCat's answer is cut off at its row limit, after recording
+the failure in the manifest.
+
 ## Idempotence
 
 Every job is safe to re-run:

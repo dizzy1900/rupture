@@ -1,0 +1,74 @@
+{
+  "source": "usgs-comcat-history",
+  "adapter_version": "0.1.0",
+  "what": "the original cuts behind ADR-0072's California and sample figures. The files are not in the repository; this records their query, counts and digests so that a download can be compared with them.",
+  "download": "uv run rupture catalog download-history <california-2018-2019 | coverage-sample>",
+  "digests": "sha256: the bundle file. content_sha256: what ComCat stated, without fetch times, response sizes and digests, or the summary's updated stamp. event_ids_sha256: the sorted event ids. Defined in rupture.adapters.catalogs.history_download.describe.",
+  "files": {
+    "california-2018-2019.jsonl.gz": {
+      "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid={event_id}&format=geojson&includesuperseded=true",
+      "retrieved_at": "2026-12-24T19:52:41.895407+00:00",
+      "first_retrieved_at": "2026-12-24T18:35:29.132123+00:00",
+      "sha256": "31fef9c162b1a944926fb60eb5db38ab1514389772f26f04f099718e04ff09ca",
+      "size": 1193677,
+      "n_events": 4009,
+      "n_origin_versions": 17864,
+      "response_bytes_total": 465620344,
+      "query": {
+        "starttime": "2017-12-31T00:00:00",
+        "endtime": "2020-01-02T00:00:00",
+        "minmagnitude": 2.5,
+        "bbox": {
+          "min_longitude": -122.2,
+          "min_latitude": 31.8,
+          "max_longitude": -113.8,
+          "max_latitude": 37.7
+        },
+        "includedeleted": true
+      },
+      "notes": "covers tests/fixtures/forecasting (M>=3, 2018-2019) with margin",
+      "content_sha256": "563a66f974ba5cbcb8422bbb8fb7de507e3039cc72a83043bf9be671b6ea2e7b",
+      "event_ids_sha256": "e3b66447a6e41005fc4644d57857a5411b2a869ecc050cf4d76ed2aa1a04eea6",
+      "licence": "public-domain (USGS) covers USGS-authored data; this bundle also holds solutions contributed by ci, ew, nc, nn, uu, which that statement does not separately address and for which rupture has no redistribution grant on record",
+      "origin_versions_by_producer": {
+        "at": 16,
+        "ci": 11444,
+        "ew": 2,
+        "nc": 1094,
+        "nn": 608,
+        "pt": 2,
+        "us": 4684,
+        "uu": 14
+      }
+    },
+    "coverage-sample.jsonl.gz": {
+      "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid={event_id}&format=geojson&includesuperseded=true",
+      "retrieved_at": "2026-12-24T20:16:17.180982+00:00",
+      "first_retrieved_at": "2026-12-24T20:10:53.976430+00:00",
+      "sha256": "7f61c71a036eec12edad8ebea2c5e2b8d93ffbbcda04aebc33bd370cc0c4c4d5",
+      "size": 148908,
+      "n_events": 421,
+      "n_origin_versions": 2136,
+      "response_bytes_total": 54988871,
+      "query": {
+        "sampling": "rupture.adapters.catalogs.history_download.coverage_sample_queries"
+      },
+      "notes": "stratified random sample behind ADR-0072's coverage table",
+      "content_sha256": "91080a983475d4b31db803a2b09657ba61aa42272f271ec0141bcde0464f44fe",
+      "event_ids_sha256": "16e7c2d051117ade6a56781df0186ba9c03ea04e9c8954411239771eb83f116e",
+      "licence": "public-domain (USGS) covers USGS-authored data; this bundle also holds solutions contributed by ak, av, ci, ew, nc, nn, uw, which that statement does not separately address and for which rupture has no redistribution grant on record",
+      "origin_versions_by_producer": {
+        "ak": 149,
+        "at": 8,
+        "av": 1,
+        "ci": 237,
+        "ew": 3,
+        "nc": 359,
+        "nn": 281,
+        "pt": 1,
+        "us": 966,
+        "uw": 131
+      }
+    }
+  }
+}

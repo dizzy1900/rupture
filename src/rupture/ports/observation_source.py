@@ -4,12 +4,14 @@ ADR-0054's central idea in one method. A source that can only hand back its curr
 every consumer to assume that state was always true, and that assumption is invisible until
 somebody measures it. ``available_as_of`` makes the assumption a parameter.
 
-Two adapters implement it (ADR-0067): ``catalogs.usgs_feed.UsgsRealtimeFeed`` and
-``catalogs.fdsn_events.FdsnEventSource``. Both filter the *current* payload by the vintage each
-record reports (``Catalog.as_of``), which is enough to *measure* exposure and not enough to
-*reconstruct* a past state: a record revised after the instant is dropped, not restored to what it
-said then. A real reconstruction needs archived vintages — periodic snapshots, or a provider that
-serves them — and ADR-0064 records that as the next step. The NGL GNSS adapter has an
+Three adapters implement it, and they do not mean the same thing by it.
+``catalogs.usgs_feed.UsgsRealtimeFeed`` and ``catalogs.fdsn_events.FdsnEventSource`` (ADR-0067)
+filter the *current* payload by the vintage each record reports (``Catalog.as_of``), which is
+enough to *measure* exposure and not enough to *reconstruct* a past state: a record revised after
+the instant is dropped, not restored to what it said then. ``catalogs.comcat_history
+.ComCatHistorySource`` (ADR-0072) does restore it, from the versions ComCat still stores, for
+events since March 2013. ISC and GCMT serve no versions, so for them only a snapshot taken on the
+day can. The NGL GNSS adapter has an
 ``available_as_of`` of the same shape that returns positions rather than a ``Catalog``, so it does
 not satisfy this ``Catalog``-typed port.
 """

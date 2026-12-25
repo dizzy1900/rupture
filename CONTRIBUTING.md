@@ -401,9 +401,9 @@ The ancestry check is built (ADR-0056). Put the registration at
 `git merge-base --is-ancestor <pre-registration commit> <commit introducing the test data>`.
 Registration first is **strong**; data already in the tree is labelled **weak (data predates
 registration)**; an in-place edit after the add-commit fails, because amendments are new files.
-What is *not* built is the other half: no scoring runner yet refuses to score an experiment
-whose registration the gate has not passed, so the gate checks registrations and the link to a
-scored result is still a convention.
+The runners for the alarm arm and for the vintage replays refuse an experiment whose registration does
+not pass that check, and the gate fails a result that does not name its registration. The other
+rate-forecast schedules and the challenger runs are not covered.
 
 ### 3. The evaluation
 
@@ -716,17 +716,18 @@ or that it could not verify:
   schema in `contracts/` and no standing review board — the sign-off described above is a norm this
   document is establishing, not a mechanism the tooling enforces. The alarm scorer is built
   (ADR-0063); no external claim has been scored with it.
-- **Pre-registration is required for experiments on the alarm arm only.**
+- **Pre-registration is required for the alarm arm and the vintage replays only.**
   `make validate-prereg` enforces ADR-0056 on every `experiments/<id>/preregistration.yaml`, and
-  `rupture alarm score` and `rupture alarm one-neuron` refuse to run without a passing one. The
-  rate-forecast schedules, the challenger runs and a direct call to `rupture.scoring` do not.
+  `rupture alarm score`, `rupture alarm one-neuron` and `rupture evaluate replay` refuse to run without
+  a passing one. The other rate-forecast schedules, the challenger runs and a direct call to `rupture.scoring` do not.
 - **ETAS-I is not a scored baseline here.** `--model etas-i` fits and issues a form with a declared
   `Mc(t)` (ADR-0073), but its parameters are not validated, it has no log-likelihood, and nothing has
   been scored with it. Any claim in this file that a submission "must beat ETAS-I" is a
   standard being set, not a comparator you can currently run.
 - **The as-of layer is a measurement, not a guard.** `available_time`, `Catalog.as_of` and
-  `validate-asof` exist (ADR-0064). There is no vintaged store, and no pipeline refuses data revised
-  after its cut.
+  `validate-asof` exist (ADR-0064), and ComCat's own past versions can be restored from March 2013
+  (ADR-0072). Nothing keeps snapshots of any provider yet, and no pipeline refuses data revised after
+  its cut.
 - **Parts of the tree still carry the old positioning.** `README.md`, `CLAUDE.md` and the documents
   under `docs/` were rewritten in the re-aim, but the creed sentence survives where it is a *data
   value* rather than prose: `reports/PROMPT2_SUMMARY.md`, `reports/MODEL_CARD_ntpp.md`,

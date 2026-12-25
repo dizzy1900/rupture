@@ -1,8 +1,8 @@
-"""Load the committed ComCat fixture for the offline ETAS/eval gates.
+"""Load the committed ComCat California slice: the offline gates' input, and a replay's final arm.
 
-The loader lives with the fixture under ``tests/fixtures/forecasting/`` (it is test-only code);
-the gates import it by path from the repository root they are given, so the gate never depends
-on ``tests`` being an installed package.
+The loader lives with the slice under ``tests/fixtures/forecasting/`` (it is test-only code). It
+is imported by path from the repository root the caller gives, so nothing here depends on
+``tests`` being an installed package.
 """
 
 from __future__ import annotations

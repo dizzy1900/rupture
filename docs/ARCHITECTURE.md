@@ -1153,13 +1153,13 @@ flowchart TB
   D["domain/ + ports/<br/>pure pydantic models · Protocols"]
   ST["storage<br/>GeoParquet · zarr · STAC · JSONL run log · DVC"]
   OQC["OpenQuake container"]
-  V["validation/<br/>make validate-* gates (9)"]
+  V["validation/<br/>make validate-* gates (13)"]
   RP["reporting/<br/>figures from committed evidence"]
 
   VS["vintage store<br/>daily snapshots + revision diffs<br/>(Part I; not built)"]
-  RE["replay harness<br/>as_of clock · FeatureBuilder cache<br/>(Part I; not built)"]
+  RE["replay harness<br/>as_of clock · FeatureBuilder cache<br/>(partly built: ETAS on ComCat history)"]
   SR["scorer registry<br/>rate · simulated · alarm · hazard fn · state<br/>(partly built: alarm arm only)"]
-  PR["pre-registration runner<br/>git ancestry check<br/>(partly built: enforced on the alarm arm)"]
+  PR["pre-registration runner<br/>git ancestry check<br/>(partly built: alarm arm and vintage replays)"]
 
   CLI --> P --> A
   CLI --> L --> A
@@ -1185,16 +1185,16 @@ flowchart TB
 | Cascade (F3) | ground-failure models from published coefficients, static covariates, the mass-movement discriminator | `src/rupture/cascade/` |
 | Models | the challengers, the ensemble and the dataset layer they share | `src/rupture/models/{challengers,data,ensemble}/` |
 | Services | operational products with an API of their own | `src/rupture/services/aftershock/` |
-| Adapters | the only code that touches the network, disk formats or Docker | `src/rupture/adapters/` (ten families, § 7.3) |
+| Adapters | the only code that touches the network, disk formats or Docker | `src/rupture/adapters/` (eleven families, § 7.3) |
 | Domain + ports | models and Protocols; import nothing from the layers above (import-linter) | `src/rupture/domain/`, `src/rupture/ports/` |
 | Storage | GeoParquet, zarr, STAC and JSONL run-log writers; DVC tracks the outputs | `src/rupture/adapters/storage/`, `data/`, `baselines/` |
 | OpenQuake container | classical PSHA and scenario ground motion | `openquake/engine:3.26.2`, driven by `adapters/hazard/openquake_docker.py` |
 | Validation | the gates behind `make validate-*`; each a `run(repo_root) -> GateResult` | `src/rupture/validation/` |
 | Reporting | figures for `reports/*.md`, drawn only from committed evidence; loads no model, issues no forecast | `src/rupture/reporting/` |
 | **Vintage store** | daily snapshots per source with derived revision diffs | **not built** (§ 3.1) |
-| **Replay harness** | the `as_of` clock, the causal feature cache, the replay-delta report | **not built** (§ 3) |
-| **Scorer registry** | one scorer per hypothesis arm, with mandatory baselines and power | **not built** (§ 4) |
-| **Pre-registration runner** | the git-ancestry gate on scoring | **not built** (§ 5) |
+| **Replay harness** | the `as_of` clock, the causal feature cache, the replay-delta report | **partly built** (§ 3): a paired replay of plain ETAS on ComCat's stored history, with its delta report (`pipelines/replay.py`, ADR-0072); no feature cache |
+| **Scorer registry** | one scorer per hypothesis arm, with mandatory baselines and power | **partly built** (§ 4): the alarm arm only (`scoring/registry.py`, ADR-0063) |
+| **Pre-registration runner** | the git-ancestry gate on scoring | **partly built** (§ 5): enforced for the alarm arm and the vintage replays (`preregistration/`, ADR-0056) |
 
 ### 7.3 Components: ports and adapters
 
@@ -1329,7 +1329,7 @@ The shape is the existing table's; the controls are updated and five rows are ne
 
 Under-claiming, as the ledger does.
 
-- **Part I is unbuilt.** It is no longer unrecorded — ADRs 0054, 0055, 0056, 0059 and 0060 accept
+- **Part I is mostly unbuilt.** § 7.2 lists the four pieces and which are partly built. It is no longer unrecorded — ADRs 0054, 0055, 0056, 0059 and 0060 accept
   the load-bearing decisions in it, including `available_time` as a property of the value rather
   than the record (§ 2.2, ADR-0054), the `Hypothesis` discriminated union and its five arms (§ 4.1,
   ADR-0055) and the pre-registration anchor being the vintage manifest's DVC pointer commit (§ 5,

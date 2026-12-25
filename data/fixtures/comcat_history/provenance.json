@@ -1,0 +1,55 @@
+{
+  "source": "usgs-comcat-history",
+  "licence": "public-domain (USGS) for USGS-authored data; restates values from dmn, duputel, gcmt [free for research with citation of Ekström, Nettles & Dziewoński (2012); see globalcmt.org], hrv, iscgem [CC-BY-SA-3.0 (ISC-GEM terms; (C) International Seismological Centre and GEM Foundation); cite Storchak et al. (2013, 2015), Di Giacomo et al. (2015)], isk, ndi, which that statement does not separately address",
+  "adapter_version": "0.1.0",
+  "rule": "never edited by hand; regenerate with the adapter and re-record provenance",
+  "files": {
+    "nepal-2005-2015.jsonl.gz": {
+      "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid={event_id}&format=geojson&includesuperseded=true",
+      "retrieved_at": "2026-12-24T19:00:38.066278+00:00",
+      "first_retrieved_at": "2026-12-24T18:52:23.700497+00:00",
+      "sha256": "1cd8b1df6bd9fe63b21d31027131efa3b6689085f2d9384138eb99b0e01c1cde",
+      "size": 127510,
+      "n_events": 655,
+      "n_origin_versions": 1631,
+      "response_bytes_total": 29703703,
+      "query": {
+        "starttime": "2005-01-01T00:00:00",
+        "endtime": "2015-09-30T00:00:00",
+        "minmagnitude": 3.5,
+        "bbox": {
+          "min_longitude": 79.7,
+          "min_latitude": 26.2,
+          "max_longitude": 89.3,
+          "max_latitude": 30.8
+        },
+        "includedeleted": true
+      },
+      "notes": "nepal-himalaya polygon with margin, to six 30-day windows after 2015-04-01"
+    },
+    "turkiye-2013-2023.jsonl.gz": {
+      "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid={event_id}&format=geojson&includesuperseded=true",
+      "retrieved_at": "2026-12-24T18:52:17.324667+00:00",
+      "first_retrieved_at": "2026-12-24T18:41:53.042628+00:00",
+      "sha256": "11dd6507bab4be21758be16de9d7e81e684c592492f4c9f4243404e523f69797",
+      "size": 177158,
+      "n_events": 757,
+      "n_origin_versions": 2558,
+      "response_bytes_total": 34391726,
+      "query": {
+        "starttime": "2013-01-01T00:00:00",
+        "endtime": "2023-08-02T00:00:00",
+        "minmagnitude": 3.5,
+        "bbox": {
+          "min_longitude": 35.2,
+          "min_latitude": 35.7,
+          "max_longitude": 41.8,
+          "max_latitude": 39.8
+        },
+        "includedeleted": true
+      },
+      "notes": "turkiye-eaf polygon with margin, to six 30-day windows after 2023-02-01"
+    }
+  },
+  "notes": "cut from real single-event ComCat responses with includesuperseded=true: the origin products' identifying fields and stated values, verbatim; every other product type is dropped. Each line carries its own source_url, retrieved_at and the sha256 of the full response it was cut from. Every origin product was issued by a US government producer (us and atlas: USGS; pt: NOAA). Some of the us ones restate another catalogue's solution, named in its code or magnitude-source (iscgem, gcmt and others). Bundles that hold regional networks' solutions are not committed; see data/raw/comcat_history/manifest.json."
+}

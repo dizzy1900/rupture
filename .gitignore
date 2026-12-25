@@ -28,6 +28,9 @@ htmlcov/
 !/reports/protocol/*/eval/schedule-*.json
 !/reports/protocol/synthetic/eval/etas-i-synthetic-check.json
 !/reports/protocol/synthetic/eval/etas-batch-check.json
+
+# ...and the vintage replays (ADR-0072), for the same reason.
+!/reports/replay/
 # ...and the model cards, which are documentation rather than generated output.
 # NOTE for the architect: `make clean` does `rm -rf reports`, which deletes these tracked
 # files. The hazard predates the risk layer (it already applied to reports/protocol/) but
@@ -54,6 +57,10 @@ htmlcov/
 !/data/interim/**/provenance.json
 !/data/interim/**/*.provenance.json
 /data/catalogs/
+# raw provider responses, contributed solutions included (`rupture catalog snapshot`, ADR-0072);
+# the manifests beside them hold only urls, times and digests
+/data/vintages/objects/
+
 # ComCat slices behind the completeness-field checks: mostly regional networks' records, with no
 # redistribution grant found. They belong in data/raw/completeness/ (ignored above), never here.
 /tests/fixtures/completeness/*.geojson*
