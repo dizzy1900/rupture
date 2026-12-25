@@ -46,7 +46,7 @@ In the order recommended. Each description says what was checked and what was no
 | [27](https://github.com/dizzy1900/rupture/pull/27) `feat/inference-calibration` | Which tests keep their error rate under clustering | Resume the run from its stored batches; it has no result yet |
 | [24](https://github.com/dizzy1900/rupture/pull/24) `feat/etas-expected-rate` | ETAS expected counts, calculated not simulated | Finish the review fixes, then audit the published scores for simulation noise |
 | [25](https://github.com/dizzy1900/rupture/pull/25) `feat/batched-etas-simulator` | A fast ETAS simulator | Run the two checks declared in `ff11bca` at full size |
-| [23](https://github.com/dizzy1900/rupture/pull/23) `feat/recorded-event-score` | A score for incomplete catalogues | Find why two of its own gates fail; score nothing real before that |
+| [23](https://github.com/dizzy1900/rupture/pull/23) `feat/recorded-event-score` | A score for incomplete catalogues | Its CI is red: two leakage tests differ by rounding on Linux. Make them exact, then find why two of its own gates fail. Score nothing real before that |
 | [26](https://github.com/dizzy1900/rupture/pull/26) `feat/repaired-regional-baseline` | Repaired Nepal and Türkiye baselines | Check the answers to the review, then declare a second version |
 | [22](https://github.com/dizzy1900/rupture/pull/22) `feat/prospective-ledger` | A sealed record of forecasts made in advance | Add tests that pin its decision rule. **Do not switch it on** |
 
