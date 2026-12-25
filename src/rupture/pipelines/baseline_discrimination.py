@@ -1,9 +1,10 @@
 """Where can ETAS-I and plain ETAS differ on a benchmark catalogue, and how much evidence is there?
 
-Development periods only (auxiliary, training, validation). Every entry point refuses a
-catalogue holding an event at or after the dataset's ``testing_start``. No model is fitted or
-scored: these are counts and time intervals computed from the catalogue and a *declared* Mc(t)
-law (:data:`rupture.domain.completeness.HELMSTETTER_2006`, ADR-0066).
+Development periods only (auxiliary, training, validation). :func:`run` loads nothing else, and
+:func:`analyse`, :func:`analyse_period` and :func:`synthetic_removals` refuse a catalogue holding
+an event at or after the dataset's ``testing_start``. No model is fitted or scored: these are
+counts and time intervals computed from the catalogue and a *declared* Mc(t) law
+(:data:`rupture.domain.completeness.HELMSTETTER_2006`, ADR-0066).
 
 Run::
 
@@ -37,9 +38,7 @@ Definitions used in the output, for a period ``[a, b)``:
     events independent of each other (they are clustered, so the interval is too narrow) and a
     known b. The interval does not include the uncertainty or the choice of b, so ``r`` is given
     twice: with b fitted to events with Mc(t) at background (``b_quiet``), and with b fitted to how
-    far events during raised times exceed their own Mc(t) (``b_above_curve``). ``r`` is not the
-    count below the curve over ``sum p``: that reads ``r / (1 - p + r p)``, close to 1 whenever
-    ``p`` is.
+    far events during raised times exceed their own Mc(t) (``b_above_curve``).
 ``sequences``
     A counting rule of this repository, not a declustering method from the literature: take
     events with ``m >= m0`` from largest to smallest and count one unless it lies within
@@ -73,7 +72,7 @@ from rupture.adapters.catalogs.earthquakenpp import (
     EarthquakeNppSource,
 )
 from rupture.domain import HELMSTETTER_2006, Catalog, StaiCoefficients, stai_mc_current
-from rupture.pipelines.completeness import InsufficientDataError, b_value_aki
+from rupture.pipelines.completeness import InsufficientDataError, b_value_aki, bin_magnitudes
 
 FloatArray = npt.NDArray[np.float64]
 
@@ -110,11 +109,6 @@ def _arrays(catalog: Catalog, origin: datetime) -> tuple[FloatArray, ...]:
 def snapped_mc(raw: FloatArray, delta_m: float) -> FloatArray:
     """Mc(t) snapped up onto the magnitude grid, as ``MizrahiETAS._mc_current`` does."""
     return np.asarray(np.ceil(raw / delta_m - 1e-9) * delta_m, dtype=np.float64)
-
-
-def binned(mags: FloatArray, delta_m: float) -> FloatArray:
-    """Half-up binning, as ``etas.inversion`` applies before it cuts."""
-    return np.asarray(np.floor(mags / delta_m + 0.5 + 1e-9) * delta_m, dtype=np.float64)
 
 
 def raised_intervals(
@@ -330,7 +324,8 @@ def analyse_period(
         raise ValueError(msg)
 
     raw = stai_mc_current(days, mags, background_mc=spec.mc, coefficients=coefficients)
-    removed = binned(mags, spec.delta_m) < snapped_mc(raw, spec.delta_m) - 1e-9
+    # Half-up binning, as ``etas.inversion`` applies before it cuts.
+    removed = bin_magnitudes(mags, spec.delta_m) < snapped_mc(raw, spec.delta_m) - 1e-9
     intervals = clip_intervals(raised_intervals(days, mags, spec.mc, coefficients), a, b)
     lengths = intervals[:, 1] - intervals[:, 0]
     hours = float(lengths.sum() * 24.0)
