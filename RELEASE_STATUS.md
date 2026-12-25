@@ -82,6 +82,12 @@ pre-registration file. (True on 2026-09-04; the dated sections below record what
 the detectability harness included.) The re-aim produced a target, a map and a design. It has not
 yet produced an experiment.
 
+> **Note, 2026-12-24.** Prospective slow-slip timing (T7) has been assessed on paper and is not
+> recommended as written ([study](docs/SLOW_SLIP_FEASIBILITY.md)). Its criteria cannot decide the
+> question. For energy added to clock plus tremor, a strong precursor has power 0.13 to 0.22 at six
+> episodes on a regular clock (SYNTHETIC). An audit of the published result on data to 2017 is
+> proposed. No seismic feature was computed, nothing was fitted to data and nothing is registered.
+
 Two claims that underwrite the whole programme are hypotheses and are recorded as such rather than
 as findings. First, that latency leakage is material: nobody has measured (final-data skill − as-of
 skill) for a set of published models, and if that difference sits inside bootstrap noise everywhere
@@ -585,6 +591,29 @@ What it did not do:
 - **Nothing requires it.** No scoring path refuses a spatial claim that was not scored against
   it, and no gate checks for it. ADR-0059's requirement for spatial claims is available, not
   enforced.
+
+## Regional inputs: the published Mc and the magnitude tail (2026-12-24)
+
+An audit of three published inputs, and a proposed replacement for a fourth. **Nothing was refitted,
+rescored or changed.**
+
+| Component | Maturity | What actually ran |
+|---|---|---|
+| `rupture.pipelines.regional_mc_audit` and `rupture.reporting.regional_mc_audit` | validated | measured the Nepal, Türkiye and California catalogues; `reports/regional-mc-audit.md` is rendered from the committed JSON, and a test holds the two equal. The catalogues are not in git, so CI tests the estimators on synthetic magnitudes and does not repeat the measurement |
+| `rupture.domain.magnitude_tail` (ADR-0080, **proposed**) | working | declares a tapered magnitude law for each region from published, dated corners. Offline tests only. **No forecast, fit or service uses it**, and its effect on any score is untested |
+
+What the audit found in published work, all still open:
+
+- **The published Mc is wrong for 1976 to 1994 in Nepal and Türkiye**, years the published fits train on.
+  Of the events expected just above it, the catalogues hold 13 % and 11 %.
+- **The published ETAS fits bias beta low.** They keep events from Mc but assume a bin edge at Mc − 0.05.
+  Aligning the two would lower the Türkiye branching ratio from 1.04 to 0.88 with every other parameter held
+  fixed, which is arithmetic and not a refit.
+- **The Mc values and the aftershock service's b were estimated on data up to 2026-08-01**, past the fit
+  cutoffs. That b comes from a catalogue containing the two sequences the service was validated on.
+
+The effect on expected counts at the target magnitude has an unknown sign for Nepal and Türkiye. The fixes
+need an ADR and a pre-registered run.
 
 ## ETAS-I issuance and the rebuilt baselines (2026-12-24)
 
