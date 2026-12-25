@@ -1,0 +1,68 @@
+{
+ "note": "Unknown values are null. Nothing listed under inputs_not_committed is in the repository.",
+ "files": {
+  "out/event_counts.csv": {
+   "source": "USGS ComCat (origins and magnitudes) joined to NGL station holdings (counts)",
+   "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2023-01-01&endtime=2026-12-25&minmagnitude=7&orderby=time-asc",
+   "retrieved_at": "2026-12-24T23:32:06Z",
+   "sha256": "24ba650bba81ca9437c85dbf4b94b1d3aab9490ddac51ff2bf374638b4d61e64",
+   "licence": "public domain (USGS); every row is a USGS NEIC record. nc75095651 is left out: its network grants no redistribution",
+   "adapter_version": null,
+   "processing": "fields rounded; stations within 100, 250 and 500 km with a five-minute file for the event's years counted from NGL's holdings table and listings"
+  },
+  "out/kenv_sha256.txt": {
+   "source": "Nevada Geodetic Laboratory five-minute positions, IGS20, final orbits: 69 station-years, 257618728 bytes",
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/kenv/<SITE>/<SITE>.<YEAR>.kenv.zip",
+   "retrieved_at": "2026-12-24",
+   "sha256": "one per archive, in the file",
+   "licence": "CC BY 4.0; cite Blewitt, Hammond & Kreemer (2018), doi:10.1029/2018EO104623",
+   "adapter_version": null
+  },
+  "out/kenv2_sha256.txt": {
+   "source": "the same for the second quiet year: 64 station-years, 250734656 bytes",
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/kenv/<SITE>/<SITE>.<YEAR>.kenv.zip",
+   "retrieved_at": "2026-12-24",
+   "sha256": "one per archive, in the file",
+   "licence": "CC BY 4.0; cite Blewitt, Hammond & Kreemer (2018), doi:10.1029/2018EO104623",
+   "adapter_version": null
+  }
+ },
+ "inputs_not_committed": {
+  "NGL holdings table": {
+   "source_url": "https://geodesy.unr.edu/NGLStationPages/DataHoldings.txt",
+   "retrieved_at": "2026-12-24",
+   "sha256": "4f70093f927d7991136accc4842dfaa90823287bfd618e099435c37d922b5a99",
+   "licence": "CC BY 4.0"
+  },
+  "NGL file listings, one per station": {
+   "source_url": "https://geodesy.unr.edu/gps_timeseries/IGS20/kenv/<SITE>/",
+   "retrieved_at": "2026-12-24",
+   "sha256": null,
+   "licence": "CC BY 4.0"
+  },
+  "ComCat detail records of the 40 events after 2024-01-01": {
+   "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=<ID>&format=geojson",
+   "retrieved_at": "2026-12-24",
+   "sha256": null,
+   "licence": "public domain for USGS NEIC records; no redistribution for nc75095651"
+  },
+  "ComCat M >= 6.95 list, 2018-12 to 2023-01": {
+   "source_url": null,
+   "retrieved_at": "2026-12-24",
+   "sha256": "293111449d0f65192830185249deae6e71251a9eecd7acbee1a597a226d4ebfa",
+   "licence": "public domain for USGS NEIC records; 2 of its 55 records come from regional networks and were not checked"
+  },
+  "scardec_M7_full.txt and station lists of the 90 published events": {
+   "source_url": "https://doi.org/10.5281/zenodo.8064086",
+   "retrieved_at": "2026-12-24",
+   "sha256": "cbe6b55de57e1158dabf4203790cfa6df256be8d83289b3c148143150b2a6458",
+   "licence": "CC BY 4.0"
+  },
+  "scardec_2000_2024.txt and station lists of the 20 later events": {
+   "source_url": "https://doi.org/10.5281/zenodo.11198744",
+   "retrieved_at": "2026-12-24",
+   "sha256": "c8e677286c9d6bf1d12fcd9c257bfb3d283aee09d8c1e85744054d5e634cafde",
+   "licence": "CC BY 4.0"
+  }
+ }
+}

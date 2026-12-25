@@ -489,6 +489,18 @@ pre-registered protocol, so each side's analysis is a demonstration rather than 
 > few events can decide anything has not been shown, and whether either side has since examined them
 > was not checked.
 
+> **Note, 2026-12-24 ([draft protocol](GNSS_PRECURSOR_PROTOCOL.md), not registered, not reviewed by a
+> geodesist).** So few events can give a bound, but would rarely decide anything. SYNTHETIC precursors
+> were added to two quiet years of real NGL five-minute noise at five unseen events. Fitting the moment
+> and a network-wide shift together, the stack detects an average precursor of about Mw 6.3 to 6.4 with
+> 80 % power at a 5 % false-alarm rate. At a 1 % rate it detects the published size (Mw 6.3) 12 to 22 %
+> of the time, or 3 to 11 % with the threshold at the safe end of its uncertainty, as that protocol
+> requires. The protocol recommends not running the test on the events that exist now.
+>
+> Myanmar 2025 and Kamchatka 2025 add almost nothing. They have 7 and 8 listed five-minute stations
+> within 500 km, and 0.27 % and 0.26 % of the weight if every station were equally noisy. The events
+> that matter are Hyuga-nada 2024, Hualien 2024, Cape Mendocino 2024, Aomori 2025 and Sand Point 2025.
+
 **Who came closest, and where they stopped.** Bletery & Nocquet (Science 2023; Seismica 2025)
 [`contested`, leaning `rebutted`] concede that the signal disappears under common-mode filtering but
 argue the filter removes real tectonic signal, and put the noise explanation below 1 %. Bradley &
@@ -513,6 +525,10 @@ argument into a measurement.
 > with no distance cut-off, 93 % at 200 km, 97.3 % at 329 km). It is not a detection rate for
 > signals injected into real noise.
 
+> **Note, 2026-12-24.** The authors' reply holds more evidence than the paragraph above gives, for and
+> against the claim: a floor of Mw 5.6, a second noise test, and one withdrawn interpretation. It is
+> summarised in [RESEARCH_LANDSCAPE.md](RESEARCH_LANDSCAPE.md) § 3.7.
+
 **What Rupture builds.** A pre-registered adversarial re-analysis: both pipelines reproduced end to
 end; synthetic near-field preslip (Mw 5.5–7, 1–48 h) injected into real NGL and, where licensing
 permits, GEONET series through realistic Green's functions; recovery scored under multiple denoisers
@@ -527,6 +543,13 @@ threshold curve — minimum detectable precursory moment against lead time and s
 a verdict carrying a false-positive rate estimated from shuffled-origin-time nulls. Ideally, a
 protocol that both original groups endorse before results are seen. That last clause is the whole
 point of the track: a project trusted to referee is worth more than a project trusted to model.
+
+> **Proposed, 2026-12-24, for this roadmap's owner to decide.** The
+> [draft protocol](GNSS_PRECURSOR_PROTOCOL.md) suggests two conditions to add before any unseen event is
+> opened, beside the geodesist. First, the null from shifted origin times holds its false-alarm rate
+> when each quiet year is tested against the others: with one year per threshold, matched by season and
+> time of day, a nominal 1 % test really ran at 0.2 % or 6.7 %. Second, a named second position solution
+> uses no data from after the origin time. The criterion above is unchanged until the owner decides.
 
 **Failure criterion (abandon).** Inverted, and deliberately so. If the signal survives independent
 processing, survives exclusion of the three dominant events, and reproduces on the post-2023 events
@@ -547,6 +570,9 @@ start; see below.
 harness exists (`rupture.geodesy`, ADR-0076 proposed, [DETECTABILITY.md](DETECTABILITY.md)):
 injection–recovery on real NGL noise for one hypothetical fault, not pre-registered and not reviewed
 by a geodesist. It has no learned denoiser and does not stack earthquakes.
+
+A [draft protocol](GNSS_PRECURSOR_PROTOCOL.md) for the stacked claim itself exists too, with its power
+calculation. It is not registered, not reviewed, and recommends waiting.
 
 **Who can work on it.** Path B, specifically a geodesist, and this is the scarcest profile in the
 project. The review recommends recruiting deliberately, ideally by co-authoring with participants
