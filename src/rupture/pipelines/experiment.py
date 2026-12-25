@@ -53,6 +53,12 @@ from rupture.scoring.registry import scorer_for
 
 _MASS_TOLERANCE = 1e-9
 _RESCORE_TOLERANCE = 1e-9
+_THRESHOLD_TOLERANCE = 1e-5
+_THRESHOLDS = frozenset({"threshold", "declared_threshold"})
+"""An alarm threshold is a fitted model's output, so it carries the optimiser's stopping error.
+That differs between processors, by about 5e-7 for the one-neuron fits. A threshold only labels a
+point: the score depends on the order of the cells, and every mass, hit count, gain and p-value is
+held to ``_RESCORE_TOLERANCE``, so a changed order still counts as a different result."""
 _NOT_COMPARED = frozenset({"scored_at", "scorer_version", "notes", "alarm_run"})
 """Fields that may differ when a result is reproduced: when, by which build, and its wording."""
 
@@ -152,7 +158,7 @@ def write_result(repo_root: Path, result: ExperimentResult) -> Path:
         differing = _differences(existing, result.payload())
         if differing:
             msg = (
-                f"{path} already holds a different result ({', '.join(differing[:5])}). It is "
+                f"{path} already holds a different result ({'; '.join(differing[:5])}). It is "
                 "not overwritten: a changed experiment needs a new registration"
             )
             raise ResultExistsError(msg)
@@ -162,7 +168,7 @@ def write_result(repo_root: Path, result: ExperimentResult) -> Path:
 
 
 def _differences(old: Any, new: Any, at: str = "") -> list[str]:
-    """Paths at which two payloads differ, ignoring :data:`_NOT_COMPARED`."""
+    """Where two payloads differ, with both values, ignoring :data:`_NOT_COMPARED`."""
     if isinstance(old, dict) and isinstance(new, dict):
         keys = sorted((old.keys() | new.keys()) - _NOT_COMPARED)
         return [d for k in keys for d in _differences(old.get(k), new.get(k), f"{at}.{k}")]
@@ -170,10 +176,12 @@ def _differences(old: Any, new: Any, at: str = "") -> list[str]:
         pairs = enumerate(zip(old, new, strict=True))
         return [d for i, (a, b) in pairs for d in _differences(a, b, f"{at}[{i}]")]
     if isinstance(old, float) and isinstance(new, float):
-        same = math.isclose(old, new, rel_tol=_RESCORE_TOLERANCE, abs_tol=_RESCORE_TOLERANCE)
+        fitted = at.rpartition(".")[2] in _THRESHOLDS
+        tolerance = _THRESHOLD_TOLERANCE if fitted else _RESCORE_TOLERANCE
+        same = math.isclose(old, new, rel_tol=tolerance, abs_tol=_RESCORE_TOLERANCE)
     else:
         same = old == new
-    return [] if same else [at.lstrip(".")]
+    return [] if same else [f"{at.lstrip('.')}: {old!r}, now {new!r}"]
 
 
 def _mismatches(
