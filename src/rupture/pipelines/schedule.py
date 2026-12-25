@@ -368,7 +368,7 @@ def _initial_fit(
     fit: FitResult | None = None
     if use_existing_fit:
         try:
-            candidate = load_fit(baselines_dir, region.id)
+            candidate = load_fit(baselines_dir, region.id, model.model_id)
         except FileNotFoundError:
             candidate = None
         if candidate is not None and candidate.fit_cutoff == start and candidate.converged:

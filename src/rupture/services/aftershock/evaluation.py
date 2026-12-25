@@ -29,6 +29,7 @@ import numpy as np
 from scipy import stats
 
 from rupture.adapters.evaluation.pycsep import CONSISTENCY_TESTS, PyCSEPEvaluator
+from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.adapters.forecasting.grid import build_lattice
 from rupture.domain import (
     AftershockForecast,
@@ -46,6 +47,7 @@ from rupture.services.aftershock.forecaster import (
     POISSON_NOTE,
     AftershockForecaster,
     Issuance,
+    RateModel,
     scheduled_fit_cutoff,
 )
 from rupture.services.aftershock.sequences import (
@@ -115,6 +117,7 @@ class WindowOutcome:
     csep: list[CsepOutcome] = field(default_factory=list)
     largest_observed_magnitude: float | None = None
     largest_observed_event_id: str | None = None
+    model_id: str = MizrahiETAS.model_id
 
 
 @dataclass(frozen=True, slots=True)
@@ -136,6 +139,8 @@ class SequenceOutcome:
     windows: list[WindowOutcome] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
     evaluated_at: str = ""
+    rate_model: str = RateModel.ETAS.value
+    model_id: str = MizrahiETAS.model_id
 
 
 def observed_in_window(
@@ -244,6 +249,7 @@ def evaluate_window(
         csep=[_csep_row(r) for r in csep_results],
         largest_observed_magnitude=largest.mw if largest is not None else None,
         largest_observed_event_id=largest.source_event_id if largest is not None else None,
+        model_id=forecast.model_id,
     )
 
 
@@ -338,6 +344,8 @@ def run_sequence(
         windows=outcome_windows,
         skipped=skipped,
         evaluated_at=utc_now().isoformat(),
+        rate_model=forecaster.rate_model.value,
+        model_id=forecaster.model_id,
     )
 
 
@@ -378,15 +386,27 @@ def validate_sequence(
 
 
 # ---------------------------------------------------------------------- reporting
+def report_stem(outcome: SequenceOutcome) -> str:
+    """``<sequence>`` for plain ETAS, ``<sequence>-<rate model>`` otherwise.
+
+    The ETAS report is the committed "before" that
+    :mod:`rupture.services.aftershock.generic_validation` reads, so a run under another rate
+    model must not be able to overwrite it.
+    """
+    if outcome.rate_model == RateModel.ETAS.value:
+        return outcome.sequence_id
+    return f"{outcome.sequence_id}-{outcome.rate_model}"
+
+
 def write_report(outcome: SequenceOutcome, out_dir: Path) -> tuple[Path, Path]:
-    """Write ``<sequence>.json`` and ``<sequence>.md``; return both paths."""
+    """Write the JSON and markdown reports under :func:`report_stem`; return both paths."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    json_path = out_dir / f"{outcome.sequence_id}.json"
+    json_path = out_dir / f"{report_stem(outcome)}.json"
     json_path.write_text(
         json.dumps(asdict(outcome), indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8"
     )
-    md_path = out_dir / f"{outcome.sequence_id}.md"
+    md_path = out_dir / f"{report_stem(outcome)}.md"
     md_path.write_text(render_markdown(outcome), encoding="utf-8")
     return json_path, md_path
 
@@ -398,6 +418,7 @@ def render_markdown(outcome: SequenceOutcome) -> str:
         "",
         f"{outcome.description}",
         "",
+        f"- model: `{outcome.model_id}` (rate model `{outcome.rate_model}`)",
         f"- mainshock: `{outcome.mainshock_event_id}` "
         f"M{outcome.mainshock_magnitude:.1f} at {outcome.mainshock_time}",
         f"- zone: region `{outcome.region_id}`, radius {outcome.zone_radius_km:.0f} km, "

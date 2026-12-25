@@ -81,3 +81,16 @@ adapters stamp ComCat's `updated` and stop there.
   (principle 5). Rapid is a different product; fetch it or do not claim it.
 - **Treat NGL as immediately available because the file is on disk today.** Rejected: that is
   the latency leak.
+
+## Amendment (2026-12-24)
+
+NGL's products do carry a licence; this ADR had looked only at the homepage. NGL's
+[disclaimer page](https://geodesy.unr.edu/Disclaimer.php) applies the data products policy of the
+Nevada Bureau of Mines and Geology to its data products, and
+[that policy](https://nbmg.unr.edu/Copyright.html) grants CC BY 4.0. Both were read on 2026-12-24.
+NGL's own page quotes only the policy's warranty disclaimer, so the grant rests on the linked page.
+
+`rupture.adapters.observations.ngl.LICENCE` and `docs/DATA_SOURCES.md` now say `CC-BY-4.0`, as the
+last consequence above requires. The Eos citation is still asked for and still recorded. The fixture
+`data/fixtures/ngl_gnss/` keeps the "no SPDX" text of its retrieval date, because fixtures are not
+edited by hand.

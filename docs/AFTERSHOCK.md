@@ -87,7 +87,12 @@ frequency–magnitude distribution), and a low b inflates the large-magnitude ta
 freely gave b = 0.76 and a **branching ratio of 1.07** for Kahramanmaraş at +1 d: a supercritical
 model whose stochastic continuations do not terminate. With b fixed, every fit below is
 sub-critical. `FitResult.diagnostics['beta_fixed']` records which was done. Simulated magnitudes
-are additionally capped at `Region.magnitude_max` (8.95).
+are additionally capped at `Region.magnitude_max` (8.95, so 9.0 at the bin's upper edge). That bound is the
+top of the forecast grid, not a declared maximum magnitude, and is not one of the laws ADR-0080 proposes.
+
+**The fixed b was estimated on data that includes the validated sequences** (the regional catalogue to
+2026-08-01). `reports/regional-mc-audit.md` gives b from earlier events only: lower than the values used over
+all earlier years, higher from 1995 on. The validation below has not been rerun.
 
 ### Running the schedule
 
@@ -175,12 +180,18 @@ the published numbers); the background part and the magnitude distribution are a
 the same fit differed by tens of per cent in testing. A published expected count is not precise to
 better than about 10 %.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).** *"About 10
+> %", here and in § 7*: `interval-suspended`. It is a judgement, not a measured error. Totals of
+> clustered simulations scatter more than independent counts would. This service caps simulated
+> magnitudes at 8.95, which keeps their variance finite but does not say how large it is.
+
 ---
 
 ## 4. Validation: two real sequences, pseudo-prospective
 
 Issued at **+1 h, +1 d and +7 d** after each mainshock, over 1-, 7- and 30-day horizons, scoring
-only windows that closed inside the catalogue's coverage. Leakage is refused, not filtered: the
+only windows that closed inside the catalogue's coverage. Events with an origin time after issue are refused, not filtered (Mc, b and later catalogue
+revisions are not covered by that check; § 7): the
 fit sees only `origin_time < cutoff` and the issuance refuses a history that reaches the issue
 time (`LeakageError`). Full tables — every rung, every CSEP test — are in
 `reports/aftershock/gorkha.md` and `reports/aftershock/kahramanmaras.md`; the machine-readable
@@ -223,18 +234,29 @@ Gridded totals above each region's target threshold, and the CSEP N-test verdict
 
 **This is the main result, and it is not a good one.** At +1 h and +1 d the forecast under-counts
 by roughly a factor of 3 to 12. By +7 d, when the fit has 166 (Gorkha) or 446 (Kahramanmaraş)
-training events of which most are aftershocks, the counts are consistent with what happened —
-every +7 d N-test passes except the Gorkha 30-day window, which contains the M7.3 of 12 May and
-its own aftershocks.
+training events of which most are aftershocks, the counts are ~~consistent with what happened~~ not
+rejected by a Poisson test — every +7 d N-test passes except the Gorkha 30-day window, which
+contains the M7.3 of 12 May and its own aftershocks.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Ratios of observed to expected*: `stands-as-description`. Describes this schedule. No
+>   inferential reading is attached (ADR-0082).
+> - *N-test pass and fail*: `verdict-suspended`. Verdict suspended, not reversed: it rested on a
+>   statistic whose error rate is not established here. Nothing in this note says the opposite holds
+>   (ADR-0082). The horizons overlap and contain the same events; they are one family, not
+>   independent confirmations.
+> - *"Consistent"*: `wording-correction`. A Poisson test can pass a wrong clustered forecast, so not
+>   being rejected is not agreement.
 
 The reason is structural, not a coding error. In the first hours the training slice is a decade of
 mostly isolated background seismicity in the zone plus a handful of sequence events, so the EM has
 almost nothing from which to estimate aftershock productivity, and the fitted productivity is that
 of a quiet region. Operational aftershock forecasting solves this with *generic* parameters
 estimated across many sequences (Reasenberg & Jones 1989; van der Elst & Page 2018) and updated
-towards the sequence as data arrive. rupture has no multi-sequence parameter set, so the early
-forecasts are what a regional ETAS fit gives, and that is too low. See ADR-0028, "Alternatives
-considered".
+towards the sequence as data arrive. The default rate model does not use any, so its early
+forecasts are what a regional ETAS fit gives, and that is too low. A generic-prior rate model is
+available and is measured in § 8. See also ADR-0028, "Alternatives considered".
 
 Two further contributions, both in the same direction: short-term aftershock incompleteness means
 the observed counts are themselves an undercount of what occurred, so the true discrepancy is
@@ -276,9 +298,17 @@ low.
 Every 30-day window issued for Gorkha put the probability of an M ≥ 6.8 at about **2 %**, and one
 occurred. Under the Poisson check that is inconsistent at alpha = 0.05 — the forecast was too low
 on the large-magnitude rung too, by roughly the same factor as on the counts. A 2 % statement is
-not falsified by a single event in any strong sense, but three independent windows all giving
-about 2 % for something that happened is a consistent under-forecast, and the count tables above
-say the same thing.
+not falsified by a single event in any strong sense, but ~~three independent windows~~ three
+overlapping windows that contain the same event (one observation on a ladder) all giving about 2 %
+for something that happened is a consistent under-forecast, and the count tables above say the same
+thing.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *"Three independent windows"*: `wording-correction`. They were issued at +1 h, +1 d and +7 d and
+>   each contains the M7.3, so they add up to one observation, not three.
+> - *Verdict columns in § 4.2 and § 4.3*: `verdict-suspended`. Read "consistent" as "not rejected by
+>   a Poisson test".
 
 ### 4.3 Where the ladder and the grid disagree, and why
 
@@ -411,12 +441,17 @@ fail when a forecast scores badly — a gate that did would be a gate against re
 ## 7. Limitations
 
 1. **Early forecasts are too low**, by a factor of roughly 3–12 in the first day, for the
-   structural reason in § 4.1. A generic multi-sequence parameter set is the known fix and is not
-   implemented.
+   structural reason in § 4.1. The generic-prior rate model (§ 8) reduces this to 1.4–6.4 on the
+   two committed sequences and does not remove it; it is selectable and is not the default.
 2. **No time-varying Mc.** The fitting Mc is the region's long-run value (4.4 / 4.3). Real
    completeness after a M7.8 is far higher for hours to days (Helmstetter, Kagan & Jackson 2006),
    so early target counts are themselves undercounts and the fit is trained on an incomplete
-   slice.
+   slice. **Mc and b also use data from after issue**: both come from one estimate over 1976 to
+   August 2026, which includes both test sequences. Every rate model here inherits it. The effect on
+   the ETAS counts has not been measured; for the generic update see § 8. The catalogue is ComCat as
+   retrieved in 2026, not as it stood at each issue time: of the events in the first day, 52 of 89
+   (Gorkha) and 128 of the 221 with a history (Kahramanmaraş) have no version retained by ComCat
+   from before the +1 d issue. Earlier versions may have existed and been dropped.
 3. **b is fixed**, so a sequence whose true b differs from the regional value is mis-forecast in
    the tail. The alternative was a supercritical model (§ 2).
 4. **The Poisson summary over-states P(at least one)** where `lambda` is not small (§ 3).
@@ -440,6 +475,94 @@ fail when a forecast scores badly — a gate that did would be a gate against re
     slices are byte-exact ComCat responses with recorded provenance and digests, and
     `--catalog`/`--region` takes a built catalogue directory when one exists.
 
+## 8. The generic-prior rate model
+
+The service can take the *level* of a forecast from the Page et al. (2016) generic
+Reasenberg-Jones prior, updated on the sequence so far, while ETAS keeps the grid's spatial pattern
+and magnitude shape (`rupture.services.aftershock.generic`). **The default is still plain ETAS.**
+
+| Where | How |
+|---|---|
+| HTTP, one request | `"rate_model": "etas-rj-generic"` in the body |
+| HTTP, service-wide | `RUPTURE_AFTERSHOCK_RATE_MODEL=etas-rj-generic`, or `serve --surface aftershock --rate-model ...` |
+| CLI | `--rate-model etas-rj-generic` on `forecast`, `validate` and `refit` |
+
+The response's `model_id` is `etas-mizrahi+rj-generic`, its `parameter_snapshot_hash` is the
+composite's rather than the ETAS fit's, its `id` carries a suffix, and `notes` gives the regime,
+the parameters and the number of events in the update. `refit` writes the same ETAS fit either way
+and records which model it is for. A zone whose tectonic setting has no generic regime is refused.
+
+Measured on the committed windows (`rupture aftershock validate --rate-model etas-rj-generic`, 100
+continuations; reports in `reports/aftershock/<sequence>-etas-rj-generic.md`). A rerun of the
+plain-ETAS validation returned the committed expected counts exactly, so the "ETAS" column is
+reproduced, not only quoted. "Prior alone" is the generic prior with no update; no rate model
+issues it, and it comes from `rupture aftershock compare`.
+
+| sequence | issue | horizon | observed | ETAS | prior alone | updated | obs/ETAS | obs/prior | obs/updated |
+|---|---|---|---|---|---|---|---|---|---|
+| Gorkha | +1 h | 1 d | 43 | 3.37 | 25.6 | 24.5 | 12.75 | 1.68 | 1.75 |
+| Gorkha | +1 d | 1 d | 11 | 2.78 | 6.30 | 7.69 | 3.96 | 1.75 | 1.43 |
+| Kahramanmaraş | +1 h | 1 d | 166 | 13.6 | 32.2 | 25.9 | 12.17 | 5.15 | 6.40 |
+| Kahramanmaraş | +1 d | 1 d | 42 | 14.8 | 7.93 | 18.4 | 2.83 | **5.29** | 2.28 |
+
+Day-one observed/expected goes from 2.8–12.8 to 1.4–6.4. The forecast is still too low in all four.
+**The prior alone is worse than ETAS at Kahramanmaraş +1 d** (5.29 against 2.83); it is the update
+on the sequence's 208 events that recovers it. At +1 h on the same sequence the update makes the
+prior slightly worse, which is what an incomplete early catalogue would do (§ 4.1).
+
+Over all 18 windows, against the same observations at alpha = 0.05:
+
+| | ETAS | updated generic |
+|---|---|---|
+| N-test passes | 5 of 18 | 6 of 18 |
+| — Gorkha | 2 of 9 | 3 of 9 |
+| — Kahramanmaraş | 3 of 9 | 3 of 9 |
+| magnitude rungs consistent | 53 of 72 | 60 of 72 |
+| — Gorkha | 24 of 36 | 32 of 36 |
+| — Kahramanmaraş | 29 of 36 | 28 of 36 |
+
+**The pass/fail gain comes entirely from Gorkha.** Kahramanmaraş does not improve, and loses one rung.
+The day-one count ratio in the table above improves in both.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Ratios*: `stands-as-description`. As above.
+> - *N-test passes and "consistent" rungs*: `verdict-suspended`. Read "consistent" as "not rejected
+>   by a Poisson test". The horizons overlap and contain the same events; they are one family, not
+>   independent confirmations.
+
+What it breaks: Gorkha +7 d / 7 d now fails the N-test by over-forecasting (8.0 expected, 2
+observed; ETAS expected 3.4), and the Kahramanmaraş M ≥ 4.8 rung at +1 d becomes inconsistent for
+7 d and 30 d (35 and 59 expected, 22 and 33 observed). The M, S and CL verdicts do not change in
+any window, as they should not: the rescale moves only the level.
+
+### Sensitivity to the completeness threshold (post hoc)
+
+The update counts sequence events above the region's Mc, 4.4 for Nepal and 4.3 for Türkiye. That Mc
+was estimated from 1976 to August 2026, so it uses data from after every issue time here (§ 7).
+Raising it by 0.3, to the target magnitude, moves the day-one counts a lot:
+
+| sequence | issue | observed | updated, published Mc | updated, Mc + 0.3 | obs/exp, published | obs/exp, Mc + 0.3 |
+|---|---|---|---|---|---|---|
+| Gorkha | +1 h | 43 | 24.5 | 42.8 | 1.75 | 1.00 |
+| Gorkha | +1 d | 11 | 7.7 | 10.5 | 1.43 | 1.05 |
+| Kahramanmaraş | +1 h | 166 | 25.9 | 48.0 | 6.40 | 3.45 |
+| Kahramanmaraş | +1 d | 42 | 18.4 | 32.1 | 2.28 | 1.31 |
+
+**This was computed after the results were seen, and the threshold has not been switched.** The higher
+value looks better on the same two sequences it would be judged on. A pre-registered test should fix
+an Mc and b estimated before each mainshock.
+
+### Should it be the default? Proposal, not a decision
+
+**Yes for the first day of a sequence, but only after a pre-registered test on sequences not used
+here.** For issues at +1 h and +1 d the updated count is closer than ETAS in all 12 windows. At
++7 d it is closer in four of the five windows where anything was observed and worse in one, by
+which time the ETAS fit has the sequence's own events. The evidence is two M7.8 continental
+sequences in one tectonic regime with nested windows, already inspected, so it cannot also choose
+the default or a switch-over time. The test should name its sequences, include a subduction and a
+stable-region case, and fix the switch-over in advance.
+
 ## References
 
 - Wells, D. L. & Coppersmith, K. J. (1994). New empirical relationships among magnitude, rupture
@@ -448,6 +571,9 @@ fail when a forecast scores badly — a gate that did would be a gate against re
   aftershocks removed, Poissonian? *BSSA* 64(5), 1363–1367.
 - Reasenberg, P. A. & Jones, L. M. (1989). Earthquake hazard after a mainshock in California.
   *Science* 243, 1173–1176.
+- Page, M. T., van der Elst, N., Hardebeck, J., Felzer, K. & Michael, A. J. (2016). Three
+  ingredients for improved global aftershock forecasts. *BSSA* 106(5), 2290–2301,
+  doi:10.1785/0120160073.
 - van der Elst, N. J. & Page, M. T. (2018). Nonparametric aftershock forecasts based on similar
   sequences in the past. *SRL* 89(1), 145–152.
 - Helmstetter, A., Kagan, Y. Y. & Jackson, D. D. (2006). Comparison of short-term and

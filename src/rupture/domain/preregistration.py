@@ -52,6 +52,28 @@ class StatisticalPower(RuptureModel):
     )
 
 
+class AlarmRun(RuptureModel):
+    """The scoring run an ``alarm_set`` registration fixes, in a form a program can compare.
+
+    ``scoring_rule`` and ``reference_baseline`` are prose, so a score can be checked against them
+    only by a reader. These fields are what ``rupture.pipelines.experiment`` compares instead.
+    """
+
+    alarm_model_id: str = Field(min_length=1)
+    alarm_model_version: str = Field(min_length=1)
+    issue_time: UTCDatetime = Field(description="When the alarm window opens.")
+    reference_model_id: str = Field(min_length=1, description="e.g. 'etas-mizrahi'.")
+    catalog: str = Field(
+        min_length=1,
+        description=(
+            "Repository-relative path of the catalogue the targets are read from. Its ancestry is "
+            "checked with test_data_paths, whether or not it is repeated there."
+        ),
+    )
+    n_simulations: int = Field(ge=1)
+    seed: int = Field(ge=0)
+
+
 class Preregistration(RuptureModel):
     """Committed experiment declaration (ADR-0056 decision 1). Frozen; extra fields forbidden."""
 
@@ -77,6 +99,13 @@ class Preregistration(RuptureModel):
         gt=0.0,
         le=1.0,
         description="Declared alarm fraction. Required when arm is AlarmSet (ADR-0056).",
+    )
+    alarm_run: AlarmRun | None = Field(
+        default=None,
+        description=(
+            "The run in comparable fields. Optional only because registrations frozen before "
+            "2026-12-24 lack it; `rupture alarm score` refuses a registration without it."
+        ),
     )
     scoring_rule: str = Field(min_length=1)
     reference_baseline: str = Field(
@@ -123,8 +152,12 @@ class Preregistration(RuptureModel):
         if self.arm is HypothesisArm.ALARM_SET and self.alarm_rate is None:
             msg = "alarm_rate is required when arm is alarm_set"
             raise ValueError(msg)
-        for path in self.test_data_paths:
+        if self.alarm_run is not None and self.arm is not HypothesisArm.ALARM_SET:
+            msg = "alarm_run is only meaningful when arm is alarm_set"
+            raise ValueError(msg)
+        run_paths = () if self.alarm_run is None else (self.alarm_run.catalog,)
+        for path in (*self.test_data_paths, *run_paths):
             if not path or path.startswith("/") or ".." in path.split("/"):
-                msg = f"test_data_paths entries must be relative repository paths, got {path!r}"
+                msg = f"data paths must be relative repository paths, got {path!r}"
                 raise ValueError(msg)
         return self

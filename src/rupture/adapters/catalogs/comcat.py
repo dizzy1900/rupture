@@ -200,6 +200,8 @@ def query_url(
     end: datetime,
     *,
     min_magnitude: float | None,
+    max_magnitude: float | None = None,
+    event_type: str | None = None,
     endpoint: str = "query",
 ) -> str:
     """The exact ComCat URL for a bbox/time/magnitude query (recorded in provenance)."""
@@ -216,9 +218,40 @@ def query_url(
     }
     if min_magnitude is not None:
         params["minmagnitude"] = f"{min_magnitude:g}"
+    if max_magnitude is not None:
+        params["maxmagnitude"] = f"{max_magnitude:g}"
+    if event_type is not None:
+        params["eventtype"] = event_type
     if endpoint == "query":
         params["limit"] = str(PAGE_LIMIT)
     return f"{BASE_URL}/{endpoint}?{urlencode(params)}"
+
+
+def count_events(
+    region: Region,
+    start: datetime,
+    end: datetime,
+    *,
+    min_magnitude: float | None,
+    max_magnitude: float | None = None,
+    event_type: str | None = None,
+    cache_dir: Path | None = None,
+) -> int:
+    """How many events ComCat holds in the region's bounding box; no event is fetched."""
+    url = query_url(
+        region,
+        start,
+        end,
+        min_magnitude=min_magnitude,
+        max_magnitude=max_magnitude,
+        event_type=event_type,
+        endpoint="count",
+    )
+    payload = fetch_bytes(url, cache_dir=cache_dir)
+    if payload.status_code != 200:
+        msg = f"ComCat count returned HTTP {payload.status_code} for {url}"
+        raise FetchError(msg)
+    return int(json.loads(payload.content)["count"])
 
 
 class ComCatSource:
@@ -271,17 +304,6 @@ class ComCatSource:
         )
 
     # ------------------------------------------------------------------ online
-    def _count(
-        self, region: Region, start: datetime, end: datetime, min_magnitude: float | None
-    ) -> int:
-        url = query_url(region, start, end, min_magnitude=min_magnitude, endpoint="count")
-        payload = fetch_bytes(url, cache_dir=None)
-        if payload.status_code != 200:
-            msg = f"ComCat count returned HTTP {payload.status_code} for {url}"
-            raise FetchError(msg)
-        doc = json.loads(payload.content)
-        return int(doc["count"])
-
     def _fetch_window(
         self,
         region: Region,
@@ -291,7 +313,7 @@ class ComCatSource:
         min_magnitude: float | None,
     ) -> list[Event]:
         """Fetch ``[start, end)``; bisect when the service reports more than the page limit."""
-        n = self._count(region, start, end, min_magnitude)
+        n = count_events(region, start, end, min_magnitude=min_magnitude)
         if n == 0:
             return []
         if n >= PAGE_LIMIT:

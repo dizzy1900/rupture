@@ -9,7 +9,9 @@ the amending ADRs are named in a dated Amendment section at the foot of the file
 ADR-0062 record the 2026-09-04 re-aim at earthquake prediction. Numbering runs from 0053 because
 0051 and 0052 were already taken; 0036–0038 were never issued (the numbers were consumed by a
 parallel-branch renumbering) and the gap is left rather than back-filled. 0067–0070 are reserved
-for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way.
+for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way. 0072
+to 0084 were issued together on branches that merge in any order, so a missing number in that range
+is waiting for its branch.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -55,7 +57,7 @@ for parallel worktrees; ADR-0071 is issued from this one and the gap is left the
 | [0043](0043-gsim-logic-tree-and-openquake-event-based.md) | A GSIM logic tree, and the engine's event-based path | accepted |
 | [0044](0044-shutdown-warning-time-and-the-anchored-pair-crossing.md) | The automated shutdown depends on warning time, and the anchored pair crosses | accepted |
 | [0045](0045-one-http-service-and-an-executed-refit-schedule.md) | One HTTP service, the grid over HTTP, and a refit schedule something actually runs | accepted |
-| [0046](0046-etas-log-likelihood.md) | The ETAS log-likelihood rupture persists | accepted |
+| [0046](0046-etas-log-likelihood.md) | The ETAS log-likelihood rupture persists | accepted (amended 2026-12-24) |
 | [0047](0047-classical-psha-job-derived-from-the-source-model-manifest.md) | A classical PSHA job is derived from the source-model manifest, not written by hand | accepted |
 | [0048](0048-licence-and-ci-platform.md) | Apache-2.0 as the repository licence, GitHub Actions as the CI platform, and a gate-coverage ratchet | accepted |
 | [0049](0049-report-figures-from-committed-evidence.md) | Report figures are rendered from committed evidence, never from a model | accepted (amended 2026-09-13) |
@@ -65,7 +67,7 @@ for parallel worktrees; ADR-0071 is issued from this one and the gap is left the
 | [0053](0053-rupture-targets-earthquake-prediction.md) | Rupture targets earthquake prediction: what was removed, what was kept, and what would make it the wrong call | accepted |
 | [0054](0054-latency-aware-observation-sources.md) | Observation sources are latency-aware: `available_as_of(t)`, not `before(t)` | accepted |
 | [0055](0055-hypothesis-sum-type-and-scorer-registry.md) | A hypothesis is a sum type, and every arm has a registered scorer | accepted |
-| [0056](0056-preregistration-by-git-ancestry.md) | Pre-registration is enforced mechanically, by git ancestry | accepted |
+| [0056](0056-preregistration-by-git-ancestry.md) | Pre-registration is enforced mechanically, by git ancestry | accepted (amended 2026-12-24) |
 | [0057](0057-prospective-open-benchmark.md) | A continuously-running prospective open benchmark | proposed |
 | [0058](0058-evidence-status-vocabulary.md) | The evidence-status vocabulary, and the `negative-result` category it was missing | accepted |
 | [0059](0059-reference-baseline-set.md) | The reference baseline set, and ETAS-I for any sub-completeness claim | accepted |
@@ -75,7 +77,11 @@ for parallel worktrees; ADR-0071 is issued from this one and the gap is left the
 | [0063](0063-alarm-scorer-implementation.md) | The alarm scorer: reference-first, powered, and written to be upstreamed | accepted |
 | [0064](0064-data-vintage-and-the-second-clock.md) | Data vintage is a property of every observation, and it is measured before it is enforced | accepted |
 | [0065](0065-block-bootstrap-intervals.md) | Intervals resample blocks of windows, because earthquakes are not independent | accepted |
-| [0066](0066-etas-i.md) | ETAS-I: a declared Mc(t), an opt-in inversion, and a fit that is not a forecast | accepted |
-| [0067](0067-ngl-gnss-observation-source.md) | NGL GNSS as the first continuous ObservationSource | accepted |
+| [0066](0066-etas-i.md) | ETAS-I: a declared Mc(t), an opt-in inversion, and a fit that is not a forecast | accepted (amended 2026-12-24) |
+| [0067](0067-ngl-gnss-observation-source.md) | NGL GNSS as the first continuous ObservationSource | accepted (amended 2026-12-24) |
 | [0071](0071-reporting-and-adapter-family-contracts.md) | Import-linter contracts for reporting and the remaining adapter families | accepted |
+| [0073](0073-etas-i-issuance-and-likelihood.md) | ETAS-I can be issued; its likelihood is still refused, and why | proposed |
 | [0074](0074-catalogue-derived-completeness-field.md) | A completeness field estimated from the catalogue, and what it could not show | accepted |
+| [0076](0076-geodetic-detectability-harness.md) | A geodetic detectability harness: linear, held out, and calibrated on its own noise | proposed |
+| [0080](0080-magnitude-tail-declared-corner.md) | The magnitude tail: a declared, dated corner by plate-boundary class, tapered and not truncated | proposed |
+| [0082](0082-inference-under-clustering.md) | Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level | proposed |
