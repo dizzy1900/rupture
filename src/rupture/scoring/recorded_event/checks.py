@@ -1,9 +1,10 @@
 """The engine's own acceptance checks on SYNTHETIC catalogues. Nothing here reads a real catalogue.
 
 Every number this module produces comes from simulated catalogues with declared parameters, and is
-labelled SYNTHETIC wherever it is written. The thresholds below were fixed, with the seed, in the
-commit that precedes the evidence file; they are the ones the specification of ADR-0078 states and
-none has been moved.
+labelled SYNTHETIC wherever it is written. The thresholds below come from the design document
+(``docs/FORECASTER_DESIGN.md`` at 2ad30ff, stages S1 and S2) and from the specification of
+ADR-0078. They were committed together with the evidence file, so this repository's history does
+not show that they preceded the runs. A test pins each one, so moving one later is visible.
 
 Arms, each a set of replicates drawn from :func:`rupture.scoring.recorded_event.synthetic.simulate`:
 
@@ -97,7 +98,7 @@ RAISED_SCALE = 0.5
 BOOTSTRAP_RESAMPLES = 10_000
 SMALL_BLOCKS = EngineOptions(source_block=512, target_block=64, piece_block=64)
 
-# Thresholds, as stated in the specification. Do not edit after a run.
+# Thresholds of the design and the specification. Do not edit after a run.
 CALIBRATION_TOLERANCE = 0.01  # tests 17 and 18: compensator over count, within this of 1
 HELD_OUT_TOLERANCE = 0.005  # design stage S1(e): fitted E1, held-out compensator over count
 Z_LIMIT = 3.0
@@ -217,12 +218,13 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
     rng = np.random.default_rng(seed)
     opt = options or SMALL_BLOCKS
     lo, hi = window
+    first = min(lo, float(catalogue.days[0]))
     targets = np.flatnonzero(catalogue.in_domain() & (catalogue.days > lo) & (catalogue.days < hi))
     instants_t = np.unique(catalogue.days[targets])
     edges = np.concatenate(([lo], instants_t))
     base_windows = list(zip(edges[:-1].tolist(), edges[1:].tolist(), strict=True))
     last_window = (float(edges[-1]), hi)
-    base_steps = make_steps(catalogue.days, catalogue.bin_index, (lo, hi))
+    base_steps = make_steps(catalogue.days, catalogue.bin_index, (first, hi))
     base = {
         m.name: evaluate(
             m,
@@ -277,7 +279,7 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
         n_before = int(np.searchsorted(instants_t, t_m, side="right"))
         end = min(hi, t_m + 1e-3)
         windows = [*base_windows[:n_before], (t_m, end)]
-        steps = make_steps(days, bins, (lo, end))
+        steps = make_steps(days, bins, (first, end))
         out["instants"] += 1
         out["level"] += int(np.sum(level[: m + 1] != catalogue.level[: m + 1]))
         out["compared_levels"] += m + 1
@@ -500,7 +502,7 @@ def replicate(arm: str, index: int, seed: int = SEED) -> dict[str, Any]:
     for model in models:
         out[model.name] = _model_numbers(score(model))
     if arm == "hard":
-        # Negative controls for any criterion meant to show that the weights help (objection F1):
+        # Negative controls for any criterion meant to show that the weights help:
         # the same weights handed to the wrong sources, and their reciprocals.
         sources = np.flatnonzero(full.in_domain())
         weight = np.ones(len(full), dtype=np.float64)
@@ -758,7 +760,7 @@ def _gain(rows: list[dict[str, Any]], a: str, b: str, key: str = "sum_log_rate")
 
 RECOVERY_MINIMUM = 0.5
 """Design stage S2(a): the share of E0's loss against the complete-history model that a working
-incompleteness baseline must recover. Restored unchanged (ADR-0078, objection F1)."""
+incompleteness baseline must recover."""
 
 
 def _recovery(rows: list[dict[str, Any]], model: str, rng: np.random.Generator) -> dict[str, Any]:

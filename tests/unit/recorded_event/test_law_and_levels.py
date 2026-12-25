@@ -234,10 +234,6 @@ def test_the_level_cap_applies_to_rows_and_steps_alike() -> None:
 
 def test_step_function_bookkeeping() -> None:
     steps = LevelSteps(edges=np.array([0.0, 1.0, 3.0, 6.0]), level=np.array([0, 2, 0]))
-    assert steps.duration_by_level() == {0: 4.0, 2: 2.0}
-    part = steps.restricted(0.5, 2.0)
-    assert part.edges.tolist() == [0.5, 1.0, 2.0]
-    assert part.level.tolist() == [0, 2]
     assert steps.level_before([1.0, 1.5, 3.0, 6.0]).tolist() == [0, 2, 2, 0]
     with pytest.raises(ValueError, match="inside the window"):
         steps.level_before([0.0])

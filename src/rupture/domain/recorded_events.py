@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Literal
 
 import numpy as np
@@ -43,6 +44,18 @@ from rupture.domain.completeness import (
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
+
+WORKFLOW_READ_END = datetime(1998, 1, 1, tzinfo=UTC)
+"""No row of a real catalogue at or after this instant may be read, fitted on or scored.
+
+It is the start of ComCat_25's validation period, and it applies to every real dataset whatever
+its name, because the Californian catalogues hold largely the same earthquakes. The loader and the
+scoring engine both take it from here. Moving it is the decision to use the validation period:
+that needs its own ADR, not an edit made in passing."""
+
+SYNTHETIC_PREFIX = "SYNTHETIC"
+"""A simulated catalogue's name starts with this. It has no calendar, so the limit above does not
+apply to it. The label is trusted: nothing can tell a mislabelled real catalogue from its rows."""
 
 PMF_TOLERANCE = 1e-12
 RAW_CURVE_FLOOR_BELOW_REFERENCE = 1.5
@@ -323,23 +336,6 @@ class LevelSteps:
             raise ValueError(msg)
         return np.asarray(self.level[np.searchsorted(self.edges, t, side="left") - 1])
 
-    def restricted(self, start: float, end: float) -> LevelSteps:
-        """The same function on ``[start, end)``, which must lie inside the window."""
-        lo, hi = self.window
-        if not (lo <= start < end <= hi):
-            msg = f"[{start}, {end}) is not inside [{lo}, {hi})"
-            raise ValueError(msg)
-        first = int(np.searchsorted(self.edges, start, side="right")) - 1
-        last = int(np.searchsorted(self.edges, end, side="left"))
-        edges = self.edges[first : last + 1].copy()
-        edges[0], edges[-1] = start, end
-        return LevelSteps(edges=edges, level=self.level[first:last].copy())
-
-    def duration_by_level(self) -> dict[int, float]:
-        """Days spent at each level."""
-        lengths = np.diff(self.edges)
-        return {int(lv): float(np.sum(lengths[self.level == lv])) for lv in np.unique(self.level)}
-
 
 def _coefficients(curve: StaiCoefficients | CompletenessCurve) -> StaiCoefficients:
     return curve.coefficients if isinstance(curve, CompletenessCurve) else curve
@@ -349,6 +345,16 @@ def _check_reference(m_ref: float, delta_m: float) -> None:
     if abs(float(snap_mc_up(m_ref, delta_m)) - m_ref) > SNAP_TOLERANCE:
         msg = f"m_ref={m_ref} is not on the delta_m={delta_m} grid"
         raise ValueError(msg)
+
+
+def snapped_levels(
+    raw_curve: npt.ArrayLike, *, m_ref: float, delta_m: float, max_level: int | None = None
+) -> IntArray:
+    """Curve values as levels: floored at ``m_ref``, snapped up onto the bin grid, in bins."""
+    raw = np.maximum(np.asarray(raw_curve, dtype=np.float64), m_ref)
+    level = np.rint((snap_mc_up(raw, delta_m) - m_ref) / delta_m).astype(np.int64)
+    level = np.maximum(level, 0)
+    return level if max_level is None else np.minimum(level, max_level)
 
 
 def event_levels(
@@ -370,9 +376,7 @@ def event_levels(
     """
     _check_reference(m_ref, delta_m)
     raw = stai_mc_current(days, magnitudes, background_mc=m_ref, coefficients=_coefficients(curve))
-    level = np.rint((snap_mc_up(raw, delta_m) - m_ref) / delta_m).astype(np.int64)
-    level = np.maximum(level, 0)
-    return level if max_level is None else np.minimum(level, max_level)
+    return snapped_levels(raw, m_ref=m_ref, delta_m=delta_m, max_level=max_level)
 
 
 def event_raw_curve(
@@ -459,10 +463,13 @@ def level_steps(
 __all__ = [
     "PMF_TOLERANCE",
     "RAW_CURVE_FLOOR_BELOW_REFERENCE",
+    "SYNTHETIC_PREFIX",
+    "WORKFLOW_READ_END",
     "CompletenessCurve",
     "LevelSteps",
     "MagnitudeLaw",
     "event_levels",
     "event_raw_curve",
     "level_steps",
+    "snapped_levels",
 ]

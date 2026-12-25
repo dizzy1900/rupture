@@ -168,4 +168,6 @@ def test_thresholds_are_the_specifications() -> None:
     assert checks.PC1_MINIMUM_GAIN == 0.03
     assert checks.PC2_RELATIVE_TOLERANCE == 0.15
     assert checks.RAISED_SCALE == 0.5
-    assert checks.SEED not in {20261225, 20261226}
+    assert checks.HELD_OUT_TOLERANCE == 0.005
+    assert checks.RECOVERY_MINIMUM == 0.5
+    assert checks.SEED == 20261227

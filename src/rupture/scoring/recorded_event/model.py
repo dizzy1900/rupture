@@ -87,7 +87,6 @@ class IntensityModel:
     weights: WeightRule = WeightRule.UNIT
     weight_exponent: float = 1.0
     weight_clip: float | None = None
-    secondary: bool = False
 
     def __post_init__(self) -> None:
         if not self.name:
@@ -102,17 +101,6 @@ class IntensityModel:
                 "cannot also be sources; use WeightRule.DETECTION to keep them"
             )
             raise ValueError(msg)
-
-    def with_parameters(self, parameters: EtasParameters) -> IntensityModel:
-        return IntensityModel(
-            name=self.name,
-            parameters=parameters,
-            sources=self.sources,
-            weights=self.weights,
-            weight_exponent=self.weight_exponent,
-            weight_clip=self.weight_clip,
-            secondary=self.secondary,
-        )
 
 
 def all_source_intensity(parameters: EtasParameters, name: str = "all-source") -> IntensityModel:
@@ -139,7 +127,6 @@ def soft_recorded_event_etas_i(parameters: EtasParameters, name: str = "E1s") ->
         parameters=parameters,
         sources=SourceRule.ALL_ROWS,
         weights=WeightRule.DETECTION,
-        secondary=True,
     )
 
 

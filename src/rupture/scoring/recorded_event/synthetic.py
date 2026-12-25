@@ -20,8 +20,11 @@ Three detection laws:
 The parameters are chosen to make a wrong correction visible, not to resemble a region. The
 default curve is far harsher than any real network's.
 
-The generator samples the kernels directly in numpy and shares no code with the ``etas`` package
-or with the scoring passes, apart from the closed-form Omori distribution it inverts.
+The generator samples the kernels directly in numpy and shares no code with the ``etas`` package.
+With the scorer it shares the expected offspring count (``kappa``), the spatial scale, the Omori
+distribution it inverts and the curve-to-level routines of ``rupture.domain``. An error in one of
+those would not show as a miscalibrated score; the pair-by-pair reference and the comparison with
+the package in ``tests/unit/recorded_event`` are what would find it.
 """
 
 from __future__ import annotations
@@ -34,12 +37,14 @@ import numpy as np
 import numpy.typing as npt
 from scipy.special import ndtr
 
-from rupture.domain.completeness import StaiCoefficients, snap_mc_up
+from rupture.domain.completeness import StaiCoefficients
 from rupture.domain.recorded_events import (
     RAW_CURVE_FLOOR_BELOW_REFERENCE,
+    SYNTHETIC_PREFIX,
     LevelSteps,
     MagnitudeLaw,
     level_steps,
+    snapped_levels,
 )
 from rupture.scoring.recorded_event.geometry import RegionGeometry
 from rupture.scoring.recorded_event.kernels import (
@@ -48,7 +53,7 @@ from rupture.scoring.recorded_event.kernels import (
     omori_cdf,
     spatial_scale,
 )
-from rupture.scoring.recorded_event.score import SYNTHETIC_PREFIX, RecordedCatalogue
+from rupture.scoring.recorded_event.score import RecordedCatalogue
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
@@ -135,8 +140,8 @@ class SyntheticCatalogue:
     def __len__(self) -> int:
         return int(self.days.size)
 
-    def steps(self, window: tuple[float, float] | None = None) -> LevelSteps:
-        """The level over the scoring window, from the recorded rows alone."""
+    def steps(self) -> LevelSteps:
+        """The level over the whole catalogue, from the recorded rows alone."""
         law = self.setup.law
         magnitudes = law.m_ref + law.delta_m * self.bin_index
         return level_steps(
@@ -145,7 +150,7 @@ class SyntheticCatalogue:
             curve=self.setup.curve,
             m_ref=law.m_ref,
             delta_m=law.delta_m,
-            window=window or self.setup.window,
+            window=(0.0, self.setup.end_days),
             max_level=law.top_level,
         )
 
@@ -286,11 +291,8 @@ def _observe(
                 kept_mags[:count][earlier], days[i] - kept_days[:count][earlier]
             )
             raw[i] = max(floor, float(curve_now.max()))
-        level[i] = min(
-            law.top_level,
-            round(
-                (float(snap_mc_up(max(raw[i], law.m_ref), law.delta_m)) - law.m_ref) / law.delta_m
-            ),
+        level[i] = snapped_levels(
+            raw[i], m_ref=law.m_ref, delta_m=law.delta_m, max_level=law.top_level
         )
         if setup.thinning == "none":
             keep = True

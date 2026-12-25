@@ -30,20 +30,27 @@ whatever happens at or after ``t``. The tests assert exactly that.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import math
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
 import numpy.typing as npt
 
-from rupture.domain.recorded_events import LevelSteps, MagnitudeLaw
+from rupture.domain.recorded_events import (
+    SYNTHETIC_PREFIX,
+    WORKFLOW_READ_END,
+    LevelSteps,
+    MagnitudeLaw,
+    snapped_levels,
+)
 from rupture.scoring.recorded_event.geometry import (
     DEFAULT_MAX_EDGE_DEG,
     DEFAULT_NODES,
@@ -70,17 +77,13 @@ IntArray = npt.NDArray[np.int64]
 BoolArray = npt.NDArray[np.bool_]
 
 NS_PER_DAY = 86_400e9
-SYNTHETIC_PREFIX = "SYNTHETIC"
-REAL_DATA_READ_LIMIT = datetime(1998, 1, 1, tzinfo=UTC)
-"""No row of a real catalogue at or after this instant may enter this engine.
-
-It is the start of ComCat_25's validation period, and it applies to every real dataset whatever
-its name, because the Californian catalogues hold largely the same earthquakes. Moving it is the
-decision to score validation: that needs its own ADR, not an edit made in passing."""
-
 Mode = Literal["exact", "fast", "package-equivalence"]
 EDGE_TOLERANCE_DAYS = 1e-9
-"""How close to a jump of the level a target may sit and still be allowed to round either way."""
+"""How close to a fall of the level a row may sit and still carry the level of either side."""
+CURVE_TOLERANCE = 1e-9
+"""Magnitude units by which a raw curve may differ from the one its row's level was snapped from."""
+BOUNDARY_TOLERANCE = 1e-9
+"""How far outside the region, in the vertices' units, a row on its edge may round."""
 HEAVY_WEIGHT = 10.0
 """Source weights above this are reported: the share of expected offspring they carry."""
 _FAR_PAST = -(2**62)
@@ -88,7 +91,7 @@ _FAR_FUTURE = 2**62
 
 
 class ReadLimitError(RuntimeError):
-    """A real row at or after :data:`REAL_DATA_READ_LIMIT` was about to be scored or read."""
+    """A real row at or after :data:`WORKFLOW_READ_END` was about to be scored or read."""
 
 
 class EvaluationPaused(RuntimeError):  # noqa: N818 - a pause, not an error in the result
@@ -146,8 +149,11 @@ class RecordedCatalogue:
 
     A real catalogue states its ``origin`` (the instant of day 0) and the instant it was
     ``read_before``, and is refused if any row reaches that instant or if that instant is later
-    than :data:`REAL_DATA_READ_LIMIT`. A SYNTHETIC one has neither, and its ``dataset`` must start
+    than :data:`WORKFLOW_READ_END`. A SYNTHETIC one has neither, and its ``dataset`` must start
     with that word.
+
+    ``time_ns`` is ``days`` in whole nanoseconds. It decides which row is earlier, and it is
+    derived here so that the rates and the calendar check cannot be given two different clocks.
     """
 
     days: FloatArray
@@ -160,7 +166,7 @@ class RecordedCatalogue:
     origin: datetime | None = None
     raw_curve: FloatArray | None = None
     recorded: BoolArray | None = None
-    time_ns: IntArray = field(default_factory=lambda: np.zeros(0, dtype=np.int64))
+    time_ns: IntArray = field(init=False)
 
     def __post_init__(self) -> None:
         n = self.days.size
@@ -182,11 +188,7 @@ class RecordedCatalogue:
         if np.any(self.bin_index < 0) or np.any(self.level < 0):
             msg = "bin indices and levels cannot be negative"
             raise ValueError(msg)
-        if self.time_ns.size == 0 and n:
-            object.__setattr__(self, "time_ns", np.rint(self.days * NS_PER_DAY).astype(np.int64))
-        if self.time_ns.size != n or np.any(np.diff(self.time_ns) < 0):
-            msg = "time_ns must match days in length and order"
-            raise ValueError(msg)
+        object.__setattr__(self, "time_ns", np.rint(self.days * NS_PER_DAY).astype(np.int64))
         self._check_calendar()
 
     def _check_calendar(self) -> None:
@@ -205,10 +207,10 @@ class RecordedCatalogue:
         if self.read_before.tzinfo is None or self.origin.tzinfo is None:
             msg = "origin and read_before must be timezone-aware"
             raise ValueError(msg)
-        if self.read_before > REAL_DATA_READ_LIMIT:
+        if self.read_before > WORKFLOW_READ_END:
             msg = (
                 f"{self.dataset!r} was read before {self.read_before.isoformat()}, past the "
-                f"limit {REAL_DATA_READ_LIMIT.isoformat()}"
+                f"limit {WORKFLOW_READ_END.isoformat()}"
             )
             raise ReadLimitError(msg)
         if self.days.size and self.instant_of(float(self.days[-1])) >= self.read_before:
@@ -461,10 +463,10 @@ def _check_read_limit(catalogue: RecordedCatalogue, windows: FloatArray) -> None
     if catalogue.synthetic:
         return
     end = catalogue.instant_of(float(windows[-1, 1]))
-    if end > REAL_DATA_READ_LIMIT:
+    if end > WORKFLOW_READ_END:
         msg = (
             f"{catalogue.dataset!r}: the scoring window ends {end.isoformat()}, past the limit "
-            f"{REAL_DATA_READ_LIMIT.isoformat()}; no number is returned"
+            f"{WORKFLOW_READ_END.isoformat()}; no number is returned"
         )
         raise ReadLimitError(msg)
 
@@ -609,6 +611,15 @@ def _mass_pass(
 
 
 # --------------------------------------------------------------------------- checkpointing
+@functools.cache
+def _code_digest() -> str:
+    """The source of this package. Partial sums on disk are not reused once it has changed."""
+    digest = hashlib.sha256()
+    for path in sorted(Path(__file__).parent.glob("*.py")):
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
 def _fingerprint(*parts: Any) -> str:
     digest = hashlib.sha256()
     for part in parts:
@@ -725,7 +736,7 @@ def _source_weights(
     return chosen, np.where(chosen, override, 0.0)
 
 
-def _check_catalogue(catalogue: RecordedCatalogue, law: MagnitudeLaw, mode: str) -> None:
+def _check_mode(mode: str) -> None:
     if mode == "fast":
         msg = (
             "mode='fast' is not built: no reported score may use an approximation, and the "
@@ -736,12 +747,46 @@ def _check_catalogue(catalogue: RecordedCatalogue, law: MagnitudeLaw, mode: str)
     if mode not in {"exact", "package-equivalence"}:
         msg = f"unknown mode {mode!r}"
         raise ValueError(msg)
+
+
+def _check_rows(
+    catalogue: RecordedCatalogue,
+    law: MagnitudeLaw,
+    steps: LevelSteps,
+    geometry: RegionGeometry,
+    end: float,
+) -> None:
+    """Refuse rows the law, the region or the level function does not describe.
+
+    Not only the targets are checked: a row whose level is wrongly too high is no longer a target,
+    and a wrong level on an earlier row changes its source weight.
+    """
     if int(catalogue.level.max(initial=0)) > law.top_level:
         msg = "a row's level exceeds the magnitude law's top bin"
         raise ValueError(msg)
     if int(catalogue.bin_index.max(initial=0)) > law.top_level:
         msg = "a row's magnitude bin lies above the magnitude law's cap"
         raise ValueError(msg)
+    outside = ~geometry.contains(catalogue.lon, catalogue.lat)
+    outside &= ~geometry.near_boundary(catalogue.lon, catalogue.lat, BOUNDARY_TOLERANCE)
+    if outside.any():
+        msg = f"{int(outside.sum())} row(s) lie outside the scoring region; filter them first"
+        raise ValueError(msg)
+    if catalogue.raw_curve is not None:
+        low, high = (
+            snapped_levels(
+                catalogue.raw_curve + shift,
+                m_ref=law.m_ref,
+                delta_m=law.delta_m,
+                max_level=law.top_level,
+            )
+            for shift in (-CURVE_TOLERANCE, CURVE_TOLERANCE)
+        )
+        wrong = int(np.sum((catalogue.level < low) | (catalogue.level > high)))
+        if wrong:
+            msg = f"{wrong} row(s) have a level that is not their raw curve snapped to the grid"
+            raise ValueError(msg)
+    _check_levels_agree(catalogue, steps, end)
 
 
 def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signature
@@ -771,8 +816,9 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     compared with the package where the level is never raised. ``mode="fast"`` is refused: the
     approximations the optimiser may use are not built.
 
-    ``steps`` must be the level function of this catalogue's recorded rows over a window that
-    covers ``windows``; the engine checks that the two agree just before every target.
+    ``steps`` must be the level function of this catalogue's recorded rows, from no later than its
+    first row to at least the end of ``windows``. The engine checks that it gives every row the
+    level the catalogue states, so targets, weights and compensator share one curve.
 
     ``source_weight_override`` replaces ``omega`` for every source and is for negative controls
     (shuffled or inverted weights). ``kernel_mass`` passes in ``P_j`` computed earlier by
@@ -784,9 +830,10 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     """
     started = time.monotonic()
     opt = options or EngineOptions()
-    _check_catalogue(catalogue, law, mode)
+    _check_mode(mode)
     w = _check_windows(windows, steps)
     _check_read_limit(catalogue, w)
+    _check_rows(catalogue, law, steps, geometry, float(w[-1, 1]))
     p = model.parameters
     thinning = law.tail()
     pmf = law.probabilities()
@@ -830,14 +877,15 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     if np.any(pmf[target_bin] <= 0.0):
         msg = "a target sits in a bin the magnitude law gives no mass"
         raise ValueError(msg)
-    _check_levels_agree(catalogue, steps, targets)
 
     runner = _Runner(
         checkpoint=checkpoint,
         started=started,
         fingerprint=_fingerprint(
+            _code_digest(),
             model.name,
             [getattr(p, k) for k in p.__dataclass_fields__],
+            [law.m_ref, law.delta_m],
             mode,
             [opt.source_block, opt.target_block, opt.piece_block, opt.mass_nodes, opt.max_edge],
             [opt.omori_rule_scale, compensator_only, coppersmith_multiplier, area],
@@ -930,33 +978,42 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     )
 
 
-def _check_levels_agree(catalogue: RecordedCatalogue, steps: LevelSteps, targets: IntArray) -> None:
+def _check_levels_agree(catalogue: RecordedCatalogue, steps: LevelSteps, end: float) -> None:
     """The catalogue's per-row levels and the step function must be the same curve.
 
     They are computed by two routes (a left limit per row, and closed-form jump times), and a
-    score that took its targets from one and its compensator from the other would be scoring two
-    different domains. A target within :data:`EDGE_TOLERANCE_DAYS` of a jump may round either
-    way and is let through; any other disagreement is an error.
+    score that took its targets and weights from one and its compensator from the other would mix
+    two domains. Only the times at which the level *falls* are computed, so only there may the two
+    round differently: a row within :data:`EDGE_TOLERANCE_DAYS` of a fall may carry the level of
+    either side. The level rises at rows, at exactly their own times, and a row never carries the
+    rise that it causes itself. Any other disagreement is an error.
     """
+    used = catalogue.days < end
+    days, level = catalogue.days[used], catalogue.level[used]
+    if days.size == 0:
+        return
     lo, hi = steps.window
-    inside = targets[(catalogue.days[targets] > lo) & (catalogue.days[targets] <= hi)]
-    if inside.size == 0:
-        return
-    days = catalogue.days[inside]
-    differ = steps.level_before(days) != catalogue.level[inside]
-    if not differ.any():
-        return
-    at = np.searchsorted(steps.edges, days[differ])
-    nearest = np.minimum(
-        np.abs(days[differ] - steps.edges[np.maximum(at - 1, 0)]),
-        np.abs(steps.edges[np.minimum(at, steps.edges.size - 1)] - days[differ]),
-    )
-    bad = int(np.sum(nearest > EDGE_TOLERANCE_DAYS))
+    if lo > days[0]:
+        msg = (
+            f"the level function starts at day {lo}, after the first row at day {days[0]}: "
+            "the levels of the rows between them cannot be checked"
+        )
+        raise ValueError(msg)
+
+    def level_at(t: FloatArray) -> IntArray:
+        # Nothing precedes the first row, and ``lo`` is no later than it.
+        after = np.clip(t, np.nextafter(lo, math.inf), hi)
+        return np.where(t > lo, steps.level_before(after), 0)
+
+    here = level_at(days)
+    highest = np.maximum(here, level_at(days - EDGE_TOLERANCE_DAYS))
+    lowest = np.minimum(here, level_at(days + EDGE_TOLERANCE_DAYS))
+    bad = int(np.sum((level < lowest) | (level > highest)))
     if bad:
         msg = (
-            f"{bad} of {inside.size} targets have a level that disagrees with the step function "
-            "away from any jump: the catalogue and the steps were not built from the same rows "
-            "and curve"
+            f"{bad} of {days.size} rows have a level that disagrees with the step function away "
+            "from any fall: the catalogue and the steps were not built from the same rows and "
+            "curve"
         )
         raise ValueError(msg)
 

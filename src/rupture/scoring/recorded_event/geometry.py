@@ -124,6 +124,18 @@ class RegionGeometry:
             inside ^= crosses & (x < at)
         return inside
 
+    def near_boundary(self, lon: npt.ArrayLike, lat: npt.ArrayLike, within: float) -> BoolArray:
+        """Points no further than ``within`` from an edge, in the vertices' units."""
+        points = np.stack(np.broadcast_arrays(np.atleast_1d(lon), np.atleast_1d(lat)), axis=-1)
+        near = np.zeros(points.shape[:-1], dtype=bool)
+        v = self._vertices
+        for a, b in zip(v, np.roll(v, -1, axis=0), strict=True):
+            along = b - a
+            share = np.clip((points - a) @ along / float(along @ along), 0.0, 1.0)
+            gap = points - a - share[..., None] * along
+            near |= np.hypot(gap[..., 0], gap[..., 1]) <= within
+        return near
+
     def boundary(self, max_edge: float = DEFAULT_MAX_EDGE_DEG) -> tuple[FloatArray, FloatArray]:
         """Sub-edge start points and midpoints after cutting every edge to at most ``max_edge``."""
         if not max_edge > 0.0:

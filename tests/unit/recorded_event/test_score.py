@@ -8,6 +8,7 @@ and scipy quadrature, and shares no pass, block or mass routine with the engine.
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
 
@@ -16,8 +17,9 @@ import pytest
 from scipy.integrate import quad
 from scipy.stats import norm
 
-from rupture.domain.recorded_events import CompletenessCurve, LevelSteps
+from rupture.domain.recorded_events import CompletenessCurve, LevelSteps, MagnitudeLaw
 from rupture.scoring.blocks import moving_block_bootstrap, pooled_information_gain
+from rupture.scoring.recorded_event import score as score_module
 from rupture.scoring.recorded_event.geometry import haversine_km
 from rupture.scoring.recorded_event.kernels import EtasParameters
 from rupture.scoring.recorded_event.model import (
@@ -76,6 +78,13 @@ def _score(model: IntensityModel, cat: SyntheticCatalogue, windows=None, **kwarg
 
 
 # ----------------------------------------------------------------- the reference
+def _pieces(cat: SyntheticCatalogue) -> list[tuple[float, float, int]]:
+    """``(start, end, level)`` of every level piece inside the scoring window."""
+    steps, lo = cat.steps(), cat.setup.window[0]
+    every = zip(steps.edges[:-1].tolist(), steps.edges[1:].tolist(), steps.level, strict=True)
+    return [(max(a, lo), b, int(level)) for a, b, level in every if b > lo]
+
+
 def _unnormalised(p: EtasParameters, lo: float, hi: float) -> float:
     c, tau, omega = p.c, p.tau, p.omega
     cuts = [lo]
@@ -97,9 +106,9 @@ def _unnormalised(p: EtasParameters, lo: float, hi: float) -> float:
 def omori_by_quadrature(tiny_catalogue: SyntheticCatalogue) -> np.ndarray:
     """``integral of exp(-u/tau) (u+c)^(-1-omega)`` over every (level piece, earlier row) pair."""
     cat = tiny_catalogue
-    rec, steps, p = cat.as_recorded(), cat.steps(), cat.setup.parameters
-    out = np.zeros((len(steps), len(rec)))
-    for s, (a, b) in enumerate(zip(steps.edges[:-1], steps.edges[1:], strict=True)):
+    rec, pieces, p = cat.as_recorded(), _pieces(cat), cat.setup.parameters
+    out = np.zeros((len(pieces), len(rec)))
+    for s, (a, b, _) in enumerate(pieces):
         for j in np.flatnonzero(rec.days < b):
             out[s, j] = _unnormalised(p, max(a - rec.days[j], 0.0), b - rec.days[j])
     return out
@@ -164,11 +173,8 @@ def _reference(
             bar += weight[j] * expected[j] * mass[j] * in_time / whole
         rate[at], temporal[at] = lam, bar
 
-    steps = cat.steps()
     compensator = 0.0
-    for s, (a, b, lv) in enumerate(
-        zip(steps.edges[:-1], steps.edges[1:], steps.level, strict=True)
-    ):
+    for s, (a, b, lv) in enumerate(_pieces(cat)):
         inside = p.mu * area * (b - a)
         for j in np.flatnonzero(chosen & (rec.days < b)):
             inside += weight[j] * expected[j] * mass[j] * omori[s, j] / whole
@@ -274,7 +280,7 @@ def test_where_no_level_is_raised_e1_is_e0_bit_for_bit(
         raw_curve=np.full(len(rec), setup.law.m_ref - 1.5),
         dataset=rec.dataset,
     )
-    flat = LevelSteps(edges=np.asarray(setup.window, dtype=np.float64), level=np.array([0]))
+    flat = LevelSteps(edges=np.array([0.0, setup.window[1]]), level=np.array([0]))
     windows = [(setup.window[0], 120.0), (120.0, setup.window[1])]
     tables = [
         evaluate(
@@ -359,7 +365,7 @@ def test_detection_weight_reduces_to_the_level_weight_and_to_one() -> None:
 
 
 def test_detection_weight_makes_the_recorded_productivity_unbiased() -> None:
-    """``sum_k p_k pi_k W kappa_k = sum_k p_k kappa_k`` for any detection law (objection F8)."""
+    """``sum_k p_k pi_k W kappa_k = sum_k p_k kappa_k`` for any detection law."""
     from .conftest import small_setup  # noqa: PLC0415
 
     setup = small_setup()
@@ -531,7 +537,7 @@ def test_the_magnitude_term_is_identical_for_every_model_and_in_no_gain(
 
 def test_thinning_invariance_at_fixed_intensities(hard_catalogue: SyntheticCatalogue) -> None:
     """Acceptance test 11. At fixed intensities only: a refit under another thinning also moves
-    the parameters and the E1 weights, which this identity does not see (objection F9)."""
+    the parameters and the E1 weights, which this identity does not see."""
     cat = hard_catalogue
     p = cat.setup.parameters
     a = _score(recorded_event_etas_i(p), cat)
@@ -702,17 +708,151 @@ def test_what_the_engine_refuses(hard_catalogue: SyntheticCatalogue) -> None:
         _score(model, cat, [(setup.window[0], setup.window[1] + 1.0)])
     with pytest.raises(ValueError, match="not overlap"):
         _score(model, cat, [(50.0, 100.0), (90.0, 120.0)])
-    rec = cat.as_recorded()
-    wrong = RecordedCatalogue(
-        days=rec.days,
-        lon=rec.lon,
-        lat=rec.lat,
-        bin_index=rec.bin_index,
-        level=np.zeros(len(rec), dtype=np.int64),
-        dataset=rec.dataset,
-    )
-    with pytest.raises(ValueError, match="disagrees with the step function"):
-        evaluate(
-            model, wrong, setup.law, cat.steps(), setup.geometry, [setup.window], options=SMALL
-        )
     assert recorded_event_log_score is evaluate
+
+
+def _refuses(cat: SyntheticCatalogue, match: str, *, steps=None, **columns) -> None:
+    setup = cat.setup
+    with pytest.raises(ValueError, match=match):
+        evaluate(
+            plain_etas(setup.parameters),
+            replace(cat.as_recorded(), **columns),
+            setup.law,
+            steps or cat.steps(),
+            setup.geometry,
+            [setup.window],
+            options=SMALL,
+        )
+
+
+def test_a_level_that_the_curve_does_not_give_is_refused_on_any_row(
+    hard_catalogue: SyntheticCatalogue,
+) -> None:
+    """A level wrongly too high removes a target; one on an auxiliary row changes a weight."""
+    cat = hard_catalogue
+    rec, top = cat.as_recorded(), cat.setup.law.top_level
+    message = "disagrees with the step function"
+    _refuses(cat, message, level=np.zeros(len(rec), dtype=np.int64), raw_curve=None)
+    targets = np.flatnonzero(rec.in_domain() & (rec.days >= cat.setup.window[0]))
+    raised = rec.level.copy()
+    raised[targets[::2]] = np.minimum(rec.bin_index[targets[::2]] + 1, top)
+    _refuses(cat, message, level=raised, raw_curve=None)
+    auxiliary = np.flatnonzero((rec.days < cat.setup.window[0]) & (rec.bin_index > 0))
+    assert auxiliary.size > 5
+    early = rec.level.copy()
+    early[auxiliary] = rec.bin_index[auxiliary]
+    _refuses(cat, message, level=early, raw_curve=None)
+    first = np.zeros(len(rec), dtype=np.int64)
+    first[0] = 1
+    _refuses(cat, message, level=rec.level + first, raw_curve=None)
+    steps = cat.steps()
+    late = steps.edges > float(rec.days[0]) + 1e-6
+    begun = LevelSteps(edges=steps.edges[late], level=steps.level[late[1:]][1:])
+    _refuses(cat, "starts at day", steps=begun)
+
+
+def test_a_raw_curve_that_does_not_give_the_level_is_refused(
+    soft_catalogue: SyntheticCatalogue,
+) -> None:
+    """E1s takes its weights from the raw curve and its targets from the level."""
+    rec = soft_catalogue.as_recorded()
+    raw = rec.raw_curve.copy()
+    raw[int(np.argmax(rec.level))] += 0.2
+    _refuses(soft_catalogue, "not their raw curve", raw_curve=raw)
+
+
+def test_a_level_may_round_either_way_only_at_a_fall(hard_catalogue: SyntheticCatalogue) -> None:
+    setup = hard_catalogue.setup
+    steps = LevelSteps(edges=np.array([0.0, 5.0, 10.0]), level=np.array([2, 0]))
+
+    def score(day: float, level: int) -> ScoreTable:
+        cat = _hand_catalogue([1.0, day], [2.0, 2.0], [3.0, 3.0], [9, 9], [2, level])
+        return evaluate(
+            plain_etas(setup.parameters),
+            cat,
+            setup.law,
+            steps,
+            setup.geometry,
+            [(4.0, 10.0)],
+            options=SMALL,
+        )
+
+    for day in (5.0 - 1e-10, 5.0 + 1e-10):
+        assert score(day, 2).n_targets == score(day, 0).n_targets == 1
+    for day, level in ((5.0 + 1e-10, 3), (5.0 + 1e-6, 2), (5.0 - 1e-6, 0)):
+        with pytest.raises(ValueError, match="1 of 2 rows"):
+            score(day, level)
+
+
+def test_a_row_outside_the_region_is_refused_and_one_on_its_edge_is_not(
+    hard_catalogue: SyntheticCatalogue,
+) -> None:
+    cat = hard_catalogue
+    rec = cat.as_recorded()
+    for row in (0, len(rec) // 2):
+        lon = rec.lon.copy()
+        lon[row] = 60.0
+        _refuses(cat, "1 row.s. lie outside the scoring region", lon=lon)
+    setup = cat.setup
+    corners = _hand_catalogue([1.0, 2.0, 3.0], [0.0, 4.0, 4.0], [1.0, 5.0, 3.0], [0] * 3, [0] * 3)
+    flat = LevelSteps(edges=np.array([0.0, 10.0]), level=np.array([0]))
+    table = evaluate(
+        plain_etas(setup.parameters),
+        corners,
+        setup.law,
+        flat,
+        setup.geometry,
+        [(0.5, 10.0)],
+        options=SMALL,
+    )
+    assert table.n_targets == 3
+
+
+def test_the_order_of_rows_comes_from_days_and_from_nothing_else(
+    hard_catalogue: SyntheticCatalogue,
+) -> None:
+    """A second clock could pass the 1998 check on one column and score rows by the other."""
+    rec = hard_catalogue.as_recorded()
+    with pytest.raises((TypeError, ValueError), match="time_ns"):
+        replace(rec, time_ns=rec.time_ns // 2)
+    np.testing.assert_array_equal(rec.time_ns, np.rint(rec.days * NS_PER_DAY).astype(np.int64))
+
+
+def test_partial_sums_are_not_reused_under_another_magnitude_grid_or_other_code(
+    complete_catalogue: SyntheticCatalogue, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The same bin shares on a grid twice as wide give other rates, whatever mass is passed in."""
+    setup = complete_catalogue.setup
+    rec = replace(
+        complete_catalogue.as_recorded(),
+        level=np.zeros(len(complete_catalogue), dtype=np.int64),
+        raw_curve=None,
+    )
+    flat = LevelSteps(edges=np.array([0.0, setup.window[1]]), level=np.array([0]))
+    mass = np.ones(len(rec))
+    wide = setup.law.model_copy(update={"delta_m": 2.0 * setup.law.delta_m})
+
+    def score(law: MagnitudeLaw, checkpoint: Checkpoint | None) -> ScoreTable:
+        return evaluate(
+            plain_etas(setup.parameters),
+            rec,
+            law,
+            flat,
+            setup.geometry,
+            [setup.window],
+            kernel_mass=mass,
+            options=SMALL,
+            checkpoint=checkpoint,
+        )
+
+    shared = Checkpoint(directory=tmp_path, budget_seconds=1e9)
+    narrow = score(setup.law, shared)
+    assert score(setup.law, shared).log_rate.tobytes() == narrow.log_rate.tobytes()
+    assert score(wide, shared).log_rate.tobytes() == score(wide, None).log_rate.tobytes()
+    assert score(wide, None).log_rate.tobytes() != narrow.log_rate.tobytes()
+    kept = set(tmp_path.iterdir())
+    score(setup.law, shared)
+    assert set(tmp_path.iterdir()) == kept
+    monkeypatch.setattr(score_module, "_code_digest", lambda: "another version of the engine")
+    score(setup.law, shared)
+    assert set(tmp_path.iterdir()) > kept

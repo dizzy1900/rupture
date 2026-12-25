@@ -1,7 +1,7 @@
 """Where the level is never raised, the engine reproduces the pinned ``etas`` package.
 
 Acceptance test 7. The catalogue is SYNTHETIC: the committed ADR-0066 fixture is Californian
-2018-2019 and may not be read by anything that tests this score (objection F2). The timestamps
+2018-2019 and may not be read by anything that tests this score. The timestamps
 handed to the package are a clock for simulated events, not a claim about any date.
 """
 
@@ -71,9 +71,9 @@ def package_and_engine(complete_catalogue: SyntheticCatalogue):
         bin_index=rec.bin_index,
         level=np.zeros(len(rec), dtype=np.int64),
         dataset=rec.dataset,
-        time_ns=ns,
     )
-    flat = LevelSteps(edges=np.asarray(setup.window, dtype=np.float64), level=np.array([0]))
+    np.testing.assert_array_equal(quiet.time_ns, ns)
+    flat = LevelSteps(edges=np.array([0.0, hi]), level=np.array([0]))
     tables = {
         make.__name__: evaluate(
             make(p),
@@ -141,7 +141,7 @@ def test_the_exact_mode_differs_from_the_package_in_the_ways_it_says(
         level=np.zeros(len(rec), dtype=np.int64),
         dataset=rec.dataset,
     )
-    flat = LevelSteps(edges=np.asarray(setup.window, dtype=np.float64), level=np.array([0]))
+    flat = LevelSteps(edges=np.array([0.0, setup.window[1]]), level=np.array([0]))
     exact = evaluate(
         plain_etas(setup.parameters),
         quiet,

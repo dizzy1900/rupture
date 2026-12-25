@@ -17,6 +17,7 @@ import numpy as np
 import pytest
 
 from rupture.domain.recorded_events import (
+    WORKFLOW_READ_END,
     CompletenessCurve,
     LevelSteps,
     event_levels,
@@ -31,7 +32,6 @@ from rupture.scoring.recorded_event.model import (
     soft_recorded_event_etas_i,
 )
 from rupture.scoring.recorded_event.score import (
-    REAL_DATA_READ_LIMIT,
     ReadLimitError,
     RecordedCatalogue,
     evaluate,
@@ -136,7 +136,10 @@ def test_the_leakage_check_can_fail() -> None:
             days, mags, curve=curve, m_ref=law.m_ref, delta_m=law.delta_m, max_level=law.top_level
         )
         raw = event_raw_curve(days, mags, curve=curve, m_ref=law.m_ref)
-        return level, raw + 1e-3 * (days.size - np.arange(days.size))  # depends on what follows
+        # Rows below the reference take a value that depends on how many rows follow them. Their
+        # level is still 0, so the engine cannot see anything wrong: only the check can.
+        ahead = law.m_ref - 0.3 * (days.size - np.arange(days.size)) / days.size
+        return level, np.where(raw < law.m_ref, ahead, raw)
 
     def make_steps(days: np.ndarray, bins: np.ndarray, window: tuple[float, float]) -> LevelSteps:
         return level_steps(
@@ -204,7 +207,7 @@ def test_no_real_catalogue_may_claim_a_read_past_1998(dataset: str) -> None:
         _doctored(
             dataset,
             origin=origin,
-            read_before=REAL_DATA_READ_LIMIT + timedelta(seconds=1),
+            read_before=WORKFLOW_READ_END + timedelta(seconds=1),
             days=[1.0],
         )
     with pytest.raises(ReadLimitError, match="past the limit"):
@@ -215,8 +218,8 @@ def test_no_real_catalogue_may_claim_a_read_past_1998(dataset: str) -> None:
 def test_a_real_row_at_the_cut_is_refused_at_construction(dataset: str) -> None:
     origin = datetime(1997, 12, 1, tzinfo=UTC)
     with pytest.raises(ReadLimitError, match="holds a row at or after"):
-        _doctored(dataset, origin=origin, read_before=REAL_DATA_READ_LIMIT, days=[1.0, 31.0])
-    ok = _doctored(dataset, origin=origin, read_before=REAL_DATA_READ_LIMIT, days=[1.0, 30.999])
+        _doctored(dataset, origin=origin, read_before=WORKFLOW_READ_END, days=[1.0, 31.0])
+    ok = _doctored(dataset, origin=origin, read_before=WORKFLOW_READ_END, days=[1.0, 30.999])
     assert len(ok) == 2
     assert not ok.synthetic
 
@@ -226,7 +229,7 @@ def test_a_scoring_window_ending_after_1998_returns_no_number(dataset: str) -> N
     """Acceptance tests 3 and 6 at the engine: the validation period cannot be scored here."""
     setup = small_setup()
     origin = datetime(1997, 12, 1, tzinfo=UTC)
-    cat = _doctored(dataset, origin=origin, read_before=REAL_DATA_READ_LIMIT, days=[1.0, 20.0])
+    cat = _doctored(dataset, origin=origin, read_before=WORKFLOW_READ_END, days=[1.0, 20.0])
     flat = LevelSteps(edges=np.array([0.0, 40.0]), level=np.array([0]))
     model = plain_etas(setup.parameters)
     with pytest.raises(ReadLimitError, match="no number is returned"):
@@ -249,9 +252,9 @@ def test_a_catalogue_is_either_synthetic_or_dated_never_both_or_neither() -> Non
             dataset="ComCat_25",
         )
     with pytest.raises(ValueError, match="has no calendar"):
-        _doctored("SYNTHETIC-x", origin=origin, read_before=REAL_DATA_READ_LIMIT, days=[1.0])
+        _doctored("SYNTHETIC-x", origin=origin, read_before=WORKFLOW_READ_END, days=[1.0])
     with pytest.raises(ValueError, match="timezone-aware"):
-        _doctored("ComCat_25", origin=NAIVE, read_before=REAL_DATA_READ_LIMIT, days=[1.0])
+        _doctored("ComCat_25", origin=NAIVE, read_before=WORKFLOW_READ_END, days=[1.0])
     with pytest.raises(ValueError, match="only a SYNTHETIC catalogue"):
         RecordedCatalogue(
             days=np.array([1.0]),
@@ -261,7 +264,7 @@ def test_a_catalogue_is_either_synthetic_or_dated_never_both_or_neither() -> Non
             level=np.array([0]),
             dataset="ComCat_25",
             origin=origin,
-            read_before=REAL_DATA_READ_LIMIT,
+            read_before=WORKFLOW_READ_END,
             recorded=np.array([False]),
         )
     with pytest.raises(ValueError, match="time order"):
@@ -276,7 +279,7 @@ def test_a_catalogue_is_either_synthetic_or_dated_never_both_or_neither() -> Non
 
 
 def test_the_read_limit_is_the_start_of_the_validation_period() -> None:
-    assert datetime(1998, 1, 1, tzinfo=UTC) == REAL_DATA_READ_LIMIT
+    assert datetime(1998, 1, 1, tzinfo=UTC) == WORKFLOW_READ_END
 
 
 # ----------------------------------------------------------------- what the code may touch
@@ -319,7 +322,7 @@ def _without_docstrings(tree: ast.Module) -> ast.Module:
 
 @pytest.mark.parametrize("path", ENGINE + THESE_TESTS, ids=lambda p: p.name)
 def test_no_engine_module_or_test_reads_a_benchmark_file_or_the_2018_fixture(path: Path) -> None:
-    """Objection F2: the ADR-0066 fixture is Californian 2018-2019 and is out of bounds here."""
+    """The ADR-0066 fixture is Californian 2018-2019 and is out of bounds here."""
     tree = _without_docstrings(ast.parse(path.read_text()))
     hits = [
         (text, bad)
