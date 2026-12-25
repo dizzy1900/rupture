@@ -1384,6 +1384,7 @@ def run_power(name: str, seeds: tuple[int, ...] = POWER_SEEDS) -> dict[str, Any]
         "share_of_full_sample": scale,
         "seeds": len(seeds),
         "rejected": rejected,
+        "smallest_p": smallest,
         "largest_p": float(max(smallest)),
         "passed": rejected >= math.ceil(POWER_NEEDED / len(POWER_SEEDS) * len(seeds)),
     }
@@ -1408,8 +1409,24 @@ def _report(kind: str, name: str, assertions: list[Assertion], began: float) -> 
     }
 
 
+def _joined(parts: list[dict[str, Any]]) -> dict[str, Any]:
+    """One record for a mutant whose seeds were split over several commands."""
+    whole = dict(parts[0])
+    for key in ("seeds", "rejected", "seconds"):
+        whole[key] = sum(p[key] for p in parts)
+    whole.pop("smallest_p", None)
+    whole["largest_p"] = max(p["largest_p"] for p in parts)
+    whole["passed"] = whole["seeds"] == len(POWER_SEEDS) and whole["rejected"] >= POWER_NEEDED
+    return whole
+
+
 def _collect(out: Path, target: Path) -> bool:
-    records = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(out.glob("*.json"))]
+    def read(pattern: str) -> list[dict[str, Any]]:
+        return [json.loads(p.read_text(encoding="utf-8")) for p in sorted(out.glob(pattern))]
+
+    power = read("power-*.json")
+    records = [*read("check-*.json"), *read("compare-*.json")]
+    records += [_joined([p for p in power if p["name"] == m]) for m in MUTANTS if power]
     whole = {
         "label": "SYNTHETIC: simulated catalogues with declared parameters; no observation enters",
         "rules": {
@@ -1420,6 +1437,7 @@ def _collect(out: Path, target: Path) -> bool:
             "power_needed": POWER_NEEDED,
         },
         "records": records,
+        "timings": read("bench-*.json"),
         "passed": all(r["passed"] for r in records),
     }
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -1435,9 +1453,11 @@ def _dispatch(args: argparse.Namespace) -> bool:
         label = args.name if args.seed == SEED else f"{args.name}-{args.seed}"
         return _write(out, f"check-{label}", _report("check", label, found, began))
     if args.command == "power":
-        result = {"label": "SYNTHETIC", "kind": "power", "name": args.name, **run_power(args.name)}
+        name = args.name if args.of == 1 else f"{args.name}.{args.part}of{args.of}"
+        found_by = run_power(args.name, POWER_SEEDS[args.part :: args.of])
+        result = {"label": "SYNTHETIC", "kind": "power", "name": args.name, **found_by}
         result["seconds"] = round(time.perf_counter() - began, 1)
-        return _write(out, f"power-{args.name}", result)
+        return _write(out, f"power-{name}", result)
     if args.command == "oracle":
         return _write(
             out, "check-oracle", _report("package", "oracle", package_oracle(args.n), began)
@@ -1482,6 +1502,7 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("--out", type=Path, required=True)
         sub.add_argument("--root", type=Path, default=Path.cwd(), help="tree holding DVC data")
         sub.add_argument("--part", type=int, default=0)
+        sub.add_argument("--of", type=int, default=1, help="split the power seeds this many ways")
         sub.add_argument("--seed", type=int, default=SEED)
     oracle = commands.add_parser("oracle")
     oracle.add_argument("--n", type=int, default=100)

@@ -135,6 +135,11 @@ def _peak_bytes() -> float:
 
 
 def measure(name: str, inputs: Path, catalogs: int, days: float, events: bool) -> dict[str, Any]:
+    shape = (catalogs, days, events)
+    limits = LIMITS.get((name, *shape)) or (LIMITS.get(("*", *shape)) if name in CASES else None)
+    if limits is None:
+        msg = f"no limit is declared for {name} at {catalogs} catalogues, {days:g} d"
+        raise ValueError(msg)
     problem = pickle.loads((inputs / f"{name}.pkl").read_bytes())  # written by `prepare` above
     problem = replace(problem, horizon_days=days)
     base = _peak_bytes()
@@ -155,14 +160,11 @@ def measure(name: str, inputs: Path, catalogs: int, days: float, events: bool) -
     diagnostics = result.diagnostics()
     total = int(result.events.sum())
     seconds = statistics.median(wall)
-    limits = LIMITS.get((name, catalogs, days, events)) or LIMITS.get(("*", catalogs, days, events))
-    verdicts: dict[str, bool] = {}
-    if limits is not None:
-        if limits[0] is not None:
-            verdicts["seconds"] = seconds <= limits[0]
-        verdicts["peak_bytes"] = peak <= limits[1]
-        if limits[2] is not None:
-            verdicts["seconds_per_event"] = seconds / total <= limits[2]
+    verdicts = {"peak_bytes": peak <= limits[1]}
+    if limits[0] is not None:
+        verdicts["seconds"] = seconds <= limits[0]
+    if limits[2] is not None:
+        verdicts["seconds_per_event"] = seconds / total <= limits[2]
     return {
         "label": "SYNTHETIC",
         "kind": "benchmark",
