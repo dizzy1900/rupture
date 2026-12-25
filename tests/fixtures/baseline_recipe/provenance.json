@@ -1,0 +1,40 @@
+{
+  "source": "isc, usgs-comcat, gcmt (merged by `rupture catalog build`)",
+  "source_url": null,
+  "retrieved_at": "2026-12-24T18:36:17.152237+00:00",
+  "licence": "ISC data policy: free for research with attribution to the ISC (www.isc.ac.uk); ComCat public domain (USGS); GCMT free with citation",
+  "adapter_version": "0.1.0",
+  "command": "python -m tests.fixtures.baseline_recipe.make_fixtures <catalogs-dir>",
+  "rule": "never edited by hand; regenerate with the script and re-record provenance",
+  "notes": "Every event with a homogenised Mw and origin_time < 2022-01-01T00:00:00Z. Today's vintage: available_time is null upstream, so later revisions are in. Per-event source URLs are in the DVC-tracked catalogue, not here.",
+  "files": {
+    "nepal-himalaya-1976-2021.csv": {
+      "n_events": 1683,
+      "sha256": "04bf549534da6995702a99d1155de1e7e89c38e8111e7eef8fd19abf10b1bb14",
+      "size": 172181,
+      "cut_from": "nepal-himalaya/events.parquet",
+      "cut_from_sha256": "75af38f78762f55ecb7a611d8516921085c8b6e069bccdddde36ae9c24052faf",
+      "catalogue_event_hash": "42fc371834eaadee45d06c15a26ef91aee3402b9cdbe208282f3625713aad5dc",
+      "catalogue_built_at": "2026-12-24T18:36:17.152289+00:00",
+      "catalogue_sources": [
+        "isc",
+        "usgs-comcat",
+        "gcmt"
+      ]
+    },
+    "turkiye-eaf-1976-2021.csv": {
+      "n_events": 775,
+      "sha256": "ba4ff7b54fd1fb02d128344a384df0f50d37f8b70f045f2e8fc783f6fa682028",
+      "size": 76962,
+      "cut_from": "turkiye-eaf/events.parquet",
+      "cut_from_sha256": "def2681295d580ebe922ff6b4049b2196e412904f88840c57863466e67dbfe22",
+      "catalogue_event_hash": "04b720fbf4fc267b259b1ec75040b47e4f20c5e9d52554b9cffab16cf112bce2",
+      "catalogue_built_at": "2026-12-24T18:36:17.152237+00:00",
+      "catalogue_sources": [
+        "isc",
+        "usgs-comcat",
+        "gcmt"
+      ]
+    }
+  }
+}
