@@ -9,15 +9,17 @@ the single place the fixture queries are defined, so a refresh is reproducible.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
 
-from rupture.adapters._http import FetchError, fetch_bytes
-from rupture.adapters.catalogs import comcat, gcmt, isc
+from rupture.adapters._http import FetchError, RawPayload, fetch_bytes
+from rupture.adapters.catalogs import comcat, comcat_history, gcmt, isc
 from rupture.adapters.fixtures import write_fixture_provenance
+from rupture.domain import sha256_hex
 
 BBox = tuple[float, float, float, float]  # min_lon, min_lat, max_lon, max_lat
 
@@ -109,6 +111,29 @@ GCMT_MONTHS: tuple[tuple[int, int], ...] = (
     (2019, 8),
     (2023, 2),
     (2023, 3),
+)
+
+# Stored-version histories (ADR-0072). Each box is wider and each magnitude lower than the replay
+# that reads it, because ComCat selects on today's values and the replay needs yesterday's.
+# Only slices whose origin solutions are the US government's own belong here: these are committed.
+# California and the coverage sample are fetched on demand by ``history_download``.
+HISTORY_SLICES: tuple[ServiceSlice, ...] = (
+    ServiceSlice(
+        "turkiye-2013-2023.jsonl.gz",
+        datetime(2013, 1, 1, tzinfo=UTC),
+        datetime(2023, 8, 2, tzinfo=UTC),
+        3.5,
+        (35.2, 35.7, 41.8, 39.8),
+        "turkiye-eaf polygon with margin, to six 30-day windows after 2023-02-01",
+    ),
+    ServiceSlice(
+        "nepal-2005-2015.jsonl.gz",
+        datetime(2005, 1, 1, tzinfo=UTC),
+        datetime(2015, 9, 30, tzinfo=UTC),
+        3.5,
+        (79.7, 26.2, 89.3, 30.8),
+        "nepal-himalaya polygon with margin, to six 30-day windows after 2015-04-01",
+    ),
 )
 
 REQUIRED_COMCAT_IDS: dict[str, tuple[str, ...]] = {
@@ -206,6 +231,114 @@ def refresh_comcat(fixtures_root: Path) -> list[str]:
         ),
     )
     return report
+
+
+def cut_history_bundle(
+    ids: Sequence[str],
+    query: dict[str, Any],
+    notes: str | None,
+    *,
+    cache_dir: Path | None = None,
+    fetch: Callable[[str], RawPayload] | None = None,
+) -> tuple[bytes, dict[str, Any]]:
+    """Fetch every event's stored versions: the bundle, and the provenance entry describing it."""
+    records = comcat_history.fetch_cuts(ids, cache_dir=cache_dir, fetch=fetch)
+    if not records:
+        msg = f"ComCat listed no event for {query}"
+        raise FetchError(msg)
+    content = comcat_history.write_bundle(records)
+    return content, {
+        "source_url": comcat_history.HISTORY_URL_TEMPLATE,
+        "retrieved_at": max(r["retrieved_at"] for r in records),
+        "first_retrieved_at": min(r["retrieved_at"] for r in records),
+        "sha256": sha256_hex(content),
+        "size": len(content),
+        "n_events": len(records),
+        "n_origin_versions": sum(len(r["origins"]) for r in records),
+        "response_bytes_total": sum(r["response_bytes"] for r in records),
+        "query": query,
+        "notes": notes,
+    }
+
+
+def cut_history_slice(
+    s: ServiceSlice,
+    *,
+    cache_dir: Path | None = None,
+    fetch: Callable[[str], RawPayload] | None = None,
+) -> tuple[bytes, dict[str, Any]]:
+    """:func:`cut_history_bundle` for every event in one box and period, deleted ones included."""
+    ids = comcat_history.candidate_event_ids(
+        s.bbox, s.start, s.end, min_magnitude=s.min_magnitude, fetch=fetch
+    )
+    query = {**_query_dict(s), "includedeleted": True}
+    return cut_history_bundle(ids, query, s.notes, cache_dir=cache_dir, fetch=fetch)
+
+
+def refresh_comcat_history(
+    fixtures_root: Path,
+    *,
+    cache_dir: Path | None = None,
+    fetch: Callable[[str], RawPayload] | None = None,
+) -> list[str]:
+    """Re-cut the committed stored-version bundles. About 1,400 paced requests, some 20 minutes.
+
+    Not part of :func:`refresh_all` for that reason. ``cache_dir`` makes it resumable. Everything
+    is fetched and checked before anything is written, and a bundle that holds a contributing
+    network's solution is refused: those may not be published from here.
+    """
+    bundles: dict[str, bytes] = {}
+    files: dict[str, dict[str, Any]] = {}
+    for s in HISTORY_SLICES:
+        where = None if cache_dir is None else cache_dir / s.filename.split(".")[0]
+        content, files[s.filename] = cut_history_slice(s, cache_dir=where, fetch=fetch)
+        contributed = sorted(
+            {n for h in comcat_history.read_bundle(content) for n in h.contributing_networks()}
+        )
+        if contributed:
+            msg = (
+                f"{s.filename}: holds solutions contributed by {', '.join(contributed)}, which the "
+                "USGS public-domain statement does not separately address; not written to a "
+                "tracked folder"
+            )
+            raise FetchError(msg)
+        bundles[s.filename] = content
+    directory = fixtures_root / comcat_history.FIXTURE_SUBDIR
+    directory.mkdir(parents=True, exist_ok=True)
+    for filename, content in bundles.items():
+        (directory / filename).write_bytes(content)
+    write_history_provenance(directory, files)
+    return [
+        f"comcat_history/{name}: {info['n_events']} events, {info['size']} bytes"
+        for name, info in files.items()
+    ]
+
+
+def write_history_provenance(directory: Path, files: dict[str, dict[str, Any]]) -> Path:
+    """``provenance.json`` for the committed stored-version bundles, labelled from their records."""
+    histories = [
+        h for name in files for h in comcat_history.read_bundle((directory / name).read_bytes())
+    ]
+    return write_fixture_provenance(
+        directory,
+        source=comcat_history.SOURCE_ID,
+        licence=comcat_history.licence_for(
+            (v.source for h in histories for v in h.versions),
+            (n for h in histories for n in h.restated_catalogues()),
+        ),
+        adapter_version=comcat_history.ADAPTER_VERSION,
+        files=files,
+        notes=(
+            "cut from real single-event ComCat responses with includesuperseded=true: the origin "
+            "products' identifying fields and stated values, verbatim; every other product type "
+            "is dropped. Each line carries its own source_url, retrieved_at and the sha256 of "
+            "the full response it was cut from. Every origin product was issued by a US "
+            "government producer (us and atlas: USGS; pt: NOAA). Some of the us ones "
+            "restate another catalogue's solution, named in its code or magnitude-source "
+            "(iscgem, gcmt and others). Bundles that hold regional networks' solutions are not "
+            "committed; see data/raw/comcat_history/manifest.json."
+        ),
+    )
 
 
 def refresh_isc(fixtures_root: Path) -> list[str]:

@@ -60,6 +60,17 @@ def test_zero_experiments_passes_with_a_finding(tmp_path: Path) -> None:
     assert "no experiments registered" in result.findings
 
 
+def test_this_repositorys_registrations_pass_and_are_labelled_weak() -> None:
+    """Two one-neuron experiments and six vintage replays, all on sequences years old."""
+    result = run(REPO_ROOT)
+    assert result.status is GateStatus.PASSED
+    registered = {p.parent.name for p in discover(REPO_ROOT)}
+    assert len([r for r in registered if r.startswith("vintage-replay-etas-")]) == 6
+    assert {"one-neuron-gorkha-2015", "one-neuron-kahramanmaras-2023"} <= registered
+    labelled = {f.split(":")[0] for f in result.findings if "weak_data_predates" in f}
+    assert labelled == registered
+
+
 def test_discover_ignores_readme_and_underscore_names(tmp_path: Path) -> None:
     experiments = tmp_path / "experiments"
     experiments.mkdir()

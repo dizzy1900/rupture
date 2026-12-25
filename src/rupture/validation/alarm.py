@@ -32,6 +32,7 @@ from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.domain.alarm import AlarmScore, ReferenceKind
 from rupture.domain.hypothesis import HypothesisArm
 from rupture.models.alarms import alarm_from_forecast_grid, recent_large_alarm
+from rupture.pipelines.california_fixture import load_fixture
 from rupture.scoring import molchan, power
 from rupture.scoring import reference as refmod
 from rupture.scoring.alarm import score_alarm_set
@@ -44,7 +45,6 @@ from rupture.scoring.errors import (
 from rupture.scoring.refusals import auc, parimutuel, rmse
 from rupture.scoring.registry import implemented_arms, registry_table, scorer_for
 from rupture.scoring.schedule import WindowInput, score_alarm_schedule
-from rupture.validation._fixture import load_fixture
 from rupture.validation.result import GateResult, GateStatus
 
 FIT_CUTOFF = datetime(2019, 7, 1, tzinfo=UTC)

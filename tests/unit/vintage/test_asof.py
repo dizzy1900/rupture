@@ -18,7 +18,7 @@ from rupture.adapters.forecasting.leakage import (
     assert_available_before,
 )
 from rupture.domain import Catalog, Event, Provenance, VintagePolicy
-from rupture.validation._fixture import load_fixture
+from rupture.pipelines.california_fixture import load_fixture
 from tests.unit.conftest import make_event
 
 CUT = datetime(2019, 7, 1, tzinfo=UTC)

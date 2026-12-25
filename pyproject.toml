@@ -182,7 +182,7 @@ ignore_imports = [
 [[tool.importlinter.contracts]]
 name = "shared adapter infrastructure imports no adapter family"
 type = "forbidden"
-source_modules = ["rupture.adapters._http", "rupture.adapters.fixtures"]
+source_modules = ["rupture.adapters._files", "rupture.adapters._http", "rupture.adapters.fixtures"]
 forbidden_modules = [
   "rupture.adapters.catalogs", "rupture.adapters.sources", "rupture.adapters.forecasting",
   "rupture.adapters.evaluation", "rupture.adapters.hazard",
