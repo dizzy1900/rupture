@@ -1,11 +1,13 @@
-"""`rupture evaluate replay` — the registered vintage replays, offline from committed fixtures.
+"""`rupture evaluate replay` — the registered vintage replays, offline from local files.
 
 Each experiment is one region and one schedule, registered at
 ``experiments/<id>/preregistration.yaml``. The command scores a registration only if it passes the
 check ``validate-prereg`` and the alarm arm use (:func:`~rupture.preregistration.check.\
 require_passing`) and names the region, horizon and magnitude threshold the replay really runs. It
 writes the hashes of the registration and of every input file into the report, refuses to run on
-uncommitted code or inputs, and never overwrites a report.
+uncommitted code or inputs, and never overwrites a report. California's history is not in the
+repository; ``rupture catalog download-history california-2018-2019`` fetches it, and a download
+that is not the recorded cut is refused.
 
 The first six registrations are closed. Two were scored and are inconclusive; four were withdrawn
 unscored, because their rule could turn an underpowered null into grounds for abandoning T1 and
@@ -26,10 +28,14 @@ from typing import Annotated, Any
 
 import typer
 
-from rupture.adapters.catalogs.comcat_history import (
-    FIXTURE_SUBDIR,
-    AvailabilityClock,
-    ComCatHistorySource,
+from rupture.adapters.catalogs.comcat_history import AvailabilityClock, ComCatHistorySource
+from rupture.adapters.catalogs.history_download import (
+    MANIFEST,
+    HistoryNotDownloadedError,
+    NotTheRecordedCutError,
+    bundle_path,
+    open_history,
+    require_recorded_cut,
 )
 from rupture.adapters.sources.regions import load_region
 from rupture.domain import Catalog, Event, HypothesisArm, Region, VintagePolicy
@@ -120,7 +126,13 @@ def plan_for(sequence: Sequence) -> ReplayPlan:
     )
 
 
-INPUT_PATHS = ("src", "data/regions", "data/fixtures", FIXTURE_REL.as_posix())
+INPUT_PATHS = (
+    "src",
+    "data/regions",
+    "data/fixtures",
+    FIXTURE_REL.as_posix(),
+    MANIFEST.as_posix(),
+)
 """Everything that sets a replay's numbers. An uncommitted edit under any of them is refused."""
 
 
@@ -146,7 +158,7 @@ def refuse_unless_registered(
 
 def input_files(root: Path, sequence: Sequence) -> list[Path]:
     """The data files behind one sequence's score: history bundle, region, and final-arm slice."""
-    files = [root / "data" / "fixtures" / FIXTURE_SUBDIR / sequence.bundle]
+    files = [bundle_path(root, sequence.bundle)]
     if sequence.protocol_region is None:
         slices = root / FIXTURE_REL
         files += [slices / "loader.py", *slices.glob("*.geojson")]
@@ -184,17 +196,22 @@ def protocol_mw(region: Region) -> Callable[[Event], Event]:
     return convert
 
 
+def region_for(root: Path, sequence: Sequence) -> Region:
+    """The region alone, which a registration can be checked against without the history."""
+    if sequence.protocol_region is None:
+        return load_fixture(root)[1]
+    return load_region(root / "data" / "regions", sequence.protocol_region)
+
+
 def inputs_for(
     root: Path, sequence: Sequence, clock: AvailabilityClock = AvailabilityClock.UPDATED
 ) -> tuple[Catalog, ComCatHistorySource, Region, Callable[[Event], Event]]:
     """Today's catalogue, the history behind it, the region, and the rule both arms share."""
-    source = ComCatHistorySource.from_fixtures(
-        root / "data" / "fixtures", sequence.bundle, clock=clock
-    )
+    source = open_history(root, sequence.bundle, clock=clock)
     if sequence.protocol_region is None:
         final, region = load_fixture(root)
         return final, source, region, reported_as_mw
-    region = load_region(root / "data" / "regions", sequence.protocol_region)
+    region = region_for(root, sequence)
     convert = protocol_mw(region)
     today = max(h.provenance.retrieved_at for h in source.histories)
     current = source.available_as_of(today, policy=VintagePolicy.EXCLUDE_UNKNOWN)
@@ -220,8 +237,9 @@ def replay(
     plan = plan_for(sequence)
     try:
         registration = require_passing(root, experiment)
-        refuse_unless_registered(registration, inputs_for(root, sequence)[2], plan)
-    except RegistrationRefusedError as exc:
+        refuse_unless_registered(registration, region_for(root, sequence), plan)
+        require_recorded_cut(root, sequence.bundle)
+    except (RegistrationRefusedError, HistoryNotDownloadedError, NotTheRecordedCutError) as exc:
         typer.echo(f"refusing to score: {exc}", err=True)
         raise typer.Exit(1) from exc
     modified = _git(root, "status", "--porcelain", "--", *INPUT_PATHS)

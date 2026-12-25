@@ -41,6 +41,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
 
+import requests
+
 from rupture.adapters._http import FetchError, RawPayload, fetch_bytes
 from rupture.adapters.catalogs._common import identity_mw, normalise_magnitude_type
 from rupture.adapters.catalogs.comcat import BASE_URL, LICENCE, map_event_type
@@ -60,6 +62,10 @@ SOURCE_ID = "usgs-comcat-history"
 ADAPTER_VERSION = "0.1.0"
 FIXTURE_SUBDIR = "comcat_history"
 
+US_GOVERNMENT_SOURCES = frozenset({"us", "atlas", "pt", "at"})
+"""Producers that are the US government itself: USGS (NEIC, the ShakeMap Atlas) and NOAA's two
+tsunami warning centres. Any other is treated as a contributing network."""
+
 MAX_CONCURRENT_REQUESTS = 3
 MIN_REQUEST_INTERVAL_S = 0.75
 """ComCat answers HTTP 429 past 500 requests in 5 minutes (its own message, read 2026-12-24).
@@ -70,7 +76,7 @@ LIST_LIMIT = 20_000
 HISTORY_START = datetime(2013, 3, 1, tzinfo=UTC)
 """First whole month in which ComCat kept versions as they arrived, measured in ADR-0072.
 
-No version in any committed bundle is stamped before 6 February 2013, so an earlier event carries
+No version in any bundle is stamped before 6 February 2013, so an earlier event carries
 nothing from its own time; from March 2013 the first stored version is typically minutes old. So
 for an earlier event, no version before an instant means the version was not kept. For a later one
 it is read as "not published yet", which is an inference: ComCat does not say whether it dropped
@@ -157,6 +163,10 @@ class EventHistory:
     current_coordinates: tuple[float, float, float | None] | None
     provenance: Provenance
 
+    def contributing_networks(self) -> set[str]:
+        """Networks outside the US government whose solutions this history holds."""
+        return _contributing_networks(v.source for v in self.versions)
+
     def first_origin_time(self) -> datetime | None:
         """Origin time in the oldest version that states one, else the current summary's."""
         for v in self.versions:
@@ -192,6 +202,21 @@ class EventHistory:
         return Standing.NOT_YET_PUBLISHED
 
 
+def _contributing_networks(sources: Iterable[str]) -> set[str]:
+    return set(sources) - US_GOVERNMENT_SOURCES
+
+
+def licence_for(sources: Iterable[str]) -> str:
+    """The licence label of a record that holds these producers' solutions."""
+    contributed = _contributing_networks(sources)
+    if not contributed:
+        return LICENCE
+    return (
+        f"{LICENCE} for USGS-authored data; also holds solutions contributed by "
+        f"{', '.join(sorted(contributed))}, which that statement does not separately address"
+    )
+
+
 def _from_ms(ms: float) -> datetime:
     return datetime.fromtimestamp(ms / 1000.0, tz=UTC)
 
@@ -216,6 +241,9 @@ def history_url(event_id: str) -> str:
     """The exact single-event query. ComCat rejects ``includesuperseded`` on any other shape."""
     params = {"eventid": event_id, "format": "geojson", "includesuperseded": "true"}
     return f"{BASE_URL}/query?{urlencode(params)}"
+
+
+HISTORY_URL_TEMPLATE = history_url("{event_id}").replace("%7B", "{").replace("%7D", "}")
 
 
 def cut_response(event_id: str, payload: RawPayload) -> dict[str, Any]:
@@ -277,7 +305,7 @@ def parse_cut(record: dict[str, Any]) -> EventHistory:
             source_url=record["source_url"],
             retrieved_at=datetime.fromisoformat(record["retrieved_at"]),
             sha256=record["response_sha256"],
-            licence=LICENCE,
+            licence=licence_for(v.source for v in versions),
             adapter_version=ADAPTER_VERSION,
         ),
     )
@@ -365,7 +393,7 @@ def _event_from_summary(history: EventHistory) -> Event | None:
 class ComCatHistorySource:
     """``ObservationSource`` over a declared set of events' stored ComCat histories.
 
-    The set is declared by the caller (event ids, a bundle, or the committed fixture) because
+    The set is declared by the caller (event ids, or a committed or downloaded bundle) because
     ComCat only serves histories one event at a time. An event that is not in the set is not
     known to be absent from the past catalogue; it is simply not covered.
     """
@@ -486,6 +514,20 @@ class _Pace:
         time.sleep(slot - now)
 
 
+def _fetch_history(url: str) -> RawPayload:
+    """Fetch one history, asking again without compression if ComCat fails.
+
+    Its largest responses can come back as HTTP 500 when compressed and 200 when not: seen on the
+    14.6 MB history of the Ridgecrest mainshock, ``ci38457511``, on 2026-12-24.
+    """
+    try:
+        return fetch_bytes(url)
+    except FetchError:
+        with requests.Session() as session:
+            session.headers["Accept-Encoding"] = "identity"
+            return fetch_bytes(url, session=session)
+
+
 def fetch_cuts(
     event_ids: Sequence[str],
     *,
@@ -497,7 +539,7 @@ def fetch_cuts(
     The cache holds the cut, not the response: several thousand full responses run to gigabytes
     on disk. A 404 or 409 raises; an event that ComCat will not serve is reported, not skipped.
     """
-    get = fetch if fetch is not None else fetch_bytes
+    get = fetch if fetch is not None else _fetch_history
     pace = _Pace(MIN_REQUEST_INTERVAL_S)
 
     def one(event_id: str) -> dict[str, Any]:

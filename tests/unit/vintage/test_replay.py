@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
+from rupture.adapters.catalogs import history_download
 from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.commands import replay as command
 from rupture.commands.evaluate import app
@@ -24,6 +25,7 @@ from rupture.commands.replay import (
     inputs_for,
     plan_for,
     refuse_unless_registered,
+    region_for,
 )
 from rupture.domain import Catalog, VintagePolicy, VintageSummary
 from rupture.pipelines.replay import (
@@ -229,7 +231,7 @@ def test_the_unstable_turkiye_fit_is_flagged_and_nepals_is_not() -> None:
 def test_every_registered_daily_replay_states_the_plan_the_command_runs() -> None:
     """The check a replacement must pass, tried on the closed registrations it descends from."""
     for name, sequence in SEQUENCES.items():
-        region = inputs_for(ROOT, sequence)[2]
+        region = region_for(ROOT, sequence)
         daily = require_passing(ROOT, f"vintage-replay-etas-{name}-1d")
         refuse_unless_registered(daily, region, plan_for(sequence))
         monthly = require_passing(ROOT, f"vintage-replay-etas-{name}-30d")
@@ -258,6 +260,21 @@ def test_every_input_file_is_hashed_and_uncommitted_ones_or_an_old_report_stop_t
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 1
     assert "already exists" in result.output
+
+
+def test_a_replay_whose_history_is_not_downloaded_names_the_command(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A closed registration stands in again; only the bundle's location is changed."""
+    monkeypatch.setattr(command, "CLOSED", {})
+    monkeypatch.setattr(command, "EXPERIMENTS", {"vintage-replay-etas-california-1d": "california"})
+    monkeypatch.setattr(command, "run_replay", lambda *_a, **_k: pytest.fail("scored anyway"))
+    monkeypatch.setattr(history_download, "DIRECTORY", tmp_path / "nothing-here")
+    args = ["replay", "--experiment", "vintage-replay-etas-california-1d", "--out", str(tmp_path)]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1
+    assert "rupture catalog download-history california-2018-2019" in result.output
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_the_gate_holds_replay_reports_to_their_registration(tmp_path: Path) -> None:

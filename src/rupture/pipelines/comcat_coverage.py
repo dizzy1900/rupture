@@ -1,8 +1,16 @@
-"""What ComCat's stored history covers, measured from committed responses (ADR-0072).
+"""What ComCat's stored history covers, measured from real responses (ADR-0072).
 
-Every number the ADR states about the history comes from here, so a reader can recompute it:
+Every number the ADR states about the history comes from here. The Türkiye and Nepal bundles are
+committed. The California bundle and the random sample are not, because regional networks
+contributed most of what they hold, so recomputing the whole report starts with two downloads
+(about 520 MB, an hour):
 
+    uv run rupture catalog download-history california-2018-2019
+    uv run rupture catalog download-history coverage-sample
     uv run python -m rupture.pipelines.comcat_coverage
+
+ComCat revises its records. A report measured on a download that is not the recorded cut is
+written beside the download and never over the committed one.
 
 Descriptive only. No forecast is issued and nothing is scored.
 """
@@ -23,7 +31,14 @@ from rupture.adapters.catalogs.comcat_history import (
     EventHistory,
     Standing,
 )
-from rupture.adapters.catalogs.refresh import COVERAGE_SAMPLE, HISTORY_SLICES
+from rupture.adapters.catalogs.history_download import (
+    COVERAGE_SAMPLE,
+    DIRECTORY,
+    DOWNLOADED,
+    HistoryNotDownloadedError,
+    compare,
+    open_history,
+)
 from rupture.domain import VintagePolicy
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -228,53 +243,66 @@ def late_against_prompt(histories: Iterable[EventHistory], late_days: int = 30) 
     }
 
 
-def measure(root: Path) -> dict[str, Any]:
-    """Everything ADR-0072 quotes, from the committed bundles."""
+def measure_replay_bundle(root: Path, experiment: str) -> dict[str, Any]:
+    """The measurements on one replay's history bundle, and on the month it covers."""
     from rupture.commands.replay import EXPERIMENTS, SEQUENCES, plan_for  # noqa: PLC0415
 
-    fixtures = root / "data" / "fixtures"
-    out: dict[str, Any] = {
-        "sample": _describe(ComCatHistorySource.from_fixtures(fixtures, COVERAGE_SAMPLE)),
-        "bundles": {s.filename: {} for s in HISTORY_SLICES},
-    }
-    for experiment, name in EXPERIMENTS.items():
-        sequence = SEQUENCES[name]
-        source = ComCatHistorySource.from_fixtures(fixtures, sequence.bundle)
-        issues = plan_for(sequence).issues()
-        end = issues[-1] + timedelta(days=1)
-        in_sequence = [
-            h
-            for h in source.histories
-            if (t := h.first_origin_time()) is not None
-            and issues[0] <= t < end
-            and (h.summary.get("mag") or 0.0) >= sequence.mc
-        ]
-        lags = [x for h in in_sequence if (x := first_version_lag_hours(h)) is not None]
-        out["bundles"][sequence.bundle] = {
-            **_describe(source),
-            "replayed_month": {
-                "experiment": experiment,
-                "from": issues[0].isoformat(),
-                "to": end.isoformat(),
-                "first_version_lag_hours": _quantiles(lags),
-                "first_version_over_30_days_late": late_against_prompt(in_sequence),
-                "index_lag_minutes": (
-                    index_lag(source.histories, issues[0], end)
-                    if issues[0] >= INDEX_TIME_LIVE_FROM
-                    else None
-                ),
-                "missing_at_issue": {
-                    issue.date().isoformat(): missing_and_coded(source, issue, sequence.mc)
-                    for issue in issues
-                },
+    sequence = SEQUENCES[EXPERIMENTS[experiment]]
+    source = open_history(root, sequence.bundle)
+    issues = plan_for(sequence).issues()
+    end = issues[-1] + timedelta(days=1)
+    in_sequence = [
+        h
+        for h in source.histories
+        if (t := h.first_origin_time()) is not None
+        and issues[0] <= t < end
+        and (h.summary.get("mag") or 0.0) >= sequence.mc
+    ]
+    lags = [x for h in in_sequence if (x := first_version_lag_hours(h)) is not None]
+    return {
+        **_describe(source),
+        "replayed_month": {
+            "experiment": experiment,
+            "from": issues[0].isoformat(),
+            "to": end.isoformat(),
+            "first_version_lag_hours": _quantiles(lags),
+            "first_version_over_30_days_late": late_against_prompt(in_sequence),
+            "index_lag_minutes": (
+                index_lag(source.histories, issues[0], end)
+                if issues[0] >= INDEX_TIME_LIVE_FROM
+                else None
+            ),
+            "missing_at_issue": {
+                issue.date().isoformat(): missing_and_coded(source, issue, sequence.mc)
+                for issue in issues
             },
-        }
-    return out
+        },
+    }
+
+
+def measure(root: Path) -> dict[str, Any]:
+    """Everything ADR-0072 quotes. Needs both downloads."""
+    from rupture.commands.replay import EXPERIMENTS, SEQUENCES  # noqa: PLC0415
+
+    return {
+        "sample": _describe(open_history(root, COVERAGE_SAMPLE)),
+        "bundles": {
+            SEQUENCES[name].bundle: measure_replay_bundle(root, experiment)
+            for experiment, name in EXPERIMENTS.items()
+        },
+    }
 
 
 def main() -> None:
     """Write the report."""
-    path = REPO_ROOT / REPORT
+    try:
+        comparisons = [compare(REPO_ROOT, name) for name in DOWNLOADED]
+    except HistoryNotDownloadedError as exc:
+        raise SystemExit(str(exc)) from exc
+    for comparison in comparisons:
+        print(comparison.render())  # noqa: T201
+    recorded = all(c.same_content for c in comparisons)
+    path = REPO_ROOT / (REPORT if recorded else DIRECTORY / REPORT.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(measure(REPO_ROOT), indent=1, sort_keys=True) + "\n", encoding="utf-8"

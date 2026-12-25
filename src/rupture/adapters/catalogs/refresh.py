@@ -9,9 +9,7 @@ the single place the fixture queries are defined, so a refresh is reproducible.
 
 from __future__ import annotations
 
-import json
-import random
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -117,15 +115,9 @@ GCMT_MONTHS: tuple[tuple[int, int], ...] = (
 
 # Stored-version histories (ADR-0072). Each box is wider and each magnitude lower than the replay
 # that reads it, because ComCat selects on today's values and the replay needs yesterday's.
+# Only slices whose origin solutions are the US government's own belong here: these are committed.
+# California and the coverage sample are fetched on demand by ``history_download``.
 HISTORY_SLICES: tuple[ServiceSlice, ...] = (
-    ServiceSlice(
-        "california-2018-2019.jsonl.gz",
-        datetime(2017, 12, 31, tzinfo=UTC),
-        datetime(2020, 1, 2, tzinfo=UTC),
-        2.5,
-        (-122.2, 31.8, -113.8, 37.7),
-        "covers tests/fixtures/forecasting (M>=3, 2018-2019) with margin",
-    ),
     ServiceSlice(
         "turkiye-2013-2023.jsonl.gz",
         datetime(2013, 1, 1, tzinfo=UTC),
@@ -143,63 +135,6 @@ HISTORY_SLICES: tuple[ServiceSlice, ...] = (
         "nepal-himalaya polygon with margin, to six 30-day windows after 2015-04-01",
     ),
 )
-
-COVERAGE_SAMPLE = "coverage-sample.jsonl.gz"
-"""Events drawn across networks and years, to measure what the stored history covers."""
-
-
-def coverage_sample_queries() -> list[tuple[str, str, int, dict[str, str]]]:
-    """``(network, seed, how many to keep, list query)`` for :data:`COVERAGE_SAMPLE`.
-
-    Two frames. Five events from each of six networks in each of eleven years, March to July. And
-    four from each of three networks in single months either side of the turn of 2013, to date the
-    start of kept history.
-    """
-    frames = []
-    for net in ("ci", "nc", "us", "nn", "ak", "uw"):
-        for year in (2003, 2009, 2012, 2013, 2014, 2016, 2018, 2020, 2022, 2024, 2026):
-            query = {
-                "starttime": f"{year}-03-01",
-                "endtime": f"{year}-08-01",
-                "minmagnitude": "4.5" if net == "us" else "3.0",
-                "eventtype": "earthquake",
-                "limit": "2000",
-            }
-            frames.append((net, f"{net}{year}", 5, query))
-    months = [(2012, m) for m in (7, 9, 10, 11, 12)] + [(2013, m) for m in (1, 2, 3)]
-    for net in ("ci", "nc", "us"):
-        for year, month in months:
-            query = {
-                "starttime": f"{year}-{month:02d}-01",
-                "endtime": f"{year}-{month:02d}-28",
-                "minmagnitude": "4.5" if net == "us" else "2.5",
-                "limit": "300",
-            }
-            frames.append((net, f"{net}{year}-{month:02d}", 4, query))
-    return frames
-
-
-def coverage_sample_ids(fetch: Callable[[str], RawPayload] | None = None) -> list[str]:
-    """Draw the sample. The seeds are fixed; ComCat's lists can change, so the ids are committed."""
-    get = fetch if fetch is not None else fetch_bytes
-    ids: set[str] = set()
-    for net, seed, keep, query in coverage_sample_queries():
-        params = {"format": "geojson", "catalog": net, "orderby": "time", **query}
-        payload = get(f"{comcat.BASE_URL}/query?{urlencode(params)}")
-        if payload.status_code == 204:
-            continue
-        if payload.status_code != 200:
-            msg = f"ComCat list query returned HTTP {payload.status_code} for {payload.url}"
-            raise FetchError(msg)
-        found = sorted(
-            f["id"]
-            for f in json.loads(payload.content)["features"]
-            if f["properties"]["net"] == net
-        )
-        random.Random(seed).shuffle(found)
-        ids.update(found[:keep])
-    return sorted(ids)
-
 
 REQUIRED_COMCAT_IDS: dict[str, tuple[str, ...]] = {
     "nepal-2026-landslide-us7000tbwb.geojson": ("us7000tbwb",),
@@ -298,60 +233,90 @@ def refresh_comcat(fixtures_root: Path) -> list[str]:
     return report
 
 
+def cut_history_bundle(
+    ids: Sequence[str],
+    query: dict[str, Any],
+    notes: str | None,
+    *,
+    cache_dir: Path | None = None,
+    fetch: Callable[[str], RawPayload] | None = None,
+) -> tuple[bytes, dict[str, Any]]:
+    """Fetch every event's stored versions: the bundle, and the provenance entry describing it."""
+    records = comcat_history.fetch_cuts(ids, cache_dir=cache_dir, fetch=fetch)
+    if not records:
+        msg = f"ComCat listed no event for {query}"
+        raise FetchError(msg)
+    content = comcat_history.write_bundle(records)
+    return content, {
+        "source_url": comcat_history.HISTORY_URL_TEMPLATE,
+        "retrieved_at": max(r["retrieved_at"] for r in records),
+        "first_retrieved_at": min(r["retrieved_at"] for r in records),
+        "sha256": sha256_hex(content),
+        "size": len(content),
+        "n_events": len(records),
+        "n_origin_versions": sum(len(r["origins"]) for r in records),
+        "response_bytes_total": sum(r["response_bytes"] for r in records),
+        "query": query,
+        "notes": notes,
+    }
+
+
+def cut_history_slice(
+    s: ServiceSlice,
+    *,
+    cache_dir: Path | None = None,
+    fetch: Callable[[str], RawPayload] | None = None,
+) -> tuple[bytes, dict[str, Any]]:
+    """:func:`cut_history_bundle` for every event in one box and period, deleted ones included."""
+    ids = comcat_history.candidate_event_ids(
+        s.bbox, s.start, s.end, min_magnitude=s.min_magnitude, fetch=fetch
+    )
+    query = {**_query_dict(s), "includedeleted": True}
+    return cut_history_bundle(ids, query, s.notes, cache_dir=cache_dir, fetch=fetch)
+
+
 def refresh_comcat_history(
     fixtures_root: Path,
     *,
     cache_dir: Path | None = None,
     fetch: Callable[[str], RawPayload] | None = None,
 ) -> list[str]:
-    """Re-cut the stored-version bundles. About 5,000 paced requests, so roughly an hour.
+    """Re-cut the committed stored-version bundles. About 1,400 paced requests, some 20 minutes.
 
-    Not part of :func:`refresh_all` for that reason. ``cache_dir`` makes it resumable.
+    Not part of :func:`refresh_all` for that reason. ``cache_dir`` makes it resumable. Everything
+    is fetched and checked before anything is written, and a bundle that holds a contributing
+    network's solution is refused: those may not be published from here.
     """
+    bundles: dict[str, bytes] = {}
+    files: dict[str, dict[str, Any]] = {}
+    for s in HISTORY_SLICES:
+        where = None if cache_dir is None else cache_dir / s.filename.split(".")[0]
+        content, files[s.filename] = cut_history_slice(s, cache_dir=where, fetch=fetch)
+        contributed = sorted(
+            {n for h in comcat_history.read_bundle(content) for n in h.contributing_networks()}
+        )
+        if contributed:
+            msg = (
+                f"{s.filename}: holds solutions contributed by {', '.join(contributed)}, which the "
+                "USGS public-domain statement does not separately address; not written to a "
+                "tracked folder"
+            )
+            raise FetchError(msg)
+        bundles[s.filename] = content
     directory = fixtures_root / comcat_history.FIXTURE_SUBDIR
     directory.mkdir(parents=True, exist_ok=True)
-    files: dict[str, dict[str, Any]] = {}
-    report: list[str] = []
-    wanted: list[tuple[str, list[str], dict[str, Any], str | None]] = [
-        (
-            s.filename,
-            comcat_history.candidate_event_ids(
-                s.bbox, s.start, s.end, min_magnitude=s.min_magnitude, fetch=fetch
-            ),
-            {**_query_dict(s), "includedeleted": True},
-            s.notes,
-        )
-        for s in HISTORY_SLICES
-    ]
-    wanted.append(
-        (
-            COVERAGE_SAMPLE,
-            coverage_sample_ids(fetch),
-            {"sampling": "rupture.adapters.catalogs.refresh.coverage_sample_queries"},
-            "stratified random sample behind ADR-0072's coverage table",
-        )
-    )
-    for filename, ids, query, notes in wanted:
-        where = None if cache_dir is None else cache_dir / filename.split(".")[0]
-        records = comcat_history.fetch_cuts(ids, cache_dir=where, fetch=fetch)
-        content = comcat_history.write_bundle(records)
+    for filename, content in bundles.items():
         (directory / filename).write_bytes(content)
-        files[filename] = {
-            "source_url": comcat_history.history_url("{event_id}")
-            .replace("%7B", "{")
-            .replace("%7D", "}"),
-            "retrieved_at": max(r["retrieved_at"] for r in records),
-            "first_retrieved_at": min(r["retrieved_at"] for r in records),
-            "sha256": sha256_hex(content),
-            "size": len(content),
-            "n_events": len(records),
-            "n_origin_versions": sum(len(r["origins"]) for r in records),
-            "response_bytes_total": sum(r["response_bytes"] for r in records),
-            "query": query,
-            "notes": notes,
-        }
-        report.append(f"comcat_history/{filename}: {len(records)} events, {len(content)} bytes")
-    write_fixture_provenance(
+    write_history_provenance(directory, files)
+    return [
+        f"comcat_history/{name}: {info['n_events']} events, {info['size']} bytes"
+        for name, info in files.items()
+    ]
+
+
+def write_history_provenance(directory: Path, files: dict[str, dict[str, Any]]) -> Path:
+    """``provenance.json`` for the committed stored-version bundles."""
+    return write_fixture_provenance(
         directory,
         source=comcat_history.SOURCE_ID,
         licence=comcat.LICENCE,
@@ -361,10 +326,13 @@ def refresh_comcat_history(
             "cut from real single-event ComCat responses with includesuperseded=true: the origin "
             "products' identifying fields and stated values, verbatim; every other product type "
             "is dropped. Each line carries its own source_url, retrieved_at and the sha256 of "
-            "the full response it was cut from."
+            "the full response it was cut from. Every origin product was issued by a US "
+            "government producer (us and atlas: USGS; pt: NOAA). Some of the us ones "
+            "restate another catalogue's solution, named in its code or magnitude-source "
+            "(iscgem, gcmt and others). Bundles that hold regional networks' solutions are not "
+            "committed; see data/raw/comcat_history/manifest.json."
         ),
     )
-    return report
 
 
 def refresh_isc(fixtures_root: Path) -> list[str]:

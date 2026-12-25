@@ -21,10 +21,15 @@ two and a half minutes later, 7.1 within 23 minutes.
 
 ### What the history covers
 
-Measured on 2026-12-24 from committed responses: a random sample of 421 events (six networks, eleven
+Measured on 2026-12-24 from real responses: a random sample of 421 events (six networks, eleven
 years from 2003 to 2026, plus the months either side of the turn of 2013), and every event in the
-three regional bundles. `python -m rupture.pipelines.comcat_coverage` recomputes every number here
-into `reports/replay/comcat-coverage.json`, and a unit test holds the two together.
+three regional bundles. `python -m rupture.pipelines.comcat_coverage` computes every number here;
+the result is `reports/replay/comcat-coverage.json`.
+
+**Only the Türkiye and Nepal bundles are committed.** Regional networks contributed most of the
+California bundle and the sample, and no grant to redistribute their solutions was found (decision 7).
+An offline test recomputes the Türkiye and Nepal figures. The California and sample figures can be
+recomputed only after a download, and only if ComCat still returns the records it returned then.
 
 | Question | Measured |
 |---|---|
@@ -94,8 +99,8 @@ the mainshock. For later windows it is an upper bound.
 
 2. **The preference rule is ComCat's own and is tested against it.** The latest version per
    contributor, then highest `preferredWeight`, then latest `updateTime`. Applied to today it must
-   reproduce today's record. It does for all 5,733 live events in the four committed bundles, and a
-   unit test holds it to that.
+   reproduce today's record. It did for all 5,733 live events in the four bundles. A unit test holds
+   it to that on the two committed ones (1,407 events), and on the other two when they are downloaded.
 
 3. **`updateTime` is the primary `available_time`.** `AvailabilityClock.INDEXED` uses the later of
    `updateTime` and `indexTime` for versions stamped from February 2021. A replay that covers such
@@ -124,6 +129,14 @@ the mainshock. For later windows it is an upper bound.
    captured is lost. For ComCat a snapshot is the only way to measure the serving delay and the
    missing versions. Enabling it needs a storage choice; `docs/SCHEDULER.md` sets out the options.
 
+7. **Histories that hold regional networks' solutions are downloaded, not committed.** ComCat serves
+   them, but the USGS public-domain statement covers USGS-authored data and does not separately
+   address contributed solutions. `rupture catalog download-history <dataset>` writes them under
+   `data/raw/comcat_history/`, which git ignores. `manifest.json` there is tracked and records each
+   original cut's query, counts and digests. The command compares a download with them and says when
+   they differ, and a replay refuses a download that is not the recorded cut. The re-cut command for
+   the committed bundles refuses to write a contributed solution.
+
 ## Consequences
 
 - **The first two replays are inconclusive** (`RELEASE_STATUS.md` § Past vintages from ComCat). They
@@ -139,7 +152,11 @@ the mainshock. For later windows it is an upper bound.
 - The protocol catalogues for Türkiye and Nepal still cannot be rebuilt. They merge ISC and GCMT.
   Their replays run on ComCat alone and must not be read against the published protocol scores.
 - ComCat serves histories one event at a time and refuses more than 500 requests in 5 minutes. A
-  region-decade at M ≥ 3 is an hour of paced requests, so the bundles are committed as fixtures.
+  region-decade at M ≥ 3 is an hour of paced requests, so the Türkiye and Nepal bundles are committed
+  as fixtures.
+- **The California figures and the sample's rest on files the repository does not hold.** If ComCat
+  revises any of those records, nobody without the original files can recompute them exactly.
+  The recorded digests then show that the records changed, but not which ones.
 - The California bundle takes events now at M ≥ 2.5, for a replay at M ≥ 3. None of 200 sampled
   events now at M 2.0 to 2.49 ever read 3 or more, so at most about 1.5 % of the 6,185 such events
   could be missing (95 % bound). That check was made once and its sample is not committed.
@@ -155,4 +172,5 @@ the mainshock. For later windows it is an upper bound.
   wrong for California, where the late events are analyst additions, and unproven either way for
   `us` events. Treating them as unpublished keeps to what the stored record says, and the event-code
   count reports how far to trust it.
-- **Call the service at replay time.** Rejected: results would depend on the day they were run.
+- **Call the service at replay time.** Rejected: results would depend on the day they were run. The
+  California download has the same weakness, which is why a replay checks it against the recorded cut.

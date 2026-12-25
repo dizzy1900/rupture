@@ -291,6 +291,20 @@ Replacements are drafted and **not registered**. They pool only windows issued a
 mainshock, distinguish "no effect" from "could not tell", and need ETAS expected rates computed
 without simulation, which does not exist in this tree yet.
 
+### What the repository does not hold
+
+ADR-0072's figures for California and for the random sample were measured on two files that are **not
+in the repository**. Regional networks contributed most of what they hold, and no grant to redistribute
+those solutions was found. `rupture catalog download-history` fetches them (about 520 MB in all), and
+`data/raw/comcat_history/manifest.json` records the original query, counts and digests.
+
+- **The full downloads have not been run through the new command.** Its path is tested offline on
+  committed Nepal records and online on one event. The original files, copied into place, pass every
+  check. Whether ComCat still returns the same 4,009 and 421 records is unknown.
+- **CI no longer checks** the California and sample figures, or the preference rule on events with
+  several contributing networks. Those tests skip, naming the command, unless the files are present.
+- The two scored replays used the Nepal and Türkiye bundles, which are still committed.
+
 ### What limits any replay on this history
 
 - It covers plain ETAS with a constant Mc. Plain ETAS reads an unpublished event as one that never

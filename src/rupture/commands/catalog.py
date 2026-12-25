@@ -252,12 +252,39 @@ def refresh_fixtures(
 def refresh_history_fixtures(
     root: Annotated[Path, typer.Option(help="Repository root.")] = REPO_ROOT,
 ) -> None:
-    """Re-cut the ComCat stored-version bundles (network; about an hour at ComCat's rate limit)."""
+    """Re-cut the committed ComCat stored-version bundles, Türkiye and Nepal (network; 20 minutes).
+
+    The California history and the coverage sample are not committed: see ``download-history``.
+    """
     from rupture.adapters.catalogs.refresh import refresh_comcat_history  # noqa: PLC0415
 
     cache = root / "data" / "raw" / "comcat_history"
     for line in refresh_comcat_history(root / "data" / "fixtures", cache_dir=cache):
         typer.echo(line)
+
+
+@app.command("download-history")
+def download_history(
+    dataset: Annotated[str, typer.Argument(help="california-2018-2019 | coverage-sample")],
+    root: Annotated[Path, typer.Option(help="Repository root.")] = REPO_ROOT,
+) -> None:
+    """Fetch a ComCat history bundle that is not in the repository (network, resumable).
+
+    Prints the source, size and terms, writes under ``data/raw/comcat_history/`` (ignored by git),
+    and says whether the result matches the cut behind the published numbers.
+    """
+    from rupture.adapters._http import FetchError  # noqa: PLC0415
+    from rupture.adapters.catalogs import history_download  # noqa: PLC0415
+
+    names = {f.split(".")[0]: f for f in history_download.DOWNLOADED}
+    if dataset not in names:
+        typer.echo(f"unknown dataset {dataset!r}; one of: {', '.join(names)}", err=True)
+        raise typer.Exit(1)
+    try:
+        history_download.download(root, names[dataset], say=typer.echo)
+    except FetchError as exc:
+        typer.echo(f"download failed: {exc}. Run the command again to resume.", err=True)
+        raise typer.Exit(1) from exc
 
 
 @app.command("snapshot")
