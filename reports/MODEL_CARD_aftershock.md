@@ -126,8 +126,21 @@ Every N-test at +1 h and +1 d **fails**. The +7 d N-tests pass except the Gorkha
 
 | | forecast | outcome |
 |---|---|---|
-| Kahramanmaraş M7.5 doublet, +9 h 07 m | issued at +1 h: P(M ≥ 6.8 within 1 d) = **7.2 %** (lambda 0.075) | occurred; consistent with the Poisson check |
+| Kahramanmaraş M7.5 doublet, +9 h 07 m | issued at +1 h: P(M ≥ 6.8 within 1 d) = **7.2 %** (lambda 0.075) | occurred; ~~consistent with the Poisson check~~ not rejected by a Poisson test |
 | Gorkha M7.3, +17 d | every 30-day window: P(M ≥ 6.8) ≈ **2 %** (lambda 0.016–0.021) | occurred; flagged inconsistent at alpha = 0.05 in all three |
+
+> **Note, 2026-12-24 ([ADR-0082](../docs/adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *Expected and observed counts*: `stands-as-description`. Describes this schedule. No inferential
+>   reading is attached (ADR-0082).
+> - *N-test passes and failures, and the flags in this table*: `verdict-suspended`. Verdict
+>   suspended, not reversed: it rested on a statistic whose error rate is not established here.
+>   Nothing in this note says the opposite holds (ADR-0082). The horizons overlap and contain the
+>   same events; they are one family, not independent confirmations.
+> - *Kahramanmaraş M7.5, "consistent"*: `wording-correction`. Replaced by "not rejected by a Poisson
+>   test".
+> - *Gorkha M7.3, "in all three"*: `wording-correction`. Three overlapping windows that contain the
+>   same event: one observation on a ladder.
 
 Full tables, including every rung and every CSEP test, in `reports/aftershock/`.
 
@@ -146,6 +159,11 @@ Kahramanmaraş does not improve. The day-one figures are sensitive to Mc: post h
 1.0–3.5. See `docs/AFTERSHOCK.md` § 8. Short-term aftershock
 incompleteness pushes the same way, and the Gorkha +1 h and +1 d fits sit on the Omori bound
 `p = 2.0`, decaying the triggered rate away almost immediately.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Ratios*: `stands-as-description`. As above.
+> - *"Gain in N-test passes and magnitude rungs"*: `verdict-suspended`. As above.
 
 A secondary artefact: `mb` → Mw conversion via Scordilis (2006) puts observed magnitudes on a
 0.085-spaced lattice, so the *M*−3 rung of the ladder (M4.8) can disagree sharply with the gridded

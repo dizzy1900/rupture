@@ -108,3 +108,25 @@ power and are untouched by this ADR.
 - **Withhold the Türkiye result until more regions are scored.** Rejected: it survives its own
   correction, and suppressing a result that passes a harder test than it was published under
   would be its own kind of dishonesty. The narrow evidence base is stated instead.
+
+## Note (2026-12-24)
+
+The text above is unchanged. [ADR-0082](0082-inference-under-clustering.md) (proposed) would
+supersede this record in part.
+
+- *Every interval in this record*: `interval-suspended`. Interval and p-value suspended: not shown
+  to hold their nominal level on a schedule of this length and concentration. The point value
+  describes this schedule. See ADR-0082; calibration test CAL-B decides. The block-bootstrap figures
+  are a resampling range, not a confidence interval. Whether any interval holds its level on a
+  schedule in which one window carries most of the targets is not yet tested.
+- *"The only positive result in this repository survives"; "not an artefact of the independence
+  assumption"*: `verdict-suspended`. Verdict suspended, not reversed: it rested on a statistic whose
+  error rate is not established here. Nothing in this note says the opposite holds (ADR-0082).
+- *The withdrawal of "significantly worse" for Nepal's gridded model*: `stands`. No interval now
+  relied on supports the original claim.
+- *Detectable effects, 1.61 and 0.54*: `power-suspended`. Detectable-effect figure suspended with
+  the interval it was derived from (ADR-0082). More likely too small than too large, since the
+  blocks resample a tail seen once. The direction of the finding — that the nulls were weak —
+  stands.
+- *The concentration figures (160 of 217 events; 1.8 and 6.8 effective windows)*: `stands`. They
+  describe the schedule.

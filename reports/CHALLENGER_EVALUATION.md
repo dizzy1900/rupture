@@ -9,6 +9,14 @@ forecasts* than the operational ETAS baseline under the protocol fixed in
 Written 2026-09-03. Covers all three challengers: the neural temporal point process (C1a), the
 gridded deep model (C1b) and the log-linear ensemble. **None is promoted.**
 
+> **Note, 2026-12-24 ([ADR-0082](../docs/adr/0082-inference-under-clustering.md), proposed).** The
+> notes marked ADR-0082 below suspend intervals, p-values, win counts and detectable effects that
+> assume independent events or that have not been shown to allow for clustering. They change no
+> number.
+>
+> - *No challenger did better than ETAS under the rule*: `stands`. This rests on the point estimates
+>   and on a missing region. It does not depend on any suspended interval.
+
 Every figure below is rendered from the committed JSON evidence by
 `uv run python -m rupture.reporting.challenger_plots`
 (`src/rupture/reporting/challenger_plots.py`). That module loads no model, issues no forecast and
@@ -53,6 +61,20 @@ so the comparison is symmetric. They differ from the published baseline of recor
 Paired comparison: Türkiye mean information gain **+0.394 nats per event**, but **1 T-test win in
 10 windows** and **0 W-test wins in 29**. Nepal **−0.346 nats per event**, 1 win in 9, 0 in 22.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Pass rates, in this table and the others in this document*: `stands-as-description`,
+>   `pending-reference`. Describes this schedule. No inferential reading is attached (ADR-0082). To
+>   be examined against simulated reference sets (ADR-0082). This figure stays; a new result will be
+>   printed beside it. Poisson consistency tests (legacy; not a verdict). For a clustered model a
+>   Poisson test can reject a correct forecast and can pass a wrong one, so a pass rate is a
+>   description of this schedule.
+> - *T- and W-test win counts*: `interval-suspended`. Interval and p-value suspended: not shown to
+>   hold their nominal level on a schedule of this length and concentration. The point value
+>   describes this schedule. See ADR-0082; calibration test CAL-B decides. A tally of per-window
+>   tests has no error rate in either direction. "Not a win" stands. In Nepal, "worse than ETAS" is
+>   a statement about the point estimate on this schedule.
+
 **Verdict: not promotable, in either region.** Condition 1 fails on the likelihood test in Türkiye
 and on both the spatial and likelihood tests in Nepal. Condition 2 fails in both: a positive mean
 information gain carried by one window in ten is not a win, it is a heavy tail. Condition 3 is
@@ -91,6 +113,10 @@ Stated as the brief asks — as a *fraction* of apparent skill rather than as a 
 Türkiye fit leak accounts for **63 % of the apparent gain**, and the Nepal fit leak for **181 %**:
 all of it, and the sign as well. The full accounting across all three models is in
 § "What fraction of the apparent skill was leakage" below.
+
+> **Note, 2026-12-24 (ADR-0082).** *Every leakage figure in this section and in § "What fraction of
+> the apparent skill was leakage"*: `stands-as-description`. Specific to this schedule. The size of
+> the leakage effect on another schedule is not estimated.
 
 ## C1b — gridded deep model, and the ensemble
 
@@ -147,9 +173,37 @@ Every minimum-detectable-effect figure derived from the fourth column is corresp
 optimistic: under the widest block interval Türkiye's ensemble needs 0.355 nats/event rather than
 0.087, and Türkiye's gridded null could only have found 1.61 rather than 0.456.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Türkiye ensemble, point gain +0.335*: `stands-as-description`, `pending-reference`. As above.
+> - *Both interval columns, and "W-test agrees"*: `interval-suspended`. The block-bootstrap figures
+>   are a resampling range, not a confidence interval. Whether any interval holds its level on a
+>   schedule in which one window carries most of the targets is not yet tested.
+> - *The ensemble's result "survives" and "is not an artefact of the independence assumption"*:
+>   `verdict-suspended`. Verdict suspended, not reversed: it rested on a statistic whose error rate
+>   is not established here. Nothing in this note says the opposite holds (ADR-0082).
+> - *Nepal gridded: the withdrawal of "significantly worse"*: `stands`. No interval now relied on
+>   supports the original claim.
+> - *Türkiye gridded and Nepal ensemble nulls*: `stands-as-description`. A null is not evidence that
+>   the two forecasts are equal. Its power is not established.
+> - *Detectable effects, from either column*: `power-suspended`. Detectable-effect figure suspended
+>   with the interval it was derived from (ADR-0082). More likely too small than too large, since
+>   the blocks resample a tail seen once. The direction of the finding — that the nulls were weak —
+>   stands.
+
 **Verdict: neither is promoted.** The gridded model fails both conditions in both regions. The
 ensemble meets both conditions in Türkiye and only there; the rule requires two of three regions,
 and Nepal is a loss.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *"Meets both conditions in Türkiye"*: `verdict-suspended`. Conditions 1 and 2 were evaluated
+>   with statistics whose error rates are not established for this schedule. No calibrated rule for
+>   preferring one forecast to another exists yet (INFERENCE_DESIGN § 5.3), so this is neither
+>   confirmed nor reversed. The ensemble has no declared count law.
+> - *Neither model passes the rule*: `stands`. This rests on the point estimates and on a missing
+>   region. It does not depend on any suspended interval. No new promotion verdict is issued under
+>   these statistics (ADR-0082, decision 12).
 
 ## The schedule, window by window
 
@@ -201,6 +255,16 @@ received the most scrutiny, not the least. Four checks were run against it:
 And the honest characterisation of what was won: the gain is a **calibration correction to a
 baseline that over-forecasts aftershock totals by two to six times**, not new information about
 where or when earthquakes occur. That is worth having and it is not a discovery.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *"Two to six times", and the gain as a calibration correction*: `stands-as-description`,
+>   `pending-reference`. The ratio of observed to expected totals is a description. It is not
+>   evidence that either forecast's count distribution is right.
+> - *"Is the interval trustworthy? No"*: `interval-suspended`. The earlier advice to read the sign
+>   is also withdrawn as an inference: the sign describes this schedule.
+> - *+0.528 with the Kahramanmaraş window removed*: `stands-as-description`. It is a sensitivity
+>   description, not a test.
 
 **No leaky variant of the ensemble was run.** The leak figure that sits next to this schedule —
 **+2.16 nats per event** in Türkiye, about 6.4 times the largest honest gain anywhere in this
@@ -274,6 +338,10 @@ The reason this is the most useful number in the project is that it is the one t
 generalises. The challengers' scores are about these models, these regions and these 55 windows. The
 fraction above is about what a leaked evaluation would have told you, and nothing in it is specific
 to a neural network.
+
+> **Note, 2026-12-24 (ADR-0082).** *"The one thing here that generalises"*: `stands-as-description`.
+> Specific to this schedule. The size of the leakage effect on another schedule is not estimated.
+> What carries over is the direction: a fit that sees its test windows can manufacture skill.
 
 ## What a reader should take from this
 

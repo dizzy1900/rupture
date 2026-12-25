@@ -85,3 +85,12 @@ own output where the gate can see them. Do not approximate any of them.
   the protocol was written in advance to prevent.
 - **Say nothing and let the absence speak.** Rejected. An absence in a report reads as a result
   that was too dull to mention.
+
+## Note (2026-12-24)
+
+The text above is unchanged. See [ADR-0082](0082-inference-under-clustering.md) (proposed).
+
+- *"A Californian pass would promote it"*: `verdict-suspended`. Verdict suspended, not reversed: it
+  rested on a statistic whose error rate is not established here. Nothing in this note says the
+  opposite holds (ADR-0082). Its Türkiye half rests on a suspended interval. No new promotion
+  verdict is issued under these statistics (ADR-0082, decision 12).

@@ -564,6 +564,24 @@ windows in 2 of 3 regions at α = 0.05. That interval assumes independent events
 assumption for a clustered catalogue, and replacing it with a block bootstrap is a first task in
 CONTRIBUTING Path A.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *"Not promoted"*: `stands`. This rests on the point estimates and on a missing region. It does
+>   not depend on any suspended interval.
+> - *Win counts*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+>   nominal level on a schedule of this length and concentration. The point value describes this
+>   schedule. See ADR-0082; calibration test CAL-B decides. A tally of per-window tests has no error
+>   rate in either direction. "Not a win" stands. In Nepal, "worse than ETAS" is a statement about
+>   the point estimate on this schedule.
+> - *Türkiye ensemble gain*: `stands-as-description`, `pending-reference`. Describes this schedule.
+>   No inferential reading is attached (ADR-0082). To be examined against simulated reference sets
+>   (ADR-0082). This figure stays; a new result will be printed beside it. One 30-day window holds
+>   160 of the 217 target events.
+> - *Its interval, and the block bootstrap named as the remedy*: `interval-suspended`. The bootstrap
+>   was built (ADR-0065). The block-bootstrap figures are a resampling range, not a confidence
+>   interval. Whether any interval holds its level on a schedule in which one window carries most of
+>   the targets is not yet tested.
+
 **What Rupture builds.** A magnitude-marked, long-memory spatio-temporal model — summed-kernel or
 full-history attention — with a neural non-stationary background and an explicit Mc(x, t) input from
 T2, scored by paired information gain against **both** ETAS and ETAS-I with block-bootstrap
@@ -1203,6 +1221,14 @@ it in the four cases where a leaked model had anything to lose — on Nepal, a �
 +0.429 apparent win, which is the sign as well as the magnitude. The pessimistic reading of that is
 not that the models were bad; it is that this is what the honest version of the result looks like,
 every time, and the roadmap is a plan to obtain more of them at greater cost.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *"No challenger was promoted"*: `stands`. As above.
+> - *The gain and its interval*: `stands-as-description`, `interval-suspended`. See the note under
+>   T5.
+> - *Leakage figures*: `stands-as-description`. Specific to this schedule. The size of the leakage
+>   effect on another schedule is not estimated.
 
 *What would confirm it.* T5 finishing with ETAS-I absorbing every gain, which would make the
 Prompt-2 result the general case rather than a first attempt.

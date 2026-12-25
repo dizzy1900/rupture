@@ -206,6 +206,11 @@ gain *loss* on Nepal into a **+0.429** apparent win — a 181 % swing that chang
 timestamp leaks, which the current controls do catch. Latency leaks run in the same direction and no
 current control fires on them.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).** *The leakage
+> figures, here and in the failure-mode table*: `stands-as-description`. Describes this schedule. No
+> inferential reading is attached (ADR-0082). Specific to this schedule. The size of the leakage
+> effect on another schedule is not estimated.
+
 **State of this claim: hypothesis, untested.** Nobody has measured the size of the latency effect,
 including us. The review's opening #1 states the hypothesis as "at least one published result will
 lose significance when replayed on the data that was actually available" and gives it a failure

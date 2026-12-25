@@ -1,7 +1,8 @@
 # RELEASE_STATUS
 
 This ledger says what actually ran, and under-claims by
-design. Last updated 2026-09-10.
+design. Last updated 2026-09-10; notes on suspended intervals, p-values and power figures added
+2026-12-24 (every one is listed in `reports/inference/ANNOTATIONS.md`).
 
 **Phase:** Prompt 1 (foundations) and Prompt 2 (challengers, loss, cascades) both complete. The
 project was re-aimed at earthquake prediction on 2026-09-04; **that re-aim changed documents and
@@ -113,6 +114,18 @@ targets in both columns:
 | trivial rule vs uniform, **pooled over six windows** | 0.341 | 1 | 0.22 | 0.999 | 1.99 |
 | trivial rule vs fitted ETAS, **pooled over six windows** | 0.338 | 1 | 0.049 | 1 | 1.34 |
 | ETAS read as its own alarm, pooled | 0.029 | 1 | — | — | — |
+
+> **Note, 2026-12-24 ([ADR-0082](docs/adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *p-values*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+>   nominal level on a schedule of this length and concentration. The point value describes this
+>   schedule. See ADR-0082; calibration test CAL-B decides.
+> - *The contrast in* G *and in area skill between the two references*: `stands-as-description`.
+>   Describes this schedule. No inferential reading is attached (ADR-0082).
+> - *Minimum detectable* G*, the whole column, and "a powered null" with* G *= 1.34 below*:
+>   `power-withdrawn`. Power figure withdrawn: it treats target events as independent, and events in
+>   a sequence are not (ADR-0082). The null itself stands. "Powered" is withdrawn: the calculation
+>   treats targets as independent.
 
 Three things in that table are worth more than the headline.
 
@@ -263,6 +276,29 @@ Nepal's 66 events are worth 6.8.
   than 0.339.
 - **No promotion decision moves.** Nothing was promoted before and nothing is now.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Türkiye ensemble, point gain*: `stands-as-description`, `pending-reference`. To be examined
+>   against simulated reference sets (ADR-0082). This figure stays; a new result will be printed
+>   beside it.
+> - *Its Student-t interval and block-bootstrap figures, and those of the other three rows*:
+>   `interval-suspended`. The block-bootstrap figures are a resampling range, not a confidence
+>   interval. Whether any interval holds its level on a schedule in which one window carries most of
+>   the targets is not yet tested.
+> - *"Survives" at every block length*: `verdict-suspended`. Verdict suspended, not reversed: it
+>   rested on a statistic whose error rate is not established here. Nothing in this note says the
+>   opposite holds (ADR-0082).
+> - *Withdrawal of "significantly worse" for Nepal's gridded model*: `stands`. No interval now
+>   relied on supports the original claim.
+> - *Nepal ensemble null, Türkiye gridded null*: `stands-as-description`. A null is not evidence
+>   that the two forecasts are equal. Its power is not established.
+> - *Detectable effects, 0.456 to 1.61 and 0.339 to 0.54*: `power-suspended`. Detectable-effect
+>   figure suspended with the interval it was derived from (ADR-0082). More likely too small than
+>   too large, since the blocks resample a tail seen once. The direction of the finding — that the
+>   nulls were weak — stands.
+> - *No promotion decision moves*: `stands`. This rests on the point estimates and on a missing
+>   region. It does not depend on any suspended interval.
+
 **A defect in the power retrofit, found and fixed here.** `scoring/evidence.py` read
 `target_events` from `pooled_information_gain` (198 on Türkiye) while taking the interval from
 `pooled_paired_test` (217). They are different published quantities. The minimum detectable effect
@@ -399,6 +435,13 @@ rerun and matched the committed counts exactly. `docs/AFTERSHOCK.md` § 8 propos
 default for the first day only after a pre-registered test on unseen sequences; no such test
 exists.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Observed/expected ratios*: `stands-as-description`. As above.
+> - *N-test passes and "consistent" rungs, under either rate model*: `verdict-suspended`. Read
+>   "consistent" as "not rejected by a Poisson test". The horizons overlap and contain the same
+>   events; they are one family, not independent confirmations.
+
 A rescaled grid now also carries honest provenance: review found `rescaled_to_total` returning
 Reasenberg–Jones counts under ETAS's `model_id` and ETAS's `parameter_snapshot_hash` — the hash the
 schedule's leakage check compares — via a `model_copy` that skipped validation. It now rebuilds a
@@ -488,6 +531,11 @@ coefficients do not affect the ranking, so the logistic itself was not tested. *
 detectable gain are not bounds**: they assume independent targets, and 48 of Gorkha's 65 fall at or
 after the 12 May M7.3. That weakens the nulls as much as it would a pass, so neither should be read as
 ruling out G = 2.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *The two power rows*: `power-withdrawn`. The nulls themselves stand.
+> - *p(G) and the p-value against random alarms*: `interval-suspended`. As above.
 
 - **Possible leakage.** One Gorkha anchor, `us20002bi4`, is nearest to 13 of the 30 alarmed cells, and
   the earliest version ComCat retains is dated 18 days after issue. Not rescored without it.
@@ -581,6 +629,10 @@ Baseline scores (`docs/BASELINE_RESULTS.md`): Nepal N 0.93 / M 0.95 / S 0.73 / L
 55 windows; Türkiye 0.91 / 0.93 / 0.69 / 0.90 / 0.86 over 55; California 6 windows, all passed.
 A pass means a test did not reject at α = 0.05. It is not a skill claim.
 
+> **Note, 2026-12-24 (ADR-0082).** *Pass rates*: `stands-as-description`, `pending-reference`.
+> Poisson consistency tests (legacy; not a verdict). For a clustered model a Poisson test can reject
+> a correct forecast and can pass a wrong one, so a pass rate is a description of this schedule.
+
 ## Prompt 2 — challengers, loss, cascades
 
 | Component | Maturity | What actually ran |
@@ -597,6 +649,15 @@ A pass means a test did not reject at α = 0.05. It is not a skill claim.
 | C4 aftershock service | validated | Gorkha and Kahramanmaraş at +1 h, +1 d, +7 d. **Under-forecasts the first day 3–12×** |
 | Gates | validated | **13 gates** (`registry.GATES`): nine after the `language` gate was removed on 2026-09-04, plus `alarm` (ADR-0063), `asof` (ADR-0064), `prereg` (ADR-0056) and `observe` (ADR-0067), all in the CI offline job; the timings below were measured when there were ten and have not been re-measured. `make validate-rupture` is green in 1 min 38 s to 2 min 51 s on an arm64 laptop, with `validate-hazard` **SKIPPED** for the printed reason (amd64-only image on an arm64 host) and the rest PASSED; `promote` refuses without a named approver. Twelve run in the CI offline job on every push and pull request, alongside `make underwriting-check`; `validate-hazard` runs in the Docker job on `main`. A CI step compares the workflow's gate list against `GATES` and fails if a gate is registered without one. **`validate-risk` does not start OpenQuake** — it checks rupture's native GSIMs against OpenQuake's own committed expected values instead (ADR-0020), because the container is amd64-only and gates must run offline from a fresh clone. A reader of the brief expecting "OpenQuake runs" inside the risk gate should read that as satisfied only by `validate-hazard`, in CI |
 | Evidence and figures | validated | `reports/CHALLENGER_EVALUATION.md` carries six figures — per-window information gain, cumulative pass rates, and honest-against-leaked — rendered from the committed schedule JSON by `python -m rupture.reporting.challenger_plots`, which loads no model and issues no forecast |
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Türkiye ensemble gain, +0.335*: `stands-as-description`. One 30-day window holds 160 of the 217
+>   target events. See the note in § Clustering.
+> - *No challenger was promoted*: `stands`. As above.
+> - *Leakage figures*: `stands-as-description`. Specific to this schedule. The size of the leakage
+>   effect on another schedule is not estimated.
+> - *Aftershock under-forecast, 3–12×*: `stands-as-description`. As above.
 
 ## Known gaps
 
@@ -633,7 +694,7 @@ each of these belongs to a file another owner is editing:
   | türkiye / ensemble-loglinear | **+0.3354** | significant | **0.0866** — 3.9x the detectable effect |
   | türkiye / gridded-convlstm | +0.0587 | null | 0.4564 |
   | nepal / ensemble-loglinear | −0.0789 | null | 0.3390 |
-  | nepal / gridded-convlstm | −0.6215 | significant, and **worse** than ETAS | 0.6132 |
+  | nepal / gridded-convlstm | −0.6215 | ~~significant, and **worse** than ETAS~~ the point estimate is lower; no significance is claimed | 0.6132 |
 
   Three things follow. **The one metric ever beaten here is comfortably powered** — the Türkiye
   ensemble's gain is nearly four times the smallest effect its own test could have found, which
@@ -652,12 +713,31 @@ each of these belongs to a file another owner is editing:
   larger than the table says. A block bootstrap would fix the intervals and these together and is
   not built.
 
+  > **Note, 2026-12-24 (ADR-0082).**
+  >
+  > - *Nepal gridded row, and "significant* in the wrong direction*"*: `wording-correction`. The
+  >   struck-through wording was withdrawn on 2026-09-10 (§ Clustering) and had been left here. The
+  >   point estimate is lower; no significance is claimed.
+  > - *"Significant" for the Türkiye ensemble*: `interval-suspended`. As above.
+  > - *Every detectable effect in the table, and "3.9x"*: `power-suspended`. "Comfortably powered"
+  >   is suspended with the figure. Whether the comparison had power is not known until
+  >   history-conditional power is computed (INFERENCE_DESIGN § 7).
+  > - *"A block bootstrap would fix the intervals ... is not built"*: `wording-correction`. It was
+  >   built on 2026-09-10 (ADR-0065). It gives a resampling range, and has not been shown to fix
+  >   either the intervals or these figures.
+
 The scientific gaps, unchanged by the re-aim:
 
 - **No challenger was promoted.** The one metric beaten (Türkiye ensemble information gain)
   corrects a baseline over-forecast rather than adding information.
   `reports/CHALLENGER_EVALUATION.md` has the evidence. **The independence assumption in its
   interval was tested on 2026-09-10 and the result survived** — see § Clustering.
+
+  > **Note, 2026-12-24 (ADR-0082).**
+  >
+  > - *No challenger was promoted*: `stands`. As above.
+  > - *"The result survived"*: `verdict-suspended`. See the note in § Clustering.
+
 - **The loss numbers are not underwriting-grade.** 27 % of the loss rests on fragility functions
   with no published source; all component value shares are assumed; the replacement-value interval
   is judgement. The central cost figure is sourced (IRENA 2024).

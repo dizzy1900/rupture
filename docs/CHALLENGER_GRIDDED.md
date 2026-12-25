@@ -150,6 +150,10 @@ the N-test and the L-test to the baseline in both regions, and its pooled inform
 ETAS is negative in `nepal-himalaya` and indistinguishable from zero in `turkiye-eaf`. That is the
 expected outcome and it is reported here without softening.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).** *This
+> headline*: `stands`. Condition 1 fails in both regions on the pass rates as counted, which is
+> enough on its own. No suspended interval is needed.
+
 ### Pass rates, 30-day horizon, 55 windows per region
 
 | Region | Model | N | M | S | L | CL |
@@ -167,6 +171,19 @@ The shape is consistent across both regions: the challenger **wins the spatial t
 historical field is a better guess at where the next month's events fall than a smoothed ETAS
 background — and **loses the likelihood test**, because it has no way to raise the rate where a
 sequence is already running.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Pass rates, and "wins the spatial test" as a count*: `stands-as-description`,
+>   `pending-reference`. Describes this schedule. No inferential reading is attached (ADR-0082). To
+>   be examined against simulated reference sets (ADR-0082). This figure stays; a new result will be
+>   printed beside it. Poisson consistency tests (legacy; not a verdict). For a clustered model a
+>   Poisson test can reject a correct forecast and can pass a wrong one, so a pass rate is a
+>   description of this schedule.
+> - *Why it wins the spatial test*: `verdict-suspended`. Verdict suspended, not reversed: it rested
+>   on a statistic whose error rate is not established here. Nothing in this note says the opposite
+>   holds (ADR-0082). The stated cause is a hypothesis. The Poisson spatial test does not separate a
+>   spatial misfit from clustering.
 
 ### Paired comparison against ETAS
 
@@ -193,6 +210,20 @@ that had assigned a very low rate to the cells the sequence started in. Remove t
 the challenger's gain is **-1.19 per event** [-2.07, -0.31]. In the aftershock windows that
 follow, where ETAS is doing the thing ETAS is for, the challenger loses heavily.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Full-schedule gains, both regions*: `stands-as-description`. A null is not evidence that the
+>   two forecasts are equal. Its power is not established.
+> - *Every interval,* t *and p-value here, the leave-one-out table included*: `interval-suspended`.
+>   Interval and p-value suspended: not shown to hold their nominal level on a schedule of this
+>   length and concentration. The point value describes this schedule. See ADR-0082; calibration
+>   test CAL-B decides.
+> - *T- and W-test win counts*: `interval-suspended`. A tally of per-window tests has no error rate
+>   in either direction.
+> - *-1.19, "loses heavily"*: `stands-as-description`. "Loses heavily" describes the point estimate
+>   with one window left out. It is a sensitivity description, not a test. The mechanism, that this
+>   model does not respond to a sequence, stands.
+
 | Region | total gain (nats) | largest window | its share | its targets | pooled gain per event without it |
 |---|---|---|---|---|---|
 | `nepal-himalaya` | -41.0 | 2025-01-15 | 0.40x | 4 | -0.395 [-0.822, +0.032] |
@@ -214,6 +245,14 @@ Protocol § 10, applied:
   challenger to *beat* ETAS and it does not either way — but the claim about the sign of the
   upper bound was resting on an assumption the data violates. `rupture alarm clustering`
   recomputes it.
+
+  > **Note, 2026-12-24 (ADR-0082).**
+  >
+  > - *The withdrawal of "significantly worse"*: `stands`. No interval now relied on supports the
+  >   original claim.
+  > - *The block-bootstrap interval that prompted it*: `interval-suspended`. It is a resampling
+  >   range, not a confidence interval.
+
 - `turkiye-eaf`: condition 1 **not met** (N 0.89 < 0.91, L 0.69 < 0.90); condition 2 **not met**
   (interval spans zero). Not promotable here.
 - `california`: **not run**, and not runnable to a pass as things stand: condition 1 compares pass
@@ -314,6 +353,9 @@ rewritten so the guard that exists to stop this can be stepped over deliberately
 In `turkiye-eaf` leakage buys 2.16 nats per event of apparent skill — about six times the largest
 honest gain anything in this work achieved. That is the number to hold in mind when reading any
 challenger result, here or elsewhere, whose leakage discipline is not stated.
+
+> **Note, 2026-12-24 (ADR-0082).** *The leaky ablation*: `stands-as-description`. Specific to this
+> schedule. The size of the leakage effect on another schedule is not estimated.
 
 ### Cross-check
 

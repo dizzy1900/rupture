@@ -12,9 +12,29 @@ and its mean information gain is **+0.39 nats per event** but carried by one win
 where the paired test is defined, with the W-test losing all 29. Neither region satisfies protocol
 § 10, and `california` could not be fitted at all (see § 3), so condition 3 is unreachable.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *Not promoted*: `stands`. This rests on the point estimates and on a missing region. It does not
+>   depend on any suspended interval.
+> - *Pass rates here and in § 6*: `stands-as-description`, `pending-reference`. Describes this
+>   schedule. No inferential reading is attached (ADR-0082). To be examined against simulated
+>   reference sets (ADR-0082). This figure stays; a new result will be printed beside it. Poisson
+>   consistency tests (legacy; not a verdict). For a clustered model a Poisson test can reject a
+>   correct forecast and can pass a wrong one, so a pass rate is a description of this schedule.
+> - *Win counts here and in § 6*: `interval-suspended`. Interval and p-value suspended: not shown to
+>   hold their nominal level on a schedule of this length and concentration. The point value
+>   describes this schedule. See ADR-0082; calibration test CAL-B decides. A tally of per-window
+>   tests has no error rate in either direction. "Not a win" stands. In Nepal, "worse than ETAS" is
+>   a statement about the point estimate on this schedule.
+
 The result matches the published prior: EarthquakeNPP benchmarks five neural point processes
 against this same ETAS implementation and finds none of them ahead, with the gap concentrated in
 the spatial component. That is where this model loses too.
+
+> **Note, 2026-12-24 (ADR-0082).** *Where it loses, and why (§ 8, isotropic triggering)*:
+> `verdict-suspended`. Verdict suspended, not reversed: it rested on a statistic whose error rate is
+> not established here. Nothing in this note says the opposite holds (ADR-0082). The stated cause is
+> a hypothesis. The Poisson spatial test does not separate a spatial misfit from clustering.
 
 **The number the ablation exists to produce:** fitting the parameters on the whole catalogue —
 target windows included — buys **+0.68 nats per target event** on `turkiye-eaf` and **+0.77** on
@@ -22,6 +42,9 @@ target windows included — buys **+0.68 nats per target event** on `turkiye-eaf
 0.35 nats per event appears to beat it by 0.43, and its S-test pass rate rises from below the
 baseline's to well above it. That is what the leakage rules of ADR-0022 are worth here, and it is
 enough to have turned this negative result into a positive one. § 7.
+
+> **Note, 2026-12-24 (ADR-0082).** *Leakage figures here and in § 7*: `stands-as-description`.
+> Specific to this schedule. The size of the leakage effect on another schedule is not estimated.
 
 ---
 
@@ -332,6 +355,10 @@ observed 12; 3.9 against 8.4 observed 7; 2.0 against 5.2 observed 5). Against th
 the challenger's N-test is the better calibrated of the two — which is why it passes N more often —
 while ETAS's higher rates place probability better where events actually fall, which is why ETAS
 wins L. Lower `alpha` is the mechanism: the challenger under-weights the M7.8 as a trigger.
+
+> **Note, 2026-12-24 (ADR-0082).** *Expected against observed totals; "the better calibrated of the
+> two"*: `stands-as-description`, `pending-reference`. The ratio of observed to expected totals is a
+> description. It is not evidence that either forecast's count distribution is right.
 
 ### Promotion verdict
 

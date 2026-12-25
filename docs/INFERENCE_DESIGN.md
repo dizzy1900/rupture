@@ -843,6 +843,9 @@ shown to hold their level, and CAL-B is the test that would show either.
 commissioned on; the annotations are proposals for the owners of those documents. Nothing below
 has been applied, and no figure is restated.
 
+> **Note, 2026-12-24.** The annotations have since been applied. `reports/inference/ANNOTATIONS.md`
+> lists each one. No figure was restated, and the gate of rule 4 is not built.
+
 | Claim (locations as in the inventory) | Labels | Proposed wording, in addition to the fixed wording |
 |---|---|---|
 | Türkiye ensemble gain: Student-t interval, t statistic, W-test agreement, "survives" at every block length | point gain `stands-as-description`; interval, t and W `interval-suspended`; "survives" `verdict-suspended`; `pending-reference` | "The block-bootstrap figures are a resampling range, not a confidence interval. Whether any interval holds its level on a schedule in which one window carries most of the targets is not yet tested." |

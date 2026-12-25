@@ -1171,6 +1171,25 @@ authority; this is the orientation.
   pass rate from 12/22 to 18/22. On Türkiye the same leak barely moves pass rates while nearly
   tripling information gain, so neither diagnostic catches it alone.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *Spatial test "weakest", as a count*: `stands-as-description`, `pending-reference`. Describes
+>   this schedule. No inferential reading is attached (ADR-0082). To be examined against simulated
+>   reference sets (ADR-0082). This figure stays; a new result will be printed beside it.
+> - *"Where a uniform-background ETAS is expected to lose"*: `verdict-suspended`. Verdict suspended,
+>   not reversed: it rested on a statistic whose error rate is not established here. Nothing in this
+>   note says the opposite holds (ADR-0082). The stated cause is a hypothesis. The Poisson spatial
+>   test does not separate a spatial misfit from clustering.
+> - *"No challenger beat ETAS"*: `stands`. This rests on the point estimates and on a missing
+>   region. It does not depend on any suspended interval.
+> - *Win counts*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+>   nominal level on a schedule of this length and concentration. The point value describes this
+>   schedule. See ADR-0082; calibration test CAL-B decides. A tally of per-window tests has no error
+>   rate in either direction. "Not a win" stands. In Nepal, "worse than ETAS" is a statement about
+>   the point estimate on this schedule.
+> - *Leakage figures*: `stands-as-description`. Specific to this schedule. The size of the leakage
+>   effect on another schedule is not estimated.
+
 **Where this repository sits relative to the map.** Its evaluation discipline is ahead of most of the
 machine-learning literature surveyed here and behind CSEP in exactly two respects: it is
 pseudo-prospective rather than prospective, and it is not containerised for third-party
