@@ -285,6 +285,31 @@ that should fail.
   score can absorb the shortfall through the Omori `c`. This is a property of the curve, which is
   not this ADR's to accept.
 
+## Cost
+
+One exact pass of E1 over ComCat_25 rows before 1998-01-01, single thread, on a shared laptop. These
+are the only real rows the engine has read. Parameters and curve were declared for timing (the
+Helmstetter curve, no fit), and no score, rate or compensator was printed or kept as a result.
+
+| | |
+|---|---|
+| Rows; sources; targets; level pieces | 55,633; 54,333; 39,511; 197,319 |
+| Processor time, whole pass including kernel mass and start-up | 277 s |
+| Wall time inside the engine, machine heavily loaded | 64 s kernel mass + 293 s sums |
+| Peak memory | 0.17 GB |
+| Calls | 2, resumed from a checkpoint |
+
+The limit set beforehand was one call of at most 240 s and 2 GB, or a split into resumable calls each
+within 5 minutes. **One call does not meet 240 s; the split does**, except that the first call, given
+a 200 s budget for the sums, took 397 s of wall time under load for 202 s of processor time. That a
+resumed pass returns the same bits is asserted on SYNTHETIC catalogues, not on this one. A polish of
+300 such passes would take about 23 processor hours per model, so fitting needs the fast path and
+gradients that are not built.
+
+The kernel mass was also checked at 200 of these source positions, 50 of them within 5 km of the
+boundary of the benchmark's own polygon: largest error against brute force 8.5e-8 (limit 1e-6),
+and doubling the quadrature moves `Σκ·P` by 1.7e-12 relative (limit 1e-8).
+
 ## Objections raised against the specification, and how each was settled
 
 | | Objection | Settled by |
@@ -305,8 +330,8 @@ that should fail.
 - **No fast path.** `mode="fast"` raises. Every number comes from the exact pass, so the
   fast-against-reference check has nothing to compare.
 - **No analytic gradients.**
-- **No score of any real catalogue**, in-sample or otherwise. The validation period, 1998–2007,
-  was not read.
+- **No score of any real catalogue**, in-sample or otherwise; training rows were read for § Cost
+  only. The validation period, 1998–2007, was not read.
 - **The random-productivity model** is out of scope and absent.
 
 ## Consequences
