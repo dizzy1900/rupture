@@ -102,3 +102,18 @@ def test_neighbourhood_counts_and_unknown_reason() -> None:
     with pytest.raises(ValueError, match="cannot carry an unknown_reason"):
         _cell(unknown_reason=UnknownMcReason.TOO_FEW_EVENTS)
     assert _cell(mc=None, unknown_reason=UnknownMcReason.AT_CATALOGUE_FLOOR).mc is None
+
+
+@pytest.mark.parametrize("size", [0.1, 0.25, 0.5])
+def test_cells_meet_without_gap_or_overlap(size: float) -> None:
+    """Corners such as 3 * 0.1 are not exact in floating point; a corner opens its own cell."""
+    lons = [round(k * size, 6) for k in range(-12, 12)]
+    field = _field(tuple(_cell(lon=lon, lat=35.0) for lon in lons), cell_size_deg=size)
+    for k, lon in enumerate(lons, start=-12):
+        for asked in (lon, k * size, lon + size / 2):
+            cell = field.cell_at(asked, 35.0)
+            assert cell is not None
+            assert cell.lon == lon
+    assert field.cell_at(12 * size, 35.0) is None
+    assert field.cell_at(0.0, 35.0 + size) is None
+    assert field.cell_at(0.0, 34.999) is None

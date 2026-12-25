@@ -87,14 +87,6 @@ def test_unknown_background_stays_unknown_even_when_the_curve_has_a_value() -> N
     assert xt.at(10.0, 10.0, SHOCK).mc is None
 
 
-def test_cells_meet_without_gap_or_overlap() -> None:
-    xt = CompletenessXT(field=_field())
-    shared_edge = xt.cell_at(-117.5, 35.5)
-    assert shared_edge is not None
-    assert shared_edge.lon == -117.5
-    assert xt.cell_at(-117.0 + 0.5, 35.5) is None
-
-
 def test_a_scalar_in_disguise_is_refused() -> None:
     with pytest.raises(ValueError, match="is_scalar_only"):
         CompletenessXT(field=_field(is_scalar_only=True))

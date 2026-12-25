@@ -1,4 +1,4 @@
-"""One great-circle distance, longitude first in the domain and latitude first in the aftershock API."""
+"""One great-circle distance, whichever argument order the caller uses."""
 
 from __future__ import annotations
 

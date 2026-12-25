@@ -336,13 +336,12 @@ def _california_background(
     field = estimate_completeness_field(
         cat, window_start=start, window_end=end, area=CALIFORNIA, config=DENSE
     )
-    lookup = {(c.lon, c.lat): c.mc for c in field.cells}
     seen = [
-        (e.mw, lookup.get((e.longitude // 0.5 * 0.5, e.latitude // 0.5 * 0.5)))
+        (e.mw, field.cell_at(e.longitude, e.latitude))
         for e in cat.events
         if e.mw is not None and e.mw >= 0.55
     ]
-    known = [(m, mc) for m, mc in seen if mc is not None]
+    known = [(m, cell.mc) for m, cell in seen if cell is not None and cell.mc is not None]
     model = fit_magnitude_model(
         bin_magnitudes([m for m, _ in known]), np.array([mc for _, mc in known]), lowest_bin=0.6
     )
@@ -470,8 +469,6 @@ def aki_above_field(name: str) -> dict[str, Any]:
     field = estimate_completeness_field(
         cat, window_start=c.early_start, window_end=c.split, area=c.bbox, config=c.config
     )
-    lookup = {(x.lon, x.lat): x.mc for x in field.cells}
-    size = field.cell_size_deg
     out = {}
     for label, part in (
         ("early", cat.between(c.early_start, c.split)),
@@ -480,12 +477,12 @@ def aki_above_field(name: str) -> dict[str, Any]:
         for margin in (0.0, 0.2):
             above = []
             for e in part.events:
-                mc = lookup.get((e.longitude // size * size, e.latitude // size * size))
-                if e.mw is None or mc is None:
+                cell = field.cell_at(e.longitude, e.latitude)
+                if e.mw is None or cell is None or cell.mc is None:
                     continue
                 m = float(bin_magnitudes([e.mw])[0])
-                if m >= mc + margin - 0.05:
-                    above.append(m - mc - margin)
+                if m >= cell.mc + margin - 0.05:
+                    above.append(m - cell.mc - margin)
             b, sigma, n = b_value_aki(np.array(above), 0.0)
             out[f"{label}_mc_plus_{margin}"] = {"b": round(b, 3), "sigma": round(sigma, 3), "n": n}
     return out

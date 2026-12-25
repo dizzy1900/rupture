@@ -52,7 +52,7 @@ from pydantic import Field, model_validator
 
 from rupture.domain.common import RuptureModel, UTCDatetime
 from rupture.domain.completeness import HELMSTETTER_2006, StaiCoefficients
-from rupture.domain.completeness_field import CompletenessCell, CompletenessField
+from rupture.domain.completeness_field import CompletenessField
 from rupture.domain.event import Event, EventType
 from rupture.domain.geodesy import great_circle_km
 
@@ -154,18 +154,6 @@ class CompletenessXT(RuptureModel):
             raise ValueError(msg)
         return self
 
-    def cell_at(self, longitude: float, latitude: float) -> CompletenessCell | None:
-        """The background cell containing a point (cells are half-open), or None off the grid."""
-        size = self.field.cell_size_deg
-        for cell in self.field.cells:
-            # rounding makes adjacent cells meet exactly: neither a gap nor a double hit
-            if (
-                0.0 <= round(longitude - cell.lon, 9) < size
-                and 0.0 <= round(latitude - cell.lat, 9) < size
-            ):
-                return cell
-        return None
-
     def at(self, longitude: float, latitude: float, time: datetime) -> CompletenessAt:
         """Mc at one place and instant. Refuses any instant before the field's window ends."""
         if time.tzinfo is None:
@@ -177,7 +165,7 @@ class CompletenessXT(RuptureModel):
                 f"cannot be used at {time.isoformat()}: that would read the future"
             )
             raise CompletenessLeakageError(msg)
-        cell = self.cell_at(longitude, latitude)
+        cell = self.field.cell_at(longitude, latitude)
         background = cell.mc if cell is not None else None
         stai, trigger_id = self._stai(longitude, latitude, time)
         if cell is None or background is None:

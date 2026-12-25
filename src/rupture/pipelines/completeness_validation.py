@@ -54,6 +54,8 @@ from rupture.domain.completeness_xt import CompletenessXT
 from rupture.pipelines.completeness import bin_magnitudes
 
 FloatArray = NDArray[np.float64]
+Origin = tuple[float, float]
+"""``(lon, lat)`` of a cell's south-west corner, which identifies it within its field."""
 MAX_MAGNITUDE = 9.0
 SYNTHETIC_START = datetime(2000, 1, 1, tzinfo=UTC)
 
@@ -346,19 +348,20 @@ def heldout_magnitude_score(
     rng = np.random.default_rng(seed)
     early = _usable(catalog.between(field.window_start, field.window_end), lowest_bin)
     late = _usable(catalog.between(field.window_end, later_end), lowest_bin)
-    values = _cell_values(field)
 
-    def known(events: Sequence[Event]) -> tuple[list[Event], FloatArray, FloatArray]:
-        hit = [(e, values.get(_key(field, e.longitude, e.latitude))) for e in events]
-        kept = [(e, v) for e, v in hit if v is not None]
+    def known(events: Sequence[Event]) -> tuple[list[Event], list[Origin], FloatArray]:
+        """The events in resolved cells, with the origin and the Mc of the cell each fell in."""
+        hit = [(e, field.cell_at(e.longitude, e.latitude)) for e in events]
+        kept = [(e, (c.lon, c.lat), c.mc) for e, c in hit if c is not None and c.mc is not None]
         return (
-            [e for e, _ in kept],
-            _binned([e for e, _ in kept]),
-            np.array([v for _, v in kept], dtype=np.float64),
+            [e for e, _, _ in kept],
+            [at for _, at, _ in kept],
+            np.array([mc for _, _, mc in kept], dtype=np.float64),
         )
 
-    _, early_mags, early_mc = known(early)
-    late_events, late_mags, late_mc = known(late)
+    early_events, _, early_mc = known(early)
+    late_events, late_origins, late_mc = known(late)
+    early_mags, late_mags = _binned(early_events), _binned(late_events)
     if early_mags.size < 50 or late_mags.size < 20:
         msg = (
             f"too few events in resolved cells to compare: {early_mags.size} earlier (need 50), "
@@ -382,18 +385,19 @@ def heldout_magnitude_score(
     def paired(diff: FloatArray, at: NDArray[np.int64] = blocks) -> PairedScore:
         return block_bootstrap(diff, at, n_bootstrap, rng)
 
-    keys = [_key(field, e.longitude, e.latitude) for e in late_events]
+    values = _known_mc(field)
     order = sorted(values)
     pool = np.array([values[k] for k in order])
     shuffled = np.zeros_like(base)
     for _ in range(20):
         moved = dict(zip(order, rng.permutation(pool), strict=True))
-        shuffled += field_model.log_prob(late_mags, np.array([moved[k] for k in keys])) / 20.0
+        moved_mc = np.array([moved[at] for at in late_origins])
+        shuffled += field_model.log_prob(late_mags, moved_mc) / 20.0
 
     oracle: PairedScore | None = None
     if later_field is not None:
-        later_values = _cell_values(later_field)
-        at = [later_values.get(_key(later_field, e.longitude, e.latitude)) for e in late_events]
+        cells = [later_field.cell_at(e.longitude, e.latitude) for e in late_events]
+        at = [None if c is None else c.mc for c in cells]
         have = np.array([v is not None for v in at])
         if have.sum() >= 20:
             mc = np.array([v for v in at if v is not None], dtype=np.float64)
@@ -435,7 +439,7 @@ def heldout_cell_error(
     earlier: CompletenessField, later: CompletenessField, *, scalar_mc: float
 ) -> CellError | None:
     """The secondary reading, on cells known in both windows; None when there are none."""
-    a, b = _cell_values(earlier), _cell_values(later)
+    a, b = _known_mc(earlier), _known_mc(later)
     shared = sorted(set(a) & set(b))
     if not shared:
         return None
@@ -465,14 +469,8 @@ def _binned(events: Sequence[Event]) -> FloatArray:
     return np.asarray(bin_magnitudes(mags), dtype=np.float64)
 
 
-def _key(field: CompletenessField, lon: float, lat: float) -> tuple[int, int]:
-    size = field.cell_size_deg
-    return math.floor(round(lon / size, 9)), math.floor(round(lat / size, 9))
-
-
-def _cell_values(field: CompletenessField) -> dict[tuple[int, int], float]:
-    half = field.cell_size_deg / 2
-    return {_key(field, c.lon + half, c.lat + half): c.mc for c in field.cells if c.mc is not None}
+def _known_mc(field: CompletenessField) -> dict[Origin, float]:
+    return {(c.lon, c.lat): c.mc for c in field.cells if c.mc is not None}
 
 
 def block_bootstrap(

@@ -177,3 +177,14 @@ class CompletenessField(RuptureModel):
             msg = "two cells share an origin; a field has one Mc per cell"
             raise ValueError(msg)
         return self
+
+    def cell_at(self, longitude: float, latitude: float) -> CompletenessCell | None:
+        """The cell containing a point (cells are half-open), or None off the grid."""
+        for cell in self.cells:
+            # rounding makes adjacent cells meet exactly: neither a gap nor a double hit
+            if (
+                0.0 <= round(longitude - cell.lon, 9) < self.cell_size_deg
+                and 0.0 <= round(latitude - cell.lat, 9) < self.cell_size_deg
+            ):
+                return cell
+        return None
