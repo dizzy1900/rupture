@@ -624,7 +624,7 @@ def _offspring(
     shape = (5, 4, 3, 3, 2)
     seen, want = np.zeros(math.prod(shape)), np.zeros(math.prod(shape))
     done = 0
-    for result in _simulate(problem, 10**8, seed, mutant, batch_size=2000):
+    for result in _simulate(problem, 10**8, seed, mutant, batch_size=500):
         table, parent, _ = _pairs(result)
         m, t = table.magnitude, table.time_days
         excess = (m - law.m0) / 0.1
