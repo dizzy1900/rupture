@@ -1,0 +1,444 @@
+"""The writing side: register a cohort, issue forecasts, record gaps, score closed windows.
+
+Everything is append-only. A slot is filled once; a second attempt is refused. Every step that
+finds an earlier slot empty writes a gap record for it first, so an outage is on the record in the
+operator's own words. The verifier works the gaps out from the calendar whether or not that
+happened.
+"""
+
+from __future__ import annotations
+
+import gzip
+import json
+import math
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from rupture.adapters.forecasting.grid import build_lattice
+from rupture.domain import ForecastGrid, Region
+from rupture.prospective import snapshot as snap
+from rupture.prospective import verifier as v
+from rupture.prospective.models import Forecaster, IssueTimes, build
+from rupture.prospective.snapshot import Snapshot
+
+
+class RefusedError(RuntimeError):
+    """The step would break a rule of the ledger, so nothing was written."""
+
+
+@dataclass(frozen=True, slots=True)
+class Claim:
+    """ "``model`` beats ``reference`` and every control" over the regions that all of them cover.
+
+    Controls are cheap rivals that a real improvement must also beat: a tempered copy of the
+    reference, or a second simulation of it with another seed.
+    """
+
+    id: str
+    model: str
+    reference: str
+    regions: tuple[str, ...]
+    n_units: int
+    controls: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class RegionPlan:
+    """A region, the catalogue sealed once at registration, and where per-slot snapshots begin."""
+
+    region: Region
+    training_start: datetime
+    base: bytes
+    base_end: datetime
+    snapshot_min_magnitude: float
+
+
+@dataclass(frozen=True, slots=True)
+class Plan:
+    mode: str
+    t0: datetime
+    regions: Sequence[RegionPlan]
+    models: Mapping[str, Mapping[str, Any]]
+    claims: Sequence[Claim]
+    code_commit: str
+    container_digest: str | None = None
+    tsa_url: str | None = None
+    tsa_ca_sha256: str | None = None
+    public_log_identity: str | None = None
+    n_slots: int = 36
+    step_days: int = 30
+    min_notice_days: int = 14
+    max_snapshot_age_hours: float = 6.5
+    score_lag_days: int = 90
+    alpha_total: float = 0.05
+    uniform_share: float = 0.001
+
+
+def grid_bytes(grid: ForecastGrid, times: IssueTimes, uniform_share: float) -> bytes:
+    """What is sealed is what is scored: rates rounded to six significant digits, as text.
+
+    ``uniform_share`` of the total is spread evenly over the cells, by the same registered amount
+    for every model. Real ETAS grids need it: their smoothed background is exactly zero far from
+    any past event, and one earthquake there would make the score infinite.
+    """
+    counts = grid.counts()
+    total = float(counts.sum())
+    if not math.isfinite(total) or total <= 0:
+        msg = "the forecast expects no events at all"
+        raise ValueError(msg)
+    shares = counts.sum(axis=0) / total
+    counts = (1 - uniform_share) * counts + uniform_share * total * shares / len(counts)
+    cell_totals = counts.sum(axis=1)
+    # one magnitude distribution everywhere: store cell totals and the shares, not every product
+    separable = np.allclose(np.outer(cell_totals, shares), counts, rtol=1e-9, atol=0.0)
+    head = {
+        "cell_size_deg": grid.cell_size_deg,
+        "magnitude_edges": list(grid.magnitude_bin_edges),
+        "magnitude_width": grid.magnitude_bin_width,
+        "model": grid.model_id,
+        "model_version": grid.model_version,
+        "n_simulations": grid.n_simulations,
+        "notice": v.NOTICE,
+        "parameters_sha256": grid.parameter_snapshot_hash,
+        "region": grid.region_id,
+        "snapshot_time": v.iso(times.snapshot),
+        "window_end": v.iso(times.end),
+        "window_start": v.iso(times.start),
+    }
+    if separable:
+        head["magnitude_shares"] = [float(f"{x:.6g}") for x in shares]
+    body = cell_totals[:, None] if separable else counts
+    rows = [
+        f"{lon:.6f},{lat:.6f}," + ",".join(f"{x:.6g}" for x in row)
+        for (lon, lat), row in zip(grid.cell_origins, body.tolist(), strict=True)
+    ]
+    return v.canonical(head) + b"\n" + "\n".join(rows).encode() + b"\n"
+
+
+class Ledger:
+    """One directory holding one chain. ``clock`` is always passed in and proves nothing."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+
+    # ----------------------------------------------------------------- the chain
+    def entries(self) -> list[v.Entry]:
+        entries, broken = v.read_chain(self.root)
+        if broken and entries:
+            msg = f"the chain is broken, so nothing will be appended: {broken}"
+            raise RefusedError(msg)
+        return entries
+
+    def append(self, kind: str, body: Mapping[str, Any], clock: datetime) -> v.Entry:
+        before = self.entries()
+        seq = len(before) + 1
+        doc = {
+            "body": body,
+            "clock": {"operator_time": v.iso(clock), "warning": "the operator's clock is no proof"},
+            "format": v.FORMAT,
+            "kind": kind,
+            "notice": v.NOTICE,
+            "prev": before[-1].digest if before else v.GENESIS,
+            "research_only": True,
+            "seq": seq,
+        }
+        path = self.root / "chain" / f"{seq:06d}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        raw = v.canonical(doc)
+        with path.open("xb") as f:
+            f.write(raw)
+        return v.Entry(seq, kind, json.loads(raw)["body"], v.sha256(raw), path)
+
+    def put(self, rel: str, data: bytes) -> dict[str, Any]:
+        """Store a payload compressed; the recorded hash is of the uncompressed bytes."""
+        path = self.root / "payloads" / f"{rel}.gz"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(gzip.compress(data, compresslevel=9, mtime=0))
+        rel_path = str(path.relative_to(self.root))
+        return {"bytes": len(data), "path": rel_path, "sha256": v.sha256(data)}
+
+    def registration(self) -> Mapping[str, Any]:
+        regs = [e.body for e in self.entries() if e.kind == "registration"]
+        if not regs:
+            msg = "nothing is registered in this ledger"
+            raise RefusedError(msg)
+        return regs[-1]
+
+    def _of(self, kind: str, cohort: int) -> dict[int, v.Entry]:
+        return {
+            int(e.body["slot"]): e
+            for e in self.entries()
+            if e.kind == kind and e.body["cohort"] == cohort
+        }
+
+    def issued(self) -> dict[int, v.Entry]:
+        """Slot number to sealed entry, for the current cohort."""
+        return self._of("issue", int(self.registration()["cohort"]))
+
+    # ----------------------------------------------------------------- register
+    def register(self, plan: Plan, clock: datetime) -> v.Entry:
+        """Fix everything before the first window. One error budget covers the whole ledger."""
+        earlier = [e for e in self.entries() if e.kind == "registration"]
+        cohort = len(earlier) + 1
+        if plan.mode not in ("prospective", "dry-run"):
+            msg = "mode is 'prospective' or 'dry-run'"
+            raise RefusedError(msg)
+        if plan.mode == "prospective":
+            if clock > plan.t0 - timedelta(days=plan.min_notice_days):
+                msg = f"register at least {plan.min_notice_days} days before the first window"
+                raise RefusedError(msg)
+            needs = ("container_digest", "tsa_url", "tsa_ca_sha256", "public_log_identity")
+            absent = [n for n in needs if getattr(plan, n) is None]
+            if absent:
+                msg = f"a prospective cohort must also state {absent}"
+                raise RefusedError(msg)
+        ids = [r.region.id for r in plan.regions]
+        share = v.cohort_alpha(cohort, plan.alpha_total) / max(len(plan.claims), 1)
+        claims = []
+        for c in plan.claims:
+            for m in (c.model, c.reference, *c.controls):
+                spec = plan.models[m]
+                has = plan.models[spec["base"]] if spec["type"] == "tempered" else spec
+                lacking = [r for r in c.regions if r not in ids or r not in has["regions"]]
+                if lacking:
+                    msg = f"claim {c.id}: model {m} does not cover {lacking}"
+                    raise RefusedError(msg)
+            need = v.wins_needed(c.n_units, share)
+            if need > c.n_units:
+                msg = f"claim {c.id}: {c.n_units} units cannot reach significance at {share:.4f}"
+                raise RefusedError(msg)
+            claims.append(
+                {
+                    "alpha": share,
+                    "controls": list(c.controls),
+                    "id": c.id,
+                    "model": c.model,
+                    "n_units": c.n_units,
+                    "reference": c.reference,
+                    "regions": list(c.regions),
+                    "wins_needed": need,
+                }
+            )
+        regions = {}
+        for r in plan.regions:
+            cells = build_lattice(r.region).origins
+            text = "\n".join(f"{lon:.6f},{lat:.6f}" for lon, lat in cells).encode()
+            where = f"c{cohort:02d}/registration/{r.region.id}"
+            regions[r.region.id] = {
+                "base_catalog": self.put(f"{where}.base.geojson", r.base),
+                "base_end": v.iso(r.base_end),
+                "cell_size_deg": r.region.cell_size_deg,
+                "cells": self.put(f"{where}.cells.csv", text),
+                "cells_sha256": v.cells_sha256(cells),
+                "depth_max_km": r.region.depth_max_km,
+                "depth_min_km": r.region.depth_min_km,
+                "magnitude_edges": list(r.region.magnitude_bin_edges()),
+                "magnitude_policy": r.region.magnitude_policy.value,
+                "magnitude_width": r.region.magnitude_bin_width,
+                "region": r.region.model_dump(mode="json"),
+                "snapshot_min_magnitude": r.snapshot_min_magnitude,
+                "training_start": v.iso(r.training_start),
+            }
+        rule = Path(v.__file__).read_bytes()
+        copy = self.root / v.rule_file(cohort)
+        copy.write_bytes(rule)
+        body = {
+            "alpha_total": plan.alpha_total, "claims": claims, "code_commit": plan.code_commit,
+            "cohort": cohort, "container_digest": plan.container_digest,
+            "max_snapshot_age_hours": plan.max_snapshot_age_hours,
+            "min_notice_days": plan.min_notice_days, "mode": plan.mode,
+            "models": {k: dict(m) for k, m in plan.models.items()}, "n_slots": plan.n_slots,
+            "public_log_identity": plan.public_log_identity, "regions": regions,
+            "score_lag_days": plan.score_lag_days, "step_days": plan.step_days,
+            "t0": v.iso(plan.t0), "tsa_ca_sha256": plan.tsa_ca_sha256, "tsa_url": plan.tsa_url,
+            "uniform_share": plan.uniform_share,
+            "verifier_sha256": v.sha256(rule),
+        }  # fmt: skip
+        return self.append("registration", body, clock)
+
+    # ----------------------------------------------------------------- issue
+    def next_slot(self, clock: datetime) -> v.Slot | None:
+        """The first slot whose window has not opened yet."""
+        return next((s for s in v.calendar(self.registration()) if s.start > clock), None)
+
+    def record_gaps(self, clock: datetime, reason: str = "not known") -> list[int]:
+        """Write a gap entry for every past slot that holds no forecast."""
+        reg = self.registration()
+        c = int(reg["cohort"])
+        filled, known = self._of("issue", c), self._of("gap", c)
+        new = [
+            s.index
+            for s in v.calendar(reg)
+            if s.start <= clock and s.index not in filled and s.index not in known
+        ]
+        for k in new:
+            self.append("gap", {"cohort": c, "reason": reason, "slot": k}, clock)
+        return new
+
+    def forecasters(self) -> dict[tuple[str, str], Forecaster]:
+        """Every registered model, built from the ledger's own files."""
+        reg = self.registration()
+        out = {}
+        for r, spec in reg["regions"].items():
+            region = Region.model_validate(spec["region"])
+            for m, model in reg["models"].items():
+                if model["type"] != "tempered" and r in model["regions"]:
+                    start = v.when(spec["training_start"])
+                    out[r, m] = build(self.root, model, region, start)
+        return out
+
+    def _forecast(
+        self, f: Forecaster, reg: Mapping[str, Any], r: str, raw: bytes, times: IssueTimes
+    ) -> bytes:
+        spec = reg["regions"][r]
+        region = Region.model_validate(spec["region"])
+        base = v.read_payload(self.root, spec["base_catalog"])
+        grid = f(snap.history([base, raw], region, times.snapshot), times)
+        if (grid.issue_time, grid.window_end) != (times.start, times.end):
+            msg = "the forecast is for a different window"
+            raise ValueError(msg)
+        if v.cells_sha256(grid.cell_origins) != spec["cells_sha256"] or list(
+            grid.magnitude_bin_edges
+        ) != list(spec["magnitude_edges"]):
+            msg = "the forecast is not on the registered grid"
+            raise ValueError(msg)
+        return grid_bytes(grid, times, float(reg["uniform_share"]))
+
+    def issue(
+        self,
+        snapshots: Mapping[str, Snapshot],
+        clock: datetime,
+        forecasters: Mapping[tuple[str, str], Forecaster] | None = None,
+    ) -> v.Entry:
+        """Seal one forecast per model and region for the next window. Refuses a filled slot."""
+        reg = self.registration()
+        c, slot = int(reg["cohort"]), self.next_slot(clock)
+        if slot is None:
+            msg = "the term is over"
+            raise RefusedError(msg)
+        if slot.index in self._of("issue", c):
+            msg = f"slot {slot.index} is already filled"
+            raise RefusedError(msg)
+        if set(snapshots) != set(reg["regions"]):
+            msg = "one snapshot per registered region is needed"
+            raise RefusedError(msg)
+        # the earliest read is the only time by which every input is known to be complete
+        taken = min(s.fetched_at for s in snapshots.values())
+        age = (slot.start - taken).total_seconds() / 3600
+        if max(s.fetched_at for s in snapshots.values()) > clock or not (
+            0 <= age <= reg["max_snapshot_age_hours"]
+        ):
+            msg = f"the snapshot is {age:.1f} h before the window; the limit is registered"
+            raise RefusedError(msg)
+        times = IssueTimes(taken, slot.start, slot.end)
+        made: dict[tuple[str, str], bytes] = {}
+        forecasts: dict[str, dict[str, Any]] = {}
+        inputs = {}
+        for (r, m), f in sorted((forecasters or self.forecasters()).items()):
+            try:
+                data = self._forecast(f, reg, r, snapshots[r].raw, times)
+                v.parse_grid(data)  # refuses zero and non-finite rates before they are sealed
+                made[r, m] = data
+            except (ValueError, RuntimeError, ArithmeticError) as exc:
+                forecasts.setdefault(r, {})[m] = {"failed": f"{type(exc).__name__}: {exc}"[:300]}
+        self.record_gaps(clock)
+        where = f"c{c:02d}/slot-{slot.index:03d}"
+        for (r, m), data in made.items():
+            forecasts.setdefault(r, {})[m] = self.put(f"{where}/{r}/{m}.grid.csv", data)
+        for r, s in snapshots.items():
+            ref = self.put(f"{where}/{r}/input.geojson", s.raw)
+            inputs[r] = {**ref, "fetched_at": v.iso(s.fetched_at), "query": s.query}
+        body = {
+            "cohort": c, "forecasts": forecasts, "inputs": inputs, "slot": slot.index,
+            "snapshot_time": v.iso(taken), "window_end": v.iso(slot.end),
+            "window_start": v.iso(slot.start),
+        }  # fmt: skip
+        return self.append("issue", body, clock)
+
+    # ----------------------------------------------------------------- reproduce and score
+    def reproduce(self, slot: int, tolerance: float = 1e-5) -> dict[str, float]:
+        """Re-run every sealed forecast from its sealed inputs; largest relative difference each.
+
+        The tolerance is about the six digits kept in the file, not about the model.
+        """
+        reg = self.registration()
+        entry = self._of("issue", int(reg["cohort"]))[slot]
+        s = v.calendar(reg)[slot]
+        times = IssueTimes(v.when(entry.body["snapshot_time"]), s.start, s.end)
+        out = {}
+        for (r, m), f in sorted(self.forecasters().items()):
+            ref = entry.body["forecasts"].get(r, {}).get(m, {})
+            if "sha256" not in ref:
+                continue
+            raw = v.read_payload(self.root, entry.body["inputs"][r])
+            try:
+                again = v.parse_grid(self._forecast(f, reg, r, raw, times))
+            except (ValueError, RuntimeError, ArithmeticError):
+                out[f"{r}/{m}"] = math.inf
+                continue
+            sealed = v.parse_grid(v.read_payload(self.root, ref))
+            out[f"{r}/{m}"] = max(
+                abs(x - y) / max(x, y)
+                for a, b in zip(sealed.rates, again.rates, strict=True)
+                for x, y in zip(a, b, strict=True)
+            )
+        return {k: (0.0 if d <= tolerance else d) for k, d in out.items()}
+
+    def score(
+        self, slot: int, catalogs: Mapping[str, Snapshot], clock: datetime, *, check: bool = True
+    ) -> v.Entry:
+        """Seal the scoring catalogue of a closed window. The verifier computes every score."""
+        reg = self.registration()
+        c, s = int(reg["cohort"]), v.calendar(reg)[slot]
+        due = s.end + timedelta(days=int(reg["score_lag_days"]))
+        if clock < due or any(x.fetched_at < due for x in catalogs.values()):
+            msg = f"slot {slot} may be scored from {v.iso(due)}"
+            raise RefusedError(msg)
+        done = self._of("score", c)
+        if slot in done:
+            msg = f"slot {slot} is already scored; the first score stands"
+            raise RefusedError(msg)
+        if slot != len(done):
+            msg = f"slots are scored in order; slot {len(done)} is next"
+            raise RefusedError(msg)
+        self.record_gaps(clock)
+        issued = slot in self._of("issue", c)
+        bad = [k for k, d in self.reproduce(slot).items() if d] if issued and check else []
+        where = f"c{c:02d}/slot-{slot:03d}"
+        cats = {
+            r: {
+                **self.put(f"{where}/{r}/scoring.geojson", x.raw),
+                "days_late": round((x.fetched_at - due).total_seconds() / 86400, 3),
+                "fetched_at": v.iso(x.fetched_at),
+                "query": x.query,
+            }
+            for r, x in catalogs.items()
+        }
+        body = {
+            "catalogs": cats, "cohort": c, "not_reproduced": bad,
+            "reproduction_checked": bool(issued and check), "slot": slot,
+        }  # fmt: skip
+        return self.append("score", body, clock)
+
+    def close(self, reason: str, clock: datetime) -> v.Entry:
+        """Stop early, on the record. The next cohort still pays for this one's error budget."""
+        body = {"cohort": int(self.registration()["cohort"]), "reason": reason}
+        return self.append("closure", body, clock)
+
+
+def export_csep(root: Path, ref: Mapping[str, Any], region: Mapping[str, Any]) -> str:
+    """A sealed grid as pyCSEP's ASCII format, so a third party can rescore it with pyCSEP."""
+    g = v.parse_grid(v.read_payload(root, ref))
+    dh, edges = g.header["cell_size_deg"], g.header["magnitude_edges"]
+    tops = [*edges[1:], 10.0]
+    depth = f"{region['depth_min_km']:g} {region['depth_max_km']:g}"
+    return "".join(
+        f"{lon:.6f} {lon + dh:.6f} {lat:.6f} {lat + dh:.6f} {depth} {lo:g} {hi:g} {x:.6g} 1\n"
+        for (lon, lat), row in zip(g.cells, g.rates, strict=True)
+        for lo, hi, x in zip(edges, tops, row, strict=True)
+    )
