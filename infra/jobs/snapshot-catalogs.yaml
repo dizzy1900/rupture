@@ -8,6 +8,7 @@ description: >-
   Store one region's raw provider responses for the day (ComCat records changed since the last good
   snapshot, the ISC bulletin's trailing two years, the GCMT quick file), content-addressed, with a
   manifest naming the parent snapshot. Intended cadence is daily at 02:00 UTC, before issuance.
+  The store must be private (docs/SCHEDULER.md): if the DVC remote is public, use another bucket.
   Network required. Not enabled.
 status: not-run
 image: ${RUPTURE_IMAGE}

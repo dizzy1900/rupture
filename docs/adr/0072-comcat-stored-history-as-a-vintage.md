@@ -89,7 +89,8 @@ with a lower code than one already public was in NEIC's system by then, whether 
 it. In Nepal that holds for almost none of the 30 or so missing events up to 5 May 2015, and nearly
 all of them from 6 to 12 May. In Türkiye it holds for 9 to 20 of about 100 up to 14 February 2023 and
 over four fifths from the 15th. A delta is therefore best supported in the first week or so after
-the mainshock. For later windows it is an upper bound.
+the mainshock. For later windows dropped versions may inflate it by an unknown amount, and in
+Türkiye late serving may also shrink it.
 
 ## Decision
 
@@ -112,17 +113,25 @@ the mainshock. For later windows it is an upper bound.
    `available_time` null. Nothing is interpolated. "Not published yet" is an inference for events
    since March 2013, with the limits above.
 
-5. **The replay is a paired comparison with four possible outcomes** (`pipelines/replay.py`,
-   `rupture evaluate replay`). Same model, windows, seeds and targets; only the vintage of the inputs
-   differs. Outcomes are read off the family-wise (Bonferroni) intervals at every registered block length.
-   *Effect shown* needs every interval to exclude zero. *Practically null* needs every
-   interval to lie wholly within ±0.10 nats/event. Where both hold, the outcome is *effect shown, smaller
-   than the margin*, which counts towards abandoning T1 as a practical null does. Everything else is *inconclusive* and is evidence
-   for neither. Only windows issued after the first mainshock are pooled, because before it both arms
-   have nearly the same inputs. The command refuses a registration that does not pass the
-   `validate-prereg` check or does not state the region, horizon and magnitude it runs, refuses
-   uncommitted code or inputs, never overwrites a report, and records the hashes of the registration
-   and of every input file.
+5. **The replay is a paired comparison with four possible outcomes** (`pipelines/replay.py`; each
+   sequence and its plan in `pipelines/replay_experiments.py`; `rupture evaluate replay`). Same
+   model, windows, seeds and targets; only the vintage of the inputs differs. Outcomes are read off
+   the family-wise (Bonferroni) intervals at every registered block length. *Effect shown* needs
+   every interval to exclude zero. *Practically null* needs every interval to lie wholly within
+   ±0.10 nats/event. Where both hold, the outcome is *effect shown, smaller than the margin*, which
+   counts towards abandoning T1 as a practical null does. Everything else is *inconclusive* and is
+   evidence for neither. Only windows issued after the first mainshock are pooled, because before it
+   both arms have nearly the same inputs.
+
+   The command refuses a registration that does not pass the `validate-prereg` check, or whose
+   region, horizon, minimum magnitude or `as_of` (the first issue time) is not the one it runs. It
+   refuses uncommitted code or inputs, never overwrites a report, and records its whole plan and the
+   hashes of the registration and of every input file. The fit cutoff, the number of windows, Mc,
+   the auxiliary years, the simulation count and the seeds have no field of their own in a
+   registration. They are stated in its prose and **not checked by the command**: a reader compares
+   them with the plan in the report. A replacement should get fields for them, as `alarm_run` gives
+   the alarm arm, once expected rates no longer come from simulation and it is known what is left
+   to state.
 
 6. **Snapshots are still needed, and are drafted but not enabled** (`rupture catalog snapshot`,
    `infra/jobs/snapshot-catalogs.yaml`). ISC and GCMT serve no history, so for them a day not

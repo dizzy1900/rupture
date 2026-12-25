@@ -188,7 +188,7 @@ opt-in (`make test-integration`, `make validate-hazard`). Rupture is not on PyPI
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Part I is the re-architecture, mostly unbuilt — latency-aware observation sources, a hypothesis sum type, a scorer registry. Part II documents the system that actually exists. The two are kept strictly apart |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | how to contribute, by path, with weekend-sized first tasks |
 | [RELEASE_STATUS.md](RELEASE_STATUS.md) | what actually ran, under-claimed on purpose |
-| [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) · [docs/GLOSSARY.md](docs/GLOSSARY.md) · [docs/adr/](docs/adr/) | the protocol, the two-way glossary, and 59 architecture decision records (numbered to 0062; 0036–0038 were consumed by an earlier renumbering and left as a gap) |
+| [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) · [docs/GLOSSARY.md](docs/GLOSSARY.md) · [docs/adr/](docs/adr/) | the protocol, the two-way glossary, and the architecture decision records ([index](docs/adr/README.md), which explains the gaps in the numbering) |
 
 Where those documents overlap, the precedence is fixed and worth knowing before you find a
 disagreement: `RELEASE_STATUS.md` is authoritative on anything this repository has actually run,
