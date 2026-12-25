@@ -106,7 +106,7 @@ def run(
         msg = f"{root} is not empty"
         raise FileExistsError(msg)
     plan, raw = CASES[case](repo, ledger, n_simulations)
-    ledger.register(plan, plan.t0 - timedelta(days=plan.min_notice_days))
+    ledger.register(plan, plan.t0 - timedelta(days=v.TERMS["min_notice_days"]))
     rp = plan.regions[0]
     slots = v.calendar(ledger.registration())[:max_slots]
     seconds, sizes = [], []

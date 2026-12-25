@@ -124,7 +124,6 @@ def test_prospective_registration_needs_notice_and_its_witnesses(raw, tmp_path):
         ({"code_commit": "main"}, "full commit hash"),
         ({"tsa_expires": T0 + 200 * D}, "expires before the last score"),
         ({"tsa_expires": None}, "tsa_expires"),
-        ({"missed_unit_charge": -1.0}, "reward a missed slot"),
     ],
 )
 def test_prospective_registration_refuses_what_would_fail_later(raw, tmp_path, change, says):
@@ -164,6 +163,28 @@ def test_claim_must_be_covered_and_decidable(raw, tmp_path):
         led.register(plan(raw, claims=[Claim("c", "narrow", "broad", ("nepal",), 20)]), T0)
     with pytest.raises(RefusedError, match="cannot reach"):
         led.register(plan(raw, claims=[Claim("c", "narrow", "broad", (R,), 4)]), T0)
+
+
+def test_overlapping_regions_are_not_independent_units(raw, tmp_path):
+    """One earthquake would win, or lose, two region-months at once."""
+    p = plan(raw)
+    box = p.regions[0]
+    moved = tuple((lon + 0.5, lat) for lon, lat in box.region.polygon)
+    twin = dataclasses.replace(
+        box, region=box.region.model_copy(update={"id": "twin", "polygon": moved})
+    )
+    models = {
+        k: {**m, "regions": {**m["regions"], "twin": m["regions"][R]}} if "regions" in m else m
+        for k, m in p.models.items()
+    }
+    p = dataclasses.replace(p, regions=[box, twin], models=models)
+    for regions in ((R, R), (R, "twin")):
+        claim = Claim("c", "narrow", "broad", regions, 12)
+        with pytest.raises(RefusedError, match="count twice"):
+            Ledger(tmp_path / "x").register(dataclasses.replace(p, claims=[claim]), T0)
+    cells = [(0.0, 0.0), (0.1, 0.0)]
+    beside = [(x + 0.2, y) for x, y in cells]
+    assert v.shared_ground(["a", "b"], {"a": (cells, 0.1), "b": (beside, 0.1)}) == []
 
 
 def test_restarting_does_not_refresh_the_error_budget(raw, tmp_path):

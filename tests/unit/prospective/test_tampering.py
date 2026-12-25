@@ -43,7 +43,14 @@ def test_corrupt_or_missing_payload_is_caught(finished):
     paths = sorted((finished / "payloads").rglob("narrow.grid.csv.gz"))
     paths[0].write_bytes(b"not gzip")
     paths[1].unlink()
-    assert sum("cannot be read" in p for p in check(finished).problems) == 2
+    paths[2].write_bytes(paths[2].read_bytes()[:10] + b"\xff" * 40)  # a good header, bad contents
+    assert sum("cannot be read" in p for p in check(finished).problems) == 3
+
+
+def test_number_that_json_does_not_allow_is_reported_not_a_traceback(finished):
+    path = v.chain_files(finished)[-1]
+    path.write_bytes(path.read_bytes().replace(b'"days_late":', b'"days_late":NaN,"x":'))
+    assert any("not JSON" in p for p in check(finished).problems)
 
 
 def test_undeclared_payload_is_caught(finished):
@@ -121,13 +128,39 @@ def test_rule_of_an_earlier_release_is_sent_to_that_release(finished, raw, monke
     assert second.endswith("running")
 
 
-def test_registration_that_rewards_a_missed_slot_is_a_problem(finished):
-    def reward(doc):
-        if doc["kind"] == "registration":
-            doc["body"]["missed_unit_charge"] = -3.0
+@pytest.mark.parametrize("term", v.TERMS)
+def test_registration_on_other_terms_gets_no_verdict(finished, term):
+    """The operator writes the registration; the rule, not the operator, sets the terms."""
 
-    rechain(finished, reward)
-    assert any("would be rewarded" in p for p in check(finished).problems)
+    def ease(doc):
+        if doc["kind"] == "registration":
+            doc["body"][term] *= 0.9
+
+    rechain(finished, ease)
+    rep = check(finished)
+    assert any(f"{term} is " in p for p in rep.problems)
+    assert rep.cohorts[0].claims[0].verdict == "not computed: integrity failed"
+
+
+@pytest.mark.parametrize(
+    ("change", "says"),
+    [
+        ({"alpha": 0.031}, "more than their error budget"),
+        ({"alpha": -0.5}, "more than their error budget"),
+        ({"wins_needed": 5}, "a wrong win count"),
+        ({"regions": [R, R]}, "twice"),
+    ],
+)
+def test_claim_that_breaks_the_rule_gets_no_verdict(finished, change, says):
+    def edit(doc):
+        if doc["kind"] == "registration":
+            doc["body"]["claims"][0].update(change)
+
+    rechain(finished, edit)
+    rep = check(finished)
+    assert any(says in p for p in rep.problems)
+    given = {c.verdict for cohort in rep.cohorts for c in cohort.claims}
+    assert given <= {"not computed: integrity failed"}
 
 
 @pytest.mark.parametrize(

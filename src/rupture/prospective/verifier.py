@@ -43,9 +43,11 @@ import re
 import shutil
 import subprocess
 import sys
+import zlib
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
@@ -60,6 +62,19 @@ KINDS = {  # what the body of each kind of entry must hold
     "gap": ("cohort", "reason", "slot"),
     "score": ("catalogs", "cohort", "not_reproduced", "reproduction_checked", "slot"),
     "closure": ("cohort", "reason"),
+}
+# The terms of every cohort. A registration repeats them so that it can be read alone; one that
+# states any other value gets no verdict. To change a term, change this file: that changes its
+# hash, which is what a cohort registers.
+TERMS: dict[str, float] = {
+    "alpha_total": 0.05,  # chance of a false claim, shared by every cohort the ledger ever holds
+    "step_days": 30,
+    "min_notice_days": 14,  # from registration to the first window
+    "max_snapshot_age_hours": 6.5,  # from reading the input to the window
+    "score_lag_days": 90,  # from the end of a window to its score
+    "score_grace_days": 30,  # a later score forfeits the slot
+    "missed_unit_charge": 2.0,  # nats of evidence that a forfeited region-month costs
+    "uniform_share": 0.001,  # of every forecast, spread evenly so that no cell is zero
 }
 # sha256 of each rule that a tagged Rupture release has published, and the release. A file cannot
 # hold its own hash, so this one is recognised by comparing itself with the registration.
@@ -119,7 +134,7 @@ def read_payload(root: Path, ref: Mapping[str, Any]) -> bytes:
         raise LedgerError(msg)
     try:
         data = gzip.decompress(path.read_bytes())
-    except (OSError, EOFError) as exc:
+    except (OSError, EOFError, ValueError, zlib.error) as exc:
         msg = f"payload {ref['path']} cannot be read: {exc}"
         raise LedgerError(msg) from exc
     if sha256(data) != ref["sha256"]:
@@ -151,6 +166,7 @@ def read_chain(root: Path) -> tuple[list[Entry], list[str]]:
         raw = path.read_bytes()
         try:
             doc = json.loads(raw)
+            unchanged = canonical(doc) == raw
         except ValueError as exc:
             problems.append(f"{path.name}: not JSON ({exc})")
             break
@@ -159,7 +175,7 @@ def read_chain(root: Path) -> tuple[list[Entry], list[str]]:
             break
         if path.name != f"{i:06d}.json" or doc.get("seq") != i:
             problems.append(f"{path.name}: expected entry {i}; an entry was removed or renamed")
-        if canonical(doc) != raw:
+        if not unchanged:
             problems.append(f"{path.name}: bytes are not in canonical form")
         if doc.get("prev") != prev:
             problems.append(f"{path.name}: does not follow the entry before it (hash chain broken)")
@@ -447,6 +463,26 @@ def target_bins(
     return [(i, j) for _, i, j in targets(quakes, cells, reg, slot)]
 
 
+def shared_ground(
+    names: Sequence[str], regions: Mapping[str, tuple[Sequence[tuple[float, float]], float]]
+) -> list[str]:
+    """Pairs of a claim's regions in which one earthquake could count twice.
+
+    ``regions`` gives the cells and cell size of each name. Bounding boxes are compared, so two
+    regions that interlock without touching are refused as well.
+    """
+    box = {}
+    for r in names:
+        (lon, lat), dh = zip(*regions[r][0]), regions[r][1]  # noqa: B905 - Python 3.9
+        box[r] = (min(lon), min(lat), max(lon) + dh - 1e-6, max(lat) + dh - 1e-6)
+    out = []
+    for a, b in combinations(names, 2):
+        (w, s, e, n), (w2, s2, e2, n2) = box[a], box[b]
+        if w < e2 and w2 < e and s < n2 and s2 < n:
+            out.append(f"{a} and {b}")
+    return out
+
+
 # --------------------------------------------------------------------------- score
 @dataclass(frozen=True)
 class PairScore:
@@ -607,7 +643,13 @@ class Verifier:
                 for e in regs:
                     try:
                         cohorts.append(self._cohort(e, len(regs)))
-                    except (KeyError, TypeError, ValueError, IndexError, AttributeError) as exc:
+                    except (
+                        LookupError,
+                        TypeError,
+                        ValueError,
+                        AttributeError,
+                        ArithmeticError,
+                    ) as exc:
                         self.problems.append(
                             f"cohort {e.body['cohort']} cannot be read: {type(exc).__name__}: {exc}"
                         )
@@ -886,17 +928,27 @@ class Verifier:
         return True
 
     def _check_registration(self, cohort: int, reg: Mapping[str, Any]) -> None:
-        share = cohort_alpha(cohort, reg["alpha_total"])
-        if math.fsum(c["alpha"] for c in reg["claims"]) > share * (1 + 1e-9):
+        """The terms are this file's, the claims stay within them, and no region counts twice."""
+        for k, x in TERMS.items():
+            if reg.get(k) != x:
+                self.problems.append(f"cohort {cohort}: {k} is {reg.get(k)}, but the rule says {x}")
+        spent = [c["alpha"] for c in reg["claims"]]
+        share = cohort_alpha(cohort, TERMS["alpha_total"])
+        if not all(a > 0 for a in spent) or math.fsum(spent) > share * (1 + 1e-9):
             self.problems.append(f"cohort {cohort}: claims spend more than their error budget")
-        first = next(e.body for e in self.entries if e.kind == "registration")
-        if reg["alpha_total"] != first["alpha_total"]:
-            self.problems.append(f"cohort {cohort}: the ledger-wide error budget was changed")
-        if not reg["missed_unit_charge"] >= 0:
-            self.problems.append(f"cohort {cohort}: a missed slot would be rewarded")
+        ground = {r: (self._cells(r, x), x["cell_size_deg"]) for r, x in reg["regions"].items()}
         for c in reg["claims"]:
             if c["wins_needed"] != wins_needed(c["n_units"], c["alpha"]):
                 self.problems.append(f"cohort {cohort}: claim {c['id']} states a wrong win count")
+            for pair in shared_ground(c["regions"], ground):
+                self.problems.append(f"cohort {cohort}: claim {c['id']} counts {pair} twice")
+
+    def _cells(self, region: str, spec: Mapping[str, Any]) -> list[tuple[float, float]]:
+        rows = read_payload(self.root, spec["cells"]).decode().split()
+        cells = [(float(a), float(b)) for a, b in (x.split(",") for x in rows)]
+        if cells_sha256(cells) != spec["cells_sha256"]:
+            self.problems.append(f"{region}: the registered cells do not match their hash")
+        return cells
 
     # ----------------------------------------------------------------- one claim
     def grid(
@@ -981,10 +1033,7 @@ class Verifier:
         spec, cat = c.reg["regions"][region], c.scores[s.index].body["catalogs"][region]
         if when(cat["fetched_at"]) < s.end + timedelta(days=int(c.reg["score_lag_days"])):
             self.problems.append(f"slot {s.index} {region}: scored before the registered lag")
-        rows = read_payload(self.root, spec["cells"]).decode().split()
-        cells = [(float(a), float(b)) for a, b in (x.split(",") for x in rows)]
-        if cells_sha256(cells) != spec["cells_sha256"]:
-            self.problems.append(f"{region}: the registered cells do not match their hash")
+        cells = self._cells(region, spec)
         if own:
             key = (int(c.reg["cohort"]), region)
             if key not in self._own:
@@ -1070,6 +1119,9 @@ def render(rep: Report) -> str:
         out.append(f"\n## Cohort {c.cohort} ({c.mode})\n")
         if c.mode == "dry-run":
             out.append("**DRY RUN on past data. Nothing here was forecast in advance.**\n")
+        out.append(
+            f"Terms, fixed by the rule: {', '.join(f'{k} {x:g}' for k, x in TERMS.items())}.\n"
+        )
         if c.closed:
             out.append(f"**Stopped by the operator: {c.closed}**\n")
         tally: dict[str, int] = {}

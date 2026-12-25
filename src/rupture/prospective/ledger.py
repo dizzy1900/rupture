@@ -61,6 +61,8 @@ class RegionPlan:
 
 @dataclass(frozen=True, slots=True)
 class Plan:
+    """What a cohort may choose. Every other term is fixed by the rule (``verifier.TERMS``)."""
+
     mode: str
     t0: datetime
     regions: Sequence[RegionPlan]
@@ -73,14 +75,6 @@ class Plan:
     tsa_expires: datetime | None = None
     public_log_identity: str | None = None
     n_slots: int = 36
-    step_days: int = 30
-    min_notice_days: int = 14
-    max_snapshot_age_hours: float = 6.5
-    score_lag_days: int = 90
-    score_grace_days: int = 30
-    missed_unit_charge: float = 2.0
-    alpha_total: float = 0.05
-    uniform_share: float = 0.001
 
 
 def grid_bytes(grid: ForecastGrid, times: IssueTimes, uniform_share: float) -> bytes:
@@ -130,8 +124,8 @@ def _refuse_unfit(plan: Plan, clock: datetime) -> None:
         msg = "mode is 'prospective' or 'dry-run'"
         raise RefusedError(msg)
     if plan.mode == "prospective":
-        if clock > plan.t0 - timedelta(days=plan.min_notice_days):
-            msg = f"register at least {plan.min_notice_days} days before the first window"
+        if clock > plan.t0 - timedelta(days=v.TERMS["min_notice_days"]):
+            msg = f"register at least {v.TERMS['min_notice_days']} days before the first window"
             raise RefusedError(msg)
         needs = ("container_digest", "tsa_url", "tsa_ca_sha256", "tsa_expires",
                  "public_log_identity")  # fmt: skip
@@ -143,7 +137,9 @@ def _refuse_unfit(plan: Plan, clock: datetime) -> None:
             msg = "code_commit must be a full commit hash; checkers fetch the rule from it"
             raise RefusedError(msg)
         last = plan.t0 + timedelta(
-            days=plan.n_slots * plan.step_days + plan.score_lag_days + plan.score_grace_days
+            days=plan.n_slots * v.TERMS["step_days"]
+            + v.TERMS["score_lag_days"]
+            + v.TERMS["score_grace_days"]
         )
         if plan.tsa_expires is None or plan.tsa_expires < last:
             msg = f"the authority's certificate expires before the last score, {v.iso(last)}"
@@ -153,9 +149,6 @@ def _refuse_unfit(plan: Plan, clock: datetime) -> None:
             if r.snapshot_min_magnitude > floor + 1e-9:
                 msg = f"{r.region.id}: ask ComCat for M {floor:.2f} and up, or targets are lost"
                 raise RefusedError(msg)
-    if not plan.missed_unit_charge >= 0:
-        msg = "missed_unit_charge cannot be negative: that would reward a missed slot"
-        raise RefusedError(msg)
 
 
 class Ledger:
@@ -228,7 +221,9 @@ class Ledger:
         cohort = len(earlier) + 1
         _refuse_unfit(plan, clock)
         ids = [r.region.id for r in plan.regions]
-        share = v.cohort_alpha(cohort, plan.alpha_total) / max(len(plan.claims), 1)
+        share = v.cohort_alpha(cohort, v.TERMS["alpha_total"]) / max(len(plan.claims), 1)
+        cells = {r.region.id: build_lattice(r.region).origins for r in plan.regions}
+        ground = {r.region.id: (cells[r.region.id], r.region.cell_size_deg) for r in plan.regions}
         claims = []
         for c in plan.claims:
             for m in (c.model, c.reference, *c.controls):
@@ -238,6 +233,9 @@ class Ledger:
                 if lacking:
                     msg = f"claim {c.id}: model {m} does not cover {lacking}"
                     raise RefusedError(msg)
+            if twice := v.shared_ground(c.regions, ground):
+                msg = f"claim {c.id}: an earthquake would count twice in {'; '.join(twice)}"
+                raise RefusedError(msg)
             need = v.wins_needed(c.n_units, share)
             if need > c.n_units:
                 msg = f"claim {c.id}: {c.n_units} units cannot reach significance at {share:.4f}"
@@ -256,15 +254,14 @@ class Ledger:
             )
         regions = {}
         for r in plan.regions:
-            cells = build_lattice(r.region).origins
-            text = "\n".join(f"{lon:.6f},{lat:.6f}" for lon, lat in cells).encode()
+            text = "\n".join(f"{lon:.6f},{lat:.6f}" for lon, lat in cells[r.region.id]).encode()
             where = f"c{cohort:02d}/registration/{r.region.id}"
             regions[r.region.id] = {
                 "base_catalog": self.put(f"{where}.base.geojson", r.base),
                 "base_end": v.iso(r.base_end),
                 "cell_size_deg": r.region.cell_size_deg,
                 "cells": self.put(f"{where}.cells.csv", text),
-                "cells_sha256": v.cells_sha256(cells),
+                "cells_sha256": v.cells_sha256(cells[r.region.id]),
                 "depth_max_km": r.region.depth_max_km,
                 "depth_min_km": r.region.depth_min_km,
                 "magnitude_edges": list(r.region.magnitude_bin_edges()),
@@ -278,19 +275,14 @@ class Ledger:
         copy = self.root / v.rule_file(cohort)
         copy.write_bytes(rule)
         body = {
-            "alpha_total": plan.alpha_total, "claims": claims, "code_commit": plan.code_commit,
-            "cohort": cohort, "container_digest": plan.container_digest,
-            "max_snapshot_age_hours": plan.max_snapshot_age_hours,
-            "min_notice_days": plan.min_notice_days, "missed_unit_charge": plan.missed_unit_charge,
-            "mode": plan.mode,
+            **v.TERMS, "claims": claims, "code_commit": plan.code_commit, "cohort": cohort,
+            "container_digest": plan.container_digest, "mode": plan.mode,
             "models": {k: dict(m) for k, m in plan.models.items()}, "n_slots": plan.n_slots,
             "public_log_identity": plan.public_log_identity, "regions": regions,
-            "score_grace_days": plan.score_grace_days, "score_lag_days": plan.score_lag_days,
-            "step_days": plan.step_days, "t0": v.iso(plan.t0),
+            "t0": v.iso(plan.t0),
             "tsa_ca_sha256": plan.tsa_ca_sha256,
             "tsa_expires": v.iso(plan.tsa_expires) if plan.tsa_expires else None,
             "tsa_url": plan.tsa_url,
-            "uniform_share": plan.uniform_share,
             "verifier_sha256": v.sha256(rule),
         }  # fmt: skip
         return self.append("registration", body, clock)

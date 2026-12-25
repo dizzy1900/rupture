@@ -590,7 +590,7 @@ What it did not do:
 
 **Prospective forecast ledger: built and rehearsed offline, NOT operating (ADR-0081, proposed).** `src/rupture/prospective/` can issue, seal, verify and score 30-day forecasts, and one standard-library file lets an outsider check a ledger. No prospective forecast has been issued. No job is scheduled, no account exists, nothing was published, and nobody has agreed to operate it.
 
-- **Rule file:** `src/rupture/prospective/verifier.py`, sha256 `00323e871d8d43905651531c8a65d1d3559c9d29087a44944ea287436063f070`. Checkers run this copy, never the one inside a ledger. No release has been tagged with it yet.
+- **Rule file:** `src/rupture/prospective/verifier.py`, sha256 `d79ee1c7509ab69d26eef128c9983c620bca7aa0fe2b23fb114504f54e9a4f2d`. Checkers run this copy, never the one inside a ledger. No release has been tagged with it yet.
 - **Rehearsed on past data only.** Six slots over the California fixture box (ETAS test fit at 100 simulations against a smoothed model) and 36 slots in Türkiye (two smoothed models). Both replays used catalogues downloaded in 2026, and neither is a result about a model.
 - **Measured:** one compressed grid is 37 KB for California, 14 KB for Nepal and 10 KB for Türkiye. The ETAS rehearsal took 6 to 15 s per issue.
 - **Never run:** the live ComCat fetch, a real timestamp request and the example scheduled job. ETAS at 1,000 simulations was not timed.
