@@ -15,6 +15,7 @@ by anything that runs locally: every `command` is an invocation you can also run
 | `train-ntpp.yaml` | `python -m rupture.commands.challenger ntpp fit --region <r> …` | run | 0.1 (extrapolated) | on demand |
 | `run-ensemble-protocol.yaml` | `python -m rupture.models.ensemble.protocol_runner --region <r>` | run | 4 (extrapolated) | on demand |
 | `oq-classical.yaml` | `rupture hazard classical --job <path> --work-dir reports/hazard/<job-id>` | **not-run** | 16 (guess) | on demand |
+| `snapshot-catalogs.yaml` | `rupture catalog snapshot --region <r> --store data/vintages` | **not-run** | 0.01 (guess) | none: drafted, not enabled |
 | `stochastic-event-set.yaml` | `rupture forecast simulate --model etas --region <r> --n-events 10000` | **command-not-implemented** | 1.0 (guess) | on demand |
 
 The three learned challengers are covered by three manifests, not four: the neural

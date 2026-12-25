@@ -56,7 +56,7 @@ is the one thing an open repository can do that a closed lab cannot easily do. T
 `git merge-base --is-ancestor` check specified in ADR-0056 is **built** as `make validate-prereg`:
 it reads every `experiments/<id>/preregistration.yaml`, refuses in-place amendments and shallow
 clones, and labels a replay on data already in the tree as *weak*. The commands that
-score an experiment refuse to run unless that check passes. **Two experiments are registered**, both
+score an experiment refuse to run unless that check passes. **Eight experiments are registered**, all
 weak; see [experiments/README.md](experiments/README.md).
 
 **No leakage, and latency is a leakage class.** All evaluation is time-forward with a hard cut, and
@@ -74,10 +74,11 @@ exposure is measured rather than asserted — **69 of the 217 events a 2019-07-0
 carry a record last modified after that cutoff, and 130 of 130 scored targets were last modified
 after the window they were scored in**, all of it passing every origin-time assertion. What moved
 when those records were dropped: a 40 % change in the forecast rate and **no test verdict**. That
-is one window and it is the first evidence either way. There is no vintaged store, the new
-assertion is not wired into the pipelines, and the skill difference cannot be computed from a
-single vintage; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Part I and
-[RELEASE_STATUS.md](RELEASE_STATUS.md) § Data vintage.
+is one window and it is the first evidence either way. ComCat's own stored versions now let past
+catalogues be restored from March 2013 on (ADR-0072), and the first two replays on them, ETAS on
+Türkiye and Nepal, are **inconclusive**. There is no vintaged store and the new assertion is not
+wired into the pipelines; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Part I and
+[RELEASE_STATUS.md](RELEASE_STATUS.md) §§ Data vintage and Past vintages from ComCat.
 
 **Baselines are adversaries, not straw men,** and a null publishes an upper bound. The commonest way
 a published result turns out to be nothing is that it beat the weakest available baseline: DeVries
@@ -228,11 +229,11 @@ opt-in (`make test-integration`, `make validate-hazard`). Rupture is not on PyPI
 | [docs/SLOW_SLIP_FEASIBILITY.md](docs/SLOW_SLIP_FEASIBILITY.md) | why roadmap track T7, a Cascadia slow-slip forecast, should not be started as written, and the audit proposed instead. Nothing was fitted to data or registered |
 | [docs/GNSS_PRECURSOR_PROTOCOL.md](docs/GNSS_PRECURSOR_PROTOCOL.md) | whether the disputed two-hour GNSS precursor can be tested on earthquakes since 2024: only as a bound, and not on the ones that exist now. A draft; no real earthquake was stacked and nothing is registered |
 | [docs/RESEARCH_LANDSCAPE.md](docs/RESEARCH_LANDSCAPE.md) | the evidence the roadmap was built from — fourteen research lines, the closed doors, and the citation rules. Read the closed doors before proposing a direction; a large fraction of the obvious ideas were tried between 1975 and 2000 and the reasons they failed are usually still true |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Part I is the unbuilt re-architecture — latency-aware observation sources, a hypothesis sum type, a scorer registry. Part II documents the system that actually exists. The two are kept strictly apart |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Part I is the re-architecture, mostly unbuilt — latency-aware observation sources, a hypothesis sum type, a scorer registry. Part II documents the system that actually exists. The two are kept strictly apart |
 | [docs/DENSE_BENCHMARK.md](docs/DENSE_BENCHMARK.md) | the EarthquakeNPP catalogues for the ETAS-I comparison (roadmap T5): how to download them, what their licences allow, and where the two baselines can differ. No model has been scored on them |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | how to contribute, by path, with weekend-sized first tasks |
 | [RELEASE_STATUS.md](RELEASE_STATUS.md) | what actually ran, under-claimed on purpose |
-| [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) · [docs/GLOSSARY.md](docs/GLOSSARY.md) · [docs/adr/](docs/adr/) | the protocol, the two-way glossary, and 59 architecture decision records (numbered to 0062; 0036–0038 were consumed by an earlier renumbering and left as a gap) |
+| [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) · [docs/GLOSSARY.md](docs/GLOSSARY.md) · [docs/adr/](docs/adr/) | the protocol, the two-way glossary, and the architecture decision records ([index](docs/adr/README.md), which explains the gaps in the numbering) |
 | [docs/INFERENCE_DESIGN.md](docs/INFERENCE_DESIGN.md) | a proposal, not built (ADR-0082): how to test and compare forecasts when earthquakes come in clusters, and what cannot be concluded until calibration tests have run |
 
 Where those documents overlap, the precedence is fixed and worth knowing before you find a
@@ -291,19 +292,19 @@ data/regions/       test-region polygons + metadata (california, nepal-himalaya,
 data/fixtures/      small real catalogue slices for offline tests, each with provenance
 src/rupture/
   domain/           pure models: Event, Catalog, Region, ForecastGrid, EvaluationResult, contracts
-  ports/            thirteen Protocols in ten modules: CatalogSource, ForecastModel, Evaluator,
+  ports/            fourteen Protocols in eleven modules: CatalogSource, ForecastModel, Evaluator,
                     HazardEngine, GridStore, Tracker, GroundMotionEngine and its LogicTree and
                     EventBased refinements, ExposureSource, VulnerabilityModel, CascadeModel,
-                    SlopeUnitSource. None of them is an observation source; see ARCHITECTURE Part I
-  adapters/         ten families: catalogs · sources · forecasting · evaluation · hazard ·
-                    groundmotion · exposure · vulnerability · cascade · storage
+                    SlopeUnitSource, ObservationSource
+  adapters/         eleven families: catalogs · sources · forecasting · evaluation · hazard ·
+                    groundmotion · exposure · vulnerability · cascade · storage · observations
   pipelines/        build_catalog · fit_etas · run_forecast · evaluate
   risk/             ground motion → damage → loss → avoided loss (F2)
   cascade/          earthquake-triggered ground failure and slope exposure (F3)
   geodesy/          how small a slow slip a GNSS network could have detected (docs/DETECTABILITY.md)
   models/           challenger forecast models and the ensemble
   services/         operational products (the aftershock forecast service)
-  validation/       the make validate-* gates (eleven, listed in validation/registry.py)
+  validation/       the make validate-* gates (thirteen, listed in validation/registry.py)
   reporting/        figures for reports/*.md, drawn only from committed evidence
   commands/         one typer sub-application per CLI noun
   cli.py            `rupture ...`

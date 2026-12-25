@@ -5,7 +5,7 @@ ancestry is the timestamp (ADR-0056). The `validate-prereg` gate reads every suc
 checks the schema, records the file's sha256, and classifies each declared test-data
 path, and the catalogue an `alarm_run` is scored on, against the registration's add-commit.
 
-Zero registrations is a **pass**, not a skip: the gate reports `no experiments registered`.
+Zero registrations would be a **pass**, not a skip: the gate reports `no experiments registered`.
 
 Scoring goes through the same check. `rupture alarm score --experiment <id>` and
 `rupture alarm one-neuron --experiment <id>` refuse to run unless the registration passes and the
@@ -16,13 +16,41 @@ the seed come from the registration and are not options. The score is written to
 that does not match the file beside it. An existing `result.json` is never overwritten: a re-score that
 gives the same numbers leaves it alone, and one that does not is refused.
 
+`rupture evaluate replay --experiment <id>` makes the same check, and also requires the registered arm,
+region, horizon, minimum magnitude and `as_of` (the first issue time) to be the ones it runs. It writes
+`reports/replay/<id>.json` with the plan it ran, and the gate fails a report there that does not name
+its registration.
+
 What this does not check:
 
+- A replay's fit cutoff, number of windows, Mc, auxiliary years, simulation count and seeds. The
+  registration states them in prose only; compare them with `plan` in the report.
 - The model id is what the alarm file says about itself. An alarm built from the targets and given the
   registered model id would be scored.
 - Only the commit that *added* each `test_data_paths` entry is examined. Data edited afterwards,
   committed or not, does not fail the registration. The two aftershock slices are protected
   separately, by the sha256 in their `provenance.json`; the committed ETAS fits are not.
+
+## What is registered
+
+Eight experiments, all **weak**, because the sequences happened years before they were registered.
+Two are the one-neuron comparator (`one-neuron-gorkha-2015`, `one-neuron-kahramanmaras-2023`), each
+scored once and null (`docs/COMPARATOR_ONE_NEURON.md`).
+
+The other six are ETAS vintage replays (ADR-0072), all **superseded** (ADR-0056 decision 4):
+
+| Registration | State |
+|---|---|
+| `vintage-replay-etas-turkiye-30d` | scored once, 2026-12-24: **inconclusive** (unstable fit); superseded |
+| `vintage-replay-etas-nepal-30d` | scored once, 2026-12-24: **inconclusive** (too little information, and a change of seed alone moved it by more than the target effect); superseded |
+| `vintage-replay-etas-california-30d` | superseded, withdrawn unscored |
+| `vintage-replay-etas-california-1d`, `-turkiye-1d`, `-nepal-1d` | superseded, withdrawn unscored |
+
+A review found that their failure criterion treated "interval contains zero" as "no effect", and
+that the 30-day schedules put most targets in a window where both arms have the same inputs. The
+files stay as written, because a registration is never edited. Replacements named
+`vintage-replay-etas-*-after-1d` are drafted and not registered. They wait for ETAS expected rates
+that do not depend on simulation.
 
 Names starting with `_` are ignored (templates, notes). `README.md` is not an experiment.
 Do not put a fake experiment here to "have an example" — the YAML below is a template

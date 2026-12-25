@@ -30,10 +30,13 @@ EXPECTED = {
     "train-ntpp",
     "run-ensemble-protocol",
     "stochastic-event-set",
+    # ADR-0072: drafted, and deliberately without a schedule until its store is chosen.
+    "snapshot-catalogs",
 }
 # The verbs the manifests must invoke. A `rupture ...` prefix is a mounted CLI verb; a
 # `python -m rupture....` prefix is an entry point src/rupture/cli.py has not mounted yet.
 VERB_PREFIX = {
+    "snapshot-catalogs": ["rupture", "catalog", "snapshot", "--region"],
     "build-catalog": ["rupture", "catalog", "build", "--region"],
     "fit-etas": ["rupture", "forecast", "fit", "--model", "etas", "--region"],
     "issue-forecast": ["rupture", "forecast", "issue", "--model", "etas", "--region"],

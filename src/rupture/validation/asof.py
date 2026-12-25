@@ -20,8 +20,8 @@ What the numbers below are, exactly:
   with values nobody kept -- so a fit on what remains is a *different, smaller* fit. If the score
   barely moves, revision cannot reach the result through that path; if it moves, revision
   *might*. One direction is conclusive and the other is not, and the gate says which is which.
-* **The skill difference is not computed here and cannot be.** It needs archived vintages.
-  ADR-0064 names that as the next step rather than approximating it.
+* **The skill difference is not computed here.** One stamp per record cannot give it. Replays
+  from ComCat's stored versions can (ADR-0072). Two have been scored and both are inconclusive.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from rupture.adapters.evaluation.pycsep import PyCSEPEvaluator
 from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.adapters.forecasting.leakage import LeakageError, assert_available_before
 from rupture.domain import Catalog, TestName, VintagePolicy
-from rupture.validation._fixture import load_fixture
+from rupture.pipelines.california_fixture import load_fixture
 from rupture.validation.result import GateResult, GateStatus
 
 FIT_CUTOFF = datetime(2019, 7, 1, tzinfo=UTC)
@@ -166,7 +166,8 @@ def run(repo_root: Path) -> GateResult:
         "NOT established by this gate: the skill difference between a final-data and an as-of "
         "evaluation. A single vintage cannot reconstruct the values a record held before it was "
         "last changed, so the ablations above bound the effect of *dropping* those records, not "
-        "of *restoring* them. ADR-0064 names archived vintages as the next step"
+        "of *restoring* them. Replays that restore them exist (ADR-0072); the two scored so far, "
+        "in reports/replay/, are inconclusive"
     )
 
     (out_dir / "vintage.json").write_text(

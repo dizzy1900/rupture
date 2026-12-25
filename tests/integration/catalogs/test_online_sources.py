@@ -8,9 +8,10 @@ from pathlib import Path
 
 import pytest
 
-from rupture.adapters.catalogs import comcat, gcmt, isc
+from rupture.adapters.catalogs import comcat, comcat_history, gcmt, isc
 from rupture.adapters.sources import openquake_sources
 from rupture.adapters.sources.regions import load_region
+from rupture.domain import VintagePolicy
 
 pytestmark = pytest.mark.integration
 REGIONS = Path(__file__).resolve().parents[3] / "data" / "regions"
@@ -54,3 +55,15 @@ def test_eshm20_tree_lists_logic_trees() -> None:
     paths = {t["path"] for t in tree}
     assert openquake_sources.SOURCE_MODEL_LOGIC_TREE in paths
     assert openquake_sources.GSIM_LOGIC_TREE in paths
+
+
+def test_comcat_live_stored_versions_of_ridgecrest(tmp_path: Path) -> None:
+    """A regional network's event: ComCat still serves its early versions, and it is labelled so."""
+    source = comcat_history.ComCatHistorySource.from_event_ids(["ci38457511"], cache_dir=tmp_path)
+    (history,) = source.histories
+    assert "ci" in history.contributing_networks()
+    assert "does not separately address" in (history.provenance.licence or "")
+    minutes_after = datetime(2019, 7, 6, 3, 23, tzinfo=UTC)
+    (event,) = source.available_as_of(minutes_after, policy=VintagePolicy.EXCLUDE_UNKNOWN).events
+    assert event.magnitude.value == pytest.approx(7.08)
+    assert history.summary["mag"] == pytest.approx(7.1)
