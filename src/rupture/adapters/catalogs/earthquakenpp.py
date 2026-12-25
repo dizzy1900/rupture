@@ -450,18 +450,26 @@ def download(spec: EarthquakeNppDataset, root: Path, *, say: Callable[[str], Non
     there is verified, not fetched again.
     """
     path = root / LOCAL_DIR / spec.path
-    _refuse_unignored(path)
+    partial = path.with_name(f"{path.name}.partial")
+    for target in (path, partial):
+        _refuse_unignored(target)
     say(f"{spec.name}: {spec.url}")
     say(f"  download size: about {spec.size_bytes / 1e6:.1f} MB, {spec.n_rows} rows")
     say(f"  terms: {spec.licence}")
     say(f"  destination: {path} (not under version control; keep it that way)")
     if path.is_file():
-        _verified(spec, path.read_bytes(), str(path))
+        try:
+            _verified(spec, path.read_bytes(), str(path))
+        except EarthquakeNppError as exc:
+            msg = f"{exc}. Delete it and run `{spec.fetch_command}` again"
+            raise EarthquakeNppError(msg) from exc
         say("  already there, sha256 as pinned; nothing downloaded")
         return path
     content, _, _ = _fetch_pinned(spec)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(content)
+    # Written under another name first, so an interrupted write never looks like the pinned file.
+    partial.write_bytes(content)
+    partial.replace(path)
     say(f"  downloaded, sha256 as pinned: {spec.sha256}")
     return path
 

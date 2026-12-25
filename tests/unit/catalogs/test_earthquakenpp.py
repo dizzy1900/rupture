@@ -301,8 +301,11 @@ def test_nothing_is_downloaded_where_git_does_not_ignore_it(
     spec, content = _pinned_slice()
     fetched = _serve(monkeypatch, content)
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
-    with pytest.raises(enpp.EarthquakeNppError, match="git does not report it as ignored"):
-        enpp.download(spec, tmp_path, say=lambda _: None)
+    # Ignoring the file but not the name it is first written under is not enough.
+    for rules in ("", "/data/raw/earthquakenpp/**/*.csv\n"):
+        (tmp_path / ".gitignore").write_text(rules)
+        with pytest.raises(enpp.EarthquakeNppError, match="git does not report it as ignored"):
+            enpp.download(spec, tmp_path, say=lambda _: None)
     assert fetched == []
     assert not (tmp_path / enpp.LOCAL_DIR / spec.path).exists()
     (tmp_path / ".gitignore").write_text("/data/raw/**\n!/data/raw/**/\n")
@@ -321,6 +324,40 @@ def test_a_download_that_differs_is_reported_with_both_digests_and_counts(
     for part in (sha256_hex(short), "(399 rows)", spec.sha256, "(400 rows"):
         assert part in str(refused.value)
     assert not (tmp_path / enpp.LOCAL_DIR / spec.path).exists()
+
+
+def test_an_interrupted_write_is_not_taken_for_the_file_and_the_next_run_recovers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    spec, content = _pinned_slice()
+    _serve(monkeypatch, content)
+    path = tmp_path / enpp.LOCAL_DIR / spec.path
+    whole_write = Path.write_bytes
+
+    def disk_fills(self: Path, data: bytes) -> int:
+        whole_write(self, data[: len(data) // 2])
+        raise OSError(28, "No space left on device")
+
+    with monkeypatch.context() as broken:
+        broken.setattr(Path, "write_bytes", disk_fills)
+        with pytest.raises(OSError, match="No space left"):
+            enpp.download(spec, tmp_path, say=lambda _: None)
+    assert not path.exists()
+    enpp.download(spec, tmp_path, say=lambda _: None)
+    assert path.read_bytes() == content
+
+
+def test_a_wrong_file_already_there_is_refused_and_the_error_says_what_to_do(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    spec, content = _pinned_slice()
+    fetched = _serve(monkeypatch, content)
+    path = tmp_path / enpp.LOCAL_DIR / spec.path
+    path.parent.mkdir(parents=True)
+    path.write_bytes(content[:1000])
+    with pytest.raises(enpp.EarthquakeNppError, match=f"Delete it and run `{spec.fetch_command}`"):
+        enpp.download(spec, tmp_path, say=lambda _: None)
+    assert fetched == []
 
 
 def test_the_command_downloads_the_named_datasets_or_all_of_them(
