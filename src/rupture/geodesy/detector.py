@@ -26,7 +26,6 @@ sensitivity. A detector that used them would have a lower minimum detectable mom
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 
 import numpy as np
@@ -98,17 +97,15 @@ class DetectorConfig:
 
 @dataclass(frozen=True, slots=True)
 class ChannelAmplitudes:
-    """Per-origin, per-channel fitted amplitude, NaN where the channel is not usable."""
+    """Per-origin, per-channel fitted amplitude, NaN where the channel is not usable.
+
+    Channels run over stations first and then components, as everywhere in this module.
+    """
 
     origins: IntArray
     amplitude: FloatArray
     template_norm2: FloatArray
     residual_variance: FloatArray
-
-
-def channel_index(series: NetworkSeries, config: DetectorConfig) -> list[tuple[str, str]]:
-    """Channel order used throughout: station first, then component."""
-    return [(s, c) for s in series.station_ids for c in config.components]
 
 
 def pattern(unit_displacement: FloatArray, config: DetectorConfig) -> FloatArray:
@@ -317,8 +314,6 @@ def check_identifiable(config: DetectorConfig, step_days: float) -> None:
         raise NothingToDetectError(msg)
     mask = np.ones((1, template.size, 1), dtype=np.bool_)
     left = _project(template[None, :, None], mask, remove_trend=config.remove_trend)
-    if float(np.sum(left**2)) < 1e-6 * float(np.sum(template**2)) or math.isclose(
-        float(np.sum(left**2)), 0.0, abs_tol=1e-300
-    ):
+    if float(np.sum(left**2)) <= 1e-6 * float(np.sum(template**2)):
         msg = "the ramp fills the window and cannot be told from the offset and trend removed"
         raise NothingToDetectError(msg)

@@ -22,6 +22,7 @@ from rupture.geodesy.detector import CommonMode, DetectorConfig
 from rupture.geodesy.errors import (
     ContaminatedNullError,
     NothingToDetectError,
+    ThresholdDoesNotTransferError,
     UnresolvableFalsePositiveRateError,
 )
 from rupture.geodesy.okada import RectangularFault, local_east_north_km
@@ -193,7 +194,7 @@ def test_detection_probability_runs_from_the_false_positive_rate_to_one() -> Non
     assert r.detection_probability(mdm * (1 + 1e-9)) >= 0.8
     assert r.detection_probability(mdm * 0.98) < 0.8
     assert r.detection_probability(mdm * 100) == 1.0
-    probabilities = [p for _, p in r.curve(np.geomspace(mdm / 100, mdm * 10, 30))]
+    probabilities = [r.detection_probability(m) for m in np.geomspace(mdm / 100, mdm * 10, 30)]
     assert probabilities == sorted(probabilities)
     ci = r.minimum_detectable_moment_interval
     assert ci.lower <= mdm <= ci.upper
@@ -264,8 +265,7 @@ def test_a_wrong_fault_costs_sensitivity() -> None:
     matched = _measure(series)
     mismatched = _measure(series, template_unit_displacement=wrong)
     assert mismatched.response_median < matched.response_median
-    if mismatched.minimum_detectable_moment_n_m is not None:
-        assert mismatched.minimum_detectable_moment_n_m > matched.minimum_detectable_moment_n_m
+    assert mismatched.minimum_detectable_moment_n_m > matched.minimum_detectable_moment_n_m
 
 
 # ------------------------------------------------------------------ refusals and bookkeeping
@@ -277,6 +277,32 @@ def test_a_rate_the_calibration_span_cannot_resolve_is_refused() -> None:
         _measure(series, declared_fpr=0.01)
     with pytest.raises(ValueError, match="must begin at or after"):
         _measure(series, evaluation=Span(1000, 2400))
+
+
+def test_noise_that_drifts_past_the_threshold_is_refused_not_called_insensitive() -> None:
+    """An accelerating drift in the evaluation span alarms with no signal at nearly every origin.
+
+    Every moment is then "detected", and the quantile is minus infinity. That is the opposite of
+    a power never reached and must not share its ``None``.
+    """
+    series = _network()
+    later = np.clip(np.arange(series.n_epochs) - EVAL.start, 0, None)
+    drift = 3e-7 * later[:, None, None] ** 3 * np.sign(_unit(series))[None]
+    drifting = replace(series, positions_m=series.positions_m + drift)
+    with pytest.raises(ThresholdDoesNotTransferError, match=r"against a declared 5\.0%"):
+        _measure(drifting)
+    with pytest.raises(ValueError, match="must exceed declared_fpr"):
+        _measure(series, declared_fpr=0.8)
+
+
+def test_a_power_no_moment_reaches_is_none() -> None:
+    """A template pointing the wrong way responds negatively, so no slip can cross the threshold."""
+    series = _network()
+    result = _measure(series, template_unit_displacement=-_unit(series))
+    assert result.response_median == pytest.approx(-1.0)
+    assert result.minimum_detectable_moment_n_m is None
+    assert result.minimum_detectable_magnitude is None
+    assert result.detection_probability(1e30) == result.realised_fpr
 
 
 def test_excluded_spans_and_breaks_are_not_read() -> None:

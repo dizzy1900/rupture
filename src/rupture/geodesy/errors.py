@@ -24,5 +24,13 @@ class UnresolvableFalsePositiveRateError(GeodesyError):
     """
 
 
+class ThresholdDoesNotTransferError(GeodesyError):
+    """The evaluation span exceeds the calibrated threshold so often that power means nothing.
+
+    When the uninjected noise alone reaches the target power, every moment down to zero is
+    "detected". Reported as a number, that would read as perfect sensitivity.
+    """
+
+
 class NothingToDetectError(GeodesyError):
     """The template is empty, or indistinguishable from the offset and trend being removed."""

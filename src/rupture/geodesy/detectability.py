@@ -42,7 +42,11 @@ from rupture.geodesy.detector import (
     signal_amplitudes,
     stack_weights,
 )
-from rupture.geodesy.errors import ContaminatedNullError, UnresolvableFalsePositiveRateError
+from rupture.geodesy.errors import (
+    ContaminatedNullError,
+    ThresholdDoesNotTransferError,
+    UnresolvableFalsePositiveRateError,
+)
 from rupture.geodesy.okada import moment_magnitude
 from rupture.geodesy.ramp import Ramp
 from rupture.geodesy.series import NetworkSeries
@@ -51,6 +55,7 @@ FloatArray = NDArray[np.float64]
 IntArray = NDArray[np.int64]
 
 DEFAULT_RESAMPLES = 2000
+INTERVAL_LEVEL = 0.95
 _BOOTSTRAP_CHUNK = 100
 
 
@@ -92,7 +97,8 @@ class Detectability:
     """One point of a detectability curve, with what is needed to doubt it.
 
     ``minimum_detectable_moment_n_m`` is ``None`` when the target power is not reached at any
-    moment, because at too many origins the stack does not respond positively to the signal.
+    moment, because at too many origins the stack does not respond positively to the signal. The
+    opposite failure, noise that reaches the target power unaided, is refused and never a value.
     ``response_median`` is the recovered over the injected moment: exactly 1 with a matched
     template and no common-mode filter, and ``1 - signal removed by the filter`` with one.
 
@@ -134,9 +140,6 @@ class Detectability:
     def detection_probability(self, moment_n_m: float) -> float:
         """Fraction of evaluation origins at which ``moment_n_m`` would have been detected."""
         return float(np.mean(self.detecting_moment_n_m < moment_n_m))
-
-    def curve(self, moments_n_m: Sequence[float]) -> tuple[tuple[float, float], ...]:
-        return tuple((float(m), self.detection_probability(float(m))) for m in moments_n_m)
 
 
 def candidate_origins(
@@ -225,9 +228,7 @@ def measure_detectability(
     target_power: float = 0.8,
     stride: int = 1,
     exclude: Sequence[Span] = (),
-    block_epochs: int | None = None,
     n_resamples: int = DEFAULT_RESAMPLES,
-    level: float = 0.95,
     seed: int = 0,
 ) -> Detectability:
     """Calibrate on one span, inject into and measure on another.
@@ -238,6 +239,9 @@ def measure_detectability(
     """
     if not 0.0 < target_power < 1.0:
         msg = f"target_power must lie in (0, 1), got {target_power}"
+        raise ValueError(msg)
+    if declared_fpr >= target_power:
+        msg = f"target_power {target_power} must exceed declared_fpr {declared_fpr}"
         raise ValueError(msg)
     if evaluation.start < calibration.stop:
         msg = "the evaluation span must begin at or after the end of the calibration span"
@@ -278,9 +282,17 @@ def measure_detectability(
     white = white_noise_threshold(noise, weights, declared_fpr=declared_fpr)
 
     needed = _detecting_moment(null.threshold_n_m, value, response)
-    block = max(config.window_epochs, block_epochs or 0)
-    block_origins = max(1, math.ceil(block / stride))
+    realised_fpr = float(np.mean(value > null.threshold_n_m))
     mdm = float(np.quantile(needed, target_power, method="higher"))
+    if mdm == -math.inf:
+        msg = (
+            f"the calibrated threshold does not hold on the evaluation span: {realised_fpr:.1%} of "
+            f"origins exceed it with no signal, against a declared {declared_fpr:.1%}, so the "
+            f"target power of {target_power:.0%} is reached at zero moment. Look for a transient "
+            "or drift in the evaluation span and exclude it, or choose spans with comparable noise"
+        )
+        raise ThresholdDoesNotTransferError(msg)
+    block_origins = math.ceil(config.window_epochs / stride)
     in_sample = float(np.quantile(value, 1.0 - declared_fpr, method="higher"))
     matched = float(
         np.quantile(_detecting_moment(in_sample, value, response), target_power, method="higher")
@@ -288,7 +300,7 @@ def measure_detectability(
     mdm_draws, fpr_draws = _bootstrap(
         null, value, response, target_power, block_origins, n_resamples, seed
     )
-    tail = 100.0 * (1.0 - level) / 2.0
+    tail = 100.0 * (1.0 - INTERVAL_LEVEL) / 2.0
     edges = np.array([tail, 100.0 - tail]) / 100.0
     mdm_low, mdm_high = np.quantile(mdm_draws, edges, method="nearest")
     fpr_low, fpr_high = np.quantile(fpr_draws, edges)
@@ -297,14 +309,16 @@ def measure_detectability(
     return Detectability(
         synthetic_noise=series.synthetic,
         declared_fpr=declared_fpr,
-        realised_fpr=float(np.mean(value > null.threshold_n_m)),
-        realised_fpr_interval=Interval(float(fpr_low), float(fpr_high), level),
+        realised_fpr=realised_fpr,
+        realised_fpr_interval=Interval(float(fpr_low), float(fpr_high), INTERVAL_LEVEL),
         false_alarm_episodes_per_year=_episodes(alarms, config.window_epochs)
         / (value.size * stride * series.step_days / 365.25),
         threshold_n_m=null.threshold_n_m,
         target_power=target_power,
         minimum_detectable_moment_n_m=mdm if math.isfinite(mdm) else None,
-        minimum_detectable_moment_interval=Interval(float(mdm_low), float(mdm_high), level),
+        minimum_detectable_moment_interval=Interval(
+            float(mdm_low), float(mdm_high), INTERVAL_LEVEL
+        ),
         matched_rate_moment_n_m=matched if math.isfinite(matched) else None,
         released_fraction_at_evaluation=float(injected_ramp.released(end_days)),
         response_median=float(np.median(response)),
@@ -372,7 +386,9 @@ def _refuse_injected(series: NetworkSeries) -> None:
         raise ContaminatedNullError(msg)
 
 
-def _detecting_moment(threshold: float, value: FloatArray, response: FloatArray) -> FloatArray:
+def _detecting_moment(
+    threshold: float | FloatArray, value: FloatArray, response: FloatArray
+) -> FloatArray:
     """Smallest non-negative moment that crosses the threshold at each origin; inf if none does.
 
     An origin already above the threshold needs no signal. It counts as detected at every moment,
@@ -407,11 +423,10 @@ def _bootstrap(  # noqa: PLR0917 - private
         cal = null.values_n_m[_block_indices(rng, null.values_n_m.size, block, size)]
         threshold = np.quantile(cal, 1.0 - null.declared_fpr, axis=1, method="higher")
         index = _block_indices(rng, value.size, block, size)
-        v, r = value[index], response[index]
-        needed = np.where(r > 0.0, (threshold[:, None] - v) / np.where(r > 0.0, r, 1.0), np.inf)
-        needed = np.where(v > threshold[:, None], -np.inf, needed)
+        limit, resampled = threshold[:, None], value[index]
+        needed = _detecting_moment(limit, resampled, response[index])
         mdm.append(np.quantile(needed, target_power, axis=1, method="higher"))
-        fpr.append(np.mean(v > threshold[:, None], axis=1))
+        fpr.append(np.mean(resampled > limit, axis=1))
     return np.concatenate(mdm), np.concatenate(fpr)
 
 
