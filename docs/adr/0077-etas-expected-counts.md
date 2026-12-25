@@ -270,8 +270,9 @@ mean and occasionally far above it. Measured:
    region's own `magnitude_max` 8.95 (−8.8 %); Nepal's is 0.5450 and 0.5427 (−0.4 %).
 2. **The mean is not typical.** In the same synthetic problem 79 % of 4,000 single
    continuations fall below the mean of 25.16; their median is 18, their 5 % to 95 % range 8 to
-   44, and the largest is 2,752. A Poisson N-test centred on the mean rejects for
-   the wrong reason, with or without `m_max`: clustered counts are far wider than Poisson. The
+   44, and the largest is 2,752. With `m_max` 6.4 the tail goes but the clustering stays: 2,000
+   continuations with mean 17.9 have variance 48.7, where a Poisson count would have 17.9. A
+   Poisson N-test centred on the mean therefore rejects too often with or without `m_max`. The
    exception is the first generation, which is exactly Poisson given the history.
 3. **The scores inherit the tail.** Under the model the window count has no variance when
    α ≥ β/2 and there is no `m_max`, and the score is linear in the count, so score differences
