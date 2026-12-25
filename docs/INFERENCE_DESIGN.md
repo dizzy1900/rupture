@@ -908,6 +908,20 @@ rewrites `src/rupture/scoring/consistency_power.py` and changes `scoring/__init_
 rebase trivial, every new module below is a new file, and the edits to shared files are
 append-only and come last.
 
+**Deviation, 2026-12-24.** Stage 1 was started before either condition was met.
+`feat/connect-finished-components` is not on `main`: the work is cut instead from `d0acc9e`, the
+reviewed head of that branch (GitHub pull request 11, open), with this document merged in at
+`0265de9`. ADR-0082 is still proposed and stage 1 does not accept it. If the pull request changes a
+module the calibration imports before it merges, stage 1 is run again. Stages 2 onward still wait
+as written.
+
+The frozen calibration file is
+[`experiments/_inference-calibration/2026-12-24-stage-1.yaml`](../experiments/_inference-calibration/2026-12-24-stage-1.yaml).
+It was committed before any calibration code. Where §§ 3, 4, 5, 7 and 12 leave a choice open it
+settles it, and its `corrections` list says which figures here were checked and changed. The largest
+is not a rounding: on Bed I's law the mandatory power alternative `grouped_2` raises clustering by
+13 % (Türkiye) or 37 % (Nepal), not twofold as § 4 describes that alternative.
+
 **Stage 1 is the cheap, decisive one.** Bed I needs count laws and no simulator, so every
 question on which the design could still be wrong — the seed-free statistic, the interval, the
 preference candidate, the dispersion gate — gets its first real answer in minutes of compute,
