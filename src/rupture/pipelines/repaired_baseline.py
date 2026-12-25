@@ -5,7 +5,8 @@ estimated before the cutoff) and **A** (the training cut is the magnitude law's 
 is the published recipe and must reproduce the published fit; ``EVA`` is the repaired one. Two arms
 raise the repaired Mc by 0.1 and 0.2.
 
-Nothing here reads an event at or after 2022-01-01: :func:`load_inputs` drops them on loading.
+No event at or after 2022-01-01 enters any computation here. A built catalogue holds them, so they
+are read from disk with the file; :func:`load_inputs` drops them before anything else runs.
 
 ``python -m rupture.pipelines.repaired_baseline fit --catalogs DIR --budget 240`` works through the
 pending fits and stops at the budget with exit code 3; run it again to go on. ``attribute`` turns
@@ -31,6 +32,7 @@ from rupture.adapters.forecasting.etas_repaired import (
     RecipeETAS,
     model_for,
 )
+from rupture.adapters.forecasting.etas_taper import YEAR_DAYS, offspring_within
 from rupture.domain import Catalog, FitResult, Region, sha256_hex
 from rupture.domain.baseline_recipe import BaselineRecipe, RecipeSwitches
 from rupture.domain.magnitude_grid import bin_index
@@ -59,6 +61,10 @@ PUBLISHED_HASHES = {
 M_MAX = {"nepal-himalaya": 8.5, "turkiye-eaf": 8.0}
 # Rates and branching ratios of fits with different Mc are compared above one magnitude.
 COMMON_EDGE = {"nepal-himalaya": 4.75, "turkiye-eaf": 4.65}
+# The branching ratio is an integral to infinite time and rests on a taper the events do not fix
+# (adapters/forecasting/etas_taper.py). Direct offspring within these horizons rest on it less.
+HORIZON_YEARS = {"1_year": 1.0, "10_years": 10.0}
+LARGE_EVENT_EDGE = 5.95
 
 LABELS = ("---", "E--", "-V-", "--A", "EV-", "E-A", "-VA", "EVA")
 SHIFTS = (0.1, 0.2)
@@ -116,12 +122,15 @@ def cells() -> Iterator[Cell]:
 
 
 def load_inputs(catalogs: Path, regions: Path, region_id: str) -> tuple[Catalog, Region]:
-    """A built catalogue without its spent test period, and the region."""
+    """A built catalogue without its spent test period, and the region.
+
+    The file is read whole and the later rows are dropped on the same line, before any use.
+    """
     region = load_region(regions / region_id)
     catalog = load_catalog(catalogs / region_id).before(SPENT_FROM)
     latest = catalog.max_origin_time()
     if latest is None or latest >= SPENT_FROM:  # pragma: no cover - `before` guarantees it
-        msg = "an event of the spent test period was loaded"
+        msg = "an event of the spent test period was kept"
         raise RuntimeError(msg)
     return catalog, region
 
@@ -195,19 +204,48 @@ def quantities(fit: FitResult, region_id: str) -> dict[str, float | None]:
     lift = COMMON_EDGE[region_id] - law_edge
     ratio, bounded = unbounded_and_bounded_ratio(fit, M_MAX[region_id])
     area = float(fit.diagnostics["area_km2"])
+    held = None if ratio is None or bounded is None else bounded / ratio
+    carried = math.exp(-(p["beta"] - alpha) * lift)
+    within: dict[str, float | None] = {}
+    for name, years in HORIZON_YEARS.items():
+        n = offspring_within(p, years * YEAR_DAYS)
+        within[f"offspring_within_{name}"] = n
+        within[f"offspring_within_{name}_with_m_max"] = (
+            None if n is None or held is None else n * held
+        )
+        within[f"offspring_within_{name}_above_common_edge"] = None if n is None else n * carried
     return {
         "b": p["beta"] / math.log(10.0),
         "branching_ratio": ratio,
         "branching_ratio_with_m_max": bounded,
         # offspring above the common edge per parent above it: n exp(-(beta - alpha) lift)
-        "branching_ratio_above_common_edge": None
-        if ratio is None
-        else ratio * math.exp(-(p["beta"] - alpha) * lift),
+        "branching_ratio_above_common_edge": None if ratio is None else ratio * carried,
+        **within,
         "productivity_exponent": alpha,
         "background_per_year_above_common_edge": 10.0 ** p["log10_mu"]
         * area
         * 365.25
         * math.exp(-p["beta"] * lift),
+    }
+
+
+def large_events(fit: FitResult, catalog: Catalog, region: Region) -> dict[str, Any]:
+    """What the era repair costs: the large events the fit keeps only as sources.
+
+    Their aftershock sequences no longer inform the productivity law.
+    """
+    start = datetime.fromisoformat(fit.diagnostics["timewindow_start"])
+    large = [
+        e
+        for e in rule_inputs(catalog, region, fit.fit_cutoff)
+        if e.mw is not None and e.mw >= LARGE_EVENT_EDGE - 1e-9
+    ]
+    sources = [e for e in large if e.origin_time <= start]
+    return {
+        "lower_edge": LARGE_EVENT_EDGE,
+        "before_cutoff": len(large),
+        "targets": len(large) - len(sources),
+        "sources_only": [f"{e.origin_time:%Y-%m-%d} M{e.mw:.2f}" for e in sources],
     }
 
 
@@ -277,6 +315,8 @@ def fit_marks(fit: FitResult, catalog: Catalog, region: Region) -> dict[str, dic
     marks["C4 stationary"] = {
         "passed": ratio is not None and 0.0 < ratio < 1.0 and alpha < p["beta"],
         "branching_ratio": ratio,
+        "note": "true of these parameters only: the taper that makes the ratio finite is set by "
+        "the package's optimisation step, not by the events (taper-profile.json)",
     }
     return marks
 
@@ -347,6 +387,7 @@ def attribute(catalogs: Path, regions: Path, baselines: Path) -> dict[str, Any]:
                     "parameter_snapshot_hash": fit.parameter_snapshot_hash,
                     "log_likelihood": fit.log_likelihood,
                     "quantities": quantities(fit, region_id),
+                    "large_events": large_events(fit, catalog, region),
                     "marks": fit_marks(fit, catalog, region),
                 }
                 if cell.name == "---" and cutoff == SPENT_FROM:

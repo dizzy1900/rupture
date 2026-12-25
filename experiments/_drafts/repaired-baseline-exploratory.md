@@ -135,3 +135,15 @@ of 4.65, so it says nothing about part of what is scored. The repaired Türkiye 
 Two diagnostics, neither of which replaces a declared number: the same difference scored on the
 average of the five seeds' rates, and the background map of the first Gorkha window with and without
 the years before T0. Results are in `docs/ETAS_BASELINE_REPAIRED.md`.
+
+## Added after an independent review
+
+The marks above are unchanged. Three results are to be read differently.
+
+- **C4** passes for every repaired fit, but only at the stored taper time, which the events do not fix.
+  It is not evidence of stationarity.
+- **E1** says no event from 2022 on is loaded. The catalogue file is read whole and those rows are
+  dropped before any computation. None reaches a choice, a fit or a score.
+- The repaired Türkiye 2015 fit still trains on an incomplete early era. The rule missed it.
+
+Two files were added, neither a mark: `taper-profile.json` and `rule-sensitivity.json`.

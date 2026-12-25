@@ -1,0 +1,616 @@
+{
+ "fits": {
+  "nepal-himalaya/2015-01-01/---": {
+   "log_likelihood_in_the_fit_file": -6101.227810874858,
+   "maximum": {
+    "branching_ratio": 24.812285182786677,
+    "log10_tau": 9.997230750930566,
+    "log_likelihood": -6083.337382552898,
+    "offspring_within_10_years": 0.6255015802877433,
+    "offspring_within_1_year": 0.34195597978908787
+   },
+   "profile": [
+    {
+     "branching_ratio": 0.5042083068036135,
+     "log10_tau": 3.0,
+     "log_likelihood": -6131.780173112655,
+     "offspring_within_10_years": 0.502683819372713,
+     "offspring_within_1_year": 0.3827448834881998
+    },
+    {
+     "branching_ratio": 0.6691568375909519,
+     "log10_tau": 3.5,
+     "log_likelihood": -6105.058538570703,
+     "offspring_within_10_years": 0.6233420982076977,
+     "offspring_within_1_year": 0.37625037553199336
+    },
+    {
+     "branching_ratio": 0.8276616092414488,
+     "log10_tau": 4.0,
+     "log_likelihood": -6090.467382640525,
+     "offspring_within_10_years": 0.6415875680809857,
+     "offspring_within_1_year": 0.35651770422561474
+    },
+    {
+     "branching_ratio": 1.041756721228741,
+     "log10_tau": 4.5,
+     "log_likelihood": -6085.50292850201,
+     "offspring_within_10_years": 0.6330615372778727,
+     "offspring_within_1_year": 0.3469374373226827
+    },
+    {
+     "branching_ratio": 1.355866167695008,
+     "log10_tau": 5.0,
+     "log_likelihood": -6084.00682279014,
+     "offspring_within_10_years": 0.6280936661175776,
+     "offspring_within_1_year": 0.34353854259336286
+    },
+    {
+     "branching_ratio": 2.3992812764408424,
+     "log10_tau": 6.0,
+     "log_likelihood": -6083.403570286852,
+     "offspring_within_10_years": 0.6256791088619984,
+     "offspring_within_1_year": 0.3420779304748818
+    },
+    {
+     "branching_ratio": 7.721770380946614,
+     "log10_tau": 8.0,
+     "log_likelihood": -6083.338030815232,
+     "offspring_within_10_years": 0.6253952045392002,
+     "offspring_within_1_year": 0.34190992805043974
+    },
+    {
+     "branching_ratio": 79.84269666589388,
+     "log10_tau": 12.0,
+     "log_likelihood": -6083.33736979211,
+     "offspring_within_10_years": 0.6253976760083803,
+     "offspring_within_1_year": 0.34191135355256735
+    }
+   ],
+   "stored": {
+    "branching_ratio": 0.6682542670317962,
+    "log10_tau": 3.616325017248076,
+    "log_likelihood": -6101.227810874858,
+    "offspring_within_10_years": 0.6102961446181886,
+    "offspring_within_1_year": 0.3795779340050634
+   }
+  },
+  "nepal-himalaya/2015-01-01/EVA": {
+   "log_likelihood_in_the_fit_file": -3418.067493487282,
+   "maximum": {
+    "branching_ratio": 53.132241607669684,
+    "log10_tau": 11.913606826394542,
+    "log_likelihood": -3409.9604818930916,
+    "offspring_within_10_years": 0.5158877001633173,
+    "offspring_within_1_year": 0.28696142333124197
+   },
+   "profile": [
+    {
+     "branching_ratio": 0.4559831257027232,
+     "log10_tau": 3.0,
+     "log_likelihood": -3444.7354874530492,
+     "offspring_within_10_years": 0.4546212399321378,
+     "offspring_within_1_year": 0.34745898859095503
+    },
+    {
+     "branching_ratio": 0.584022354530052,
+     "log10_tau": 3.5,
+     "log_likelihood": -3426.805839956428,
+     "offspring_within_10_years": 0.544433464850119,
+     "offspring_within_1_year": 0.32992883126535105
+    },
+    {
+     "branching_ratio": 0.696964564846697,
+     "log10_tau": 4.0,
+     "log_likelihood": -3415.655611486603,
+     "offspring_within_10_years": 0.5424423882143943,
+     "offspring_within_1_year": 0.30372094618196793
+    },
+    {
+     "branching_ratio": 0.8552664957628092,
+     "log10_tau": 4.5,
+     "log_likelihood": -3411.704000846534,
+     "offspring_within_10_years": 0.5265659144077617,
+     "offspring_within_1_year": 0.2924862303306971
+    },
+    {
+     "branching_ratio": 1.0952365888441644,
+     "log10_tau": 5.0,
+     "log_likelihood": -3410.5008480521947,
+     "offspring_within_10_years": 0.5195037498428562,
+     "offspring_within_1_year": 0.2887302766900043
+    },
+    {
+     "branching_ratio": 1.8940369876872714,
+     "log10_tau": 6.0,
+     "log_likelihood": -3410.0139773160267,
+     "offspring_within_10_years": 0.516258335046254,
+     "offspring_within_1_year": 0.28713797924887596
+    },
+    {
+     "branching_ratio": 5.853778808694242,
+     "log10_tau": 8.0,
+     "log_likelihood": -3409.9610161431915,
+     "offspring_within_10_years": 0.5158947585358116,
+     "offspring_within_1_year": 0.28696357421906626
+    },
+    {
+     "branching_ratio": 55.78244160222111,
+     "log10_tau": 12.0,
+     "log_likelihood": -3409.9604820002046,
+     "offspring_within_10_years": 0.5158938580662328,
+     "offspring_within_1_year": 0.2869645822468167
+    }
+   ],
+   "stored": {
+    "branching_ratio": 0.6942700765836911,
+    "log10_tau": 3.8744978099290512,
+    "log_likelihood": -3418.067493487282,
+    "offspring_within_10_years": 0.5539819552592516,
+    "offspring_within_1_year": 0.29269484636046894
+   }
+  },
+  "nepal-himalaya/2022-01-01/---": {
+   "log_likelihood_in_the_fit_file": -9797.123828158365,
+   "maximum": {
+    "branching_ratio": 2.236697870614862,
+    "log10_tau": 11.862303958755914,
+    "log_likelihood": -9775.221892356194,
+    "offspring_within_10_years": 0.7282094037758802,
+    "offspring_within_1_year": 0.5899583997011372
+   },
+   "profile": [
+    {
+     "branching_ratio": 0.6341365983259497,
+     "log10_tau": 3.0,
+     "log_likelihood": -9820.485154898446,
+     "offspring_within_10_years": 0.6337697397773078,
+     "offspring_within_1_year": 0.5877123410224624
+    },
+    {
+     "branching_ratio": 0.6957166202319324,
+     "log10_tau": 3.5,
+     "log_likelihood": -9798.725245068383,
+     "offspring_within_10_years": 0.6849221430813945,
+     "offspring_within_1_year": 0.5927019560673794
+    },
+    {
+     "branching_ratio": 0.7637485527918237,
+     "log10_tau": 4.0,
+     "log_likelihood": -9785.071970006535,
+     "offspring_within_10_years": 0.7145330123281624,
+     "offspring_within_1_year": 0.5925621223703976
+    },
+    {
+     "branching_ratio": 0.8340177804975633,
+     "log10_tau": 4.5,
+     "log_likelihood": -9778.65123437989,
+     "offspring_within_10_years": 0.7244254809022256,
+     "offspring_within_1_year": 0.5911801030433401
+    },
+    {
+     "branching_ratio": 0.9076007035628196,
+     "log10_tau": 5.0,
+     "log_likelihood": -9776.337495879667,
+     "offspring_within_10_years": 0.7271029996379903,
+     "offspring_within_1_year": 0.5903961531972377
+    },
+    {
+     "branching_ratio": 1.065340154044065,
+     "log10_tau": 6.0,
+     "log_likelihood": -9775.334710363864,
+     "offspring_within_10_years": 0.7281013797989655,
+     "offspring_within_1_year": 0.5900037487022817
+    },
+    {
+     "branching_ratio": 1.4161403655016198,
+     "log10_tau": 8.0,
+     "log_likelihood": -9775.223021736612,
+     "offspring_within_10_years": 0.7282062035474332,
+     "offspring_within_1_year": 0.5899582155350149
+    },
+    {
+     "branching_ratio": 2.2698385816286755,
+     "log10_tau": 12.0,
+     "log_likelihood": -9775.22189230102,
+     "offspring_within_10_years": 0.7282065244838987,
+     "offspring_within_1_year": 0.5899571654490001
+    }
+   ],
+   "stored": {
+    "branching_ratio": 0.6890817149519015,
+    "log10_tau": 3.57327280184893,
+    "log_likelihood": -9797.123828158365,
+    "offspring_within_10_years": 0.6770548105856666,
+    "offspring_within_1_year": 0.5924064811842148
+   }
+  },
+  "nepal-himalaya/2022-01-01/EVA": {
+   "log_likelihood_in_the_fit_file": -8403.05055559431,
+   "maximum": {
+    "branching_ratio": 1.7248111754583175,
+    "log10_tau": 12.2599823555916,
+    "log_likelihood": -8389.510506864402,
+    "offspring_within_10_years": 0.7116049055489012,
+    "offspring_within_1_year": 0.5931923200185174
+   },
+   "profile": [
+    {
+     "branching_ratio": 0.6309474308615002,
+     "log10_tau": 3.0,
+     "log_likelihood": -8426.93243965591,
+     "offspring_within_10_years": 0.6306256905684825,
+     "offspring_within_1_year": 0.5889323498233404
+    },
+    {
+     "branching_ratio": 0.6826261809558946,
+     "log10_tau": 3.5,
+     "log_likelihood": -8409.183362700636,
+     "offspring_within_10_years": 0.6737003440135383,
+     "offspring_within_1_year": 0.5940319863982311
+    },
+    {
+     "branching_ratio": 0.7391857060386042,
+     "log10_tau": 4.0,
+     "log_likelihood": -8398.009899173201,
+     "offspring_within_10_years": 0.6992890755387206,
+     "offspring_within_1_year": 0.5950490606962575
+    },
+    {
+     "branching_ratio": 0.7961640380609237,
+     "log10_tau": 4.5,
+     "log_likelihood": -8392.518887028587,
+     "offspring_within_10_years": 0.7081574667363691,
+     "offspring_within_1_year": 0.5941970558804492
+    },
+    {
+     "branching_ratio": 0.8538990337295888,
+     "log10_tau": 5.0,
+     "log_likelihood": -8390.495116848577,
+     "offspring_within_10_years": 0.7105944021043494,
+     "offspring_within_1_year": 0.593565634030516
+    },
+    {
+     "branching_ratio": 0.9719059696828123,
+     "log10_tau": 6.0,
+     "log_likelihood": -8389.61034056728,
+     "offspring_within_10_years": 0.711508335142805,
+     "offspring_within_1_year": 0.5932324799511365
+    },
+    {
+     "branching_ratio": 1.2109424742185846,
+     "log10_tau": 8.0,
+     "log_likelihood": -8389.511506659852,
+     "offspring_within_10_years": 0.7116063717914763,
+     "offspring_within_1_year": 0.5931943039527041
+    },
+    {
+     "branching_ratio": 1.6932870149054307,
+     "log10_tau": 12.0,
+     "log_likelihood": -8389.5105069084,
+     "offspring_within_10_years": 0.7116064384034586,
+     "offspring_within_1_year": 0.5931934065293842
+    }
+   ],
+   "stored": {
+    "branching_ratio": 0.6996248186953641,
+    "log10_tau": 3.761737557920425,
+    "log_likelihood": -8403.05055559431,
+    "offspring_within_10_years": 0.6801522307357547,
+    "offspring_within_1_year": 0.5946147640022169
+   }
+  },
+  "turkiye-eaf/2015-01-01/---": {
+   "log_likelihood_in_the_fit_file": -4376.296641676907,
+   "maximum": {
+    "branching_ratio": 14.679008383601513,
+    "log10_tau": 12.25999946601878,
+    "log_likelihood": -4366.518451884258,
+    "offspring_within_10_years": 1.1820461990072049,
+    "offspring_within_1_year": 0.833570876790141
+   },
+   "profile": [
+    {
+     "branching_ratio": 2.1851984079359736,
+     "log10_tau": 3.0,
+     "log_likelihood": -4390.39293240681,
+     "offspring_within_10_years": 2.1823555330488063,
+     "offspring_within_1_year": 1.8911842626846636
+    },
+    {
+     "branching_ratio": 1.394410065550826,
+     "log10_tau": 3.5,
+     "log_likelihood": -4378.826386604282,
+     "offspring_within_10_years": 1.3499831467609245,
+     "offspring_within_1_year": 1.0359142847967744
+    },
+    {
+     "branching_ratio": 1.380487666589927,
+     "log10_tau": 4.0,
+     "log_likelihood": -4371.191509191549,
+     "offspring_within_10_years": 1.2141592026578012,
+     "offspring_within_1_year": 0.8758921785535779
+    },
+    {
+     "branching_ratio": 1.5448637704327963,
+     "log10_tau": 4.5,
+     "log_likelihood": -4368.031253586949,
+     "offspring_within_10_years": 1.1892569598347595,
+     "offspring_within_1_year": 0.8435081999420709
+    },
+    {
+     "branching_ratio": 1.781645339040427,
+     "log10_tau": 5.0,
+     "log_likelihood": -4366.996105794085,
+     "offspring_within_10_years": 1.184023034787836,
+     "offspring_within_1_year": 0.8363315831650865
+    },
+    {
+     "branching_ratio": 2.409693943101234,
+     "log10_tau": 6.0,
+     "log_likelihood": -4366.566108056102,
+     "offspring_within_10_years": 1.1822519864587475,
+     "offspring_within_1_year": 0.8338467500291048
+    },
+    {
+     "branching_ratio": 4.366463769588617,
+     "log10_tau": 8.0,
+     "log_likelihood": -4366.518928270026,
+     "offspring_within_10_years": 1.1820502053537427,
+     "offspring_within_1_year": 0.8335762280299597
+    },
+    {
+     "branching_ratio": 13.647826148814799,
+     "log10_tau": 12.0,
+     "log_likelihood": -4366.518451911988,
+     "offspring_within_10_years": 1.1820433408638362,
+     "offspring_within_1_year": 0.8335700342027841
+    }
+   ],
+   "stored": {
+    "branching_ratio": 1.4045225520056175,
+    "log10_tau": 3.647133129576675,
+    "log_likelihood": -4376.296641676907,
+    "offspring_within_10_years": 1.3378357754563093,
+    "offspring_within_1_year": 1.0268131715637336
+   }
+  },
+  "turkiye-eaf/2015-01-01/EVA": {
+   "log_likelihood_in_the_fit_file": -3116.002059186799,
+   "maximum": {
+    "branching_ratio": 19.509904484683098,
+    "log10_tau": 12.25999982105818,
+    "log_likelihood": -3110.0335369533236,
+    "offspring_within_10_years": 0.63727880661602,
+    "offspring_within_1_year": 0.4126087823853764
+   },
+   "profile": [
+    {
+     "branching_ratio": 0.5633043318304434,
+     "log10_tau": 3.0,
+     "log_likelihood": -3127.1777078989307,
+     "offspring_within_10_years": 0.5622585760722807,
+     "offspring_within_1_year": 0.46595978845078356
+    },
+    {
+     "branching_ratio": 0.6524565655906664,
+     "log10_tau": 3.5,
+     "log_likelihood": -3118.3482204430225,
+     "offspring_within_10_years": 0.6235467025682813,
+     "offspring_within_1_year": 0.4401519584383883
+    },
+    {
+     "branching_ratio": 0.7641940335942244,
+     "log10_tau": 4.0,
+     "log_likelihood": -3112.7999080976447,
+     "offspring_within_10_years": 0.6432876585588075,
+     "offspring_within_1_year": 0.42359407121252346
+    },
+    {
+     "branching_ratio": 0.9035606744311045,
+     "log10_tau": 4.5,
+     "log_likelihood": -3110.8562565611064,
+     "offspring_within_10_years": 0.6410453737449766,
+     "offspring_within_1_year": 0.41630204458464076
+    },
+    {
+     "branching_ratio": 1.0883946335072536,
+     "log10_tau": 5.0,
+     "log_likelihood": -3110.2843107912195,
+     "offspring_within_10_years": 0.6386788168163443,
+     "offspring_within_1_year": 0.4137931509632179
+    },
+    {
+     "branching_ratio": 1.6188091145105241,
+     "log10_tau": 6.0,
+     "log_likelihood": -3110.0581538226415,
+     "offspring_within_10_years": 0.6374266162826084,
+     "offspring_within_1_year": 0.4127270709472425
+    },
+    {
+     "branching_ratio": 3.6112084289711848,
+     "log10_tau": 8.0,
+     "log_likelihood": -3110.0337825782954,
+     "offspring_within_10_years": 0.6372814276139568,
+     "offspring_within_1_year": 0.4126108076164769
+    },
+    {
+     "branching_ratio": 17.608922473288178,
+     "log10_tau": 12.0,
+     "log_likelihood": -3110.033536968068,
+     "offspring_within_10_years": 0.6372784724044717,
+     "offspring_within_1_year": 0.4126086459933578
+    }
+   ],
+   "stored": {
+    "branching_ratio": 0.6814524180260771,
+    "log10_tau": 3.667117780547542,
+    "log_likelihood": -3116.002059186799,
+    "offspring_within_10_years": 0.6311908442670494,
+    "offspring_within_1_year": 0.43631501902435826
+   }
+  },
+  "turkiye-eaf/2022-01-01/---": {
+   "log_likelihood_in_the_fit_file": -5388.7550214033945,
+   "maximum": {
+    "branching_ratio": 5.011960417980992,
+    "log10_tau": 10.358959401874534,
+    "log_likelihood": -5376.2612255446775,
+    "offspring_within_10_years": 0.9812093816449612,
+    "offspring_within_1_year": 0.7232931645477223
+   },
+   "profile": [
+    {
+     "branching_ratio": 1.0287477587319471,
+     "log10_tau": 3.0,
+     "log_likelihood": -5409.053877627278,
+     "offspring_within_10_years": 1.0276764018341815,
+     "offspring_within_1_year": 0.9107929178472187
+    },
+    {
+     "branching_ratio": 1.022039086630687,
+     "log10_tau": 3.5,
+     "log_likelihood": -5393.984364093845,
+     "offspring_within_10_years": 0.9946713183185941,
+     "offspring_within_1_year": 0.7908036335953214
+    },
+    {
+     "branching_ratio": 1.1029695458129063,
+     "log10_tau": 4.0,
+     "log_likelihood": -5382.837964691606,
+     "offspring_within_10_years": 0.9883310379138562,
+     "offspring_within_1_year": 0.7421545833930184
+    },
+    {
+     "branching_ratio": 1.2302326909994876,
+     "log10_tau": 4.5,
+     "log_likelihood": -5378.3326855344,
+     "offspring_within_10_years": 0.984201171237593,
+     "offspring_within_1_year": 0.7285224861143443
+    },
+    {
+     "branching_ratio": 1.3898414818585623,
+     "log10_tau": 5.0,
+     "log_likelihood": -5376.90654550338,
+     "offspring_within_10_years": 0.9822766198161291,
+     "offspring_within_1_year": 0.724871322952933
+    },
+    {
+     "branching_ratio": 1.7892836980529254,
+     "log10_tau": 6.0,
+     "log_likelihood": -5376.325186994881,
+     "offspring_within_10_years": 0.9813846496604708,
+     "offspring_within_1_year": 0.7234961742641446
+    },
+    {
+     "branching_ratio": 2.913406983347334,
+     "log10_tau": 8.0,
+     "log_likelihood": -5376.261861441757,
+     "offspring_within_10_years": 0.9812710880263235,
+     "offspring_within_1_year": 0.7233403122027633
+    },
+    {
+     "branching_ratio": 7.216631739868298,
+     "log10_tau": 12.0,
+     "log_likelihood": -5376.261222550338,
+     "offspring_within_10_years": 0.9812632105430698,
+     "offspring_within_1_year": 0.7233333291148817
+    }
+   ],
+   "stored": {
+    "branching_ratio": 1.0437607723208806,
+    "log10_tau": 3.743581020769121,
+    "log_likelihood": -5388.7550214033945,
+    "offspring_within_10_years": 0.993567017662765,
+    "offspring_within_1_year": 0.7957823746238806
+   }
+  },
+  "turkiye-eaf/2022-01-01/EVA": {
+   "log_likelihood_in_the_fit_file": -3756.8497400545375,
+   "maximum": {
+    "branching_ratio": 2.6938634487159137,
+    "log10_tau": 9.57252617183158,
+    "log_likelihood": -3749.3605063620143,
+    "offspring_within_10_years": 0.7692243709505997,
+    "offspring_within_1_year": 0.5820074979766832
+   },
+   "profile": [
+    {
+     "branching_ratio": 0.6725648060378925,
+     "log10_tau": 3.0,
+     "log_likelihood": -3782.0829757887514,
+     "offspring_within_10_years": 0.6719386179044171,
+     "offspring_within_1_year": 0.60119962030767
+    },
+    {
+     "branching_ratio": 0.7573909113406422,
+     "log10_tau": 3.5,
+     "log_likelihood": -3767.5679962790914,
+     "offspring_within_10_years": 0.739274711177738,
+     "offspring_within_1_year": 0.5993170569147787
+    },
+    {
+     "branching_ratio": 0.8485528297027582,
+     "log10_tau": 4.0,
+     "log_likelihood": -3756.3559728293044,
+     "offspring_within_10_years": 0.7691429558611141,
+     "offspring_within_1_year": 0.591537375081117
+    },
+    {
+     "branching_ratio": 0.9417657542099234,
+     "log10_tau": 4.5,
+     "log_likelihood": -3751.5944230616155,
+     "offspring_within_10_years": 0.7715189071588674,
+     "offspring_within_1_year": 0.5856729944810857
+    },
+    {
+     "branching_ratio": 1.0489878141892524,
+     "log10_tau": 5.0,
+     "log_likelihood": -3750.059375820645,
+     "offspring_within_10_years": 0.7702346414893722,
+     "offspring_within_1_year": 0.5832364636247972
+    },
+    {
+     "branching_ratio": 1.3077376544697152,
+     "log10_tau": 6.0,
+     "log_likelihood": -3749.429883685399,
+     "offspring_within_10_years": 0.7693398534762134,
+     "offspring_within_1_year": 0.5821345914077339
+    },
+    {
+     "branching_ratio": 1.9851603095395316,
+     "log10_tau": 8.0,
+     "log_likelihood": -3749.3611811592887,
+     "offspring_within_10_years": 0.7692258747924619,
+     "offspring_within_1_year": 0.5820084922775911
+    },
+    {
+     "branching_ratio": 4.204633076887801,
+     "log10_tau": 12.0,
+     "log_likelihood": -3749.3604878769484,
+     "offspring_within_10_years": 0.7692248066788465,
+     "offspring_within_1_year": 0.5820078203384274
+    }
+   ],
+   "stored": {
+    "branching_ratio": 0.82666416827494,
+    "log10_tau": 3.9937131625142284,
+    "log_likelihood": -3756.8497400545375,
+    "offspring_within_10_years": 0.75904967409951,
+    "offspring_within_1_year": 0.5994227745337528
+   }
+  }
+ },
+ "label": "likelihood of each fit's own window, on events before its cutoff; no score",
+ "log10_tau_grid": [
+  3.0,
+  3.5,
+  4.0,
+  4.5,
+  5.0,
+  6.0,
+  8.0,
+  12.0
+ ],
+ "note": "log-likelihoods are comparable down one profile, never between fits"
+}
