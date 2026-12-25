@@ -313,7 +313,7 @@ Stages S1 and S2(a) of `docs/FORECASTER_DESIGN.md` at `2ad30ff`, § 10.
 | S1(a) | per-event log rates equal to the pinned package's to 1e-8 where no level is raised, on the ADR-0066 fixture | met on a SYNTHETIC catalogue in place of the fixture, which lies past the read limit |
 | S1(b) | doubling every quadrature order moves the score by less than 1e-4 nats per event | met: 1.9e-15 |
 | S1(c) | far-field lumping error below 1e-3 in `ln Λ` on 1,000 random targets | **open: not run.** There is no far-field path to check |
-| S1(d) | changing any event at or after `t` leaves `Λ(t)` bit-identical | met, SYNTHETIC |
+| S1(d) | changing any event at or after `t` leaves `Λ(t)` bit-identical | met on macOS arm64, SYNTHETIC; **not met on Linux x86-64**, where rounding differs by up to 34 units in the last place |
 | S1(e) | fitted E1's held-out compensator within 0.005 of 1 and 3 standard errors; time-rescaling rejections in 2–9 % | **open: not met** on the first part (1.0119 ± 0.0075); met on the second (3.5 %) |
 | S1(f) | one pass on SCEDC_20's rows before the cut in under 120 s and 8 GB, with the cost per retained pair written down | **open: not run.** § Cost times ComCat_25 instead, at 277 s of processor time |
 | S2(a) | fitted E1 beats E0 and recovers at least half of E0's loss | **open: not met** at true parameters, not run on fitted models |
@@ -326,7 +326,11 @@ Stages S1 and S2(a) of `docs/FORECASTER_DESIGN.md` at `2ad30ff`, § 10.
 - **Bit-identity under changes at or after `t`** rests on one stated assumption: numpy's
   elementwise functions return the same value for the same input wherever it sits in an array.
   The pair sums do not need it. The kernel-mass and compensator passes use variable-length masked
-  arrays and do. The leakage check exercises both and found no differing bit.
+  arrays and do. The leakage check exercises both and found no differing bit on macOS arm64.
+  **On Linux x86-64 the assumption fails (CI, 2026-12-25).** Of 9,669 to 9,786 compared per arm, up to
+  1 rate, 2 temporal rates and 10 compensators differ, by at most 34 units in the last place, about
+  7e-15 of the value. A deliberate look-ahead differs by more than a million. This is rounding, not
+  leakage, but it is not bit-identity, so the test fails there and has not been relaxed.
 - **In the soft arm**, an event just above the hard curve is detected with probability `Φ(2)`,
   0.977, not 1, so the all-source intensity times `q` is slightly miscalibrated there by
   construction (0.9973 ± 0.0028 over the count).
