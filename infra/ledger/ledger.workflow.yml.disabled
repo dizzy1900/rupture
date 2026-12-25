@@ -1,0 +1,57 @@
+# DISABLED EXAMPLE. Not a workflow: it is outside .github/workflows, has the wrong suffix, and
+# every action below is unpinned on purpose, so it cannot run as it stands. ADR-0081 is proposed
+# and nobody has agreed to operate the ledger. See README.md in this folder.
+#
+# RESEARCH, NOT AN ALERT.
+#
+# It belongs in a separate public repository whose default branch holds one ledger in ledger/.
+# The job wakes every two hours; the command itself decides whether a window opens within the
+# registered 6.5 hours, so three attempts fall in that span and all other runs do nothing.
+name: ledger
+on:
+  schedule:
+    - cron: "42 */2 * * *"   # off the hour: GitHub documents delays and drops at busy times
+  workflow_dispatch: {}
+concurrency:
+  group: ledger              # one writer at a time
+  cancel-in-progress: false
+permissions:
+  contents: write            # push the new entry
+  id-token: write            # identify this workflow to the public log
+  attestations: write
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    container: ghcr.io/OWNER/rupture@sha256:REGISTERED_DIGEST
+    steps:
+      - uses: actions/checkout@PIN_A_COMMIT_SHA
+      - name: Issue, seal and timestamp the next slot, if one opens soon
+        run: python -m rupture.prospective issue ledger
+      - name: Score any window that closed at least 90 days ago
+        if: always()
+        run: python -m rupture.prospective score ledger
+      - name: Rewrite the status page and publish
+        if: always()
+        run: |
+          python -m rupture.prospective verify ledger > ledger/STATUS.md || true
+          git config user.name ledger-bot
+          git config user.email ledger-bot@users.noreply.github.com
+          git add ledger
+          git diff --cached --quiet || { git commit -m "ledger: automatic entry"; git push; }
+      # After the push, never before it: a log entry whose file was not pushed looks like a
+      # hidden second forecast and costs the slot. A failed attestation is retried by the next run.
+      - name: Which recent entries are not in the public log yet?
+        id: logged
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          { echo "files<<END"
+            for f in $(ls ledger/chain/*.json | tail -5); do
+              gh attestation verify "$f" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || echo "$f"
+            done
+            echo "END"; } >> "$GITHUB_OUTPUT"
+      - uses: actions/attest-build-provenance@PIN_A_COMMIT_SHA
+        if: always() && steps.logged.outputs.files != ''
+        with:
+          subject-path: ${{ steps.logged.outputs.files }}
