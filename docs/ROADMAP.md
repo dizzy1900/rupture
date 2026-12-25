@@ -1044,11 +1044,11 @@ scorer registry in the same way a score without its baseline is refused.
 
 This is why `Scorer.power` and `Scorer.minimum_detectable_effect` are required methods on the port
 rather than optional extras (ADR-0055). A rule that lives in prose is a rule that is followed until
-someone is in a hurry — which is exactly the position this rule is in today, because **the scorer
-registry does not exist and no result in this repository reports its power or its minimum
-detectable effect** (`RELEASE_STATUS.md` § Known gaps). Every number in this repository predates
-the rule and none has been recomputed under it. T3 is what turns the paragraph above from a
-standard into a check.
+someone is in a hurry, and the rule is only partly a check today. The scorer registry exists with one
+arm of five registered, the alarm arm, whose scores always carry power and a minimum detectable
+gain. The published challenger comparisons and the N- and M-tests on the 116 windows had theirs
+computed afterwards. The S-, L- and CL-tests have none, and nothing refuses a rate-forecast result
+without it. T3 is what closes that.
 
 ### 10.3 The programme scorecard
 

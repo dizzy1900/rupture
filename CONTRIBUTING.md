@@ -275,15 +275,14 @@ the entire review sits.
   aftershock incompleteness as roughly a 162 s blind time, meaning the real-time catalogue in the
   window that matters is a *different object* from the archive.
 
-  The prototype is small: a daily snapshot of one catalogue source with a revision diff, and a
-  `catalog.as_of(t)` reader over it. Every leakage assertion in this repository would pass while a
-  model read the future through data vintage; none of them can currently express the failure.
+  The prototype is small: a daily snapshot of one catalogue source with a revision diff.
+  `Catalog.as_of(t)` exists (ADR-0064), but it filters the one vintage held, so it can drop a record
+  revised after `t` and cannot say what that record read at `t`.
 
-- **Type every observation with two times.** Provenance today carries `source`, `source_url`,
-  `retrieved_at`, `sha256`, `licence` and `adapter_version`. It does not carry *available_time* —
-  when the value first existed in the form the model read. Adding it, and a gate that fails any
-  evaluation reading a value whose `available_time` is not strictly before the forecast issue time,
-  is the structural change that makes latency leakage detectable rather than arguable.
+- **Make the pipelines refuse late data.** `Event.available_time` and `assert_available_before` exist,
+  and `validate-asof` measures how much of a fit and of a scored window was revised after the cut.
+  No fit, forecast or evaluation calls the assertion, so a model can still read the future through
+  data vintage with every leakage check green.
 
 - **Containerise the ETAS baseline for floatCSEP.** floatCSEP (JOSS, February 2026) runs whole
   prospective experiments from a YAML file with Docker-pinned models and a `reproduce` command.
@@ -696,17 +695,14 @@ or that it could not verify:
   `Mc(t)` (ADR-0073), but its parameters are not validated, it has no log-likelihood, and nothing has
   been scored with it. Any claim in this file that a submission "must beat ETAS-I" is a
   standard being set, not a comparator you can currently run.
-- **No `as_of` reader, no `available_time` field, no latency gate.** The entire Path C weekend
-  programme above is greenfield.
+- **The as-of layer is a measurement, not a guard.** `available_time`, `Catalog.as_of` and
+  `validate-asof` exist (ADR-0064). There is no vintaged store, and no pipeline refuses data revised
+  after its cut.
 - **Parts of the tree still carry the old positioning.** `README.md`, `CLAUDE.md` and the documents
   under `docs/` were rewritten in the re-aim, but the creed sentence survives where it is a *data
-  value* rather than prose: `pyproject.toml`'s `description` field still reads "rupture does not
-  predict earthquakes", and it is repeated in `reports/PROMPT2_SUMMARY.md`,
-  `reports/MODEL_CARD_ntpp.md`, `reports/MODEL_CARD_aftershock.md` and `reports/MODEL_CARD_risk.md`,
-  plus the `note` field of the committed evaluation summaries under `reports/smoke/`. The model
-  cards and summaries are committed evidence and changing them changes an artefact, so this is not
-  a find-and-replace; the `pyproject.toml` description is, and it is a legitimate first pull
-  request on its own.
+  value* rather than prose: `reports/PROMPT2_SUMMARY.md`, `reports/MODEL_CARD_ntpp.md`,
+  `reports/MODEL_CARD_aftershock.md` and `reports/MODEL_CARD_risk.md`. These are committed evidence
+  and changing them changes an artefact, so this is not a find-and-replace.
 - **The contributor pathways are untested.** No external contributor has yet walked any of these
   three paths. The weekend tasks are sized by inspection of the code, not by measurement, and the
   first person to try one should record how long it actually took — including where it went wrong,
