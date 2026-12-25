@@ -257,6 +257,20 @@ def test_period_figures_on_the_benchmarks_own_white_slice(white: Catalog) -> Non
     assert low < out["retention"]["retention"] < high
 
 
+def test_removed_events_are_judged_on_the_magnitude_rounded_half_up(white: Catalog) -> None:
+    # The curve is moved up a unit so that some events fall where rounding decides.
+    spec = enpp.DATASETS["WHITE_06"]
+    curve = HELMSTETTER_2006.model_copy(update={"offset": HELMSTETTER_2006.offset - 1.0})
+    end = white.events[-1].origin_time + timedelta(seconds=1)
+    out = bd.analyse_period(white, spec, spec.training_start, end, coefficients=curve)
+    mags = _mags(white)
+    raw = stai_mc_current(_days(white), mags, background_mc=spec.mc, coefficients=curve)
+    snapped = np.array([math.ceil(round(m * 10, 6)) / 10 for m in raw])
+    rounded = np.array([math.floor(round(m * 100) / 10 + 0.5) / 10 for m in mags])
+    assert out["n_events_removed"] == int((rounded < snapped - 1e-9).sum())
+    assert 0 < out["n_events_removed"] < int((mags < snapped - 1e-9).sum())
+
+
 def test_no_test_period_event_is_accepted(kahramanmaras: Catalog) -> None:
     events = kahramanmaras.events
     leaked = events[-1].model_copy(update={"origin_time": DOUBLET.testing_start})
