@@ -39,6 +39,7 @@ from rupture.adapters.catalogs.history_download import (
 )
 from rupture.adapters.sources.regions import load_region
 from rupture.domain import Catalog, Event, HypothesisArm, Region, VintagePolicy
+from rupture.pipelines.california_fixture import FIXTURE_REL, load_fixture
 from rupture.pipelines.magnitudes import SourcedMagnitude, preferred_mw
 from rupture.pipelines.replay import ReplayPlan, homogenised, run_replay, summarise
 from rupture.preregistration.check import (
@@ -47,7 +48,6 @@ from rupture.preregistration.check import (
     require_passing,
 )
 from rupture.preregistration.load import file_sha256
-from rupture.validation._fixture import FIXTURE_REL, load_fixture
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 N_SIMULATIONS = 200

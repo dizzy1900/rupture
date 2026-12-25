@@ -21,6 +21,7 @@ from typing import Any
 from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.adapters.forecasting.leakage import LeakageError, assert_all_before
 from rupture.domain import Catalog, TestName
+from rupture.pipelines.california_fixture import load_fixture
 from rupture.pipelines.schedule import (
     RefitLogEntry,
     WindowRecord,
@@ -28,7 +29,6 @@ from rupture.pipelines.schedule import (
     check_snapshot_constancy,
     run_schedule,
 )
-from rupture.validation._fixture import load_fixture
 from rupture.validation.result import GateResult, GateStatus
 
 START = datetime(2019, 7, 1, tzinfo=UTC)

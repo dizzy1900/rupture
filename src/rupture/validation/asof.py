@@ -36,7 +36,7 @@ from rupture.adapters.evaluation.pycsep import PyCSEPEvaluator
 from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.adapters.forecasting.leakage import LeakageError, assert_available_before
 from rupture.domain import Catalog, TestName, VintagePolicy
-from rupture.validation._fixture import load_fixture
+from rupture.pipelines.california_fixture import load_fixture
 from rupture.validation.result import GateResult, GateStatus
 
 FIT_CUTOFF = datetime(2019, 7, 1, tzinfo=UTC)
