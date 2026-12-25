@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pytest
 
+from rupture.adapters.sources.regions import default_regions_root, load_region
 from rupture.domain import Catalog, EventType, McMethod
 from rupture.domain.completeness_field import UnknownMcReason
 from rupture.pipelines.completeness import b_value_stability, bin_magnitudes, maximum_curvature
@@ -163,6 +164,24 @@ def test_result_does_not_depend_on_the_other_cells(synthetic: Catalog) -> None:
     )
     by_origin = {(c.lon, c.lat): c for c in whole.cells}
     assert all(by_origin[(c.lon, c.lat)] == c for c in part.cells)
+
+
+def test_a_region_keeps_the_cells_whose_centre_its_polygon_covers() -> None:
+    """Expected cells were read off the octagon by hand, edge included as in the catalogue build."""
+    field = estimate_completeness_field(
+        loader.turkiye(),
+        window_start=datetime(2013, 1, 1, tzinfo=UTC),
+        window_end=datetime(2023, 1, 1, tzinfo=UTC),
+        area=load_region(default_regions_root(loader.REPO_ROOT), "turkiye-eaf"),
+        config=FieldConfig(cell_size_deg=1.0, n_bootstrap=1),
+    )
+    assert field.region_id == "turkiye-eaf"
+    assert [(c.lat, c.lon) for c in field.cells] == [
+        *((36.0, lon) for lon in (36.0, 37.0, 38.0)),
+        *((37.0, lon) for lon in (35.0, 36.0, 37.0, 38.0, 39.0)),  # (35.5, 37.5) is on the edge
+        *((38.0, lon) for lon in (37.0, 38.0, 39.0, 40.0, 41.0)),
+        *((39.0, lon) for lon in (39.0, 40.0, 41.0)),
+    ]
 
 
 def test_events_without_mw_and_non_earthquakes_are_not_read(synthetic: Catalog) -> None:

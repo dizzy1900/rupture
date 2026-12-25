@@ -41,11 +41,11 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
-from itertools import pairwise
 
 import numpy as np
 from numpy.typing import NDArray
 
+from rupture.adapters.sources.regions import contains, region_polygon
 from rupture.domain import Catalog, EventType, McMethod, Region, utc_now
 from rupture.domain.completeness_field import (
     CompletenessCell,
@@ -228,9 +228,10 @@ def estimate_completeness_field(
     """Mc(x) over ``area`` from the events of ``[window_start, window_end)``.
 
     Cells are aligned to whole multiples of ``cell_size_deg``; for a :class:`Region` those whose
-    centre is inside the polygon are kept. Events outside ``area`` but within reach of a cell are
-    read, because the edge of a region is not the edge of a network. Every cell is returned,
-    including the null ones: a field that silently dropped them would hide where it knows nothing.
+    centre is inside the polygon or on its edge are kept. Events outside ``area`` but within reach
+    of a cell are read, because the edge of a region is not the edge of a network. Every cell is
+    returned, including the null ones: a field that silently dropped them would hide where it knows
+    nothing.
     """
     cfg = config or FieldConfig()
     window = catalog.between(window_start, window_end)
@@ -327,15 +328,6 @@ def _grid(area: Region | BBox, size: float) -> list[tuple[int, int]]:
     rows = range(math.floor(south / size + eps), math.ceil(north / size - eps))
     out = [(i, j) for j in rows for i in columns]
     if isinstance(area, Region):
-        ring = area.closed_ring()
-        out = [(i, j) for i, j in out if _inside(ring, (i + 0.5) * size, (j + 0.5) * size)]
+        polygon = region_polygon(area)
+        out = [(i, j) for i, j in out if contains(polygon, (i + 0.5) * size, (j + 0.5) * size)]
     return out
-
-
-def _inside(ring: Sequence[tuple[float, float]], x: float, y: float) -> bool:
-    """Even-odd point-in-polygon test on a closed ring."""
-    hit = False
-    for (x0, y0), (x1, y1) in pairwise(ring):
-        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
-            hit = not hit
-    return hit
