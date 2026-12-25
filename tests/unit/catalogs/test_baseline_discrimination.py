@@ -257,6 +257,20 @@ def test_period_figures_on_the_benchmarks_own_white_slice(white: Catalog) -> Non
     assert low < out["retention"]["retention"] < high
 
 
+def test_removed_events_are_judged_on_the_magnitude_rounded_half_up(white: Catalog) -> None:
+    # The curve is moved up a unit so that some events fall where rounding decides.
+    spec = enpp.DATASETS["WHITE_06"]
+    curve = HELMSTETTER_2006.model_copy(update={"offset": HELMSTETTER_2006.offset - 1.0})
+    end = white.events[-1].origin_time + timedelta(seconds=1)
+    out = bd.analyse_period(white, spec, spec.training_start, end, coefficients=curve)
+    mags = _mags(white)
+    raw = stai_mc_current(_days(white), mags, background_mc=spec.mc, coefficients=curve)
+    snapped = np.array([math.ceil(round(m * 10, 6)) / 10 for m in raw])
+    rounded = np.array([math.floor(round(m * 100) / 10 + 0.5) / 10 for m in mags])
+    assert out["n_events_removed"] == int((rounded < snapped - 1e-9).sum())
+    assert 0 < out["n_events_removed"] < int((mags < snapped - 1e-9).sum())
+
+
 def test_no_test_period_event_is_accepted(kahramanmaras: Catalog) -> None:
     events = kahramanmaras.events
     leaked = events[-1].model_copy(update={"origin_time": DOUBLET.testing_start})
@@ -293,3 +307,44 @@ def test_removals_are_counted_against_the_complete_catalogue(kahramanmaras: Cata
     assert out["relative_retention_true"] == pytest.approx(
         (1 - out["n_both"] / out["n_below_helmstetter"]) / (1 - above_gone / above)
     )
+
+
+def test_run_reads_development_data_and_compares_only_the_shared_period(
+    kahramanmaras: Catalog, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Real rows under two benchmark names with different periods: a test of the wiring."""
+    day = timedelta(days=1)
+    main = kahramanmaras.events[0].origin_time
+    specs = {
+        "SCEDC_25": replace(DOUBLET, training_start=main, testing_start=main + 20 * day),
+        "ComCat_25": replace(DOUBLET, training_start=main + 2 * day, testing_start=main + 30 * day),
+        "synthetic_California_25": DOUBLET,
+        "synthetic_incomplete_California_25": DOUBLET,
+    }
+    for name, spec in specs.items():
+        validation = main + 7 * day
+        monkeypatch.setitem(bd.DATASETS, name, replace(spec, validation_start=validation))
+
+    class Source:
+        def __init__(self, name: str, **_: object) -> None:
+            self.spec = specs[name]
+
+        def load_development(self) -> Catalog:
+            return kahramanmaras.between(self.spec.auxiliary_start, self.spec.testing_start)
+
+    monkeypatch.setattr(bd, "EarthquakeNppSource", Source)
+    out = bd.run(list(specs), local_root=None, cache_dir=None)
+
+    assert set(out["datasets"]) == set(specs)
+    assert out["datasets"]["SCEDC_25"]["n_development_events"] == len(
+        kahramanmaras.between(main, main + 20 * day)
+    )
+    (overlap,) = out["overlap"]
+    assert (overlap["of"], overlap["found_in"]) == ("SCEDC_25", "ComCat_25")
+    assert overlap["start"] == (main + 2 * day).isoformat()
+    assert overlap["end"] == (main + 20 * day).isoformat()
+    assert overlap["n_events"] == len(kahramanmaras.between(main + 2 * day, main + 20 * day))
+    assert overlap["share"] == 1.0
+    # The same catalogue under both simulated names: nothing was removed.
+    assert out["synthetic_ground_truth"]["n_removed_upstream"] == 0
+    assert out["synthetic_ground_truth"]["n_events"] == len(kahramanmaras)

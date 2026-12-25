@@ -72,6 +72,32 @@ See `docs/CHALLENGER_ENSEMBLE.md` § 5 for the full tables, and
 | `nepal-himalaya` | 0.91 (ETAS 0.93) | 0.95 (0.95) | 0.86 (0.73) | 0.68 (0.77) | 0.95 (0.86) | **-0.08** [-0.35, +0.19] | neither |
 | `turkiye-eaf` | 0.98 (0.91) | 0.93 (0.93) | 0.86 (0.69) | 0.90 (0.90) | 0.93 (0.86) | **+0.34** [+0.27, +0.40] | both |
 
+> **Note, 2026-12-24 ([ADR-0082](../docs/adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *Not promoted*: `stands`. This rests on the point estimates and on a missing region. It does not
+>   depend on any suspended interval.
+> - *"Both" conditions met in Türkiye*: `verdict-suspended`. Verdict suspended, not reversed: it
+>   rested on a statistic whose error rate is not established here. Nothing in this note says the
+>   opposite holds (ADR-0082). Conditions 1 and 2 were evaluated with statistics whose error rates
+>   are not established for this schedule. No calibrated rule for preferring one forecast to another
+>   exists yet (INFERENCE_DESIGN § 5.3), so this is neither confirmed nor reversed. The ensemble has
+>   no declared count law.
+> - *Point gains*: `stands-as-description`, `pending-reference`. Describes this schedule. No
+>   inferential reading is attached (ADR-0082). To be examined against simulated reference sets
+>   (ADR-0082). This figure stays; a new result will be printed beside it. In Türkiye one 30-day
+>   window holds 160 of the 217 target events.
+> - *Intervals, and the ones quoted for this model elsewhere*: `interval-suspended`. Interval and
+>   p-value suspended: not shown to hold their nominal level on a schedule of this length and
+>   concentration. The point value describes this schedule. See ADR-0082; calibration test CAL-B
+>   decides. The block-bootstrap figures are a resampling range, not a confidence interval. Whether
+>   any interval holds its level on a schedule in which one window carries most of the targets is
+>   not yet tested.
+> - *Nepal*: `stands-as-description`. A null is not evidence that the two forecasts are equal. Its
+>   power is not established.
+> - *Pass rates*: `stands-as-description`, `pending-reference`. Poisson consistency tests (legacy;
+>   not a verdict). For a clustered model a Poisson test can reject a correct forecast and can pass
+>   a wrong one, so a pass rate is a description of this schedule.
+
 Fitted weights: `nepal-himalaya` 0.41 ETAS / 0.59 gridded on **9** validation target events;
 `turkiye-eaf` 0.79 / 0.21 on **27**. The region whose weight rested on the thinner evidence is the
 region where the ensemble failed.
@@ -88,6 +114,13 @@ challenger's spatial field to uniform drops the Türkiye gain from +0.335 to +0.
 dominant window raises rather than removes the gain; the pooled Student-t interval assumes
 independent target events, which aftershocks are not, so read the sign and size and not the
 p-value.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *Over-forecast "by factors of two to six"*: `stands-as-description`, `pending-reference`. The
+>   ratio of observed to expected totals is a description. It is not evidence that either forecast's
+>   count distribution is right.
+> - *The checks*: `stands-as-description`. They are sensitivity descriptions, not tests.
 
 ## Leakage controls
 
@@ -118,6 +151,9 @@ Two more that bear on how much the verdict is worth:
   verdict — one Türkiye pass plus a Californian pass would be the two regions § 10 asks for — so
   the arithmetic is stated rather than left implicit, and `make validate-challengers` recomputes
   it.
+
+  > **Note, 2026-12-24.** The rule is unchanged. ADR-0082 (proposed) would have no new promotion
+  > verdict issued under these statistics until a successor to ADR-0040 is accepted (decision 12).
 
 ## Ethical and operational notes
 

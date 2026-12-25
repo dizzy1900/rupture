@@ -28,22 +28,19 @@ constructs an event at or after ``testing_start``.
 **Most files may not be committed**, because no redistribution grant was found for them.
 :func:`download` (``rupture catalog fetch-earthquakenpp <dataset>``) puts the pinned file in the
 git-ignored ``data/raw/earthquakenpp``, laid out as upstream so that it serves as ``local_root``.
-The tracked ``manifest.json`` there records the digest, count and query of a slice that was once
-cut for tests; the slice itself is not in the repository.
 """
 
 from __future__ import annotations
 
 import csv
 import io
-import json
 import math
+import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
 
 from rupture.adapters._http import FetchError, fetch_bytes
 from rupture.adapters.catalogs._common import filter_events
@@ -67,7 +64,7 @@ PINNED_COMMIT = "26d18048e1ca8ff2b02c7016b993de48ed0760f5"
 RAW_BASE = f"https://raw.githubusercontent.com/ss15859/EarthquakeNPP/{PINNED_COMMIT}"
 
 LOCAL_DIR = Path("data") / "raw" / "earthquakenpp"
-"""Where :func:`download` writes, under the repository root. Git-ignored but for the manifest."""
+"""Where :func:`download` writes, under the repository root. Git-ignored."""
 
 LICENCE_COMCAT = (
     "no-explicit-grant for contributed solutions: the U.S. public-domain statement covers "
@@ -426,73 +423,54 @@ def _fetch_pinned(
     return raw.content, raw.retrieved_at, _verified(spec, raw.content, spec.url)
 
 
-def _row_times(content: bytes) -> list[datetime]:
-    header, *rows = content.splitlines()
-    column = header.decode("utf-8").split(",").index("time")
-    return [_parse_time(row.decode("utf-8").split(",")[column]) for row in rows]
+def _refuse_unignored(path: Path) -> None:
+    """Raise unless ``path`` is git-ignored or outside every git work tree.
 
-
-def cut_rows(spec: EarthquakeNppDataset, content: bytes, *, first: int, n_rows: int) -> bytes:
-    """The header and ``n_rows`` verbatim rows from the 1-based data row ``first``.
-
-    Refuses a payload that is not the pinned file and a slice reaching the test period.
+    A file already tracked counts as not ignored, and so does one git cannot answer for.
     """
-    _verified(spec, content, "payload")
-    header, *rows = content.splitlines(keepends=True)
-    body = header + b"".join(rows[first - 1 : first - 1 + n_rows])
-    times = _row_times(body)
-    if n_rows < 1 or len(times) != n_rows or max(times) >= spec.testing_start:
-        msg = f"{spec.name}: slice is short or reaches the test period"
+    path = path.resolve()
+    repo = next((p for p in path.parents if (p / ".git").exists()), None)
+    if repo is None:
+        return
+    command = ["git", "-C", str(repo), "check-ignore", "-q", "--", str(path)]
+    try:
+        ignored = subprocess.run(command, check=False, capture_output=True).returncode == 0
+    except OSError:
+        ignored = False
+    if not ignored:
+        msg = f"refusing to download to {path}: git does not report it as ignored in {repo}"
         raise EarthquakeNppError(msg)
-    return body
-
-
-def recorded_slices(root: Path, spec: EarthquakeNppDataset) -> dict[str, dict[str, Any]]:
-    """Slices of this dataset's file recorded in the tracked manifest, by file name."""
-    path = root / LOCAL_DIR / "manifest.json"
-    if not path.is_file():
-        msg = f"{path} is missing; it is tracked in git and records the slices cut from these files"
-        raise EarthquakeNppError(msg)
-    files: dict[str, dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))["files"]
-    return {name: info for name, info in files.items() if info["source_url"] == spec.url}
 
 
 def download(spec: EarthquakeNppDataset, root: Path, *, say: Callable[[str], None]) -> Path:
-    """Put the pinned file under ``root / LOCAL_DIR`` and re-cut any slice the manifest records.
+    """Put the pinned file under ``root / LOCAL_DIR`` and return its path.
 
-    ``say`` receives the source, size, terms and destination before anything is fetched. The
-    destination is not configurable, so this cannot write into a tracked directory. A file already
+    ``say`` receives the source, size, terms and destination before anything is fetched. Nothing is
+    fetched if the destination lies in a git work tree and is not ignored there. A file already
     there is verified, not fetched again.
     """
-    directory = root / LOCAL_DIR
-    path = directory / spec.path
-    slices = recorded_slices(root, spec)
+    path = root / LOCAL_DIR / spec.path
+    partial = path.with_name(f"{path.name}.partial")
+    for target in (path, partial):
+        _refuse_unignored(target)
     say(f"{spec.name}: {spec.url}")
     say(f"  download size: about {spec.size_bytes / 1e6:.1f} MB, {spec.n_rows} rows")
     say(f"  terms: {spec.licence}")
-    say(f"  destination: {path} (git-ignored; keep it out of git)")
+    say(f"  destination: {path} (not under version control; keep it that way)")
     if path.is_file():
-        content = path.read_bytes()
-        _verified(spec, content, str(path))
+        try:
+            _verified(spec, path.read_bytes(), str(path))
+        except EarthquakeNppError as exc:
+            msg = f"{exc}. Delete it and run `{spec.fetch_command}` again"
+            raise EarthquakeNppError(msg) from exc
         say("  already there, sha256 as pinned; nothing downloaded")
-    else:
-        content, _, _ = _fetch_pinned(spec)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(content)
-        say(f"  downloaded, sha256 as pinned: {spec.sha256}")
-    for name, info in slices.items():
-        query = info["query"]
-        body = cut_rows(spec, content, first=query["first_data_row"], n_rows=query["n_rows"])
-        digest = sha256_hex(body)
-        if digest != info["sha256"]:
-            msg = (
-                f"{name}: the new cut is not the original. New: sha256 {digest}, "
-                f"{query['n_rows']} rows. Recorded: sha256 {info['sha256']}, "
-                f"{info['n_events']} rows. Nothing written for it."
-            )
-            raise EarthquakeNppError(msg)
-        (directory / name).write_bytes(body)
-        say(f"  slice {name}: {info['n_events']} rows, sha256 equal to the recorded original")
+        return path
+    content, _, _ = _fetch_pinned(spec)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Written under another name first, so an interrupted write never looks like the pinned file.
+    partial.write_bytes(content)
+    partial.replace(path)
+    say(f"  downloaded, sha256 as pinned: {spec.sha256}")
     return path
 
 
@@ -515,10 +493,18 @@ def write_fixture(
         msg = f"{spec.name}: bytes may not be committed. Licence: {spec.licence}"
         raise EarthquakeNppError(msg)
     _verified(spec, content, "payload")
-    first = next(
-        (i for i, t in enumerate(_row_times(content), start=1) if t >= start), len(content)
-    )
-    body = cut_rows(spec, content, first=first, n_rows=n_rows)
+    header, *rows = content.splitlines(keepends=True)
+    column = header.decode("utf-8").strip().split(",").index("time")
+    times = [_parse_time(row.decode("utf-8").split(",")[column]) for row in rows]
+    first = next((i for i, t in enumerate(times) if t >= start), len(times))
+    cut = slice(first, first + n_rows)
+    if n_rows < 1 or len(times[cut]) != n_rows:
+        msg = f"{spec.name}: the file does not hold {n_rows} rows from {start.isoformat()}"
+        raise EarthquakeNppError(msg)
+    if max(times[cut]) >= spec.testing_start:
+        msg = f"{spec.name}: the slice reaches the test period ({spec.testing_start.isoformat()})"
+        raise EarthquakeNppError(msg)
+    body = header + b"".join(rows[cut])
     directory.mkdir(parents=True, exist_ok=True)
     filename = f"{spec.file_key.lower()}-{start:%Y%m%dT%H%M}-{n_rows}rows.csv"
     (directory / filename).write_bytes(body)
@@ -537,7 +523,7 @@ def write_fixture(
                 "query": {
                     "commit": PINNED_COMMIT,
                     "upstream_sha256": spec.sha256,
-                    "first_data_row": first,
+                    "first_data_row": first + 1,
                     "n_rows": n_rows,
                 },
                 "notes": notes,
@@ -568,9 +554,8 @@ class EarthquakeNppSource:
         offline_fixtures: Path | None = None,
     ) -> None:
         self.spec = dataset(name)
-        if cache_dir is not None and "fixtures" in cache_dir.resolve().parts:
-            msg = f"refusing to cache downloads in {cache_dir}: fixture directories are published"
-            raise EarthquakeNppError(msg)
+        if cache_dir is not None:
+            _refuse_unignored(cache_dir / f"{sha256_hex(self.spec.url.encode())}.bin")
         self.local_root = local_root
         self.cache_dir = cache_dir
         self.offline_fixtures = offline_fixtures
@@ -659,6 +644,10 @@ class EarthquakeNppSource:
         *,
         min_magnitude: float | None = None,
     ) -> Catalog:
+        """The port's read: any window asked for, the test period included.
+
+        Development code uses :meth:`load_development`, which cannot reach it.
+        """
         if end <= start:
             msg = "end must be after start"
             raise ValueError(msg)

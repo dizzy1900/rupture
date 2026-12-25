@@ -120,6 +120,13 @@ Guidance:
 - when a cell's expected count matters (S-, L-tests on sparse regions), report the simulated
   event count from `ForecastGrid.notes` alongside.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).** *The error
+> formula 1/√(nλ), and "known to a few per cent"*: `interval-suspended`. Interval and p-value
+> suspended: not shown to hold their nominal level on a schedule of this length and concentration.
+> The point value describes this schedule. See ADR-0082; calibration test CAL-B decides. The error
+> formula assumes a finite variance that a simulated total under these fits may not have without a
+> maximum magnitude.
+
 Zero-rate cells: cells with no simulated triggered event and negligible background mass have
 expected count 0. An observed event in such a cell makes the M/S/L/CL log-likelihood −∞; the
 evaluator records that as a rejection (statistic = most negative finite float, `passed=false`)
@@ -175,6 +182,10 @@ refits never destroy the fit its own DVC stage declares.
 
 `omega` is the Omori exponent offset (`p = 1 + omega`); `beta = b ln 10`.
 
+**Known defects in these inputs.** `reports/regional-mc-audit.md` finds that all three betas are biased low,
+because the fits cut at Mc but assume a bin edge at Mc − 0.05, and that the Nepal and Türkiye Mc is wrong for
+1976 to 1994. No fit has been redone, and the table stands as published.
+
 The fits date from 2026-09-03, before ADR-0046, so the log-likelihood row was **not** produced by
 them. It was computed on 2026-09-04 with `MizrahiETAS.log_likelihood(catalog)`, which rebuilds
 each fit's own window from its diagnostics, runs one expectation step at the stored parameters and
@@ -199,6 +210,11 @@ average event's descendants do not die out in expectation. No maximum magnitude 
 what keeps a simulated sequence finite is only the forecast horizon. It rests on 405 training events. rupture publishes
 this rather than tuning it away; it is the reason to treat Türkiye rates as weakly constrained,
 and the schedule below shows the model still scoring well there.
+
+> **Note, 2026-12-24 (ADR-0082).** *"Still scoring well there"*: `stands-as-description`,
+> `pending-reference`. Describes this schedule. No inferential reading is attached (ADR-0082). To be
+> examined against simulated reference sets (ADR-0082). This figure stays; a new result will be
+> printed beside it.
 
 **California cost 94 minutes of EM** over 55,828 events at Mc 2.70 (14 iterations). An earlier
 attempt under the default 1800 s cap stopped after 6 iterations and was persisted with

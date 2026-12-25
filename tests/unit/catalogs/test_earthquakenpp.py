@@ -8,19 +8,20 @@ committed; ``rupture catalog fetch-earthquakenpp`` downloads them, and
 
 from __future__ import annotations
 
-import json
 import subprocess
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
 from rupture.adapters._http import FetchError, RawPayload
 from rupture.adapters.catalogs import earthquakenpp as enpp
 from rupture.adapters.fixtures import load_fixture_dir
-from rupture.domain import EventType, MagnitudeType, Provenance, sha256_hex
+from rupture.cli import app
+from rupture.domain import EventType, MagnitudeType, Provenance, Region, sha256_hex
 from rupture.ports.catalog_source import CatalogSource
 from tests.unit.catalogs.conftest import FIXTURES, REPO_ROOT
 
@@ -31,6 +32,18 @@ COMCAT = enpp.DATASETS["ComCat_25"]
 def _slice(directory: str) -> tuple[bytes, Provenance]:
     (only,) = load_fixture_dir(FIXTURES / directory, adapter_version="test")
     return only.content, only.provenance
+
+
+def _serve(monkeypatch: pytest.MonkeyPatch, content: bytes) -> list[str]:
+    """Answer every fetch with ``content``; the returned list collects the URLs asked for."""
+    fetched: list[str] = []
+
+    def serve(url: str, **_: object) -> RawPayload:
+        fetched.append(url)
+        return RawPayload(url, content, datetime(2026, 12, 24, tzinfo=UTC), 200)
+
+    monkeypatch.setattr(enpp, "fetch_bytes", serve)
+    return fetched
 
 
 def test_white_slice_maps_to_a_catalog_with_provenance_and_no_invented_fields() -> None:
@@ -83,6 +96,64 @@ def test_cut_is_half_open_and_the_later_rows_are_never_built() -> None:
     earlier = enpp.parse_earthquakenpp_csv(content, spec=WHITE, provenance=provenance, before=cut)
     assert len(earlier) == 100
     assert max(e.origin_time for e in earlier) < cut
+
+
+def test_development_stops_at_the_test_period_and_the_testing_split_starts_there(
+    tmp_path: Path,
+) -> None:
+    # The committed rows all lie in the training period, so the boundary is moved inside them.
+    content, _ = _slice("earthquakenpp_white")
+    source = enpp.EarthquakeNppSource("WHITE_06", offline_fixtures=FIXTURES)
+    rows = source.load_development().events
+    cut = rows[100].origin_time
+    moved = replace(WHITE, validation_start=rows[50].origin_time, testing_start=cut)
+
+    source.spec = moved
+    assert source.load_development().events == rows[:100]
+    assert source.load_split(enpp.Split.VALIDATION).events == rows[50:100]
+    assert source.load_split(enpp.Split.TESTING).events == rows[100:]
+
+    # The later rows are not even read: here their magnitudes are unreadable.
+    lines = content.decode().splitlines()
+    column = lines[0].split(",").index("magnitude")
+    for i in range(101, len(lines)):
+        fields = lines[i].split(",")
+        fields[column] = "unread"
+        lines[i] = ",".join(fields)
+    unreadable = "\n".join(lines).encode()
+    path = tmp_path / WHITE.path
+    path.parent.mkdir(parents=True)
+    path.write_bytes(unreadable)
+    local = enpp.EarthquakeNppSource("WHITE_06", local_root=tmp_path)
+    local.spec = replace(moved, sha256=sha256_hex(unreadable))
+    assert [e.id for e in local.load_development().events] == [e.id for e in rows[:100]]
+    with pytest.raises(ValueError, match="unread"):
+        local.load_split(enpp.Split.TESTING)
+
+
+def test_fetch_keeps_the_box_the_half_open_window_and_the_magnitude_floor(
+    california: Region,
+) -> None:
+    source = enpp.EarthquakeNppSource("WHITE_06", offline_fixtures=FIXTURES)
+    rows = source.load_development().events
+    start, end = rows[10].origin_time, rows[300].origin_time
+    everywhere = source.fetch(california, start, end)
+    assert everywhere.events == rows[10:300]
+    assert everywhere.region_id == "california"
+
+    west, east, south, north = -116.5, -116.4, 33.4, 33.5
+    ring = ((west, south), (east, south), (east, north), (west, north))
+    box = california.model_copy(update={"polygon": ring})
+    kept = source.fetch(box, start, end, min_magnitude=1.5)
+    by_hand = tuple(
+        e
+        for e in rows[10:300]
+        if west <= e.longitude <= east and south <= e.latitude <= north and e.magnitude.value >= 1.5
+    )
+    assert kept.events == by_hand
+    assert 0 < len(by_hand) < 100
+    with pytest.raises(ValueError, match="end must be after start"):
+        source.fetch(california, end, end)
 
 
 def test_load_split_partitions_the_slice() -> None:
@@ -166,9 +237,7 @@ def test_datasets_without_a_redistribution_grant_have_no_fixture_and_cannot_get_
 
 
 def test_the_comcat_licence_carries_the_contributed_network_caveat() -> None:
-    manifest = json.loads((REPO_ROOT / enpp.LOCAL_DIR / "manifest.json").read_text())
-    assert manifest["licence"] == COMCAT.licence
-    assert not COMCAT.licence.startswith("public-domain")
+    assert COMCAT.licence.startswith("no-explicit-grant")
     assert "contributing networks" in COMCAT.licence
     assert "SCSN" in COMCAT.licence
 
@@ -183,88 +252,168 @@ def test_a_missing_file_names_the_command_that_downloads_it(tmp_path: Path) -> N
             source.load_development()
 
 
-def test_downloads_are_not_cached_among_the_fixtures() -> None:
-    with pytest.raises(enpp.EarthquakeNppError, match="refusing to cache"):
-        enpp.EarthquakeNppSource("ComCat_25", cache_dir=FIXTURES / "earthquakenpp_comcat")
+def test_a_cache_directory_that_git_does_not_ignore_is_refused(tmp_path: Path) -> None:
+    for tracked in (FIXTURES / "earthquakenpp_comcat", REPO_ROOT / "docs" / "evidence", REPO_ROOT):
+        with pytest.raises(enpp.EarthquakeNppError, match="git does not report it as ignored"):
+            enpp.EarthquakeNppSource("ComCat_25", cache_dir=tracked)
+    for allowed in (REPO_ROOT / enpp.LOCAL_DIR / "cache", tmp_path):
+        enpp.EarthquakeNppSource("ComCat_25", cache_dir=allowed)
 
 
 def test_downloaded_files_are_git_ignored() -> None:
-    names = [spec.path for spec in enpp.DATASETS.values()]
-    names += list(enpp.recorded_slices(REPO_ROOT, COMCAT))
-    assert len(names) == len(enpp.DATASETS) + 1
-    for name in names:
-        path = str(enpp.LOCAL_DIR / name)
+    for spec in enpp.DATASETS.values():
+        path = str(enpp.LOCAL_DIR / spec.path)
         done = subprocess.run(["git", "check-ignore", "-q", path], cwd=REPO_ROOT, check=False)
         assert done.returncode == 0, path
 
 
-def _downloadable(tmp_path: Path, slice_sha256: str) -> enpp.EarthquakeNppDataset:
-    """A spec whose pinned file is the committed White slice, with one recorded cut of it."""
+def _pinned_slice() -> tuple[enpp.EarthquakeNppDataset, bytes]:
+    """A spec whose pinned file is the committed White slice, and that file's bytes."""
     content, _ = _slice("earthquakenpp_white")
-    spec = replace(WHITE, sha256=sha256_hex(content), size_bytes=len(content), n_rows=400)
-    directory = tmp_path / enpp.LOCAL_DIR
-    directory.mkdir(parents=True)
-    info = {
-        "source_url": spec.url,
-        "sha256": slice_sha256,
-        "n_events": 5,
-        "query": {"first_data_row": 11, "n_rows": 5},
-    }
-    (directory / "manifest.json").write_text(json.dumps({"files": {"cut.csv": info}}))
-    return spec
+    return replace(WHITE, sha256=sha256_hex(content), size_bytes=len(content), n_rows=400), content
 
 
-def test_download_states_its_terms_first_then_verifies_and_recuts_the_recorded_slice(
+def test_download_states_its_terms_first_and_fetches_once(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    content, _ = _slice("earthquakenpp_white")
-    lines = content.splitlines(keepends=True)
-    cut = lines[0] + b"".join(lines[11:16])
-    spec = _downloadable(tmp_path, sha256_hex(cut))
+    spec, content = _pinned_slice()
+    fetched = _serve(monkeypatch, content)
     said: list[str] = []
-    fetched: list[str] = []
 
-    def serve(url: str, **_: object) -> RawPayload:
-        printed = "\n".join(said)
-        assert spec.url in printed
-        assert "about 0.0 MB, 400 rows" in printed
-        assert spec.licence in printed
-        fetched.append(url)
-        return RawPayload(url, content, datetime(2026, 12, 24, tzinfo=UTC), 200)
+    def say(line: str) -> None:
+        assert not fetched or "sha256 as pinned" in line
+        said.append(line)
 
-    monkeypatch.setattr(enpp, "fetch_bytes", serve)
-    path = enpp.download(spec, tmp_path, say=said.append)
+    path = enpp.download(spec, tmp_path, say=say)
     assert path == tmp_path / enpp.LOCAL_DIR / spec.path
     assert path.read_bytes() == content
-    assert (tmp_path / enpp.LOCAL_DIR / "cut.csv").read_bytes() == cut
+    assert [p.name for p in path.parent.iterdir()] == [path.name]
+    printed = "\n".join(said)
+    for part in (spec.url, "about 0.0 MB, 400 rows", spec.licence, str(path)):
+        assert part in printed
     enpp.download(spec, tmp_path, say=said.append)
+    assert fetched == [spec.url]
+
+
+def test_nothing_is_downloaded_where_git_does_not_ignore_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    spec, content = _pinned_slice()
+    fetched = _serve(monkeypatch, content)
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    # Ignoring the file but not the name it is first written under is not enough.
+    for rules in ("", "/data/raw/earthquakenpp/**/*.csv\n"):
+        (tmp_path / ".gitignore").write_text(rules)
+        with pytest.raises(enpp.EarthquakeNppError, match="git does not report it as ignored"):
+            enpp.download(spec, tmp_path, say=lambda _: None)
+    assert fetched == []
+    assert not (tmp_path / enpp.LOCAL_DIR / spec.path).exists()
+    (tmp_path / ".gitignore").write_text("/data/raw/**\n!/data/raw/**/\n")
+    enpp.download(spec, tmp_path, say=lambda _: None)
     assert fetched == [spec.url]
 
 
 def test_a_download_that_differs_is_reported_with_both_digests_and_counts(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    content, _ = _slice("earthquakenpp_white")
-    spec = _downloadable(tmp_path, "0" * 64)
+    spec, content = _pinned_slice()
     short = b"".join(content.splitlines(keepends=True)[:-1])
-
-    def serve(payload: bytes) -> None:
-        raw = RawPayload(spec.url, payload, datetime(2026, 12, 24, tzinfo=UTC), 200)
-        monkeypatch.setattr(enpp, "fetch_bytes", lambda _url, **_: raw)
-
-    serve(short)
-    with pytest.raises(enpp.EarthquakeNppError) as whole:
+    _serve(monkeypatch, short)
+    with pytest.raises(enpp.EarthquakeNppError) as refused:
         enpp.download(spec, tmp_path, say=lambda _: None)
     for part in (sha256_hex(short), "(399 rows)", spec.sha256, "(400 rows"):
-        assert part in str(whole.value)
+        assert part in str(refused.value)
     assert not (tmp_path / enpp.LOCAL_DIR / spec.path).exists()
 
-    serve(content)
-    with pytest.raises(enpp.EarthquakeNppError, match="not the original") as cut:
+
+def test_an_interrupted_write_is_not_taken_for_the_file_and_the_next_run_recovers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    spec, content = _pinned_slice()
+    _serve(monkeypatch, content)
+    path = tmp_path / enpp.LOCAL_DIR / spec.path
+    whole_write = Path.write_bytes
+
+    def disk_fills(self: Path, data: bytes) -> int:
+        whole_write(self, data[: len(data) // 2])
+        raise OSError(28, "No space left on device")
+
+    with monkeypatch.context() as broken:
+        broken.setattr(Path, "write_bytes", disk_fills)
+        with pytest.raises(OSError, match="No space left"):
+            enpp.download(spec, tmp_path, say=lambda _: None)
+    assert not path.exists()
+    enpp.download(spec, tmp_path, say=lambda _: None)
+    assert path.read_bytes() == content
+
+
+def test_a_wrong_file_already_there_is_refused_and_the_error_says_what_to_do(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    spec, content = _pinned_slice()
+    fetched = _serve(monkeypatch, content)
+    path = tmp_path / enpp.LOCAL_DIR / spec.path
+    path.parent.mkdir(parents=True)
+    path.write_bytes(content[:1000])
+    with pytest.raises(enpp.EarthquakeNppError, match=f"Delete it and run `{spec.fetch_command}`"):
         enpp.download(spec, tmp_path, say=lambda _: None)
-    assert "0" * 64 in str(cut.value)
-    assert str(cut.value).count("5 rows") == 2
-    assert not (tmp_path / enpp.LOCAL_DIR / "cut.csv").exists()
+    assert fetched == []
+
+
+def test_the_command_downloads_the_named_datasets_or_all_of_them(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[str] = []
+
+    def download(spec: enpp.EarthquakeNppDataset, root: Path, **_: object) -> None:
+        assert root == REPO_ROOT
+        seen.append(spec.name)
+
+    monkeypatch.setattr(enpp, "download", download)
+
+    def invoke(*names: str) -> int:
+        return CliRunner().invoke(app, ["catalog", "fetch-earthquakenpp", *names]).exit_code
+
+    assert invoke("all") == 0
+    assert seen == list(enpp.DATASETS)
+    seen.clear()
+    assert invoke("ComCat_25") == 0
+    assert seen == ["ComCat_25"]
+    assert invoke("ComCat") == 1
+    assert invoke("ComCat_25", "--root", "data/fixtures") == 2  # no option moves the destination
+    assert seen == ["ComCat_25"]
+
+
+def test_fixture_writer_cuts_verbatim_rows_that_load_back(tmp_path: Path) -> None:
+    spec, content = _pinned_slice()
+    lines = content.splitlines(keepends=True)
+    eleventh = datetime.fromisoformat(lines[11].decode().split(",")[1]).replace(tzinfo=UTC)
+
+    def write(start: datetime, n_rows: int, of: enpp.EarthquakeNppDataset = spec) -> None:
+        enpp.write_fixture(
+            of,
+            content,
+            tmp_path / "earthquakenpp_white",
+            start=start,
+            n_rows=n_rows,
+            retrieved_at=datetime(2026, 12, 24, tzinfo=UTC),
+            notes="test",
+        )
+
+    ends_at_the_cut = replace(spec, testing_start=eleventh + timedelta(microseconds=1))
+    with pytest.raises(enpp.EarthquakeNppError, match="reaches the test period"):
+        write(eleventh, 2, of=ends_at_the_cut)
+    for n_rows in (0, 391):
+        with pytest.raises(enpp.EarthquakeNppError, match="does not hold"):
+            write(eleventh, n_rows)
+    assert not (tmp_path / "earthquakenpp_white").exists()
+
+    write(eleventh, 5)
+    (only,) = load_fixture_dir(tmp_path / "earthquakenpp_white", adapter_version="test")
+    assert only.content == lines[0] + b"".join(lines[11:16])
+    assert (only.query["first_data_row"], only.query["n_rows"]) == (11, 5)
+    source = enpp.EarthquakeNppSource("WHITE_06", offline_fixtures=tmp_path)
+    assert len(source.load_development()) == 5
 
 
 def test_fixture_writer_refuses_bytes_that_are_not_pinned(tmp_path: Path) -> None:

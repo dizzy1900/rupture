@@ -1,9 +1,10 @@
 # ADR-0075 — EarthquakeNPP is read at a pinned commit; its split dates are kept, its counts are not
 
-- **Status:** proposed
+- **Status:** proposed (item 10 accepted 2026-12-25)
 - **Date:** 2026-12-24 (UTC)
 - **Implements:** [ADR-0061](0061-interoperate-with-csep-do-not-fork.md) (consume benchmarks, do
-  not fork them), [ADR-0062](0062-third-party-licence-quarantine.md) (no grant, no bytes)
+  not fork them), [ADR-0062](0062-third-party-licence-quarantine.md) (licence quarantine; item 10
+  clarifies its decision 1)
 - **Related:** [ADR-0019](0019-target-thresholds-and-california-magnitude-policy.md) (magnitude
   policy), [ADR-0059](0059-reference-baseline-set.md) (the reference set),
   [ADR-0066](0066-etas-i.md) (ETAS-I)
@@ -32,33 +33,45 @@ tables are in [`../DENSE_BENCHMARK.md`](../DENSE_BENCHMARK.md).
    them published training plus testing also exceeds the number of rows in the whole file.
 4. **No magnitude is relabelled.** The files carry no magnitude type (upstream's WHITE notebook
    shows that origin file heading its magnitudes `Ml`, which a magnitude policy has to take into
-   account). Events are `MagnitudeType.OTHER` with `mw` null. A scoring run must apply a magnitude policy (as ADR-0019
-   did for California) as an explicit, recorded step named in its registration. The adapter does
-   not take that step.
+   account). Events are `MagnitudeType.OTHER` with `mw` null. A scoring run must apply a magnitude
+   policy (as ADR-0019 did for California) as an explicit, recorded step named in its registration.
+   The adapter does not take that step.
 5. **The magnitude cut is the benchmark ETAS cut**: bin to 0.1 (half up), keep `>= Mc`.
 6. **Published rows are preserved as published**, including upstream coordinate jitter and, in the
    SCEDC files, quarry blasts. A cleaned catalogue is a different dataset and gets a different
    name; it is not substituted under the benchmark's.
 7. **Bytes are committed only where a grant allows it**: one verbatim training-period slice of
    WHITE_06 (CC BY 4.0). None for ComCat, Japan, SCEDC, QTM or the synthetic files. ComCat's
-   USGS-authored data are U.S. public domain, but its solutions contributed by regional networks are
-   not separately covered by that statement and no redistribution grant for them was found; the files
-   do not say which rows those are. In a 300-row ComCat_25 slice cut for the tests, 288 rows have the
-   same origin time and magnitude as rows of the SCEDC file. That slice is not published; its digest,
-   count and query are in `data/raw/earthquakenpp/manifest.json`.
+   USGS-authored data are U.S. public domain, but that statement does not separately cover solutions
+   contributed by regional networks, no redistribution grant for them was found, and the files do not
+   say which rows those are. In a 300-row ComCat_25 slice cut for tests (data rows 40,945 to 41,244,
+   sha256 `f8226799f2dedf05dd344d739e41de5d44e30a231b98ac7f4dfeaea8ef755197`), 288 rows have the same
+   origin time and magnitude as rows of the SCEDC file. That slice is not published.
    `rupture catalog fetch-earthquakenpp <dataset>` downloads a pinned file into the git-ignored
-   `data/raw/earthquakenpp/`, a destination that cannot be changed, and cuts and compares any
-   recorded slice. The fixture writer refuses every dataset but WHITE_06.
+   `data/raw/earthquakenpp/` of the checkout it runs from, and has no option for another destination.
+   The adapter refuses to download to, or cache in, a path inside a git work tree unless
+   `git check-ignore` reports it as ignored; a path outside every work tree is allowed. The fixture
+   writer refuses every dataset but WHITE_06.
 8. **Simulated datasets are named `synthetic_*`** and every catalogue built from them says so.
 9. **Dataset names are not independent samples.** SCEDC_20/25/30 are nested thresholds of one
    file, 85 % of SCEDC_25's 1985–2006 events have a counterpart in ComCat_25, and WHITE_06 and
    SanJac_10 cover overlapping ground. A claim counts catalogues with disjoint earthquakes, or says
    that it does not.
+10. **Aggregates from a file with no grant may be published; its rows may not.** *Accepted by the
+    repository owner on 2026-12-25; the other decisions here are still proposed.* ADR-0062 decision 1
+    says a `no-explicit-grant` asset may not be "vendored, redistributed, or used in anything rupture
+    publishes". Read literally, that covers counts and scores as well as rows, for ComCat_25,
+    Japan_Deprecated, both QTM sets and both synthetic sets. (The SCEDC files have a grant for use and
+    public display.) The accepted reading is that aggregates from which no row can be recovered
+    (counts, fitted parameters, scores) may be published, and rows may not. ADR-0062 decision 2 still
+    asks for the rights holder to be asked and the asking recorded: no such request is recorded in
+    this repository.
 
 ## Consequences
 
 - The benchmark cannot yet be scored: the ETAS adapter filters on `mw`, so it sees no event until
-  item 4's step exists, and ETAS-I can be fitted but not issued (ADR-0066). Scored: untested.
+  item 4's step exists. ETAS-I can issue a forecast (ADR-0073, proposed) but has no likelihood.
+  Scored: untested.
 - A comparison on these catalogues also needs a declared evaluation measure for targets under
   Mc(t): ETAS-I forecasts the complete rate and the recorded targets are thinned. It is not chosen
   here (DENSE_BENCHMARK.md sections 5 and 7).
@@ -66,8 +79,8 @@ tables are in [`../DENSE_BENCHMARK.md`](../DENSE_BENCHMARK.md).
   count discrepancies in item 3 are explained. They have not been raised with the authors.
 - A contributor without the licence to redistribute can still fetch every file for their own use;
   offline tests exercise the shared logic on the committed WHITE_06 slice and on the repository's
-  Kahramanmaraş ComCat bundle, whose solutions are USGS's own. That ComCat_25's own file parses, and
-  that the recorded slice is reproduced from it, is checked only by the opt-in integration test.
+  Kahramanmaraş ComCat bundle, whose solutions are USGS's own. That ComCat_25's own file parses is
+  checked only by the opt-in integration test.
 
 ## Alternatives considered
 
