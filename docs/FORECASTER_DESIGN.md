@@ -96,10 +96,11 @@ half of them at the S2 gate]**. That is a deliverable under principle 7. Stages 
 ETAS-versus-ETAS-I measurement on a dense catalogue that the roadmap already calls worth publishing
 on its own, and an adaptive reference that every later catalogue challenger will have to beat.
 
-**Eight things this design needs decided before work starts** are in § 13. One is that the
-roadmap's success criterion cannot be met as written with data this repository is licensed to use.
-Another is that this design and the dense-benchmark draft registration would read the same test
-period.
+**Fifteen decisions this design needs** are in § 13. Three matter most. The roadmap's success
+criterion cannot be met as written with data this repository is licensed to use. On synthetic
+catalogues ETAS-I scores *below* plain ETAS on the score chosen here, so the comparator set may be
+missing its strongest member. And proposed ADR-0082 would not allow the interval this design's
+verdict rests on until that interval is shown to hold its level.
 
 ## 1. What is known, and how well
 
@@ -1042,6 +1043,9 @@ machine was approved — or was run and not beaten, the claim is limited, everyw
 **"beats a hard-threshold ETAS-I variant (ETAS-I★) and its adaptive versions"**, followed either
 by what P scored or by the words "the published detection-probability model was not run".
 
+As written, neither sentence requires RP-ETAS-I to beat plain ETAS (E0). Whether it must is open
+(§ 13 item 11). Until it is decided, any claim states the gain over E0 in the same sentence.
+
 Also reported:
 
 - the paired recorded-event gain per event of every rung over E2, E1, E1p and E0, temporal and
@@ -1108,7 +1112,10 @@ estimates are independent and normal with the same standard error [arith]:
 
 With no true gain the chain produces a claim fewer than once in 10⁵ tries. The entries are upper
 limits on the probability of a claim: they leave out the S2 ceiling gate, Part A, the oracle test
-and the consistency tests, each of which can also stop the build. For comparison, the first
+and the consistency tests, each of which can also stop the build. The consistency part could matter
+most: the draft registration compares pass rates up to 18 times with no tolerance (§ 13 item 13),
+so the chance of a claim at a gain of 0.05 is below the 0.78 shown, by an amount nobody has
+computed. For comparison, the first
 version's chain at its own registration limit reached a claim at a true gain of 0.02 about 8 times
 in 100, before its two further significance requirements [arith: 0.29²]. It did not say so.
 
@@ -1122,7 +1129,8 @@ which does not exclude a relevant effect.
 measures the per-window series of the comparator contrasts on D-score and reruns the chain by
 simulation, with **whole sequences as the resampling unit** and a true gain of 0.01, 0.02, 0.05
 and 0.10 injected in proportion to each window's expected offspring of learnable parents, which is
-where the model says the gain is. The simulated probabilities are published before S3 starts, and
+where the model says the gain is. It has to include the registration's consistency criterion, which
+the table omits. The simulated probabilities are published before S3 starts, and
 one of them is a gate (S2(c)). No compute job was allowed in writing this document, so that
 simulation is not here.
 
@@ -1389,6 +1397,7 @@ fitted ETAS across the whole test period and scored forecasts on Ridgecrest (§ 
 # DRAFT — NOT REGISTERED. This is not a pre-registration. It is not under experiments/, it has
 # open fields, and no result may cite it. Copy it into experiments/<id>/preregistration.yaml
 # only after stages S0-S5 of docs/FORECASTER_DESIGN.md have passed and every OPEN field is closed.
+# The interval in scoring_rule is itself open: proposed ADR-0082 (section 13 item 14).
 # ============================================================================================
 experiment_id: rp-etas-i-vs-adaptive-etas-i-star-california      # OPEN
 hypothesis: >-
@@ -1479,6 +1488,9 @@ statistical_power:
     smaller than the validation one; and the bound a null would give (1.96 standard errors).
     Registration is refused if that power is below 0.5.
 failure_criterion: >-
+  OPEN: condition (2) has no tolerance, while stage S5(e) allows 2 percentage points on the same
+  tests (FORECASTER_DESIGN.md section 13 item 13); and whether failing to beat plain ETAS (E0) is
+  a failure (item 11).
   Any one of: (1) the interval for the gain over the best comparator includes or lies below zero
   at any of the five block lengths or in the sequence-level interval; (2) RP-ETAS-I's daily pass
   rate on the number, spatial or pseudo-likelihood test is below the best comparator's or E2's
@@ -1502,7 +1514,9 @@ sensitivity analysis. A WHITE_06 replication would be a later file of its own (�
 
 ## 13. Decisions this design needs before work starts
 
-None of these is made by this document. Items 6 to 8 are new in the revision.
+None of these is made by this document. Items 9 to 15 are conflicts found in §§ 4, 5, 10 and 12 after
+other branches had begun to build from them. The definitions and gates there are unchanged, and each
+conflict is stated here until the owner settles it.
 
 1. **A recorded-event log score for ETAS-I.** Proposed ADR-0073 decision 2 refuses an ETAS-I
    likelihood, correctly. This design needs a differently named, differently scoped quantity
@@ -1539,6 +1553,47 @@ None of these is made by this document. Items 6 to 8 are new in the revision.
 8. **Rented compute for the published model and for full periodic refits** (§ 9). Without the
    first, no result here can be described as beating ETAS-I. Without the second, C1 stands in for
    what the published comparisons do, and the gap is unknown.
+9. **Two gates name data the cut forbids.** S0(a) and S1(a) run on the ADR-0066 fixture, which is
+   ComCat California 2018–2019. § 8.1 allows no gate to read it. **§ 8.1 governs**: no builder should
+   run either gate on that fixture. The scoring branch has already substituted ComCat_25 1988–1989
+   and a SYNTHETIC catalogue for S0(a), and a SYNTHETIC catalogue for S1(a). Proposed wording for
+   both: "on ComCat_25 1988–1989 and a SYNTHETIC catalogue".
+10. **The acceptance rule for the Mc(t) curve.** § 4.3 requires a recovery ratio at or below 0.5 by a
+    definition its source has withdrawn. Reading the limit against retention instead would reject
+    the curve fitted so far: on D-score, retention below it is 0.92 [0.67, 1.04], and below the
+    declared curve 0.45 [0.18, 0.59] [repo: `completeness_curve_comcat25.json`]. The scoring branch
+    replaced the limit, before reading D-score, with a test of the count below the curve against
+    the number expected from the events above it (0.80 to 1.25). The fitted curve passes that and
+    the b-value rule; the declared curve fails both. The T2 owner chooses. The choice also decides
+    how many recorded events the domain discards: 24 % of D-score's rows under the fitted curve.
+11. **Plain ETAS as an adversary.** § 4.3 keeps E0 out of C★ on the assumption that E1 and E2 are at
+    least as strong. Proposed ADR-0078 reports the opposite on SYNTHETIC catalogues at the true
+    parameters, with no fit: E1 minus E0 is −0.0039 nats per target [−0.0048, −0.0030] when nothing
+    below the curve is recorded, and −0.063 [−0.073, −0.054] when detection falls off gradually. If
+    that survives fitting, a model could beat C★ and lose to plain ETAS. Either E0 joins the
+    comparator set or beating E0 becomes a condition of any claim. ADR-0078 decision 9 proposes
+    that the comparator of record be whichever of E0 and E1 scores higher in training. The same
+    decision has to fix E0's sources: § 4.2 says events below the curve are not sources, § 4.3
+    calls E0 the package fit, and ADR-0078 lets E0 keep every recorded event.
+12. **C2 inside the day.** § 4.3 lets the multiplier `G(t)` move at every event, and the score uses
+    that. § 7.4 computes C2's expected count with `G` frozen at the issue instant, and the
+    criticality limit is enforced only there. A simulator that updates `G` within the day can fail
+    S5(b) with correct code; one that freezes it simulates a different law from the one scored.
+    Either `G` is frozen for the day, as the pooled field is, or C2 is checked against a bracket in
+    S5(b), as C3 is.
+13. **The consistency criterion in the registration.** Condition (2) of § 12's failure criterion
+    fails RP-ETAS-I if its pass rate is lower by any amount than C★'s or E2's, on any of three
+    tests, over any of three periods: up to 18 comparisons with no tolerance. S5(e) allows
+    2 percentage points for the same tests on validation. In the two short sequence windows one
+    discordant day decides it. It needs a tolerance, or a paired test on discordant days.
+14. **Whether the interval may be used at all.** The verdict rests on a block-bootstrap interval
+    excluding zero (§ 5.5). Proposed ADR-0082 (pull request 13) finds that no interval for a mean gain has been
+    shown to hold its level on schedules like this repository's, and would publish none, and use
+    no "beats", until one passes a calibration test. If it is accepted, that calibration has to
+    cover this design's contrast before S2's power gate can be computed.
+15. **The size of the S1(e) check.** The scoring branch ran it on 200 catalogues of about 530 targets.
+    The standard error, 0.0075, is larger than the 0.005 tolerance, so the run could neither pass
+    nor fail the gate cleanly. It needs more or larger catalogues, not a wider tolerance.
 
 ## 14. How this most likely fails
 
@@ -1547,7 +1602,10 @@ In order of likelihood [judgement].
 1. **The ceiling gate fires.** If ComCat_25's fitted α/β is near the published 0.41–0.46, parents
    that can be learned one at a time are about half a per cent of events and the most they can be
    worth is 0.014–0.022 nats per event [arith]. Level 1 is then never written. This is the base
-   case.
+   case. **A stop here is conditional and must be worded so.** E2's kernel is isotropic, which is
+   reported to bias α low (§ 3.1), and the ceiling rises steeply with α/β. It also assumes a
+   productivity scatter of 1.05 taken from an abstract. The stop would say "no room at the exponent
+   an isotropic kernel gives", not "no room for learning productivity".
 2. **A simple comparator takes the gain.** Whatever a frozen E2 loses over years is recovered by
    re-estimating two parameters or by one multiplier, and the per-source filter adds nothing
    measurable beyond it. The comparator is then the result.
@@ -1576,7 +1634,8 @@ In order of likelihood [judgement].
 
 **What a null publishes.** Not "we saw nothing": the E0, E1p, E1 and E2 gains per sequence on a
 dense catalogue; what three simple adaptive devices add to a frozen hard-threshold ETAS-I; the
-fitted α/β and the ceiling it implies; if S3 ran, the synthetic gain under three truths and the
+fitted α/β and the ceiling it implies, with the ceiling at α = β (control R1b) beside it, so that a
+reader can see how much of a stop is owed to the fitted exponent; if S3 ran, the synthetic gain under three truths and the
 oracle ceiling on a real fold; and the power and the bound at which each was measured. § 8.3 says
 in advance how tight that bound can be: below the relevance threshold only if the between-window
 spread is under about 0.08.
