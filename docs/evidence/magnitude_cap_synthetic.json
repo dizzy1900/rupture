@@ -1,0 +1,408 @@
+{
+ "arms": {
+  "beyond": {
+   "alpha_over_beta": 1.1,
+   "branching_ratio_with_cap": 0.5714528592633508,
+   "fraction_missed": 0.4267388139159788,
+   "issuance_over_truth_by_units_above_reference": {
+    "beyond 1": {
+     "uncapped": {
+      "largest_replicate_share_of_variance": 0.028460056768741724,
+      "ratio": 0.39840442970426604,
+      "standard_error": 0.01753231572411626,
+      "verdict": "unresolved",
+      "z": -34.31352593475259
+     },
+     "unweighted": {
+      "largest_replicate_share_of_variance": 0.023329258033245343,
+      "ratio": 0.6172046938677687,
+      "standard_error": 0.009929465967842322,
+      "verdict": "unresolved",
+      "z": -38.55144953131985
+     },
+     "weighted": {
+      "largest_replicate_share_of_variance": 0.22595477307841194,
+      "ratio": 0.9683015069076791,
+      "standard_error": 0.011383196705484253,
+      "verdict": "unresolved",
+      "z": -2.784674104511345
+     }
+    },
+    "up to 1": {
+     "uncapped": {
+      "largest_replicate_share_of_variance": 0.10389073047623681,
+      "ratio": 0.8187505977619648,
+      "standard_error": 0.003565038592696921,
+      "verdict": "fails",
+      "z": -50.84079667730093
+     },
+     "unweighted": {
+      "largest_replicate_share_of_variance": 0.01148615815506131,
+      "ratio": 0.9241478065824066,
+      "standard_error": 0.0008691292457542696,
+      "verdict": "fails",
+      "z": -87.27377865620608
+     },
+     "weighted": {
+      "largest_replicate_share_of_variance": 0.184452066060768,
+      "ratio": 0.9996245069287295,
+      "standard_error": 0.001772327405773194,
+      "verdict": "passes",
+      "z": -0.21186439370478874
+     }
+    }
+   },
+   "largest_weight": 5.932801623244445,
+   "moments_as_the_cap_is_raised": [
+    {
+     "branching_ratio": 0.3130786135929603,
+     "cap_above_reference": 3.0,
+     "variance_of_direct_count": 3.4763273541845194,
+     "variance_of_progeny": 10.72505560302957,
+     "weight_at_1_unit": 1.3516398684865734,
+     "weight_at_2_units": 2.425285579204472
+    },
+    {
+     "branching_ratio": 0.5714528592633508,
+     "cap_above_reference": 4.5,
+     "variance_of_direct_count": 205.86848914993251,
+     "variance_of_progeny": 2615.736977000358,
+     "weight_at_1_unit": 1.1660355659332857,
+     "weight_at_2_units": 1.474177590669333
+    },
+    {
+     "branching_ratio": 0.9368157571605366,
+     "cap_above_reference": 6.0,
+     "variance_of_direct_count": 12973.684447893911,
+     "variance_of_progeny": 51432421.745045476,
+     "weight_at_1_unit": 1.0951181104371683,
+     "weight_at_2_units": 1.2440941646333363
+    },
+    {
+     "branching_ratio": 1.4529278795565004,
+     "cap_above_reference": 7.5,
+     "variance_of_direct_count": 818579.0140384678,
+     "variance_of_progeny": Infinity,
+     "weight_at_1_unit": 1.059325497350379,
+     "weight_at_2_units": 1.1448285965779932
+    }
+   ],
+   "parameters": {
+    "a": 3.532843602293451,
+    "gamma": 1.0,
+    "log10_c": -2.0,
+    "log10_d": -1.0,
+    "log10_iota": null,
+    "log10_k0": -3.9938111787825354,
+    "log10_mu": -5.7,
+    "log10_tau": 2.5,
+    "omega": 0.1,
+    "rho": 1.0
+   },
+   "replicates": 20000
+  },
+  "declared": {
+   "alpha_over_beta": 0.43429448190325176,
+   "branching_ratio_with_cap": 0.5714528592633508,
+   "fraction_missed": 0.14500112469239346,
+   "issuance_over_truth_by_units_above_reference": {
+    "beyond 1": {
+     "uncapped": {
+      "largest_replicate_share_of_variance": 0.128662688997268,
+      "ratio": 0.9742471367843142,
+      "standard_error": 0.013113461720470215,
+      "verdict": "unresolved",
+      "z": -1.963849345400951
+     },
+     "unweighted": {
+      "largest_replicate_share_of_variance": 0.0031500159181990514,
+      "ratio": 0.13874015081046287,
+      "standard_error": 0.00360567932906483,
+      "verdict": "fails",
+      "z": -238.8620203263926
+     },
+     "weighted": {
+      "largest_replicate_share_of_variance": 0.14131497379054253,
+      "ratio": 1.008107993637529,
+      "standard_error": 0.01565889756185297,
+      "verdict": "unresolved",
+      "z": 0.5177882801456647
+     }
+    },
+    "up to 1": {
+     "uncapped": {
+      "largest_replicate_share_of_variance": 0.005959489541403002,
+      "ratio": 0.9963987868160804,
+      "standard_error": 0.0006593522080548212,
+      "verdict": "fails",
+      "z": -5.461744330156571
+     },
+     "unweighted": {
+      "largest_replicate_share_of_variance": 0.002391173417559881,
+      "ratio": 0.6106026080396463,
+      "standard_error": 0.001373030582436614,
+      "verdict": "fails",
+      "z": -283.60431074253233
+     },
+     "weighted": {
+      "largest_replicate_share_of_variance": 0.0060381558669954935,
+      "ratio": 0.9987917080986041,
+      "standard_error": 0.0006651418702443058,
+      "verdict": "passes",
+      "z": -1.816592753290602
+     }
+    }
+   },
+   "largest_weight": 190.89001136390425,
+   "moments_as_the_cap_is_raised": [
+    {
+     "branching_ratio": 0.562117851501523,
+     "cap_above_reference": 3.0,
+     "variance_of_direct_count": 0.7233338749921536,
+     "variance_of_progeny": 8.615234109248195,
+     "weight_at_1_unit": 3.892524683233999,
+     "weight_at_2_units": 18.21232273537569
+    },
+    {
+     "branching_ratio": 0.5714528592633512,
+     "cap_above_reference": 4.5,
+     "variance_of_direct_count": 0.8392443805486403,
+     "variance_of_progeny": 10.663324766239802,
+     "weight_at_1_unit": 3.7071436891713736,
+     "weight_at_2_units": 14.03572206631259
+    },
+    {
+     "branching_ratio": 0.5728354549081316,
+     "cap_above_reference": 6.0,
+     "variance_of_direct_count": 0.9137316578484735,
+     "variance_of_progeny": 11.722846426634861,
+     "weight_at_1_unit": 3.682776004334101,
+     "weight_at_2_units": 13.60233473995125
+    },
+    {
+     "branching_ratio": 0.5730333263112679,
+     "cap_above_reference": 7.5,
+     "variance_of_direct_count": 0.9611517431274375,
+     "variance_of_progeny": 12.348381080726938,
+     "weight_at_1_unit": 3.6793579778311285,
+     "weight_at_2_units": 13.54323407537753
+    }
+   ],
+   "parameters": {
+    "a": 2.0,
+    "gamma": 1.0,
+    "log10_c": -2.0,
+    "log10_d": -1.0,
+    "log10_iota": null,
+    "log10_k0": -2.98,
+    "log10_mu": -5.7,
+    "log10_tau": 2.5,
+    "omega": 0.1,
+    "rho": 1.0
+   },
+   "replicates": 40000
+  },
+  "soft": {
+   "alpha_over_beta": 0.43429448190325176,
+   "branching_ratio_with_cap": 0.5714528592633508,
+   "fraction_missed": 0.06043421965632656,
+   "issuance_over_truth_by_units_above_reference": {
+    "beyond 1": {
+     "unweighted": {
+      "largest_replicate_share_of_variance": 0.004941725598601801,
+      "ratio": 0.3278305993557834,
+      "standard_error": 0.004118661283299787,
+      "verdict": "fails",
+      "z": -163.20094186179062
+     },
+     "weighted": {
+      "largest_replicate_share_of_variance": 0.2011572704588384,
+      "ratio": 0.9938557647360625,
+      "standard_error": 0.01043846099428353,
+      "verdict": "unresolved",
+      "z": -0.588615052286187
+     }
+    },
+    "up to 1": {
+     "unweighted": {
+      "largest_replicate_share_of_variance": 0.004661827192475432,
+      "ratio": 0.9108031157405232,
+      "standard_error": 0.0004816112171074737,
+      "verdict": "fails",
+      "z": -185.20516360725082
+     },
+     "weighted": {
+      "largest_replicate_share_of_variance": 0.012375597572594974,
+      "ratio": 0.9999385531500853,
+      "standard_error": 0.00023973021510772724,
+      "verdict": "passes",
+      "z": -0.2563166678304168
+     }
+    }
+   },
+   "largest_weight": 83.95587945244795,
+   "moments_as_the_cap_is_raised": [
+    {
+     "branching_ratio": 0.562117851501523,
+     "cap_above_reference": 3.0,
+     "variance_of_direct_count": 0.7233338749921536,
+     "variance_of_progeny": 8.615234109248195,
+     "weight_at_1_unit": 3.892524683233999,
+     "weight_at_2_units": 18.21232273537569
+    },
+    {
+     "branching_ratio": 0.5714528592633512,
+     "cap_above_reference": 4.5,
+     "variance_of_direct_count": 0.8392443805486403,
+     "variance_of_progeny": 10.663324766239802,
+     "weight_at_1_unit": 3.7071436891713736,
+     "weight_at_2_units": 14.03572206631259
+    },
+    {
+     "branching_ratio": 0.5728354549081316,
+     "cap_above_reference": 6.0,
+     "variance_of_direct_count": 0.9137316578484735,
+     "variance_of_progeny": 11.722846426634861,
+     "weight_at_1_unit": 3.682776004334101,
+     "weight_at_2_units": 13.60233473995125
+    },
+    {
+     "branching_ratio": 0.5730333263112679,
+     "cap_above_reference": 7.5,
+     "variance_of_direct_count": 0.9611517431274375,
+     "variance_of_progeny": 12.348381080726938,
+     "weight_at_1_unit": 3.6793579778311285,
+     "weight_at_2_units": 13.54323407537753
+    }
+   ],
+   "parameters": {
+    "a": 2.0,
+    "gamma": 1.0,
+    "log10_c": -2.0,
+    "log10_d": -1.0,
+    "log10_iota": null,
+    "log10_k0": -2.98,
+    "log10_mu": -5.7,
+    "log10_tau": 2.5,
+    "omega": 0.1,
+    "rho": 1.0
+   },
+   "replicates": 20000
+  },
+  "steep": {
+   "alpha_over_beta": 0.8499999999999999,
+   "branching_ratio_with_cap": 0.5714528592633504,
+   "fraction_missed": 0.30498725699879914,
+   "issuance_over_truth_by_units_above_reference": {
+    "beyond 1": {
+     "uncapped": {
+      "largest_replicate_share_of_variance": 0.10010190652080136,
+      "ratio": 0.7186086927460951,
+      "standard_error": 0.006587237493713393,
+      "verdict": "fails",
+      "z": -42.71765023235522
+     },
+     "unweighted": {
+      "largest_replicate_share_of_variance": 0.02034007428269538,
+      "ratio": 0.38884636906676673,
+      "standard_error": 0.008860705477202415,
+      "verdict": "unresolved",
+      "z": -68.97347310613831
+     },
+     "weighted": {
+      "largest_replicate_share_of_variance": 0.18961985315916594,
+      "ratio": 1.0119092272619457,
+      "standard_error": 0.021742259203328083,
+      "verdict": "unresolved",
+      "z": 0.5477456206631329
+     }
+    },
+    "up to 1": {
+     "uncapped": {
+      "largest_replicate_share_of_variance": 0.07834275549283404,
+      "ratio": 0.9479279148207177,
+      "standard_error": 0.0012460326414403685,
+      "verdict": "fails",
+      "z": -41.79030584551048
+     },
+     "unweighted": {
+      "largest_replicate_share_of_variance": 0.0036801400728605723,
+      "ratio": 0.8055610921669009,
+      "standard_error": 0.0012958630189658506,
+      "verdict": "fails",
+      "z": -150.045880611879
+     },
+     "weighted": {
+      "largest_replicate_share_of_variance": 0.07711279337145512,
+      "ratio": 0.9993405603685908,
+      "standard_error": 0.0018062032015146842,
+      "verdict": "passes",
+      "z": -0.3650971445827254
+     }
+    }
+   },
+   "largest_weight": 25.186779451714788,
+   "moments_as_the_cap_is_raised": [
+    {
+     "branching_ratio": 0.4679523395719446,
+     "cap_above_reference": 3.0,
+     "variance_of_direct_count": 2.3519435363843217,
+     "variance_of_progeny": 15.616196959375626,
+     "weight_at_1_unit": 1.8270388659509447,
+     "weight_at_2_units": 4.407799859591634
+    },
+    {
+     "branching_ratio": 0.5714528592633508,
+     "cap_above_reference": 4.5,
+     "variance_of_direct_count": 23.98968557406938,
+     "variance_of_progeny": 304.8096767106716,
+     "weight_at_1_unit": 1.588111257123362,
+     "weight_at_2_units": 2.721003453842977
+    },
+    {
+     "branching_ratio": 0.6333547404348121,
+     "cap_above_reference": 6.0,
+     "variance_of_direct_count": 266.8169138698894,
+     "variance_of_progeny": 5413.462513331634,
+     "weight_at_1_unit": 1.501765463942515,
+     "weight_at_2_units": 2.3291228903857597
+    },
+    {
+     "branching_ratio": 0.6702371224030391,
+     "cap_above_reference": 7.5,
+     "variance_of_direct_count": 2991.5195413036427,
+     "variance_of_progeny": 83423.14365487066,
+     "weight_at_1_unit": 1.461412875326154,
+     "weight_at_2_units": 2.1703785226388135
+    }
+   ],
+   "parameters": {
+    "a": 2.9571973290449387,
+    "gamma": 1.0,
+    "log10_c": -2.0,
+    "log10_d": -1.0,
+    "log10_iota": null,
+    "log10_k0": -3.454907492362371,
+    "log10_mu": -5.7,
+    "log10_tau": 2.5,
+    "omega": 0.1,
+    "rho": 1.0
+   },
+   "replicates": 20000
+  }
+ },
+ "cap_upper_edge": 7.45,
+ "curve": {
+  "citation": "synthetic: declared for the engine's own checks, not measured anywhere",
+  "decay": 0.75,
+  "notes": null,
+  "offset": 2.0
+ },
+ "label": "SYNTHETIC: simulated catalogues with declared parameters; no observation enters",
+ "rule": {
+  "ratio_tolerance": 0.02,
+  "z_limit": 3.0
+ },
+ "seed": 20261227,
+ "soft_sigma": 0.3
+}
