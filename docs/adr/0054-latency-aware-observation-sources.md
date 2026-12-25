@@ -146,7 +146,9 @@ re-aim was wrong ([ADR-0053](0053-rupture-targets-earthquake-prediction.md)).
 ## Open questions
 
 - Which of ComCat, SCEDC, INGV and GeoNet expose a per-event revision history sufficient to
-  reconstruct a past vintage, and at what granularity. Not established.
+  reconstruct a past vintage, and at what granularity. **Answered for ComCat on 2026-12-24 by
+  [ADR-0072](0072-comcat-stored-history-as-a-vintage.md): it does, per origin version, from March
+  2013.** Not established for SCEDC, INGV or GeoNet.
 - Whether `available_time` should be the provider's publication timestamp or rupture's first
   observation of it. They differ by the polling interval, and the honest default is to record both;
   which one the gate compares against is unresolved.

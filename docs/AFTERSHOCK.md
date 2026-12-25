@@ -451,7 +451,8 @@ fail when a forecast scores badly — a gate that did would be a gate against re
    the ETAS counts has not been measured; for the generic update see § 8. The catalogue is ComCat as
    retrieved in 2026, not as it stood at each issue time: of the events in the first day, 52 of 89
    (Gorkha) and 128 of the 221 with a history (Kahramanmaraş) have no version retained by ComCat
-   from before the +1 d issue. Earlier versions may have existed and been dropped.
+   from before the +1 d issue. Earlier versions may have existed and been dropped. The stored versions
+   are in `data/fixtures/comcat_history/` ([ADR-0072](adr/0072-comcat-stored-history-as-a-vintage.md)).
 3. **b is fixed**, so a sequence whose true b differs from the regional value is mis-forecast in
    the tail. The alternative was a supercritical model (§ 2).
 4. **The Poisson summary over-states P(at least one)** where `lambda` is not small (§ 3).
