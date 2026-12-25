@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from rupture.domain import Catalog
+from rupture.domain.completeness_xt import compose_completeness
 from rupture.pipelines.completeness_field import FieldConfig, estimate_completeness_field
 from rupture.pipelines.completeness_validation import (
     SYNTHETIC_START,
@@ -122,6 +123,26 @@ def test_too_little_data_is_refused_not_scored() -> None:
     cat = _step(2.5)
     with pytest.raises(ValueError, match="too few events in resolved cells"):
         _score(cat.model_copy(update={"events": cat.events[::40]}), scalar=1.7)
+
+
+def test_a_composition_of_another_field_is_refused() -> None:
+    cat = _step(2.5)
+    field, other = (
+        estimate_completeness_field(
+            cat, window_start=SYNTHETIC_START, window_end=SPLIT, area=area, config=CONFIG
+        )
+        for area in (BBOX, (0.0, 0.0, 2.0, 4.0))
+    )
+    with pytest.raises(ValueError, match="built on another field"):
+        heldout_magnitude_score(
+            cat,
+            field,
+            scalar_mc=1.7,
+            later_end=END,
+            lowest_bin=0.0,
+            block_days=7.0,
+            composed=compose_completeness(other, cat.events, min_trigger_magnitude=5.0),
+        )
 
 
 def test_cell_error_needs_a_cell_known_in_both_windows() -> None:

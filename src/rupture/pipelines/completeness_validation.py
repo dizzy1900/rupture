@@ -341,10 +341,14 @@ def heldout_magnitude_score(
 ) -> HeldoutScore:
     """Score ``field`` on ``[field.window_end, later_end)`` against the best single threshold.
 
-    ``composed``, when given, is scored against the plain field on the same events with the field's
-    own fitted parameters: it asks whether raising the threshold after large events helps.
+    ``composed``, when given, must be built on ``field``. It is scored against the plain field on
+    the same events with the field's own fitted parameters: it asks whether raising the threshold
+    after large events helps.
     ``shuffled_minus_scalar`` averages 20 permutations per event before the interval is taken.
     """
+    if composed is not None and composed.field != field:
+        msg = "composed was built on another field; pass compose_completeness(field, ...)"
+        raise ValueError(msg)
     rng = np.random.default_rng(seed)
     early = _usable(catalog.between(field.window_start, field.window_end), lowest_bin)
     late = _usable(catalog.between(field.window_end, later_end), lowest_bin)
@@ -404,8 +408,9 @@ def heldout_magnitude_score(
             oracle = paired(field_model.log_prob(late_mags[have], mc) - base[have], blocks[have])
     xt: PairedScore | None = None
     if composed is not None:
+        # never None: every late event is in a cell whose background is known
         raised = [composed.at(e.longitude, e.latitude, e.origin_time).mc for e in late_events]
-        mc_xt = np.array([math.nan if v is None else v for v in raised], dtype=np.float64)
+        mc_xt = np.array(raised, dtype=np.float64)
         xt = paired(field_model.log_prob(late_mags, np.round(mc_xt, 2)) - with_field)
     return HeldoutScore(
         n_later=len(late),
