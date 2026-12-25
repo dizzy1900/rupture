@@ -1,0 +1,86 @@
+"""SYNTHETIC catalogues for the recorded-event engine's tests. Nothing here is data.
+
+This directory deliberately has its own ``conftest``: the one under ``tests/unit/scoring`` imports
+the Californian 2018-2019 fixture loader, and no test of the recorded-event score may read a
+Californian event at or after 1998-01-01 (ADR-0078).
+"""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+import pytest
+
+from rupture.domain.recorded_events import MagnitudeLaw
+from rupture.scoring.recorded_event.geometry import RegionGeometry
+from rupture.scoring.recorded_event.score import EngineOptions
+from rupture.scoring.recorded_event.synthetic import (
+    SYNTHETIC_CURVE,
+    TRUE_PARAMETERS,
+    SyntheticCatalogue,
+    SyntheticSetup,
+    Thinning,
+    simulate,
+)
+
+SMALL = EngineOptions(source_block=64, target_block=16, piece_block=16)
+"""Blocks far smaller than any catalogue here, so every test crosses block boundaries."""
+
+
+def small_setup(
+    thinning: Thinning = "hard",
+    *,
+    sigma: float = 0.0,
+    auxiliary_days: float = 40.0,
+    end_days: float = 240.0,
+) -> SyntheticSetup:
+    """The engine's default SYNTHETIC process on a shorter span, so one score takes ~0.1 s."""
+    return SyntheticSetup(
+        parameters=TRUE_PARAMETERS,
+        law=MagnitudeLaw.gutenberg_richter(beta=math.log(10.0), m_ref=3.0, delta_m=0.1, m_top=7.45),
+        curve=SYNTHETIC_CURVE,
+        geometry=RegionGeometry(((0.0, 1.0), (4.0, 1.0), (4.0, 5.0), (0.0, 5.0))),
+        auxiliary_days=auxiliary_days,
+        end_days=end_days,
+        thinning=thinning,
+        sigma=sigma,
+    )
+
+
+def draw(
+    setup: SyntheticSetup, seed: int, *, min_raised_targets: int = 5, min_below_curve: int = 0
+) -> SyntheticCatalogue:
+    """The first realisation from ``seed`` onwards that has raised steps worth testing."""
+    for offset in range(200):
+        cat = simulate(np.random.default_rng([20261229, seed, offset]), setup)
+        lo, hi = setup.window
+        inside = (cat.days >= lo) & (cat.days < hi) & cat.recorded
+        raised = inside & (cat.level > 0) & (cat.bin_index >= cat.level)
+        below = cat.recorded & (cat.bin_index < cat.level)
+        if int(raised.sum()) >= min_raised_targets and int(below.sum()) >= min_below_curve:
+            return cat
+    msg = "no SYNTHETIC realisation with raised steps in 200 draws"
+    raise RuntimeError(msg)
+
+
+@pytest.fixture(scope="session")
+def hard_catalogue() -> SyntheticCatalogue:
+    return draw(small_setup("hard"), 1)
+
+
+@pytest.fixture(scope="session")
+def soft_catalogue() -> SyntheticCatalogue:
+    return draw(small_setup("soft", sigma=0.2), 2, min_below_curve=5)
+
+
+@pytest.fixture(scope="session")
+def complete_catalogue() -> SyntheticCatalogue:
+    return draw(small_setup("none"), 3)
+
+
+@pytest.fixture(scope="session")
+def tiny_catalogue() -> SyntheticCatalogue:
+    """About a hundred events: small enough for a pair-by-pair quadrature of the compensator."""
+    setup = small_setup("soft", sigma=0.2, auxiliary_days=20.0, end_days=90.0)
+    return draw(setup, 4, min_raised_targets=3, min_below_curve=2)
