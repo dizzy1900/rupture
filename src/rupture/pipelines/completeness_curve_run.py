@@ -472,10 +472,10 @@ def stage_check(benchmark: Path, work: Path) -> None:
     by_sequence = []
     for s in sequences(rows, start, end):
         member = s.pop("member")
-        s.pop("row")
         by_sequence.append(
             {
-                **s,
+                # No time or place: with the magnitude they are a ComCat record (ADR-0075 item 10).
+                "magnitude": s["magnitude"],
                 "rows": int(member.sum()),
                 **{
                     f"fitted curve minus {k}": float(
