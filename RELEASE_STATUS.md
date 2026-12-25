@@ -1,7 +1,7 @@
 # RELEASE_STATUS
 
 This ledger says what actually ran, and under-claims by
-design. Last updated 2026-09-10; notes on suspended intervals, p-values and power figures added
+design. Last updated 2026-12-25; notes on suspended intervals, p-values and power figures added
 2026-12-24 (every one is listed in `reports/inference/ANNOTATIONS.md`).
 
 **Phase:** Prompt 1 (foundations) and Prompt 2 (challengers, loss, cascades) both complete. The
@@ -11,6 +11,11 @@ one gate, and changed no scientific result.** See § The re-aim.
 Maturity: `not started` · `scaffold` (structure, no behaviour) · `stub` (runs, exits
 "not implemented") · `working` (offline tests pass) · `validated` (ran on real data; the result is
 recorded, whatever it was).
+
+**Paused on 2026-12-25.** Six pieces of work are in draft pull requests 22 to 27 and are not on `main`:
+the prospective ledger, the recorded-event score, calculated ETAS counts, the batched simulator, the
+repaired Nepal and Türkiye baselines, and stage 1 of the inference calibration. None has produced a
+forecast result. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of each and what to do next.
 
 ## The re-aim (2026-09-04)
 

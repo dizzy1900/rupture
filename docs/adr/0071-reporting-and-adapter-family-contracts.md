@@ -85,7 +85,7 @@ changed instead, and the count of by-name exceptions is still six.
    adapter infrastructure imports no adapter family*, forbids both from importing any of the
    eleven families or any outer layer. They may import `rupture.domain`, `rupture.__version__`
    and the standard library / `requests`. (2026-12-24: `rupture.adapters._files`, which writes a
-   file whole or not at all, joined them under the same contract.)
+   file whole or not at all and refuses a place where git would track a restricted one, joined them under the same contract.)
 
 3. **The side door is closed by test.** `tests/unit/architecture/test_adapter_families.py` now
    also fails if a plain module appears directly under `rupture.adapters` without being listed
