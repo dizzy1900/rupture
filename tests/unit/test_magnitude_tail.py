@@ -23,20 +23,27 @@ from rupture.domain.magnitude_tail import (
     CLASS_CORNERS,
     CORNER_LOWER,
     CORNER_UPPER,
+    EVENT_WEIGHTED,
     LARGEST_CLASS,
     NONE,
     PRIMARY,
     REGION_TECTONICS,
+    SINGLE_TRANSFORM,
     SMALLEST_CLASS,
     SOURCES,
     TRUNCATED,
+    WITHOUT_ASSAM,
+    ClassCorner,
+    ClassLength,
     MagnitudeLaw,
+    TailDeclaration,
     TailSource,
     TailSourceLeakageError,
     TaperComponent,
     TectonicClass,
     UnknownRegionTectonicsError,
     assert_sources_precede,
+    corner_of,
     declare_tail,
     polygon_sha256,
 )
@@ -83,6 +90,7 @@ def _taper(corner: float) -> MagnitudeLaw:
 def test_every_value_names_a_dated_source() -> None:
     for corner in CLASS_CORNERS.values():
         assert corner.source in SOURCES
+        assert corner.upper is not None
         assert corner.lower < corner.corner < corner.upper
     for tectonics in REGION_TECTONICS.values():
         assert tectonics.sources
@@ -93,9 +101,43 @@ def test_every_value_names_a_dated_source() -> None:
         assert source.retrieved_at > source.published_before
 
 
-def test_no_corner_is_recorded_for_the_classes_the_abstract_omits() -> None:
-    assert TectonicClass.OSR not in CLASS_CORNERS
-    assert TectonicClass.OTF not in CLASS_CORNERS
+def test_the_corners_are_the_ones_in_the_paper() -> None:
+    # Bird & Kagan (2004), Table 5 and abstract. A corner edited later under the same source key
+    # passes the date check, so the values themselves are pinned here.
+    got = {c.value: (x.corner, x.minus, x.plus, x.upper_is) for c, x in CLASS_CORNERS.items()}
+    assert got == {
+        "CRB": (7.64, 0.26, 0.76, "likelihood-95"),
+        "CTF": (8.01, 0.21, 0.47, "likelihood-95"),
+        "CCB": (8.46, 0.39, 0.21, "full-coupling"),
+        "OCB": (8.04, 0.22, 0.52, "likelihood-95"),
+        "SUB": (9.58, 0.46, 0.48, "full-coupling"),
+    }
+
+
+def test_an_upper_value_says_what_it_is() -> None:
+    with pytest.raises(ValueError, match="needs its kind"):
+        ClassCorner(
+            tectonic_class=TectonicClass.CCB, corner=8.46, minus=0.39, plus=0.21, upper_is=None,
+            source="bird-kagan-2004",
+        )  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("velocity", "corner"), [(20.0, 8.14), (39.0, 8.14), (40.0, 6.55), (55.5, 6.55), (69.0, 6.63)]
+)
+def test_an_oceanic_transform_takes_the_corner_of_its_velocity(
+    velocity: float, corner: float
+) -> None:
+    step = ClassLength(tectonic_class=TectonicClass.OTF, length_km=1.0, velocity_mm_a=velocity)
+    found = corner_of(step)
+    assert found is not None
+    assert found.corner == corner
+
+
+def test_no_corner_is_assigned_where_the_step_does_not_determine_one() -> None:
+    # Ridges have one corner per mechanism, and a step has none; a transform needs a velocity.
+    for tectonic_class in (TectonicClass.OSR, TectonicClass.OTF):
+        assert corner_of(ClassLength(tectonic_class=tectonic_class, length_km=1.0)) is None
 
 
 @pytest.mark.parametrize("region_id", REGION_IDS)
@@ -104,7 +146,9 @@ def test_recorded_lengths_belong_to_the_committed_polygon(region_id: str) -> Non
 
 
 @pytest.mark.parametrize("region_id", REGION_IDS)
-def test_the_rule_gives_the_same_law_before_gorkha_as_in_2022(region_id: str) -> None:
+def test_the_declaration_does_not_depend_on_the_cutoff(region_id: str) -> None:
+    # True by construction: the tables are constants. It says nothing about how the rule was
+    # chosen (ADR-0080 § 3); it fails if somebody makes a value depend on the cutoff.
     region = _region(region_id)
     then = declare_tail(region, BEFORE_GORKHA)
     now = declare_tail(region, CUTOFF_2022)
@@ -144,6 +188,36 @@ def test_a_source_published_after_the_cutoff_is_refused_whatever_it_says() -> No
     with pytest.raises(TailSourceLeakageError, match="written-after-the-event"):
         assert_sources_precede((SOURCES["bird-kagan-2004"], late), CUTOFF_2022)
     assert_sources_precede((late,), datetime(2023, 7, 1, tzinfo=UTC))
+
+
+@pytest.mark.parametrize("region_id", REGION_IDS)
+def test_a_corner_from_a_late_source_is_refused_by_the_declaration(
+    region_id: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    late = TailSource(
+        key="written-after-the-event",
+        citation="any estimate published once the scored earthquake was known",
+        published="2023-06",
+        published_before=datetime(2023, 7, 1, tzinfo=UTC),
+        read_from=("https://example.org/",),
+        retrieved_at=datetime(2026, 12, 24, tzinfo=UTC),
+    )
+    monkeypatch.setitem(SOURCES, late.key, late)
+    monkeypatch.setitem(
+        CLASS_CORNERS,
+        TectonicClass.CCB,
+        CLASS_CORNERS[TectonicClass.CCB].model_copy(update={"source": late.key}),
+    )
+    with pytest.raises(TailSourceLeakageError, match="written-after-the-event"):
+        declare_tail(_region(region_id), CUTOFF_2022)
+    declare_tail(_region(region_id), datetime(2023, 7, 1, tzinfo=UTC))
+
+
+def test_the_declaration_says_the_polygon_is_not_dated() -> None:
+    # The polygons were drawn in 2026 around the scored earthquakes; no date check covers them.
+    assert declare_tail(_region("turkiye-eaf"), CUTOFF_2022).polygon_dated is False
+    for region_id in ("nepal-himalaya", "turkiye-eaf"):
+        assert "Corridor defined by rupture" in (_region(region_id).description or "")
 
 
 def test_a_source_read_from_a_later_copy_is_dated_by_the_copy() -> None:
@@ -193,7 +267,8 @@ def test_the_declaration_is_a_corner_not_a_maximum() -> None:
     assert declaration.primary.kind == "tapered"
     assert declaration.primary.label == PRIMARY
     assert [law.label for law in declaration.alternatives] == [
-        NONE, CORNER_LOWER, CORNER_UPPER, SMALLEST_CLASS, LARGEST_CLASS, TRUNCATED,
+        NONE, CORNER_LOWER, CORNER_UPPER, SMALLEST_CLASS, LARGEST_CLASS, EVENT_WEIGHTED,
+        WITHOUT_ASSAM, SINGLE_TRANSFORM, TRUNCATED,
     ]  # fmt: skip
     assert declaration.primary.admits(9.5)
     truncated = declaration.alternatives[-1]
@@ -222,13 +297,64 @@ def test_class_weights_are_length_shares() -> None:
     assert nepal.unassigned_length_share == 0.0
 
 
-def test_a_class_without_a_corner_is_dropped_and_the_dropped_share_reported() -> None:
+def _law(declaration: TailDeclaration, label: str) -> MagnitudeLaw:
+    return next(law for law in declaration.laws() if law.label == label)
+
+
+def test_california_uses_the_medium_velocity_transform_corner() -> None:
     california = declare_tail(_region("california"), CUTOFF_2022)
-    classes = [c for c, _ in california.class_weights]
-    assert TectonicClass.OTF not in classes
-    assert TectonicClass.SUB in classes
+    weights = dict(california.class_weights)
+    assert weights[TectonicClass.OTF] == pytest.approx(55.9 / 1678.2)
+    assert california.unassigned_length_share == pytest.approx(0.0, abs=1e-12)
+    assert min(c.corner for c in california.primary.components) == 6.55
+    assert sum(weights.values()) == pytest.approx(1.0)
+
+
+def test_a_class_without_a_corner_is_dropped_and_the_dropped_share_reported(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    recorded = REGION_TECTONICS["california"]
+    no_velocity = tuple(x.model_copy(update={"velocity_mm_a": None}) for x in recorded.lengths)
+    monkeypatch.setitem(
+        REGION_TECTONICS, "california", recorded.model_copy(update={"lengths": no_velocity})
+    )
+    california = declare_tail(_region("california"), CUTOFF_2022)
+    assert TectonicClass.OTF not in dict(california.class_weights)
     assert california.unassigned_length_share == pytest.approx(55.9 / 1678.2)
     assert sum(w for _, w in california.class_weights) == pytest.approx(1.0)
+
+
+def test_the_assam_alternative_lowers_only_the_convergent_corner() -> None:
+    nepal = _law(declare_tail(_region("nepal-himalaya"), CUTOFF_2022), WITHOUT_ASSAM)
+    assert [c.corner for c in nepal.components] == [pytest.approx(7.96)]
+    declaration = declare_tail(_region("turkiye-eaf"), CUTOFF_2022)
+    law = _law(declaration, WITHOUT_ASSAM)
+    assert [c.corner for c in law.components] == pytest.approx([7.96, 8.01, 7.64])
+    assert [c.weight for c in law.components] == [c.weight for c in declaration.primary.components]
+    # It reaches below the published lower limit, which is why corner-lower did not cover it.
+    assert nepal.components[0].corner < CLASS_CORNERS[TectonicClass.CCB].lower
+
+
+def test_the_event_weighted_alternative_uses_published_events_per_km() -> None:
+    law = _law(declare_tail(_region("turkiye-eaf"), CUTOFF_2022), EVENT_WEIGHTED)
+    per_km = (259.4 / 12516, 198.5 / 19375, 285.9 / 18126 * (1.13 / 3.5) ** 0.65)
+    shares = np.array([361.9, 303.0, 79.2]) * per_km
+    assert [c.weight for c in law.components] == pytest.approx(list(shares / shares.sum()))
+    assert [c.weight for c in law.components] == pytest.approx([0.669, 0.277, 0.053], abs=1e-3)
+
+
+def test_the_single_transform_corner_needs_a_transform() -> None:
+    law = _law(declare_tail(_region("turkiye-eaf"), CUTOFF_2022), SINGLE_TRANSFORM)
+    assert [(c.weight, c.corner) for c in law.components] == [(1.0, 8.01)]
+    nepal = declare_tail(_region("nepal-himalaya"), CUTOFF_2022)
+    assert SINGLE_TRANSFORM not in [x.label for x in nepal.laws()]
+
+
+def test_nepal_has_five_distinct_bounded_laws() -> None:
+    laws = declare_tail(_region("nepal-himalaya"), CUTOFF_2022).laws()
+    bounded = {(x.kind, x.m_max, x.components) for x in laws if x.kind != "unbounded"}
+    assert len([x for x in laws if x.kind != "unbounded"]) == 8
+    assert len(bounded) == 5
 
 
 def test_law_validation() -> None:
@@ -426,13 +552,15 @@ def test_a_hard_bound_at_m8_reproduces_the_independently_derived_ratio() -> None
             "turkiye-eaf",
             TURKIYE,
             {PRIMARY: 0.8884, NONE: 1.0438, CORNER_LOWER: 0.8665, CORNER_UPPER: 0.9133,
-             SMALLEST_CLASS: 0.8468, LARGEST_CLASS: 0.9073, TRUNCATED: 0.8851},
+             SMALLEST_CLASS: 0.8468, LARGEST_CLASS: 0.9073, EVENT_WEIGHTED: 0.8956,
+             WITHOUT_ASSAM: 0.8718, SINGLE_TRANSFORM: 0.8768, TRUNCATED: 0.8851},
         ),
         (
             "nepal-himalaya",
             NEPAL,
             {PRIMARY: 0.6823, NONE: 0.6891, CORNER_LOWER: 0.6789, CORNER_UPPER: 0.6836,
-             SMALLEST_CLASS: 0.6823, LARGEST_CLASS: 0.6823, TRUNCATED: 0.6797},
+             SMALLEST_CLASS: 0.6823, LARGEST_CLASS: 0.6823, EVENT_WEIGHTED: 0.6823,
+             WITHOUT_ASSAM: 0.6776, TRUNCATED: 0.6797},
         ),
     ],
 )  # fmt: skip
@@ -445,7 +573,7 @@ def test_branching_ratio_under_every_declared_law(
         m_lower=fit["m_lower"],
         unbounded_branching_ratio=fit["branching_ratio"],
     )
-    assert [row.is_primary for row in rows] == [True, False, False, False, False, False, False]
+    assert [row.is_primary for row in rows] == [True] + [False] * (len(expected) - 1)
     got = {row.label: row.branching_ratio for row in rows}
     assert got == pytest.approx(expected, abs=5e-5)
     assert got[NONE] == pytest.approx(fit["branching_ratio"], rel=1e-12)

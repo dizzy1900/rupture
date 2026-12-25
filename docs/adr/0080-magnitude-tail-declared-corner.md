@@ -30,10 +30,13 @@ that they should:
 - `risk/event_set.py` takes the same number as the upper bound of the last bin when it turns a
   grid into an event set.
 
-The scored periods contain the 2015 Gorkha and 2023 Kahramanmaraş earthquakes, both about Mw 7.8
-(the rebuilt Nepal catalogue carries Gorkha at 7.88). A maximum chosen because it accommodates
-them, or chosen from a paper written to explain them, is leakage of exactly the kind principle 2
-exists to stop, and it would be invisible in any score.
+Both large earthquakes are scored, in different places. Kahramanmaraş (2023, Mw 7.8) lies inside
+the ETAS schedule that starts at the 2022-01-01 cutoff. Gorkha (2015, Mw 7.8; 7.88 in the rebuilt
+catalogue) is in the *training* data of that Nepal fit (`docs/EVALUATION_PROTOCOL.md` § 12); it is a
+forecast target only in the aftershock service's validation, issued from 2015-04-25, and that service
+uses its own bound at 9.0 and not this law. A maximum chosen because it accommodates either
+earthquake, or chosen from a paper written to explain one, is leakage of exactly the kind
+principle 2 exists to stop, and it would be invisible in any score.
 
 **Scope.** This ADR decides the rule, builds the typed module that holds it, and shows by
 arithmetic what it does to the two stored fits. It changes no forecast, refits nothing, rescores
@@ -72,25 +75,54 @@ it scores minus infinity the day it is wrong.
 Nothing in the rule reads a regional catalogue, a regional hazard model or a regional fault map.
 Its inputs are two global products from 2003 and 2004 and the region polygon.
 
-| Class | Corner (Bird & Kagan 2004, abstract) | Lower | Upper |
-|---|---|---|---|
-| CRB continental rift | 7.64 | 7.38 | 8.40 |
-| CTF continental transform | 8.01 | 7.80 | 8.48 |
-| CCB continental convergent | 8.46 | 8.07 | 8.67 |
-| OCB oceanic convergent | 8.04 | 7.82 | 8.56 |
-| SUB subduction | 9.58 | 9.12 | 10.06 |
-| OSR, OTF | none given in the abstract | | |
+| Class | Corner (Bird & Kagan 2004, Table 5) | Lower | Upper (abstract) | What the upper value is |
+|---|---|---|---|---|
+| CRB continental rift | 7.64 | 7.38 | 8.40 | 95 % likelihood limit |
+| CTF continental transform | 8.01 | 7.80 | 8.48 | 95 % likelihood limit |
+| CCB continental convergent | 8.46 | 8.07 | 8.67 | corner at full coupling, β 0.63; no likelihood limit exists |
+| OCB oceanic convergent | 8.04 | 7.82 | 8.56 | 95 % likelihood limit |
+| SUB subduction | 9.58 | 9.12 | 10.06 | corner at full coupling, β 0.63; no likelihood limit exists |
+| OTF oceanic transform, to 39 mm/a | 8.14 | 7.72 | none | |
+| OTF, 40 to 68 mm/a | 6.55 | 6.39 | 6.82 | 95 % likelihood limit |
+| OTF, from 69 mm/a | 6.63 | 6.46 | 7.01 | 95 % likelihood limit |
+| OSR oceanic ridge | not assigned | | | two corners, 5.86 (normal faulting) and 7.39 (other); a step has no mechanism |
+
+**The CCB corner is fragile, and it is all of the Nepal law and 49 % of the Türkiye one.** The
+paper's text says the 1900–2002 estimate behind it (8.43) has no upper limit and would have been
+about 0.5 lower without one earthquake, the Himalayan Assam event of 15 August 1950 (magnitude
+8.62). The 1977–2002 estimate without orogens is 7.48. All of that was in print in 2004, so it is
+not leakage; it is a large uncertainty that the published lower bound (8.07) does not span. § 4
+therefore declares a law with the CCB corner 0.5 lower.
 
 | Region | PB2002 steps inside the polygon | Length by class (km) | Primary law: weight @ corner |
 |---|---|---|---|
 | `nepal-himalaya` | 2085–2101 (EU-IN) | CCB 963.3 | 1.000 @ 8.46 |
 | `turkiye-eaf` | 3433 (AR-AF), 3444–3455 (AT-AR), 3456–3458 (EU-AR), 3469–3470 (AT-EU), 5470 (AT/AF) | CCB 361.9, CTF 303.0, CRB 79.2 | 0.486 @ 8.46, 0.407 @ 8.01, 0.106 @ 7.64 |
-| `california` | 2652 (PA-JF), 2695–2706 (JF\NA), 2866–2899 (NA-PA) | CTF 1082.6, CCB 294.1, SUB 202.6, OTF 55.9, CRB 43.0 | 0.667 @ 8.01, 0.181 @ 8.46, 0.125 @ 9.58, 0.027 @ 7.64; OTF (3.3 % of length) dropped |
+| `california` | 2652 (PA-JF), 2695–2706 (JF\NA), 2866–2899 (NA-PA) | CTF 1082.6, CCB 294.1, SUB 202.6, OTF 55.9, CRB 43.0 | 0.645 @ 8.01, 0.175 @ 8.46, 0.121 @ 9.58, 0.033 @ 6.55, 0.026 @ 7.64 |
 
 The Türkiye row is worth reading. The obvious assignment — the East Anatolian fault is a
 transform, so CTF, 8.01 — is not what PB2002 says: it classes seven of the twelve AT-AR steps as
 convergent. The rule takes the published classes and does not let whoever writes the registry pick
-one.
+one. California's one oceanic transform step moves at 55.5 mm/a, so it takes the medium corner.
+
+**Length is not the natural weight.** A mixture of magnitude laws is a mixture over events, so its
+weights should be event shares. Table 5 has what that needs, for boundaries outside orogens:
+above one moment threshold a kilometre of CCB carried 2.0 times the events of a kilometre of CTF,
+CRB 0.74 times, SUB 5.1 times and medium OTF 2.7 times (thresholds aligned with each class's own
+β). Length stays the primary weight here, for three reasons, none of them that it is more
+accurate:
+
+- it was committed (`37c76c4`) before anyone computed what event weights do. They make M ≥ 7.8 more
+  probable for Türkiye (0.78 of the unbounded value against 0.71), and a primary law changed after
+  that was known, in that direction, is what § Hindsight warns about;
+- the rates are class means that ignore plate velocity and exclude orogens, and all of the Nepal
+  and nearly all of the California length lies in orogens;
+- for California they would hand 36 % of events to the subduction corner of 9.58 on the strength of
+  203 km of a boundary that moves at about half the class's mean velocity.
+
+The event-weighted law is declared in § 4 with its numbers. Which of the two should be primary may
+be settled at acceptance, on these grounds and before any forecast is scored; it may not be settled
+by scores.
 
 ### 3. Every value is dated, and a late source is refused
 
@@ -105,8 +137,12 @@ only after the cutoff. The comparison is half-open like every cutoff in Rupture.
 | Werner et al. (2009) | 2009-10-26 | 2009-10-27 | |
 
 So the rule answers for any fit cutoff from 2014-07-01 and refuses earlier ones until the original
-PB2002 file is read. For every cutoff it answers, it gives the same law: a test asserts the
-declaration at 2015-04-25, the day of Gorkha, equals the one at 2022-01-01.
+PB2002 file is read. For every cutoff it answers it gives the same law, **by construction**: the
+tables are constants. That equality is tested so that nobody makes a value depend on the cutoff; it
+is not evidence that the rule was chosen without hindsight. The check has two more limits. It
+trusts the source key a value carries, so a corner edited under an old key passes; a test therefore
+pins the corners to the paper's. And it covers the sources, not the region polygon (§ Hindsight).
+A test puts a late-dated corner through `declare_tail` and gets the refusal.
 
 ### 4. What is reported beside every forecast
 
@@ -114,7 +150,7 @@ A forecast issued from an ETAS fit carries the `TailDeclaration` (the primary la
 weights, the dropped share, the sources with their dates) and the output of
 `TailDeclaration.sensitivity(...)`: one row per declared law, giving the expectation
 `E[exp(α (M − m0))]`, the branching ratio it implies, and `P(M ≥ m | M ≥ m0)` at M 7.0, 7.5, 8.0,
-8.5 and 9.0. Seven laws are declared, and the list is fixed here, before anything is scored under
+8.5 and 9.0. Ten laws are declared, and the list is fixed here, before anything is scored under
 any of them:
 
 | Label | What it is |
@@ -123,12 +159,20 @@ any of them:
 | `none` | unbounded Gutenberg-Richter, the law every published number of the ETAS baseline used |
 | `corner-lower`, `corner-upper` | every corner at its published lower or upper bound |
 | `smallest-class`, `largest-class` | a single taper at the smallest or largest corner present |
+| `class-mixture-by-event-rate` | the primary corners, weighted by length times the class's events per km (§ 2) |
+| `ccb-without-assam-1950` | the primary law with the CCB corner 0.5 lower, 7.96; declared where CCB is present |
+| `single-transform-corner` | one taper at 8.01, the law Werner et al. (2009) used for California; declared where CTF is present |
 | `truncated-at-largest-corner` | a hard bound at the largest corner present; the only law here with a maximum |
 
-The seven rows are arithmetic and cost nothing, so they are mandatory. Scores are another matter:
+Nepal has one class and no transform, so it has nine labels but only **five distinct bounded laws**:
+the smallest-class, largest-class and event-weighted ones coincide with the primary. For California
+the smallest class is the oceanic transform at 6.55, which marks one end of the mixing choice and is
+not a credible law for the region.
+
+The rows are arithmetic and cost nothing, so they are mandatory. Scores are another matter:
 a forecast scored under the primary law must also be scored under `none`, because `none` is what
 the published record used and a change of law must not be mistaken for a change of skill. Scores
-under the other five are optional, and where they were not run the row says "untested".
+under the others are optional, and where they were not run the row says "untested".
 
 ### 5. If a larger event occurs
 
@@ -162,7 +206,7 @@ not approximately true.
 - **β is the one parameter the law touches, and it barely moves.** Re-estimated on each fit's own
   target magnitudes with `MagnitudeLaw.refit_beta`, β under the primary law shifts by −0.0003
   (Türkiye, 0.25 % of its standard error) and −0.0007 (Nepal, 0.80 %); the largest shift under any
-  declared law is 2.8 % of a standard error. Carrying the stored β moves the branching ratio by
+  declared law is 2.9 % of a standard error. Carrying the stored β moves the branching ratio by
   less than 0.3 % under every law. The stored β is kept.
 - **What is *not* valid is the stored diagnostic.** `diagnostics.branching_ratio` describes the
   unbounded model. Issued under another law, the fit's branching ratio is a different number and
@@ -220,7 +264,7 @@ Worked for Türkiye, one component at a time (Γ(1 − s, ε) = 1.0936, α / β 
 Mixture ratio 0.4864 × 0.8692 + 0.4072 × 0.8401 + 0.1064 × 0.8113 = 0.8512; branching ratio
 1.0438 × 0.8512 = **0.8884**.
 
-All seven declared laws:
+All declared laws:
 
 | Law | Türkiye n | change | Nepal n | change |
 |---|---|---|---|---|
@@ -230,12 +274,15 @@ All seven declared laws:
 | `corner-upper` | 0.9133 | −0.1305 | 0.6836 | −0.0055 |
 | `smallest-class` | 0.8468 | −0.1970 | 0.6823 | −0.0068 |
 | `largest-class` | 0.9073 | −0.1365 | 0.6823 | −0.0068 |
+| `class-mixture-by-event-rate` | 0.8956 | −0.1482 | 0.6823 | −0.0068 |
+| `ccb-without-assam-1950` | 0.8718 | −0.1720 | 0.6776 | −0.0115 |
+| `single-transform-corner` | 0.8768 | −0.1669 | not declared | |
 | `truncated-at-largest-corner` | 0.8851 | −0.1587 | 0.6797 | −0.0094 |
 
 What these numbers say, and what they do not:
 
 - **At its fitted parameters the Türkiye fit is supercritical only because the law is
-  unbounded.** Its stored ratio is above 1; under each of the six bounded laws it lies between
+  unbounded.** Its stored ratio is above 1; under each of the nine bounded laws it lies between
   0.847 and 0.913. Nepal barely moves. The
   difference is `s`: the closer α is to β, the more of the expected triggering sits in the far
   tail.
@@ -244,8 +291,14 @@ What these numbers say, and what they do not:
   figures are 4.0 % and 0.0 %. For Nepal: 2.2 % and 0.8 % unbounded, 1.2 % and 0.0 % primary.
 - **The choice among declared laws matters less than β's own sampling error.** One standard error
   of β (0.106, 389 target events) moves the unbounded Türkiye ratio between 0.887 and 1.298. Under
-  the primary law the same error moves it between 0.801 and 0.998. The whole spread across the six
+  the primary law the same error moves it between 0.801 and 0.998. The whole spread across the
   bounded laws is 0.066.
+- **β itself is suspect, and that matters more than the corner.** `reports/regional-mc-audit.md`
+  finds that the published fits cut at Mc but assume a bin edge at Mc − 0.05, which biases β low. The
+  share of the Türkiye branching ratio from parents above M 8.05 is 18.3 % at the stored β, 12.0 %
+  with the cut aligned and 4.3 % aligned from 1995 (arithmetic, other parameters held). So part
+  of what a taper seems to remove is that bias, a third of the share by alignment alone. The tail law, the cut and the training start belong in one
+  pre-registration, fitted together, with this share reported again afterwards.
 - **Checks.** A hard bound at 8.05 gives 0.8533 by the same code, matching the 0.853 derived
   independently before this ADR; the tapered expectation agrees with adaptive quadrature to six
   decimals and with the closed form above to 10⁻⁸ in the tests.
@@ -264,6 +317,13 @@ Anatolian fault at once, and that Gorkha was smaller than the great earthquake N
 literature had been waiting for. That knowledge cannot be removed. What can be done is to say
 where it had room to act and how much.
 
+- **The polygon.** The class weights are lengths inside a polygon that did not exist before either
+  cutoff. The Nepal and Türkiye polygons were drawn for this project in September 2026, and their own
+  descriptions say each is a "corridor defined by rupture" that "includes" the Gorkha sequence or the
+  Kahramanmaraş doublet. The date check does not see this. I shifted both
+  polygons by 0.25° and 0.5° in each direction. Nepal stayed entirely CCB. For Türkiye the CCB weight ran from 0.42 to 0.56, the primary branching ratio from 0.887 to 0.891 and
+  `P(M ≥ 7.8)` from 0.70 to 0.74 of its unbounded value. Small, but not zero, and shifts are not every
+  polygon somebody might have drawn.
 - **The form.** The strongest pull of hindsight is here. The fault-based hazard model for the East
   Anatolian fault that I opened (Gülerce et al., BSSA, October 2017) lists median characteristic
   magnitudes between 6.6 and 7.5 for its segments other than the Dead Sea fault (7.37 and 7.45
@@ -281,29 +341,35 @@ where it had room to act and how much.
   and a global class corner is a choice made knowing which regional numbers survived. A global
   class corner was chosen because one rule then covers every region; the evidence gathered for
   this ADR found no pre-2015 regional number for the East Anatolian fault at all.
-- **The recipe was on the shelf.** Using a Bird & Kagan class corner as a tapered law in a
-  forecast is what Werner et al. (2009) did for California and what Bird, Kreemer & Holt (2010)
-  did for the globe. Applying it to these regions needed no knowledge of them. What is *not* from
-  the shelf is the mixing by step length inside a polygon; that is mine, it is 2026 work, and its
-  two extreme alternatives (`smallest-class`, `largest-class`) are in the table for that reason.
+- **The recipe was on the shelf only in part.** Using a Bird & Kagan class corner as a tapered law
+  in a forecast is what Werner et al. (2009) did for California and Bird, Kreemer & Holt (2010) for
+  the globe. Neither gives this law for Türkiye. Werner et al. use one corner, the continental
+  transform one, for all of California, although PB2002 classes part of that boundary as convergent.
+  Bird et al. assign a class to each point by the style of its strain rate, not by PB2002 step. Read
+  as a strike-slip region, Türkiye would have had a single corner of 8.01: a branching ratio of
+  0.8768 and `P(M ≥ 7.8)` at 0.62 of the unbounded value, against 0.8884 and 0.71 here. So the mixing
+  by step length, which is mine and is 2026 work, makes a 7.8 about 15 % more probable than the
+  published recipe does. That is the direction hindsight would push. The published recipe is declared
+  as `single-transform-corner`.
 - **How much room it had.** `P(M ≥ 7.8 | M ≥ m0)` under the primary law is 0.71 of its unbounded
-  value for Türkiye and 0.90 for Nepal. Across the six bounded laws it runs from 0.18 to 0.93
-  (Türkiye) and 0.67 to 0.95 (Nepal). So the primary law makes the magnitude of both scored
-  mainshocks *less* probable than the published baseline does, and the law that would flatter
-  them most is `none`. The effect on expected counts, which is where a score would actually move,
-  is not measured.
+  value for Türkiye and 0.90 for Nepal. Across the declared bounded laws it runs from 0.18 to 0.93
+  (Türkiye) and 0.56 to 0.95 (Nepal, where the low end is the Assam alternative). So the primary law
+  makes the magnitude of both mainshocks *less* probable than the published baseline does, and the
+  law that would flatter them most is `none`. The effect on expected counts, which is where a score
+  would actually move, is not measured.
 - **What the registry itself knows.** The Nepal fit to 2022 contains Gorkha (2015-04-25, the
   largest event in its window). The declaration does not read the fit or the catalogue, so that
   cannot reach it.
 
-An honest summary: the numbers are clean, the recipe predates both events, the form and the mixing
-rule are judgement exercised afterwards, and the declared alternatives bound how far that
-judgement could have moved anything.
+An honest summary: every number was in print before both events. The form, the mixing rule and the
+polygon are judgement exercised afterwards. The declared alternatives show how much the choices they
+span would move: form, corner values, the Assam event, the weights, the single published corner. They
+do not bound choices they do not span, such as another source family or another region outline.
 
 ## Consequences
 
 - `rupture.domain.magnitude_tail` exists and is used by nothing yet. It is pure numpy and
-  pydantic, imports only `domain`, and has 44 offline tests: the dating refusals, the half-open
+  pydantic, imports only `domain`, and has 60 offline tests: the dating refusals, the half-open
   boundary, the polygon hash, the closed form, the stored-fit rows above, and the seam below.
 - **How the law reaches a simulation.** The pinned package's
   `simulate_catalog_continuation` accepts a magnitude law as a table (`mfd_zones` with
@@ -315,34 +381,31 @@ judgement could have moved anything.
   `declare_tail` refuse until the lengths are recomputed.
 - A region outside the three has no declaration and is refused, not defaulted.
 - The aftershock service's hard bound at 9.0 is not one of the declared laws. Until it takes a
-  declaration it is an undeclared eighth alternative, and `docs/AFTERSHOCK.md` should say so.
+  declaration it is an undeclared alternative, and `docs/AFTERSHOCK.md` should say so.
 - Nothing published changes. The first forecast issued under the primary law will differ from its
   unbounded twin, and § 4 requires both to be scored.
 
 ## What was not verified
 
-- **Bird & Kagan (2004) was read as an abstract** (ISC bibliography record), not as a paper. Its
-  Table 5, its moment-to-magnitude constant and the corners for OSR and OTF were not read. The
-  usual constants differ by at most 0.07 magnitude units.
-- **The corner bounds are less certain than the corners.** Kagan & Jackson (2012) quote the
-  subduction estimate as about 9.6 with a lower limit near 9.0 and an approximate 95 % upper limit
-  of 10.1, which is not the +0.48 / −0.46 of the abstract.
+- **Bird & Kagan (2004) was read in full, as text extracted from the PDF.** Its magnitudes follow
+  m = (2/3)(log₁₀ M − 9.05), M in N m (equation 1). Its electronic supplement was not opened.
 - **The corners may be high.** Bird, Kreemer & Holt (2010) find their forecast, built on these
   corners, above the CMT record for magnitudes above 7.7, by a factor of two at M 9, and say some
   corners may be too high — or the 32-year record too short.
-- **Orogens.** All of the Nepal step length and 27 % of Türkiye's is flagged by PB2002 as inside
-  an orogen. What that flag implies for a step's class was not read: Bird (2003) itself was not
-  opened. The 2004 abstract says orogens were included to enlarge the subcatalogues for some
-  corner magnitudes; Bird et al. (2010) say they were excluded from the calibration regions.
-  Which applies to the CCB corner was not read.
+- **Orogens.** All of the Nepal step length, 27 % of Türkiye's and 97 % of California's is flagged by
+  PB2002 as inside an orogen, where the paper says its plate model is known to be inaccurate. The
+  corners of CRB, CTF, CCB, OCB and SUB come from 1900–2002 catalogues that include orogens, and the
+  text names the Himalayan front among them. The event counts and lengths of Table 5 exclude them, so
+  the event-weighted law applies non-orogen rates to orogens. Bird (2003) itself was not opened.
 - **PB2002 was transcribed, not vendored.** One hundred step rows were read through a text fetch
   of a third-party mirror, in two independent passes for the Nepal and Türkiye rows that agreed;
-  each row's stated length matches the great-circle length of its endpoints to 0.13 km. The whole
+  each row's stated length matches the great-circle length of its endpoints to 0.13 km. The mirror's history lists one commit to that file, on 2014-06-13, so the 2014-07-01 date holds.
+  Whether the copy differs from the original is still open: a reviewer's request to the author's site
+  failed. The whole
   file was searched by coordinate box and by plate pair, through the same lossy reader. A step
   missed by that search would be missing from the lengths.
-- **Mixing by length is not mixing by rate.** A kilometre of subduction boundary produces more
-  earthquakes than a kilometre of rift. Rates per class are in the 2004 paper's table, which was
-  not read.
+- **Event weights ignore plate velocity.** Rates per km are class means; no scaling by the local
+  velocity was tried.
 - **Licences.** The mirror is under the Open Data Commons Attribution License 1.0 and states none
   for the original files. No file was redistributed; the registry holds nine lengths and three
   orogen shares derived from it.
@@ -352,11 +415,13 @@ judgement could have moved anything.
 1. The original `PB2002_steps.dat`, vendored as a fixture with `provenance.json`, the lengths
    recomputed from it in code, and `copy_dated_before` removed if it is byte-identical to the
    2003 release.
-2. Bird & Kagan (2004) read in full: the OSR and OTF corners, the per-class rates, the orogen
-   question.
+2. A decision, before any forecast is scored under this law and on the grounds in § 2, on whether
+   length or event rate is the primary weight.
 3. The adapter change in the integration notes of this branch, behind a default that leaves every
    existing fit and report untouched, as ADR-0066 did for ETAS-I.
-4. A decision by the architect on where the declaration and its seven rows are stored beside a
+4. One pre-registration that fixes the tail law, the cut alignment and the training start together
+   (`reports/regional-mc-audit.md`).
+5. A decision by the architect on where the declaration and its rows are stored beside a
    forecast: a sidecar file, or a field in a new version of the forecast contract.
 
 ## Alternatives considered
@@ -386,14 +451,16 @@ judgement could have moved anything.
 
 All on 2026-12-24. A source not listed here was not relied on.
 
-- Bird, P. & Kagan, Y. Y. (2004), BSSA 94(6), 2380–2399. Abstract and record:
+- Bird, P. & Kagan, Y. Y. (2004), BSSA 94(6), 2380–2399. Full paper:
+  <https://bemlar.ism.ac.jp/zhuang/Refs/Refs/bird2004bssa.pdf>. Abstract and record:
   <https://search.isc.ac/Inventory/10/63831.htm>; publication month:
   <https://central.scec.org/node/3563>.
 - Bird, P. (2003), G-cubed 4(3), 1027. Dates: <https://api.crossref.org/works/10.1029/2001GC000252>.
   Step file, column description and licence, from a mirror:
   <https://raw.githubusercontent.com/fraxen/tectonicplates/master/original/PB2002_steps.dat.txt>,
   <https://raw.githubusercontent.com/fraxen/tectonicplates/master/original/PB2002_steps_desc.txt>,
-  <https://raw.githubusercontent.com/fraxen/tectonicplates/master/README.md>.
+  <https://raw.githubusercontent.com/fraxen/tectonicplates/master/README.md>. Its history:
+  <https://api.github.com/repos/fraxen/tectonicplates/commits?path=original/PB2002_steps.dat.txt>.
 - Werner, M. J., Helmstetter, A., Jackson, D. D. & Kagan, Y. Y. (2009), arXiv:0910.4981:
   <https://ar5iv.labs.arxiv.org/html/0910.4981> (first 100 000 characters).
 - Kagan, Y. Y. & Jackson, D. D. (2012), arXiv:1112.5217:

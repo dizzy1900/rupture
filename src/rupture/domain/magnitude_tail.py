@@ -15,7 +15,7 @@ replacement and everything needed to check it:
   original, the first instant after that copy's stated date), and :func:`declare_tail` refuses a
   value any of whose sources is usable only after the fit cutoff (principle 2: no leakage,
   asserted against timestamps);
-* the **sensitivity** reported beside a forecast — the same arithmetic at six declared
+* the **sensitivity** reported beside a forecast — the same arithmetic at the declared
   alternatives, one of which is "none".
 
 **What is and is not a maximum here.** Under the primary law nothing is impossible: an event above
@@ -23,15 +23,22 @@ the largest corner has a small, computable probability and is scored like any ot
 ``truncated-at-largest-corner`` alternative has a hard bound, and :meth:`MagnitudeLaw.admits`
 says whether an observed magnitude contradicts it.
 
-**What was read, and what was not.** The class corners come from the paper's abstract as shown on
-the ISC bibliography record; the full paper was not opened. The class of each boundary step comes
+**What was read, and what was not.** The class corners and event counts come from Table 5 of Bird
+& Kagan (2004), read in full. The class of each boundary step comes
 from a third-party mirror of ``PB2002_steps.dat`` read through a text fetch on 2026-12-24 (twice,
 independently, for the Nepal and Türkiye rows) and transcribed, not from a byte-verified copy.
 Each :class:`TailSource` repeats its own caveats so the limitation travels with the number.
 
-**What the date check does not prove.** It proves that every number was in print before the fit
-cutoff. It cannot prove that the *rule* combining them was chosen without knowledge of what
-happened afterwards; it was written in 2026. ADR-0080 § Hindsight says where that bites.
+**The continental convergent corner is fragile.** Its 8.46 has no upper limit in the paper and
+would be about 0.5 lower without one earthquake, the Assam event of 1950. It is all of the Nepal law
+and half of the Türkiye one, so :data:`WITHOUT_ASSAM` is a declared alternative.
+
+**What the date check does not prove.** It proves that every *source* was in print before the fit
+cutoff. It says nothing about the region polygon, which was drawn in 2026 around the earthquakes
+being scored. The declaration is the same at every cutoff it accepts because its tables are
+constants, which is not evidence about the rule. Nor can the check prove that the *rule* combining
+the numbers was chosen without knowledge of what happened afterwards; it was written in 2026.
+ADR-0080 § Hindsight says where that bites.
 
 Pure numpy, importing nothing from an outer layer: the forecasting adapter, the aftershock service
 and any scorer can all ask what the tail law is without importing one another.
@@ -126,7 +133,13 @@ class ClassCorner(RuptureModel):
     tectonic_class: TectonicClass
     corner: float
     minus: float = Field(ge=0.0)
-    plus: float = Field(ge=0.0)
+    plus: float | None = Field(ge=0.0, description="None where the source gives no upper value.")
+    upper_is: Literal["likelihood-95", "full-coupling"] | None = Field(
+        description=(
+            "What the upper value is: a 95 % likelihood limit, or the corner at which the class "
+            "would release its whole tectonic moment rate. The second is not a statistical bound."
+        )
+    )
     source: str
 
     @property
@@ -134,13 +147,39 @@ class ClassCorner(RuptureModel):
         return self.corner - self.minus
 
     @property
-    def upper(self) -> float:
-        return self.corner + self.plus
+    def upper(self) -> float | None:
+        return None if self.plus is None else self.corner + self.plus
+
+    @model_validator(mode="after")
+    def _upper_is_explained(self) -> ClassCorner:
+        if (self.plus is None) != (self.upper_is is None):
+            msg = "an upper value needs its kind, and a missing one has none"
+            raise ValueError(msg)
+        return self
+
+
+class ClassEvents(RuptureModel):
+    """Shallow events above a moment threshold on a known length of one boundary class."""
+
+    events: float = Field(gt=0.0)
+    threshold_nm: float = Field(gt=0.0, description="Threshold seismic moment, N m.")
+    beta: float = Field(gt=0.0, description="The class's own moment-frequency slope.")
+    length_km: float = Field(gt=0.0)
+
+    def per_km(self, threshold_nm: float) -> float:
+        """Events per km above a common threshold, scaled along the class's own power law."""
+        scale: float = (self.threshold_nm / threshold_nm) ** self.beta
+        return self.events * scale / self.length_km
 
 
 class ClassLength(RuptureModel):
     tectonic_class: TectonicClass
     length_km: float = Field(gt=0.0)
+    velocity_mm_a: float | None = Field(
+        default=None,
+        gt=0.0,
+        description="Relative plate velocity. Oceanic transforms have a corner per velocity band.",
+    )
 
 
 class RegionTectonics(RuptureModel):
@@ -394,6 +433,10 @@ class TailDeclaration(RuptureModel):
 
     region_id: str
     fit_cutoff: UTCDatetime
+    polygon_dated: Literal[False] = Field(
+        default=False,
+        description="The date check covers the sources, never the region polygon they are cut to.",
+    )
     primary: MagnitudeLaw
     alternatives: tuple[MagnitudeLaw, ...]
     sources: tuple[TailSource, ...]
@@ -487,8 +530,8 @@ SOURCES: dict[str, TailSource] = {
                 "June 2014 'with some very minor updates'; the author's own site did not answer. "
                 "Because the copy is said to differ, it is dated June 2014, not 2003: a fit "
                 "cutoff before 2014-07-01 is refused until the original file is read.",
-                "Whether the mirror changed after June 2014 was not checked; its history was "
-                "not read.",
+                "The mirror's history lists one commit to the step file, on 2014-06-13. Whether "
+                "that copy differs from the original is still open.",
                 "Step rows were transcribed from a text fetch, not copied byte for byte. Each "
                 "transcribed row's stated length agrees with the great-circle length of its "
                 "endpoints to within 0.13 km, and a second, independent fetch of the Nepal and "
@@ -507,20 +550,23 @@ SOURCES: dict[str, TailSource] = {
             published="2004-12 (SCEC publication record)",
             published_before=datetime(2005, 1, 1, tzinfo=UTC),
             read_from=(
+                "https://bemlar.ism.ac.jp/zhuang/Refs/Refs/bird2004bssa.pdf",
                 "https://search.isc.ac/Inventory/10/63831.htm",
                 "https://central.scec.org/node/3563",
             ),
             retrieved_at=_RETRIEVED,
             licence=None,
             caveats=(
-                "Values are from the abstract; the full paper and its tables were not opened.",
-                "The abstract says orogens were included to enlarge the subcatalogues used for "
-                "some corner magnitudes; which ones was not read.",
-                "The abstract gives no corner for the two oceanic classes OSR and OTF.",
-                "Which moment-to-magnitude constant the paper uses was not verified; the usual "
-                "candidates differ by at most 0.07 magnitude units.",
-                "A later paper (Kagan & Jackson, arXiv:1112.5217) quotes the subduction bounds "
-                "differently (-0.23, +infinity), so the bounds are less certain than the values.",
+                "The continental convergent corner has no upper limit and would be about 0.5 "
+                "lower without the Assam earthquake of 1950-08-15 (magnitude 8.62). The same "
+                "class without orogens, 1977-2002, gives 7.48.",
+                "The upper values for CCB (8.67) and SUB (10.06) are the corners at full seismic "
+                "coupling with beta 0.63, not confidence limits.",
+                "The CTF, CCB, CRB, OCB and SUB corners come from 1900-2002 catalogues that "
+                "include orogens; the event counts and lengths of Table 5 exclude them.",
+                "Magnitudes follow m = (2/3)(log10 M - 9.05), M in N m (its equation 1).",
+                "Oceanic ridges have two corners, 5.86 for normal faulting and 7.39 for other "
+                "mechanisms. A step has no mechanism, so none is assigned here.",
             ),
         ),
         TailSource(
@@ -549,21 +595,77 @@ CLASS_CORNERS: dict[TectonicClass, ClassCorner] = {
     c.tectonic_class: c
     for c in (
         ClassCorner(tectonic_class=TectonicClass.CRB, corner=7.64, minus=0.26, plus=0.76,
-                    source="bird-kagan-2004"),
+                    upper_is="likelihood-95", source="bird-kagan-2004"),
         ClassCorner(tectonic_class=TectonicClass.CTF, corner=8.01, minus=0.21, plus=0.47,
-                    source="bird-kagan-2004"),
+                    upper_is="likelihood-95", source="bird-kagan-2004"),
         ClassCorner(tectonic_class=TectonicClass.CCB, corner=8.46, minus=0.39, plus=0.21,
-                    source="bird-kagan-2004"),
+                    upper_is="full-coupling", source="bird-kagan-2004"),
         ClassCorner(tectonic_class=TectonicClass.OCB, corner=8.04, minus=0.22, plus=0.52,
-                    source="bird-kagan-2004"),
+                    upper_is="likelihood-95", source="bird-kagan-2004"),
         ClassCorner(tectonic_class=TectonicClass.SUB, corner=9.58, minus=0.46, plus=0.48,
-                    source="bird-kagan-2004"),
+                    upper_is="full-coupling", source="bird-kagan-2004"),
     )
 }  # fmt: skip
+"""Bird & Kagan (2004): corners and lower limits from Table 5, upper values from the abstract."""
+
+OTF_CORNERS: tuple[tuple[float, ClassCorner], ...] = (
+    (39.5, ClassCorner(tectonic_class=TectonicClass.OTF, corner=8.14, minus=0.42, plus=None,
+                       upper_is=None, source="bird-kagan-2004")),
+    (68.5, ClassCorner(tectonic_class=TectonicClass.OTF, corner=6.55, minus=0.16, plus=0.27,
+                       upper_is="likelihood-95", source="bird-kagan-2004")),
+    (math.inf, ClassCorner(tectonic_class=TectonicClass.OTF, corner=6.63, minus=0.17, plus=0.38,
+                           upper_is="likelihood-95", source="bird-kagan-2004")),
+)  # fmt: skip
+"""Oceanic transforms by relative plate velocity: up to 39, 40 to 68, and from 69 mm/a."""
+
+CLASS_EVENTS: dict[TectonicClass, ClassEvents] = {
+    TectonicClass.CRB: ClassEvents(events=285.9, threshold_nm=1.13e17, beta=0.65, length_km=18126),
+    TectonicClass.CTF: ClassEvents(events=198.5, threshold_nm=3.5e17, beta=0.65, length_km=19375),
+    TectonicClass.CCB: ClassEvents(events=259.4, threshold_nm=3.5e17, beta=0.62, length_km=12516),
+    TectonicClass.OCB: ClassEvents(events=117.7, threshold_nm=3.5e17, beta=0.53, length_km=13236),
+    TectonicClass.SUB: ClassEvents(events=2052.8, threshold_nm=3.5e17, beta=0.64, length_km=38990),
+}
+"""Bird & Kagan (2004) Table 5: events of 1977 to September 2002, outside orogens."""
+
+OTF_EVENTS: tuple[tuple[float, ClassEvents], ...] = (
+    (39.5, ClassEvents(events=398.0, threshold_nm=2e17, beta=0.64, length_km=27220)),
+    (68.5, ClassEvents(events=406.9, threshold_nm=2e17, beta=0.65, length_km=10351)),
+    (math.inf, ClassEvents(events=376.6, threshold_nm=2e17, beta=0.73, length_km=6331)),
+)
+
+COMMON_THRESHOLD_NM = 3.5e17
+
+ASSAM_1950_SHIFT = 0.5
+"""How much lower the CCB corner "would have been" without the 1950 Assam event (same paper)."""
 
 
-def _lengths(**km: float) -> tuple[ClassLength, ...]:
-    return tuple(ClassLength(tectonic_class=TectonicClass(k), length_km=v) for k, v in km.items())
+def corner_of(item: ClassLength) -> ClassCorner | None:
+    """The published corner for this stretch of boundary, or None where none can be assigned."""
+    if item.tectonic_class is not TectonicClass.OTF:
+        return CLASS_CORNERS.get(item.tectonic_class)
+    if item.velocity_mm_a is None:
+        return None
+    return next(c for top, c in OTF_CORNERS if item.velocity_mm_a <= top)
+
+
+def _events_per_km(item: ClassLength) -> float:
+    if item.tectonic_class is TectonicClass.OTF and item.velocity_mm_a is not None:
+        velocity = item.velocity_mm_a
+        events = next(e for top, e in OTF_EVENTS if velocity <= top)
+    else:
+        events = CLASS_EVENTS[item.tectonic_class]
+    return events.per_km(COMMON_THRESHOLD_NM)
+
+
+def _lengths(otf_mm_a: float | None = None, **km: float) -> tuple[ClassLength, ...]:
+    return tuple(
+        ClassLength(
+            tectonic_class=TectonicClass(k),
+            length_km=v,
+            velocity_mm_a=otf_mm_a if k == "OTF" else None,
+        )
+        for k, v in km.items()
+    )
 
 
 REGION_TECTONICS: dict[str, RegionTectonics] = {
@@ -572,7 +674,7 @@ REGION_TECTONICS: dict[str, RegionTectonics] = {
         RegionTectonics(
             region_id="california",
             polygon_sha256="f68b8cbb0a742e07e378434f06af252a6d69d4ea5a1adc3b520c9bcc9e80591a",
-            lengths=_lengths(CTF=1082.6, CCB=294.1, SUB=202.6, OTF=55.9, CRB=43.0),
+            lengths=_lengths(otf_mm_a=55.5, CTF=1082.6, CCB=294.1, SUB=202.6, OTF=55.9, CRB=43.0),
             in_orogen_share=0.973,
             steps="PB2002 steps 2652 (PA-JF), 2695-2706 (JF\\NA), 2866-2899 (NA-PA)",
             sources=("bird-2003-pb2002",),
@@ -605,6 +707,9 @@ CORNER_UPPER = "corner-upper"
 SMALLEST_CLASS = "smallest-class"
 LARGEST_CLASS = "largest-class"
 TRUNCATED = "truncated-at-largest-corner"
+WITHOUT_ASSAM = "ccb-without-assam-1950"
+EVENT_WEIGHTED = "class-mixture-by-event-rate"
+SINGLE_TRANSFORM = "single-transform-corner"
 PRIMARY = "class-mixture-taper"
 
 
@@ -643,12 +748,15 @@ def assert_sources_precede(sources: tuple[TailSource, ...], fit_cutoff: datetime
         raise TailSourceLeakageError(msg)
 
 
-def _taper(label: str, weighted: list[tuple[float, float]]) -> MagnitudeLaw:
-    total = sum(w for w, _ in weighted)
+def _taper(label: str, weights: list[float], corners: list[float]) -> MagnitudeLaw:
+    total = sum(weights)
     return MagnitudeLaw(
         label=label,
         kind="tapered",
-        components=tuple(TaperComponent(weight=w / total, corner=c) for w, c in weighted),
+        components=tuple(
+            TaperComponent(weight=w / total, corner=c)
+            for w, c in zip(weights, corners, strict=True)
+        ),
     )
 
 
@@ -659,6 +767,11 @@ def declare_tail(region: Region, fit_cutoff: datetime) -> TailDeclaration:
     class present inside the region polygon, each at the Bird & Kagan (2004) corner of its class,
     weighted by that class's share of step length inside the polygon. Classes with no published
     corner are dropped, the rest renormalised, and the dropped share reported.
+
+    The alternatives always include ``none``. ``ccb-without-assam-1950`` is declared where the
+    region has a continental convergent class, ``single-transform-corner`` (the law Werner et al.
+    2009 used for California) where it has a continental transform one. For a region of one class
+    several alternatives coincide with the primary law.
 
     Refuses when the region has no recorded class lengths, when its polygon is no longer the one
     the lengths were clipped to, or when any source is not dated before ``fit_cutoff``.
@@ -677,34 +790,48 @@ def declare_tail(region: Region, fit_cutoff: datetime) -> TailDeclaration:
         )
         raise UnknownRegionTectonicsError(msg)
 
-    with_corner = [x for x in tectonics.lengths if x.tectonic_class in CLASS_CORNERS]
-    if not with_corner:
+    assigned = [(x, c) for x in tectonics.lengths if (c := corner_of(x)) is not None]
+    if not assigned:
         msg = f"no class with a published corner lies inside region {region.id!r}"
         raise UnknownRegionTectonicsError(msg)
-    corners = [CLASS_CORNERS[x.tectonic_class] for x in with_corner]
+    corners = [c for _, c in assigned]
     keys = dict.fromkeys(
         (*tectonics.sources, *(c.source for c in corners), "werner-2009-tapered-etas")
     )
     sources = tuple(SOURCES[k] for k in keys)
     assert_sources_precede(sources, fit_cutoff)
 
-    km = [x.length_km for x in with_corner]
-    assigned = sum(km)
-    smallest = min(corners, key=lambda c: c.corner)
-    largest = max(corners, key=lambda c: c.corner)
+    km = [x.length_km for x, _ in assigned]
+    total = sum(km)
+    values = [c.corner for c in corners]
+    # A corner with no published upper value stays where it is in the upper alternative.
+    uppers = [c.corner if c.upper is None else c.upper for c in corners]
+    without_assam = [
+        c.corner - (ASSAM_1950_SHIFT if c.tectonic_class is TectonicClass.CCB else 0.0)
+        for c in corners
+    ]
+    event_shares = [x.length_km * _events_per_km(x) for x, _ in assigned]
+    alternatives = [
+        MagnitudeLaw(label=NONE, kind="unbounded"),
+        _taper(CORNER_LOWER, km, [c.lower for c in corners]),
+        _taper(CORNER_UPPER, km, uppers),
+        _taper(SMALLEST_CLASS, [1.0], [min(values)]),
+        _taper(LARGEST_CLASS, [1.0], [max(values)]),
+        _taper(EVENT_WEIGHTED, event_shares, values),
+    ]
+    present = {c.tectonic_class for c in corners}
+    if TectonicClass.CCB in present:
+        alternatives.append(_taper(WITHOUT_ASSAM, km, without_assam))
+    if TectonicClass.CTF in present:
+        transform = CLASS_CORNERS[TectonicClass.CTF].corner
+        alternatives.append(_taper(SINGLE_TRANSFORM, [1.0], [transform]))
+    alternatives.append(MagnitudeLaw(label=TRUNCATED, kind="truncated", m_max=max(values)))
     return TailDeclaration(
         region_id=region.id,
         fit_cutoff=fit_cutoff,
-        primary=_taper(PRIMARY, [(w, c.corner) for w, c in zip(km, corners, strict=True)]),
-        alternatives=(
-            MagnitudeLaw(label=NONE, kind="unbounded"),
-            _taper(CORNER_LOWER, [(w, c.lower) for w, c in zip(km, corners, strict=True)]),
-            _taper(CORNER_UPPER, [(w, c.upper) for w, c in zip(km, corners, strict=True)]),
-            _taper(SMALLEST_CLASS, [(1.0, smallest.corner)]),
-            _taper(LARGEST_CLASS, [(1.0, largest.corner)]),
-            MagnitudeLaw(label=TRUNCATED, kind="truncated", m_max=largest.corner),
-        ),
+        primary=_taper(PRIMARY, km, values),
+        alternatives=tuple(alternatives),
         sources=sources,
-        class_weights=tuple((x.tectonic_class, x.length_km / assigned) for x in with_corner),
-        unassigned_length_share=1.0 - assigned / tectonics.total_km(),
+        class_weights=tuple((x.tectonic_class, x.length_km / total) for x, _ in assigned),
+        unassigned_length_share=1.0 - total / tectonics.total_km(),
     )
