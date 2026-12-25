@@ -81,24 +81,24 @@ in NSTPP under CC BY-NC 4.0 as a submodule. That is not a grant over the underly
 
 | Data | Statement, and where it is | Bytes committed |
 |---|---|---|
-| ComCat (and Japan) | "considered to be in the U.S. Public Domain" for USGS-authored or produced data, [usgs.gov copyrights and credits](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits). ComCat also carries contributing networks' solutions, which that sentence does not separately cover, and for which no redistribution grant was found (see below) | none |
+| ComCat (and Japan) | "considered to be in the U.S. Public Domain" for USGS-authored or produced data, [usgs.gov copyrights and credits](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits). ComCat also carries contributing networks' solutions, which that sentence does not separately cover, and for which no redistribution grant was found | none |
 | SCEDC | a "non-exclusive, royalty free, non-transferable, worldwide right and license to use, reproduce" and publicly display SCSN public data, [AWS Open Data registry](https://registry.opendata.aws/southern-california-earthquakes/). No redistribution or derivative grant. SCEDC's [citation page](https://scedc.caltech.edu/about/citation.html) states no licence, and `SCEDC/SCEDC-catalogs` has no licence file | none |
 | QTM | **none found.** The [SCEDC QTM page](https://scedc.caltech.edu/data/qtm-catalog.html) asks for citation only. The benchmark applies the SCSN statement above to it; that page does not | none |
 | WHITE | Creative Commons Attribution 4.0 International, [DataCite record for 10.17632/7ywkdx7c62.1](https://api.datacite.org/dois/10.17632/7ywkdx7c62.1) | 400-row slice |
 | synthetic sets | **none found** for the data. The benchmark cites the MIT licence of `lmizrahi/etas`, which covers the generator | none |
 
-**Why no ComCat row is committed.** A 300-row ComCat_25 slice was cut for the tests: 300 consecutive
-rows from the 1992 Landers mainshock. 288 of them have the same origin time and magnitude as rows of
-the SCEDC file, for which the table above finds no redistribution grant, so the slice is not
-published. Its sha256, count and query are in
-[`data/raw/earthquakenpp/manifest.json`](../data/raw/earthquakenpp/manifest.json).
+**What may be published from them.** This page publishes aggregate counts only. ADR-0062 decision 1
+bars a `no-explicit-grant` asset from being "used in anything rupture publishes", which read
+literally would bar those counts, and any score, for every row above except SCEDC and WHITE. ADR-0075
+item 10 proposes that aggregates may be published and rows may not. That is not yet accepted, and no
+request to a rights holder is recorded. ADR-0075 item 7 gives the evidence that ComCat_25 holds
+regional-network solutions.
 
-**Getting the files.** `rupture catalog fetch-earthquakenpp ComCat_25` (or another dataset of section
-1, such as `SCEDC_25`, or `all`) prints the source, size and terms, downloads the file at the pinned
-commit into the git-ignored `data/raw/earthquakenpp/`, and refuses it if its sha256 is not the
-recorded one. For ComCat_25 it also cuts the 300 rows again and compares them with the recorded
-digest. All ten datasets are eight files, about 57 MB. The files are for local use: do not commit
-them.
+**Getting the files.** `rupture catalog fetch-earthquakenpp ComCat_25` (or another dataset of
+section 1, such as `SCEDC_25`, or `all`) prints the source, size and terms, downloads the file at
+the pinned commit into the git-ignored `data/raw/earthquakenpp/`, and refuses it if its sha256 is
+not the recorded one. All ten datasets are eight files, about 57 MB. The files are for local use: do
+not commit them.
 
 ## 3. Where ETAS-I and ETAS can differ
 
@@ -161,10 +161,6 @@ profile-likelihood intervals. Read them with four limits:
 - It assumes one `r` at every depth below the curve.
 - The intervals treat events as independent and leave out the uncertainty in b, so they are too
   narrow.
-
-An earlier version of this table, in this branch's history, printed the count below the curve over
-`Σp` and called it "recovery". That reads `r / (1 − p + r p)`, which is close to 1 whenever `p` is,
-and overstated what is recorded. It is withdrawn.
 
 Training + validation:
 
@@ -276,10 +272,11 @@ larger). ROADMAP T5's "at least 5 of the 7" could be met largely by one set of e
    hour or more, so there is next to nothing to choose or check an Mc(t) on; no licence), SCEDC_30
    (a subset), Japan (incomplete), the synthetic sets (controls only).
 
-**Blocking work before any score**, in order: a magnitude-policy step (ADR-0075 item 4); region
-records for the benchmark polygons; an Mc(t) fitted per catalogue on training data; ETAS-I
-persistence and issuance (ADR-0066 decisions 7 and 9); **a declared evaluation measure for targets
-under Mc(t)**.
+**Blocking work before any score**, in order: the owner's decision on publishing results from files
+with no grant (ADR-0075 item 10; ComCat_25 depends on it); a magnitude-policy step (ADR-0075 item
+4); region records for the benchmark polygons; an Mc(t) fitted per catalogue on training data;
+ETAS-I persistence and issuance (ADR-0066 decisions 7 and 9); **a declared evaluation measure for
+targets under Mc(t)**.
 
 That last one decides what the result means. ETAS-I forecasts the complete rate, the recorded
 targets are thinned while Mc(t) is raised, and ADR-0066 records that a like-for-like evaluation

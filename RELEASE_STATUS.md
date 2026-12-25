@@ -447,8 +447,10 @@ What it did not do:
   training count at the pinned commit. The cause is unknown and has not been raised with the authors.
 - **Most of the data is not here.** No redistribution grant was found for any file but WHITE, so
   the evidence cannot be regenerated from a fresh clone without downloading about 57 MB. That
-  ComCat_25's own file parses, and that the recorded digest of a 300-row slice is reproduced from it,
-  is checked only by an opt-in integration test.
+  ComCat_25's own file parses is checked only by an opt-in integration test.
+- **Whether a score from most of these files may be published is undecided.** ADR-0062 decision 1,
+  read literally, bars it for every file but SCEDC and WHITE. ADR-0075 item 10 proposes a
+  clarification for the owner to accept or refuse.
 
 ## Prompt 1 — foundations
 
