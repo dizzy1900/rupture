@@ -57,7 +57,9 @@ having computed one.
 All numbers are in `reports/COMPLETENESS_FIELD.json`, produced by
 `tests/fixtures/completeness/run_validation.py`. The regional windows and settings were committed
 before that script first ran on real data (commit `640b675`), and the Ridgecrest check before its own
-run. The `post_hoc` block was written after seeing the results and is exploration.
+run. The `post_hoc` block was written after seeing the results and is exploration. A unit test
+(`tests/unit/completeness/test_evidence.py`) reruns the five `real` splits whose slices are in the
+repository and compares them with that file.
 
 **Two of the inputs are not in this repository.** The California 2017 and Ridgecrest 2019 slices are
 almost entirely solutions contributed by regional networks (net codes `ci`, `nc`, `nn`, `uu`), which

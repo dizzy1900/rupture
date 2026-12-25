@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from rupture.domain import CompletenessCell, CompletenessField, Event, McMethod, Provenance
-from rupture.domain.completeness import HELMSTETTER_2006
+from rupture.domain.completeness import HELMSTETTER_2006, stai_mc_current
 from rupture.domain.completeness_xt import (
     SEQUENCE_WINDOW_REACH,
     CompletenessLeakageError,
@@ -63,6 +63,22 @@ def test_threshold_rises_then_relaxes_to_background() -> None:
     expiry = float(HELMSTETTER_2006.influence_days(7.1, 2.0))
     late = xt.at(-117.6, 35.7, SHOCK + timedelta(days=expiry + 0.1))
     assert (late.mc, late.mc_low, late.mc_high, late.trigger_id) == (2.0, 1.9, 2.2, None)
+
+
+def test_within_reach_it_is_the_threshold_etas_i_is_fitted_with() -> None:
+    """Two evaluators of one curve: at a point here, for a whole catalogue in stai_mc_current."""
+    days = [0.0, 0.01, 0.01, 0.4, 2.0, 2.1, 30.0]
+    mags = [6.4, 4.0, 5.4, 4.5, 7.1, 5.5, 3.0]
+    triggers = tuple(
+        M7.model_copy(
+            update={"event_id": str(k), "origin_time": SHOCK + timedelta(days=d), "magnitude": m}
+        )
+        for k, (d, m) in enumerate(zip(days, mags, strict=True))
+    )
+    xt = CompletenessXT(field=_field(), triggers=triggers)
+    got = [xt.at(t.longitude, t.latitude, t.origin_time).mc for t in triggers]
+    assert got == pytest.approx(stai_mc_current(days, mags, background_mc=2.0))
+    assert got[1] == pytest.approx(6.4 - 4.5 + 0.75 * 2)  # 0.01 days after the 6.4
 
 
 def test_out_of_reach_is_not_raised() -> None:
