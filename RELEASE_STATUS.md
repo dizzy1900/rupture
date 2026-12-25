@@ -82,6 +82,12 @@ pre-registration file. (True on 2026-09-04; the dated sections below record what
 the detectability harness included.) The re-aim produced a target, a map and a design. It has not
 yet produced an experiment.
 
+> **Note, 2026-12-24.** Prospective slow-slip timing (T7) has been assessed on paper and is not
+> recommended as written ([study](docs/SLOW_SLIP_FEASIBILITY.md)). Its criteria cannot decide the
+> question. For energy added to clock plus tremor, a strong precursor has power 0.13 to 0.22 at six
+> episodes on a regular clock (SYNTHETIC). An audit of the published result on data to 2017 is
+> proposed. No seismic feature was computed, nothing was fitted to data and nothing is registered.
+
 Two claims that underwrite the whole programme are hypotheses and are recorded as such rather than
 as findings. First, that latency leakage is material: nobody has measured (final-data skill − as-of
 skill) for a set of published models, and if that difference sits inside bootstrap noise everywhere
