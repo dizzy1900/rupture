@@ -26,6 +26,7 @@ and this table together.
 | **NGL GNSS** (Nevada Geodetic Laboratory daily tenv3) | HTTPS `https://geodesy.unr.edu/gps_timeseries/IGS14/tenv3/IGS14/<SITE>.tenv3` (the older documented path under `/gps_timeseries/tenv3/IGS14/` 404'd on 2026-09-13). No API key. | tenv3 text | **CC-BY-4.0**: NGL's [disclaimer](https://geodesy.unr.edu/Disclaimer.php) applies the [NBMG data products policy](https://nbmg.unr.edu/Copyright.html), which grants it (both read 2026-12-24; ADR-0067, amended). NGL asks for citation of Blewitt, Hammond & Kreemer 2018, doi:10.1029/2018EO104623 | parent series MB-scale; committed fixture is a 21-line prefix | daily final (IGS orbits ~14 d lag); rapid ~1 d (documented, not measured here) | `data/fixtures/ngl_gnss/` cut of station P595; live fetch is not cached in git | `source=ngl-gnss`, source URL, `retrieved_at`, sha256 of the cut, parent sha256, licence/citation as published |
 | **NGL GNSS, IGS20 series** used by the detectability demonstration (ADR-0076): daily tenv3, five-minute kenv, and NGL's table of potential steps | `https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/<SITE>.tenv3`; `https://geodesy.unr.edu/gps_timeseries/IGS20/kenv/<SITE>/<SITE>.<YEAR>.kenv.zip`; `https://geodesy.unr.edu/NGLStationPages/steps.txt`. No API key | tenv3 text; zip of one gzipped `.kenv` text file per day; text | **CC-BY-4.0**, as above; the DOIs of the original observations are listed per station in the evidence files | ~90 MB for 18 daily series, 12 five-minute station-years and the 7 MB step table | NGL reprocesses its series, so a later download will not match the recorded checksums | nothing but the cut in `tests/fixtures/geodesy/ngl_wasatch/`; raw files go to the `--cache` directory the user names | per file in `reports/detectability/demo-wasatch-*.json`: source URL, `retrieved_at`, sha256, size, station DOIs |
 | **USGS real-time earthquake GeoJSON feeds** | `https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson` and siblings (live). Offline tests parse a one-day cut of the committed ComCat Ridgecrest GeoJSON, not a live poll. | GeoJSON | US Government work, public domain (USGS) | tens of kB per day | minutes | `data/fixtures/usgs_feed/`; live fetch is not cached in git | `source=usgs-realtime-feed`, feed or parent URL, `retrieved_at`, sha256, licence |
+| **EarthquakeNPP** benchmark catalogues (Stockman, Lawson & Werner, arXiv:2410.08226v3) | `https://github.com/ss15859/EarthquakeNPP` at commit `26d18048`; `rupture catalog fetch-earthquakenpp <dataset>` | CSV | code MIT; data per file: WHITE CC BY 4.0; SCEDC use and display, no redistribution; ComCat, Japan, QTM and the simulated sets `no-explicit-grant` (`docs/DENSE_BENCHMARK.md` § 2) | eight files, 57 MB | none: pinned commit and sha256 | one WHITE slice, `data/fixtures/earthquakenpp_white/`; every other file goes to the git-ignored `data/raw/earthquakenpp/` and is never committed (ADR-0075) | `source=earthquakenpp`, file URL at the commit, sha256, per-file licence |
 
 ### Prompt 2 sources (loss, cascade, aftershock)
 
@@ -75,6 +76,7 @@ their sources and licences in the Prompt 2 table above.
 | `gem_faults/gem_active_faults_harmonized.nepal-bbox.geojson` | the 59 GAF features intersecting 80–89E / 26–31N, copied verbatim from the 13 696-feature file (parent sha256 recorded) | GEM GAF (CC-BY-SA-4.0) |
 | `eshm20/source_model_logic_tree_eshm20_model_v12e.head2048.xml` | byte-exact first 2048 bytes of the ESHM20 source-model logic tree at commit `fbd334de` | ESHM20 (CC-BY-4.0) |
 | `ngl_gnss/P595.tenv3.head` | header plus first 21 data lines of NGL IGS14 daily tenv3 for PBO station P595 (Ridgecrest area); byte-exact prefix of the 2026-09-13 parent file | NGL GNSS |
+| `earthquakenpp_white/white-20100707T2300-400rows.csv` | 400 consecutive rows of the EarthquakeNPP WHITE file from 2010-07-07 23:00 UTC (training period), verbatim; cut with `write_fixture` in `src/rupture/adapters/catalogs/earthquakenpp.py` | EarthquakeNPP WHITE (CC BY 4.0) |
 | `tests/fixtures/geodesy/ngl_wasatch/` | five Wasatch Front stations (COON, P088, P116, P117, RBUT), IGS20 daily tenv3, every line of 2010-2011, byte-exact; and two five-minute days of P117, 1 and 2 January 2018 (parent sha256 recorded for each) | NGL GNSS (CC-BY-4.0) |
 | `usgs_feed/all_day.ridgecrest-2019-07-06.geojson` | one UTC day cut of the committed ComCat Ridgecrest GeoJSON (parent sha256 recorded), used to exercise the real-time feed parser offline without a live poll | USGS ComCat (same licence) |
 
@@ -113,71 +115,17 @@ Rules:
 4. `make validate-catalog` checks that `us7000tbwb` is present in the built offline catalogue
    with `event_type=landslide` and that no duplicates survive the merge.
 
-## Assessed, not imported: EarthquakeNPP
+## EarthquakeNPP: where the assessment went
 
-Assessment of 2026-12-24. No adapter, region or fixture was added. `ss15859/EarthquakeNPP` holds
-seven official Californian datasets, cut from four catalogues. The repository's MIT licence covers
-its code; **each dataset carries its source's terms.**
+The benchmark's catalogues can be read (`rupture catalog fetch-earthquakenpp`). Their licences, their
+counts and what they could tell ETAS-I from ETAS are in [`DENSE_BENCHMARK.md`](DENSE_BENCHMARK.md),
+which replaces an earlier scoping assessment kept here. That assessment called ComCat_25 US public
+domain. That holds only for data USGS authored, and no redistribution grant was found for the solutions
+regional networks contributed.
 
-| Dataset | Mc | Training / test events | Test period | Data licence | Usable here |
-|---|---|---|---|---|---|
-| `ComCat_25` | 2.5 | 79,037 / 23,059 | 2007-01 to 2020-01 | US public domain | yes |
-| `SCEDC_20` | 2.0 | 128,265 / 14,351 | 2014 to 2019 | SCEDC grant, see below | with care |
-| `SCEDC_25` | 2.5 | 43,221 / 5,466 | 2014 to 2019 | SCEDC grant | with care |
-| `SCEDC_30` | 3.0 | 12,426 / 2,065 | 2014 to 2019 | SCEDC grant | with care |
-| `QTM_SanJac_10` | 1.0 | 18,664 / 4,837 | 2016 to 2017 | SCEDC grant | with care |
-| `QTM_SaltonSea_10` | 1.0 | 44,042 / 4,393 | 2016 to 2017 | SCEDC grant | with care |
-| `WHITE_06` | 0.6 | 38,556 / 26,914 | 2017 to 2020 | CC BY 4.0 (Mendeley record, checked) | yes, with attribution |
-
-The **SCEDC grant** is a "non-exclusive, royalty free, non-transferable" right to use, reproduce and
-publicly display (AWS Open Data registry). Non-transferable means rupture cannot pass it on under
-Apache-2.0: fetch at run time and do not commit a fixture without asking SCEDC. The grant names
-SCSN data; that it covers the QTM catalogue, a derived product, is EarthquakeNPP's reading.
-
-`Japan_Deprecated` is incomplete by its authors' own account, and the two `ETAS_*` sets are
-synthetic; neither is a candidate. The bundled neural models have separate terms (NSTPP is
-CC BY-NC 4.0) and are not needed.
-
-**Why they matter for ETAS-I.** The share of events recorded while the Helmstetter et al. (2006)
-`Mc(t)` stood above the catalogue's own Mc, counted before each test period begins. **The seven
-external rows are an unreproduced scoping measurement:** the counting script, the EarthquakeNPP
-revision and the file checksums were not recorded. The two rupture rows were recounted in review.
-
-| Dataset | Events with raised `Mc(t)` | Events below it |
-|---|---|---|
-| `SaltonSea_10` | 13.3 % | 5.9 % |
-| `SCEDC_20` | 12.1 % | 4.3 % |
-| `SCEDC_25` | 8.2 % | 3.2 % |
-| `ComCat_25` | 6.3 % | 2.3 % |
-| `SCEDC_30` | 6.1 % | 2.2 % |
-| `WHITE_06` | 5.0 % | 2.8 % |
-| `SanJac_10` | 3.0 % | 1.8 % |
-| rupture `nepal-himalaya` (Mc 4.4) | 4.3 % | 0.5 % |
-| rupture `turkiye-eaf` (Mc 4.3) | 0 % | 0 % |
-
-Events *below* the curve were recorded when the curve says they should not have been, so these
-columns also show how badly a law fitted to an older network fits a denser one. On the QTM and White
-catalogues it would need refitting before ETAS-I meant anything.
-
-**What importing would take:**
-
-1. *Adapter, small.* The CSVs are 2 to 12 MB each (32 MB for the five) with `time, longitude,
-   latitude, magnitude`. They carry **no depth, magnitude type or event type**. Those must stay null,
-   or the adapter must read the original SCEDC, QTM and Mendeley files and give up exact
-   comparability with the published tables.
-2. *Magnitudes, a decision.* They are network magnitudes, not homogenised Mw. They need their own
-   label, and no result may be pooled with Mw regions.
-3. *Protocol, a decision and an ADR.* EarthquakeNPP scores next-event log-likelihood and daily
-   simulations on fixed splits; rupture scores 30-day grids. Neither number can stand beside the
-   other. All seven are also Californian and overlap in time and space, so they are not seven
-   independent sequences.
-4. *Compute, the real cost.* The inversion's cost grows with event pairs. California's 55,828
-   events took 94 minutes. `SCEDC_30`, `SanJac_10`, `WHITE_06` and `SaltonSea_10` are smaller than
-   that; `ComCat_25` and `SCEDC_20` are larger. ETAS-I has no likelihood here (ADR-0073), so only
-   grid scores are available against it.
-
-**Recommendation:** start with `ComCat_25`, whose licence is clean and whose adapter exists, then
-`WHITE_06` once an `Mc(t)` has been fitted to it.
+For comparison, on rupture's own regions before each test period, the share of events recorded while
+the Helmstetter et al. (2006) `Mc(t)` stood above the catalogue's Mc is 4.3 % in `nepal-himalaya` (Mc
+4.4) and 0 % in `turkiye-eaf` (Mc 4.3).
 
 ## The > 5 GB and paid-API rule
 

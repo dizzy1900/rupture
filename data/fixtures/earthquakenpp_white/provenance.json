@@ -1,0 +1,22 @@
+{
+  "source": "earthquakenpp",
+  "licence": "CC-BY-4.0: White et al., Mendeley Data doi:10.17632/7ywkdx7c62.1 (DataCite record); cut, jittered and projected by EarthquakeNPP (MIT repository)",
+  "adapter_version": "0.1.0",
+  "rule": "never edited by hand; regenerate with the adapter and re-record provenance",
+  "files": {
+    "white-20100707T2300-400rows.csv": {
+      "source_url": "https://raw.githubusercontent.com/ss15859/EarthquakeNPP/26d18048e1ca8ff2b02c7016b993de48ed0760f5/Datasets/WHITE/WHITE_catalog.csv",
+      "retrieved_at": "2026-12-24T19:27:13.933387+00:00",
+      "sha256": "f836a0a24d7b66b0207703f821b2164769e54756719aea6fa59af1ef1a1c7be5",
+      "size": 37499,
+      "n_events": 400,
+      "query": {
+        "commit": "26d18048e1ca8ff2b02c7016b993de48ed0760f5",
+        "upstream_sha256": "b5cbd405e9678f0b9cfd3091923460a23633d1b2888f3f297227f0ddaa86666c",
+        "first_data_row": 6820,
+        "n_rows": 400
+      },
+      "notes": "training period; 400 consecutive rows from 2010-07-07 23:00 UTC"
+    }
+  }
+}

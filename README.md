@@ -229,6 +229,7 @@ opt-in (`make test-integration`, `make validate-hazard`). Rupture is not on PyPI
 | [docs/GNSS_PRECURSOR_PROTOCOL.md](docs/GNSS_PRECURSOR_PROTOCOL.md) | whether the disputed two-hour GNSS precursor can be tested on earthquakes since 2024: only as a bound, and not on the ones that exist now. A draft; no real earthquake was stacked and nothing is registered |
 | [docs/RESEARCH_LANDSCAPE.md](docs/RESEARCH_LANDSCAPE.md) | the evidence the roadmap was built from — fourteen research lines, the closed doors, and the citation rules. Read the closed doors before proposing a direction; a large fraction of the obvious ideas were tried between 1975 and 2000 and the reasons they failed are usually still true |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Part I is the unbuilt re-architecture — latency-aware observation sources, a hypothesis sum type, a scorer registry. Part II documents the system that actually exists. The two are kept strictly apart |
+| [docs/DENSE_BENCHMARK.md](docs/DENSE_BENCHMARK.md) | the EarthquakeNPP catalogues for the ETAS-I comparison (roadmap T5): how to download them, what their licences allow, and where the two baselines can differ. No model has been scored on them |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | how to contribute, by path, with weekend-sized first tasks |
 | [RELEASE_STATUS.md](RELEASE_STATUS.md) | what actually ran, under-claimed on purpose |
 | [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) · [docs/GLOSSARY.md](docs/GLOSSARY.md) · [docs/adr/](docs/adr/) | the protocol, the two-way glossary, and 59 architecture decision records (numbered to 0062; 0036–0038 were consumed by an earlier renumbering and left as a gap) |
@@ -271,10 +272,11 @@ tests as a pre-registered protocol.
 and the vintaged catalogue store, `available_time` on every provenance record, floatCSEP
 containerisation and registration in a live CSEP experiment, and building the Docker image that the
 ledger records has never been run anywhere. Rupture interoperates and does not fork: pyCSEP,
-floatCSEP, EarthquakeNPP and the CSEP archives exist and are permissively licensed, and extending
-them buys the adjudication that a parallel benchmark would not. Be warned that several third-party
-assets in this field carry no licence grant at all, which means all rights reserved; the traps are
-catalogued in [docs/RESEARCH_LANDSCAPE.md](docs/RESEARCH_LANDSCAPE.md) § 9 and ADR-0062.
+floatCSEP, EarthquakeNPP (its code, not most of its data) and the CSEP archives exist and are
+permissively licensed, and extending them buys the adjudication that a parallel benchmark would not.
+Be warned that several third-party assets in this field carry no licence grant at all, which means
+all rights reserved; the traps are catalogued in
+[docs/RESEARCH_LANDSCAPE.md](docs/RESEARCH_LANDSCAPE.md) § 9 and ADR-0062.
 
 Negative results are first-class contributions here, with the same treatment as positive ones. A
 line pursued properly and published with its evidence is the thing the literature is worst at

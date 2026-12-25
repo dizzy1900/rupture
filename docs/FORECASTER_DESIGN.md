@@ -958,11 +958,11 @@ What has already been seen past the cut, and where, is recorded in § 16.
 
 | Dataset | Use | Licence position under ADR-0062 [repo: `DENSE_BENCHMARK.md` § 2] |
 |---|---|---|
-| ComCat_25 | **primary** | USGS public-domain statement; bytes may be committed |
+| ComCat_25 | **primary** | Public domain covers USGS-authored data only, and no redistribution grant was found for the solutions regional networks contributed: commit no bytes. Scores may be published (ADR-0075 item 10) [corrected 2026-12-25] |
 | SCEDC_20 | **a sensitivity analysis on largely the same earthquakes**, read in the same registered read as ComCat_25 and never counted as a second confirmation | SCEDC grants use and reproduction, not redistribution: score it, commit no bytes. Contains quarry blasts (4.9 % of matched 1985–2013 rows) |
 | SCEDC_25, SCEDC_30 | nested checks on the same file, same split as SCEDC_20 | as SCEDC_20 |
 | WHITE_06 | a later replication only (see above) | CC BY 4.0 |
-| SanJac_10, SaltonSea_10 | **excluded** | No licence statement found for QTM. Under ADR-0062 decision 1 that is `no-explicit-grant` and cannot be used in anything published until the rights holder is asked and the asking is recorded. Both sets also lie wholly after the cut |
+| SanJac_10, SaltonSea_10 | **excluded** | No licence statement found for QTM. Under ADR-0062 that is `no-explicit-grant`: scores may be published, rows may not (ADR-0075 item 10) [corrected 2026-12-25]. They stay excluded because both sets lie wholly after the cut |
 | synthetic pair | controls only | generator is MIT; no statement on the data |
 | Japan_Deprecated | excluded | incomplete at its stated Mc (quiet-time b = 0.23) |
 
