@@ -14,7 +14,7 @@ import pytest
 
 from rupture.preregistration import ancestry
 from rupture.scoring.calibration import candidates as cand
-from rupture.scoring.calibration import plan, rows, stage1
+from rupture.scoring.calibration import judge, plan, rows, stage1
 from rupture.scoring.calibration.frozen import FROZEN_PATH, Frozen, git_blob_hash
 from rupture.scoring.calibration.rows import Streams
 
@@ -130,6 +130,14 @@ def test_a_failed_row_states_its_frozen_consequence(frozen: Frozen, result: Row)
         row = result["rows"][name]
         expected = " ".join(text.split()) if row["status"] == "fail" else None
         assert row.get("consequence") == expected, name
+
+
+def test_an_empty_cal_e_pass_is_reported_in_the_frozen_words(result: Row) -> None:
+    row = result["rows"]["CAL-E"]
+    true_law = [c for c in row["reported_cells"] if c["forecast"] == "base"]
+    assert len(true_law) == 16
+    empty = row["status"] == "pass" and all(c.get("count") == 0 for c in true_law)
+    assert row.get("reading") == (judge.CAL_E_EMPTY_PASS if empty else None)
 
 
 def test_implementation_checks_passed_before_anything_is_read(frozen: Frozen, result: Row) -> None:

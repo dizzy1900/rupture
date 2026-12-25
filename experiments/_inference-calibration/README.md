@@ -1,14 +1,17 @@
-# Stage 1 of the inference calibration: unfinished
+# Stage 1 of the inference calibration
 
 SYNTHETIC throughout. `2026-12-24-stage-1.yaml` froze the design and its pass marks before any
-calibration code existed, and must not be edited.
+calibration code existed, and must not be edited. `2026-12-24-stage-1.result.json` is the result,
+judged against those marks; [RELEASE_STATUS](../../RELEASE_STATUS.md) § Inference calibration says
+what it does and does not show. Nothing is adopted by it: every procedure still has to pass on Bed T
+(stage 2), which has not run.
 
-`stage-1-chunks.tar.gz` holds the batches finished when the run was paused on 2026-12-25. Rows IMP-1,
-CAL-A, PC-2, PC-3, PC-4, CAL-B and CAL-E have stored batches; CAL-CD was part-way and CAL-C-e had not
-started. **There is no result yet**: no row may be quoted until `assemble` has judged the finished
-set against the frozen limits.
+The run was paused on 2026-12-25 and resumed the same day. `stage-1-chunks.tar.gz` holds the 182
+batch files finished before the pause; the 82 added after it are not in the repository. All 264 carry
+the same frozen file, engine hash and commit. They do not record package versions, so `versions` in the
+result describes the environment that assembled it.
 
-To go on, from the repository root:
+To reproduce it, from the repository root:
 
     mkdir -p data/interim/stage-1
     tar -xzf experiments/_inference-calibration/stage-1-chunks.tar.gz -C data/interim/stage-1
@@ -16,7 +19,6 @@ To go on, from the repository root:
     uv run python -m rupture.scoring.calibration.stage1 run --chunks data/interim/stage-1/chunks --seconds 535
 
 Repeat the last command until it exits 0 (3 means work remains), then run `assemble` with the same
-`--chunks`. Stored batches count only while the engine files are unchanged, so do not edit
-`scoring/rank.py` or the engine modules in `scoring/calibration/` before it has finished.
-`tests/unit/scoring/calibration/test_stage1_evidence.py` checks the result file and skips until it
-exists.
+`--chunks`. Leave out the first three commands to recompute every batch. If `scoring/rank.py` or an
+engine module in `scoring/calibration/` changes, the stored batches no longer count and stage 1 has to
+be run again; `tests/unit/scoring/calibration/test_stage1_evidence.py` fails until it is.

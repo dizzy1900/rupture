@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from rupture.scoring.calibration import judge, plan, stage1
+from rupture.scoring.calibration import judge, plan, rows, stage1
 from rupture.scoring.calibration.frozen import Frozen
 from rupture.scoring.calibration.plan import Work
 from rupture.scoring.calibration.rows import Counts
@@ -113,6 +113,29 @@ def test_a_cal_b_method_needs_both_limits_in_every_judged_cell(frozen: Frozen) -
     }.items():
         verdicts = judge.cal_b(frozen, load(high, low)).extra["by_method"]
         assert verdicts["t"] == {"W55": status, "W110": status}
+
+
+def test_a_cal_e_pass_that_never_supports_the_true_law_says_so(frozen: Frozen) -> None:
+    def load(true_law: int, wrong_law: int = 0) -> Callable[[Work], Batches]:
+        def batches(work: Work) -> Batches:
+            one: Counts = {}
+            for name in ("base", *frozen.wrong_tail_truths):
+                one |= {f"{name}|power:{alt}": 0 for alt in (*rows.GATE, "doubled_yield")}
+                one |= {f"{name}|rejected": 0, f"{name}|not_rejected_doubled_gate": 0}
+                one[f"{name}|not_rejected"] = true_law if name == "base" else wrong_law
+            return dict.fromkeys(range(work.n_batches), one) if work.row == "CAL-E" else {}
+
+        return batches
+
+    empty = judge.cal_e(frozen, load(0))
+    assert empty.status == judge.PASS
+    assert empty.extra["reading"] == judge.CAL_E_EMPTY_PASS
+    supported = judge.cal_e(frozen, load(1))
+    assert supported.status == judge.PASS
+    assert "reading" not in supported.extra
+    failed = judge.cal_e(frozen, load(0, wrong_law=50))
+    assert failed.status == judge.FAIL
+    assert "reading" not in failed.extra
 
 
 def test_chunks_are_resumed_and_foreign_ones_ignored(frozen: Frozen, tmp_path: Path) -> None:

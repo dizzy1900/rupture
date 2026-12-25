@@ -277,6 +277,10 @@ def assemble(root: Path, chunks: Path) -> dict[str, Any]:
             "platform": platform.platform(),
             **{name: metadata.version(name) for name in PACKAGES},
         },
+        "versions_describe": (
+            "the environment that assembled this file; batches record their code and frozen file, "
+            "not their package versions"
+        ),
         "seconds_by_row": {row: round(s, 1) for row, s in sorted(store.seconds.items())},
         "superseded": [],
         "rows": results,

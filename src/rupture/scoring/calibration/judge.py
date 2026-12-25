@@ -308,6 +308,13 @@ def _cal_e_extra(name: str, count: str) -> Callable[[Work, Batches], Cell]:
     return extra
 
 
+CAL_E_EMPTY_PASS = (
+    "A pass in which the true law also never earns support: not_rejected was issued for the true "
+    "law in none of its schedules. This is not protection."
+)
+"""The words the frozen file's ``caution`` on CAL-E requires beside such a pass."""
+
+
 def cal_e(frozen: Frozen, load: Load) -> RowResult:
     spec = frozen.row("CAL-E")
     judged: list[Judged] = []
@@ -329,6 +336,9 @@ def cal_e(frozen: Frozen, load: Load) -> RowResult:
     limits = spec["accept_if"]["max_count"], spec["rerun_max_count"]
     result = judge_maximum("CAL-E", judged, *limits, load)
     result.extra["reported_cells"] = others
+    true_law = [c for c in others if c["forecast"] == "base"]
+    if result.status == PASS and all(c.get("count") == 0 for c in true_law):
+        result.extra["reading"] = CAL_E_EMPTY_PASS
     limit = limits[0]
     doubled = [
         c["not_rejected_doubled_gate"] for c in result.cells if "not_rejected_doubled_gate" in c
