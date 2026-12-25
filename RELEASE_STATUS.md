@@ -586,6 +586,20 @@ What it did not do:
   it, and no gate checks for it. ADR-0059's requirement for spatial claims is available, not
   enforced.
 
+## Prospective forecast ledger (2026-12-24)
+
+**Prospective forecast ledger: built and rehearsed offline, NOT operating (ADR-0081, proposed).** `src/rupture/prospective/` can issue, seal, verify and score 30-day forecasts, and one standard-library file lets an outsider check a ledger. No prospective forecast has been issued. No job is scheduled, no account exists, nothing was published, and nobody has agreed to operate it.
+
+- **Rule file:** `src/rupture/prospective/verifier.py`, sha256 `37f943ae5f7d7f97c0c6f3531b28173caa2fbfb285315b7065e53d623500f957`. Checkers run this copy, never the one inside a ledger. No release has been tagged with it yet.
+- **Rehearsed on past data only.** Six slots over the California fixture box (ETAS test fit at 100 simulations against a smoothed model) and 36 slots in Türkiye (two smoothed models). Both replays used catalogues downloaded in 2026, and neither is a result about a model.
+- **Measured:** one compressed grid is 37 KB for California, 14 KB for Nepal and 10 KB for Türkiye. The ETAS rehearsal took 6 to 15 s per issue.
+- **Never run:** the live ComCat fetch, a real timestamp request and the example scheduled job. ETAS at 1,000 simulations was not timed.
+- **Blocks any launch:** nobody has produced the independent, complete public-log listing that an on-time slot requires; models are not refitted on ComCat-only history; an ETAS that refits on a registered date is not built.
+- **What needs a checker:** the timestamp authority's certificate, the log listing and a ComCat download. Without the first two no claim can succeed. Without the third the scoring earthquakes are the operator's word.
+- **Slow by nature.** A challenger without a California fit, which is all of them, has about a 23% to 38% chance of a supported claim in a three-year term with no missed slot, depending on the count registered. This assumes the future resembles the ensemble's committed months. A missed slot counts as a loss and costs 2 nats. At 53 region-months, missing 5% of slots halves the chance, from 0.66 to 0.32.
+- **Limit of the error budget:** it covers only a reference that is exactly right, or wins that come no more often than half. In SYNTHETIC trials with a wrong reference, a challenger that was worse on average was supported up to 30% of the time. A sharpened copy of the reference as a control stopped that case. It is recommended, not enforced.
+- **Disclosed:** applied afterwards to the committed pseudo-prospective months, the ledger's rule would pass the log-linear ensemble against ETAS (34 of 51 months won, 33 needed). The rule was settled with those numbers in view and no control was applied. No challenger is promoted.
+
 ## Regional inputs: the published Mc and the magnitude tail (2026-12-24)
 
 An audit of three published inputs, and a proposed replacement for a fourth. **Nothing was refitted,

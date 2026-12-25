@@ -134,6 +134,7 @@ forbidden_modules = [
   "rupture.adapters", "rupture.pipelines", "rupture.cli", "rupture.validation",
   "rupture.commands", "rupture.risk", "rupture.cascade", "rupture.models", "rupture.services",
   "rupture.scoring", "rupture.reporting", "rupture.preregistration", "rupture.geodesy",
+  "rupture.prospective",
 ]
 
 [[tool.importlinter.contracts]]
@@ -144,6 +145,7 @@ forbidden_modules = [
   "rupture.adapters", "rupture.pipelines", "rupture.cli", "rupture.validation",
   "rupture.commands", "rupture.risk", "rupture.cascade", "rupture.models", "rupture.services",
   "rupture.scoring", "rupture.reporting", "rupture.preregistration", "rupture.geodesy",
+  "rupture.prospective",
 ]
 
 # ADR-0002 listed five families. ADR-0071 extends the list to every adapters.* package that
@@ -191,7 +193,7 @@ forbidden_modules = [
   "rupture.adapters.observations",
   "rupture.pipelines", "rupture.cli", "rupture.validation", "rupture.commands", "rupture.risk",
   "rupture.cascade", "rupture.models", "rupture.services", "rupture.scoring",
-  "rupture.reporting", "rupture.preregistration",
+  "rupture.reporting", "rupture.preregistration", "rupture.prospective",
 ]
 
 # ADR-0061 commits rupture to interoperating with CSEP rather than forking it, and ADR-0055
@@ -205,7 +207,7 @@ source_modules = ["rupture.scoring"]
 forbidden_modules = [
   "rupture.adapters", "rupture.pipelines", "rupture.cli", "rupture.validation",
   "rupture.commands", "rupture.risk", "rupture.cascade", "rupture.models", "rupture.services",
-  "rupture.reporting", "rupture.preregistration", "rupture.geodesy",
+  "rupture.reporting", "rupture.preregistration", "rupture.geodesy", "rupture.prospective",
 ]
 
 # ADR-0049 put figures in `rupture.reporting` and noted that no import-linter contract mentioned
@@ -219,7 +221,7 @@ source_modules = ["rupture.reporting"]
 forbidden_modules = [
   "rupture.adapters", "rupture.pipelines", "rupture.cli", "rupture.validation",
   "rupture.commands", "rupture.risk", "rupture.cascade", "rupture.models", "rupture.services",
-  "rupture.scoring", "rupture.preregistration", "rupture.geodesy",
+  "rupture.scoring", "rupture.preregistration", "rupture.geodesy", "rupture.prospective",
 ]
 
 # ADR-0076: the detectability harness takes positions and a fault as arguments, so that whatever
@@ -231,7 +233,7 @@ source_modules = ["rupture.geodesy"]
 forbidden_modules = [
   "rupture.ports", "rupture.adapters", "rupture.pipelines", "rupture.cli", "rupture.validation",
   "rupture.commands", "rupture.risk", "rupture.cascade", "rupture.models", "rupture.services",
-  "rupture.scoring", "rupture.reporting", "rupture.preregistration",
+  "rupture.scoring", "rupture.reporting", "rupture.preregistration", "rupture.prospective",
 ]
 
 # ---------------------------------------------------------------- Prompt 2 boundaries
@@ -269,7 +271,9 @@ forbidden_modules = [
 name = "models do not import the cascade, risk or service packages"
 type = "forbidden"
 source_modules = ["rupture.models"]
-forbidden_modules = ["rupture.cascade", "rupture.risk", "rupture.services"]
+forbidden_modules = [
+  "rupture.cascade", "rupture.risk", "rupture.services", "rupture.prospective",
+]
 
 # The six edges that already existed when this contract was written. Each is a model reaching
 # into orchestration; each is grandfathered by name so that the seventh cannot arrive silently.
