@@ -79,6 +79,24 @@ def test_step_is_recovered_away_from_the_boundary(synthetic: Catalog) -> None:
     assert got.mean_error == pytest.approx(0.2, abs=0.1)
 
 
+def test_completeness_below_magnitude_zero_is_an_estimate_not_an_error() -> None:
+    """SYNTHETIC, true Mc -0.3: dense local networks record events this small."""
+    truth = StepTruth(boundary_lon=2.0, mc_west=-0.3, mc_east=-0.3)
+    cat = synthetic_step_catalog(
+        truth, bbox=BBOX, n_west=2000, n_east=2000, detection_sigma=0.2, seed=1
+    )
+    field = estimate_completeness_field(
+        cat,
+        window_start=START,
+        window_end=END,
+        area=BBOX,
+        config=FieldConfig(cell_size_deg=1.0, n_bootstrap=20, lowest_full_bin=-1.9),
+    )
+    known = [c.mc for c in field.cells if c.mc is not None]
+    assert len(known) == len(field.cells) == 16
+    assert np.mean(known) == pytest.approx(-0.3, abs=0.2)
+
+
 def test_a_sharp_threshold_and_a_query_cut_look_alike(synthetic: Catalog) -> None:
     """Undeclared, the floor is inferred conservatively and the well-monitored side goes null."""
     field = estimate_completeness_field(

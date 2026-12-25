@@ -31,6 +31,10 @@ from pydantic import Field, model_validator
 
 from rupture.domain.common import RuptureModel, UTCDatetime
 
+LOWEST_MC = -2.0
+"""The smallest Mw an :class:`~rupture.domain.event.Event` may carry. A dense local catalogue can be
+complete below magnitude 0."""
+
 
 class McMethod(StrEnum):
     """Completeness-magnitude estimators rupture reports."""
@@ -71,23 +75,21 @@ class CompletenessCell(RuptureModel):
     lat: float = Field(ge=-90.0, le=90.0, description="South-west corner latitude (cell origin).")
     mc: float | None = Field(
         default=None,
-        ge=0.0,
+        ge=LOWEST_MC,
         le=9.0,
-        description=(
-            "Mc in this cell, or None when unknown (too few events, or the method refused)."
-        ),
+        description="Mc in this cell, or None when unknown (see unknown_reason).",
     )
     n_events: int = Field(ge=0, description="Earthquakes with homogenised Mw in this cell.")
     method: McMethod
     mc_low: float | None = Field(
         default=None,
-        ge=0.0,
+        ge=LOWEST_MC,
         le=9.0,
         description="Lower end of an optional interval; None when no interval is claimed.",
     )
     mc_high: float | None = Field(
         default=None,
-        ge=0.0,
+        ge=LOWEST_MC,
         le=9.0,
         description="Upper end of an optional interval; None when no interval is claimed.",
     )

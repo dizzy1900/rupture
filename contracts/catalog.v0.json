@@ -98,7 +98,7 @@
           "anyOf": [
             {
               "maximum": 9.0,
-              "minimum": 0.0,
+              "minimum": -2.0,
               "type": "number"
             },
             {
@@ -106,7 +106,7 @@
             }
           ],
           "default": null,
-          "description": "Mc in this cell, or None when unknown (too few events, or the method refused).",
+          "description": "Mc in this cell, or None when unknown (see unknown_reason).",
           "title": "Mc"
         },
         "n_events": {
@@ -122,7 +122,7 @@
           "anyOf": [
             {
               "maximum": 9.0,
-              "minimum": 0.0,
+              "minimum": -2.0,
               "type": "number"
             },
             {
@@ -137,7 +137,7 @@
           "anyOf": [
             {
               "maximum": 9.0,
-              "minimum": 0.0,
+              "minimum": -2.0,
               "type": "number"
             },
             {
