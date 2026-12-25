@@ -124,8 +124,11 @@ def test_a_failed_download_leaves_no_bundle_and_resumes(checkout: Path) -> None:
     assert sum("eventid" in url for url in comcat.requests) == 1
 
 
-def test_the_same_records_fetched_at_another_time_are_recognised() -> None:
+def test_the_same_records_fetched_at_another_time_are_recognised(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """The file digest moves with the fetch time; the content digest moves with the records."""
+    monkeypatch.setattr(ch, "MIN_REQUEST_INTERVAL_S", 0.0)
     ids = list(NepalForComCat(4).records)
     cuts = [
         ch.write_bundle(ch.fetch_cuts(ids, fetch=NepalForComCat(4, stamp=at)))

@@ -6,6 +6,7 @@ Payloads are committed real responses; no provider is contacted.
 from __future__ import annotations
 
 import gzip
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -72,6 +73,22 @@ def test_a_failed_provider_is_recorded_and_the_next_query_reaches_back_over_it(
     assert [e["ok"] for e in failed["entries"]] == [False, True, True]
     recovered = take_snapshot(region, tmp_path, DAY + timedelta(days=2), fetch=_serve)
     assert _updated_after(recovered) == DAY - OVERLAP
+
+
+def test_a_comcat_answer_cut_off_at_its_row_limit_is_a_failure(
+    tmp_path: Path, region: Region, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ComCat does not say when it stops at its limit, so a full page is not a whole answer."""
+    take_snapshot(region, tmp_path, DAY, fetch=_serve)
+    listed = len(json.loads(REAL[comcat.BASE_URL].read_bytes())["features"])
+    with monkeypatch.context() as lowered:
+        lowered.setattr(comcat, "PAGE_LIMIT", listed)
+        cut_short = take_snapshot(region, tmp_path, DAY + timedelta(days=1), fetch=_serve)
+    assert not cut_short["complete"]
+    assert [e["ok"] for e in cut_short["entries"]] == [False, True, True]
+    assert "cut short" in cut_short["entries"][0]["error"]
+    following = take_snapshot(region, tmp_path, DAY + timedelta(days=2), fetch=_serve)
+    assert _updated_after(following) == DAY - OVERLAP
 
 
 def test_a_snapshot_cannot_be_back_dated(tmp_path: Path, region: Region) -> None:

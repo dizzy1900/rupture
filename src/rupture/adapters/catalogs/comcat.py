@@ -21,13 +21,14 @@ from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
 
-from rupture.adapters._http import FetchError, fetch_bytes
+from rupture.adapters._http import FetchError, RawPayload, fetch_bytes
 from rupture.adapters.catalogs._common import (
     filter_events,
     identity_mw,
@@ -219,6 +220,38 @@ def query_url(
     if endpoint == "query":
         params["limit"] = str(PAGE_LIMIT)
     return f"{BASE_URL}/{endpoint}?{urlencode(params)}"
+
+
+def listed_features(payload: RawPayload) -> list[dict[str, Any]]:
+    """The features of one list response, or :class:`FetchError` if it is not a whole answer.
+
+    ComCat stops at :data:`PAGE_LIMIT` rows without saying so, so a response that long is refused.
+    """
+    if payload.status_code == 204:
+        return []
+    if payload.status_code != 200:
+        msg = f"ComCat list query returned HTTP {payload.status_code} for {payload.url}"
+        raise FetchError(msg)
+    try:
+        features: list[dict[str, Any]] = json.loads(payload.content)["features"]
+    except (ValueError, KeyError, TypeError) as exc:
+        msg = f"ComCat list query did not return GeoJSON features for {payload.url}"
+        raise FetchError(msg) from exc
+    if len(features) >= PAGE_LIMIT:
+        msg = (
+            f"ComCat list query hit the {PAGE_LIMIT}-event limit, so the answer is cut short; "
+            f"split it by origin time: {payload.url}"
+        )
+        raise FetchError(msg)
+    return features
+
+
+def list_features(
+    params: Mapping[str, str], *, fetch: Callable[[str], RawPayload] | None = None
+) -> list[dict[str, Any]]:
+    """Run one list query and return every feature it matches."""
+    get = fetch if fetch is not None else fetch_bytes
+    return listed_features(get(f"{BASE_URL}/query?{urlencode(params)}"))
 
 
 class ComCatSource:

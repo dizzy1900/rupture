@@ -10,6 +10,8 @@ A snapshot stores the bytes each provider returned, never a parsed or merged for
 ``objects/<sha256>.gz``; a manifest per region and instant names them and its parent. An object
 already in the store is not written twice. A provider that fails is recorded as failed in the
 manifest and the command exits non-zero: a gap has to be visible, because it cannot be refilled.
+A ComCat answer cut off at its row limit is a failure too. The next snapshot asks for the same
+changes and more, so it fails again until someone splits the query.
 
 A ComCat response holds whatever regional networks contributed, so a store that a git repository
 would track is refused (ADR-0072 decision 7).
@@ -26,6 +28,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
 
+from rupture.adapters._files import write_whole
 from rupture.adapters._http import FetchError, RawPayload, fetch_bytes
 from rupture.adapters.catalogs import comcat, gcmt, isc
 from rupture.adapters.catalogs.history_download import require_untracked
@@ -96,10 +99,7 @@ def _put(store: Path, payload: RawPayload) -> bool:
     path = store / "objects" / payload.sha256[:2] / f"{payload.sha256}.gz"
     if path.exists():
         return False
-    path.parent.mkdir(parents=True, exist_ok=True)
-    partial = path.with_suffix(".partial")
-    partial.write_bytes(gzip.compress(payload.content, compresslevel=9, mtime=0))
-    partial.replace(path)
+    write_whole(path, gzip.compress(payload.content, compresslevel=9, mtime=0))
     return True
 
 
@@ -122,7 +122,9 @@ def take_snapshot(
         entry: dict[str, Any] = {"source_id": request.source_id, "url": request.url}
         try:
             payload = fetch(request.url)
-            if payload.status_code not in {200, 204}:
+            if request.source_id == comcat.SOURCE_ID:
+                comcat.listed_features(payload)
+            elif payload.status_code not in {200, 204}:
                 msg = f"HTTP {payload.status_code}"
                 raise FetchError(msg)
         except FetchError as exc:
@@ -148,6 +150,5 @@ def take_snapshot(
         "entries": entries,
     }
     path = store / "manifests" / region.id / f"{at.astimezone(UTC):%Y%m%dT%H%M%SZ}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    write_whole(path, (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return manifest

@@ -28,10 +28,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlencode
 
-from rupture.adapters._http import FetchError, RawPayload, fetch_bytes
-from rupture.adapters.catalogs.comcat import BASE_URL
+from rupture.adapters._files import write_whole
+from rupture.adapters._http import RawPayload
+from rupture.adapters.catalogs.comcat import list_features
 from rupture.adapters.catalogs.comcat_history import (
     FIXTURE_SUBDIR,
     MIN_REQUEST_INTERVAL_S,
@@ -139,21 +139,11 @@ def coverage_sample_ids(fetch: Callable[[str], RawPayload] | None = None) -> lis
 
     The manifest records a digest of the ids first drawn, which shows whether it did.
     """
-    get = fetch if fetch is not None else fetch_bytes
     ids: set[str] = set()
     for net, seed, keep, query in coverage_sample_queries():
         params = {"format": "geojson", "catalog": net, "orderby": "time", **query}
-        payload = get(f"{BASE_URL}/query?{urlencode(params)}")
-        if payload.status_code == 204:
-            continue
-        if payload.status_code != 200:
-            msg = f"ComCat list query returned HTTP {payload.status_code} for {payload.url}"
-            raise FetchError(msg)
-        found = sorted(
-            f["id"]
-            for f in json.loads(payload.content)["features"]
-            if f["properties"]["net"] == net
-        )
+        listed = list_features(params, fetch=fetch)
+        found = sorted(f["id"] for f in listed if f["properties"]["net"] == net)
         random.Random(seed).shuffle(found)
         ids.update(found[:keep])
     return sorted(ids)
@@ -330,10 +320,7 @@ def download(
             content, _ = cut_history_bundle(
                 coverage_sample_ids(fetch), {}, None, cache_dir=cache, fetch=fetch
             )
-        partial = path.with_suffix(".partial")
-        partial.parent.mkdir(parents=True, exist_ok=True)
-        partial.write_bytes(content)
-        partial.replace(path)
+        write_whole(path, content)
     found = compare(root, filename)
     say(found.render())
     return found

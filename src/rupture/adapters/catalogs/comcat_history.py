@@ -44,10 +44,17 @@ from urllib.parse import urlencode
 
 import requests
 
+from rupture.adapters._files import write_whole
 from rupture.adapters._http import FetchError, RawPayload, fetch_bytes
 from rupture.adapters.catalogs import gcmt, isc_gem
 from rupture.adapters.catalogs._common import identity_mw, normalise_magnitude_type
-from rupture.adapters.catalogs.comcat import BASE_URL, LICENCE, map_event_type
+from rupture.adapters.catalogs.comcat import (
+    BASE_URL,
+    LICENCE,
+    PAGE_LIMIT,
+    list_features,
+    map_event_type,
+)
 from rupture.adapters.fixtures import load_fixture_dir
 from rupture.domain import (
     Catalog,
@@ -80,8 +87,6 @@ MAX_CONCURRENT_REQUESTS = 3
 MIN_REQUEST_INTERVAL_S = 0.75
 """ComCat answers HTTP 429 past 500 requests in 5 minutes (its own message, read 2026-12-24).
 One request every 0.75 s is 400 in that window, which leaves room for whoever shares the address."""
-
-LIST_LIMIT = 20_000
 
 HISTORY_START = datetime(2013, 3, 1, tzinfo=UTC)
 """First whole month in which ComCat kept versions as they arrived, measured in ADR-0072.
@@ -592,10 +597,7 @@ def fetch_cuts(
             raise FetchError(msg)
         record = cut_response(event_id, payload)
         if cached is not None:
-            cached.parent.mkdir(parents=True, exist_ok=True)
-            partial = cached.with_suffix(".partial")
-            partial.write_text(json.dumps(record), encoding="utf-8")
-            partial.replace(cached)
+            write_whole(cached, json.dumps(record).encode("utf-8"))
         return record
 
     with ThreadPoolExecutor(MAX_CONCURRENT_REQUESTS) as pool:
@@ -617,7 +619,6 @@ def candidate_event_ids(
     above it then. Deleted events that no longer state a magnitude are always included, because
     a magnitude filter would silently drop them.
     """
-    get = fetch if fetch is not None else fetch_bytes
     min_lon, min_lat, max_lon, max_lat = bbox
     common = {
         "format": "geojson",
@@ -628,27 +629,11 @@ def candidate_event_ids(
         "minlatitude": f"{min_lat:.4f}",
         "maxlatitude": f"{max_lat:.4f}",
         "orderby": "time-asc",
-        "limit": str(LIST_LIMIT),
+        "limit": str(PAGE_LIMIT),
     }
-    above = _list_features(
-        {**common, "includedeleted": "true", "minmagnitude": f"{min_magnitude:g}"}, get
+    above = list_features(
+        {**common, "includedeleted": "true", "minmagnitude": f"{min_magnitude:g}"}, fetch=fetch
     )
-    deleted = _list_features({**common, "includedeleted": "only"}, get)
+    deleted = list_features({**common, "includedeleted": "only"}, fetch=fetch)
     unstated = [f for f in deleted if (f.get("properties") or {}).get("mag") is None]
     return sorted({str(f["id"]) for f in [*above, *unstated]})
-
-
-def _list_features(
-    params: dict[str, str], get: Callable[[str], RawPayload]
-) -> list[dict[str, Any]]:
-    payload = get(f"{BASE_URL}/query?{urlencode(params)}")
-    if payload.status_code == 204:
-        return []
-    if payload.status_code != 200:
-        msg = f"ComCat list query returned HTTP {payload.status_code} for {payload.url}"
-        raise FetchError(msg)
-    features: list[dict[str, Any]] = json.loads(payload.content)["features"]
-    if len(features) >= LIST_LIMIT:
-        msg = f"ComCat list query hit the {LIST_LIMIT}-event limit; narrow the window"
-        raise FetchError(msg)
-    return features
