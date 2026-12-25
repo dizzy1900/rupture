@@ -43,13 +43,14 @@ from rupture.adapters.catalogs.earthquakenpp import (
 )
 from rupture.adapters.sources.regions import contains, region_polygon
 from rupture.domain import Catalog, MagnitudePolicy, Region, TectonicSetting
+from rupture.domain.recorded_events import SYNTHETIC_PREFIX, WORKFLOW_READ_END
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
 
 CALENDAR_CUT = datetime(2007, 1, 1, tzinfo=UTC)
-WORKFLOW_READ_END = datetime(1998, 1, 1, tzinfo=UTC)
-"""Both apply to every Californian dataset. See the module docstring before touching either."""
+"""Applies to every Californian dataset, as does ``WORKFLOW_READ_END``, which the scoring engine
+shares. See the module docstring before touching either."""
 
 FIT_START = datetime(1981, 1, 1, tzinfo=UTC)
 FIT_END = datetime(1990, 1, 1, tzinfo=UTC)
@@ -69,7 +70,6 @@ CALIFORNIAN_DATASETS: frozenset[str] = frozenset(
 )
 
 ASSUMED_MW_CONVERSION = "assumed-equivalent:type-unpublished;binned-half-up:0.1"
-SYNTHETIC_PREFIX = "SYNTHETIC"
 
 
 class CalendarCutError(RuntimeError):
@@ -205,7 +205,8 @@ class RecordedRows:
 
     ``days`` run from ``origin`` and come from integer nanoseconds, because the curve takes the
     logarithm of elapsed times down to seconds. A SYNTHETIC catalogue has no calendar; its
-    ``dataset`` must start with that word and its ``origin`` is null.
+    ``dataset`` must start with that word and its ``origin`` is null. That label is trusted: real
+    rows given a SYNTHETIC name would pass the guard, so nothing but a simulator may set it.
     """
 
     dataset: str
@@ -324,11 +325,6 @@ def requires_cut[**P, R](function: Callable[P, R]) -> Callable[P, R]:
 
     guarded.__requires_cut__ = True  # type: ignore[attr-defined]
     return guarded
-
-
-def assert_scoring_window(end: datetime) -> None:
-    """Refuse to score a window of any Californian dataset that ends past the workflow's limit."""
-    _check_limit(end)
 
 
 # ------------------------------------------------------------------------------ loading

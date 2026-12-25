@@ -38,9 +38,13 @@ import numpy.typing as npt
 from scipy.special import ndtr
 
 from rupture.domain.completeness import StaiCoefficients
-from rupture.domain.recorded_events import RAW_CURVE_FLOOR_BELOW_REFERENCE, MagnitudeLaw
+from rupture.domain.recorded_events import (
+    RAW_CURVE_FLOOR_BELOW_REFERENCE,
+    SYNTHETIC_PREFIX,
+    MagnitudeLaw,
+)
 from rupture.pipelines import completeness_curve_fit as ccf
-from rupture.pipelines.recorded_event_data import SYNTHETIC_PREFIX, RecordedRows
+from rupture.pipelines.recorded_event_data import RecordedRows
 from rupture.scoring.recorded_event.geometry import RegionGeometry
 from rupture.scoring.recorded_event.kernels import EtasParameters, branching_ratio
 from rupture.scoring.recorded_event.synthetic import SyntheticSetup, simulate

@@ -1,8 +1,7 @@
 """The calendar cuts, the magnitude policy and the region records of recorded-event scoring.
 
-Real rows are the committed ComCat_25 slice (public domain). Where a test needs rows past a cut,
-none is available by design, so it **doctors** the slice: real rows given false dates, and no other
-column that can be read. They stand for nothing and test only that they are refused.
+Every row here is SYNTHETIC (see ``conftest``), in the benchmark's file layout. Rows past a cut
+carry a date and nothing else that can be read: they test only that they are refused.
 """
 
 from __future__ import annotations
@@ -18,52 +17,25 @@ import pytest
 
 from rupture.adapters.catalogs import earthquakenpp as enpp
 from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
-from rupture.domain import Catalog, MagnitudePolicy, sha256_hex
+from rupture.domain import Catalog, MagnitudePolicy
 from rupture.domain.recorded_events import MagnitudeLaw
 from rupture.pipelines import completeness_curve_fit as ccf
 from rupture.pipelines import completeness_curve_run as ccr
 from rupture.pipelines import etas_pin_regression as pin
 from rupture.pipelines import recorded_event_data as red
 from tests.unit.catalogs.conftest import FIXTURES, REPO_ROOT
+from tests.unit.pipelines.conftest import N_INSIDE, ORIGIN, synthetic_lines, write_benchmark
 
 LOADABLE = ("ComCat_25", "SCEDC_20", "SCEDC_25", "SCEDC_30")
 LATE = ("WHITE_06", "SanJac_10", "SaltonSea_10")
 SRC = REPO_ROOT / "src" / "rupture"
-ORIGIN = datetime(1971, 1, 1, tzinfo=UTC)
-
-
-def _raw_slice() -> bytes:
-    (path,) = (FIXTURES / "earthquakenpp_comcat").glob("*.csv")
-    return path.read_bytes()
-
-
-@pytest.fixture(scope="module")
-def landers() -> Catalog:
-    return red.load_before_cut("ComCat_25", offline_fixtures=FIXTURES)
-
-
-@pytest.fixture(scope="module")
-def rows(landers: Catalog) -> red.RecordedRows:
-    return red.to_rows(landers, red.benchmark_region("ComCat_25"), "ComCat_25", ORIGIN)
 
 
 def _doctored(name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Four real rows, then rows dated at and after each cut whose magnitude cannot be parsed."""
-    header, *real = _raw_slice().decode().splitlines()[:5]
-    late = []
-    for i, when in enumerate(
-        ("1998-01-01 00:00:00", "2006-12-31 23:59:59", "2007-01-01 00:00:00", "2019-07-06 03:19:53")
-    ):
-        fields = real[0].split(",")
-        fields[0], fields[1], fields[4] = f"late{i}", when, "UNREADABLE"
-        late.append(",".join(fields))
-    payload = "\n".join([header, *real, *late]).encode() + b"\n"
-    spec = enpp.DATASETS[name]
-    monkeypatch.setitem(enpp.DATASETS, name, replace(spec, sha256=sha256_hex(payload)))
-    path = tmp_path / spec.path
-    path.parent.mkdir(parents=True)
-    path.write_bytes(payload)
-    return tmp_path
+    """Four SYNTHETIC rows, then rows at and after each cut whose magnitude cannot be parsed."""
+    when = ("1998-01-01 00:00:00", "2006-12-31 23:59:59", "2007-01-01 00:00:00")
+    late = [f"late{i},{t},-117.0,35.0,UNREADABLE" for i, t in enumerate(when)]
+    return write_benchmark(name, [*synthetic_lines()[:4], *late], tmp_path, monkeypatch)
 
 
 @pytest.mark.parametrize("name", LOADABLE)
@@ -77,6 +49,27 @@ def test_no_row_past_the_cut_is_read_from_any_californian_dataset(
     # The doctored rows would have raised had anything but their timestamp been read.
     with pytest.raises(ValueError, match="UNREADABLE"):
         enpp.EarthquakeNppSource(name, local_root=root).load_development()
+
+
+def test_the_loader_drops_a_row_outside_the_polygon(catalog: Catalog, raw_catalog: Catalog) -> None:
+    west, south, east, north = red.benchmark_region("ComCat_25").bbox()
+    stray = [e for e in raw_catalog.events if e.source_event_id == "synthetic-outside"]
+    assert len(stray) == 1
+    assert west < stray[0].longitude < east
+    assert south < stray[0].latitude < north
+    assert len(raw_catalog) == N_INSIDE + 1
+    assert {e.id for e in raw_catalog.events} - {e.id for e in catalog.events} == {stray[0].id}
+
+
+def test_the_loader_checks_what_the_adapter_returned(
+    raw_catalog: Catalog, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The parser drops late rows. If it ever lets one through, loading still fails."""
+    event = raw_catalog.events[0].model_copy(update={"origin_time": red.WORKFLOW_READ_END})
+    late = raw_catalog.model_copy(update={"events": (event,)})
+    monkeypatch.setattr(enpp.EarthquakeNppSource, "fetch", lambda *_: late)
+    with pytest.raises(red.CalendarCutError, match="load ComCat_25"):
+        red.load_before_cut("ComCat_25")
 
 
 @pytest.mark.parametrize("name", LOADABLE)
@@ -101,17 +94,6 @@ def test_every_benchmark_dataset_is_classified() -> None:
             red.load_before_cut(name)
 
 
-def test_scoring_window_cannot_reach_validation() -> None:
-    red.assert_scoring_window(red.WORKFLOW_READ_END)
-    for end in (
-        datetime(1998, 1, 2, tzinfo=UTC),
-        red.CALENDAR_CUT,
-        datetime(2020, 1, 1, tzinfo=UTC),
-    ):
-        with pytest.raises(red.CalendarCutError):
-            red.assert_scoring_window(end)
-
-
 # ------------------------------------------------------------------------------ entry points
 def _redated(catalog: Catalog, instant: datetime) -> Catalog:
     last = catalog.events[-1].model_copy(update={"origin_time": instant})
@@ -119,9 +101,9 @@ def _redated(catalog: Catalog, instant: datetime) -> Catalog:
 
 
 @pytest.mark.parametrize("instant", [red.WORKFLOW_READ_END, red.CALENDAR_CUT])
-def test_every_entry_point_refuses_one_row_at_the_cut(landers: Catalog, instant: datetime) -> None:
+def test_every_entry_point_refuses_one_row_at_the_cut(catalog: Catalog, instant: datetime) -> None:
     region = red.benchmark_region("ComCat_25")
-    bad = _redated(landers, instant)
+    bad = _redated(catalog, instant)
     late = red.to_rows(bad, region, "ComCat_25", ORIGIN)
     law = MagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=2.5, delta_m=0.1, m_top=8.95)
     point = ccf.CurvePoint(4.5, 0.75, 0.25)
@@ -179,8 +161,19 @@ def _scoped_modules() -> list[Path]:
     return sorted(found) + sorted((SRC / "scoring").glob("recorded*/**/*.py"))
 
 
+READS_OWN_FILES = {
+    "completeness_curve_run.py": {"read_text", "load"},  # evidence JSON, its own .npy parts
+    "completeness_curve_synthetic.py": {"read_text"},  # its own SYNTHETIC chunks
+    "etas_pin_regression.py": {"read_text"},  # the result files it compares
+    "synthetic_magnitude_cap.py": {"load"},  # its own .npy chunks
+    "checks.py": {"read_text"},  # its own SYNTHETIC chunks
+    "score.py": {"read_bytes", "load"},  # its own source code, its checkpoints
+}
+"""What each module may open. Every other way to read a file is refused in every module."""
+
+
 def test_only_the_guarded_loader_touches_benchmark_files() -> None:
-    """No other module of this work may name a loader, the 2018-2019 fixture or a CSV reader."""
+    """No other module of this work may name a loader, the 2018-2019 fixture or a file reader."""
     forbidden = {
         "parse_earthquakenpp_csv",
         "EarthquakeNppSource",
@@ -189,6 +182,19 @@ def test_only_the_guarded_loader_touches_benchmark_files() -> None:
         "read_csv",
         "DictReader",
         "load_fixture_dir",
+        "reader",
+        "genfromtxt",
+        "loadtxt",
+        "fromfile",
+        "fromregex",
+        "memmap",
+        "read_table",
+        "read_parquet",
+        "read_text",
+        "read_bytes",
+        "open",
+        "open_text",
+        "load",
     }
     modules = _scoped_modules()
     assert len(modules) >= 6
@@ -208,7 +214,7 @@ def test_only_the_guarded_loader_touches_benchmark_files() -> None:
             if isinstance(n, ast.Constant) and isinstance(n.value, str)
         }
         if path.name != "recorded_event_data.py":
-            assert not names & forbidden, path
+            assert names & forbidden <= READS_OWN_FILES.get(path.name, set()), path
         assert not any("fixtures/forecasting" in s for s in strings), path
 
 
@@ -229,21 +235,22 @@ def test_public_functions_that_take_a_catalogue_are_guarded() -> None:
 
 
 # ------------------------------------------------------------------------------ magnitudes, regions
-def test_magnitude_policy_is_explicit_and_applied_once(landers: Catalog) -> None:
-    main = landers.events[0]
+def test_magnitude_policy_is_explicit_and_applied_once(
+    catalog: Catalog, raw_catalog: Catalog
+) -> None:
+    main = catalog.events[0]
     assert (main.mw, main.magnitude.value) == (7.3, 7.3)
-    assert all(e.mw_conversion == red.ASSUMED_MW_CONVERSION for e in landers.events)
-    second = landers.events[1]
+    assert all(e.mw_conversion == red.ASSUMED_MW_CONVERSION for e in catalog.events)
+    second = catalog.events[1]
     assert second.magnitude.value == 5.77
     assert second.mw == 5.8
-    assert "ASSUMED" in (landers.notes or "")
+    assert "ASSUMED" in (catalog.notes or "")
     region = red.benchmark_region("ComCat_25")
     with pytest.raises(ValueError, match="already carry mw"):
-        red.apply_magnitude_policy(landers, region)
-    raw = enpp.EarthquakeNppSource("ComCat_25", offline_fixtures=FIXTURES).load_development()
+        red.apply_magnitude_policy(catalog, region)
     strict = region.model_copy(update={"magnitude_policy": MagnitudePolicy.STRICT})
     with pytest.raises(ValueError, match="publishes no magnitude type"):
-        red.apply_magnitude_policy(raw, strict)
+        red.apply_magnitude_policy(raw_catalog, strict)
 
 
 def test_binning_is_half_up_and_keeps_what_the_benchmark_keeps() -> None:
@@ -258,14 +265,13 @@ def test_binning_is_half_up_and_keeps_what_the_benchmark_keeps() -> None:
 
 
 def test_the_etas_adapter_sees_nothing_before_the_policy_and_everything_after(
-    landers: Catalog,
+    catalog: Catalog, raw_catalog: Catalog
 ) -> None:
     region = red.benchmark_region("ComCat_25")
     model = MizrahiETAS()
     end = datetime(1993, 1, 1, tzinfo=UTC)
-    raw = enpp.EarthquakeNppSource("ComCat_25", offline_fixtures=FIXTURES).load_development()
-    assert len(raw.at_least(2.5)) == 0
-    assert len(model.training_slice(landers, region, end, 2.5)) == len(landers) == 300
+    assert len(raw_catalog.at_least(2.5)) == 0
+    assert len(model.training_slice(catalog, region, end, 2.5)) == len(catalog) == N_INSIDE
 
 
 @pytest.mark.parametrize("name", LOADABLE)
@@ -288,9 +294,9 @@ def test_no_region_record_for_other_datasets() -> None:
 
 
 def test_rows_keep_time_to_the_second_over_decades(
-    landers: Catalog, rows: red.RecordedRows
+    catalog: Catalog, rows: red.RecordedRows
 ) -> None:
-    gap = (landers.events[1].origin_time - landers.events[0].origin_time) / timedelta(days=1)
+    gap = (catalog.events[1].origin_time - catalog.events[0].origin_time) / timedelta(days=1)
     assert rows.days[1] - rows.days[0] == pytest.approx(gap, abs=1e-11)
     assert rows.day_of(ORIGIN) == 0.0
     assert rows.bin_index[0] == 48

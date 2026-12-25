@@ -35,13 +35,17 @@ import numpy as np
 import numpy.typing as npt
 
 from rupture.adapters.catalogs.earthquakenpp import DATASETS, PINNED_COMMIT
-from rupture.domain.recorded_events import CompletenessCurve, MagnitudeLaw, level_steps
+from rupture.domain.recorded_events import (
+    WORKFLOW_READ_END,
+    CompletenessCurve,
+    MagnitudeLaw,
+    level_steps,
+)
 from rupture.pipelines import completeness_curve_fit as ccf
 from rupture.pipelines.recorded_event_data import (
     CALENDAR_CUT,
     FIT_END,
     FIT_START,
-    WORKFLOW_READ_END,
     RecordedRows,
     benchmark_region,
     load_before_cut,
@@ -535,17 +539,18 @@ def stage_above(benchmark: Path, work: Path) -> None:
     _write(work / "above.json", out)
 
 
-def read_curve(evidence: Path, *, fold: str = "fit", refused: bool = False) -> CompletenessCurve:
-    """The fitted curve of an evidence file, with its sensitivity band.
+def read_curve(evidence: Path, *, refused: bool = False) -> CompletenessCurve:
+    """The curve fitted on 1981-1990 and judged on 1990-1998, with its sensitivity band.
 
     A curve that failed its acceptance rules raises unless ``refused=True`` says that the caller
-    knows it did.
+    knows it did. The refit on 1981-1998 cannot be read here, because no rule was ever applied to
+    it: there is no later period this work may look at.
     """
     payload = _read(evidence)
     if not payload["check"]["fitted_curve"]["score fold"]["rules"]["accepted"] and not refused:
         msg = f"the curve in {evidence.name} failed its acceptance rules on the score fold"
         raise ValueError(msg)
-    estimate = payload[f"estimate-{fold}"]
+    estimate = payload["estimate-fit"]
     point = _point(estimate)
     band = {
         k: ccf.CurvePoint(**estimate["sensitivity_set"][k]).coefficients()
@@ -555,7 +560,7 @@ def read_curve(evidence: Path, *, fold: str = "fit", refused: bool = False) -> C
         coefficients=point.coefficients(),
         sigma=point.sigma,
         z=ccf.Z,
-        fitted_before=FOLD_END[fold],
+        fitted_before=FIT_END,
         band_low=band["lower curve"],
         band_high=band["higher curve"],
         evidence_path=f"docs/evidence/{evidence.name}",

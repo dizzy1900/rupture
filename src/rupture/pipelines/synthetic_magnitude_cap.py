@@ -18,10 +18,13 @@ the branching ratio of the first, so that the process stays subcritical. ``soft`
 ``declared`` with gradual detection and the per-instant weight
 ``A_0 / sum_k p_k pi_k e^{alpha k dm}``.
 
-**Rule**, fixed before the published run: a ratio passes if it is within 0.02 of 1 and within
-3 standard errors. If three standard errors exceed 0.02 the run cannot tell a bias of 0.02 from
-none, and the row says ``unresolved`` whatever its value. Controls: weight 1, and ADR-0073's
-uncapped factor applied to a capped process.
+**Rule** (:func:`verdict`). A ratio passes if it is within 0.02 of 1 and within 3 standard errors,
+and fails if it is outside either. If three standard errors exceed 0.02 the run could miss a bias
+of 0.02, so a ratio that is not both further than 0.02 and further than 3 standard errors from 1
+is ``unresolved``. The committed evidence was written by an earlier form of the rule that called
+such a row unresolved whatever its value; the tests list the three rows this changes.
+
+**Controls**: weight 1, and ADR-0073's uncapped factor applied to a capped process.
 
 Run in chunks: ``python -m rupture.pipelines.synthetic_magnitude_cap run --arm declared --first 0
 --count 2000 --work DIR``, then ``summarise --work DIR --out FILE``.
@@ -143,22 +146,28 @@ def replicate(arm: str, index: int) -> list[float]:
     return [*row, float(len(catalogue)), float(kept.sum()), largest]
 
 
+def verdict(gap: float, standard_error: float) -> str:
+    """``passes``, ``fails`` or ``unresolved`` for a ratio of ``1 + gap``."""
+    far, clear = abs(gap) > RATIO_TOLERANCE, abs(gap) > Z_LIMIT * standard_error
+    if far and clear:
+        return "fails"
+    if Z_LIMIT * standard_error > RATIO_TOLERANCE:
+        return "unresolved"
+    return "fails" if far or clear else "passes"
+
+
 def ratio(a: FloatArray, b: FloatArray) -> dict[str, float | str]:
     """``mean(a) / mean(b)``, the standard error of the paired difference, and the verdict."""
     difference = a - b
     se = float(difference.std(ddof=1) / math.sqrt(difference.size) / b.mean())
     gap = float(difference.mean() / b.mean())
     centred = np.square(difference - difference.mean())
-    if se * Z_LIMIT > RATIO_TOLERANCE:
-        verdict = "unresolved"
-    else:
-        verdict = "passes" if abs(gap) <= min(RATIO_TOLERANCE, Z_LIMIT * se) else "fails"
     return {
         "ratio": 1.0 + gap,
         "standard_error": se,
         "z": gap / se,
         "largest_replicate_share_of_variance": float(centred.max() / centred.sum()),
-        "verdict": verdict,
+        "verdict": verdict(gap, se),
     }
 
 

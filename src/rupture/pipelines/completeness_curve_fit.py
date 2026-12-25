@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -41,6 +41,7 @@ from rupture.domain.completeness import StaiCoefficients, stai_mc_current
 from rupture.domain.recorded_events import (
     RAW_CURVE_FLOOR_BELOW_REFERENCE,
     MagnitudeLaw,
+    snapped_levels,
 )
 from rupture.pipelines.recorded_event_data import RecordedRows, requires_cut
 
@@ -58,9 +59,8 @@ MIN_TAIL = 0.05
 A_GRID: FloatArray = np.round(np.arange(0.5, 6.0 + 1e-9, 0.1), 3)
 B_GRID: FloatArray = np.round(np.arange(0.25, 2.0 + 1e-9, 0.05), 3)
 SIGMA_GRID: FloatArray = np.round(np.arange(0.05, 2.0 + 1e-9, 0.05), 3)
-"""Declared before any fit in this repository. The specification stopped sigma at 0.50; a review
-found the training maximum on that edge, so the range was widened to 2.0 before this code first
-read a catalogue."""
+"""The specification stopped sigma at 0.50. A review found the maximum of the 1981-1998 rows on that
+edge, so the range was widened to 2.0. The grid was therefore not chosen blind."""
 
 RAW_STEP = 0.01
 RAW_TOP = 9.5
@@ -123,12 +123,6 @@ def raw_curve(
         value = law.mc_after(m[j], t[s] - t[j])
         out[s] = np.where(near, np.maximum(out[s], value), out[s])
     return out
-
-
-def snapped_level(raw: FloatArray, *, m_ref: float, delta_m: float, top: int) -> IntArray:
-    """The curve floored at ``m_ref`` and snapped up, in bins, as in ``event_levels``."""
-    bins = np.ceil((np.maximum(raw, m_ref) - m_ref) / delta_m - 1e-9)
-    return np.asarray(np.clip(bins, 0, top), dtype=np.int64)
 
 
 # --------------------------------------------------------------------------- likelihood tables
@@ -390,17 +384,25 @@ def curve_uncertainty(draws: dict[int, FloatArray]) -> dict[str, dict[str, float
 # --------------------------------------------------------------------------- checks on a period
 @dataclass(frozen=True, slots=True)
 class Judged:
-    """The rows of one period with the curve value, level and block each one is judged by."""
+    """The rows of one period with the curve value, level and block each one is judged by.
+
+    ``law_is_earlier`` says that no row of the period informed the magnitude law.
+    """
 
     raw: FloatArray
     level: IntArray
     bin_index: IntArray
     block: IntArray
     n_blocks: int
+    law_is_earlier: bool = False
 
     def where(self, keep: BoolArray) -> Judged:
-        return Judged(
-            self.raw[keep], self.level[keep], self.bin_index[keep], self.block[keep], self.n_blocks
+        return replace(
+            self,
+            raw=self.raw[keep],
+            level=self.level[keep],
+            bin_index=self.bin_index[keep],
+            block=self.block[keep],
         )
 
     def per_block(self, values: FloatArray | BoolArray) -> FloatArray:
@@ -416,11 +418,21 @@ def judge(
     keep = (rows.days >= start) & (rows.days < end)
     return Judged(
         raw=raw[keep],
-        level=snapped_level(raw[keep], m_ref=law.m_ref, delta_m=law.delta_m, top=law.top_level),
+        level=snapped_levels(
+            raw[keep], m_ref=law.m_ref, delta_m=law.delta_m, max_level=law.top_level
+        ),
         bin_index=rows.bin_index[keep],
         block=blocks_of(rows.days[keep], start),
         n_blocks=math.ceil((end - start) / BLOCK_DAYS - 1e-9),
+        law_is_earlier=_law_precedes(rows, law, start),
     )
+
+
+def _law_precedes(rows: RecordedRows, law: MagnitudeLaw, start: float) -> bool:
+    """Whether the law was declared, or fitted on nothing at or after day ``start``."""
+    if law.fitted_before is None:
+        return True
+    return rows.origin is not None and rows.day_of(law.fitted_before) <= start
 
 
 def first_bin_check(judged: Judged, law: MagnitudeLaw, *, seed: int) -> dict[str, float]:
@@ -534,13 +546,17 @@ def thinning_gaps(
 ) -> dict[str, list[dict[str, float]]]:
     """Observed tail shares against the law's, in quiet time and above the curve in raised steps.
 
-    ``law`` must come from an **earlier** period than ``judged``: on its own rows the comparison is
-    zero by construction. In quiet time the share at or above level ``l`` is compared with
-    ``q_l``. In raised steps only ratios can be seen: among rows at or above their level ``l``, the
-    share at least ``j`` bins higher is compared with ``q_{l+j} / q_l``.
+    ``law`` must come from an **earlier** period than ``judged``, or this raises: on its own rows
+    the comparison is zero by construction. In quiet time the share at or above level ``l`` is
+    compared with ``q_l``. In raised steps only ratios can be seen: among rows at or above their
+    level ``l``, the share at least ``j`` bins higher is compared with ``q_{l+j} / q_l``.
     """
+    if not judged.law_is_earlier:
+        msg = "the magnitude law was fitted on the period it would be judged on"
+        raise ValueError(msg)
     q = law.tail()
     top = int(np.flatnonzero(q >= MIN_TAIL).max())
+    beyond = np.concatenate((q, np.zeros(top)))  # no magnitude lies above the law's last bin
     calm = judged.where(quiet)
     ones = calm.per_block(np.ones(calm.level.size))
     in_quiet = [
@@ -553,13 +569,12 @@ def thinning_gaps(
     above = judged.where((judged.level > 0) & (judged.bin_index >= judged.level))
     in_raised = []
     for j in range(1, top + 1):
-        reach = np.minimum(above.level + j, law.top_level)
         in_raised.append(
             {
                 "bins": float(j),
                 **bootstrap_ratio(
                     above.per_block(above.bin_index >= above.level + j),
-                    above.per_block(q[reach] / q[above.level]),
+                    above.per_block(beyond[above.level + j] / q[above.level]),
                     seed=seed + 100 + j,
                 ),
             }
@@ -617,8 +632,9 @@ DELTA_B_LIMIT = 0.1
 DESIGN_RETENTION_LIMIT = 0.5
 Z_LIMIT = 3.0
 THINNING_FLOOR = 0.02
-"""Fixed before the acceptance period (1990-1998) was read by this code. The first two are the
-specification's; the third is the design's b-value criterion. The design also asks for at most half
+"""The first two limits are the specification's and the third is the design's b-value criterion.
+They were not set blind to 1990-1998: a reviewer had already computed statistics of this kind on
+rows that include it (docs/COMPLETENESS_CURVE.md says which). The design also asks for at most half
 of the events below the curve to have been recorded. That suits a curve placed where detection
 falls to one half. This one sits two widths higher, where most of what lies just below it is
 recorded by construction, so :func:`retention` is reported against 0.5 and is not a rule."""
