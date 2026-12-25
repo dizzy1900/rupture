@@ -87,7 +87,12 @@ frequency–magnitude distribution), and a low b inflates the large-magnitude ta
 freely gave b = 0.76 and a **branching ratio of 1.07** for Kahramanmaraş at +1 d: a supercritical
 model whose stochastic continuations do not terminate. With b fixed, every fit below is
 sub-critical. `FitResult.diagnostics['beta_fixed']` records which was done. Simulated magnitudes
-are additionally capped at `Region.magnitude_max` (8.95).
+are additionally capped at `Region.magnitude_max` (8.95, so 9.0 at the bin's upper edge). That bound is the
+top of the forecast grid, not a declared maximum magnitude, and is not one of the laws ADR-0080 proposes.
+
+**The fixed b was estimated on data that includes the validated sequences** (the regional catalogue to
+2026-08-01). `reports/regional-mc-audit.md` gives b from earlier events only: lower than the values used over
+all earlier years, higher from 1995 on. The validation below has not been rerun.
 
 ### Running the schedule
 

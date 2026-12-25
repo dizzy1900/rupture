@@ -9,7 +9,8 @@ the amending ADRs are named in a dated Amendment section at the foot of the file
 ADR-0062 record the 2026-09-04 re-aim at earthquake prediction. Numbering runs from 0053 because
 0051 and 0052 were already taken; 0036–0038 were never issued (the numbers were consumed by a
 parallel-branch renumbering) and the gap is left rather than back-filled. 0067–0070 are reserved
-for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way.
+for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way. 0072–0079
+are in use on branches that have not merged yet, which is why 0080 follows 0071 here.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -78,3 +79,4 @@ for parallel worktrees; ADR-0071 is issued from this one and the gap is left the
 | [0066](0066-etas-i.md) | ETAS-I: a declared Mc(t), an opt-in inversion, and a fit that is not a forecast | accepted |
 | [0067](0067-ngl-gnss-observation-source.md) | NGL GNSS as the first continuous ObservationSource | accepted |
 | [0071](0071-reporting-and-adapter-family-contracts.md) | Import-linter contracts for reporting and the remaining adapter families | accepted |
+| [0080](0080-magnitude-tail-declared-corner.md) | The magnitude tail: a declared, dated corner by plate-boundary class, tapered and not truncated | proposed |
