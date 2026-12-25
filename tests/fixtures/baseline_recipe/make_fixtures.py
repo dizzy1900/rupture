@@ -3,7 +3,8 @@
 ``python -m tests.fixtures.baseline_recipe.make_fixtures <catalogs-dir>``, where ``<catalogs-dir>``
 holds the output of ``rupture catalog build`` for the two regions. Every event with a homogenised
 Mw before 2022-01-01 is kept; the published test period is not written. The rows go to the
-git-ignored ``data/raw/baseline_recipe/`` and stay there; ``provenance.json`` here records what was cut.
+git-ignored ``data/raw/baseline_recipe/`` and stay there;
+``provenance.json`` here records what was cut.
 """
 
 from __future__ import annotations
