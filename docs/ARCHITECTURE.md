@@ -1164,7 +1164,7 @@ flowchart TB
 | Cascade (F3) | ground-failure models from published coefficients, static covariates, the mass-movement discriminator | `src/rupture/cascade/` |
 | Models | the challengers, the ensemble and the dataset layer they share | `src/rupture/models/{challengers,data,ensemble}/` |
 | Services | operational products with an API of their own | `src/rupture/services/aftershock/` |
-| Adapters | the only code that touches the network, disk formats or Docker | `src/rupture/adapters/` (ten families, § 7.3) |
+| Adapters | the only code that touches the network, disk formats or Docker | `src/rupture/adapters/` (eleven families, § 7.3) |
 | Domain + ports | models and Protocols; import nothing from the layers above (import-linter) | `src/rupture/domain/`, `src/rupture/ports/` |
 | Storage | GeoParquet, zarr, STAC and JSONL run-log writers; DVC tracks the outputs | `src/rupture/adapters/storage/`, `data/`, `baselines/` |
 | OpenQuake container | classical PSHA and scenario ground motion | `openquake/engine:3.26.2`, driven by `adapters/hazard/openquake_docker.py` |

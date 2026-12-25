@@ -39,7 +39,7 @@ is the one thing an open repository can do that a closed lab cannot easily do. T
 `git merge-base --is-ancestor` check specified in ADR-0056 is **built** as `make validate-prereg`:
 it reads every `experiments/<id>/preregistration.yaml`, refuses in-place amendments and shallow
 clones, and labels a replay on data already in the tree as *weak*. The commands that
-score an experiment refuse to run unless that check passes. **Two experiments are registered**, both
+score an experiment refuse to run unless that check passes. **Eight experiments are registered**, all
 weak; see [experiments/README.md](experiments/README.md).
 
 **No leakage, and latency is a leakage class.** All evaluation is time-forward with a hard cut, and
@@ -61,7 +61,7 @@ is one window and it is the first evidence either way. ComCat's own stored versi
 catalogues be restored from March 2013 on (ADR-0072), and the first two replays on them, ETAS on
 Türkiye and Nepal, are **inconclusive**. There is no vintaged store and the new assertion is not
 wired into the pipelines; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Part I and
-[RELEASE_STATUS.md](RELEASE_STATUS.md) § Data vintage.
+[RELEASE_STATUS.md](RELEASE_STATUS.md) §§ Data vintage and Past vintages from ComCat.
 
 **Baselines are adversaries, not straw men,** and a null publishes an upper bound. The commonest way
 a published result turns out to be nothing is that it beat the weakest available baseline: DeVries
@@ -185,7 +185,7 @@ opt-in (`make test-integration`, `make validate-hazard`). Rupture is not on PyPI
 | [CLAUDE.md](CLAUDE.md) | the nine principles, the repository conventions and the gate wiring. Read first; every one of them binds a pull request from a stranger exactly as it binds the owner |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | the research programme: what is being attempted, in what order, with each line's success and abandon criteria |
 | [docs/RESEARCH_LANDSCAPE.md](docs/RESEARCH_LANDSCAPE.md) | the evidence the roadmap was built from — fourteen research lines, the closed doors, and the citation rules. Read the closed doors before proposing a direction; a large fraction of the obvious ideas were tried between 1975 and 2000 and the reasons they failed are usually still true |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Part I is the unbuilt re-architecture — latency-aware observation sources, a hypothesis sum type, a scorer registry. Part II documents the system that actually exists. The two are kept strictly apart |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Part I is the re-architecture, mostly unbuilt — latency-aware observation sources, a hypothesis sum type, a scorer registry. Part II documents the system that actually exists. The two are kept strictly apart |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | how to contribute, by path, with weekend-sized first tasks |
 | [RELEASE_STATUS.md](RELEASE_STATUS.md) | what actually ran, under-claimed on purpose |
 | [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) · [docs/GLOSSARY.md](docs/GLOSSARY.md) · [docs/adr/](docs/adr/) | the protocol, the two-way glossary, and 59 architecture decision records (numbered to 0062; 0036–0038 were consumed by an earlier renumbering and left as a gap) |
@@ -245,18 +245,18 @@ data/regions/       test-region polygons + metadata (california, nepal-himalaya,
 data/fixtures/      small real catalogue slices for offline tests, each with provenance
 src/rupture/
   domain/           pure models: Event, Catalog, Region, ForecastGrid, EvaluationResult, contracts
-  ports/            thirteen Protocols in ten modules: CatalogSource, ForecastModel, Evaluator,
+  ports/            fourteen Protocols in eleven modules: CatalogSource, ForecastModel, Evaluator,
                     HazardEngine, GridStore, Tracker, GroundMotionEngine and its LogicTree and
                     EventBased refinements, ExposureSource, VulnerabilityModel, CascadeModel,
-                    SlopeUnitSource. None of them is an observation source; see ARCHITECTURE Part I
-  adapters/         ten families: catalogs · sources · forecasting · evaluation · hazard ·
-                    groundmotion · exposure · vulnerability · cascade · storage
+                    SlopeUnitSource, ObservationSource
+  adapters/         eleven families: catalogs · sources · forecasting · evaluation · hazard ·
+                    groundmotion · exposure · vulnerability · cascade · storage · observations
   pipelines/        build_catalog · fit_etas · run_forecast · evaluate
   risk/             ground motion → damage → loss → avoided loss (F2)
   cascade/          earthquake-triggered ground failure and slope exposure (F3)
   models/           challenger forecast models and the ensemble
   services/         operational products (the aftershock forecast service)
-  validation/       the make validate-* gates (eleven, listed in validation/registry.py)
+  validation/       the make validate-* gates (thirteen, listed in validation/registry.py)
   reporting/        figures for reports/*.md, drawn only from committed evidence
   commands/         one typer sub-application per CLI noun
   cli.py            `rupture ...`
