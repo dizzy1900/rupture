@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from rupture.adapters._files import TrackedDestinationError
+from rupture.adapters._files import TrackedDestinationError, require_untracked
 from rupture.adapters._http import FetchError, RawPayload
 from rupture.adapters.catalogs import earthquakenpp as enpp
 from rupture.adapters.fixtures import load_fixture_dir
@@ -312,6 +312,15 @@ def test_nothing_is_downloaded_where_git_does_not_ignore_it(
     (tmp_path / ".gitignore").write_text("/data/raw/**\n!/data/raw/**/\n")
     enpp.download(spec, tmp_path, say=lambda _: None)
     assert fetched == [spec.url]
+
+
+def test_a_destination_is_refused_when_git_cannot_be_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / ".git").mkdir()
+    monkeypatch.setenv("PATH", str(tmp_path / "no-git-here"))
+    with pytest.raises(TrackedDestinationError, match="not ignored by git"):
+        require_untracked(tmp_path / "rows.csv")
 
 
 def test_a_download_that_differs_is_reported_with_both_digests_and_counts(

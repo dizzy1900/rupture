@@ -431,7 +431,7 @@ def download(spec: EarthquakeNppDataset, root: Path, *, say: Callable[[str], Non
     there is verified, not fetched again.
     """
     path = root / LOCAL_DIR / spec.path
-    require_untracked(path, path.with_name(f"{path.name}.partial"))
+    require_untracked(path)
     say(f"{spec.name}: {spec.url}")
     say(f"  download size: about {spec.size_bytes / 1e6:.1f} MB, {spec.n_rows} rows")
     say(f"  terms: {spec.licence}")
