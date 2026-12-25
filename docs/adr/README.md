@@ -66,7 +66,7 @@ claimed by a parallel worktree on catalogue vintages.
 | [0053](0053-rupture-targets-earthquake-prediction.md) | Rupture targets earthquake prediction: what was removed, what was kept, and what would make it the wrong call | accepted |
 | [0054](0054-latency-aware-observation-sources.md) | Observation sources are latency-aware: `available_as_of(t)`, not `before(t)` | accepted |
 | [0055](0055-hypothesis-sum-type-and-scorer-registry.md) | A hypothesis is a sum type, and every arm has a registered scorer | accepted |
-| [0056](0056-preregistration-by-git-ancestry.md) | Pre-registration is enforced mechanically, by git ancestry | accepted |
+| [0056](0056-preregistration-by-git-ancestry.md) | Pre-registration is enforced mechanically, by git ancestry | accepted (amended 2026-12-24) |
 | [0057](0057-prospective-open-benchmark.md) | A continuously-running prospective open benchmark | proposed |
 | [0058](0058-evidence-status-vocabulary.md) | The evidence-status vocabulary, and the `negative-result` category it was missing | accepted |
 | [0059](0059-reference-baseline-set.md) | The reference baseline set, and ETAS-I for any sub-completeness claim | accepted |
