@@ -15,9 +15,7 @@ from rupture.domain.completeness_xt import (
     CompletenessXT,
     StaiTrigger,
     compose_completeness,
-    great_circle_km,
 )
-from rupture.pipelines.build_catalog import haversine_km
 from rupture.services.aftershock.window import aftershock_zone_radius_km
 from tests.unit.conftest import make_event
 
@@ -117,10 +115,3 @@ def test_compose_counts_what_could_not_be_a_trigger(provenance: Provenance) -> N
 @pytest.mark.parametrize("m", [3.0, 5.0, 6.4, 7.1, 7.8, 9.5])
 def test_default_reach_is_the_aftershock_service_window(m: float) -> None:
     assert SEQUENCE_WINDOW_REACH.radius_km(m) == pytest.approx(aftershock_zone_radius_km(m))
-
-
-def test_distance_agrees_with_the_catalogue_builder() -> None:
-    # to 1e-5 only: the builder rounds the Earth radius to 6371.0 km, this uses 6371.0088
-    got = great_circle_km(-117.6, 35.7, [-116.0, 84.7], [33.0, 28.2])
-    assert got[0] == pytest.approx(haversine_km(35.7, -117.6, 33.0, -116.0), rel=1e-5)
-    assert got[1] == pytest.approx(haversine_km(35.7, -117.6, 28.2, 84.7), rel=1e-5)

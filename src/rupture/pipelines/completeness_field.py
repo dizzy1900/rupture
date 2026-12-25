@@ -52,7 +52,7 @@ from rupture.domain.completeness_field import (
     CompletenessField,
     UnknownMcReason,
 )
-from rupture.domain.completeness_xt import great_circle_km
+from rupture.domain.geodesy import great_circle_km
 from rupture.pipelines.completeness import (
     LOG10_E,
     MAXC_CORRECTION,

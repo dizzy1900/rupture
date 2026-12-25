@@ -48,32 +48,19 @@ from collections.abc import Iterable
 from datetime import datetime
 
 import numpy as np
-import numpy.typing as npt
 from pydantic import Field, model_validator
 
 from rupture.domain.common import RuptureModel, UTCDatetime
 from rupture.domain.completeness import HELMSTETTER_2006, StaiCoefficients
 from rupture.domain.completeness_field import CompletenessCell, CompletenessField
 from rupture.domain.event import Event, EventType
+from rupture.domain.geodesy import great_circle_km
 
-EARTH_RADIUS_KM = 6371.0088  # IUGG mean radius, as elsewhere in the tree
 SECONDS_PER_DAY = 86_400.0
 
 
 class CompletenessLeakageError(ValueError):
     """A completeness field was asked about an instant its own estimation window reaches past."""
-
-
-def great_circle_km(
-    lon0: float, lat0: float, lons: npt.ArrayLike, lats: npt.ArrayLike
-) -> npt.NDArray[np.float64]:
-    """Haversine distance in km from ``(lon0, lat0)`` to each ``(lon, lat)``, on a sphere."""
-    phi0 = np.radians(lat0)
-    phi = np.radians(np.asarray(lats, dtype=np.float64))
-    dlam = np.radians(np.asarray(lons, dtype=np.float64) - lon0)
-    a = np.sin((phi - phi0) / 2.0) ** 2 + np.cos(phi0) * np.cos(phi) * np.sin(dlam / 2.0) ** 2
-    out: npt.NDArray[np.float64] = 2.0 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0)))
-    return out
 
 
 class SpatialReach(RuptureModel):
