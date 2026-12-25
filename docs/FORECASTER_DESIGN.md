@@ -95,6 +95,7 @@ period.
 | A fit across the cutoff manufactures +0.31 to +2.16 nats/event of apparent skill | `CLAUDE.md`, challenger report | [repo] |
 | ETAS-I here is a declared Mc(t) curve (Helmstetter et al. 2006 coefficients) passed to the pinned package's variable-completeness inversion. It is **not** the rate-dependent detection model of Mizrahi et al. (2021) | ADR-0066 | [repo] |
 | On the 1,425-event California fixture, ETAS-I moves b from 0.869 to 1.012. From the same table, α/β (α = a − ργ) moves from 0.64 to 0.78 | ADR-0066 table; ratio is [arith] | [repo] / [arith] |
+| This repository's own California fit, plain ETAS at constant Mc 2.7 on 55,828 events from 1976 to 2022: a = 1.8227, γ = 1.5036, ρ = 0.6419, β = 2.1374, so α = 0.858 and α/β = 0.40, at branching ratio 0.953. It was fitted across the calendar cut of § 8.1, so it is context only and never an input to a gate | `ETAS_BASELINE.md` § Published fits; ratio is [arith] | [repo] / [arith] |
 | ETAS-I can issue forecasts with source weight ξ+1 = exp((β−α)Δ). Its likelihood is refused: the recorded-source substitute under-counts the compensator, ratio 0.9939 ± 0.0003 on synthetic catalogues with 15.9 % of events missed | proposed ADR-0073, worktree `rupture-wt-etasi` (uncommitted edits; not merged) | [repo] |
 | Simulated rates have infinite variance at the fitted parameters (α ≥ β/2, no magnitude cap) | same | [repo] |
 | At Mc 4.3 the curve stays raised for about an hour after an M7.8; at Mc 2.5, about 12 days. ETAS and ETAS-I are nearly one model on the sparse regions | same | [repo] |
@@ -103,7 +104,7 @@ period.
 | Effective 30-day windows over **all** validation events: ComCat_25 58.7 of 110, SCEDC_20 15.8 of 110, WHITE_06 30.3 of 37 | same, `kish` | [repo] |
 | SCEDC_20/25/30 are one file at three cuts. 85 % of SCEDC_25 events (1985–2006) match a ComCat_25 event. QTM (SanJac_10, SaltonSea_10) carries no licence statement that was found | `DENSE_BENCHMARK.md` §§ 2, 4 | [repo] |
 | ComCat_25's validation period (1998–2007) holds 24 independent M ≥ 5 sequences and 2 at M ≥ 6; training plus validation hold 113 and 20 | same file, `sequences`, rule 100 km / 30 d | [repo] |
-| Several figures above describe data at or after 2007-01-01: SCEDC_20's published validation period is 2005–2014, and every WHITE_06 development event is from 2009–2017. They were counted, not modelled. Under the calendar cut of § 8.1 **none of them is used for a gate, a threshold or a planning figure below**; § 16.3 records the exposure | `DENSE_BENCHMARK.md` § 1; this document | [repo] |
+| Several figures above describe data at or after 2007-01-01: SCEDC_20's published validation period is 2005–2014, and every WHITE_06 development event is from 2009–2017. They were counted, not modelled, and under the calendar cut of § 8.1 **none of those counts is used for a gate, a threshold or a planning figure below**. The fitted exponents are different: this repository's California fit and the published ones both run past the cut, and §§ 3.1 and 8.3 plan on the published ones. § 16.3 records every exposure | `DENSE_BENCHMARK.md` § 1; `ETAS_BASELINE.md` | [repo] |
 
 One further check was made by reading, because all three designs named it as blocking. In the
 pinned `etas` 3.0.0 at commit `097f08b6`, every line of `inversion.py` that uses `zeta_plus_1`
@@ -199,9 +200,12 @@ a quarter higher, a matter of magnitude cap and bin width that changes no conclu
 
 Every entry is an upper limit under known parentage, before subtracting what ETAS-I already tracks
 through secondary triggering and what a simple adaptive correction tracks (§ 4.3). **The planning
-base case is the top three rows**, the only published fits to decades of Californian data that
-were opened: there the ceiling on learnable parents is 0.014–0.022, at or below the 0.02 relevance
-threshold before anything is subtracted. The 0.78 rows come from a 1,425-event, two-year fixture
+base case is the top three rows**: there the ceiling on learnable parents is 0.014–0.022, at or
+near the 0.02 relevance threshold before anything is subtracted. This repository's own plain-ETAS
+fit to California (§ 1.1) gives α/β = 0.40 at branching ratio 0.953, a ceiling of 0.013 [arith]. It
+is consistent with them and not independent of them: the same `etas` package, largely the same
+earthquakes. All four fits include earthquakes after 2007-01-01, so they are planning context and
+no gate reads them. The 0.78 rows come from a 1,425-event, two-year fixture
 dominated by Ridgecrest, whose fit has a branching ratio of 0.968 [repo: ADR-0066]. The first
 version leaned on them; they are an outlier. Which row ComCat_25 at Mc 2.5 with a training-fitted
 curve sits on is **untested**, and the published evidence is not unanimous (§ 16, rebuttal 1).
@@ -1356,9 +1360,8 @@ beyond permission to continue.
 Nothing under `experiments/` was created. The block below has open fields and would not pass
 `validate-prereg`. Under ADR-0056 decision 6 any registration on this benchmark is **weak**: the
 data is public, predates every possible registration, and its test period contains two of the most
-studied sequences in California. § 16 records one further weakness specific to this repository:
-counts and completeness diagnostics for 2007–2017 have already been computed from SCEDC and
-WHITE_06.
+studied sequences in California. It is weaker still here, because this repository has already
+fitted ETAS across the whole test period and scored forecasts on Ridgecrest (§ 16.3).
 
 ```yaml
 # ============================================================================================
@@ -1387,12 +1390,22 @@ lead_time: 0d
 horizon: 1d                                                # issued 00:00 UTC daily
 calendar_cut: >-
   2007-01-01T00:00:00Z across every Californian catalogue. No fit, score, oracle, curve check,
-  hyperparameter choice or gate used any event at or after it before this file's commit. Known
-  exposure, recorded in FORECASTER_DESIGN.md section 16: event counts, effective-window counts and
-  completeness recovery ratios for SCEDC 2005-2014 and WHITE_06 2009-2017 were computed in the
-  dense-benchmark analysis; no model was fitted or scored on them. Separately, ADR-0074
-  fitted and scored completeness models, not forecasts, on ComCat California 2017 and on the first
-  14 days of Ridgecrest 2019. Nothing from that work may choose or accept anything here.
+  hyperparameter choice or gate of this experiment used any event at or after it before this
+  file's commit. The repository had already used later Californian data, as recorded in
+  FORECASTER_DESIGN.md section 16.3:
+  (1) plain ETAS was fitted to California 1976-2022, across this whole test period, and its
+  parameters and branching ratio were published (docs/ETAS_BASELINE.md); six 30-day windows of
+  January to June 2022 were scored from it (docs/BASELINE_RESULTS.md);
+  (2) ADR-0066 fitted ETAS and ETAS-I to California 2018-2019 with Ridgecrest inside the window;
+  (3) ETAS forecasts and alarm sets were scored on six 30-day Californian windows from 2019-07-01,
+  the first of which contains Ridgecrest (RELEASE_STATUS.md), and test fixtures of two other
+  models were fitted to the same 2018-2019 slice;
+  (4) the published California exponents this design was planned on come from fits to 1970-2019;
+  (5) event counts, effective-window counts and completeness ratios for SCEDC to 2014 and WHITE_06
+  2009-2017 were computed in the dense-benchmark analysis, with no model fitted or scored;
+  (6) ADR-0074 fitted and scored completeness models, not forecasts, on ComCat California 2017 and
+  on the first 14 days of Ridgecrest 2019.
+  Nothing from any of these may choose, start, bound or accept anything here.
 scoring_rule: >-
   Paired recorded-event log-score gain per target event on the domain m >= Mc(t), pooled over
   30-day windows, compensator differences included (FORECASTER_DESIGN.md section 5.5). The
@@ -1670,6 +1683,24 @@ registration where the effect is largest — holds more strongly at the larger f
 
 ### 16.3 What has already been seen past the cut
 
+- **By this repository's California baseline.** The largest exposure, and one this record left out
+  until 2026-12-25. `ETAS_BASELINE.md` publishes plain ETAS fitted to 55,828 Californian events from
+  1976 to 2022-01-01: every parameter, the log-likelihood and the branching ratio of 0.953. That fit
+  spans the entire ComCat_25 test period. `BASELINE_RESULTS.md` publishes six 30-day windows scored
+  from it, issued from 2022-01-01 to 2022-05-31, after the test period ends.
+- **By the ETAS-I work.** ADR-0066 fitted ETAS and ETAS-I to 1,425 Californian events of 2018–2019,
+  with the training cutoff chosen so that Ridgecrest lies inside the window, and published both
+  parameter sets.
+- **By the 2018–2019 California fixture.** `RELEASE_STATUS.md` records plain ETAS fitted at
+  2019-07-01, refitted without revised records, and ETAS forecasts and alarm sets scored on six
+  30-day windows from that date. The first window contains Ridgecrest and 123 of the 130 targets.
+  The committed neural-point-process test fixture was fitted at the same cutoff, and unit tests fit
+  the one-neuron comparator to Ridgecrest after the M7.1 (`reports/MODEL_CARD_one_neuron.md`).
+- **By the published exponents.** Mizrahi et al.'s California parameters, the planning base case of
+  §§ 3.1 and 8.3, come from a 1970–2019 fit, so they were estimated partly on test-period
+  earthquakes. They are the reason the S2 ceiling gate exists. The 0.02 relevance threshold was also
+  first justified by a gain from the same paper (0.027 nats per event, § 1.2); it now stands as a
+  decision value (§ 8.3) and its number did not change.
 - **By the dense-benchmark analysis** (`rupture-wt-dense`, untracked there): event counts,
   effective-window counts, raised-episode counts, sequence counts and completeness recovery
   ratios over SCEDC's 1985–2014, WHITE_06's 2009–2017 and the two QTM sets' 2009–2016. No model
@@ -1684,5 +1715,8 @@ registration where the effect is largest — holds more strongly at the larger f
 - **By everyone**: El Mayor–Cucapah and Ridgecrest are among the most studied sequences in
   California. No registration on this test period can show blindness, and the draft says so.
 
-None of those figures is used for a gate, a threshold or a planning number in this version. They
-stay in § 1.1, marked, because deleting them would hide the exposure.
+The event, window and sequence counts, the completeness figures, and the 2019 and 2022 scores are
+used for no gate, threshold or planning number. **The fitted exponents are used for planning**: §§ 3.1
+and 8.3 state the expected ceiling and power at values estimated partly with post-cut data. The S2
+gate that acts on the ceiling reads only E2's own fit to 1981–1998. All of these figures stay in the
+document, marked, because deleting them would hide the exposure.
