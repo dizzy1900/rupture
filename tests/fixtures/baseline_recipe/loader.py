@@ -1,4 +1,9 @@
-"""Test-only loader: the committed Nepal and Türkiye slices (1976-2021) as domain catalogues."""
+"""Test-only loader: the local Nepal and Türkiye slices (1976-2021) as domain catalogues.
+
+The rows are not in the repository. Most are the ISC's, whose terms (free for research with
+attribution) do not clearly allow redistribution, so tests that need them skip and say so.
+``provenance.json`` keeps their digests and counts.
+"""
 
 from __future__ import annotations
 
@@ -7,18 +12,32 @@ import json
 from functools import cache
 from pathlib import Path
 
-from rupture.domain import Catalog, Event, MagnitudeRecord, MagnitudeType, Provenance, Region
+import pytest
+
+from rupture.domain import (
+    Catalog,
+    Event,
+    MagnitudeRecord,
+    MagnitudeType,
+    Provenance,
+    Region,
+    sha256_hex,
+)
 from rupture.pipelines.io import load_region
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
+RAW = REPO / "data" / "raw" / "baseline_recipe"
 PUBLISHED_MC = {"nepal-himalaya": 4.4, "turkiye-eaf": 4.3}
 
 
 @cache
 def load(region_id: str) -> tuple[Catalog, Region]:
     record = json.loads((HERE / "provenance.json").read_text(encoding="utf-8"))
-    path = HERE / f"{region_id}-1976-2021.csv"
+    path = RAW / f"{region_id}-1976-2021.csv"
+    if not path.is_file():
+        pytest.skip(f"{path.name} is not in the repository; to run this check: {record['command']}")
+    assert sha256_hex(path.read_bytes()) == record["files"][path.name]["sha256"], path
     provenance = Provenance(
         source=record["source"],
         source_url=None,

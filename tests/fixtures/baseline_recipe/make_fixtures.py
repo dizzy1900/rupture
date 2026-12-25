@@ -1,8 +1,9 @@
-"""Re-cut the baseline-recipe fixtures from built catalogues. Real events, never synthesised.
+"""Cut the baseline-recipe slices from built catalogues. Real events, never synthesised.
 
 ``python -m tests.fixtures.baseline_recipe.make_fixtures <catalogs-dir>``, where ``<catalogs-dir>``
 holds the output of ``rupture catalog build`` for the two regions. Every event with a homogenised
-Mw before 2022-01-01 is kept; the published test period is not written.
+Mw before 2022-01-01 is kept; the published test period is not written. The rows go to the
+git-ignored ``data/raw/baseline_recipe/`` and stay there; ``provenance.json`` here records what was cut.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from pathlib import Path
 from rupture.pipelines.io import load_catalog
 
 HERE = Path(__file__).resolve().parent
+RAW = HERE.parents[2] / "data" / "raw" / "baseline_recipe"
 REGIONS = ("nepal-himalaya", "turkiye-eaf")
 END = datetime(2022, 1, 1, tzinfo=UTC)
 COLUMNS = (
@@ -27,12 +29,13 @@ COLUMNS = (
 
 def main(catalogs: Path) -> None:
     files = {}
+    RAW.mkdir(parents=True, exist_ok=True)
     for region in REGIONS:
         source = catalogs / region
         catalog = load_catalog(source)
         events = [e for e in catalog.before(END).events if e.mw is not None]
         events.sort(key=lambda e: (e.origin_time, e.id))
-        path = HERE / f"{region}-1976-2021.csv"
+        path = RAW / f"{region}-1976-2021.csv"
         with path.open("w", encoding="utf-8", newline="") as handle:
             out = csv.writer(handle, lineterminator="\n")
             out.writerow(COLUMNS)

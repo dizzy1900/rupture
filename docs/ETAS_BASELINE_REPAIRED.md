@@ -2,8 +2,8 @@
 
 A second, named way to configure the Nepal and Türkiye ETAS fits. It repairs three faults in the
 published configuration ([ADR-0084](adr/0084-era-aligned-baseline-recipe.md), proposed). The published fits, their
-numbers and the defaults are unchanged. Rule and pass marks were committed in `54d6a9d`, before the
-first refit in `0f5a889`; the marks are an
+numbers and the defaults are unchanged. Rule and pass marks were committed in `8817415`, before the
+first refit in `c02c176`; the marks are an
 [unregistered draft](../experiments/_drafts/repaired-baseline-exploratory.md).
 
 **In short**

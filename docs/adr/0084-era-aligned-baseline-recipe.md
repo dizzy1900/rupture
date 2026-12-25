@@ -102,7 +102,7 @@ to the background map is untested beyond one sequence.
   after 2022: how many events have an Mw, the latest origin time and the counts by conversion type.
   None of that enters the rule.
 - The commit order does not show that the rule preceded its real answers. It was run on the real
-  catalogues about two hours before `54d6a9d`. The sweep below is the better evidence.
+  catalogues about two hours before `8817415`. The sweep below is the better evidence.
 - Completeness still varies inside an era, most of all in the hours after a large event. ETAS-I
   (ADR-0066, ADR-0073) is the tool for that.
 - One T0 per region. On SYNTHETIC catalogues with a second, milder step the rule stopped at the
