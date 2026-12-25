@@ -255,6 +255,11 @@ finds no acceleration, and bounds any Tohoku preslip below 5 × 10¹⁸ Nm (~Mw 
 status: negative result, and by the audit's assessment one of the most trustworthy entries in the
 whole bibliography.*
 
+> **Correction, 2026-12-24.** The 80–95 % is the share of a synthetic stacked signal left after the
+> correction, not a recovery rate in real noise. Kahramanmaraş 2023 and Noto 2024 are already in the
+> authors' extended stack, so a held-out test has to start after 2024-01-01. See track T4 in
+> `docs/ROADMAP.md`.
+
 Note the shape of that last result, because it is the template for every negative result Rupture
 publishes: not "we saw nothing" but "anything there was smaller than this number".
 
