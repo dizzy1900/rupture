@@ -295,9 +295,10 @@ showed the earlier generation failed. That gap is a well-scoped opening, not a c
 temporal information gains over USGS forecasts for the Ridgecrest and Puerto Rico sequences and that
 generative neural point processes underperform in catalogue-based evaluation.
 
-**Open code and data.** EarthquakeNPP (MIT) — datasets, splits, ETAS baseline and five model
-wrappers. RECAST is under a **UC Santa Cruz Noncommercial licence**: reimplement, do not vendor.
-FusionEarthquake has **no licence at all** (§ 9.7).
+**Open code and data.** EarthquakeNPP (code MIT) — splits, ETAS baseline, five model wrappers, and
+datasets that carry their own terms (`DENSE_BENCHMARK.md` § 2). RECAST is under a **UC Santa Cruz
+Noncommercial licence**: reimplement, do not vendor. FusionEarthquake has **no licence at all**
+(§ 9.7).
 
 **Status.** `rebutted` for off-the-shelf neural point processes; `contested`, leaning promising, for
 magnitude-marked long-memory hybrids. The decisive experiment is cheap and nobody has run it: score
@@ -476,6 +477,28 @@ group has replicated the positive result.
 > the existence of such a phase. The reply also enlarges the stack to 109 earthquakes and 5,015
 > stations, through 2024-01-01.
 
+> **Note, 2026-12-24.** Further points from the same reply, each read in its text:
+>
+> - Its first page gives 31 December 2024 as the publication date, in volume 3(2) of 2024. Crossref
+>   dates it 2 January 2025.
+> - The authors allow that common-mode noise may explain part of the signal, but say the rest cannot be
+>   smaller than about Mw 5.6 (the full signal is Mw 6.3).
+> - They withdraw one 2023 interpretation: the oscillation in the day before Tohoku is not unusual, and
+>   they now attribute it to noise shared by the network.
+> - The general shape of the stack survives removing any single event. Removing the three heaviest, which
+>   weakens it strongly, also removes 39.3 % of the expected signal.
+> - Two noise tests use r, the last point of the stack's moving average over its earlier maximum, and n,
+>   the number of steadily rising points at its end. The 2023 test, on random time windows, gives r at
+>   or above the published 1.82 in 0.3 % of stacks, and r with n ≥ 23 in 0.03 %. A second test, with
+>   100,000 phase-shuffled stacks, gives 0.2 % and 0.02 %.
+>
+> The random-window rates should be rebuilt before they are reused. In the authors' `make_test_1.py`
+> (Zenodo 8064086) the per-station array is created once per earthquake, so a station missing from one
+> window appears to keep its values from an earlier one. The script was read, not run, and the size of
+> the effect is unknown. The phase-shuffled test does not use that array.
+>
+> The critics' 2024 post counts 110 events in the enlarged stack, not 109. The reason is not known.
+
 **Net position:** unresolved, leaning negative. It is also the single most tractable open dispute in
 precursor science, because **both sides released full code and data** and four new M 7.5+ events
 (Kahramanmaraş 2023, Noto 2024, Hyuga-nada 2024, Kamchatka 2025 M 8.8, Myanmar 2025 M 7.7) are
@@ -487,6 +510,15 @@ station density. Nobody has published one.
 > list (Zenodo record 11198744, file `scardec_2000_2024.txt`), so they are not out of sample. Of the
 > five events named (not four), only Hyuga-nada 2024 (Mw 7.1 in ComCat, not M 7.5+), Myanmar 2025
 > and Kamchatka 2025 come after that list ends on 2024-01-01.
+
+> **Note, 2026-12-24.** Of those three only Hyuga-nada 2024 has many stations: 449 listed five-minute
+> stations within 500 km, against 7 for Myanmar 2025 and 8 for Kamchatka 2025. A power calculation with
+> SYNTHETIC precursors in two quiet years of real noise finds that the events since 2024-01-01 would
+> give a 95 % upper bound of about Mw 6.2 to 6.3 if there is no precursor, but would detect the published
+> size only 3 to 22 % of the time at a 1 % false-alarm rate. It is a draft, not registered and not
+> reviewed by a geodesist: [GNSS_PRECURSOR_PROTOCOL.md](GNSS_PRECURSOR_PROTOCOL.md). It covers one stack
+> and one time shape, and is not the injection-recovery curve against lead time and station density
+> described above.
 
 **What geodesy does show.** Weeks-to-months-scale slow slip before *some* subduction earthquakes is
 not disputed: Tohoku 2011 (Kato et al. 2012, Science; Ito et al. 2013) [`replicated`], Iquique 2014
@@ -544,6 +576,15 @@ Second — and this is the architectural point — **a model trained on catalogu
 do this**: the predictive energy build-up lies below the tremor-catalogue detection threshold and
 appears only in continuous-signal features.
 
+> **Correction, 2026-12-24.** The 0.56 was not found in the article's text; the figures and
+> supplement were not read [`unverified`]. The result was not scored against a recurrence clock. A
+> clock alone reaches a median correlation of 0.93 with time to the next onset, for a cycle with CV
+> 0.14 (SYNTHETIC, [SLOW_SLIP_FEASIBILITY.md](SLOW_SLIP_FEASIBILITY.md) § 4.5).
+>
+> The 100-day rise is a stack over training and test cycles together, on 90-day trailing means. The
+> authors chose tremor logs over GPS because smoothing GPS can misplace onsets by days to weeks and
+> flatter the result.
+
 Earlier in the same line, Rouet-Leduc et al. (2019, Nature Geoscience 12:75–79) [`single-study`]
 showed a random forest on 40 Hz continuous data estimating GPS-derived plate displacement rate on
 Vancouver Island at correlation above 0.6 for 60-day windows — a *nowcast* of the present state, not
@@ -559,6 +600,12 @@ be rejected. Keane, Veveakis & Poulet (2026, arXiv:2608.30861) [`single-study`, 
 14.0; it was four days old at survey, is unreviewed, its repository carries no licence, and it must
 not be load-bearing for anything.
 
+> **Correction, 2026-12-24.** Read the first tag as [`single-study`]. The 2–65 days are the envelope
+> of bounds over 13 segments for slip rate after a causal filter. Its delay is longer than the
+> horizon, and the authors say the approach cannot be used in real time. They cannot tell the
+> unfiltered series from a linear stochastic process, and they say a stochastic approach remains the
+> best tool at longer range. The bound does not support rejecting a claim.
+
 **And the base-rate problem.** Dascher-Cousineau & Bürgmann (2024, Science Advances,
 doi 10.1126/sciadv.ado2191) [`single-study`] examined three decades of circum-Pacific slow slip and
 found earthquake rates rise **only up to about 3×** during slow-slip events and relax quickly. Most
@@ -573,12 +620,29 @@ with roughly two-day latency, explicitly positioned as a base for prospective fo
 Costantino's detectors supply independent event catalogues. A forecaster can now be scored against
 labels it did not construct.
 
+> **Correction, 2026-12-24.** There is one prospective experiment, unreviewed: Gualandi, Darcy and
+> Corbi (2026, doi 10.21203/rs.3.rs-9510758/v1) [`single-study`, `preprint`]. It forecasts from slip
+> and catalogued tremor since 2024-08-01, against a renewal clock among other baselines, and two
+> northern episodes fall in its test period.
+>
+> No forecast from continuous seismic energy on an episode after 2018 was found; the search was not
+> exhaustive. Papin and Thomas (SSA 2023) [`single-study`, abstract only] examined noise power
+> before Cascadia onsets and do not name the episodes. The daily stream is run by the author of that
+> experiment, and its past is re-estimated every day. Costantino's catalogues end in September 2022.
+
 **Open code and data.** EarthScope borehole seismic and GNSS archives; PNSN tremor logs; the
 near-real-time Cascadia slip stream (open web directory, licence not stated);
 `Geolandi/labquakesde` for predictability-horizon estimation (no licence, dormant since 2023).
 
 **Status.** `single-study` throughout, with a clear and cheap prospective test available. This is the
 strongest surviving transfer path from the laboratory literature to a real fault.
+
+> **Correction, 2026-12-24.** No forecast test with enough power is available. For energy added to a
+> clock-plus-tremor model seven days ahead, 80 % power needs 29 to 46 episodes on a regular clock,
+> even if the energy precedes 95 % of onsets (SYNTHETIC). Published for 2019 to 2022-09: three near
+> the Olympic Peninsula stations, or six counting both patches (ALREADY SEEN). An audit of the
+> published result on data to 2017 is possible and has not been started
+> ([SLOW_SLIP_FEASIBILITY.md](SLOW_SLIP_FEASIBILITY.md)).
 
 ---
 
@@ -1161,6 +1225,9 @@ Cascadia slow slip is low-dimensional chaos with a predictability horizon of 2�
 Any lead-time claim should be published alongside an embedding-estimated horizon bound, and a claim
 exceeding that bound should be rejected mechanically rather than argued about.
 
+> **Correction, 2026-12-24.** The 2–65 days do not bound a real-time forecast, so they should not
+> reject a claim mechanically. See the correction in § 3.8.
+
 **One addition the thesis did not have.** Latency is the leakage class the thesis identified as
 highest-value, and the review confirms it and supplies the missing evidence: a published Nature
 Communications detection that depends on catalogue events later deleted, a testing centre that could
@@ -1293,7 +1360,7 @@ them. Maturity reflects the state at survey (2026-09-04) and should be re-checke
 |---|---|---|---|---|
 | [pyCSEP](https://github.com/cseptesting/pycsep) | library | BSD-3-Clause | v0.8.0; 66 stars, ~740 commits | mature, community standard; **repository moved from `SCECcode/pycsep`** |
 | [floatCSEP](https://github.com/cseptesting/floatcsep) | experiment runner | BSD-3-Clause | v0.5.1; ~475 commits; JOSS 2026 | young but official for new CSEP experiments |
-| [EarthquakeNPP](https://github.com/ss15859/EarthquakeNPP) | benchmark + datasets | MIT | 7 California catalogues 1971–2021, Mc 0.6–3.0, 12k–128k training events | published (TMLR 2026), single group, active; no model-plugin interface |
+| [EarthquakeNPP](https://github.com/ss15859/EarthquakeNPP) | benchmark + datasets | code MIT; data per file (`DENSE_BENCHMARK.md` § 2) | 7 California catalogues 1971–2021, Mc 0.6–3.0, 12k–128k training events | published (TMLR 2026), single group, active; no model-plugin interface |
 | [lmizrahi/etas](https://github.com/lmizrahi/etas) | ETAS + ETAS-I implementation | MIT | 102 stars, 33 forks, 351 commits | mature research code; the reference ETAS in EarthquakeNPP and QuakeGen |
 | [opensha-oaf](https://github.com/opensha/opensha-oaf) | operational forecast code | CC0-1.0 | 659 commits; operational since Aug 2018 | production at USGS |
 | [CSEP California next-day benchmark](https://zenodo.org/records/15076187) | forecast archive | CC BY 4.0 | 56.4 GB; 25 models; >50,000 daily forecasts; 571 M ≥ 3.95 targets, 2007–2018 | published (Scientific Data 12:1501) |
@@ -1379,6 +1446,17 @@ them. Maturity reflects the state at survey (2026-09-04) and should be re-checke
 > serves final 5-minute positions for GEONET-coded stations (`J` and three digits). Its lists of
 > rapid solutions, checked on this date, hold none of those and only about 38 other stations in
 > Japan, counted by coordinates.
+
+> **Correction, 2026-12-24.** The Cascadia slip stream is not a ready testbed. Its author runs a
+> forecast on it, it states no licence, and the past is re-estimated every day (§ 3.8). Three assets
+> are missing from the table:
+>
+> - EarthScope MUSTANG `noise-psd`: hourly power spectra for seismic stations, 149 KB for the one
+>   station-day measured. Terms for the network used here (PB) were not checked.
+> - [Costantino et al. slow-slip catalogues](https://github.com/gcostantino/sse-cascadia), 2007 to
+>   2022-09: GPL-3.0 repository, no separate data licence seen.
+> - Seen in summaries only [`unverified`]: Perez-Silva et al. (2025) on Hikurangi, Ide and Nomura
+>   (2022) on Nankai, and Itoh, Socquet and Radiguet (2025) on tremor before slow slip.
 
 ### 9.6 Simulation, laboratory data and replication packages
 
