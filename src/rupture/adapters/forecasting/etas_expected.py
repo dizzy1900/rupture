@@ -80,6 +80,7 @@ _MAGNITUDE_NODES = 24
 _MAGNITUDE_PANEL_GAMMA = 0.75  # panel <= this / gamma
 _MAGNITUDE_TAIL_EXPONENT = 34.5  # exp(-34.5) = 1e-15 of the branching ratio is dropped
 _BESSEL_CUT = 60.0  # the mixing transform is below 1e-24 beyond this real part
+_LOG_ARGUMENT_RANGE = (math.log(1.0e-12), 300.0)  # its argument is held inside exp of this
 _VARIANCE_FLOOR_FACTOR = 80.0  # the mixing density carries exp(-40) at d / 80
 _TRANSFORM_CHECK_POINTS = (1.0e-8, 1.0e-6, 1.0e-4, 1.0e-2)  # 1 / km^2
 _SOURCE_CHUNK = 256
@@ -90,6 +91,11 @@ _MAX_EFOLDS = 30.0  # growth * horizon beyond which the mean is refused, not com
 _TALBOT_MAX = 32
 # A result that misses the tolerance is recomputed finer at most this many times in all.
 _MAX_REFINEMENTS = 3
+FROZEN_EAST_WEST_SCALE = (
+    "frozen east-west scale: from the second generation on, east-west distances use the latitude "
+    "of the observed ancestor (of the strip, for background parents), not of each parent; not in "
+    "cell_error and not covered by rtol; measured sizes in ADR-0077"
+)
 
 
 class ExpectedRateError(ValueError):
@@ -110,6 +116,10 @@ class NotForecastableError(ExpectedRateError):
 
 class ToleranceError(ExpectedRateError):
     """A numerical self-check exceeded the requested relative tolerance."""
+
+
+class NonFiniteResultError(ExpectedRateError):
+    """The calculation produced a NaN or an infinity. Raised whatever ``rtol`` is."""
 
 
 # ---------------------------------------------------------------------------- the fitted law
@@ -322,16 +332,34 @@ class TriggeringLaw:
         return out
 
     def mixing_transform(self, p: npt.ArrayLike, excess: npt.ArrayLike) -> ComplexArray:
-        """Laplace transform of :meth:`mixing_density`: ``(2/Gamma(rho)) (w/2)^rho K_rho(w)``."""
-        w = np.sqrt(2.0 * np.asarray(p, dtype=np.complex128) * self.width(excess))
-        w = np.where(np.abs(w) < 1e-12, 1e-12, w)
-        far = w.real > _BESSEL_CUT
-        safe = np.where(far, 1.0, w)
-        value = np.exp(
-            math.log(2.0) - float(gammaln(self.rho)) + self.rho * np.log(safe / 2.0) - safe
-        ) * kve(self.rho, safe)
-        out: ComplexArray = np.where(far, 0.0, value)
+        """Laplace transform of :meth:`mixing_density`: ``(2/Gamma(rho)) (w/2)^rho K_rho(w)``.
+
+        ``w = sqrt(2 p d exp(gamma x))`` is formed from its logarithm. The width alone overflows
+        for the magnitudes a fit with alpha just below beta has to be integrated over, and a
+        complex product with an infinity is NaN; the transform is zero long before that.
+        """
+        p_c = np.asarray(p, dtype=np.complex128)
+        x = np.asarray(excess, dtype=np.float64)
+        log_square = np.log(np.maximum(2.0 * np.abs(p_c), 1e-300)) + math.log(self.d)
+        modulus = np.exp(np.clip((log_square + self.gamma * x) / 2.0, *_LOG_ARGUMENT_RANGE))
+        w = modulus * np.exp(0.5j * np.angle(p_c))
+        near = w.real <= _BESSEL_CUT
+        w = w[near]
+        out: ComplexArray = np.zeros(near.shape, dtype=np.complex128)
+        out[near] = np.exp(
+            math.log(2.0) - float(gammaln(self.rho)) + self.rho * np.log(w / 2.0) - w
+        ) * kve(self.rho, w)
         return out
+
+    def transform_reach(self, p: npt.ArrayLike) -> float:
+        """Excess magnitude beyond which :meth:`mixing_transform` is zero for every ``p`` given."""
+        p_c = np.asarray(p, dtype=np.complex128)
+        size = np.abs(p_c)
+        if self.gamma <= 0.0 or not float(size.min()) > 0.0:
+            return math.inf
+        cosine = np.cos(np.angle(p_c) / 2.0)
+        log_square = 2.0 * np.log(_BESSEL_CUT / cosine) - np.log(2.0 * size * self.d)
+        return max(float(log_square.max()) / self.gamma, 0.0)
 
 
 @dataclass(frozen=True)
@@ -459,7 +487,11 @@ class BackgroundParents:
 
 @dataclass(frozen=True)
 class ExpectedDiagnostics:
-    """What has to be reported beside an expected-count grid (ADR-0077)."""
+    """What has to be reported beside an expected-count grid (ADR-0077).
+
+    The error fields measure the numerical settings only. ``not_covered_by_rtol`` names the one
+    approximation they do not see, which is usually the larger error of a single cell.
+    """
 
     n_sources: int
     horizon_days: float
@@ -481,9 +513,10 @@ class ExpectedDiagnostics:
     refinement_relative_total_change: float | None
     refinement_max_cell_change: float | None
     resolution: Resolution
+    not_covered_by_rtol: str = FROZEN_EAST_WEST_SCALE
 
-    def as_dict(self) -> dict[str, float | int | None]:
-        out: dict[str, float | int | None] = {
+    def as_dict(self) -> dict[str, float | int | str | None]:
+        out: dict[str, float | int | str | None] = {
             k: v for k, v in self.__dict__.items() if k != "resolution"
         }
         out.update(
@@ -502,7 +535,9 @@ class ExpectedCounts:
 
     ``triggered`` is the sum of the three parts. ``cell_error`` is the absolute change of each
     cell between the requested resolution and its refinement (``None`` when ``refine=False``);
-    the values returned are the refined ones, so it over-states their own error.
+    the values returned are the refined ones, so it over-states the error of the numerical
+    settings. It is **not** a bound on the total error: it does not contain the frozen east-west
+    scale (``diagnostics.not_covered_by_rtol``), which is larger in many cells.
     """
 
     triggered: FloatArray
@@ -694,6 +729,10 @@ def _branching_transform(law: TriggeringLaw, p: npt.NDArray[Any]) -> ComplexArra
     if upper is None:  # pragma: no cover - TriggeringLaw refuses this combination
         msg = "alpha >= beta with no m_max"
         raise InfiniteMeanError(msg)
+    # Beyond the transform's reach the integrand is zero. Without this the range, and the cost,
+    # grow like 1 / (beta - alpha).
+    flat = np.asarray(p, dtype=np.complex128).ravel()
+    upper = min(upper, max(law.transform_reach(flat), _MAGNITUDE_PANEL))
     panel = min(_MAGNITUDE_PANEL, _MAGNITUDE_PANEL_GAMMA / max(abs(law.gamma), 1e-9))
     n_panels = max(1, math.ceil(upper / panel))
     edges = np.linspace(0.0, upper, n_panels + 1)
@@ -703,11 +742,12 @@ def _branching_transform(law: TriggeringLaw, p: npt.NDArray[Any]) -> ComplexArra
     wx = (weights[None, :] / 2.0 * width).ravel()
     norm = 1.0 if law.x_max is None else -1.0 / math.expm1(-law.beta * law.x_max)
     wx = law.kappa0 * law.beta * norm * wx * np.exp(-delta * x)
-    flat = np.asarray(p, dtype=np.complex128).ravel()
     out = np.empty(flat.shape, dtype=np.complex128)
     chunk = 64
     for k in range(0, len(flat), chunk):
-        out[k : k + chunk] = law.mixing_transform(flat[k : k + chunk, None], x[None, :]) @ wx
+        some = flat[k : k + chunk]
+        m = int(np.searchsorted(x, law.transform_reach(some), side="right"))
+        out[k : k + chunk] = law.mixing_transform(some[:, None], x[None, :m]) @ wx[:m]
     return out.reshape(np.shape(p))
 
 
@@ -1115,6 +1155,9 @@ def expected_triggered_counts(
     instead of being returned (ADR-0077 explains why a ceiling is a registration decision and not
     a constant, and recommends ``max_horizon_branching_ratio=1``).
 
+    A result with a NaN or an infinity in it raises :class:`NonFiniteResultError` for every
+    ``rtol``, ``None`` included.
+
     What ``rtol`` does not cover is the one approximation that is not a resolution setting: from
     the second generation on, east-west distances use the scale of the observed ancestor's
     latitude, where the simulator uses each parent's own (ADR-0077 gives the measured size).
@@ -1147,6 +1190,7 @@ def expected_triggered_counts(
     final = _one_pass(problem, base)
     parts = [_on_lattice(lattice, frame, f) for f in (final.first, final.later, final.background)]
     triggered = parts[0] + parts[1] + parts[2]
+    _require_finite(triggered, final)
     used = base
     cell_error: FloatArray | None = None
     total_change: float | None = None
@@ -1159,6 +1203,7 @@ def expected_triggered_counts(
             _on_lattice(lattice, frame, f) for f in (final.first, final.later, final.background)
         ]
         triggered = parts[0] + parts[1] + parts[2]
+        _require_finite(triggered, final)
         cell_error = np.abs(triggered - before)
         total = float(triggered.sum())
         total_change = abs(total - float(before.sum())) / total if total > 0.0 else 0.0
@@ -1199,6 +1244,24 @@ def expected_triggered_counts(
         cell_error=cell_error,
         diagnostics=diagnostics,
     )
+
+
+def _require_finite(triggered: FloatArray, final: _Pass) -> None:
+    """A NaN never leaves this module: a caller that masks non-finite cells would issue zeros."""
+    values = {
+        "plane total, history": final.plane_history,
+        "plane total, background": final.plane_background,
+        "time discretisation": final.tables.time_relative_error,
+        "inversion self-check": final.tables.transform_relative_defect,
+    }
+    bad = [name for name, value in values.items() if not math.isfinite(value)]
+    n_cells = int(np.sum(~np.isfinite(triggered)))
+    if n_cells or bad:
+        msg = (
+            f"the expected-count calculation is not finite in {n_cells} of {len(triggered)} "
+            f"cells (also not finite: {bad or 'nothing else'}); nothing is returned"
+        )
+        raise NonFiniteResultError(msg)
 
 
 def _enforce(diagnostics: ExpectedDiagnostics, triggered: FloatArray, rtol: float) -> None:
