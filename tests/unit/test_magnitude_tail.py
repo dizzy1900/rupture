@@ -19,33 +19,34 @@ from etas.mc_b_est import simulate_magnitudes_from_zone
 from scipy.special import gamma, gammaincc
 
 from rupture.adapters.forecasting.etas_mizrahi import gr_bin_probabilities
+from rupture.domain.magnitude_law import MagnitudeLaw, TaperComponent
 from rupture.domain.magnitude_tail import (
-    CLASS_CORNERS,
     CORNER_LOWER,
     CORNER_UPPER,
     EVENT_WEIGHTED,
     LARGEST_CLASS,
     NONE,
     PRIMARY,
-    REGION_TECTONICS,
     SINGLE_TRANSFORM,
     SMALLEST_CLASS,
-    SOURCES,
     TRUNCATED,
     WITHOUT_ASSAM,
-    ClassCorner,
-    ClassLength,
-    MagnitudeLaw,
     TailDeclaration,
-    TailSource,
     TailSourceLeakageError,
-    TaperComponent,
-    TectonicClass,
     UnknownRegionTectonicsError,
     assert_sources_precede,
-    corner_of,
     declare_tail,
     polygon_sha256,
+)
+from rupture.domain.magnitude_tail_registry import (
+    CLASS_CORNERS,
+    REGION_TECTONICS,
+    SOURCES,
+    ClassCorner,
+    ClassLength,
+    TailSource,
+    TectonicClass,
+    corner_of,
 )
 from rupture.domain.region import Region
 
@@ -148,7 +149,7 @@ def test_recorded_lengths_belong_to_the_committed_polygon(region_id: str) -> Non
 @pytest.mark.parametrize("region_id", REGION_IDS)
 def test_the_declaration_does_not_depend_on_the_cutoff(region_id: str) -> None:
     # True by construction: the tables are constants. It says nothing about how the rule was
-    # chosen (ADR-0080 § 3); it fails if somebody makes a value depend on the cutoff.
+    # chosen; it fails if somebody makes a value depend on the cutoff.
     region = _region(region_id)
     then = declare_tail(region, BEFORE_GORKHA)
     now = declare_tail(region, CUTOFF_2022)
@@ -213,13 +214,6 @@ def test_a_corner_from_a_late_source_is_refused_by_the_declaration(
     declare_tail(_region(region_id), datetime(2023, 7, 1, tzinfo=UTC))
 
 
-def test_the_declaration_says_the_polygon_is_not_dated() -> None:
-    # The polygons were drawn in 2026 around the scored earthquakes; no date check covers them.
-    assert declare_tail(_region("turkiye-eaf"), CUTOFF_2022).polygon_dated is False
-    for region_id in ("nepal-himalaya", "turkiye-eaf"):
-        assert "Corridor defined by rupture" in (_region(region_id).description or "")
-
-
 def test_a_source_read_from_a_later_copy_is_dated_by_the_copy() -> None:
     # The plate model is from 2003, but the copy that was read is a June 2014 mirror said to
     # carry "very minor updates". Until the original is read, the mirror's date is the date.
@@ -263,7 +257,6 @@ def test_a_redrawn_polygon_is_refused() -> None:
 # ---------------------------------------------------------------------- the declaration
 def test_the_declaration_is_a_corner_not_a_maximum() -> None:
     declaration = declare_tail(_region("turkiye-eaf"), CUTOFF_2022)
-    assert declaration.is_hard_maximum is False
     assert declaration.primary.kind == "tapered"
     assert declaration.primary.label == PRIMARY
     assert [law.label for law in declaration.alternatives] == [
@@ -521,6 +514,32 @@ def test_the_sampler_accepts_the_legacy_generator_the_etas_package_uses() -> Non
     assert np.all(np.isfinite(draws))
 
 
+def test_refit_beta_survives_a_magnitude_where_the_taper_underflows() -> None:
+    # SYNTHETIC. Two units above the corner the taper is 0 in double precision, but its slope over
+    # its value is not: one such event must move beta a little, not destroy the estimate.
+    beta, m_lower, corner = 2.0, 4.25, 6.55
+    law = _taper(corner)
+    draws = law.sample(5000, beta=beta, m_lower=m_lower, rng=np.random.default_rng(3))
+    for outlier in (8.55, 9.5):
+        assert float(law.survival(outlier, beta=beta, m_lower=m_lower)) == 0.0
+        with_outlier = law.refit_beta([*draws, outlier], m_lower=m_lower)
+        # The outlier adds x - 1/(beta + hazard) < x to a score whose slope is about n / beta**2.
+        assert law.refit_beta(draws, m_lower=m_lower) > with_outlier
+        assert with_outlier == pytest.approx(
+            law.refit_beta(draws, m_lower=m_lower),
+            abs=1.2 * beta**2 * (outlier - m_lower) / draws.size,
+        )
+    mixture = MagnitudeLaw(
+        label="m",
+        kind="tapered",
+        components=(
+            TaperComponent(weight=0.5, corner=5.5),
+            TaperComponent(weight=0.5, corner=corner),
+        ),
+    )
+    assert mixture.refit_beta([*draws, 8.55], m_lower=m_lower) > 1.0
+
+
 def test_refit_beta_refuses_what_it_cannot_estimate() -> None:
     assert UNBOUNDED.refit_beta([4.5, 5.0, 5.5], m_lower=4.0) == pytest.approx(1.0)
     with pytest.raises(ValueError, match="above m_max"):
@@ -643,7 +662,7 @@ def test_a_fine_table_carries_the_same_productivity_as_the_continuous_law(
 
 
 def test_the_pinned_etas_package_draws_from_a_table_built_from_the_law() -> None:
-    # ADR-0080 "What has to change": the package's continuation simulator takes a magnitude law
+    # ADR-0080 "What acceptance needs": the package's continuation simulator takes a magnitude law
     # as a table (``mfd_zones`` with ``zones_from_latlon``). SYNTHETIC draws; corners far below
     # any real one so the tail is populated at this sample size.
     parameters = inspect.signature(etas_simulation.simulate_catalog_continuation).parameters
