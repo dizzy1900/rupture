@@ -60,6 +60,13 @@ def test_zero_experiments_passes_with_a_finding(tmp_path: Path) -> None:
     assert "no experiments registered" in result.findings
 
 
+def test_this_repositorys_registrations_pass_and_are_labelled_weak() -> None:
+    """All six vintage replays use sequences that happened years before they were registered."""
+    result = run(REPO_ROOT)
+    assert result.status is GateStatus.PASSED
+    assert sum("weak_data_predates" in f for f in result.findings) >= 6
+
+
 def test_discover_ignores_readme_and_underscore_names(tmp_path: Path) -> None:
     experiments = tmp_path / "experiments"
     experiments.mkdir()

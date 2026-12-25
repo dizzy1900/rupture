@@ -1,0 +1,228 @@
+"""The replay harness measures vintage and nothing else.
+
+The windows here are not those of any registered experiment, so running this scores none of them.
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+from typer.testing import CliRunner
+
+from rupture.commands.evaluate import app
+from rupture.commands.replay import (
+    CLOSED,
+    EXPERIMENTS,
+    SEQUENCES,
+    RegistrationError,
+    frozen_registration,
+    inputs_for,
+    plan_for,
+)
+from rupture.domain import Catalog, VintagePolicy, VintageSummary
+from rupture.pipelines.replay import (
+    SERIES,
+    Outcome,
+    ReplayPlan,
+    outcome,
+    run_replay,
+    summarise,
+    usable_block_lengths,
+)
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+class NothingIsEverRevised:
+    """Test double: today's catalogue served as if each event were final a second after it."""
+
+    source_id = "test-double-no-revision"
+
+    def __init__(self, catalog: Catalog) -> None:
+        self._catalog = catalog.model_copy(
+            update={
+                "events": tuple(
+                    e.model_copy(update={"available_time": e.origin_time + timedelta(seconds=1)})
+                    for e in catalog.events
+                )
+            }
+        )
+
+    def available_as_of(self, instant: datetime, *, policy: VintagePolicy) -> Catalog:
+        return self._catalog.as_of(instant, policy)
+
+    def vintage(self, reference_time: datetime | None = None) -> VintageSummary:
+        return self._catalog.vintage_summary(reference_time)
+
+
+@pytest.fixture(scope="module")
+def replayed() -> dict[str, dict[str, Any]]:
+    final, source, region, convert = inputs_for(ROOT, SEQUENCES["turkiye"])
+    plan = ReplayPlan(
+        fit_cutoff=datetime(2018, 4, 1, tzinfo=UTC),
+        # The magnitude 4.3 of 2018-10-10 was published later, so the two arms' inputs differ here.
+        first_issue=datetime(2018, 10, 13, tzinfo=UTC),
+        horizon=timedelta(days=180),
+        n_windows=1,
+        mc=4.3,
+        auxiliary_years=2.0,
+        n_simulations=5,
+        seeds=(1, 2),
+        evaluation_simulations=20,
+    )
+    return {
+        "unrevised": run_replay(final, NothingIsEverRevised(final), region, plan, convert),
+        "restored": run_replay(final, source, region, plan, convert),
+    }
+
+
+def test_without_revisions_the_two_arms_are_identical(
+    replayed: dict[str, dict[str, Any]],
+) -> None:
+    """If this were not exactly zero, the harness itself would be producing an effect."""
+    result = replayed["unrevised"]
+    assert result["fits"]["final"]["parameters"] == result["fits"]["as_of"]["parameters"]
+    for window in result["windows"]:
+        pooling = window["delta"]["pooling"]
+        assert pooling["log_rates"] == pooling["benchmark_log_rates"]
+        assert window["expected"]["final"] == window["expected"]["as_of"]
+        assert window["inputs"]["magnitude_differs"] == 0
+
+
+def test_restored_inputs_do_differ_and_both_arms_face_the_same_targets(
+    replayed: dict[str, dict[str, Any]],
+) -> None:
+    windows = replayed["restored"]["windows"]
+    assert any(w["inputs"]["magnitude_differs"] or w["inputs"]["only_in_final"] for w in windows)
+    for w in windows:
+        pooling = w["delta"]["pooling"]
+        assert len(pooling["log_rates"]) == len(pooling["benchmark_log_rates"]) == w["n_targets"]
+
+
+def test_missing_events_and_revised_values_add_up_to_the_delta(
+    replayed: dict[str, dict[str, Any]],
+) -> None:
+    summary = summarise(replayed["restored"], n_resamples=20)
+    parts = [summary[k]["nats_per_event"] for k in ("missing_events_delta", "revised_values_delta")]
+    assert sum(parts) == pytest.approx(summary["delta"]["nats_per_event"])
+    assert len(summary["simulation_noise"]["delta_by_seed"]) == 2
+
+
+def test_a_block_as_long_as_the_schedule_is_not_used() -> None:
+    """Its interval has zero width, which would read as excluding zero whatever the data say."""
+    assert usable_block_lengths(6, (1, 2, 3, 5, 8)) == [1, 2, 3]
+    assert usable_block_lengths(30, (1, 2, 3, 5, 8)) == [1, 2, 3, 5, 8]
+
+
+def _window(day: int, final: list[float], as_of: list[float]) -> dict[str, Any]:
+    def terms(a: list[float], b: list[float]) -> dict[str, Any]:
+        return {
+            "pooling": {
+                "log_rates": a,
+                "benchmark_log_rates": b,
+                "n_forecast": 1.0,
+                "benchmark_n_forecast": 1.0,
+            }
+        }
+
+    gain = sum(final) - sum(as_of)
+    return {
+        "issue_time": f"2020-02-{day:02d}T00:00:00+00:00",
+        "n_targets": len(final),
+        "delta_nats_by_seed": [gain - 0.2, gain + 0.2],
+        **{name: terms(final, as_of) for name in SERIES},
+        "tests": {"final": {"N": True}, "as_of": {"N": day != 1}},
+    }
+
+
+def test_summary_reports_the_outcome_and_the_seed_spread() -> None:
+    steady = [_window(d, [-1.0, -1.0], [-1.5, -1.4]) for d in range(1, 9)]
+    shown = summarise({"windows": steady}, n_resamples=200, family_size=3)
+    assert shown["delta"]["nats_per_event"] == pytest.approx(0.45)
+    assert shown["outcome"] == Outcome.EFFECT_SHOWN
+    assert shown["consistency_verdicts_flipped"] == ["2020-02-01:N"]
+    assert shown["simulation_noise"]["delta_by_seed"] == pytest.approx([0.35, 0.55])
+    assert shown["simulation_noise"]["standard_error_of_mean"] == pytest.approx(0.1)
+
+
+@pytest.mark.parametrize(
+    ("intervals", "expected"),
+    [
+        ([(0.01, 0.4), (0.02, 0.5)], Outcome.EFFECT_SHOWN),
+        ([(-0.4, -0.01), (-0.5, -0.02)], Outcome.EFFECT_SHOWN),
+        ([(-0.05, 0.04), (-0.09, 0.09)], Outcome.PRACTICALLY_NULL),
+        ([(-0.05, 0.04), (-0.05, 0.11)], Outcome.INCONCLUSIVE),
+        ([(0.01, 0.4), (-0.4, -0.01)], Outcome.INCONCLUSIVE),
+        ([(-3.284, 0.335)], Outcome.INCONCLUSIVE),
+    ],
+)
+def test_a_wide_interval_around_zero_is_not_a_null(
+    intervals: list[tuple[float, float]], expected: Outcome
+) -> None:
+    assert outcome(intervals, 0.10) is expected
+
+
+def test_the_unstable_turkiye_fit_is_flagged_and_nepals_is_not() -> None:
+    """The parameters are those of the two scored replays."""
+    flagged = {}
+    for name in ("turkiye", "nepal"):
+        path = ROOT / "reports" / "replay" / f"vintage-replay-etas-{name}-30d.json"
+        p = json.loads(path.read_text(encoding="utf-8"))["fits"]["final"]["parameters"]
+        flagged[name] = p["a"] - p["rho"] * p["gamma"] >= p["beta"] / 2.0
+    assert flagged == {"turkiye": True, "nepal": False}
+
+
+# ------------------------------------------------------------------ the command's refusals
+def _repo_with_registration(root: Path) -> Path:
+    def git(*args: str) -> None:
+        identity = ["-c", "user.email=t@test", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "-C", str(root), *identity, *args], check=True, capture_output=True)
+
+    path = root / "experiments" / "x" / "preregistration.yaml"
+    path.parent.mkdir(parents=True)
+    path.write_text("a: 1\n", encoding="utf-8")
+    git("init")
+    git("add", ".")
+    git("commit", "-m", "register")
+    return path
+
+
+def test_a_registration_edited_after_its_commit_is_refused(tmp_path: Path) -> None:
+    path = _repo_with_registration(tmp_path)
+    commit, sha256 = frozen_registration(tmp_path, "x")
+    assert len(commit) == 40
+    assert len(sha256) == 64
+    path.write_text("a: 2\n", encoding="utf-8")
+    with pytest.raises(RegistrationError, match="uncommitted edits"):
+        frozen_registration(tmp_path, "x")
+    identity = ["-c", "user.email=t@test", "-c", "user.name=t", "-c", "commit.gpgsign=false"]
+    subprocess.run(
+        ["git", "-C", str(tmp_path), *identity, "commit", "-am", "edit"],
+        check=True,
+        capture_output=True,
+    )
+    with pytest.raises(RegistrationError, match="edited after"):
+        frozen_registration(tmp_path, "x")
+    with pytest.raises(RegistrationError, match="exactly once"):
+        frozen_registration(tmp_path, "never-registered")
+
+
+@pytest.mark.parametrize("experiment", [*CLOSED, *EXPERIMENTS])
+def test_nothing_can_be_scored_today(experiment: str, tmp_path: Path) -> None:
+    """Closed registrations stay closed; the replacements are not registered yet."""
+    result = CliRunner().invoke(app, ["replay", "--experiment", experiment, "--out", str(tmp_path)])
+    assert result.exit_code == 1
+    assert "refusing to score" in result.output
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_replacement_windows_all_open_after_the_first_mainshock() -> None:
+    for sequence in SEQUENCES.values():
+        plan = plan_for(sequence)
+        assert timedelta(0) < plan.first_issue - sequence.first_mainshock <= timedelta(days=1)
+        assert len(plan.issues()) == 29

@@ -14,9 +14,10 @@ leakage assertion passes on all of it, because they compare ``origin_time`` and 
 **What this module can and cannot establish.** ComCat gives one vintage stamp, the time of the
 most recent change. That is enough to say *this record is not provably the record that existed at
 t*. It is not enough to reconstruct what the record said at *t*, because the event was in the
-catalogue before it was last touched, with values nobody kept. So the honest quantity here is
-**exposure** — how much of a result rests on records of unproven vintage — and not the skill
-difference, which needs archived vintages and is named as the next step in ADR-0064.
+catalogue before it was last touched, with values this stamp does not carry. So the quantity here
+is **exposure** — how much of a result rests on records of unproven vintage — and not the skill
+difference. That needs the earlier values, which ComCat stores separately and
+``adapters.catalogs.comcat_history`` restores (ADR-0072).
 """
 
 from __future__ import annotations

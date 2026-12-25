@@ -123,7 +123,7 @@ programme's own strongest counter-evidence and it is quoted here rather than bur
 
 | Proposition | Settled in favour by | Settled against by |
 |---|---|---|
-| 1. Latency leakage is material | A published table of (final-data skill − as-of skill) for ≥ 3 previously published short-term models across ≥ 2 sequences in which at least one result changes sign or loses significance at α = 0.05 | The same table with every delta inside its bootstrap interval. Then the as-of layer is a data-engineering convenience, not an evaluation requirement, and it is demoted to one |
+| 1. Latency leakage is material | A published table of (final-data skill − as-of skill) for ≥ 3 previously published short-term models across ≥ 2 sequences in which at least one result changes sign or loses significance at α = 0.05 | The same table with every delta's whole interval inside ±0.10 nats/event (amended 2026-12-24, see T1). Then the as-of layer is a data-engineering convenience, not an evaluation requirement, and it is demoted to one |
 | 2. The ML gain is a baseline artefact | Positive paired information gain per event over **ETAS-I** with a 95 % interval excluding zero on ≥ 5 of the 7 EarthquakeNPP California datasets — i.e. Rupture is wrong about proposition 2, which is the better outcome | Gains over plain ETAS fully absorbed by ETAS-I on every dataset. Publish the null; stop work on catalogue-only forecasting |
 | 3. Below-catalogue future-state information exists | Any one of: pre-registered Cascadia slow-slip onset forecasts beating an inter-event-time baseline across 3–5 successive events; a non-cascading foreshock census with geodetic transients significantly above shuffled-time nulls; out-of-sequence probe skill above ETAS nulls on ≥ 20 held-out mainshock sequences | All three failing at their stated thresholds. Then the Kīlauea negative generalises: continuous data carries present state and not future state, and the largest remaining hope closes with a number attached |
 
@@ -276,10 +276,20 @@ previously published short-term models across at least two sequences, in which *
 changes sign or loses 95 % significance**; and adoption of the as-of API — the two-timestamp
 observation type and the availability check — by pyCSEP or by a CSEP testing centre.
 
-**Failure criterion (abandon).** If the (as-of minus final) delta lies inside its bootstrap interval
-for every model and every sequence tested, latency is not a practical leakage class. Publish that,
-with the interval widths, and demote the layer from an evaluation requirement to a data-engineering
-convenience. `RESEARCH_LANDSCAPE.md` § 8 item 10 already records that this is a hypothesis and not a
+**Failure criterion (abandon).** If, for every model and every sequence tested, the *whole* bootstrap
+interval of the (final minus as-of) delta lies within ±0.10 nats per target event, latency is not a
+practical leakage class. Publish that, with the interval widths, and demote the layer from an
+evaluation requirement to a data-engineering convenience. An interval that contains zero and
+reaches past the margin is *inconclusive* and counts towards neither outcome.
+
+*Amended 2026-12-24.* The criterion used to ask only that each delta lie inside its interval, which
+a test too weak to see anything passes every time. The change was made after two replays had been
+scored, and it matters to them: Türkiye and Nepal, 30-day windows, meet the old wording and are
+inconclusive under the new one (`RELEASE_STATUS.md` § Data vintage). It makes abandoning the track
+harder, so weigh it with that in mind. One model on three sequences cannot satisfy "every model"
+under either wording.
+
+`RESEARCH_LANDSCAPE.md` § 8 item 10 already records that this is a hypothesis and not a
 finding; this criterion is what turns it into one or the other.
 
 **Horizon.** 0–9 months to the first replay table for this repository's own models; 12–18 months to
@@ -295,12 +305,15 @@ statistician for the bootstrap on paired, dependent windows.
 
 **Known risk, stated.** `ARCHITECTURE.md` § 3.3 is the honest bound: reconstruction can withhold a
 value that was not yet published, but it cannot recover a *wrong* value that was published and later
-corrected, unless the provider exposes per-event revision history. Whether ComCat, SCEDC, INGV or
-GeoNet exposes enough revision history to reconstruct a past vintage is **unresolved** — ADR-0054
-flags it and the review does not settle it. If none of them does, the retrospective half of this
-track shrinks to "vintages from the day the store starts", the store's value becomes prospective
-only, and the horizon for the external-model table moves out by however long it takes to accumulate
-snapshots. That is a real risk to the track and it is not currently priced.
+corrected, unless the provider exposes per-event revision history. **ComCat does, from March 2013**
+([ADR-0072](adr/0072-comcat-stored-history-as-a-vintage.md)): every stored origin version of an
+event, with its time, magnitude and location, deleted events included. The retrospective half of
+this track is therefore open for ComCat sequences after that date (Gorkha 2015, Ridgecrest 2019,
+Kahramanmaraş 2023) and closed for earlier ones. Three limits remain. Some versions were never
+kept. The stamp is the producer's and can run early: by more than an hour for 1.4 % of a random
+sample, and for 18 % of versions in the month after the Kahramanmaraş earthquakes. And ISC and GCMT
+serve no history at all, so a merged catalogue still cannot be rebuilt. Whether
+SCEDC, INGV or GeoNet exposes a usable history is unresolved.
 
 ### T2 — Completeness as a field: Mc(x, t) shipped with every catalogue
 
@@ -1262,11 +1275,11 @@ Stated rather than smoothed over.
    number appears in both, the landscape is authoritative, and if they ever disagree that is a defect
    to be filed rather than a judgement call for the reader.
 
-9. **The T1 reconstruction limit is not priced.** Whether any of ComCat, SCEDC, INGV or GeoNet
-   exposes enough per-event revision history to reconstruct a *past* vintage is unresolved
-   (ADR-0054). If none does, T1's retrospective half shrinks to "vintages from the day the store
-   starts" and its 12–18 month horizon for the external-model replay table is wrong by however long
-   it takes to accumulate snapshots.
+9. **The T1 reconstruction limit is known for ComCat only.** ComCat's stored history reaches back
+   to March 2013 (ADR-0072), so an external model trained on ComCat can be replayed on sequences
+   since then. A model whose published result rests on an earlier sequence, or on SCEDC, INGV,
+   GeoNet, ISC or GCMT data, cannot be, and the 12–18 month horizon for the external-model table
+   assumes three can be found that qualify. Nobody has checked that.
 
 10. **The framing question in § 1.4 is deferred rather than settled.** CLAUDE.md has decided the
     positioning and this document builds on it. ADR-0053 turns the review's objection into a

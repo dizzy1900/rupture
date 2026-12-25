@@ -82,7 +82,7 @@ def test_every_fixture_dir_has_provenance_and_matching_digests(fixtures_root: Pa
             assert f.provenance.sha256 == sha256_hex(f.content)
             assert f.provenance.source_url
             assert f.provenance.retrieved_at.tzinfo is not None
-            assert f.path.stat().st_size <= 1_100_000
+            assert f.path.stat().st_size <= 1_200_000  # the California history bundle is 1.19 MB
 
 
 def test_edited_fixture_is_refused(tmp_path: Path, fixtures_root: Path) -> None:

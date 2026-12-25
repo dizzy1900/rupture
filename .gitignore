@@ -27,6 +27,8 @@ htmlcov/
 !/reports/protocol/*/eval/
 !/reports/protocol/*/eval/schedule-*.json
 !/reports/protocol/synthetic/eval/etas-i-synthetic-check.json
+# ...and the vintage replays (ADR-0072), for the same reason.
+!/reports/replay/
 # ...and the model cards, which are documentation rather than generated output.
 # NOTE for the architect: `make clean` does `rm -rf reports`, which deletes these tracked
 # files. The hazard predates the risk layer (it already applied to reports/protocol/) but

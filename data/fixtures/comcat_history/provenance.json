@@ -1,0 +1,92 @@
+{
+  "source": "usgs-comcat-history",
+  "licence": "public-domain (USGS)",
+  "adapter_version": "0.1.0",
+  "rule": "never edited by hand; regenerate with the adapter and re-record provenance",
+  "files": {
+    "california-2018-2019.jsonl.gz": {
+      "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid={event_id}&format=geojson&includesuperseded=true",
+      "retrieved_at": "2026-12-24T19:52:41.895407+00:00",
+      "first_retrieved_at": "2026-12-24T18:35:29.132123+00:00",
+      "sha256": "31fef9c162b1a944926fb60eb5db38ab1514389772f26f04f099718e04ff09ca",
+      "size": 1193677,
+      "n_events": 4009,
+      "n_origin_versions": 17864,
+      "response_bytes_total": 465620344,
+      "query": {
+        "starttime": "2017-12-31T00:00:00",
+        "endtime": "2020-01-02T00:00:00",
+        "minmagnitude": 2.5,
+        "bbox": {
+          "min_longitude": -122.2,
+          "min_latitude": 31.8,
+          "max_longitude": -113.8,
+          "max_latitude": 37.7
+        },
+        "includedeleted": true
+      },
+      "notes": "covers tests/fixtures/forecasting (M>=3, 2018-2019) with margin"
+    },
+    "coverage-sample.jsonl.gz": {
+      "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid={event_id}&format=geojson&includesuperseded=true",
+      "retrieved_at": "2026-12-24T20:16:17.180982+00:00",
+      "first_retrieved_at": "2026-12-24T20:10:53.976430+00:00",
+      "sha256": "7f61c71a036eec12edad8ebea2c5e2b8d93ffbbcda04aebc33bd370cc0c4c4d5",
+      "size": 148908,
+      "n_events": 421,
+      "n_origin_versions": 2136,
+      "response_bytes_total": 54988871,
+      "query": {
+        "sampling": "rupture.adapters.catalogs.refresh.coverage_sample_queries"
+      },
+      "notes": "stratified random sample behind ADR-0072's coverage table"
+    },
+    "nepal-2005-2015.jsonl.gz": {
+      "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid={event_id}&format=geojson&includesuperseded=true",
+      "retrieved_at": "2026-12-24T19:00:38.066278+00:00",
+      "first_retrieved_at": "2026-12-24T18:52:23.700497+00:00",
+      "sha256": "1cd8b1df6bd9fe63b21d31027131efa3b6689085f2d9384138eb99b0e01c1cde",
+      "size": 127510,
+      "n_events": 655,
+      "n_origin_versions": 1631,
+      "response_bytes_total": 29703703,
+      "query": {
+        "starttime": "2005-01-01T00:00:00",
+        "endtime": "2015-09-30T00:00:00",
+        "minmagnitude": 3.5,
+        "bbox": {
+          "min_longitude": 79.7,
+          "min_latitude": 26.2,
+          "max_longitude": 89.3,
+          "max_latitude": 30.8
+        },
+        "includedeleted": true
+      },
+      "notes": "nepal-himalaya polygon with margin, to six 30-day windows after 2015-04-01"
+    },
+    "turkiye-2013-2023.jsonl.gz": {
+      "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid={event_id}&format=geojson&includesuperseded=true",
+      "retrieved_at": "2026-12-24T18:52:17.324667+00:00",
+      "first_retrieved_at": "2026-12-24T18:41:53.042628+00:00",
+      "sha256": "11dd6507bab4be21758be16de9d7e81e684c592492f4c9f4243404e523f69797",
+      "size": 177158,
+      "n_events": 757,
+      "n_origin_versions": 2558,
+      "response_bytes_total": 34391726,
+      "query": {
+        "starttime": "2013-01-01T00:00:00",
+        "endtime": "2023-08-02T00:00:00",
+        "minmagnitude": 3.5,
+        "bbox": {
+          "min_longitude": 35.2,
+          "min_latitude": 35.7,
+          "max_longitude": 41.8,
+          "max_latitude": 39.8
+        },
+        "includedeleted": true
+      },
+      "notes": "turkiye-eaf polygon with margin, to six 30-day windows after 2023-02-01"
+    }
+  },
+  "notes": "cut from real single-event ComCat responses with includesuperseded=true: the origin products' identifying fields and stated values, verbatim; every other product type is dropped. Each line carries its own source_url, retrieved_at and the sha256 of the full response it was cut from."
+}

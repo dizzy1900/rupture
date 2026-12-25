@@ -57,9 +57,10 @@ exposure is measured rather than asserted — **69 of the 217 events a 2019-07-0
 carry a record last modified after that cutoff, and 130 of 130 scored targets were last modified
 after the window they were scored in**, all of it passing every origin-time assertion. What moved
 when those records were dropped: a 40 % change in the forecast rate and **no test verdict**. That
-is one window and it is the first evidence either way. There is no vintaged store, the new
-assertion is not wired into the pipelines, and the skill difference cannot be computed from a
-single vintage; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Part I and
+is one window and it is the first evidence either way. ComCat's own stored versions now let past
+catalogues be restored from March 2013 on (ADR-0072), and the first two replays on them, ETAS on
+Türkiye and Nepal, are **inconclusive**. There is no vintaged store and the new assertion is not
+wired into the pipelines; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Part I and
 [RELEASE_STATUS.md](RELEASE_STATUS.md) § Data vintage.
 
 **Baselines are adversaries, not straw men,** and a null publishes an upper bound. The commonest way
