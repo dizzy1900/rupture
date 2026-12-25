@@ -1,0 +1,59 @@
+# DRAFT, NOT REGISTERED. Do not commit under experiments/<id>/ until the deterministic
+# expected-rate calculation has been reviewed and the <<...>> fields below are filled in.
+experiment_id: vintage-replay-etas-nepal-after-1d
+hypothesis: >
+  ETAS given today's catalogue scores a higher information gain per target event than the same
+  ETAS given the catalogue as ComCat held it strictly before each issue time, over 29 consecutive
+  1-day windows of the Gorkha 2015 sequence, all issued after its first mainshock.
+arm: rate_forecast
+region_id: nepal-himalaya
+magnitude_min: 4.7
+magnitude_max: 9.0
+magnitude_scale: "Mw under the strict policy (ADR-0017) from the one magnitude ComCat states"
+# The window opens at the issue time. The schema needs a positive lead, so this repeats the horizon.
+lead_time: 1d
+horizon: 1d
+scoring_rule: >
+  Primary: delta = final-arm minus as-of-arm information gain in nats per target event (Rhoades et
+  al. 2011), pooled over 29 consecutive windows of 1 day, the first issued 2015-04-26T00:00Z, the
+  first midnight after the first mainshock. No window issued before the mainshock is pooled. Both
+  arms are scored on the same targets, taken from the final catalogue. No refit after fit cutoff
+  2015-04-01. Expected rates are computed without simulation by <<method, module and version>>.
+  Intervals are the moving-block bootstrap over windows (ADR-0065), 20000 resamples, block lengths
+  1, 2, 3, 5 and 8, at the Bonferroni level for the three replays registered together (98.33
+  percent). The outcome is read off those intervals at every block length. EFFECT SHOWN: all
+  exclude zero on the same side. PRACTICALLY NULL: all lie wholly within plus or minus 0.10 nats
+  per event. INCONCLUSIVE: anything else, published with its minimum detectable delta. If all
+  exclude zero and also lie within the margin, the outcome is effect shown, reported as smaller
+  than the margin. Reported and not decisive: the same delta on the indexed clock (the later of
+  updateTime and indexTime for versions stamped from February 2021); the split of delta into
+  events missing at issue and values revised since; per window, how many missing events already
+  had an NEIC code; the 95 percent intervals; and, as a check on the rate calculation, the
+  simulated delta at ten seeds, 23 to 32, with its standard error.
+reference_baseline: >
+  The as-of arm: the same ETAS code, region and mc 4.4, fitted and conditioned only on records
+  whose stored updateTime is strictly before the instant.
+as_of: "2015-04-26T00:00:00Z"
+data_vintage: >
+  29 consecutive windows of 1 day; fit cutoff 2015-04-01; mc 4.4. Final arm: the bundle's current state.
+  As-of arm: ComCat's stored origin versions (ADR-0072), bundle nepal-2005-2015.jsonl.gz. mc 4.4 was fitted on data to August 2026, so it is hindsight; both arms share it.
+  Every version here is stamped before indexTime was live, so the second clock changes nothing and is run only as a check. All of it predates this registration, the sequence was chosen because it is known to
+  be large, and counts of targets and of missing and revised records had been seen. This
+  registration replaces vintage-replay-etas-nepal-1d, withdrawn unscored after review. Two 30-day
+  replays, Türkiye and Nepal, had been scored and seen by then. This registration is weak.
+statistical_power:
+  alpha: 0.0167
+  target_power: 0.8
+  effect: >
+    delta of 0.10 nats per event. Whether 29 windows can resolve it is unknown: it depends on how
+    much the delta varies between windows, which nobody has measured. The minimum detectable delta
+    is reported with the result. One window, 12 May 2015, holds 35 of the 69 targets. In a design simulation with no true
+    effect and equal Gaussian noise per window (sd 0.1 nats per event, 1500 schedules), these
+    intervals wrongly exclude zero in 3.7 percent of schedules, against a nominal 1.7 percent.
+failure_criterion: >
+  PRACTICALLY NULL counts against the hypothesis. INCONCLUSIVE counts for nothing and does not
+  count towards T1's abandon criterion. A negative delta whose intervals exclude zero counts
+  against the hypothesis and is reported as such. Whatever the outcome, it is about plain ETAS with
+  a constant mc on one sequence, so it cannot by itself satisfy T1's "every model" condition.
+test_data_paths:
+  - data/fixtures/comcat_history/nepal-2005-2015.jsonl.gz
