@@ -524,6 +524,10 @@ unrestricted). And GEONET data is by application. Neither is resolved.
 
 ### T5 — Beat ETAS-I, not ETAS
 
+*A design for this track is proposed, not accepted: [FORECASTER_DESIGN.md](FORECASTER_DESIGN.md). It
+argues that the success criterion below cannot be met as written and lists the decisions it needs in
+its § 13. Until those are made, the text below stands.*
+
 **The claim.** Every claimed machine-learning forecasting gain that comes from small events is a
 robustness-to-incompleteness gain measured against a baseline that was never designed for incomplete
 data. Against ETAS-I with an explicit Mc field, most of that gain will vanish — and whatever
