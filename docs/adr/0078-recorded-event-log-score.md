@@ -7,6 +7,15 @@
 - **Uses:** [ADR-0065](0065-block-bootstrap-intervals.md) (block-bootstrap intervals), [ADR-0075](0075-earthquakenpp-adapter-and-split-policy.md) (the dense benchmark and its splits)
 - **Evidence:** `docs/evidence/recorded_event_engine_checks.json`. **Every number in this ADR is SYNTHETIC unless it says otherwise**
 
+## In short
+
+- The score, its compensator and its leakage controls are built and checked on SYNTHETIC
+  catalogues. No model was fitted to real rows and no real catalogue was scored.
+- **ETAS-I scores below plain ETAS on this score**, at true parameters, on SYNTHETIC catalogues made
+  from ETAS-I's own assumptions: −0.0039 nats per target [−0.0048, −0.0030].
+- **Four of the design's gates are open**: S1(c) and S1(f) were not run, S1(e) and S2(a) were not met.
+  § The design's gates lists all of them.
+
 ## Context
 
 ADR-0073 made ETAS-I issuable and kept its likelihood refused: the exact form sums over events
@@ -16,8 +25,7 @@ comparison needs one number per model computed by one rule.
 
 This ADR defines that number, names it so that it cannot be mistaken for a likelihood, records the
 code that computes it, and reports what was measured about it on SYNTHETIC catalogues. One of
-those measurements is a negative result about ETAS-I itself, and it is stated in § The result that
-matters.
+those measurements is a negative result about ETAS-I itself (§ The result that matters).
 
 No real catalogue was scored. The only fitting done is three numbers per SYNTHETIC catalogue (two
 scales and the weight exponent) for one check; no model of record was fitted. The curve and the
@@ -111,39 +119,55 @@ It is **not**:
    the region.
 3. **E1s is built and is secondary.** It appears beside E0 and E1 in the positive control. No claim
    is to rest on it alone.
-4. **The curve and the magnitude law are injected.** The engine fits neither. It refuses a
-   catalogue whose stated levels disagree with the level function it is given, except within
-   1e-9 day of a step edge.
+4. **The curve and the magnitude law are injected, and one curve serves everything.** The engine
+   fits neither. The level function must start no later than the catalogue's first row, and the
+   engine compares it with the level stated for *every* row before the end of the window, targets or
+   not and auxiliary rows included: a level wrongly too high would silently drop a target, and a
+   wrong level on an earlier row would change its source weight. Within 1e-9 day of a fall of the
+   level a row may carry the value of either side. Where a raw curve is given, for E1s, each level must be that
+   curve snapped to the grid. The engine cannot see a curve that is wrong everywhere in the same
+   way. `rupture.pipelines.recorded_event_inputs` derives all of it from one curve and one set of
+   rows, and refuses a curve or a magnitude law fitted on rows inside the window unless the caller
+   states that the window is being fitted. A row outside the region is refused too.
 5. **Leakage is excluded by construction and asserted on bits.** A source is used only if its
-   time, in integer nanoseconds, is strictly less than the target's, so of two rows with one
-   timestamp neither is a source or a curve trigger for the other. Every pair sum is done in
-   arrays of one fixed shape, sources in blocks in time order, short blocks padded with rows that
+   time, in integer nanoseconds derived from its day, is strictly less than the target's, so of two
+   rows with one timestamp neither is a source or a curve trigger for the other. Every pair sum is
+   done in arrays of one fixed shape, sources in blocks in time order, short blocks padded with rows that
    contribute an exact zero, block sums added in sequence. No row at or after `t` can change the
    shape of an array, the position of a pair in it or the order of an addition.
 6. **One calendar, enforced in the engine.** A catalogue is either SYNTHETIC by name, with no
    calendar, or it states its origin and how far it was read. For every other dataset name, known
    or not, the engine refuses a claimed read past **1998-01-01**, a row at or after it, and a
-   scoring window that ends after it (`ReadLimitError`; no number is returned). This is the start
+   scoring window that ends after it (`ReadLimitError`; no number is returned). The SYNTHETIC label
+   is trusted; the engine cannot detect real rows given that name. The limit is the start
    of ComCat_25's validation period, applied to all Californian data because the benchmark's
-   datasets hold largely the same earthquakes. The 2007-01-01 cut is the loader's
-   (`rupture.pipelines.recorded_event_data`); moving either is a decision for its own ADR.
+   datasets hold largely the same earthquakes. The loader (`rupture.pipelines.recorded_event_data`)
+   takes the same constant from `rupture.domain.recorded_events` and adds the 2007-01-01 cut of the
+   test period. Moving either is a decision for its own ADR.
 7. **Agreement with the pinned package is a test, in a mode used for nothing else.**
    `mode="package-equivalence"` reproduces the package's conventions: its distance cut, a
    compensator over the whole plane, its region area. The exact mode has no distance cut and
    integrates each kernel over the region. The comparison runs on a SYNTHETIC catalogue, because
    the committed ADR-0066 fixture is Californian 2018–2019 and may not be read by anything that
-   tests this score.
-8. **Acceptance thresholds are constants in `checks.py`, pinned by a test.** A threshold that is
-   not met is reported as not met. Two are, below.
+   tests this score. The pinned commit predates upstream's rewrite of its variable-completeness path,
+   so it was also compared with release 4.1.0 under a raised curve
+   ([`evidence/etas_pin_regression.json`](../evidence/etas_pin_regression.json)): identical at the
+   starting parameters, and fitted parameters within 0.11 %, on three stand-in cases (two on
+   ComCat_25 rows of 1988–1989, one SYNTHETIC). The published ETAS-I fits were not rerun.
+8. **Acceptance thresholds are constants in `checks.py`, pinned by a test.** They were taken from the
+   design (`2ad30ff`) and from the specification written for this ADR, and were committed together
+   with the evidence. The history therefore does not show that they preceded the runs; only those of
+   the design can be checked against an earlier commit. A threshold that is not met is reported as
+   not met. Two are, below.
 9. **E1 is not presumed to be the stronger reference** *(proposed; the owner decides)*. On this
    score, at true parameters, on catalogues built from ETAS-I's own assumptions, E1 scores below
    E0. Until that is overturned by fitted models on real training data, a result reported against
    E1 is also reported against E0, and the comparator of record is whichever scores higher on the
    training period. See the next section.
 10. **Evaluations that outlast one command are checkpointed.** `Checkpoint` keeps partial block
-    sums on disk under a fingerprint of every input; a resumed evaluation returns the same bits as
-    an uninterrupted one, and a test asserts it.
-
+    sums on disk under a fingerprint of every input, the magnitude grid and the engine's own source
+    code included; a resumed evaluation returns the same bits as an uninterrupted one, and a test
+    asserts it.
 11. **How a gain is reported.** `G`, `G^(1)`, `G^(L)`, `L` and the calibration ratios in raised steps
     are reported together. A positive `G` with `G^(L) ≤ 0` is described as a level effect, not as
     skill at placing events. A gain is claimed only if its lower interval bound exceeds `e_q·|L|`,
@@ -178,26 +202,32 @@ against the all-source model.
 
 **Soft thinning** by a probit law of width 0.2 magnitude units around the same curve, with rows
 recorded below the curve (108,809 targets; 7.8 % of events missed; 0.079 recorded sub-curve rows
-per target):
+per target). The last column is the share of the variance that one of the 200 catalogues supplies:
 
-| Comparison | Gain, nats per target | 95 % interval |
-|---|---|---|
-| all-source over E0 | +0.0257 ± 0.0020 | [+0.0219, +0.0299] |
-| E1 over E0 | −0.0632 ± 0.0050 | [−0.0732, −0.0539] |
-| in-domain sources at unit weight, over E0 | −0.0582 ± 0.0049 | [−0.0683, −0.0492] |
-| **E1s over E0** | **−0.0028 ± 0.0006** | [−0.0041, −0.0019] |
-| E1s over E1 | +0.0604 ± 0.0050 | [+0.0509, +0.0705] |
+| Comparison | Gain, nats per target | 95 % interval | Largest single share |
+|---|---|---|---|
+| all-source over E0 | +0.0257 ± 0.0020 | [+0.0219, +0.0299] | 0.19 |
+| E1 over E0 | −0.0632 ± 0.0050 | [−0.0732, −0.0539] | 0.13 |
+| in-domain sources at unit weight, over E0 | −0.0582 ± 0.0049 | [−0.0683, −0.0492] | 0.15 |
+| **E1s over E0** | **−0.0028 ± 0.0006** | [−0.0041, −0.0019] | **0.68** |
+| E1s over E1 | +0.0604 ± 0.0050 | [+0.0509, +0.0705] | 0.14 |
 
-The sum of `W·κ` over recorded rows, over the sum of `κ` over all events, is 1.007 ± 0.006: the E1s
-weight is unbiased for productivity, as derived.
+**One catalogue (number 112) carries most of the spread of the E1s results.** Without it, E1s over E0
+is −0.0023 ± 0.0003 (recomputed from the per-catalogue results, which are not committed). The sign
+holds; the size is known to about a factor of two.
+
+The sum of `W·κ` over recorded rows, over the sum of `κ` over all events, is 1.007 ± 0.006, with 0.52
+of the variance from the same catalogue. That is consistent with the E1s weight being unbiased for
+productivity, which is what the derivation says.
 
 What these say, and only on catalogues of this kind:
 
 - **The design's stage S2(a) is not met at true parameters.** It asks that E1 beat E0 with an
   interval excluding zero and recover at least 50 % of E0's loss against the true model. E1 does
-  neither, and E1s does neither (it recovers −11 % [−16 %, −7 %]). The gate is restored unchanged;
-  it was not replaced by one E1 could pass. The design states it for *fitted* models, which this
-  work did not fit, so the design's stop rule is the owner's to apply once they are.
+  neither, and E1s does neither: its recovery is negative, roughly −5 to −15 % (−11 ± 2 %, with 0.58
+  of the variance from catalogue 112; −9 ± 1 % without it). The design states the gate for *fitted*
+  models, which this work did not fit, so the design's stop rule is the owner's to apply once they
+  are.
 - **The full source weight lowers this score; part of it raises it.** A quarter or a half of the
   exponent gains about 0.001 nats per target over E0, with intervals excluding zero. The 200
   held-out fits of § Checks put the exponent at 0.32 on average (standard deviation 0.34 across
@@ -233,14 +263,14 @@ size. It belongs to this generator and curve. It is not a correction to apply to
 
 ## Checks
 
-Thresholds were fixed before the runs. SYNTHETIC throughout.
+SYNTHETIC throughout. Decision 8 says where the thresholds come from.
 
 | Check | Threshold | Measured | Verdict |
 |---|---|---|---|
 | All-source compensator over count, 200 hard-thinned catalogues | within 0.01 of 1 and 3 standard errors | 1.0022 ± 0.0031 | met |
 | Time-rescaling residuals of the all-source intensity, KS at 0.05 | rejects in 2–9 % of catalogues | 5.5 % | met |
 | PC-1: all-source over E0 | ≥ 0.03 nats, interval excludes zero; temporal part likewise positive | +0.0917 [+0.0803, +0.1042]; +0.0075 [+0.0063, +0.0088] | met |
-| PC-2: all-source against itself halved in raised steps | within 3 standard errors and 15 % of `(c − 1 − ln c)·E[C_raised]/N` | 0.01940 ± 0.00113 against 0.02030 (−4.4 %) | met |
+| PC-2: calibration of the raised steps, read as the gain of the all-source model over itself halved there; computed from its count and compensator, no halved model is evaluated | within 3 standard errors and 15 % of `(c − 1 − ln c)·E[C_raised]/N` | 0.01940 ± 0.00113 against 0.02030 (−4.4 %) | met |
 | Complete catalogues: E0 compensator over count | within 0.01 of 1 and 3 standard errors | 1.0017 ± 0.0032 | met |
 | Complete catalogues: E1 over E0 | below zero, interval excludes zero | −0.0844 [−0.0947, −0.0750] | met |
 | Complete catalogues: E0 time-rescaling, KS at 0.05 | (reported) | 9.0 % of catalogues, the upper edge of the 2–9 % range used above | reported |
@@ -262,12 +292,31 @@ compensator. Whether that is the cause is untested.
 
 The unit tests in `tests/unit/recorded_event/` assert, on smaller seeded SYNTHETIC catalogues:
 agreement with a pair-by-pair reference that integrates every Omori interval by `scipy.quad`;
-agreement with the pinned package (below); E1 bit-identical to E0 where no level is raised; E1s
+agreement with the pinned package to 1e-8 relative in the mode of decision 7 (measured: at most
+4.3e-13 over 112 SYNTHETIC targets); E1 bit-identical to E0 where no level is raised; E1s
 equal to E1 under a hard law; the all-source model equal to E0 on a complete catalogue; window
 additivity; the scaling identity; the thinning invariances **at fixed intensities** (they say
 nothing about what a thinning error does once it also moves the weights and a fit); the refusals
-of decision 6; that the leakage check and the refinement check each fail when handed something
-that should fail.
+of decisions 4 and 6; that the leakage check and the refinement check each fail when handed
+something that should fail.
+
+The generator shares four things with the scorer: the expected offspring count, the spatial scale,
+the Omori distribution and the curve-to-level routines. The calibration checks above cannot see an
+error in any of them. The pair-by-pair reference and the package comparison can, for the first three.
+
+## The design's gates
+
+Stages S1 and S2(a) of `docs/FORECASTER_DESIGN.md` at `2ad30ff`, § 10.
+
+| Gate | Asks for | State |
+|---|---|---|
+| S1(a) | per-event log rates equal to the pinned package's to 1e-8 where no level is raised, on the ADR-0066 fixture | met on a SYNTHETIC catalogue in place of the fixture, which lies past the read limit |
+| S1(b) | doubling every quadrature order moves the score by less than 1e-4 nats per event | met: 1.9e-15 |
+| S1(c) | far-field lumping error below 1e-3 in `ln Λ` on 1,000 random targets | **open: not run.** There is no far-field path to check |
+| S1(d) | changing any event at or after `t` leaves `Λ(t)` bit-identical | met, SYNTHETIC |
+| S1(e) | fitted E1's held-out compensator within 0.005 of 1 and 3 standard errors; time-rescaling rejections in 2–9 % | **open: not met** on the first part (1.0119 ± 0.0075); met on the second (3.5 %) |
+| S1(f) | one pass on SCEDC_20's rows before the cut in under 120 s and 8 GB, with the cost per retained pair written down | **open: not run.** § Cost times ComCat_25 instead, at 277 s of processor time |
+| S2(a) | fitted E1 beats E0 and recovers at least half of E0's loss | **open: not met** at true parameters, not run on fitted models |
 
 ## What is approximate
 
@@ -310,18 +359,6 @@ The kernel mass was also checked at 200 of these source positions, 50 of them wi
 boundary of the benchmark's own polygon: largest error against brute force 8.5e-8 (limit 1e-6),
 and doubling the quadrature moves `Σκ·P` by 1.7e-12 relative (limit 1e-8).
 
-## Objections raised against the specification, and how each was settled
-
-| | Objection | Settled by |
-|---|---|---|
-| F1 | The fitted positive control could be passed by wrong weights; the design's S2(a) had been swapped for a gate E1 could pass | S2(a) is restored unchanged and reported as not met at true parameters. Shuffled and inverted weights and the exponent profile sit in the same table as E1. The engine takes any weight vector (`source_weight_override`), so the fitted controls can carry the same negative controls. The fitted gates (E1 − E0-R among them) were **not run** here |
-| F2 | Two gates named a fixture of Californian earthquakes from 2018–2019 | The package comparison runs on a SYNTHETIC catalogue. The tests live in their own directory so that the scoring `conftest.py`, which loads that fixture, is never imported. A test parses every engine module and test and fails on any reference to `tests/fixtures/forecasting`, the benchmark loader or a CSV |
-| F3, F4, F6, F7 | The curve, the magnitude law and their acceptance: tautological thinning check, no fold inside training, a width grid that stopped at its maximum, reasoning that rested on a withdrawn statistic | Not this ADR's. The engine takes the law and the curve as inputs and fits neither; `ScoreTable.with_thinning` rescoring under a perturbed law is what the out-of-fold check needs from it. The fold (fit 1981–1990, accept on 1990–1998) and the estimator are the curve track's |
-| F5 | The code guard enforced 2007 where the decision needs 1998, per dataset | Decision 6: 1998-01-01 for every dataset name that is not SYNTHETIC, at construction and at the scoring window, tested for ComCat_25, SCEDC_20, SCEDC_25, SCEDC_30, WHITE_06 and an undeclared name |
-| F8 | E1s was required and absent, and hard-thinned controls could not tell it from E1 | E1s is built. The soft-thinning arm records rows below the curve, so the two source rules select different rows and the models separate by 0.060 nats per target |
-| F9 | "A thinning error cannot create a difference" holds only at fixed intensities | The invariance tests and this ADR say "at fixed intensities". The perturbation test that re-polishes every model under a tilted law needs fits and was **not run** |
-| F10 | Finite-difference polishing would stop before convergence and decide the sign of differences of 0.001 nats | No polish was built, so no polished number exists to be wrong. Analytic gradients and the two-start convergence rule remain to be built before any fitted comparison is reported |
-
 ## What was not built
 
 - **No fit of a model**: not E0-R (E0's form fitted on this score), not polished E1 or E1s, not the
@@ -329,7 +366,9 @@ and doubling the quadrature moves `Σκ·P` by 1.7e-12 relative (limit 1e-8).
   none of the fitted controls (PC-3, PC-4, the three-way split on fitted models).
 - **No fast path.** `mode="fast"` raises. Every number comes from the exact pass, so the
   fast-against-reference check has nothing to compare.
-- **No analytic gradients.**
+- **No analytic gradients**, and so no polish of a fit. A polish by finite differences would stop
+  before convergence and could decide the sign of differences of 0.001 nats.
+- **No refit under a perturbed thinning.** Decision 11 needs it before a fitted gain is claimed.
 - **No score of any real catalogue**, in-sample or otherwise; training rows were read for § Cost
   only. The validation period, 1998–2007, was not read.
 - **The random-productivity model** is out of scope and absent.
@@ -338,11 +377,12 @@ and doubling the quadrature moves `Σκ·P` by 1.7e-12 relative (limit 1e-8).
 
 - T5 has one scoring rule for E0, E1 and E1s that cannot read past a row's own instant and cannot
   be pointed at the validation period by accident.
+- A fitted completeness curve reaches the engine by one call (`scoring_inputs`), tested on SYNTHETIC
+  rows only.
 - The reference the design calls "the incompleteness baseline" is, on this evidence, not known to
   be better than plain ETAS on the score built for it. A challenger that beats E1 alone has shown
   less than the design assumed. Decision 9 is the proposed guard.
-- Two design gates are open and reported as such: S1(e), not met as stated on small catalogues,
-  and S2(a), not met at true parameters and not yet run on fitted models.
+- Four design gates are open: S1(c), S1(e), S1(f) and S2(a). Fitted comparisons should wait for them.
 - The engine costs time on a real catalogue; see § Cost.
 
 ## Alternatives considered
@@ -356,4 +396,4 @@ and doubling the quadrature moves `Σκ·P` by 1.7e-12 relative (limit 1e-8).
   above it. It would make E1s differ from E1 where the two should agree.
 - **Per-dataset read limits.** Rejected for the reason decision 6 gives.
 - **Replace S2(a) by a gate on fitted E1 against true-parameter E1.** Rejected: shuffled and
-  inverted weights pass it (objection F1), so it measures the fit and not the model.
+  inverted weights would pass it too, so it measures the fit and not the model.

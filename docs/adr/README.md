@@ -80,3 +80,5 @@ claimed by a parallel worktree on catalogue vintages.
 | [0067](0067-ngl-gnss-observation-source.md) | NGL GNSS as the first continuous ObservationSource | accepted |
 | [0071](0071-reporting-and-adapter-family-contracts.md) | Import-linter contracts for reporting and the remaining adapter families | accepted |
 | [0073](0073-etas-i-issuance-and-likelihood.md) | ETAS-I can be issued; its likelihood is still refused, and why | proposed |
+| [0078](0078-recorded-event-log-score.md) | The recorded-event log score: what is scored where a catalogue is incomplete, and what it is not | proposed |
+| [0079](0079-magnitude-cap-and-source-weight.md) | Source weights come from a bounded magnitude law, and α ≥ β is admitted under one | proposed |

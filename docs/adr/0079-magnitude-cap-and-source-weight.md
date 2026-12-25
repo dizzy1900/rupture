@@ -8,6 +8,15 @@
 - **Related:** ADR-0080 (proposed on another branch: which magnitude tail each region gets),
   [ADR-0066](0066-etas-i.md)
 
+## In short
+
+- The source weight is computed from one declared, bounded magnitude law, and `α ≥ β` is then
+  admitted.
+- **Up to one unit above the reference magnitude the weight is confirmed by simulation** (SYNTHETIC),
+  to 0.2 % in all four arms.
+- **Beyond one unit it rests on an identity alone.** No arm is resolved there, and the one arm with
+  `α > β` came out about 3 % low, 2.8 standard errors from 1, for a reason not known.
+
 ## Context
 
 Where a catalogue is incomplete, a recorded event stands in for the ones missed around it. ADR-0073
@@ -37,8 +46,12 @@ belong to ADR-0080.
 
    the aftershocks expected from an event of any magnitude, over those carried by magnitudes that
    reach the threshold. For a capped Gutenberg-Richter law with range `D` and `u = β − α` it is
-   `(1 − e^{−uD}) / (e^{−uΔ} − e^{−uD})`, which tends to ADR-0073's factor as `D` grows.
+   `(1 − e^{−uD}) / (e^{−uΔ} − e^{−uD})`, which for `α < β` tends to
+   ADR-0073's factor as `D` grows. For `α > β` it tends to 1 instead: the largest events carry nearly
+   all the triggering, and they are recorded.
 3. **`α ≥ β` is admitted** in the recorded-event score. The weight is then finite and still above 1.
+   For sources more than one unit above the reference this rests on the identity below and not on a
+   simulation that passed. A result that depends on such sources should say so.
 4. **No clip.** The largest weight, and the share of expected triggering carried by weights above 10,
    are reported with every score. The engine's `weight_clip` is for sensitivity runs.
 5. **The gradual form**, for the secondary model that keeps every recorded row as a source, is
@@ -46,7 +59,8 @@ belong to ADR-0080.
    `k` at `t` is recorded. A yes-or-no detection law turns it into `w_l`.
 6. **A branching ratio is quoted with its magnitude law.** The fitted `k0` and `α` imply different
    ratios under different tails.
-7. **An event above the top bin is an error, not a rounding problem.** `MagnitudeLaw` refuses it. A
+7. **An event above the top bin is an error, not a rounding problem.** The engine refuses to score a
+   catalogue that holds one, and `MagnitudeLaw.from_quiet_training` refuses to be fitted on one. A
    hard cap can be contradicted by the next earthquake; a taper tabulated far enough cannot. That
    is a reason to prefer ADR-0080's form when a value is declared.
 8. **ADR-0073 stands for the adapter.** `etas_mizrahi.py` still refuses `α ≥ β` and `m_max` where a
@@ -63,16 +77,23 @@ E[ 1{k ≥ l} · w_l · κ_k ] = w_l Σ_{k ≥ l} p_k κ_k = Σ_k p_k κ_k
 
 with `κ_k ∝ e^{αk·dm}` the expected aftershocks. This is exact at every level for any law with a
 finite `A_0`. The tests hold it to 1e-12 for each arm below and to 1e-9 for a tapered law. Simulation
-adds one thing: that catalogues in which each recorded event raises the threshold for the next do
-behave as the argument says.
+is there to check something else: that catalogues in which each recorded event raises the threshold
+for the next behave as the argument says. It has done so only up to one unit.
 
 ## Evidence
 
 [`evidence/magnitude_cap_synthetic.json`](../evidence/magnitude_cap_synthetic.json). All of it is
 SYNTHETIC: magnitudes stop at 7.45, the process and the completeness curve are declared. The table
 gives the direct aftershocks expected from recorded events over 30-day forecasts, divided by those
-expected from every event. A ratio passes within 0.02 of 1 and within three standard errors; where
-three standard errors exceed 0.02 the row is unresolved, whatever its value.
+expected from every event.
+
+**Rule** (`verdict` in `rupture.pipelines.synthetic_magnitude_cap`). A ratio passes within 0.02 of 1
+and within three standard errors. It fails outside either. Where three standard errors exceed 0.02,
+a ratio that is not outside both is unresolved. The file was written by an earlier form of the rule,
+which called every such row unresolved whatever its value. The present rule changes three of its
+rows, none of them the weight of record: no weight in `steep` (0.39 ± 0.01) and in `beyond` (0.62 ±
+0.01), and ADR-0073's factor in `beyond` (0.40 ± 0.02), all for Δ > 1, now fail. The file is not
+edited; a test lists the three.
 
 | Arm | α/β | Catalogues | Missed | Weighted, Δ ≤ 1 | Weighted, Δ > 1 | No weight, Δ ≤ 1 | ADR-0073 factor, Δ ≤ 1 |
 |---|---|---|---|---|---|---|---|
@@ -82,13 +103,16 @@ three standard errors exceed 0.02 the row is unresolved, whatever its value.
 | soft detection | 0.43 | 20,000 | 6 % | 0.9999 ± 0.0002, passes | 0.994 ± 0.010, **unresolved** | 0.91 | not applicable |
 
 - **Up to one unit above the reference magnitude the weight passes in every arm**, `α > β` included.
-  ADR-0073's factor fails in all three arms where it applies, by 0.4 % at `α/β` = 0.43 and by 18 %
-  at 1.10.
-- **Beyond one unit nothing is settled by simulation**, as in ADR-0073. A cap makes the variance
-  finite but not small: a single catalogue can hold 23 % of it. What supports the weight there is
-  the identity above, not these runs.
-- **`beyond` sits 2.8 standard errors below 1 in that range.** The identity says that is chance, and
-  the runs cannot confirm it.
+  ADR-0073's factor fails in all three arms where it was applied, by 0.4 % at `α/β` = 0.43 and by
+  18 % at 1.10. It was derived for magnitudes without a cap, so this shows what it costs on a capped
+  process, a use ADR-0073 itself refuses.
+- **Beyond one unit the simulation confirms the weight in no arm**, as in ADR-0073. A cap makes the
+  variance finite but not small: a single catalogue can hold 23 % of it.
+- **`beyond` is about 3 % low in that range**: 0.968 ± 0.011, bootstrap interval 0.947 to 0.991, and
+  below 1 in eight of ten equal parts of the run. The specification's own test asks for a ratio within
+  0.02 of 1 there, and this arm does not meet it. The identity leaves no room for such a bias in the
+  mean, but nothing here shows that the difference is chance. An error in the simulation, or an
+  effect of the very uneven sizes, has not been excluded.
 - The run was meant to reach 320,000 catalogues in `declared`. It was stopped at 40,000 for lack of
   machine time. More catalogues for `beyond` were queued after its result was seen; none ran.
 
