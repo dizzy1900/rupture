@@ -1,4 +1,8 @@
-"""The committed real slices the completeness field is checked on, as homogenised catalogues."""
+"""The real slices the completeness field is checked on, as homogenised catalogues.
+
+``california_2017`` and ``ridgecrest_2019`` read files that are downloaded, not committed
+(``tests/fixtures/completeness/download.py``); the others read committed fixtures.
+"""
 
 from __future__ import annotations
 
@@ -14,45 +18,67 @@ from rupture.services.aftershock.sequences import (
     homogenise,
     load_sequence_catalog,
 )
+from tests.fixtures.completeness.download import CUTS, RECORDED, Cut, comparison
 from tests.fixtures.forecasting.loader import load_fixture_catalog
 
-FIXTURE_DIR = Path(__file__).resolve().parent
-REPO_ROOT = FIXTURE_DIR.parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
-def _comcat(name: str) -> Catalog:
-    """One committed ComCat slice. The digest is checked before the payload is parsed."""
-    meta = json.loads((FIXTURE_DIR / "provenance.json").read_text(encoding="utf-8"))
-    record = meta["files"][name]
-    packed = (FIXTURE_DIR / name).read_bytes()
-    if sha256_hex(packed) != record["sha256"]:
-        msg = f"{name} does not match its recorded sha256 (edited by hand?)"
-        raise ValueError(msg)
+def load_cut(cut: Cut) -> Catalog:
+    """One downloaded ComCat slice. The digest is checked before the payload is parsed.
+
+    Only the original cut gets the plain id. Any other copy is named after its own digest, and its
+    notes say how it differs, so a result computed from it cannot pass for the published one.
+    """
+    if not cut.path.exists():
+        msg = f"{cut.path} is not in the repository; download it with: {cut.command}"
+        raise FileNotFoundError(msg)
+    packed = cut.path.read_bytes()
+    digest = sha256_hex(packed)
+    original = digest == cut.sha256
+    if original:
+        retrieved_at, made_by = cut.retrieved_at, RECORDED["adapter_version"]
+    else:
+        meta = (
+            json.loads(cut.retrieval_path.read_text(encoding="utf-8"))
+            if cut.retrieval_path.exists()
+            else {}
+        )
+        if meta.get("sha256") != digest:
+            msg = (
+                f"{cut.path} is neither the original cut nor the copy its retrieval record "
+                f"describes (edited, or cut short?); download it again with: {cut.command}"
+            )
+            raise ValueError(msg)
+        retrieved_at, made_by = meta["retrieved_at"], meta["adapter_version"]
+    payload = gzip.decompress(packed)
+    stem = cut.file.removesuffix(".geojson.gz")
     provenance = Provenance(
-        source=meta["source"],
-        source_url=record["source_url"],
-        retrieved_at=record["retrieved_at"],
-        sha256=record["sha256_uncompressed"],
-        licence=meta["licence"],
-        adapter_version=meta["adapter_version"],
+        source=RECORDED["source"],
+        source_url=cut.source_url,
+        retrieved_at=retrieved_at,
+        sha256=sha256_hex(payload),
+        licence=RECORDED["licence"],
+        adapter_version=made_by,
     )
-    events = parse_comcat_geojson(gzip.decompress(packed), provenance=provenance)
+    events = parse_comcat_geojson(payload, provenance=provenance)
+    notes = "reported ml/md taken as Mw-equivalent (ADR-0019)"
     return Catalog(
-        id=f"fixture-{name.removesuffix('.geojson.gz')}",
+        id=f"fixture-{stem}" if original else f"download-{stem}-{provenance.sha256[:12]}",
         events=tuple(homogenise(events, policy=MagnitudePolicy.NETWORK_PREFERRED_AS_MW)),
-        sources=(meta["source"],),
+        sources=(RECORDED["source"],),
         built_at=provenance.retrieved_at,
         builder_version="tests.fixtures.completeness.loader",
-        notes="reported ml/md taken as Mw-equivalent (ADR-0019)",
+        notes=notes if original else f"{notes}; {comparison(cut, payload)}",
     )
 
 
 def california_2017() -> Catalog:
-    return _comcat("comcat-california-2017-m0.5.geojson.gz")
+    return load_cut(CUTS["california-2017"])
 
 
 def ridgecrest_2019() -> Catalog:
-    return _comcat("comcat-ridgecrest-2019-14d-m1.5.geojson.gz")
+    return load_cut(CUTS["ridgecrest-2019"])
 
 
 def california_2018_2019() -> Catalog:

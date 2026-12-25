@@ -1,8 +1,15 @@
 {
   "adapter_version": "tests.fixtures.completeness.make_fixture",
-  "files": {
-    "comcat-california-2017-m0.5.geojson.gz": {
+  "cuts": {
+    "california-2017": {
       "event_count": 18203,
+      "events_by_net": {
+        "ci": 12382,
+        "nc": 4508,
+        "nn": 1270,
+        "uu": 43
+      },
+      "file": "comcat-california-2017-m0.5.geojson.gz",
       "query": {
         "endtime": "2018-01-01T00:00:00",
         "eventtype": "earthquake",
@@ -17,12 +24,19 @@
       },
       "retrieved_at": "2026-12-24T19:29:43+00:00",
       "sha256": "54e23402eb04fa60020d882dd002f9c31b67fe24420c8b9a0f120390f2159378",
+      "sha256_features": "a286b425590de010c911292ce9efc7c3015e8be8ce7a48e36e7549689b95be52",
       "sha256_uncompressed": "30d2bc9d023d7620cca387df40b4a3dfdef8550f9fb5e83a9ed4e85dc77ded22",
       "size_bytes": 1347440,
+      "size_uncompressed_bytes": 13309693,
       "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2017-01-01T00%3A00%3A00&endtime=2018-01-01T00%3A00%3A00&minmagnitude=0.5&minlongitude=-122&maxlongitude=-114&minlatitude=32&maxlatitude=37.5&eventtype=earthquake&orderby=time-asc"
     },
-    "comcat-ridgecrest-2019-14d-m1.5.geojson.gz": {
+    "ridgecrest-2019": {
       "event_count": 10490,
+      "events_by_net": {
+        "ci": 10487,
+        "us": 3
+      },
+      "file": "comcat-ridgecrest-2019-14d-m1.5.geojson.gz",
       "query": {
         "endtime": "2019-07-18T00:00:00",
         "eventtype": "earthquake",
@@ -37,13 +51,15 @@
       },
       "retrieved_at": "2026-12-24T20:26:06+00:00",
       "sha256": "bdb3b030e6aa3f4172556a05d6f24b4d0b0e39b60d19b98a6e0139fb432bd1e5",
+      "sha256_features": "6820fd3f741be1f921e5c3d72c774e2eddcf8b0b00083b44f72a1f3716513ed4",
       "sha256_uncompressed": "836fb03f2e5888c6d537c1ddb5352807f201dbb95f6aaf899ad28bb8acb97837",
       "size_bytes": 689160,
+      "size_uncompressed_bytes": 7649841,
       "source_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2019-07-04T00%3A00%3A00&endtime=2019-07-18T00%3A00%3A00&minmagnitude=1.5&minlongitude=-118.5&maxlongitude=-117&minlatitude=35&maxlatitude=36.5&eventtype=earthquake&orderby=time-asc"
     }
   },
-  "licence": "public-domain (USGS)",
-  "notes": "Each file is the gzip (level 9, no name or time stamp) of a byte-exact ComCat FDSN GeoJSON response. Magnitudes are the reported preferred ones (mostly ml and md); the loader takes them as Mw-equivalent under the NETWORK_PREFERRED_AS_MW policy of ADR-0019.",
-  "rule": "never edited by hand; regenerate with this script and re-record",
+  "licence": "Event data from the USGS ComCat service. The USGS public-domain statement covers data the USGS authored or produced; solutions contributed by regional networks (net codes ci, nc, nn and uu here) are not separately covered by it, and no redistribution grant was found for them. The records are therefore downloaded when needed and not committed.",
+  "notes": "The original files are not in this repository. Each was the gzip (level 9, no name or time stamp) of a byte-exact ComCat FDSN GeoJSON response. sha256 is of the gzip, sha256_uncompressed of the response, and sha256_features of its feature list alone as JSON with sorted keys and separators ',' and ':'. The response carries the time it was generated, so sha256_uncompressed normally differs from one download to the next; sha256_features differs only if ComCat has revised, added or removed a record. Magnitudes are the reported preferred ones (mostly ml and md); the loader takes them as Mw-equivalent under the NETWORK_PREFERRED_AS_MW policy of ADR-0019.",
+  "rule": "describes the original cuts behind reports/COMPLETENESS_FIELD.json; a later download is compared with these values and never replaces them",
   "source": "usgs-comcat"
 }

@@ -19,7 +19,6 @@ from rupture.pipelines.completeness_validation import (
     step_recovery,
     synthetic_step_catalog,
 )
-from tests.fixtures.completeness import loader
 
 BBOX = (0.0, 0.0, 4.0, 4.0)
 SPLIT = SYNTHETIC_START + timedelta(days=180)
@@ -145,11 +144,3 @@ def test_cell_error_needs_a_cell_known_in_both_windows() -> None:
         cat, window_start=SYNTHETIC_START, window_end=SPLIT, area=(50, 50, 51, 51), config=CONFIG
     )
     assert heldout_cell_error(empty, b, scalar_mc=1.7) is None
-
-
-def test_the_committed_california_slice_loads_and_is_cut_where_it_says() -> None:
-    cat = loader.california_2017()
-    assert len(cat) == 18_203
-    known = [e.mw for e in cat.events if e.mw is not None]
-    assert min(known) >= 0.5
-    assert len(known) > 0.95 * len(cat)

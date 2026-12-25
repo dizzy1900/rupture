@@ -1,4 +1,4 @@
-"""Run both checks of the completeness field and write ``reports/COMPLETENESS_FIELD.json``.
+"""Rerun the checks of the completeness field behind ``reports/COMPLETENESS_FIELD.json``.
 
     uv run python -m tests.fixtures.completeness.run_validation synthetic
     uv run python -m tests.fixtures.completeness.run_validation real
@@ -7,9 +7,22 @@
 
 A second argument to ``real`` or ``post_hoc`` reruns that one entry, e.g. ``real california-2017``.
 
-``real`` reads only committed fixtures. Windows, neighbourhoods and block lengths are the constants
-below. They were fixed and committed before the script was first run on the real slices; what had
-been looked at by then was each slice's overall magnitude histogram and its event count per year.
+Results go to ``reports/COMPLETENESS_FIELD.rerun.json``, which git ignores. The committed evidence
+came from the original ComCat cuts and is never overwritten; compare the two files instead.
+
+``synthetic`` needs no data. ``ridgecrest``, and the ``california-2017`` and ``ridgecrest`` entries
+of ``real`` and ``post_hoc``, read slices that are not in the repository::
+
+    uv run python -m tests.fixtures.completeness.download california-2017
+    uv run python -m tests.fixtures.completeness.download ridgecrest-2019
+
+ComCat revises records, so numbers from a new download can differ from the committed ones. The
+rerun file says under ``slices`` whether each local copy is the original cut.
+
+Every other entry reads committed fixtures. Windows, neighbourhoods and block lengths are the
+constants below. They were fixed and committed before the script was first run on the real slices;
+what had been looked at by then was each slice's overall magnitude histogram and its event count per
+year.
 
 ``ridgecrest`` was added after ``real`` had run, because 2017 holds no large earthquake and so left
 the time argument untested; its settings were in turn committed before it was run.
@@ -20,6 +33,7 @@ the time argument untested; its settings were in turn committed before it was ru
 from __future__ import annotations
 
 import functools
+import gzip
 import json
 import sys
 from collections.abc import Callable
@@ -58,8 +72,9 @@ from rupture.pipelines.completeness_validation import (
     synthetic_step_catalog,
 )
 from tests.fixtures.completeness import loader
+from tests.fixtures.completeness.download import CUTS, comparison
 
-OUT = Path(__file__).resolve().parents[3] / "reports" / "COMPLETENESS_FIELD.json"
+OUT = Path(__file__).resolve().parents[3] / "reports" / "COMPLETENESS_FIELD.rerun.json"
 METHODS = (McMethod.MAXIMUM_CURVATURE, McMethod.B_VALUE_STABILITY)  # the first is primary
 
 
@@ -540,6 +555,11 @@ def main(which: str, only: str | None = None) -> None:
     else:
         doc[which] = {"synthetic": synthetic, "ridgecrest": ridgecrest}[which]()
     print(json.dumps(doc[which], indent=1))  # noqa: T201
+    doc["slices"] = {
+        name: comparison(cut, gzip.decompress(cut.path.read_bytes())).splitlines()
+        for name, cut in CUTS.items()
+        if cut.path.exists()
+    }
     doc["generated_by"] = "tests.fixtures.completeness.run_validation"
     OUT.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 

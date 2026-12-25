@@ -56,8 +56,25 @@ having computed one.
 
 All numbers are in `reports/COMPLETENESS_FIELD.json`, produced by
 `tests/fixtures/completeness/run_validation.py`. The regional windows and settings were committed
-before that script first ran on real data (commit `7589515`), and the Ridgecrest check before its own
+before that script first ran on real data (commit `640b675`), and the Ridgecrest check before its own
 run. The `post_hoc` block was written after seeing the results and is exploration.
+
+**Two of the inputs are not in this repository.** The California 2017 and Ridgecrest 2019 slices are
+almost entirely solutions contributed by regional networks (net codes `ci`, `nc`, `nn`, `uu`), which
+the USGS public-domain statement does not separately cover, and no redistribution grant was found.
+The branch was rebuilt without them before it was published, so these commits carry new hashes
+(`640b675` was `7589515`); apart from the two data files their contents are the same. The evidence
+file was computed from the original cuts and has not been changed since. To repeat it:
+
+    uv run python -m tests.fixtures.completeness.download california-2017
+    uv run python -m tests.fixtures.completeness.download ridgecrest-2019
+    uv run python -m tests.fixtures.completeness.run_validation real
+
+then the same with `ridgecrest`, `post_hoc` and `synthetic`. A rerun writes
+`reports/COMPLETENESS_FIELD.rerun.json`, never the committed file. ComCat revises records, so a new
+download is not the original cut and its numbers may differ. The download command prints both digests
+and both counts, and a catalogue read from a new download is labelled as one. The query, digests and
+counts of the originals are in `tests/fixtures/completeness/recorded_cuts.json`.
 
 ### Known answer (SYNTHETIC)
 
