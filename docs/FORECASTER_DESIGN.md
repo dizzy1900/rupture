@@ -65,8 +65,8 @@ a null would mean:
 
 1. **One calendar cut.** Before the registered read, nothing uses any Californian event at or after
    2007-01-01, from any catalogue (§ 8.1).
-2. **Simpler changes to ETAS-I go first.** RP-ETAS-I must beat the best of three adaptive comparators
-   that have no per-event state, not a baseline frozen for 13 years (§ 4.3).
+2. **Simpler changes to ETAS-I go first.** Three adaptive comparators with no per-event state are
+   built before the filter, and RP-ETAS-I must beat the best of E2 and those three (§ 4.3).
 3. **A ceiling gate comes before the filter is written.** At California's published exponents the most
    the mechanism could be worth is 0.014–0.022 nats per event **[arith]**, against a relevance
    threshold of 0.02. Stage S2 measures the exponent and stops if the ceiling is too low (§ 3.1).
