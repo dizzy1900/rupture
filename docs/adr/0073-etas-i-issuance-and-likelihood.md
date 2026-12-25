@@ -4,7 +4,7 @@
 - **Date:** 2026-12-24 (UTC)
 - **Amends:** [ADR-0066](0066-etas-i.md) decisions 7 (shared baselines directory) and 9 (issuance refused);
   [ADR-0046](0046-etas-log-likelihood.md) decision 1 (no value where completeness varies)
-- **Implements:** [ADR-0059](0059-reference-baseline-set.md) (ETAS-I as the mandatory reference below completeness), for rate forecasts scored on grids
+- **Partly implements:** [ADR-0059](0059-reference-baseline-set.md) (ETAS-I as the mandatory reference below completeness), for rate forecasts scored on grids and with a declared `Mc(t)`, not the detection model that ADR names (§ The model)
 - **Extends:** [ADR-0018](0018-etas-issuance-without-refit.md)
 
 ## Context
@@ -22,6 +22,12 @@ All events above `m_ref` follow ETAS with rate `λ(t,x)`; magnitudes are indepen
 with rate `β`. An event at `t` is recorded if and only if its magnitude reaches `Mc(t)`, a declared
 function of the events recorded **before** `t`. Write `Δ(t) = Mc(t) − m_ref`. A fraction
 `q(t) = exp(−βΔ(t))` of events is recorded.
+
+**This is not the detection model of Mizrahi et al. (2021).** That paper also publishes an ETAS-I in
+which the probability of recording an event depends on the current rate and on its magnitude, and is
+estimated with the other parameters. It is not implemented here. What is implemented is the package's
+variable-completeness inversion with an `Mc(t)` declared from outside, by Helmstetter et al. (2006).
+Results from it are not results about their model, and it does not claim to reproduce their `Mc(t)`.
 
 ### Issuance
 
@@ -69,15 +75,14 @@ fits. None was committed.
    reason in `diagnostics.log_likelihood_note`.
 3. **`α ≥ β` is refused** wherever a source has `Δ > 0`. Both integrals above then diverge; the
    package's formula still returns a number, below 1, as if missing events removed aftershocks.
+   Issuance raises. `fit()` uses the same factor in every EM step, so a fit that *ends* there is
+   persisted with `converged=false` and the reason in its notes.
 4. **`m_max` is refused** under ETAS-I issuance wherever a source has `Δ > 0`. The factor is derived
    for an unbounded magnitude law, and the inversion uses the unbounded form.
 5. ETAS-I fits live in `baselines/etas-i/<region>/`. Plain ETAS keeps `baselines/etas/<region>/`, so
    no DVC output moves. `--model etas-i` selects it in `forecast fit`, `forecast issue` and
    `evaluate schedule`, and `dvc.yaml` gains a `fit_etas_i` stage.
-6. `forecast(superpose=k)` draws `k` continuations per simulator call by repeating each source `k`
-   times and scaling the background. Continuations are independent and offspring counts are Poisson,
-   so the sum has the same law. **The default stays 1**, the path behind every published number.
-7. **Plain ETAS is unchanged.** Rebuilding the catalogues and refitting at 2022-01-01 with this
+6. **Plain ETAS is unchanged.** Rebuilding the catalogues and refitting at 2022-01-01 with this
    code reproduces the published snapshot hashes for Türkiye and Nepal exactly.
 
 ## Evidence
@@ -108,6 +113,7 @@ fifth row is the diagnosis. When completeness is set by an unrelated catalogue, 
 not lower their own `q`, and the bias goes.
 
 **Runs this one replaces.** They are recorded because the statistic changed after they were seen.
+The code that produced them was never committed, so this table cannot be reproduced from git.
 
 | Run (seed 20261224) | Issuance, all `Δ`, over truth | Likelihood substitute |
 |---|---|---|
@@ -127,6 +133,7 @@ grids equal bit for bit from real data.
 
 ## What is approximate
 
+- **Completeness is declared, not estimated.** See "This is not the detection model" above.
 - **Unrecorded events enter issuance by expectation.** The total is unbiased at a fixed issue time;
   the timing and location of missed events are borrowed from recorded neighbours, and a moment with
   no recorded event contributes nothing.
@@ -146,13 +153,14 @@ grids equal bit for bit from real data.
 
 ## Consequences
 
-- ADR-0059's reference can now be computed for any region with a declared `Mc(t)`, for grid-based
-  scores. A next-event log-likelihood comparison, which is what EarthquakeNPP reports, still cannot
+- A reference of the kind ADR-0059 requires can now be computed for any region with a declared
+  `Mc(t)`, for grid-based scores. It is not the detection-probability model that ADR describes. A next-event log-likelihood comparison, which is what EarthquakeNPP reports, still cannot
   be made against ETAS-I here.
 - ETAS-I fits exist at 2022-01-01 for both rebuilt regions. **Türkiye's is plain ETAS's, to the same
   snapshot hash**, because no training event there was recorded under a raised `Mc(t)`. Nepal's
   differs (branching 0.642 against 0.689), on 33 affected events of 772 and through an inversion
-  this ADR has not validated.
+  this ADR has not validated. Three of its parameters fall outside the bands `validate-etas` applies
+  to the fixture fit (`docs/ETAS_BASELINE.md` § ETAS-I).
 - **No comparison with plain ETAS has been scored.** Simulated rates from the published fits are not
   safe to compare: both have `α ≥ β/2` (Türkiye 1.64 against 2.09, Nepal 1.31 against 2.35) and no
   `m_max`, so the productivity of simulated events has infinite variance and the seed could decide

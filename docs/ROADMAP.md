@@ -119,6 +119,9 @@ wav2vec-2.0 model nowcasts contemporaneous displacement at R² = 0.63 and identi
 onset for **3 of 20 events** (Johnson, Wang & Johnson 2025) [`negative-result`]. That is the
 programme's own strongest counter-evidence and it is quoted here rather than buried in a track.
 
+> **Note, 2026-12-24.** The 100-day build-up is a stack over training and test cycles together, and
+> the result was never scored against a clock. See the notes under T7 (§ 5).
+
 ### 1.3 What would settle each proposition
 
 | Proposition | Settled in favour by | Settled against by |
@@ -126,6 +129,12 @@ programme's own strongest counter-evidence and it is quoted here rather than bur
 | 1. Latency leakage is material | A published table of (final-data skill − as-of skill) for ≥ 3 previously published short-term models across ≥ 2 sequences in which at least one result changes sign or loses significance at α = 0.05 | The same table with every delta inside its bootstrap interval. Then the as-of layer is a data-engineering convenience, not an evaluation requirement, and it is demoted to one |
 | 2. The ML gain is a baseline artefact | Positive paired information gain per event over **ETAS-I** with a 95 % interval excluding zero on ≥ 5 of the 7 EarthquakeNPP California datasets — i.e. Rupture is wrong about proposition 2, which is the better outcome | Gains over plain ETAS fully absorbed by ETAS-I on every dataset. Publish the null; stop work on catalogue-only forecasting |
 | 3. Below-catalogue future-state information exists | Any one of: pre-registered Cascadia slow-slip onset forecasts beating an inter-event-time baseline across 3–5 successive events; a non-cascading foreshock census with geodetic transients significantly above shuffled-time nulls; out-of-sequence probe skill above ETAS nulls on ≥ 20 held-out mainshock sequences | All three failing at their stated thresholds. Then the Kīlauea negative generalises: continuous data carries present state and not future state, and the largest remaining hope closes with a number attached |
+
+> **Note, 2026-12-24.** Proposition 2's "≥ 5 of the 7" is an open decision for the owner. See the note
+> under T5's success criterion (§ 5).
+
+> **Note, 2026-12-24.** Proposition 3's slow-slip clause is an open decision for the owner. T7
+> cannot settle it either way this decade. See the note under T7's failure criterion (§ 5).
 
 Proposition 3 is a decade. Propositions 1 and 2 are not, and they come first for that reason as
 well as because they gate the third.
@@ -168,12 +177,16 @@ weighted by three factors and the third is the one that moves things:
 | #3 completeness as a field, Mc(x,t) | medium-high | high — four lines stalled on it | high, with one caveat (§ T2 depends on station metadata this repository does not ingest) | **T2** |
 | measurement layer (synthesis § "The measurement problem"; parts of #4) | high | medium-high | very high — the alarm-forecast class is a gap in the field's own open toolchain | **T3** |
 | #2 adjudicate Bletery & Nocquet | high (as adjudication; the verdict itself is likely negative) | medium-high — the reusable product is the detectability harness | medium — needs a geodesist, the scarcest profile, and one data-access question is unresolved | **T4** |
-| #5 beat ETAS-I, not ETAS | high (most likely a negative) | high either way | very high — datasets, splits, harness and both baselines are permissively licensed | **T5** |
+| #5 beat ETAS-I, not ETAS | high (most likely a negative) | high either way | very high — splits, harness and both baselines are permissively licensed; the datasets can be downloaded, and only one may be redistributed | **T5** |
 | #7 residual non-cascading foreshocks | medium | high — would unify the foreshock and slow-slip literatures | medium-high | **T6** |
 | #6 prospective Cascadia slow-slip timing | medium | high — the only prospective test of the transferred lab result | medium-high — labels and stream are public and update themselves | **T7** |
 | #8 global reanalysis from 4.3 billion picks | medium-high | very high — the ERA5-shaped public good | **medium, not high** — see below | **T8**, staged regionally first |
 | #10 below-catalogue multimodal fault-state model | low | very high | medium | **T9**, the moonshot, a decade |
 | #9 fault-state assimilation, ROM plus ensemble Kalman filter | medium | high | **low for this project** | **not staffed**; § 8 |
+
+> **Correction, 2026-12-24.** In the #6 row, T7 would not be the only prospective test, and the
+> labels that update themselves come from a competing forecaster who states no licence. No test of
+> the effect has enough power this decade. See the notes under T7 (§ 5).
 
 **Two places where this roadmap departs from the synthesis's ranking, with reasons.**
 
@@ -363,8 +376,13 @@ engineering tail. Path C for the pipeline and the station-metadata ingestion. Pa
 the detection-probability models, which are ordinary supervised learning on pick residuals.
 
 **Depends on.** T1 in one direction only: the "across catalogue versions" test needs versioned
-catalogues, which is what T1's store provides. The catalogue-derived Mc estimate can start
-immediately using `pipelines/completeness.py`, which exists.
+catalogues, which is what T1's store provides.
+
+**Where it stands (2026-12-24).** The catalogue-derived version is built
+([ADR-0074](adr/0074-catalogue-derived-completeness-field.md)) and nothing reads it yet. Held out in
+time against one regional Mc it helped in California in 2017, the only dense slice tried; Nepal and
+Türkiye have no usable field. The success criterion above is untested, and the station-metadata
+version is unbuilt.
 
 **Known gap, stated.** ADR-0060 records it and it is the honest weakness of this track: the Mc(x, t)
 construction needs station metadata, pick residuals and noise power spectra that Rupture does not
@@ -377,8 +395,8 @@ be described as the thing this track claims to build.
 
 **The claim.** Three specific holes in the field's open evaluation toolchain are why several classes
 of prediction claim cannot currently be adjudicated at all, and closing them is a
-contribution independent of whether any Rupture model ever works: pyCSEP has no alarm-forecast
-class, test power is essentially never reported, and no one has computed how much predictability is
+contribution independent of whether any Rupture model ever works: pyCSEP has no alarm type
+and no clustering-aware reference for the Molchan diagram it plots, test power is essentially never reported, and no one has computed how much predictability is
 theoretically left.
 
 **Why now, and not before.** The alarm gap is longstanding and simply unfilled. The power problem
@@ -466,6 +484,28 @@ respect to the original stack. The Nevada Geodetic Laboratory serves 5-minute se
 17,000 stations. The dispute is stalled for one specific reason: nobody has run injection tests as a
 pre-registered protocol, so each side's analysis is a demonstration rather than a test.
 
+> **Correction, 2026-12-24.** Kahramanmaraş 2023 and Noto 2024 are not unseen. The event list in the
+> authors' own second data package (Zenodo record 11198744, file `scardec_2000_2024.txt`) runs to
+> 2024-01-01 and includes both, and their reply adds both to the stack, to which they contribute
+> with significant weight. **A held-out set has to start after 2024-01-01.**
+>
+> The list above has five events, not four. Three of them are later than that date: Hyuga-nada 2024,
+> Myanmar 2025 and Kamchatka 2025. Hyuga-nada is Mw 7.1 in ComCat, so it is not M7.5+. Whether so
+> few events can decide anything has not been shown, and whether either side has since examined them
+> was not checked.
+
+> **Note, 2026-12-24 ([draft protocol](GNSS_PRECURSOR_PROTOCOL.md), not registered, not reviewed by a
+> geodesist).** So few events can give a bound, but would rarely decide anything. SYNTHETIC precursors
+> were added to two quiet years of real NGL five-minute noise at five unseen events. Fitting the moment
+> and a network-wide shift together, the stack detects an average precursor of about Mw 6.3 to 6.4 with
+> 80 % power at a 5 % false-alarm rate. At a 1 % rate it detects the published size (Mw 6.3) 12 to 22 %
+> of the time, or 3 to 11 % with the threshold at the safe end of its uncertainty, as that protocol
+> requires. The protocol recommends not running the test on the events that exist now.
+>
+> Myanmar 2025 and Kamchatka 2025 add almost nothing. They have 7 and 8 listed five-minute stations
+> within 500 km, and 0.27 % and 0.26 % of the weight if every station were equally noisy. The events
+> that matter are Hyuga-nada 2024, Hualien 2024, Cape Mendocino 2024, Aomori 2025 and Sand Point 2025.
+
 **Who came closest, and where they stopped.** Bletery & Nocquet (Science 2023; Seismica 2025)
 [`contested`, leaning `rebutted`] concede that the signal disappears under common-mode filtering but
 argue the filter removes real tectonic signal, and put the noise explanation below 1 %. Bradley &
@@ -477,6 +517,22 @@ bound**: Hirose, Kato & Kimura (GRL 2024) [`negative-result`] stacked independen
 no acceleration, and bounded Tohoku preslip below 5 × 10¹⁸ N m, about Mw 6.4 — smaller than the
 ~Mw 6.9 the GNSS stack implies. Nobody has published recovery curves, which is what would convert an
 argument into a measurement.
+
+> **Correction, 2026-12-24.** The three events are not "El Mayor-Cucapah plus two Tohoku-related".
+> The authors' reply reports that the signal "strongly weakens" without the three events of largest
+> weight: Baja California 2010 (Mw 7.1, El Mayor-Cucapah), Northern California 2014 (Mw 7.0) and
+> Tohoku 2011 (Mw 9.0). In their first follow-up the critics name the same three as the
+> largest-amplitude noise that swings upward before the mainshock. The three in their 2024 post are
+> named only in a figure, which was not checked.
+>
+> The 80–95 % is a preservation ratio: the share of a synthetic stacked signal left after the
+> correction, computed by the critics. It varies by event and by cut-off distance (Tohoku: 81.3 %
+> with no distance cut-off, 93 % at 200 km, 97.3 % at 329 km). It is not a detection rate for
+> signals injected into real noise.
+
+> **Note, 2026-12-24.** The authors' reply holds more evidence than the paragraph above gives, for and
+> against the claim: a floor of Mw 5.6, a second noise test, and one withdrawn interpretation. It is
+> summarised in [RESEARCH_LANDSCAPE.md](RESEARCH_LANDSCAPE.md) § 3.7.
 
 **What Rupture builds.** A pre-registered adversarial re-analysis: both pipelines reproduced end to
 end; synthetic near-field preslip (Mw 5.5–7, 1–48 h) injected into real NGL and, where licensing
@@ -493,6 +549,13 @@ a verdict carrying a false-positive rate estimated from shuffled-origin-time nul
 protocol that both original groups endorse before results are seen. That last clause is the whole
 point of the track: a project trusted to referee is worth more than a project trusted to model.
 
+> **Proposed, 2026-12-24, for this roadmap's owner to decide.** The
+> [draft protocol](GNSS_PRECURSOR_PROTOCOL.md) suggests two conditions to add before any unseen event is
+> opened, beside the geodesist. First, the null from shifted origin times holds its false-alarm rate
+> when each quiet year is tested against the others: with one year per threshold, matched by season and
+> time of day, a nominal 1 % test really ran at 0.2 % or 6.7 %. Second, a named second position solution
+> uses no data from after the origin time. The criterion above is unchanged until the owner decides.
+
 **Failure criterion (abandon).** Inverted, and deliberately so. If the signal survives independent
 processing, survives exclusion of the three dominant events, and reproduces on the post-2023 events
 at pre-registered significance, then Rupture was wrong, the door reopens, and the project pivots to
@@ -501,8 +564,20 @@ per-event detectability. That is the more valuable outcome and the less likely o
 downloaded and no equivalent is obtainable, the adjudication half is not runnable and only the
 detectability harness proceeds.
 
+> **Correction, 2026-12-24.** Read "the post-2023 events", here and under "What Rupture builds", as
+> events after 2024-01-01, for the reason given above. The access condition is met: files from
+> record 8064086 were downloaded (below).
+
 **Horizon.** 3–12 months, conditional on recruiting a geodesist. Without one, this track does not
 start; see below.
+
+**Status, 2026-12-24.** The adjudication has not started. A first version of the detectability
+harness exists (`rupture.geodesy`, ADR-0076 proposed, [DETECTABILITY.md](DETECTABILITY.md)):
+injection–recovery on real NGL noise for one hypothetical fault, not pre-registered and not reviewed
+by a geodesist. It has no learned denoiser and does not stack earthquakes.
+
+A [draft protocol](GNSS_PRECURSOR_PROTOCOL.md) for the stacked claim itself exists too, with its power
+calculation. It is not registered, not reviewed, and recommends waiting.
 
 **Who can work on it.** Path B, specifically a geodesist, and this is the scarcest profile in the
 project. The review recommends recruiting deliberately, ideally by co-authoring with participants
@@ -518,11 +593,27 @@ carries both a CC-BY-4.0 licence and a DataCite "Embargoed Access" flag, so its 
 must be confirmed in writing before work is scheduled on it (`kyleedwardbradley/BN24` is CC0 and
 unrestricted). And GEONET data is by application. Neither is resolved.
 
+> **Correction, 2026-12-24.** Neither fact blocks repeating the published 5-minute test. Zenodo
+> lists record 8064086 as open access, CC BY 4.0, 24 files and 76 MB, and files from it were
+> downloaded on this date. It holds scripts and results, not the position series: the authors'
+> instructions fetch more than 20 GB of those from the Nevada Geodetic Laboratory (NGL).
+>
+> NGL serves final 5-minute solutions for Japanese stations: 898 of the 2,317 station directories
+> checked carry Japanese network codes (`J` and three digits), with files into 2026. An application
+> to Japan's survey authority is needed for its raw GEONET observations, which that test does not
+> use. NGL's list of rapid 5-minute solutions, checked on this date, holds no station with such a
+> code and only about 38 others in Japan (counted by coordinates), which matters for any real-time
+> version. The DataCite "Embargoed Access" flag was not looked up again.
+
 ---
 
 ## 5. Science tracks
 
 ### T5 — Beat ETAS-I, not ETAS
+
+*A design for this track is proposed, not accepted: [FORECASTER_DESIGN.md](FORECASTER_DESIGN.md). It
+argues that the success criterion below cannot be met as written and lists the decisions it needs in
+its § 13. Until those are made, the text below stands.*
 
 **The claim.** Every claimed machine-learning forecasting gain that comes from small events is a
 robustness-to-incompleteness gain measured against a baseline that was never designed for incomplete
@@ -531,8 +622,11 @@ survives is the first real machine-learning forecasting result in this field.
 
 For the seismologist: this is the track where the ML community's own tools are turned on its own
 strongest claim, and the expected outcome is that the claim does not survive. For the ML researcher:
-this is the track that starts on day one, because the datasets, the splits, the harness and both
-baselines are already permissively licensed and downloadable.
+this is the track that starts on day one, because the splits, the harness and both baselines are
+permissively licensed and the datasets can be downloaded. The data are not all free to pass on: of
+the benchmark's files only WHITE carries an explicit redistribution grant.
+[`DENSE_BENCHMARK.md`](DENSE_BENCHMARK.md) has the licence of each file, the download command, and a
+count of where ETAS-I and ETAS can differ.
 
 **Why now, and not before.** ETAS-I has existed since 2021 under an MIT licence and **no
 machine-learning paper has ever used it as the comparator**. That sentence is the whole opening.
@@ -564,6 +658,24 @@ windows in 2 of 3 regions at α = 0.05. That interval assumes independent events
 assumption for a clustered catalogue, and replacing it with a block bootstrap is a first task in
 CONTRIBUTING Path A.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *"Not promoted"*: `stands`. This rests on the point estimates and on a missing region. It does
+>   not depend on any suspended interval.
+> - *Win counts*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+>   nominal level on a schedule of this length and concentration. The point value describes this
+>   schedule. See ADR-0082; calibration test CAL-B decides. A tally of per-window tests has no error
+>   rate in either direction. "Not a win" stands. In Nepal, "worse than ETAS" is a statement about
+>   the point estimate on this schedule.
+> - *Türkiye ensemble gain*: `stands-as-description`, `pending-reference`. Describes this schedule.
+>   No inferential reading is attached (ADR-0082). To be examined against simulated reference sets
+>   (ADR-0082). This figure stays; a new result will be printed beside it. One 30-day window holds
+>   160 of the 217 target events.
+> - *Its interval, and the block bootstrap named as the remedy*: `interval-suspended`. The bootstrap
+>   was built (ADR-0065). The block-bootstrap figures are a resampling range, not a confidence
+>   interval. Whether any interval holds its level on a schedule in which one window carries most of
+>   the targets is not yet tested.
+
 **What Rupture builds.** A magnitude-marked, long-memory spatio-temporal model — summed-kernel or
 full-history attention — with a neural non-stationary background and an explicit Mc(x, t) input from
 T2, scored by paired information gain against **both** ETAS and ETAS-I with block-bootstrap
@@ -576,6 +688,19 @@ central mechanism, not a nicety.
 interval excluding zero on at least **5 of the 7** EarthquakeNPP datasets, plus CSEP consistency
 pass rates at or above ETAS's, including during the El Mayor-Cucapah and Ridgecrest windows — the
 sequences where the off-the-shelf models collapsed.
+
+> **Open decision for this roadmap's owner, 2026-12-24.** "5 of the 7" cannot be met honestly with
+> data the licence rule (ADR-0062) allows. The T5 design (`docs/FORECASTER_DESIGN.md` §§ 8.1 and 13,
+> pull request 14, not merged) finds no licence statement for the two QTM catalogues and excludes
+> them. Of the five left, `SCEDC_20`, `SCEDC_25` and `SCEDC_30` are one catalogue cut at three
+> magnitudes, and they hold largely the same earthquakes as `ComCat_25`. Five passes would count one
+> set of earthquakes several times.
+>
+> `docs/DATA_SOURCES.md` records the QTM catalogues differently: covered by the SCEDC grant, on
+> EarthquakeNPP's reading. That needs settling too. The design proposes a replacement criterion.
+> **None is adopted here**, and the text above is unchanged. Until the owner decides, T5 has a goal
+> but no usable success criterion. The "95 % interval excluding zero" also relies on an interval
+> that ADR-0082 suspends.
 
 **Failure criterion (abandon).** If gains over plain ETAS are **fully absorbed by ETAS-I on every
 dataset**, the small-event machine-learning result is an artefact of baseline choice. Publish that
@@ -671,6 +796,13 @@ low-amplitude emission encodes its frictional state — transfers to the Earth o
 broadcasts a slip-modulated continuous signal, and Cascadia is the only place where that can now be
 tested prospectively against ground truth the forecaster did not construct.
 
+> **Correction, 2026-12-24.** A feasibility study
+> ([SLOW_SLIP_FEASIBILITY.md](SLOW_SLIP_FEASIBILITY.md)) finds that this track should not be started
+> as written. A prospective Cascadia slow-slip forecast has run since 2024-08-01 (Gualandi, Darcy
+> and Corbi 2026, doi 10.21203/rs.3.rs-9510758/v1) [`preprint`], from slip and catalogued tremor,
+> against a renewal clock among other baselines. T7 would not be the first. No forecast from
+> continuous seismic energy was found on episodes after 2018.
+
 **Why now, and not before.** Hulbert et al. (2020) was retrospective on a 50/50 split with tremor
 logs as labels. Since then: six more slow-slip cycles (2018–2026); Gualandi (2025) publishes a
 daily-updated Cascadia slip inversion with roughly 2-day latency, explicitly positioned as a
@@ -679,6 +811,16 @@ independent machine-learning slow-slip catalogues (78 events at 87.5 % recall) a
 slip histories. **The labels are now independent of the model, and the evaluation stream updates
 itself** — which is what makes a genuinely prospective test possible rather than a better
 retrospective one.
+
+> **Correction, 2026-12-24.** PNSN lists six large episodes from Spring 2018 to Summer 2024, and the
+> 2018 one is in the original study's test set. The published catalogue has three episodes near the
+> stations for 2019 to 2022-09, or six counting a second patch about 100 km away (ALREADY SEEN).
+>
+> The only live label stream is run by the competing forecaster and states no licence. On 2026-12-24
+> it listed 849 daily folders from 2024-07-08 to 2026-12-22, 49 days missing. Those dated before
+> 2026-09-02 were uploaded on or after 2026-09-03. The independent Costantino catalogues end in
+> September 2022. GNSS-derived onsets can also be days to weeks out, which Hulbert et al. warned
+> could flatter the result.
 
 **Who came closest, and where they stopped.** Rouet-Leduc et al. (2019) [`single-study`] ran a
 random forest on 40 Hz continuous data and estimated GPS displacement rate at correlation above 0.6
@@ -693,12 +835,30 @@ low-dimensional chaos with correlation dimension below 5 and a predictability ho
 by segment. Keane et al. (arXiv 2608.30861, 31 August 2026) [`preprint`] claim 37.9 ± 4.3 days on
 Hikurangi; that was four days old at survey and **nothing here is built on it**.
 
+> **Correction, 2026-12-24.** The correlation of 0.56 was not found in the article's text; its
+> figures and supplement were not read [`unverified`]. A clock alone reaches a median of 0.93 on
+> that measure for a cycle with CV 0.14 (SYNTHETIC), so on its own it is not evidence of skill. The
+> build-up is a stack over training and test cycles together.
+>
+> The 2–65 days apply to slip rate after a filter whose delay is longer than the horizon. The
+> authors say this rules out real-time use, and that the unfiltered series cannot be told from a
+> linear stochastic process.
+>
+> Also relevant: Papin and Thomas (SSA 2023) [`single-study`, abstract only] report noise power at 1
+> to 10 Hz growing before Cascadia onsets, with one episode examined in detail and the episodes not
+> named.
+
 **What Rupture builds.** A hash-timestamped public forecast log for the next 3–5 Cascadia slow-slip
 onsets, each issued *before* the event, from borehole continuous-energy features (2005–present,
 roughly 7–9 Vancouver Island stations), scored against Gualandi's daily stream and Costantino's
 catalogues, with an inter-event-time baseline and — mandatory — an embedding-estimated predictability
 horizon published alongside every lead-time claim. A lead-time claim exceeding that bound is rejected
 mechanically by the harness rather than argued about (`ARCHITECTURE.md` § 1.3).
+
+> **Correction, 2026-12-24.** A prospective log is not recommended: it could not reach a verdict for
+> decades. The horizon bound should not reject lead times mechanically, for the reason given above.
+> The stations are nine borehole sites, five on Washington's Olympic Peninsula, the best one
+> included, and four in British Columbia.
 
 **Success criterion.** Pre-registered onset forecasts for 3–5 successive slow-slip events beating an
 inter-event-time baseline on both mean absolute error and Brier skill score, with every forecast
@@ -709,10 +869,36 @@ across three consecutive slow-slip events, the Hulbert result was a retrospectiv
 Publish the null — which also closes the strongest remaining transfer path from the laboratory
 literature to the Earth, and is therefore one of the more consequential negatives available.
 
+> **Open decision for this roadmap's owner, 2026-12-24.** Neither criterion names a test, and three
+> to five episodes are too few to decide the question. All figures here are SYNTHETIC, from
+> [SLOW_SLIP_FEASIBILITY.md](SLOW_SLIP_FEASIBILITY.md) § 4. They use the log score, not the two
+> scores the success criterion names.
+>
+> - *Read as "significant at 5 %"*: energy that rises about 30 days before 80 % of onsets, scored
+>   against the clock alone on the day of onset with exact dates (441-day clock, CV 0.14), passes
+>   with three episodes in 33 % of runs. A real effect is abandoned two times in three.
+> - *Read as "better on average"*: a model with no skill passes in 38 to 52 % of runs.
+> - *Energy added to clock plus tremor, seven days ahead, at a nominal 1 %*: with six episodes on a
+>   regular clock, power is 0.13 to 0.22 even if the energy precedes 95 % of onsets. For 0.8 it
+>   needs 29 to 46 episodes, or 35 to 52 years.
+>
+> Proposed instead, and **not adopted here**; the text above is unchanged:
+>
+> - *Title*: "Audit of the Cascadia slow-slip energy result against a clock and catalogued tremor,
+>   on data to 2017".
+> - *Success*: the audit in § 5 of the study is published, whichever way it goes. It can correct the
+>   record. It cannot confirm the effect or rule it out.
+> - *Abandon*: the track closes when the audit is published. A forecast test is reconsidered only
+>   under the four conditions in § 6 of the study.
+> - *Proposition 3 (§ 1.3)*: remove the slow-slip clause, because T7 cannot settle it either way.
+
 **Horizon.** 18–48 months, and the horizon is set by geophysics rather than by engineering: Cascadia
 slow-slip events recur on roughly a 14-month cycle, so three successive events is about three and a
 half years of waiting no amount of compute shortens. The forecast log can open within 6 months; the
 verdict cannot arrive before then.
+
+> **Note, 2026-12-24.** Three episodes would not give a verdict (above). The proposed audit is two
+> to four weeks of work (estimate). No forecast test has a date.
 
 **Who can work on it.** Path A and Path B jointly, with a geodesist for label semantics — what
 counts as an "onset" in a slip inversion is a modelling choice and it must be fixed in the
@@ -722,6 +908,10 @@ pre-registration, not after.
 inversion has about 2-day latency and updates in place, so a forecast scored against today's version
 of a stream that was different two days ago is exactly the leak T1 exists to prevent. T3 for the
 alarm-style scoring and power reporting.
+
+> **Correction, 2026-12-24.** The inversion does not update in place. Each day is a separate folder
+> with the full history, so versions are kept. The past is re-estimated every day, so splitting one
+> day's solution in time still leaks. The proposed audit does not use this stream.
 
 **One boundary, stated.** This track forecasts *slow-slip onsets*, not earthquakes. The review is
 explicit that slow-slip-as-precursor is a closed door — rates rise only up to about 3× during
@@ -880,6 +1070,9 @@ trigger that would open it: a contributor with numerical-methods and data-assimi
 who wants to own it, plus T7 running so that Cascadia gives the verification stream. Rupture will
 host it; it will not open it speculatively.
 
+> **Note, 2026-12-24.** T7 is not recommended as a running forecast, so it would not supply this
+> stream. The live one belongs to another forecaster and states no licence. See the notes under T7.
+
 **Instrumentation of any kind.** Borehole observatories, drilling, dense fibre-geodesy field
 campaigns and cabled seafloor deployments are capital projects requiring observatory partnerships.
 The lesson the review draws from SAFOD is specific: its durable output was fault-rock mechanics, not
@@ -904,7 +1097,7 @@ than about failing to predict.
 
 **A parallel benchmark of the arms CSEP already scores.** The architect's pre-review thesis
 proposed a continuously-running Rupture leaderboard as the contributor magnet, and the review
-contradicts it: pyCSEP (BSD-3), floatCSEP (BSD-3), EarthquakeNPP (MIT) and the CSEP California
+contradicts it: pyCSEP (BSD-3), floatCSEP (BSD-3), EarthquakeNPP (code MIT) and the CSEP California
 archive (56.4 GB, CC BY 4.0) exist and are permissively licensed, and extending them buys the
 adjudication Rupture needs while forking them buys isolation. The 2024 Delphi elicitation of 20
 experts found 74 % agreeing that a model is ready when tested by a third party such as CSEP and
@@ -980,6 +1173,9 @@ uncorrected catalogues measures completeness heterogeneity and calls it physics.
 *T7 has a hard dependency on T1* for a reason specific to its data: the verification stream updates
 in place with about 2-day latency, so scoring against today's version of it is a live latency leak.
 
+> **Correction, 2026-12-24.** The stream keeps one folder per day and does not update in place. See
+> the note under T7's "Depends on".
+
 *T4 is gated on people, not on code.* It is the only track whose start date depends on recruiting a
 single profile.
 
@@ -1044,11 +1240,11 @@ scorer registry in the same way a score without its baseline is refused.
 
 This is why `Scorer.power` and `Scorer.minimum_detectable_effect` are required methods on the port
 rather than optional extras (ADR-0055). A rule that lives in prose is a rule that is followed until
-someone is in a hurry — which is exactly the position this rule is in today, because **the scorer
-registry does not exist and no result in this repository reports its power or its minimum
-detectable effect** (`RELEASE_STATUS.md` § Known gaps). Every number in this repository predates
-the rule and none has been recomputed under it. T3 is what turns the paragraph above from a
-standard into a check.
+someone is in a hurry, and the rule is only partly a check today. The scorer registry exists with one
+arm of five registered, the alarm arm, whose scores always carry power and a minimum detectable
+gain. The published challenger comparisons and the N- and M-tests on the 116 windows had theirs
+computed afterwards. The S-, L- and CL-tests have none, and nothing refuses a rate-forecast result
+without it. T3 is what closes that.
 
 ### 10.3 The programme scorecard
 
@@ -1125,6 +1321,10 @@ uninteresting, and several of them are welcome as *submissions to be scored*.
 | Instrumentation, and non-redistributable data | Capital projects and legal constraints respectively | § 8 above |
 | Operational alerting | Research repository; the escape of a research forecast into an operational channel is measured in lives | § 8 above; CLAUDE.md § How Rupture writes about results |
 
+> **Correction, 2026-12-24.** In the long-horizon row, the 2–65 days do not bound a real-time
+> forecast, so they should not reject a claim mechanically. Nothing in CI does so today. See the
+> notes under T7.
+
 One class deserves separating from the rest. **The precursor communities are not being excluded;
 they are being offered the one thing they have never had, which is a scorer.** The alarm arm exists
 so that a frozen alarm function from any data source can be adjudicated on a Molchan diagram against
@@ -1156,6 +1356,10 @@ four different scales is not bad luck. And the honest response would be that Rup
 produced four well-bounded nulls and a measurement apparatus, which is a real contribution and is
 not the contribution it set out to make.
 
+> **Note, 2026-12-24.** T7 can no longer supply one of these four. With three episodes, a real
+> 30-day precursor fails to show a significant gain over a clock two times in three (SYNTHETIC). See
+> the notes under T7.
+
 **Objection 2 — this is engineering wearing science's clothes.** Three of the first four tracks
 build infrastructure. The bet is that infrastructure buys credibility and unblocks science, and the
 counter-argument is that infrastructure buys infrastructure: the field already has pyCSEP,
@@ -1182,6 +1386,9 @@ that whatever skill a fused model has *does not disappear* when waveform and geo
 removed, which would mean the catalogue was carrying the result all along and the below-catalogue
 architecture bought nothing.
 
+> **Note, 2026-12-24.** T7 cannot fail in a way that confirms this. Its proposed audit can only show
+> whether the published evidence stands. See the notes under T7.
+
 **Objection 4 — the open-project premise is wrong for this problem.** The interesting instrumentation
 is closed (borehole observatories, cabled seafloor networks, dense fibre), the richest waveform
 corpora are legally non-redistributable (Japan, China), the strongest recent geodetic model released
@@ -1203,6 +1410,14 @@ it in the four cases where a leaked model had anything to lose — on Nepal, a �
 +0.429 apparent win, which is the sign as well as the magnitude. The pessimistic reading of that is
 not that the models were bad; it is that this is what the honest version of the result looks like,
 every time, and the roadmap is a plan to obtain more of them at greater cost.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *"No challenger was promoted"*: `stands`. As above.
+> - *The gain and its interval*: `stands-as-description`, `interval-suspended`. See the note under
+>   T5.
+> - *Leakage figures*: `stands-as-description`. Specific to this schedule. The size of the leakage
+>   effect on another schedule is not estimated.
 
 *What would confirm it.* T5 finishing with ETAS-I absorbing every gain, which would make the
 Prompt-2 result the general case rather than a first attempt.
@@ -1228,6 +1443,9 @@ Stated rather than smoothed over.
    physical rather than engineering time (T7's slow-slip recurrence, T9's requirement for years of
    forward issuance) are the more trustworthy ones, precisely because nothing about them depends on
    how fast anyone works.
+
+   > **Note, 2026-12-24.** T7's horizon is no longer one of these. Three episodes do not give a
+   > verdict; see the notes under T7.
 
 3. **Every external number here is second-hand.** No paper cited has been read in full by the author
    of this document; the source is a fourteen-dimension survey plus an adversarial audit that
@@ -1286,3 +1504,10 @@ Stated rather than smoothed over.
     either direction. Either a track is written for it or those three are rewritten against
     something this programme actually does; leaving it as it stands is the quiet kind of gap this
     repository is meant to catch.
+
+12. **T5's success criterion is an open decision (added 2026-12-24).** "5 of the 7 EarthquakeNPP
+    datasets" cannot be met honestly with data ADR-0062 allows; the note in T5 says why. The owner
+    also has to decide what replaces "a 95 % interval excluding zero", there and in the 60-month
+    scorecard of § 10.3, because no interval has yet been shown to hold its level
+    (`docs/INFERENCE_DESIGN.md` § 15). § 1.3 repeats the T5 criterion and needs the same decision.
+    No replacement is chosen here.

@@ -33,6 +33,8 @@ htmlcov/
 # files. The hazard predates the risk layer (it already applied to reports/protocol/) but
 # now costs a committed document; see docs/RISK.md.
 !/reports/MODEL_CARD_*.md
+# ...and the regional Mc audit: evidence that cannot be rebuilt from a clone, and its report.
+!/reports/regional-mc-audit.*
 .scratch/
 
 # DVC-managed directories (contents tracked by .dvc files / dvc.yaml outs)
@@ -52,6 +54,9 @@ htmlcov/
 !/data/interim/**/provenance.json
 !/data/interim/**/*.provenance.json
 /data/catalogs/
+# ComCat slices behind the completeness-field checks: mostly regional networks' records, with no
+# redistribution grant found. They belong in data/raw/completeness/ (ignored above), never here.
+/tests/fixtures/completeness/*.geojson*
 /data/forecasts/
 # ETAS fits are outputs of the dvc.yaml `fit_etas` stages (DVC-tracked, not git-tracked).
 # The fitted parameters are published for review in docs/ETAS_BASELINE.md.

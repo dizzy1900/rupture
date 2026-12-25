@@ -174,3 +174,12 @@ framing.
 - **Announce nothing and change the code first.** Rejected: the re-aim changes what evidence is
   required of every future claim, and that has to be written down before the claims exist, not
   after.
+
+## Note (2026-12-24)
+
+The text above is unchanged. [ADR-0082](0082-inference-under-clustering.md) (proposed) sets how
+these figures are to be read.
+
+- *+0.31 to +2.16 nats per event, and 181 %*: `stands-as-description`. Describes this schedule. No
+  inferential reading is attached (ADR-0082). Specific to this schedule. The size of the leakage
+  effect on another schedule is not estimated.

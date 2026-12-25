@@ -9,8 +9,9 @@ the amending ADRs are named in a dated Amendment section at the foot of the file
 ADR-0062 record the 2026-09-04 re-aim at earthquake prediction. Numbering runs from 0053 because
 0051 and 0052 were already taken; 0036–0038 were never issued (the numbers were consumed by a
 parallel-branch renumbering) and the gap is left rather than back-filled. 0067–0070 are reserved
-for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way. 0072 is
-claimed by a parallel worktree on catalogue vintages.
+for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way. 0072
+to 0084 were issued together on branches that merge in any order, so a missing number in that range
+is waiting for its branch.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -66,17 +67,22 @@ claimed by a parallel worktree on catalogue vintages.
 | [0053](0053-rupture-targets-earthquake-prediction.md) | Rupture targets earthquake prediction: what was removed, what was kept, and what would make it the wrong call | accepted |
 | [0054](0054-latency-aware-observation-sources.md) | Observation sources are latency-aware: `available_as_of(t)`, not `before(t)` | accepted |
 | [0055](0055-hypothesis-sum-type-and-scorer-registry.md) | A hypothesis is a sum type, and every arm has a registered scorer | accepted |
-| [0056](0056-preregistration-by-git-ancestry.md) | Pre-registration is enforced mechanically, by git ancestry | accepted |
+| [0056](0056-preregistration-by-git-ancestry.md) | Pre-registration is enforced mechanically, by git ancestry | accepted (amended 2026-12-24) |
 | [0057](0057-prospective-open-benchmark.md) | A continuously-running prospective open benchmark | proposed |
 | [0058](0058-evidence-status-vocabulary.md) | The evidence-status vocabulary, and the `negative-result` category it was missing | accepted |
 | [0059](0059-reference-baseline-set.md) | The reference baseline set, and ETAS-I for any sub-completeness claim | accepted |
 | [0060](0060-completeness-as-a-field.md) | Completeness is a field, Mc(x, t), and it ships with every catalogue | accepted |
 | [0061](0061-interoperate-with-csep-do-not-fork.md) | Interoperate with CSEP and the existing benchmarks; do not fork them | accepted |
-| [0062](0062-third-party-licence-quarantine.md) | No explicit grant means all rights reserved: the third-party licence quarantine | accepted |
+| [0062](0062-third-party-licence-quarantine.md) | No explicit grant means all rights reserved: the third-party licence quarantine | accepted (amended 2026-12-25) |
 | [0063](0063-alarm-scorer-implementation.md) | The alarm scorer: reference-first, powered, and written to be upstreamed | accepted |
 | [0064](0064-data-vintage-and-the-second-clock.md) | Data vintage is a property of every observation, and it is measured before it is enforced | accepted |
 | [0065](0065-block-bootstrap-intervals.md) | Intervals resample blocks of windows, because earthquakes are not independent | accepted |
 | [0066](0066-etas-i.md) | ETAS-I: a declared Mc(t), an opt-in inversion, and a fit that is not a forecast | accepted (amended 2026-12-24) |
-| [0067](0067-ngl-gnss-observation-source.md) | NGL GNSS as the first continuous ObservationSource | accepted |
+| [0067](0067-ngl-gnss-observation-source.md) | NGL GNSS as the first continuous ObservationSource | accepted (amended 2026-12-24) |
 | [0071](0071-reporting-and-adapter-family-contracts.md) | Import-linter contracts for reporting and the remaining adapter families | accepted |
 | [0073](0073-etas-i-issuance-and-likelihood.md) | ETAS-I can be issued; its likelihood is still refused, and why | proposed |
+| [0074](0074-catalogue-derived-completeness-field.md) | A completeness field estimated from the catalogue, and what it could not show | accepted |
+| [0075](0075-earthquakenpp-adapter-and-split-policy.md) | EarthquakeNPP is read at a pinned commit; its split dates are kept, its counts are not | proposed (item 10 accepted) |
+| [0076](0076-geodetic-detectability-harness.md) | A geodetic detectability harness: linear, held out, and calibrated on its own noise | proposed |
+| [0080](0080-magnitude-tail-declared-corner.md) | The magnitude tail: a declared, dated corner by plate-boundary class, tapered and not truncated | proposed |
+| [0082](0082-inference-under-clustering.md) | Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level | proposed |
