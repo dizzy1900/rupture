@@ -30,6 +30,23 @@ in this repository today.
 | **3. Alarm scoring** | for any claim that is not a rate grid — Molchan trajectory, area skill score, probability gain *G* at a declared alarm fraction | a **clustering-aware** reference, never a uniform Poisson one. Zhang et al. (2024, `single-study`) found an LSTM's apparent skill vanished when the reference moved from uniform to spatially varying Poisson; Luen & Stark showed a trivial post-M5.5 rule reaches p < 0.001 on clustering alone | **built** (ADR-0063) — `rupture.scoring`, gated by `make validate-alarm`, with a uniform reference refused as the reference of record and the schedule rather than the window as the unit of evidence. The reference effect is now **measured here**, not cited: the trivial post-M5.5 rule scores *G* = 4.91 (p = 0.042) against a uniform reference and *G* = 1.09 (p = 0.85) against fitted ETAS, same window, same targets. **Not upstreamed to pyCSEP**, whose 0.8.0 release plots a Molchan diagram with an area skill score against cell count, with no choice of reference, no probability gain and no power. That is still the paper-sized contribution — see [CONTRIBUTING.md](CONTRIBUTING.md) |
 | **4. Predictability budget** | the gain as a fraction of the estimated remaining headroom, rather than as a bare likelihood | the entropy gap between a Poisson process and the generating process | **not built**, and the framework it rests on (Zhuang & Sornette, 2026) is a `preprint` weeks old at the time of writing. Adoptable as a method; its specific numbers are untested |
 
+> **Note, 2026-12-24 ([ADR-0082](docs/adr/0082-inference-under-clustering.md), proposed).**
+> Earthquakes come in clusters. The figures listed here were computed as if they did not, or by a
+> resampling not shown to correct for it, so they are not relied on until calibration tests have
+> run. The 0.11 power of the N-test also assumes independent events. Every note of this kind is
+> listed in [reports/inference/ANNOTATIONS.md](reports/inference/ANNOTATIONS.md).
+>
+> - *The p-values of* G *in layer 3, and any interval this project has published on an information
+>   gain*: `interval-suspended`. Interval and p-value suspended: not shown to hold their nominal
+>   level on a schedule of this length and concentration. The point value describes this schedule.
+>   See ADR-0082; calibration test CAL-B decides.
+> - *The contrast between the two* G *values*: `stands-as-description`. Describes this schedule. No
+>   inferential reading is attached (ADR-0082).
+> - *"3.9x its detectable effect" and "near-blind" in layer 2*: `power-suspended`. Detectable-effect
+>   figure suspended with the interval it was derived from (ADR-0082). Whether the comparison had
+>   power is not known until history-conditional power is computed (INFERENCE_DESIGN § 7). The
+>   direction of the finding — that the nulls were weak — stands.
+
 Four rules travel with the scoring function and bind every result published here.
 
 **Pre-registration.** An experiment declares its hypothesis, region, magnitude range, lead time,
@@ -132,12 +149,17 @@ The evidence, in numbers:
   holding and four deliberately injected violations correctly refused.
 - **ETAS baseline of record**: Nepal N 0.93 / M 0.95 / S 0.73 / L 0.77 / CL 0.86 over 55 windows;
   Türkiye 0.91 / 0.93 / 0.69 / 0.90 / 0.86 over 55; California 6 of 55 windows, stopped for a stated
-  cost reason. A pass means a test did not reject at α = 0.05. It is not a skill claim.
+  cost reason. A pass means a test did not reject at α = 0.05. It is not a skill claim. These tests
+  assume independent events, so they can reject a correct clustered forecast and pass a wrong one:
+  the rates describe this schedule.
 - **The negative result.** No challenger was promoted. The neural temporal point process scored
   +0.394 nats/event on Türkiye but with **1 paired-T win in 10 windows and 0 Wilcoxon wins in 29**,
   and −0.346 nats/event on Nepal; a positive mean carried by one window in ten is a heavy tail, not
   a win. The log-linear ensemble beat ETAS on information gain in Türkiye alone (+0.335 nats/event)
-  and the promotion rule requires two regions of three. This is a published deliverable, not an
+  and the promotion rule requires two regions of three. **What this rests on:** the point estimates
+  and a missing region (California was not run), not on any interval or p-value. The Türkiye gain
+  describes one schedule, in which one 30-day window holds 160 of the 217 target events; it is not
+  evidence that the ensemble would beat ETAS again. This is a published deliverable, not an
   omission — [reports/CHALLENGER_EVALUATION.md](reports/CHALLENGER_EVALUATION.md) has the figures,
   drawn from the committed schedule JSON by a module that loads no model and issues no forecast.
 - **What the leakage controls were worth.** Across the four cases where a leaked variant had any
@@ -150,6 +172,25 @@ The evidence, in numbers:
   `make validate-rupture` completed offline in 1 min 38 s to 2 min 51 s on an arm64 laptop when
   there were ten gates (not re-timed since), with `validate-hazard` skipped for a printed reason
   (the pinned OpenQuake image is amd64-only). A skip without a printed reason is a bug, not a pass.
+
+> **Note, 2026-12-24 (ADR-0082).** How to read the list above.
+>
+> - *Baseline pass rates*: `stands-as-description`, `pending-reference`. To be examined against
+>   simulated reference sets (ADR-0082). This figure stays; a new result will be printed beside it.
+>   Poisson consistency tests (legacy; not a verdict). For a clustered model a Poisson test can
+>   reject a correct forecast and can pass a wrong one, so a pass rate is a description of this
+>   schedule.
+> - *"No challenger beat ETAS"; no challenger was promoted*: `stands`. This rests on the point
+>   estimates and on a missing region. It does not depend on any suspended interval.
+> - *Türkiye ensemble gain, +0.335*: `stands-as-description`, `pending-reference`. It is a point
+>   value from one schedule. Its published interval, p-value and the statement that it "survives" a
+>   block bootstrap are suspended.
+> - *Paired-T and Wilcoxon win counts*: `interval-suspended`. A tally of per-window tests has no
+>   error rate in either direction. "Not a win" stands. In Nepal, "worse than ETAS" is a statement
+>   about the point estimate on this schedule.
+> - *What the leakage controls were worth, here and in the leakage rule above*:
+>   `stands-as-description`. Specific to this schedule. The size of the leakage effect on another
+>   schedule is not estimated.
 
 [RELEASE_STATUS.md](RELEASE_STATUS.md) is the ledger and it under-claims by design; its "Known
 gaps" section is the honest list of what this repository cannot do, and its re-aim section says

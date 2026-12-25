@@ -206,6 +206,11 @@ gain *loss* on Nepal into a **+0.429** apparent win — a 181 % swing that chang
 timestamp leaks, which the current controls do catch. Latency leaks run in the same direction and no
 current control fires on them.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).** *The leakage
+> figures, here and in the failure-mode table*: `stands-as-description`. Describes this schedule. No
+> inferential reading is attached (ADR-0082). Specific to this schedule. The size of the leakage
+> effect on another schedule is not estimated.
+
 **State of this claim: hypothesis, untested.** Nobody has measured the size of the latency effect,
 including us. The review's opening #1 states the hypothesis as "at least one published result will
 lose significance when replayed on the data that was actually available" and gives it a failure
@@ -227,6 +232,10 @@ Recorded explicitly, because the thesis was a strong prior and the review wins w
 | Build a continuously-running open prospective benchmark as the contributor magnet | **Do not build a parallel benchmark** *of the arms CSEP already scores.* pyCSEP, floatCSEP, EarthquakeNPP and the CSEP California archive exist and are permissively licensed; extending them buys the adjudication Rupture needs, forking them buys isolation | Split, not rejected. The rate-grid and simulated-catalogue arms go to floatCSEP and the CSEP Italy 2024 experiment, and the alarm-forecast class is written to be upstreamed to pyCSEP (ADR-0061). A Rupture-operated forward-in-real-time board is kept for the arms no testing centre scores — alarms, hazard functions, state estimates — with a twelve-month failure criterion (ADR-0057). § 4.4 |
 | Bletery & Nocquet's precursory geodetic slip motivates the geodetic ports | The claim is **leaning negative**: the authors concede common-mode filtering removes it; injection tests show that filter preserves 80–95 % of synthetic tectonic signal; three events dominate the stack; an independent tiltmeter stack bounds Tohoku preslip below 5 × 10¹⁸ N m (~Mw 6.4) (Hirose, Kato & Kimura, GRL 2024 — the peer-reviewed piece of that record) | The geodetic ports are justified by *expressibility and adjudication*, not by asserting the signal is real. Rupture's interest in Bletery & Nocquet is as an arbiter. § 4.3 |
 | Precursor literature motivates non-seismic observation sources | Mostly rebutted, and one citation in the source material is **inverted**: Warden et al. (2020) is tagged `replicated` and is a **failed replication** that finds no significant precursory ULF activity for 2013–2018 and urges caution about EM precursor research | No ULF ingestion path is designed. Non-seismic claims enter as *submitted alarm functions to be scored*, never as Rupture-generated hypotheses. § 4.2 |
+
+> **Correction, 2026-12-24.** In the Bletery & Nocquet row, the 80–95 % is the share of a synthetic
+> stacked signal left after the correction, not a detection rate in real noise. The three events are
+> corrected in `docs/ROADMAP.md`, track T4.
 
 ## 2. The new port set
 
@@ -699,6 +708,11 @@ series is work item one of § 3.5.
 | DAS (Ridgecrest array into SCSN) | streamed | 0.6 s | `IMMUTABLE` | 100 Hz on 5,000 of 10,000 channels; the one source where latency is not the problem and saturation is |
 | EarthScope S3 miniSEED subset | archive | ~2 days | `IMMUTABLE` | |
 
+> **Correction, 2026-12-24.** The 5-minute rapid series is not the product behind Bletery & Nocquet.
+> Their script fetches from NGL's `kenv/` directory, which NGL's file guide lists as final 5-minute
+> solutions; the rapid ones are under `rapids_5min/`. The final series is not available until well
+> after the event, so the published stack could not have been computed in real time.
+
 Reading across that table: the honest lead times available to a model differ by five orders of
 magnitude between modalities, and a feature set that mixes DAS at 0.6 s with NGL final at two weeks
 has an effective lead time set by its slowest input. `FeatureSet.max_input_available_time` makes that
@@ -935,6 +949,9 @@ density, which outlives whichever way the verdict falls, and both sides' code an
 (Zenodo 8064086 — note the DataCite record carries both CC-BY-4.0 and an "Embargoed Access" flag, so
 availability must be confirmed before scheduling work on it; `kyleedwardbradley/BN24` is CC0 and
 unrestricted).
+
+> **Correction, 2026-12-24.** Record 8064086 is listed as open access and files from it were
+> downloaded on this date.
 
 ### 4.4 Interoperate, do not fork
 

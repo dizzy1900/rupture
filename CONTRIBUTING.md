@@ -103,6 +103,12 @@ thing that will decide whether your model is real.
    +2.16 nats/event. As a fraction of apparent skill, the leakage controls removed 9 %, 63 %,
    97 % and 181 % in the four cases where a leaked model had any advantage over ETAS to lose. The
    181 % is a sign flip. This is the single most useful hour you can spend in this repository.
+
+   > **Note, 2026-12-24 ([ADR-0082](docs/adr/0082-inference-under-clustering.md), proposed).** *The
+   > leakage figures, here and in the definition of leakage above*: `stands-as-description`.
+   > Describes this schedule. No inferential reading is attached (ADR-0082). Specific to this
+   > schedule. The size of the leakage effect on another schedule is not estimated.
+
 4. Read `src/rupture/adapters/forecasting/leakage.py`. It is fifty lines and three assertions:
    `assert_all_before`, `assert_within_window`, `assert_issue_after_fit`. Everything Rupture
    claims about leakage rests on them being called in the right places.
@@ -128,6 +134,16 @@ thing that will decide whether your model is real.
   are the opposite of independent. A bootstrap over contiguous blocks of windows, reported
   alongside the existing paired T-test rather than replacing it, would either firm that number up
   or dissolve it. Either outcome is a result.
+
+  > **Note, 2026-12-24 (ADR-0082).**
+  >
+  > - *This task*: `wording-correction`. It was done on 2026-09-10 (ADR-0065) and did not
+  >   settle the interval: the bootstrap gives a resampling range, not a confidence interval.
+  > - *The interval*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+  >   nominal level on a schedule of this length and concentration. The point value describes this
+  >   schedule. See ADR-0082; calibration test CAL-B decides. The open task is the calibration suite
+  >   in `docs/INFERENCE_DESIGN.md`.
+
 - **Make the harness refuse a bad metric.** Jover-Alfaro et al. (2026) replicated a 97.97 %-accuracy
   random forest and watched it fall to 21–24 % under walk-forward validation against a 27.69 %
   baseline, and to 16 % across regions. *Evidence status: negative result.* A unit test that fails
@@ -238,6 +254,11 @@ piece of the record is Hirose, Kato & Kimura (GRL 2024), which stacks independen
 finds no acceleration, and bounds any Tohoku preslip below 5 × 10¹⁸ Nm (~Mw 6.4). *Evidence
 status: negative result, and by the audit's assessment one of the most trustworthy entries in the
 whole bibliography.*
+
+> **Correction, 2026-12-24.** The 80–95 % is the share of a synthetic stacked signal left after the
+> correction, not a recovery rate in real noise. Kahramanmaraş 2023 and Noto 2024 are already in the
+> authors' extended stack, so a held-out test has to start after 2024-01-01. See track T4 in
+> `docs/ROADMAP.md`.
 
 Note the shape of that last result, because it is the template for every negative result Rupture
 publishes: not "we saw nothing" but "anything there was smaller than this number".
@@ -433,6 +454,13 @@ pseudo-prospective schedule in two regions, and **no challenger promoted**. The 
 beaten — Türkiye ensemble information gain, +0.335 nats/event — held in one
 region of three and rests on an interval that assumes independent events. That is the published
 result, and it is in the ledger in exactly those words.
+
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *"No challenger promoted"*: `stands`. This rests on the point estimates and on a missing region.
+>   It does not depend on any suspended interval.
+> - *Türkiye ensemble gain, and its interval*: `stands-as-description`, `interval-suspended`. One
+>   30-day window holds 160 of the 217 target events.
 
 ### The other kind of submission: a hypothesis card
 

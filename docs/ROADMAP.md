@@ -127,6 +127,9 @@ programme's own strongest counter-evidence and it is quoted here rather than bur
 | 2. The ML gain is a baseline artefact | Positive paired information gain per event over **ETAS-I** with a 95 % interval excluding zero on ≥ 5 of the 7 EarthquakeNPP California datasets — i.e. Rupture is wrong about proposition 2, which is the better outcome | Gains over plain ETAS fully absorbed by ETAS-I on every dataset. Publish the null; stop work on catalogue-only forecasting |
 | 3. Below-catalogue future-state information exists | Any one of: pre-registered Cascadia slow-slip onset forecasts beating an inter-event-time baseline across 3–5 successive events; a non-cascading foreshock census with geodetic transients significantly above shuffled-time nulls; out-of-sequence probe skill above ETAS nulls on ≥ 20 held-out mainshock sequences | All three failing at their stated thresholds. Then the Kīlauea negative generalises: continuous data carries present state and not future state, and the largest remaining hope closes with a number attached |
 
+> **Note, 2026-12-24.** Proposition 2's "≥ 5 of the 7" is an open decision for the owner. See the note
+> under T5's success criterion (§ 5).
+
 Proposition 3 is a decade. Propositions 1 and 2 are not, and they come first for that reason as
 well as because they gate the third.
 
@@ -466,6 +469,16 @@ respect to the original stack. The Nevada Geodetic Laboratory serves 5-minute se
 17,000 stations. The dispute is stalled for one specific reason: nobody has run injection tests as a
 pre-registered protocol, so each side's analysis is a demonstration rather than a test.
 
+> **Correction, 2026-12-24.** Kahramanmaraş 2023 and Noto 2024 are not unseen. The event list in the
+> authors' own second data package (Zenodo record 11198744, file `scardec_2000_2024.txt`) runs to
+> 2024-01-01 and includes both, and their reply adds both to the stack, to which they contribute
+> with significant weight. **A held-out set has to start after 2024-01-01.**
+>
+> The list above has five events, not four. Three of them are later than that date: Hyuga-nada 2024,
+> Myanmar 2025 and Kamchatka 2025. Hyuga-nada is Mw 7.1 in ComCat, so it is not M7.5+. Whether so
+> few events can decide anything has not been shown, and whether either side has since examined them
+> was not checked.
+
 **Who came closest, and where they stopped.** Bletery & Nocquet (Science 2023; Seismica 2025)
 [`contested`, leaning `rebutted`] concede that the signal disappears under common-mode filtering but
 argue the filter removes real tectonic signal, and put the noise explanation below 1 %. Bradley &
@@ -477,6 +490,18 @@ bound**: Hirose, Kato & Kimura (GRL 2024) [`negative-result`] stacked independen
 no acceleration, and bounded Tohoku preslip below 5 × 10¹⁸ N m, about Mw 6.4 — smaller than the
 ~Mw 6.9 the GNSS stack implies. Nobody has published recovery curves, which is what would convert an
 argument into a measurement.
+
+> **Correction, 2026-12-24.** The three events are not "El Mayor-Cucapah plus two Tohoku-related".
+> The authors' reply reports that the signal "strongly weakens" without the three events of largest
+> weight: Baja California 2010 (Mw 7.1, El Mayor-Cucapah), Northern California 2014 (Mw 7.0) and
+> Tohoku 2011 (Mw 9.0). In their first follow-up the critics name the same three as the
+> largest-amplitude noise that swings upward before the mainshock. The three in their 2024 post are
+> named only in a figure, which was not checked.
+>
+> The 80–95 % is a preservation ratio: the share of a synthetic stacked signal left after the
+> correction, computed by the critics. It varies by event and by cut-off distance (Tohoku: 81.3 %
+> with no distance cut-off, 93 % at 200 km, 97.3 % at 329 km). It is not a detection rate for
+> signals injected into real noise.
 
 **What Rupture builds.** A pre-registered adversarial re-analysis: both pipelines reproduced end to
 end; synthetic near-field preslip (Mw 5.5–7, 1–48 h) injected into real NGL and, where licensing
@@ -501,6 +526,10 @@ per-event detectability. That is the more valuable outcome and the less likely o
 downloaded and no equivalent is obtainable, the adjudication half is not runnable and only the
 detectability harness proceeds.
 
+> **Correction, 2026-12-24.** Read "the post-2023 events", here and under "What Rupture builds", as
+> events after 2024-01-01, for the reason given above. The access condition is met: files from
+> record 8064086 were downloaded (below).
+
 **Horizon.** 3–12 months, conditional on recruiting a geodesist. Without one, this track does not
 start; see below.
 
@@ -522,6 +551,18 @@ detectable effect reporting, which is the harness's entire output.
 carries both a CC-BY-4.0 licence and a DataCite "Embargoed Access" flag, so its actual availability
 must be confirmed in writing before work is scheduled on it (`kyleedwardbradley/BN24` is CC0 and
 unrestricted). And GEONET data is by application. Neither is resolved.
+
+> **Correction, 2026-12-24.** Neither fact blocks repeating the published 5-minute test. Zenodo
+> lists record 8064086 as open access, CC BY 4.0, 24 files and 76 MB, and files from it were
+> downloaded on this date. It holds scripts and results, not the position series: the authors'
+> instructions fetch more than 20 GB of those from the Nevada Geodetic Laboratory (NGL).
+>
+> NGL serves final 5-minute solutions for Japanese stations: 898 of the 2,317 station directories
+> checked carry Japanese network codes (`J` and three digits), with files into 2026. An application
+> to Japan's survey authority is needed for its raw GEONET observations, which that test does not
+> use. NGL's list of rapid 5-minute solutions, checked on this date, holds no station with such a
+> code and only about 38 others in Japan (counted by coordinates), which matters for any real-time
+> version. The DataCite "Embargoed Access" flag was not looked up again.
 
 ---
 
@@ -573,6 +614,24 @@ windows in 2 of 3 regions at α = 0.05. That interval assumes independent events
 assumption for a clustered catalogue, and replacing it with a block bootstrap is a first task in
 CONTRIBUTING Path A.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *"Not promoted"*: `stands`. This rests on the point estimates and on a missing region. It does
+>   not depend on any suspended interval.
+> - *Win counts*: `interval-suspended`. Interval and p-value suspended: not shown to hold their
+>   nominal level on a schedule of this length and concentration. The point value describes this
+>   schedule. See ADR-0082; calibration test CAL-B decides. A tally of per-window tests has no error
+>   rate in either direction. "Not a win" stands. In Nepal, "worse than ETAS" is a statement about
+>   the point estimate on this schedule.
+> - *Türkiye ensemble gain*: `stands-as-description`, `pending-reference`. Describes this schedule.
+>   No inferential reading is attached (ADR-0082). To be examined against simulated reference sets
+>   (ADR-0082). This figure stays; a new result will be printed beside it. One 30-day window holds
+>   160 of the 217 target events.
+> - *Its interval, and the block bootstrap named as the remedy*: `interval-suspended`. The bootstrap
+>   was built (ADR-0065). The block-bootstrap figures are a resampling range, not a confidence
+>   interval. Whether any interval holds its level on a schedule in which one window carries most of
+>   the targets is not yet tested.
+
 **What Rupture builds.** A magnitude-marked, long-memory spatio-temporal model — summed-kernel or
 full-history attention — with a neural non-stationary background and an explicit Mc(x, t) input from
 T2, scored by paired information gain against **both** ETAS and ETAS-I with block-bootstrap
@@ -585,6 +644,19 @@ central mechanism, not a nicety.
 interval excluding zero on at least **5 of the 7** EarthquakeNPP datasets, plus CSEP consistency
 pass rates at or above ETAS's, including during the El Mayor-Cucapah and Ridgecrest windows — the
 sequences where the off-the-shelf models collapsed.
+
+> **Open decision for this roadmap's owner, 2026-12-24.** "5 of the 7" cannot be met honestly with
+> data the licence rule (ADR-0062) allows. The T5 design (`docs/FORECASTER_DESIGN.md` §§ 8.1 and 13,
+> pull request 14, not merged) finds no licence statement for the two QTM catalogues and excludes
+> them. Of the five left, `SCEDC_20`, `SCEDC_25` and `SCEDC_30` are one catalogue cut at three
+> magnitudes, and they hold largely the same earthquakes as `ComCat_25`. Five passes would count one
+> set of earthquakes several times.
+>
+> `docs/DATA_SOURCES.md` records the QTM catalogues differently: covered by the SCEDC grant, on
+> EarthquakeNPP's reading. That needs settling too. The design proposes a replacement criterion.
+> **None is adopted here**, and the text above is unchanged. Until the owner decides, T5 has a goal
+> but no usable success criterion. The "95 % interval excluding zero" also relies on an interval
+> that ADR-0082 suspends.
 
 **Failure criterion (abandon).** If gains over plain ETAS are **fully absorbed by ETAS-I on every
 dataset**, the small-event machine-learning result is an artefact of baseline choice. Publish that
@@ -1213,6 +1285,14 @@ it in the four cases where a leaked model had anything to lose — on Nepal, a �
 not that the models were bad; it is that this is what the honest version of the result looks like,
 every time, and the roadmap is a plan to obtain more of them at greater cost.
 
+> **Note, 2026-12-24 (ADR-0082).**
+>
+> - *"No challenger was promoted"*: `stands`. As above.
+> - *The gain and its interval*: `stands-as-description`, `interval-suspended`. See the note under
+>   T5.
+> - *Leakage figures*: `stands-as-description`. Specific to this schedule. The size of the leakage
+>   effect on another schedule is not estimated.
+
 *What would confirm it.* T5 finishing with ETAS-I absorbing every gain, which would make the
 Prompt-2 result the general case rather than a first attempt.
 
@@ -1295,3 +1375,10 @@ Stated rather than smoothed over.
     either direction. Either a track is written for it or those three are rewritten against
     something this programme actually does; leaving it as it stands is the quiet kind of gap this
     repository is meant to catch.
+
+12. **T5's success criterion is an open decision (added 2026-12-24).** "5 of the 7 EarthquakeNPP
+    datasets" cannot be met honestly with data ADR-0062 allows; the note in T5 says why. The owner
+    also has to decide what replaces "a 95 % interval excluding zero", there and in the 60-month
+    scorecard of § 10.3, because no interval has yet been shown to hold its level
+    (`docs/INFERENCE_DESIGN.md` § 15). § 1.3 repeats the T5 criterion and needs the same decision.
+    No replacement is chosen here.

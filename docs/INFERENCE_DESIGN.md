@@ -842,8 +842,8 @@ shown to hold their level, and CAL-B is the test that would show either.
 | `pending-reference` | To be examined under §§ 4–5 once reference sets exist. Old and new will both be shown | "To be examined against simulated reference sets (ADR-0082). This figure stays; a new result will be printed beside it." |
 
 **Which claims.** `reports/inference/ANNOTATIONS.md` lists every annotated place by document and
-section. It is on the branch `docs/annotate-published-claims` with the notes themselves, not yet
-merged. It is the only list; this page gives the outline and no locations.
+section. The notes themselves were added to those pages with it, and no figure was restated. It is
+the only list; this page gives the outline and no locations. The gate of rule 4 is not built.
 
 - *Stands:* no challenger is promoted. That rests on point estimates and a missing region.
 - *Interval or p-value suspended:* every published interval, t statistic, W-test and win count on
