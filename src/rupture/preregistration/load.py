@@ -13,6 +13,7 @@ from rupture.domain.preregistration import Preregistration
 
 REGISTRATION_FILENAME = "preregistration.yaml"
 EXPERIMENTS_DIRNAME = "experiments"
+RESULT_FILENAME = "result.json"
 
 
 def file_sha256(path: Path) -> str:

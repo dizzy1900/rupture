@@ -1,0 +1,60 @@
+# Registered before any alarm from this model was built or scored on this window.
+#
+# What was already known when this was written (the data predates the registration, so the gate
+# labels it weak):
+#   - the target count, from reports/aftershock/kahramanmaras.md; it was used to size the test;
+#   - that plain ETAS fails the S-test on this window (quantile 0.037), from the same report. The
+#     reference is therefore known to be imperfect in space, which favours the hypothesis;
+#   - nothing about where the targets fall relative to the logistic's cells.
+#
+# One of a pair: one-neuron-gorkha-2015 and one-neuron-kahramanmaras-2023. Each is tested at
+# alpha = 0.025 so that the pair is tested at 0.05. Both are reported whatever they show.
+experiment_id: one-neuron-kahramanmaras-2023
+hypothesis: >
+  One day after the 2023 M7.8 Kahramanmaras mainshock, a logistic on log distance to the nearest M >= 6 event ranks
+  0.1 degree cells so that its top cells, holding one fifth of the ETAS-expected events, contain
+  more than one fifth of the M >= 4.6 earthquakes of the next 30 days.
+arm: alarm_set
+region_id: aftershock-us6000jllz
+magnitude_min: 4.6
+magnitude_max: 8.95
+magnitude_scale: Mw homogenised from ComCat preferred magnitudes (rupture STRICT policy)
+# The schema needs a positive lead time. The window opens at issue, so the lead runs from zero to
+# 30 days; this is its upper end, and no lead-time claim is made.
+lead_time: 30d
+horizon: 30d
+alarm_rate: 0.2
+scoring_rule: >
+  Issue time: mainshock origin + 1 day (2023-02-07T01:17:34.342Z). Alarm: OneNeuronAftershockModel
+  0.1.0 with its defaults (m_main 6.0, distance floor 0.1 km, no slip field), fitted on the
+  committed ComCat slice before the issue time inside the aftershock zone, converted by
+  alarm_from_logistic at tau = 0.2. Score: score_alarm_set, 10000 simulations, seed 20261224.
+  Primary statistic: probability gain G at the declared alarm fraction, one-sided binomial
+  p-value. Reported with it, and not used to decide: area skill score and its p-value, the
+  matched-random control, power against G = 2 and the minimum detectable gain. A
+  spatially-uniform reference is also scored, as a labelled contrast only.
+reference_baseline: >
+  Clustering-aware: the spatial marginal, over M >= 4.6, of the plain ETAS 30-day forecast issued
+  at the same instant from the committed fit with the same cutoff (20230207T011734Z),
+  100 continuations, seed 20150425, as published in reports/aftershock/kahramanmaras.md. Also a random
+  alarm set matched on the number of alarmed cells.
+as_of: "2026-09-03T20:09:36Z"
+data_vintage: >
+  ComCat as retrieved at the as_of instant and committed as a fixture. Magnitudes and locations
+  are the revised ones, not those available one day after the mainshock.
+statistical_power:
+  alpha: 0.025
+  target_power: 0.8
+  effect: >
+    probability gain G = 2 against the clustering-aware reference. At the published count of 150
+    targets and an alarm fraction of 0.2 the exact power is above 0.99, and the smallest gain detectable
+    at 80 % power is 1.51, both assuming independent targets.
+failure_criterion: >
+  p(G) above 0.025: the comparator does not beat ETAS here, and the report says so with its
+  minimum detectable gain. If p(G) is at or below 0.025 the finding is provisional, because the
+  binomial null assumes independent targets and aftershocks cluster, which makes p too small. In
+  neither case is it a result about Mignan and Broccardo's model, whose input was a stress metric
+  and not distance.
+test_data_paths:
+  - tests/fixtures/aftershock/comcat-turkiye-2013-2023-m3.8.geojson
+  - tests/fixtures/aftershock/fits/kahramanmaras/20230207T011734Z/fit_result.json

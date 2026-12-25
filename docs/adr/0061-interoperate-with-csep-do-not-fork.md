@@ -106,3 +106,12 @@ One correction while we are here: the audit found four repository owner renames,
 - **Wait for upstream to build the alarm class.** Rejected: the review's own reading is that CSEP
   was never built for alarm claims and that nobody is building it, which is what makes it a
   contribution rather than a duplication.
+
+## Correction (2026-12-24)
+
+This record says pyCSEP has no alarm-forecast class and no Molchan or area-skill module. That is true of the
+class and incomplete about the capability. pyCSEP 0.8.0, the version pinned here, ships
+`plot_Molchan_diagram` with an area skill score. It ranks the cells of a rate grid. What is missing
+is an alarm type, a choice of reference (its alarmed fraction is a share of cells, so the reference
+is uniform), counting by event rather than by occupied cell, a score that can fall below 0.5, a
+p-value, a probability gain and power. The decision stands on those gaps.

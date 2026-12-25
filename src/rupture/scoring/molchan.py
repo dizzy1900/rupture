@@ -2,9 +2,13 @@
 
 This module is deliberately free of every rupture type. It takes an alarm function, a reference
 measure and the cells the target events fell in, and returns numbers. ADR-0061 says rupture
-interoperates with CSEP rather than forking it, and ADR-0055 records that pyCSEP has no
-alarm-forecast class at all; keeping the mathematics in an array-only module is what makes it
-possible to upstream this without dragging rupture's domain along.
+interoperates with CSEP rather than forking it, and keeping the mathematics in an array-only module
+is what makes it possible to upstream this without dragging rupture's domain along.
+
+pyCSEP 0.8.0 has a ``plot_Molchan_diagram`` that prints an area skill score. The two are not the
+same number: there ``tau`` is the share of *cells* alarmed, ``nu`` counts occupied cells rather than
+events, and the score is floored at 0.5. Here ``tau`` is reference mass, ``nu`` counts events, and
+a score below 0.5 is reported as such.
 
 The construction, following Zechar & Jordan (2008, *Tectonophysics*, `widely-used`):
 

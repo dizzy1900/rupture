@@ -52,8 +52,9 @@ def test_the_make_fragment_registers_the_target() -> None:
     assert "rupture validate prereg" in text
 
 
-def test_zero_experiments_passes_with_a_finding() -> None:
-    result = run(REPO_ROOT)
+def test_zero_experiments_passes_with_a_finding(tmp_path: Path) -> None:
+    _init_repo(tmp_path)
+    result = run(tmp_path)
     assert result.status is GateStatus.PASSED
     assert result.ok
     assert "no experiments registered" in result.findings
