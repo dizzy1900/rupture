@@ -16,22 +16,22 @@ Roadmap track T5 (`ROADMAP.md` § 5) asks for a catalogue forecaster that beats 
 ETAS. Three designs were proposed for it. This document judges them, chooses one, and specifies it
 far enough for an engineer and a seismologist to start work and to know when to stop.
 
-**What exists on 2026-12-25.** Parts of stages S0 and S1 (§ 10) are built on other branches. None is
-merged. A branch listed without a pull request had not been pushed to GitHub on that date.
+**What exists on 2026-12-25.** Parts of stages S0 and S1 (§ 10) are built. Some are on `main`; the
+rest are in draft pull requests, and [HANDOVER.md](HANDOVER.md) says what each still needs.
 
 | Part | Where | State |
 |---|---|---|
-| ETAS-I issuance (E1p's weights) | proposed ADR-0073, pull request 11 (`feat/comparators-and-etas-i`) | built; checked on SYNTHETIC catalogues |
-| Dense-benchmark audit and loader | proposed ADR-0075, `feat/dense-benchmark` | built; no model scored |
-| S0(a) pinned package against upstream 4.1.0 | `feat/recorded-event-scoring`, commit `c246003` | within tolerance on ComCat_25 1988–1989 and a SYNTHETIC catalogue, not on the fixture the gate names (§ 13 item 9) |
-| S0(b) capped source weight | draft ADR-0079, `wip/recorded-event-scoring` | derived; its synthetic results are not written up |
-| S0(c) calendar-cut loader | `feat/recorded-event-scoring` | built; it also refuses everything from 1998-01-01, so that validation cannot be read by accident |
-| Mc(t) curve for ComCat_25 | `feat/recorded-event-scoring` | fitted on D-fit, checked on D-score; fails the criterion of § 4.3 as far as that can be evaluated (§ 13 item 10) |
-| S1 recorded-event score for E0 and E1 | proposed ADR-0078, `feat/recorded-event-scoring` | built. **S1(e) is not met** on SYNTHETIC catalogues: held-out compensator ratio 1.0119 ± 0.0075 against a tolerance of 0.005 |
+| ETAS-I issuance (E1p's weights) | proposed ADR-0073, on `main` | built; checked on SYNTHETIC catalogues |
+| Dense-benchmark audit and loader | proposed ADR-0075, on `main` | built; no model scored |
+| S0(a) pinned package against upstream 4.1.0 | draft pull request 23, commit `37b8085` | within tolerance on ComCat_25 1988–1989 and a SYNTHETIC catalogue, not on the fixture the gate names (§ 13 item 9) |
+| S0(b) capped source weight | proposed ADR-0079, draft pull request 23 | derived, with its synthetic results |
+| S0(c) calendar-cut loader | draft pull request 23 | built; it also refuses everything from 1998-01-01, so that validation cannot be read by accident |
+| Mc(t) curve for ComCat_25 | draft pull request 23 | fitted on D-fit, checked on D-score; fails the criterion of § 4.3 as far as that can be evaluated (§ 13 item 10) |
+| S1 recorded-event score for E0 and E1 | proposed ADR-0078, draft pull request 23 | built. **S1(e) is not met** on SYNTHETIC catalogues: held-out compensator ratio 1.0119 ± 0.0075 against a tolerance of 0.005 |
 | S2(a) positive control | proposed ADR-0078 | **not met** on SYNTHETIC catalogues at true parameters: E1 scores below E0 (§ 13 item 11). Untested on fitted models, which is how the gate is stated |
-| Deterministic expected counts (§ 7.4) | proposed ADR-0077, `feat/etas-expected-rate` | built for ETAS and ETAS-I; nothing calls it |
-| Batched simulator (S5) | `feat/batched-etas-simulator` | written; its declared checks have not been run |
-| Completeness field Mc(x, t) | proposed ADR-0074, `feat/completeness-field` | estimated from data after the cut, so not usable here (§ 16.3) |
+| Deterministic expected counts (§ 7.4) | proposed ADR-0077, draft pull request 24 | built for ETAS and ETAS-I; nothing calls it |
+| Batched simulator (S5) | proposed ADR-0083, draft pull request 25 | written; its first checks passed, and two added after review have not been run at full size |
+| Completeness field Mc(x, t) | proposed ADR-0074, on `main` | estimated from data after the cut, so not usable here (§ 16.3) |
 | E2, C1, C2, C3, P, RP-ETAS-I | — | not built |
 
 ## 0. The decision in one page
@@ -106,9 +106,9 @@ verdict rests on until that interval is shown to hold its level.
 | ETAS-I can issue forecasts with source weight ξ+1 = exp((β−α)Δ). Its likelihood is refused: the recorded-source substitute under-counts the compensator, ratio 0.9939 ± 0.0003 on synthetic catalogues with 15.9 % of events missed | proposed ADR-0073 (pull request 11) | [repo] |
 | Simulated rates have infinite variance at the fitted parameters (α ≥ β/2, no magnitude cap) | same | [repo] |
 | At Mc 4.3 the curve stays raised for about an hour after an M7.8; at Mc 2.5, about 12 days. ETAS and ETAS-I are nearly one model on the sparse regions | same | [repo] |
-| The declared curve is not what the dense catalogues record. *Retention*, how often an event below the curve is recorded relative to one at or above it, is 0.39 or 0.51 on ComCat_25, 0.31 or 0.38 on SCEDC_20 and 0.69 or 0.88 on WHITE_06, over training plus validation. The two values in each pair come from two choices of b. So ComCat_25 and SCEDC_20 are heavily censored below the curve, and the hard cut still drops events that were recorded. This replaces an earlier "recovery ratio", withdrawn by its source because it overstated what is recorded (old values in § 16.3) | `DENSE_BENCHMARK.md` § 3 (branch `feat/dense-benchmark`) | [repo] |
-| Before the cut, the declared curve is also too low in places. On ComCat_25's 1990–1998, b above the curve is 0.23 below the quiet-time b [0.19, 0.38] and events in the first bin at the curve are 0.71 ± 0.08 of the number expected. A curve fitted on 1981–1990 passes that branch's acceptance rules on 1990–1998, but discards 4,697 of 19,689 rows there | `docs/evidence/completeness_curve_comcat25.json` (branch `feat/recorded-event-scoring`); row count from `docs/COMPLETENESS_CURVE.md` (branch `wip/recorded-event-scoring`, unreviewed) | [repo] |
-| The events on which ETAS and ETAS-I differ sit in 1.0–1.8 effective 30-day windows per validation period (ComCat_25 1.57, SCEDC_20 1.19, WHITE_06 1.03) | `docs/evidence/dense_benchmark_discrimination.json` (branch `feat/dense-benchmark`), `kish_removed` | [repo] |
+| The declared curve is not what the dense catalogues record. *Retention*, how often an event below the curve is recorded relative to one at or above it, is 0.39 or 0.51 on ComCat_25, 0.31 or 0.38 on SCEDC_20 and 0.69 or 0.88 on WHITE_06, over training plus validation. The two values in each pair come from two choices of b. So ComCat_25 and SCEDC_20 are heavily censored below the curve, and the hard cut still drops events that were recorded. This replaces an earlier "recovery ratio", withdrawn by its source because it overstated what is recorded (old values in § 16.3) | `DENSE_BENCHMARK.md` § 3 (branch `main`) | [repo] |
+| Before the cut, the declared curve is also too low in places. On ComCat_25's 1990–1998, b above the curve is 0.23 below the quiet-time b [0.19, 0.38] and events in the first bin at the curve are 0.71 ± 0.08 of the number expected. A curve fitted on 1981–1990 passes that branch's acceptance rules on 1990–1998, but discards 4,697 of 19,689 rows there | `docs/evidence/completeness_curve_comcat25.json` (branch `feat/recorded-event-score`); row count from `docs/COMPLETENESS_CURVE.md` (branch `feat/recorded-event-score`, unreviewed) | [repo] |
+| The events on which ETAS and ETAS-I differ sit in 1.0–1.8 effective 30-day windows per validation period (ComCat_25 1.57, SCEDC_20 1.19, WHITE_06 1.03) | `docs/evidence/dense_benchmark_discrimination.json` (branch `main`), `kish_removed` | [repo] |
 | Effective 30-day windows over **all** validation events: ComCat_25 58.7 of 110, SCEDC_20 15.8 of 110, WHITE_06 30.3 of 37 | same, `kish` | [repo] |
 | SCEDC_20/25/30 are one file at three cuts. 85 % of SCEDC_25 events (1985–2006) match a ComCat_25 event. QTM (SanJac_10, SaltonSea_10) carries no licence statement that was found | `DENSE_BENCHMARK.md` §§ 2, 4 | [repo] |
 | ComCat_25's validation period (1998–2007) holds 24 independent M ≥ 5 sequences and 2 at M ≥ 6; training plus validation hold 113 and 20 | same file, `sequences`, rule 100 km / 30 d | [repo] |
@@ -892,8 +892,8 @@ level 1, and `n̄ = n_br · G(T)` for C2. With level 2 or C3 the multiplier is t
 the system is space-dependent, and the scalar count cannot be expected to match the simulator to
 2 %. For those two models stage S5 checks only that the simulated mean lies between the scalar
 counts computed at the smallest and the largest clipped `M` over the cells that carry 99 % of
-`S(T)`. An exact per-cell count exists for ETAS and ETAS-I (proposed ADR-0077, branch
-`feat/etas-expected-rate`) but takes one branching ratio for the whole region. Until it accepts a
+`S(T)`. An exact per-cell count exists for ETAS and ETAS-I (proposed ADR-0077, draft
+pull request 24) but takes one branching ratio for the whole region. Until it accepts a
 field, the level-2 simulator's mean is bracketed, not verified.
 
 For `(t + c)^{−p}` on `t ∈ [10⁻⁶, 2 × 10⁴]` days with `c = 0.01`, log-spaced quadrature of the
@@ -1522,7 +1522,7 @@ conflict is stated here until the owner settles it.
     2 percentage points for the same tests on validation. In the two short sequence windows one
     discordant day decides it. It needs a tolerance, or a paired test on discordant days.
 14. **Whether the interval may be used at all.** The verdict rests on a block-bootstrap interval
-    excluding zero (§ 5.5). Proposed ADR-0082 (pull request 13) finds that no interval for a mean
+    excluding zero (§ 5.5). Proposed ADR-0082 finds that no interval for a mean
     gain has been shown to hold its level on schedules like this repository's, and would publish
     none, and use no "beats", until one passes a calibration test. If it is accepted, that
     calibration has to cover this design's contrast before S2's power gate can be computed.
@@ -1696,14 +1696,14 @@ The conflicts are § 13 items 9 to 16.
 - **Possibly by the assumed productivity scatter.** The coefficient of variation of 1.05 behind every
   ceiling comes from a 2017 study of southern California whose data period was not established. It
   enters the S2 ceiling gate (§ 13 item 16).
-- **By the dense-benchmark analysis** (`feat/dense-benchmark`): event counts,
+- **By the dense-benchmark analysis** (ADR-0075): event counts,
   effective-window counts, raised-episode counts, sequence counts and completeness recovery
   ratios over SCEDC's 1985–2014, WHITE_06's 2009–2017 and the two QTM sets' 2009–2016. No model
   was fitted or scored. Its ComCat_25 figures stop at 2007. The recovery ratios quoted here were
   0.70 (ComCat_25), 0.64 (SCEDC_20) and 0.91 (WHITE_06), given as "64–93 %". They have since
   been withdrawn and replaced by retention estimates over the same periods (§ 1.1), which are the
   same exposure.
-- **By the completeness-field work** (ADR-0074, `feat/completeness-field`): completeness models, not
+- **By the completeness-field work** (ADR-0074): completeness models, not
   forecasts, were fitted and scored on ComCat California 2017 and on the first 14 days of Ridgecrest
   2019, and one curve offset was tuned there. None of it may choose or accept anything here.
 - **By the first draft of this document** (commit `93f029b`): it quoted those figures (effective
