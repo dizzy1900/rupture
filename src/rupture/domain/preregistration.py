@@ -65,7 +65,10 @@ class AlarmRun(RuptureModel):
     reference_model_id: str = Field(min_length=1, description="e.g. 'etas-mizrahi'.")
     catalog: str = Field(
         min_length=1,
-        description="Repository-relative path of the catalogue the targets are read from.",
+        description=(
+            "Repository-relative path of the catalogue the targets are read from. Its ancestry is "
+            "checked with test_data_paths, whether or not it is repeated there."
+        ),
     )
     n_simulations: int = Field(ge=1)
     seed: int = Field(ge=0)

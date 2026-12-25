@@ -20,9 +20,14 @@
 #   Until `dvc push` has run, a release must not claim the artefacts are recoverable.
 #   Options with sizes and costs: docs/DEPLOYMENT.md § A real DVC remote.
 #
-# STATE OF dvc.lock (2026-12-24): current for Türkiye and Nepal, whose catalogues and fits were rebuilt
-# with the commands below and recorded with `dvc commit`. Still stale for California, which records
-# the `fit_etas` command without `--max-seconds 21600`; refresh it with the next California build.
+# STATE OF dvc.lock (2026-12-24). Türkiye and Nepal: the catalogues and fits were rebuilt with the
+# commands below and recorded with `dvc commit` at ca44195. src/rupture/adapters/forecasting has
+# changed since, so `dvc status` lists their `fit_etas` and `fit_etas_i` stages as changed. The
+# outputs are still right: the later edits do not touch the inversion. They mark an ETAS-I fit that
+# ends at alpha >= beta as not converged, which neither published fit does, and change what a grid's
+# notes say. Do not refit; run `dvc commit` on the four stages where the artefacts are held.
+# California: stale. It records the `fit_etas` command without `--max-seconds 21600` and an older
+# catalogue adapter; refresh it with the next California build.
 
 vars:
   - regions: [california, nepal-himalaya, turkiye-eaf]

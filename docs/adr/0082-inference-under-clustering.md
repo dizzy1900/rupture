@@ -1,12 +1,12 @@
 # ADR-0082 — Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level
 
-- **Status:** proposed (revision 2)
+- **Status:** proposed
 - **Date:** 2026-12-24 (UTC)
 - **Would supersede in part:** [ADR-0065](0065-block-bootstrap-intervals.md) (its intervals become
   a resampling range until a calibration test admits them; its concentration diagnostics stay)
 - **Would require a successor to:** [ADR-0040](0040-promotion-rule-single-encoding.md) (the
   statistic of conditions 1 and 2, and the level of condition 3). This ADR does not change the
-  promotion rule, and it no longer proposes what the successor should say.
+  promotion rule or propose what the successor should say.
 - **Related:** [ADR-0010](0010-pycsep-evaluation.md),
   [ADR-0055](0055-hypothesis-sum-type-and-scorer-registry.md) (power is mandatory),
   [ADR-0056](0056-preregistration-by-git-ancestry.md),
@@ -14,20 +14,8 @@
   branches and relied on only for what they provide: ADR-0077 (exact expected rates), ADR-0078
   (recorded-event score), ADR-0080 (maximum magnitude)
 - **Design:** [`docs/INFERENCE_DESIGN.md`](../INFERENCE_DESIGN.md) holds the definitions, the
-  thresholds, the build plan and, in its § 19, the response to the review of revision 1. This
-  record holds the decisions.
-
-## Revision history
-
-- **Revision 1** (`77d2336`) proposed a preference rule for "A is preferred to B", stated that no
-  valid interval for the mean information gain exists, and set nine calibration tests.
-- **Revision 2** follows an adversarial review whose verdict was "revise", with one fatal
-  objection. The preference rule is withdrawn (decision 3). The statement about intervals is
-  replaced by a weaker one that the evidence supports (decision 4). The consistency verdict
-  needs power against dispersion errors (decision 2). The primary statistics no longer depend on
-  a random seed (decision 1). "Two of three regions" has an adjusted level (decision 8). The
-  calibration suite is split into checks and tests (decision 10). All simulation figures behind
-  these changes are SYNTHETIC toys and are in the design's Appendix A.
+  thresholds, the build plan and, in its § 19, what is still open. This record holds the
+  decisions. An earlier draft proposed a preference rule and was revised after review (`77d2336`).
 
 ## Context
 
@@ -49,9 +37,10 @@ a restricted class that has to be declared and checked. And a rank test of a *la
 under any tail, but it tests the whole law: it can reject a law whose mean is exactly right.
 
 `docs/ROADMAP.md` § 10.1 has required catalogue-based, non-Poissonian tests on about 10,000
-simulated catalogues since it was written. No code for them exists. An inventory of the published
-claims that lean on the current tests found the main negative result — no challenger is promoted
-— unaffected, and most of the confident or positive statements exposed.
+simulated catalogues since it was written. No code for them exists. The main negative result — no
+challenger is promoted — does not lean on the current tests. Most of the confident or positive
+published statements do; `reports/inference/ANNOTATIONS.md`, on the branch
+`docs/annotate-published-claims`, lists them.
 
 Nothing in this record or in the design has been applied to a real score.
 
@@ -77,31 +66,32 @@ Nothing in this record or in the design has been applied to a real score.
    **and** against the same mean with clustering halved and doubled; otherwise the verdict is
    `not_rejected_low_power`, which decides nothing. A sharpness figure is printed with every
    verdict. On schedules of the present length a correct law is expected to receive
-   `not_rejected_low_power` (SYNTHETIC, two toy schedules; more active ones untried). That is
-   accepted.
+   `not_rejected_low_power` (SYNTHETIC toys). That is accepted. The design's construction for
+   "clustering doubled" is much weaker than its name, and support may be out of reach at any
+   realistic length. The frozen calibration file keeps it for stage 1 and publishes a doubled-yield
+   gate beside it; which one to adopt is open (design § 19, item 1).
 
-3. **Comparison reports a ranking score and two law-level tests. No preference rule is
-   adopted.** The observed score difference is ranked in the distribution each forecast's own
-   law gives it, window by window, and pooled. The only wording allowed for a rejection is
-   "B's issued law is rejected by the score-difference statistic"; it is not said to be in the
-   direction of the other forecast and it is not a statement about expected gain. The rule of
-   revision 1 preferred a strictly worse challenger in a large share of SYNTHETIC schedules when
-   the baseline's mean was right and its clustering wrong, and in up to 18 % with the clustering
-   right and both forecasts wrong; the design's § 5.3 has the table. A candidate that controls
-   the error inside a declared family of laws is specified in the design; on first runs it holds
-   inside the family and fails outside it (up to 20 %). It is adopted only if it passes the
-   blocking calibration rows, and the design assumes it will not. Until a rule passes,
-   "preferred", "better than" and "beats" are not used as inference of any pair of forecasts.
-   The information gain remains the ranking score, in nats per window with nats per event beside
-   it.
+3. **Comparison reports a ranking score and two law-level tests. No preference rule is adopted.**
+   The observed score difference is ranked in the distribution each forecast's own law gives it,
+   window by window, and pooled. The only wording allowed for a rejection is "B's issued law is
+   rejected by the score-difference statistic"; it is not said to be in the direction of the other
+   forecast and it is not a statement about expected gain. The obvious rule — positive gain, B's
+   law rejected, A's law not — preferred a strictly worse challenger in a large share of SYNTHETIC
+   schedules when the baseline's mean was right and its clustering wrong, and in up to 18 % with
+   the clustering right and both forecasts wrong; the design's § 5.3 has the table. A candidate
+   that controls the error inside a declared family of laws is specified in the design; on first
+   runs it holds inside the family and fails outside it (up to 20 %). It is adopted only if it
+   passes the blocking calibration rows, and the design assumes it will not. Until a rule passes,
+   "preferred", "better than" and "beats" are not used as inference of any pair of forecasts. The
+   information gain remains the ranking score, in nats per window with nats per event beside it.
 
 4. **No interval or p-value for the mean information gain is published until a method passes
    calibration.** No interval has been shown to hold its level on a schedule of this length and
-   concentration; none has been shown to be impossible. The t-interval, the moving-block
-   interval, Diebold–Mariano and subsampling are candidates on equal terms, and each is adopted
-   for a given schedule length and concentration if it holds its level on every judging bed of
-   that kind. Until then the slot holds `null` and the reason, and the report carries
-   concentration figures and a leave-one-sequence-out range.
+   concentration; none has been shown to be impossible. The t-interval, the moving-block interval,
+   Diebold–Mariano and subsampling are candidates on equal terms, and each is adopted at a given
+   schedule length if it holds its level on every judging bed of that length. Until then the slot
+   holds `null` and the reason, and the report carries concentration figures and a
+   leave-one-sequence-out range.
 
 5. **Units.** The window is the unit of the test, the sequence block (an anchor event's window
    and the five after it) the unit of replication, the region the unit of external replication.
@@ -162,25 +152,28 @@ Nothing in this record or in the design has been applied to a real score.
   `verdict-suspended`, `power-suspended` or `power-withdrawn`. The non-promotion of all three
   challengers stands: it rests on point estimates and a missing region.
 - **Rupture has, for now, no inferential way to say that one forecast is better than another.**
-  It can rank them on a schedule and it can reject a law. This is narrower than revision 1
-  promised and it is what the evidence supports.
-- **No challenger can be promoted on the present schedules** if the successor to ADR-0040 keeps
-  a consistency condition that means support: in the toys tried, at 55 windows with a mean of
-  0.9 or of 6 events, nothing had power against a law with half or twice the clustering. The successor must choose between waiting for more
-  sequences and accepting a weaker condition in plain words. This record recommends the first
-  and does not decide it.
+  It can rank them on a schedule and it can reject a law. That is what the evidence supports.
+- **No challenger can be promoted on the present schedules** if the successor to ADR-0040 keeps a
+  consistency condition that means support. Waiting for more sequences does not by itself fix this:
+  SYNTHETIC, power against the design's raised-clustering alternative is still only 0.14 to 0.29 at
+  400 thirty-day windows. The successor must either wait for a gate that a correct law can pass
+  (design § 19, item 1) or accept a weaker condition in plain words. This record does not decide.
 - Some questions get the answer "no answer on this data yet", in those words: an interval for
   the mean gain in Türkiye or Nepal, which of two forecasts is better in expectation, anything
-  about the next large sequence, support for any law at 55 windows, a spatial verdict for a
-  grid-only model under clustering, anything in California at six windows. The design lists
-  ten and marks which are "not yet" and which are "not possible".
+  about the next large sequence, anything in California at six windows. The design's § 11 lists
+  them all and marks which are "not yet" and which are "not possible".
+- **The T5 forecaster design cannot be accepted beside this record as both are written.** Its
+  claim rule and its power figures use the intervals suspended here. The design's § 15.1 lists the
+  differences and proposes that this record governs what may be said.
 - Every test is conditional on the simulator, its fitted parameters and the maximum magnitude.
   A rejection is of the forecast as issued.
 - Reference sets are new stored artefacts: synthetic, labelled so on every record, DVC-tracked.
   Their compute cost is not yet measured and the build measures it before spending it.
 - The work waits for `feat/connect-finished-components` to merge, since that branch rewrites
   the module this one extends, and for ADR-0077 and ADR-0080 before any reference set is drawn.
-  The first build stage needs neither of the last two.
+  The first build stage needs neither of the last two. It has started on
+  `feat/inference-calibration`, with its calibration file frozen, before either the merge or the
+  acceptance of this record. It accepts nothing.
 - `docs/ROADMAP.md` (Layer 1's bootstrap intervals, the T5 criterion, the 60-month scorecard) and
   `docs/EVALUATION_PROTOCOL.md` §§ 4 and 10 describe the suspended objects. Their owners revise
   them when this record is accepted; this record edits neither.
@@ -196,8 +189,8 @@ Nothing in this record or in the design has been applied to a real score.
   tail, asymptotically; their own table has it rejecting a true null in 15 % of cases at a tail
   index of 1.3 with skewed innovations and 1 000 observations, and their smallest sample is
   1 000 where a schedule has 55. Both are candidates in calibration.
-- **The preference rule of revision 1** (forward rejection, reverse non-rejection, power and
-  seed gates). Rejected on the evidence in decision 3.
+- **A preference rule from the two law tests** (B's law rejected, A's law not). Rejected on the
+  evidence in decision 3.
 - **A preference rule tied to a declared family of laws.** The candidate. Not adopted until it
   passes; see decision 3.
 - **Sign, Wilcoxon, median or trimmed-mean tests.** Rejected: an empty window is won by the

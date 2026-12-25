@@ -43,6 +43,7 @@ from rupture.services.aftershock.forecaster import (
     RateModel,
     scheduled_fit_cutoff,
 )
+from rupture.services.aftershock.generic import NoGenericRegimeError
 from rupture.services.aftershock.generic_validation import compare_sequence, render_comparison
 from rupture.services.aftershock.refit import run_refits
 from rupture.services.aftershock.sequences import (
@@ -124,14 +125,18 @@ def forecast(  # noqa: PLR0917 - typer options are keyword-only in practice
 
     cutoff = scheduled_fit_cutoff(shock.origin_time, issue_time)
     persisted = fits.get(cutoff.isoformat())
-    issuance = engine.forecast(
-        catalog=catalog,
-        parent_region=parent,
-        mainshock=shock,
-        issue_time=issue_time,
-        horizon=horizon_delta,
-        fit=persisted,  # type: ignore[arg-type]
-    )
+    try:
+        issuance = engine.forecast(
+            catalog=catalog,
+            parent_region=parent,
+            mainshock=shock,
+            issue_time=issue_time,
+            horizon=horizon_delta,
+            fit=persisted,  # type: ignore[arg-type]
+        )
+    except NoGenericRegimeError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(EXIT_FAIL) from exc
     typer.echo(json.dumps(issuance.forecast.model_dump(mode="json"), indent=2, sort_keys=True))
     if grid_out is not None:
         grid_out.parent.mkdir(parents=True, exist_ok=True)
@@ -267,19 +272,23 @@ def refit(  # noqa: PLR0917 - typer options are keyword-only in practice
         f"schedule to +{through}, now={as_of.isoformat()}, fits in {fits_directory}, "
         f"rate model {rate_model.value}"
     )
-    outcomes = run_refits(
-        catalog=catalog,
-        parent_region=parent,
-        mainshock=shock,
-        fits_dir=fits_directory,
-        now=as_of,
-        forecaster=AftershockForecaster(rate_model=rate_model),
-        through=through_delta,
-        coverage_end=coverage_end,
-        force=force,
-        dry_run=dry_run,
-        on_outcome=lambda outcome: typer.echo(outcome.render()),
-    )
+    try:
+        outcomes = run_refits(
+            catalog=catalog,
+            parent_region=parent,
+            mainshock=shock,
+            fits_dir=fits_directory,
+            now=as_of,
+            forecaster=AftershockForecaster(rate_model=rate_model),
+            through=through_delta,
+            coverage_end=coverage_end,
+            force=force,
+            dry_run=dry_run,
+            on_outcome=lambda outcome: typer.echo(outcome.render()),
+        )
+    except NoGenericRegimeError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(EXIT_FAIL) from exc
     written = sum(1 for o in outcomes if o.status == "written")
     planned = sum(1 for o in outcomes if o.status == "planned")
     if dry_run:

@@ -62,7 +62,7 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 | `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry.** Power for the published N- and M-tests is reported separately (2026-12-24, `reports/protocol/consistency-power.md`); S, L and CL have none |
 | Alarm scoring (Molchan, area skill score, probability gain against a clustering-aware reference) | **yes, 2026-09-10** (ADR-0063). `rupture.scoring.molchan` / `.alarm` / `.schedule` / `.power`, gated by `validate-alarm`, 83 unit tests. Not upstreamed to pyCSEP |
 | ETAS-I as a fitted baseline | **fits and issues, not scored, 2026-12-24** (ADR-0066, ADR-0073 proposed). It has its own `baselines/etas-i/` layout, CLI choice and DVC stage. It has no log-likelihood, its fitted parameters are not validated, and it has not been compared with plain ETAS. Its `Mc(t)` is declared from outside; it is not Mizrahi et al.'s (2021) detection model |
-| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path as strong or weak, and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold, alarm fraction, model, issue time or reference model is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. The catalogue, simulation count and seed are read from the registration, and an existing `result.json` is never overwritten. **Not covered:** the alarm's model id is its own label, so an alarm built from the targets and labelled with the registered model would be scored; test data edited after registration does not fail the registration; the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration |
+| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path, and the catalogue the experiment is scored on, as strong or weak (or the experiment as unverified, when that catalogue is not in git), and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold, alarm fraction, model, issue time or reference model is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. The catalogue, simulation count and seed are read from the registration, and an existing `result.json` is never overwritten. **Not covered:** the alarm's model id is its own label, so an alarm built from the targets and labelled with the registered model would be scored; test data edited after registration does not fail the registration; the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration |
 | floatCSEP containerisation / registration in a live CSEP experiment | no |
 | The `asof`, `prereg` and evidence/licence gates named in ADRs 0054, 0056, 0058 and 0062 | **`asof` and `prereg` yes; evidence/licence no.** `validate-asof` (ADR-0064) and `validate-prereg` (ADR-0056) each have a module, an `mk/<name>.mk`, a CI step and an entry in `covered`. The evidence-status and licence gates of ADRs 0058 and 0062 have none of those |
 
@@ -78,8 +78,9 @@ Of the ten ranked openings the review produced — the as-of layer, the geodetic
 detectability harness, Mc as a field, the predictability budget, beating ETAS-I, prospective slow-slip
 timing, the non-cascading foreshock census, the global pick reanalysis, fault-state assimilation and
 a below-catalogue multimodal model — **none has been started.** No line of code, no fixture, no
-pre-registration file. The re-aim produced a target, a map and a design. It has not yet produced an
-experiment.
+pre-registration file. (True on 2026-09-04; the dated sections below record what has started since,
+the detectability harness included.) The re-aim produced a target, a map and a design. It has not
+yet produced an experiment.
 
 Two claims that underwrite the whole programme are hypotheses and are recorded as such rather than
 as findings. First, that latency leakage is material: nobody has measured (final-data skill − as-of
@@ -487,9 +488,9 @@ ADR-0067. The first adapters that read below the catalogue, and the first implem
 
 What it did not do:
 
-- **Nothing reads these feeds.** No forecast, fit, feature or score uses a GNSS position or a
-  real-time feed record. They are a data port, not an experiment, and not an adjudication of any
-  GNSS precursor claim.
+- **No forecast, fit, feature or score uses a GNSS position or a real-time feed record.** They are
+  a data port, not an experiment, and not an adjudication of any GNSS precursor claim. (Since
+  2026-12-24 the detectability demonstration below reads NGL positions, as noise.)
 - **No archived vintage exists.** NGL availability is reconstructed from a documented lag;
   USGS and FDSN availability is the `updated` stamp on the current record. A record revised after
   an as-of instant is dropped, never restored to what it said then — the limit ADR-0064 records.
@@ -498,6 +499,28 @@ What it did not do:
   moved into `catalogs`, and HTTP fetch and fixture loading moved to shared leaves
   (`rupture.adapters._http`, `rupture.adapters.fixtures`) that a new contract forbids from
   importing any family. The by-name exceptions stayed at six (ADR-0071 amendment).
+
+## Geodetic detectability (2026-12-24)
+
+ADR-0076, proposed. `docs/DETECTABILITY.md` holds the method, every number and its limits.
+
+| Component | Maturity | What actually ran |
+|---|---|---|
+| `rupture.geodesy` — how small a slow slip a declared detector would have found | working | surface displacements match Okada (1985) Table 2 to the last printed digit. On SYNTHETIC noise, 200 networks a row, the realised false-positive rate is 5.3 % at a declared 5 % with 40 independent calibration windows and 5.6 % with 24: slightly high, and not corrected |
+| `rupture.pipelines.detectability_demo` — real NGL noise, Wasatch Front | working, **demonstration only** | 60 daily and 49 five-minute configurations for **one hypothetical fault patch**. With all stations, no filter and a 10-day ramp, 80 % power at zero lead needs Mw 5.72 [5.68, 5.75] (realised rate 3.9 %, 0.04 m of slip on this patch); stopping 7 days early needs Mw 6.47 [6.44, 6.49] (4.9 %, 0.47 m) |
+
+What it did not do:
+
+- **It is not a result about any earthquake or any published precursor**, Bletery & Nocquet's
+  included. No earthquake origin time enters it. The numbers belong to one patch, one network and a
+  detector that is told the right fault and the right ramp, which is the best case.
+- **It is not pre-registered and no geodesist has reviewed it.** `docs/DETECTABILITY.md` lists 16
+  choices that need one before any claim is made with it.
+- **The declared rate is not exactly met on real noise.** At a declared 5 %, realised rates ran from 1.2 to
+  8.4 %, so no threshold is quoted without its own.
+- **The demonstration needs about 90 MB of downloads and does not run in CI.** CI tests the harness
+  on synthetic noise and on a committed two-year, five-station cut, and holds the document's tables to
+  the committed evidence.
 
 ## The one-neuron comparator (2026-09-27)
 

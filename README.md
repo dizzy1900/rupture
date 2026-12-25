@@ -25,7 +25,7 @@ in this repository today.
 
 | Layer | What it measures | What it is measured against | State here |
 |---|---|---|---|
-| **1. Paired information gain** | mean per-event log-likelihood difference from a reference model, in nats per event, with a bootstrap interval | fitted ETAS; **ETAS-I** whenever any event below the completeness limit enters the score; Reasenberg–Jones for aftershock claims; a two-parameter logistic regression for any spatial aftershock model | **built against ETAS** — `lmizrahi/etas` pinned at commit `097f08b6` (MIT), scored through `pycsep==0.8.0`. ETAS-I is **not built**, and it is the baseline most ML claims should have been measured against |
+| **1. Paired information gain** | mean per-event log-likelihood difference from a reference model, in nats per event, with a bootstrap interval | fitted ETAS; **ETAS-I** whenever any event below the completeness limit enters the score; Reasenberg–Jones for aftershock claims; a two-parameter logistic regression for any spatial aftershock model | **built against ETAS** — `lmizrahi/etas` pinned at commit `097f08b6` (MIT), scored through `pycsep==0.8.0`. ETAS-I **fits and issues but nothing has been scored against it**, and it has no log-likelihood here ([ADR-0073](docs/adr/0073-etas-i-issuance-and-likelihood.md)). It is the baseline most ML claims should have been measured against |
 | **2. Consistency tests** | whether a forecast is consistent with what happened, in number, magnitude, space and likelihood | the forecast's own simulated catalogues | **built** — N/M/S/L/CL over 116 scored pseudo-prospective windows. Catalogue-based (non-Poissonian) tests are **not built**, and **power is reported for the N- and M-tests only** ([consistency-power.md](reports/protocol/consistency-power.md)): the median N-test power against a true rate twice the forecast is 0.11 over the 116 windows, so a pass there says little. S, L and CL need forecast grids that are not in git. The *paired comparisons* carry power too: every committed challenger result carries its minimum detectable effect (ADR-0055 decision 4, retrofitted from the intervals already published), which is how we know the one metric ever beaten here is 3.9x its detectable effect and that two of the four nulls are near-blind. Power matters: Khawaja et al. (2023, `single-study`) show the S-test cannot reject a uniform global forecast on a 0.1° grid without roughly 32,000 events |
 | **3. Alarm scoring** | for any claim that is not a rate grid — Molchan trajectory, area skill score, probability gain *G* at a declared alarm fraction | a **clustering-aware** reference, never a uniform Poisson one. Zhang et al. (2024, `single-study`) found an LSTM's apparent skill vanished when the reference moved from uniform to spatially varying Poisson; Luen & Stark showed a trivial post-M5.5 rule reaches p < 0.001 on clustering alone | **built** (ADR-0063) — `rupture.scoring`, gated by `make validate-alarm`, with a uniform reference refused as the reference of record and the schedule rather than the window as the unit of evidence. The reference effect is now **measured here**, not cited: the trivial post-M5.5 rule scores *G* = 4.91 (p = 0.042) against a uniform reference and *G* = 1.09 (p = 0.85) against fitted ETAS, same window, same targets. **Not upstreamed to pyCSEP**, whose 0.8.0 release plots a Molchan diagram with an area skill score against cell count, with no choice of reference, no probability gain and no power. That is still the paper-sized contribution — see [CONTRIBUTING.md](CONTRIBUTING.md) |
 | **4. Predictability budget** | the gain as a fraction of the estimated remaining headroom, rather than as a bare likelihood | the entropy gap between a Poisson process and the generating process | **not built**, and the framework it rests on (Zhuang & Sornette, 2026) is a `preprint` weeks old at the time of writing. Adoptable as a method; its specific numbers are untested |
@@ -224,11 +224,13 @@ opt-in (`make test-integration`, `make validate-hazard`). Rupture is not on PyPI
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | the nine principles, the repository conventions and the gate wiring. Read first; every one of them binds a pull request from a stranger exactly as it binds the owner |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | the research programme: what is being attempted, in what order, with each line's success and abandon criteria |
+| [docs/FORECASTER_DESIGN.md](docs/FORECASTER_DESIGN.md) | the proposed design for roadmap track T5, a catalogue forecaster to test against ETAS-I. Not accepted and not fitted or scored; § 13 lists the open decisions |
 | [docs/RESEARCH_LANDSCAPE.md](docs/RESEARCH_LANDSCAPE.md) | the evidence the roadmap was built from — fourteen research lines, the closed doors, and the citation rules. Read the closed doors before proposing a direction; a large fraction of the obvious ideas were tried between 1975 and 2000 and the reasons they failed are usually still true |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Part I is the unbuilt re-architecture — latency-aware observation sources, a hypothesis sum type, a scorer registry. Part II documents the system that actually exists. The two are kept strictly apart |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | how to contribute, by path, with weekend-sized first tasks |
 | [RELEASE_STATUS.md](RELEASE_STATUS.md) | what actually ran, under-claimed on purpose |
 | [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) · [docs/GLOSSARY.md](docs/GLOSSARY.md) · [docs/adr/](docs/adr/) | the protocol, the two-way glossary, and 59 architecture decision records (numbered to 0062; 0036–0038 were consumed by an earlier renumbering and left as a gap) |
+| [docs/INFERENCE_DESIGN.md](docs/INFERENCE_DESIGN.md) | a proposal, not built (ADR-0082): how to test and compare forecasts when earthquakes come in clusters, and what cannot be concluded until calibration tests have run |
 
 Where those documents overlap, the precedence is fixed and worth knowing before you find a
 disagreement: `RELEASE_STATUS.md` is authoritative on anything this repository has actually run,
@@ -253,8 +255,8 @@ ETAS on neither), power for the S, L and CL
 consistency tests on the 116 CSEP windows, which needs their forecast grids published, and more
 independent sequences, because the block bootstrap (ADR-0065) shows Türkiye's 217 scored events
 are worth about 1.8 independent windows and no interval can fix that. The
-multi-month version is: **beat ETAS-I, not ETAS.** The pinned `etas` package already ships the
-incompleteness machinery and `baselines/` holds plain ETAS only.
+multi-month version is: **beat ETAS-I, not ETAS.** A form of ETAS-I now fits and issues
+forecasts (`--model etas-i`). Its parameters are not validated and nothing has been scored against it.
 
 **B — Seismology and geodesy.** Your deliverable is not code, it is the null. A hypothesis card
 declares a claim, region, magnitude range, lead time, alarm fraction, null model and decision
@@ -294,6 +296,7 @@ src/rupture/
   pipelines/        build_catalog · fit_etas · run_forecast · evaluate
   risk/             ground motion → damage → loss → avoided loss (F2)
   cascade/          earthquake-triggered ground failure and slope exposure (F3)
+  geodesy/          how small a slow slip a GNSS network could have detected (docs/DETECTABILITY.md)
   models/           challenger forecast models and the ensemble
   services/         operational products (the aftershock forecast service)
   validation/       the make validate-* gates (eleven, listed in validation/registry.py)

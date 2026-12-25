@@ -29,6 +29,7 @@ from rupture.services.aftershock.forecaster import (
 from rupture.services.aftershock.generic import (
     GENERIC_RJ,
     SETTING_TO_REGIME,
+    NoGenericRegimeError,
     SequenceObservation,
     expected_count,
     generic_for_region,
@@ -101,7 +102,7 @@ def test_region_regime_comes_from_the_tectonic_setting(nepal_region: Region) -> 
 
 def test_unmapped_setting_raises_and_says_what_to_do(nepal_region: Region) -> None:
     mixed = nepal_region.model_copy(update={"tectonic_setting": "mixed"})
-    with pytest.raises(KeyError, match="no generic-parameter regime"):
+    with pytest.raises(NoGenericRegimeError, match="no generic-parameter regime"):
         regime_for_region(mixed)
 
 

@@ -66,7 +66,7 @@ claimed by a parallel worktree on catalogue vintages.
 | [0053](0053-rupture-targets-earthquake-prediction.md) | Rupture targets earthquake prediction: what was removed, what was kept, and what would make it the wrong call | accepted |
 | [0054](0054-latency-aware-observation-sources.md) | Observation sources are latency-aware: `available_as_of(t)`, not `before(t)` | accepted |
 | [0055](0055-hypothesis-sum-type-and-scorer-registry.md) | A hypothesis is a sum type, and every arm has a registered scorer | accepted |
-| [0056](0056-preregistration-by-git-ancestry.md) | Pre-registration is enforced mechanically, by git ancestry | accepted |
+| [0056](0056-preregistration-by-git-ancestry.md) | Pre-registration is enforced mechanically, by git ancestry | accepted (amended 2026-12-24) |
 | [0057](0057-prospective-open-benchmark.md) | A continuously-running prospective open benchmark | proposed |
 | [0058](0058-evidence-status-vocabulary.md) | The evidence-status vocabulary, and the `negative-result` category it was missing | accepted |
 | [0059](0059-reference-baseline-set.md) | The reference baseline set, and ETAS-I for any sub-completeness claim | accepted |
@@ -77,6 +77,8 @@ claimed by a parallel worktree on catalogue vintages.
 | [0064](0064-data-vintage-and-the-second-clock.md) | Data vintage is a property of every observation, and it is measured before it is enforced | accepted |
 | [0065](0065-block-bootstrap-intervals.md) | Intervals resample blocks of windows, because earthquakes are not independent | accepted |
 | [0066](0066-etas-i.md) | ETAS-I: a declared Mc(t), an opt-in inversion, and a fit that is not a forecast | accepted (amended 2026-12-24) |
-| [0067](0067-ngl-gnss-observation-source.md) | NGL GNSS as the first continuous ObservationSource | accepted |
+| [0067](0067-ngl-gnss-observation-source.md) | NGL GNSS as the first continuous ObservationSource | accepted (amended 2026-12-24) |
 | [0071](0071-reporting-and-adapter-family-contracts.md) | Import-linter contracts for reporting and the remaining adapter families | accepted |
 | [0073](0073-etas-i-issuance-and-likelihood.md) | ETAS-I can be issued; its likelihood is still refused, and why | proposed |
+| [0076](0076-geodetic-detectability-harness.md) | A geodetic detectability harness: linear, held out, and calibrated on its own noise | proposed |
+| [0082](0082-inference-under-clustering.md) | Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level | proposed |

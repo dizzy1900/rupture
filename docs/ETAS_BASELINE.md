@@ -85,7 +85,7 @@ windows without a logged refit at a declared boundary.
 
 ## Issuance semantics
 
-`forecast(history, issue_time, horizon, *, n_simulations=100, seed=None, superpose=1)`:
+`forecast(history, issue_time, horizon, *, n_simulations=100, seed=None)`:
 
 1. Requires a loaded fit with `fit_cutoff ≤ issue_time` (otherwise `LeakageError`: the parameters
    would have seen data after the issue time).
@@ -182,15 +182,12 @@ refits never destroy the fit its own DVC stage declares.
 
 `omega` is the Omori exponent offset (`p = 1 + omega`); `beta = b ln 10`.
 
-The log-likelihood row was **not** produced by a refit. These three fits were made on 2026-09-03,
-before ADR-0046, and their `fit_result.json` files on disk still carry `log_likelihood: null`. The
-values above were computed on 2026-09-04 with `MizrahiETAS.log_likelihood(catalog)`, which rebuilds
+The fits date from 2026-09-03, before ADR-0046, so the log-likelihood row was **not** produced by
+them. It was computed on 2026-09-04 with `MizrahiETAS.log_likelihood(catalog)`, which rebuilds
 each fit's own window from its diagnostics, runs one expectation step at the stored parameters and
 **refuses unless the reconstructed training slice hashes to the fit's `training_catalog_hash`** — so
 each number is certified to belong to the parameter set in the column above it, on the catalogue
-that produced it (`ee624a98462e`, `21ee1d78885f`, `c30a1e17e7e4`). No parameter moved. The
-persisted files gain the field the next time `fit_etas` runs; until then this table is the record,
-and `baselines/etas/<region>/fit_result.json` is one field behind it. Each column satisfies
+that produced it (`ee624a98462e`, `21ee1d78885f`, `c30a1e17e7e4`). No parameter moved. Each column satisfies
 `background_integral + triggering_integral = targets` to within 1e-5 relative, the EM-optimum
 identity.
 
@@ -198,9 +195,9 @@ identity.
 the `dvc.yaml` commands. Türkiye and Nepal came back **exactly**: the same training-slice hashes,
 event counts, iteration counts, parameter snapshot hashes and log-likelihoods as the table above.
 The provider catalogues did change (the whole-catalogue hashes are different), but no revision
-touched an event these fits train on. The rebuilt `fit_result.json` files now carry
-`log_likelihood`. California was not rebuilt or refitted, so its column still rests on the
-2026-09-03 run.
+touched an event these fits train on. Their `fit_result.json` files now carry `log_likelihood`.
+California was not rebuilt or refitted: its column still rests on the 2026-09-03 run, and any
+surviving copy of that file has `log_likelihood: null`.
 
 Two diagnostics deserve a reader's attention rather than a footnote.
 
@@ -256,9 +253,6 @@ its fixture. The 33 events that change it were all recorded between 06:15 and 07
 
 Bold values are outside the band.
 
-`superpose=k` draws `k` continuations per simulator call. It has the same distribution as the
-default loop and is several times faster, but a different random stream, so the default stays 1.
-
 ## Known limitations
 
 - **Uniform background in the fit, smoothed in the forecast.** The inversion estimates a spatially
@@ -266,7 +260,7 @@ default loop and is several times faster, but a different random stream, so the 
   past background events. flETAS (`free_background`) would fit a spatially varying μ and is not
   enabled in Prompt 1.
 - **Constant Mc in plain ETAS.** `mc` is one number per fit. ETAS-I is the variant with a declared
-  `Mc(t)`; see below. Completeness varying in space is not wired.
+  `Mc(t)`; see § ETAS-I above. Completeness varying in space is not wired.
 - **Sparse regions.** With few primary-window targets the background-location law rests on a
   handful of points and the branching ratio carries wide uncertainty; the diagnostics report
   `n_target_events` and `at_bound` so a reviewer can see it. A fit with zero primary-window

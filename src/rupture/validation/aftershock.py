@@ -38,6 +38,7 @@ gate against reporting the truth.
 from __future__ import annotations
 
 import json
+import math
 import shutil
 import time
 from datetime import UTC, datetime, timedelta
@@ -61,6 +62,7 @@ from rupture.services.aftershock.forecaster import (
     RateModel,
     scheduled_fit_cutoff,
 )
+from rupture.services.aftershock.generic import SECONDS_PER_DAY
 from rupture.services.aftershock.sequences import (
     ISSUE_OFFSETS,
     SEQUENCES,
@@ -309,6 +311,17 @@ def _check_generic_path(
         )
     if forecast.parameter_snapshot_hash in {fit.parameter_snapshot_hash, ""}:
         failures.append("generic path: the forecast carries the ETAS fit's snapshot hash")
+    if issuance.posterior is None:
+        return [*failures, "generic path: the issuance carries no generic posterior"]
+    elapsed = (issue_time - spec.mainshock.origin_time).total_seconds() / SECONDS_PER_DAY
+    level = issuance.posterior.expected_count(
+        min_magnitude=issuance.region.target_min_magnitude, t1_days=elapsed, t2_days=elapsed + 1.0
+    )
+    if not math.isclose(grid.total_expected(), level, rel_tol=1e-9):
+        failures.append(
+            f"generic path: the grid expects {grid.total_expected():.6g} events above target, "
+            f"the posterior {level:.6g}"
+        )
     findings.append(
         f"generic path: gorkha +1h 1d issued as {forecast.model_id}, expected "
         f"{grid.total_expected():.1f} above target"

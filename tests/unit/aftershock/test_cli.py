@@ -8,10 +8,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from rupture.cli import app as root_app
 from rupture.commands import aftershock as cli
+from rupture.domain import TectonicSetting
+from rupture.services.aftershock.forecaster import AftershockForecaster
 
 runner = CliRunner()
 
@@ -82,6 +85,33 @@ def test_refit_names_the_selected_rate_model(repo_root: Path) -> None:
     chosen = runner.invoke(cli.app, [*args, "--rate-model", "etas-rj-generic"])
     assert chosen.exit_code == 0, chosen.output
     assert "rate model etas-rj-generic" in chosen.output
+
+
+@pytest.mark.parametrize(
+    "verb",
+    [
+        ["forecast", "--mainshock", "us20002926", "--horizon", "1d", "--issue", "2015-04-26"],
+        ["refit", "--sequence", "gorkha", "--force"],
+    ],
+)
+def test_a_zone_with_no_generic_regime_is_refused_before_any_fitting(
+    repo_root: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: list[str]
+) -> None:
+    load = cli.load_parent_region
+    monkeypatch.setattr(
+        cli,
+        "load_parent_region",
+        lambda *a: load(*a).model_copy(update={"tectonic_setting": TectonicSetting.MIXED}),
+    )
+    monkeypatch.setattr(cli, "load_committed_fits", lambda *_: {})
+    monkeypatch.setattr(AftershockForecaster, "fit", lambda *_: pytest.fail("fitted anyway"))
+    out = ["--out", str(tmp_path)] if verb[0] == "refit" else []
+    result = runner.invoke(
+        cli.app, [*verb, *out, "--root", str(repo_root), "--rate-model", "etas-rj-generic"]
+    )
+    assert result.exit_code == 1, result.output
+    assert isinstance(result.exception, SystemExit)  # a message, not a traceback
+    assert "has no generic-parameter regime; use rate model 'etas'" in result.output
 
 
 def test_compare_shows_the_window_where_the_untouched_prior_loses(

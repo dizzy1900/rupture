@@ -533,6 +533,11 @@ detectability harness proceeds.
 **Horizon.** 3–12 months, conditional on recruiting a geodesist. Without one, this track does not
 start; see below.
 
+**Status, 2026-12-24.** The adjudication has not started. A first version of the detectability
+harness exists (`rupture.geodesy`, ADR-0076 proposed, [DETECTABILITY.md](DETECTABILITY.md)):
+injection–recovery on real NGL noise for one hypothetical fault, not pre-registered and not reviewed
+by a geodesist. It has no learned denoiser and does not stack earthquakes.
+
 **Who can work on it.** Path B, specifically a geodesist, and this is the scarcest profile in the
 project. The review recommends recruiting deliberately, ideally by co-authoring with participants
 from both sides of the dispute — which is also the strongest available guarantee that the protocol
@@ -564,6 +569,10 @@ unrestricted). And GEONET data is by application. Neither is resolved.
 ## 5. Science tracks
 
 ### T5 — Beat ETAS-I, not ETAS
+
+*A design for this track is proposed, not accepted: [FORECASTER_DESIGN.md](FORECASTER_DESIGN.md). It
+argues that the success criterion below cannot be met as written and lists the decisions it needs in
+its § 13. Until those are made, the text below stands.*
 
 **The claim.** Every claimed machine-learning forecasting gain that comes from small events is a
 robustness-to-incompleteness gain measured against a baseline that was never designed for incomplete
@@ -1116,11 +1125,11 @@ scorer registry in the same way a score without its baseline is refused.
 
 This is why `Scorer.power` and `Scorer.minimum_detectable_effect` are required methods on the port
 rather than optional extras (ADR-0055). A rule that lives in prose is a rule that is followed until
-someone is in a hurry — which is exactly the position this rule is in today, because **the scorer
-registry does not exist and no result in this repository reports its power or its minimum
-detectable effect** (`RELEASE_STATUS.md` § Known gaps). Every number in this repository predates
-the rule and none has been recomputed under it. T3 is what turns the paragraph above from a
-standard into a check.
+someone is in a hurry, and the rule is only partly a check today. The scorer registry exists with one
+arm of five registered, the alarm arm, whose scores always carry power and a minimum detectable
+gain. The published challenger comparisons and the N- and M-tests on the 116 windows had theirs
+computed afterwards. The S-, L- and CL-tests have none, and nothing refuses a rate-forecast result
+without it. T3 is what closes that.
 
 ### 10.3 The programme scorecard
 

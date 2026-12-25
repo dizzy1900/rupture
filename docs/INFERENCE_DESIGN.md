@@ -1,35 +1,40 @@
 # Inference under clustering — design
 
-**Status: a design, proposed with [ADR-0082](adr/0082-inference-under-clustering.md). Revision 2.
-Nothing in this document is built, and no procedure in it has been applied to a real score.**
-Written 2026-12-24 (UTC) on `feat/heavy-tail-inference`, branched from `origin/main` at `057c8db`.
-Revision 2, the same day, answers an adversarial review of revision 1 (`77d2336`); § 19 lists what
-was accepted, what was rebutted and what is still open.
+**Status: proposed with [ADR-0082](adr/0082-inference-under-clustering.md), which is not accepted.
+No procedure described here has been applied to a real score.** Stage 1 of the build (§ 16) has
+started on `feat/inference-calibration`, ahead of acceptance; nothing is built on this branch.
+Written 2026-12-24 (UTC).
 
-Every simulation figure quoted here is **SYNTHETIC**: it comes from invented toy count models
-(Appendix A), was run to check the design's arithmetic, and is not evidence about any model,
-region or published result. No published score was recomputed to write this document, and none is
-restated as a new result.
+**The problem.** Rupture judges a forecast with tests that treat earthquakes as independent.
+They are not: in the Türkiye schedule one 30-day window holds 160 of the 217 target events. Such a
+test can reject a correct model and pass a wrong one, and an interval built the same way has not
+been shown to cover what it claims to cover.
 
-This document replaces, for new work, two pieces of machinery: the Poisson consistency tests read
-as verdicts (`docs/EVALUATION_PROTOCOL.md` § 4) and the paired T-test, its interval and the
-moving-block bootstrap read as inference on information gain (ADR-0040, ADR-0065). It is the
-design for Layer 2 of `docs/ROADMAP.md` § 10.1, which has been a requirement without code.
+**What is proposed.**
 
-**The three things revision 2 changes, before anything else.**
+1. **Consistency** (§ 4). Simulate many catalogues from the model itself, and ask where the observed
+   count ranks among them. No Poisson assumption is made.
+2. **Comparison** (§ 5). Report which forecast scores higher on this schedule, and whether the data
+   reject either forecast's own law. Nothing more.
+3. **No rule for "A is better than B" and no confidence interval for the information gain**, until a
+   method passes a calibration test that a correct program can fail (§ 12).
+4. **Published results keep their numbers** and gain a label saying what is suspended (§ 14).
 
-1. **No preference rule is adopted.** Revision 1's rule for "A is preferred to B" has no
-   controlled error rate when the baseline's mean is right and its clustering is wrong: SYNTHETIC,
-   it preferred a strictly worse challenger in 10 % to 39 % of schedules (§ 5.3). The comparison
-   now reports a ranking score and two law-level test results, and stops there. A replacement
-   candidate is specified in § 5.4; it controls the error inside a declared family of laws, fails
-   outside it on the first runs, and is adopted only if it passes a blocking calibration row.
-2. **"No valid interval exists" is withdrawn as a statement.** What the evidence supports is: no
-   interval has been shown to hold its level on a schedule of 55 windows with this concentration,
-   and none is offered until one passes calibration (§§ 1, 5.1, 11).
-3. **The calibration suite is split** into implementation checks, which a correct program must
-   pass, and merit tests, which a correct program can fail. Revision 1 had almost none of the
-   second kind (§ 12).
+**What it costs.** For now Rupture has no inferential way to say that one forecast beats another,
+and at 55 windows even a correct model is not expected to earn a verdict of support (§§ 4, 11).
+
+**What to do next.** Finish stage 1. Its beds, thresholds and candidates are frozen in
+`experiments/_inference-calibration/2026-12-24-stage-1.yaml` on that branch. Where the file and this
+page differ, the file governs stage 1. Then decide the first two items of § 19 with its results.
+
+**What to read.** §§ 0, 11 and 19 give the choices, the limits and the open questions. §§ 3 to 7
+and 12 are reference for whoever builds or checks the tests. § 16 is the build plan.
+
+This is the design for Layer 2 of `docs/ROADMAP.md` § 10.1. For new work it replaces the Poisson
+consistency tests read as verdicts (`docs/EVALUATION_PROTOCOL.md` § 4), and the paired T-test and
+moving-block bootstrap read as inference (ADR-0040, ADR-0065). Every simulation figure is
+**SYNTHETIC**: it comes from invented toy count models (Appendix A), was run to check the design's
+arithmetic, and is not evidence about any model, region or published result.
 
 ## 0. The choices
 
@@ -47,7 +52,7 @@ One construction carries all seven rows: a **reference set** of catalogues simul
 law under test, and the **rank** of what was observed inside it (§ 3). A rank needs no moments,
 so a rank test of a *law* is indifferent to whether the variance is finite. That is its
 strength and its limit: it tests the whole law, so it can reject a law whose mean is exactly
-right, and it says nothing direct about a mean. Revision 1 lost sight of the second half.
+right, and it says nothing direct about a mean.
 
 ## 1. What fails in the current machinery
 
@@ -78,12 +83,10 @@ the uncapped case are kept apart throughout, because they fail differently.
   infinite-variance loss differences its statistic has a non-Gaussian limit, and their Table 1
   gives its rejection rate of a true null at a nominal 5 % and `n = 1 000` as 35.2 % at tail
   index 1.3 and 11.1 % at 1.7 when the innovations are skewed, and between 4.9 % and 7.6 % when
-  they are symmetric; the "70 %" of their abstract is tail index 1.1, skewed. They propose
-  subsampling, described as valid whatever the tail; in the same table it rejects 15.3 % at
-  index 1.3, skewed, `n = 1 000`, and approaches 5 % as `n` grows. Their smallest `n` is 1 000
-  [S3]. None of this settles 55 windows; it says the direction of the risk (skewed, heavy-tailed
-  differences, which is what a score difference dominated by one sequence is) and that the
-  remedy on offer is an asymptotic one.
+  they are symmetric. They propose subsampling, described as valid whatever the tail; in the same
+  table it rejects 15.3 % at index 1.3, skewed, and approaches 5 % as `n` grows [S3]. Their
+  smallest `n` is 1 000, so none of this settles 55 windows. It shows where the risk lies: in
+  skewed, heavy-tailed differences, which is what one dominant sequence produces.
 - **No distribution-free repair exists for a mean, and a restricted one has to be checked.**
   Over the class of all distributions with a finite mean, a test of the mean that holds its
   level has no power; Romano's abstract states the Bahadur–Savage consequence as a t-test of
@@ -101,7 +104,7 @@ the uncapped case are kept apart throughout, because they fail differently.
   |---|---|---|
   | quiet (mean 0.9), capped | misses 9.7 % (9.3 points on one side) | 8.4 % |
   | active (mean 30, variance 3.3 × mean), capped | 5.1 % | 5.3 % |
-  | active (mean 30, variance 8.5 × mean), capped, revision 1 run | 6.2 % | not run |
+  | active (mean 30, variance 8.5 × mean), capped | 6.2 % | not run |
   | quiet, **uncapped** | 30.6 % | 31.2 % |
   | active, **uncapped** | 38.2 % | 37.8 % |
 
@@ -111,8 +114,8 @@ the uncapped case are kept apart throughout, because they fail differently.
   universal, and with a cap it is a matter of degree.
 - **The same argument binds any rule that prefers one forecast to another.** "A has the higher
   expected score" is a statement about a mean. A rule that announces it, has power, and is not
-  tied to a declared class of laws must have an uncontrolled error somewhere. Revision 1's
-  preference rule was such a rule (§ 5.3).
+  tied to a declared class of laws must have an uncontrolled error somewhere. § 5.3 shows one
+  such rule failing.
 - **Sign, median and Wilcoxon statistics answer a different question.** In a window with no
   target event the score difference is `-(Λ_A - Λ_B)`, so the forecast with the smaller total
   wins every empty window. Most windows are empty. A statistic that counts wins rewards
@@ -210,7 +213,8 @@ the previous window's count, at a nominal two-sided 0.0167 per component and a t
 | the same three, normal reference: dispersion on its high side alone (nominal 0.0083) | — | 0.014, 0.017, 0.019 | 0.029, 0.026, 0.039 |
 
 The totals hold. The dispersion component in the active toy sits 2.5 standard errors above its
-nominal level, which is a warning, not a pass. CAL-A is the test that counts, on Bed T.
+nominal level here; a larger rerun gave 0.019 and does not repeat it (Appendix A, table 9). CAL-A
+is the test that counts, on Bed T.
 
 **What the null is, exactly.** H0(m) is about the forecast *as issued*: these parameters, this
 cap, this history. A rejection may be the model class, the fit, the cap or the catalogue. Every
@@ -306,17 +310,17 @@ Every verdict is printed with all its power figures and with the schedule's medi
 **Why the dispersion gate, and what it costs.** Without it a test of a law against its own spread
 favours vague laws. SYNTHETIC, Appendix A, mean 6 per window, 55 windows: a forecast law with the
 right mean and a variance 7.7 times the mean, against a truth at 3.2, has power 1.00 and 1.00
-against a doubled and a halved rate, and is rejected in only 23 % of schedules (32 % in
-randomised form, which is the form revision 1 used). Under revision 1 the other 68 % would have
-been recorded as support. The cost of closing this is that support becomes rare. In the same toy
-the *true* law has power 0.84 against a Poisson truth, 0.38 against doubled clustering and 0.06
-against halved clustering; in the quiet toy it has 0.72 against a halved rate and 0.03 to 0.16
-against the dispersion alternatives. **On both toy schedules tried — 55 windows
-at a mean of 0.9 and of 6 events — the expected verdict for a correct law is
-`not_rejected_low_power`**, and a schedule active enough to escape that has not been tried. That
-is intended. Fifty-five such windows do not distinguish a law from one with half or twice its
-clustering, and the vocabulary now says so instead of rounding it up to support. § 15 states
-what this does to the promotion rule.
+against a doubled and a halved rate, and is rejected in only 23 % of schedules (32 % in randomised
+form). A gate on rate errors alone would record the rest as support. The cost of closing this is
+that support becomes rare. In the same toy the *true* law has power 0.84 against a Poisson truth
+and 0.38 against a doubled yield per root, but 0.14 against `half_clustered` and 0.09 against
+`grouped_2`, the two alternatives the gate uses; in the quiet toy it has 0.72 against a halved rate
+and 0.05 against either of those two. **At 55 windows, at every mean tried from 0.9 to 30 events,
+the expected verdict for a correct law is `not_rejected_low_power`** (Appendix A, table 4). That is
+intended. Fifty-five such windows do not distinguish a law from one with half or twice its
+clustering, and the vocabulary now says so instead of rounding it up to support. But `grouped_2` is
+a much smaller change than doubled clustering, so the gate is harder to pass than was meant (§ 19,
+item 1). § 15 states what this does to the promotion rule.
 
 **Magnitude and space.** Secondary, reported per window and pooled by the location statistic
 only. Magnitude: pyCSEP's `resampled_magnitude_test` or `MLL_magnitude_test` (§ 13), not
@@ -380,11 +384,10 @@ comparison record.
 
 ### 5.3 No preference rule is adopted
 
-Revision 1 defined "A is preferred to B" as: positive gain (R1), the test of B rejecting at 0.05
-(R2), the test of A not rejecting at 0.20 (R3) with power of at least 0.90 against the truth
-being B (R4), stable over randomisation seeds (R5), and R1 and R2 holding with each sequence
-block left out. **That rule is withdrawn.** It is recorded here because the reason is the most
-useful thing this design has learned.
+An obvious rule would say "A is preferred to B" when the gain is positive (R1), the test of B
+rejects at 0.05 (R2) and the test of A does not reject at 0.20 (R3). An earlier draft of this
+design proposed it, with further gates. **It is withdrawn.** It stays defined here because
+positive control PC-3 runs it, and because the way it fails is worth knowing.
 
 *The defect.* The rule infers a statement about a mean from the location of ranks. If the
 baseline's mean is right and the truth is more clustered than the baseline's law, most windows
@@ -407,16 +410,9 @@ analogue of R1 to R3, 1 000 schedules per cell:
 | cap 1.5 magnitude units higher | 0.105 | 0.179 | 0.184 |
 | twice the roots, half the yield | 0.014 | 0.002 | 0.002 |
 
-The review that found this measured 18 % to 26 % with the randomised statistic, and 12 % to 24 %
-with a leave-out check and seed stability added; those runs were not repeated here. A second
-failure needs no wrong tail. With the tail exactly right and both forecasts wrong, in the quiet
-toy at 55 windows the same analogue preferred the worse forecast in up to 18.4 % of schedules
-(baseline 1.26 times too high, challenger 0.71 times), where revision 1 had tested the single
-point (1.25, 0.5) and reported 3.6 %. The review measured 15.6 % at (1.25, 0.7).
-
-*Revision 1's headline figure* for preferring a correct challenger, 69 %, was for R1 to R3
-alone. The review measured the complete rule, with a leave-out check and R5 at 40 seeds, at
-33 % to 39 %. Neither figure describes anything this design now adopts.
+A second failure needs no wrong tail. With the clustering exactly right and both forecasts wrong,
+in the quiet toy at 55 windows, the same rule preferred the worse forecast in up to 18.4 % of
+schedules (baseline 1.26 times too high, challenger 0.71 times).
 
 *What follows.* Until a preference rule passes CAL-C (b) and CAL-D, the words "preferred",
 "better than" and "beats", read as inference, are not used of any pair of forecasts. "Scores
@@ -448,15 +444,16 @@ rates, a truth with the baseline's shape at scale `k` has `θ(k) = (1/W) Σ_w (k
   *spatial* advantage for A, because the family fixes B's shape. A shape dimension is a later
   extension with its own calibration row.
 
-**Guarantee, and its edge.** If the truth is a member `(k₀, d₀)` of the family, with the
-baseline's shape, `k₀` is retained with probability at least `1 - α_F` (to the accuracy with
-which the member test holds its level, which CAL-A measures), so a wrong preference has
-probability at most `α_F`. This is test inversion and the derivation is ours. It needs no
-reverse test, no power gate and no seed rule. It says nothing when the truth is outside the family, and the by-product
-`{ θ(k) : k ∈ K }` is a confidence set for `θ` *conditional on the family* and is never printed
-without those words.
+**Guarantee, and its edge.** If the truth is a member `(k₀, d₀)` of the family, with the baseline's
+shape, `k₀` is retained with probability at least `1 - α_F` (to the accuracy with which the member
+test holds its level, which CAL-A measures), so a wrong preference has probability at most `α_F`.
+This is test inversion and the derivation is ours. It needs no reverse test, no power gate and no
+seed rule. It says nothing when the truth is outside the family, and the by-product `{ θ(k) : k ∈ K
+}` is a confidence set for `θ` *conditional on the family* and is never printed without those
+words.
 
 **First SYNTHETIC runs, Appendix A**, `α_F = 0.05`, 1 000 schedules per cell (400 where marked).
+They used 21 scales from 0.316 to 3.16, centred on 1, and did not apply the end-of-grid rule.
 
 | Check | Result |
 |---|---|
@@ -551,9 +548,14 @@ the exact expected count `Λ` (ADR-0077):
 
 `M` is the mean of a Poisson count, so it is light-tailed; it is taken from ADR-0077 where that
 provides it and otherwise from the pooled number of roots, which is the one simulated mean this
-design permits. In a window that follows a mainshock, where thousands of immigrants are direct
-aftershocks, `grouped_c` is a weak perturbation; what a "doubled clustering" alternative should
-be for a full ETAS law is open (§ 19).
+design permits.
+
+**`grouped_2` is not doubled clustering.** For independent clusters of size `Y`, a window count has
+variance-to-mean ratio `F = E[Y²]/E[Y]`, and grouping in `c`s raises it only to `F + (c - 1)·E[Y]`.
+In the toy that is 3.25 to 3.55, where doubling the yield gives 5.5. As a rise in clustering, the
+excess over 1, that is 13 % at the Türkiye exponents and 37 % at Nepal's. After a mainshock, when
+thousands of immigrants are direct aftershocks, the change is weaker still. What this does to the
+gate of § 4 is the first open question of § 19.
 
 **History-conditional power.** For an alternative law `P1`, draw for each window one catalogue
 from `P1` given the *realised* `H_w`, rank it in the tested law's reference set (excluding the
@@ -616,14 +618,14 @@ relocation that breaks clusters.
 | Schedule length | `W` | fixed in the pre-registration; extending after looking invalidates § 4 and § 5.2, and only § 5.5 survives it |
 | Sensitivity runs | block lengths, leave-one-out, seeds where the fallback is in use | not tests; they may remove a claim and never add one |
 
-**Two of three.** Revision 1 called this an intersection rule needing no adjustment. It is not.
-If a claim is truly right in one region, a false "two of three" needs only one false rejection
-in the other two: `1 - 0.95² = 9.75 %` at a per-region level of 5 %. The claim "true in at
-least two regions" is false exactly when at most one region is truly non-null; then two
-p-values at or below `t` require at least one true-null p-value at or below `t`, which has
-probability at most `2t` in the worst arrangement (two true nulls and one certain rejection),
-and at most `1.5t` when all three are null. Hence `t = α/2`. The derivation is ours. The
-alternative that needs no adjustment is to require all three regions.
+**Two of three.** This is not an intersection rule, and it needs an adjusted level. If a claim is
+truly right in one region, a false "two of three" needs only one false rejection in the other two:
+`1 - 0.95² = 9.75 %` at a per-region level of 5 %. The claim "true in at least two regions" is
+false exactly when at most one region is truly non-null; then two p-values at or below `t` require
+at least one true-null p-value at or below `t`, which has probability at most `2t` in the worst
+arrangement (two true nulls and one certain rejection), and at most `1.5t` when all three are null.
+Hence `t = α/2`. The derivation is ours. The alternative that needs no adjustment is to require all
+three regions.
 
 **Which level governs a published statement.** Always the adjusted one. The unadjusted 0.05 of
 § 5.2 applies only to a pre-registration with one region and one claim. A pre-registration that
@@ -667,8 +669,8 @@ yet" and "no answer possible" are different and are marked.
 3. **Whether a challenger will beat ETAS on the next large sequence.** `K_seq` is too small in
    every region. The design can reject a law. It cannot generalise from one sequence.
 4. **Support for any law on a 55-window schedule.** *Expected not attainable at this length*, on
-   the SYNTHETIC evidence of § 4: at a mean of 0.9 or 6 events per window a correct law reads
-   `not_rejected_low_power`. Untested at higher totals.
+   the SYNTHETIC evidence of § 4: at means of 0.9 to 30 events per window a correct law reads
+   `not_rejected_low_power`.
 5. **A spatial consistency verdict for a grid-only model under clustering.** There is no
    clustered spatial law to test it against.
 6. **Consistency of a model with no declared count law.** Undecidable by construction.
@@ -771,7 +773,7 @@ decide a candidate's fate, and no candidate is barred in advance.
 | PC-1 | T, `aftershock`, windows with expected count ≥ 5 | per-window Poisson N-test at 0.05 on the true model | rejects ≥ 10 % | toy, active: 42 % |
 | PC-2 | I-U, quiet, `W` = 55 | 95 % t-interval on window differences, tie pair | misses ≥ 7.5 % | 30.6 % |
 | PC-3 | I, mean 6, `W` = 55, truth with a third of the roots and three times the yield, A at 0.79 | the withdrawn rule of § 5.3 (R1 to R3) | prefers the worse challenger ≥ 10 % | 22 % |
-| PC-4 | I, mean 6, `W` = 55, forecast with three times the yield at the right mean | the randomised three-component test with the rate gate only, as revision 1 had it | records support ≥ 50 % | 68 % |
+| PC-4 | I, mean 6, `W` = 55, forecast with three times the yield at the right mean | the randomised three-component test with the rate gate only | records support ≥ 50 % | 68 % |
 
 If a control does not fire, that is recorded as "the old procedure was not shown to fail on this
 bed". The bed is not altered and the new procedures are not thereby failed.
@@ -836,38 +838,23 @@ shown to hold their level, and CAL-B is the test that would show either.
 | `verdict-suspended` | A decision that rested on a suspended interval, or on a Poisson consistency test read as a verdict, is not relied on. It is not reversed | "Verdict suspended, not reversed: it rested on a statistic whose error rate is not established here. Nothing in this note says the opposite holds (ADR-0082)." |
 | `power-suspended` | A detectable-effect or power figure derived from a suspended interval | "Detectable-effect figure suspended with the interval it was derived from (ADR-0082)." |
 | `power-withdrawn` | A power figure that assumes independent targets. No calibration reinstates it | "Power figure withdrawn: it treats target events as independent, and events in a sequence are not (ADR-0082)." |
-| `wording-correction` | A sentence that is wrong whatever the statistics say | specific to the sentence; given below |
+| `wording-correction` | A sentence that is wrong whatever the statistics say | specific to the sentence; listed in the ledger |
 | `pending-reference` | To be examined under §§ 4–5 once reference sets exist. Old and new will both be shown | "To be examined against simulated reference sets (ADR-0082). This figure stays; a new result will be printed beside it." |
 
-**Proposed annotations.** The claims are those of the exposure inventory this design was
-commissioned on; the annotations are proposals for the owners of those documents. Nothing below
-has been applied, and no figure is restated.
+**Which claims.** `reports/inference/ANNOTATIONS.md` lists every annotated place by document and
+section. The notes themselves were added to those pages with it, and no figure was restated. It is
+the only list; this page gives the outline and no locations. The gate of rule 4 is not built.
 
-> **Note, 2026-12-24.** The annotations have since been applied. `reports/inference/ANNOTATIONS.md`
-> lists each one. No figure was restated, and the gate of rule 4 is not built.
-
-| Claim (locations as in the inventory) | Labels | Proposed wording, in addition to the fixed wording |
-|---|---|---|
-| Türkiye ensemble gain: Student-t interval, t statistic, W-test agreement, "survives" at every block length | point gain `stands-as-description`; interval, t and W `interval-suspended`; "survives" `verdict-suspended`; `pending-reference` | "The block-bootstrap figures are a resampling range, not a confidence interval. Whether any interval holds its level on a schedule in which one window carries most of the targets is not yet tested." |
-| "Promotable in this region"; conditions 1 and 2 met for the Türkiye ensemble | `verdict-suspended` | "Conditions 1 and 2 were evaluated with statistics whose error rates are not established for this schedule. No calibrated rule for preferring one forecast to another exists yet (INFERENCE_DESIGN § 5.3), so this is neither confirmed nor reversed. The ensemble has no declared count law." |
-| No challenger is promoted | `stands` | "This rests on the point estimates and on a missing region. It does not depend on any suspended interval." |
-| The promotion rule's statistics; "a Californian pass would promote" | not an annotation: a successor to ADR-0040 (§ 15) | "No new promotion verdict is issued under these statistics (ADR-0082, decision 12)." |
-| Minimum detectable effects from t-intervals; "comfortably powered"; the multiple of the detectable effect | `power-suspended` | "'Comfortably powered' is suspended with the figure. Whether the comparison had power is not known until history-conditional power is computed (INFERENCE_DESIGN § 7)." |
-| Block-based detectable effects | `power-suspended` | "More likely too small than too large, since the blocks resample a tail seen once. The direction of the finding — that the nulls were weak — stands." |
-| Nepal gridded: interval and p-value; the withdrawal of "significantly worse" | interval `interval-suspended`; the withdrawal `stands`; the power table line that still says "significant" `wording-correction` | Correction: replace "significant" in that line with "the point estimate is lower; no significance is claimed". |
-| Türkiye gridded: full-schedule null; leave-one-window-out interval and "loses heavily" | null `stands-as-description`; leave-out interval `interval-suspended`; the mechanism `stands` | "'Loses heavily' describes the point estimate with one window left out. It is a sensitivity description, not a test." |
-| Nepal ensemble null | `stands-as-description`; interval `interval-suspended` | "A null is not evidence that the two forecasts are equal. Its power is not established." |
-| NTPP per-window T- and W-test tallies | `interval-suspended` | "A tally of per-window tests has no error rate in either direction. 'Not a win' stands. In Nepal, 'worse than ETAS' is a statement about the point estimate on this schedule." |
-| ETAS pass rates of record; failures read as forecast failures | rates `stands-as-description` under the legacy heading; per-window verdicts `pending-reference` | "Poisson consistency tests (legacy; not a verdict). For a clustered model a Poisson test can reject a correct forecast and can pass a wrong one, so a pass rate is a description of this schedule." |
-| Spatial test as ETAS's weakest, and its stated cause; "wins the spatial test" | cause `verdict-suspended`; counts `stands-as-description`; `pending-reference`, blocked on the forecast grids | "The stated cause is a hypothesis. The Poisson spatial test does not separate a spatial misfit from clustering." |
-| Ensemble gain as a calibration correction; ETAS tracking the decay | ratios `stands-as-description`; the size of the correction `pending-reference` | "The ratio of observed to expected totals is a description. It is not evidence that either forecast's count distribution is right." |
-| Monte Carlo error of simulated totals; "the simulator caps magnitudes" | error formula `interval-suspended`; the cap sentence `wording-correction`, subject to its owner confirming the code reading | "The error formula assumes a finite variance that a simulated total under these fits may not have without a maximum magnitude." Correction to the cap sentence: its owner to supply, after confirming what the code does. |
-| Alarm arm "powered null" and its smallest detectable gain | `power-withdrawn` | "The null itself stands. 'Powered' is withdrawn: the calculation treats targets as independent." |
-| Trivial-rule p-values against the two references | p-values `interval-suspended`; the contrast in gains `stands-as-description` | none beyond the fixed wording |
-| Aftershock service: N-test verdicts by horizon; "consistent by +7 days" | under-forecast ratios `stands-as-description`; verdicts `verdict-suspended` | Correction: replace "consistent" with "not rejected by a Poisson test". Add: "The horizons overlap and contain the same events; they are one family, not independent confirmations." |
-| Gorkha M7.3 "three independent windows" | `wording-correction` | Correction: replace "three independent windows" with "three overlapping windows that contain the same event: one observation on a ladder". |
-| Leakage percentages and the nats-per-event range | `stands-as-description` | "Specific to this schedule. The size of the leakage effect on another schedule is not estimated." |
-| Expected annual loss interval | `stands` | none: it states simulation error under Poisson occurrence and the documents already say so |
+- *Stands:* no challenger is promoted. That rests on point estimates and a missing region.
+- *Interval or p-value suspended:* every published interval, t statistic, W-test and win count on
+  an information gain, and the alarm arm's p-values.
+- *Verdict suspended:* that the Türkiye ensemble "survives" the bootstrap or is "promotable in this
+  region", and the aftershock service's "consistent" horizons.
+- *Power:* detectable effects taken from an interval are suspended; the alarm arm's "powered null"
+  and its smallest detectable gain are withdrawn, because they treat targets as independent.
+- *Description only:* point gains, observed-to-expected ratios, ETAS pass rates and leakage figures.
+- *Wrong whatever the statistics say:* for example "three independent windows", said of three
+  overlapping windows that contain the same event.
 
 ## 15. What this means for the promotion rule
 
@@ -875,32 +862,53 @@ has been applied, and no figure is restated.
 This design does not change the rule. ADR-0082 proposes that no *new* promotion verdict be issued
 until a successor is accepted — which must be before the California schedule is extended,
 because under the present rule one Californian pass completes a promotion whose Türkiye half
-rests on a suspended interval.
+rests on a suspended interval. The successor has to deal with the following.
 
-Revision 1 proposed the content of that successor. Revision 2 cannot, and says why.
-
-- **Condition 2 has no procedure.** It needed "A is preferred to B", and no preference rule is
-  adopted (§ 5.3). The successor has three honest options, and this design does not choose
-  between them: (i) wait for a rule that passes CAL-C and CAL-D; (ii) define the condition at
-  the level of laws — B's issued law rejected and A's declared law not, each with its power —
-  and say in its own text that this is not a statement about expected gain; (iii) keep a
-  descriptive condition on `T / W` and say that promotion is then a convention with no error
-  rate.
-- **Condition 1 is expected to be unattainable at the present schedule lengths.** If it is "the
-  challenger's consistency verdict is `not_rejected`", then on the SYNTHETIC evidence of § 4 a
-  correct challenger reads `not_rejected_low_power` at 55 windows with a mean of 0.9 or of 6
-  events, because nothing there has power against halved or doubled clustering. This design recommends keeping
-  the strict form and accepting the consequence: **on the present schedules no challenger can be
-  promoted, whatever it is**, and the remedy is more independent sequences, which ADR-0065
-  already named. The alternative, accepting `not_rejected_low_power`, admits wrong laws at a rate
-  the successor should print: SYNTHETIC, mean 6, 55 windows, a law with twice the yield at the
-  right mean was retained in 92 % of schedules and one with three times the yield in 77 %.
+- **Condition 2 has no procedure.** It needs "A is preferred to B", and no preference rule is
+  adopted (§ 5.3). There are three honest options, and this design does not choose between them:
+  (i) wait for a rule that passes CAL-C and CAL-D; (ii) define the condition at the level of laws —
+  B's issued law rejected and A's declared law not, each with its power — and say in its own text
+  that this is not a statement about expected gain; (iii) keep a descriptive condition on `T / W`
+  and say that promotion is then a convention with no error rate.
+- **Condition 1 is out of reach, and more sequences alone do not bring it closer.** If it means
+  "the challenger's consistency verdict is `not_rejected`", no challenger can be promoted on the
+  present schedules, whatever it is. ADR-0065 names more independent sequences as the remedy. With
+  the gate as § 7 defines it that is not enough: SYNTHETIC, power against `grouped_2` is still only
+  0.14 to 0.29 at 400 windows, which is 33 years (Appendix A, table 4). The successor should not
+  adopt the strict form until § 19 item 1 is settled. The alternative, accepting
+  `not_rejected_low_power`, admits wrong laws at a rate the successor should print: SYNTHETIC, mean
+  6, 55 windows, a law with twice the yield at the right mean was retained in 92 % of schedules and
+  one with three times the yield in 77 %.
 - **Condition 3** needs the level of § 9: a "two of three" claim at `α/2` on the second-smallest
   regional p-value, or all three regions.
 - The rule's false-promotion rate is whatever CAL-C (e) and CAL-D measure, published with the
   rule. Until they are run it has none.
 - `docs/ROADMAP.md` T5 ("a 95 % interval excluding zero on 5 of 7 datasets") and the 60-month
   scorecard use the suspended object and need the same decision from their owner.
+
+### 15.1 Track T5: this design and the forecaster design disagree
+
+`docs/FORECASTER_DESIGN.md` (branch `feat/forecaster-design`, not merged) plans a challenger to
+ETAS-I and drafts its registration. It does not cite ADR-0082, and the two cannot both be accepted
+as written.
+
+| Subject | T5 forecaster design | This design |
+|---|---|---|
+| What allows "beats" | ADR-0065 moving-block intervals at five lengths, and a whole-sequence bootstrap, all exclude zero (its §§ 5.5, 8.2) | no interval until one passes CAL-B, and no "beats" until a rule passes CAL-C and CAL-D (§§ 5.1, 5.3) |
+| Detectable effect | `2.80 × SE` from those intervals; its stage gates use the same SE (its § 8.3) | that formula is not used until the interval behind it passes CAL-B (§ 7) |
+| Would CAL-B clear it? | about 158 thirty-day windows, and a comparator re-chosen as the best of four in every replicate | CAL-B covers 55 and 110 windows and one fixed pair of forecasts, so it would not |
+| Headline unit | nats per event | nats per window, with per event beside it (§ 2) |
+| A sequence | events within 100 km and 30 days, largest first | the window of an event 2.0 units above the target threshold and the five windows after it (§ 6) |
+| Issuance and simulation | 4,764 daily windows, 10,000 catalogues each | the rule of § 3 gives `J₀` = 571,680 and `J₁` = 5,716,800 at that `W` |
+| Missed small events | simulated and observed catalogues are both masked by Mc(t) (its § 7.1) | not handled (§ 19, item 4) |
+| Failing on consistency | daily pass rate below the comparator's | a count of per-window rejections is not a rate (§ 9) |
+
+They agree on the rest that matters here: a declared maximum magnitude, simulation that keeps
+clusters whole, the sequence as the unit of replication, power beside every test, and pyCSEP as the
+engine. The proposal, for the owner to accept or refuse: ADR-0082 governs what may be *said*, and
+T5 keeps its own score and data rules. T5's claim rule then waits for a calibration bed of its own,
+with about 158 windows, the best-of-four comparator and resampling by sequence, and its
+registration is not committed before that bed has been run.
 
 ## 16. Build plan
 
@@ -957,24 +965,18 @@ annotations until then.
 
 ## 17. Risks
 
-- **There may never be a preference rule.** Every rule with power is valid only on a declared
-  class, the classes that fit in 55 windows are narrow, and the first runs show the candidate
-  failing one step outside its class. The design does not depend on one.
-- **Support may be unattainable for years.** The dispersion gate is expected to return
-  `not_rejected_low_power` on every present schedule.
-- **The seed-free statistic is approximate under sequential dependence.** Its dispersion
-  component ran above nominal in one dependent toy. CAL-A on Bed T decides, component by
-  component, with a randomised fallback.
+§ 19 lists the open questions. These are limits that no answer there removes.
+
+- **There may never be a preference rule, and support may be unattainable for years.** Every rule
+  with power is valid only on a declared class of laws, and the classes that 55 windows can test
+  are narrow. The design does not depend on either.
 - **The ideal-forecast null is strict.** A model calibrated on its own inputs but ignoring
   older history can show dependent ranks. The lag-one autocorrelation of the scores is printed
   for that reason.
-- **The cap is load-bearing** for cost, for means, and — unlike in revision 1's account — for
-  whether an interval on `θ` can ever be admitted. It is not load-bearing for the validity of a
-  rank test of a law.
+- **The cap is load-bearing** for cost, for means, and for whether an interval on `θ` can ever be
+  admitted. It is not load-bearing for the validity of a rank test of a law.
 - **Borrowed clusters are a strong assumption** about a model that never stated it. It is the
   model's authors who declare it, and the label travels with every figure.
-- **The dispersion alternatives are weakest where they matter most**, in aftershock windows
-  (§ 7).
 
 ## 18. Sources
 
@@ -1020,177 +1022,79 @@ Opened while writing this document. Each is cited for what the page opened says 
 Not opened, and therefore not relied on: Rhoades et al. (2011); Savran et al. (2020) in full;
 Bahadur & Savage (1956); any source for partial-conjunction testing, for the non-randomised PIT
 or for test inversion over a model family — the arguments for those three in §§ 3, 5.4 and 9
-are written out and are ours. The literature notes supplied with the task were used as leads.
-Where this document repeats one of their claims it has re-opened the source above, with one
-correction: arXiv 2103.11884 is by Brehmer and co-authors.
+are written out and are ours.
 
-## 19. Review response
+## 19. Open questions
 
-Revision 1 was reviewed adversarially; the verdict was "revise", with one fatal objection, six
-major and one minor. Every figure the review reported was treated as a lead and the ones relied
-on here were re-run (Appendix A) or re-opened (§ 18).
+Items 1 to 3 are points where this page is ambiguous or wrong. The frozen calibration file (see the
+top of this page) picks one reading of each for stage 1. The design still has to be corrected to
+match, once stage 1 has reported.
 
-### 19.1 Accepted
-
-| # | Objection | What changed |
-|---|---|---|
-| 1 (fatal) | The preference rule has no controlled error when the baseline's mean is right and its tail is wrong; the "bias" label is unsafe | Reproduced (§ 5.3). The rule is withdrawn; the comparison reports law-level results only, without "in the direction of A"; component 1 is "location of ranks" with the observed-to-expected total beside it (§ 4); CAL-D is a blocking wrong-tail row and PC-3 its positive control (§ 12) |
-| 2 | CAL-6 (b) tested one hand-picked point; nearby points fail; an "inflater" scenario was run and not reported | Reproduced (up to 18.4 %). CAL-C (b) is a grid judged on its maximum (§ 12). Appendix A now lists every scenario the toy scripts ran |
-| 3 | Headline power belonged to a rule not adopted; randomising every empty window is avoidable | The headline is gone with the rule; the review's full-rule figures are recorded (§ 5.3). The seed-free score is the primary statistic, and R5, CAL-8 and the `pit` stream survive only as a fallback (§§ 3, 4) |
-| 4 | The suite could not run as written and mostly could not fail | Thresholds are functions of `J`; the single-window component is declared off where `J` cannot support it and a production-`J` run exercises it; the `k` grid stops at 5; rows are split into implementation checks and merit tests; beds are frozen before any run; positive controls sit on beds that judge no candidate, so the t-interval can be adopted (§ 12) |
-| 5 | "No valid interval exists" overstated the evidence | Reworded throughout (§§ 0, 1, 5.1, 11 and the ADR). The active-toy results are in the main text beside the quiet ones; S3 is quoted at the relevant tail indices with its skewness condition, its smallest `n` and its subsampling remedy; S4's positive result is stated; capped and uncapped are separated |
-| 6 | A test against a law's own spread favours vague laws; support is unreachable in quiet schedules | Reproduced (a law far too wide rejected in 23 % of schedules, 32 % in randomised form). Dispersion power is mandatory before `not_rejected`; sharpness is printed; § 4 and § 15 state that support, and so Condition 1, is expected to be unattainable at 55 windows, and that this is intended |
-| 7 | "Two of three" is not an intersection rule | Partial conjunction at `α/2`; CAL-C (e); § 9 states which level governs a published statement |
-| 8 | Formula and source errors | Geometric path; window naming bounded by the extension rule; S8 reworded to what its page says; S2's appendix B.3 read and cited |
-
-### 19.2 Rebutted, in part
-
-- **"CAL-1, CAL-2 and CAL-4 are code checks and not evidence."** Accepted as a description and
-  relabelled. Rejected as a reason to demote them: they stay blocking. A rank test is exact only
-  if the wrapper conditions on exactly the history a forecaster could read, and a row that fails
-  when it does not is this project's leakage rule in executable form. And the row on Bed T is no
-  longer a code check for the primary statistic: the seed-free form is approximate under
-  sequential dependence, so CAL-A there can fail on the merits.
-- **"The seed-free score removes the need to police noise."** It removes the noise and gives up
-  exactness. On these runs its dispersion component rejected on its high side at 0.014 to 0.019
-  against a nominal 0.0083 with a normal reference, and at 0.025 against a nominal 0.0167 with
-  the law-product reference in one dependent toy; and at mean 6 it was *weaker* than the
-  randomised form against a Poisson truth (0.84 against 0.93). It is adopted as primary subject
-  to CAL-A, component by component, not as a free improvement.
-- **"S3 offers subsampling as valid whatever the tail."** It does, asymptotically. Its own
-  Table 1 has subsampling rejecting a true null in 15.3 % of cases at tail index 1.3 with skewed
-  innovations and `n = 1 000`, and 50.4 % at index 1.1. A score difference dominated by one
-  sequence is skewed, and `W` is 55. Subsampling stays a CAL-B candidate and is not a remedy on
-  the present evidence.
-- **"With a cap the argument gives slow convergence, not non-existence."** Accepted, and it is
-  why the claim was reworded. It does not make the capped case safe at these lengths: capped,
-  the t-interval missed 9.7 % at 55 quiet windows and still 8.4 % at 110.
-- **"Worse-challenger preference ≤ 0.0646 in every cell."** Adopted as the bar, with a
-  qualification the review did not make: no rule with power can meet it over *every* wrong
-  tail, by the argument of § 1. The bed is therefore finite and frozen, and what a passing rule
-  could claim is "controlled on its declared family and measured on this bed", never
-  "controlled".
-
-### 19.3 Unresolved
-
-1. **Whether any preference rule can pass CAL-D.** The candidate fails outside its family on the
-   first runs. A wider family may pass at a power cost that makes it useless on 55 windows.
-   Stage 1 answers this; the design assumes the answer is no.
-2. **What a clustering family is for a full ETAS law.** The toy's "fewer roots, higher yield"
-   has no exact counterpart in a law with a branching ratio near one. Grouped immigrants are a
-   weak perturbation in aftershock windows; productivity-rescaled members need their own
-   reference sets and an exact-rate calculation to hold the mean.
-3. **The reference distribution of the seed-free statistics under real sequential dependence.**
-   Measured in one toy only. CAL-A on Bed T.
-4. **Condition 2 of the promotion rule.** Three options in § 15; the choice belongs to the
-   successor of ADR-0040.
-5. **Whether Condition 1 should stay strict** when that makes promotion unattainable on every
-   present schedule. Recommended yes; not this document's decision.
-6. **Whether any interval passes CAL-B at the concentration of the real schedules.** The capped
-   toy suggests the t-interval may pass on active schedules and fail on quiet ones.
-7. **A shape dimension for the comparison.** Everything in § 5.4 is about totals. A challenger
+1. **What "clustering doubled" means in the gate of § 4.** The gate needs power of 0.8 against
+   `grouped_2`, which raises the toy's variance-to-mean ratio from 3.25 to 3.55, not to about 5.5
+   (§ 7). SYNTHETIC, for the correct law at means of 0.9 to 30 events a window, power against it
+   was 0.05 to 0.09 at 55 windows and 0.14 to 0.29 at 400 (Appendix A, table 4). So `not_rejected`
+   could hardly ever be issued, and CAL-E, which counts how often it is issued for a wrong law,
+   would pass without testing anything. The file keeps `grouped_2` as the gate, publishes a
+   doubled-yield gate beside it, and requires the rate for the true law to be printed, so an empty
+   pass is visible. **Still to decide:** move the gate to the doubled yield, or keep `grouped_2`
+   under an honest name and state that support is out of reach. In the same table a doubled-yield
+   gate passes at 400 windows for means of 3 and above, and still not at 110. Outside Bed I it
+   needs its own simulated reference sets.
+2. **How CAL-B groups its beds, and what its lower limit is for.** § 12 adopts an interval for "a
+   given length and concentration" but judges it on "every judging bed of that length". The file
+   takes the second reading: a method must pass quiet, active and concentrated beds of a length
+   together. The t-interval missed 9.7 % on quiet toy schedules, so it is likely to be barred
+   everywhere at 55 windows, although it held its level on active ones. **Still to decide:** whether
+   an interval may be too wide. A miss rate below 0.0354 fails the band, so an interval that is
+   safe but conservative is refused.
+3. **The candidate's scale grid.** A grid stepped from 0.2 by `10^(1/20)`, as § 5.4 words it, does
+   not contain 1, the baseline's own scale, and so its guarantee would not cover the baseline being
+   right. The file centres it on 1: `10^(j/20)` for `j` = -14 to 14.
+4. **Daily issuance and incomplete catalogues.** This design is for 30-day windows at magnitudes
+   where the recorded catalogue is complete. For daily windows the reference-set rule of § 3 asks
+   for far more simulation than anyone plans (§ 15.1). And after a large mainshock a network misses
+   small events, so a correct law would rank low unless simulated and observed catalogues are
+   thinned by the same Mc(t). Neither case is specified.
+5. **Whether any preference rule can pass CAL-D.** The candidate fails outside its family on the
+   first runs. A wider family may pass at a power cost that makes it useless on 55 windows. The
+   design assumes the answer is no.
+6. **What a clustering family is for a full ETAS law.** The toy's "fewer roots, higher yield" has
+   no exact counterpart in a law with a branching ratio near one. Productivity-rescaled members
+   need their own reference sets and an exact-rate calculation to hold the mean.
+7. **The reference distribution of the seed-free statistics under real sequential dependence.**
+   Measured in one toy only. CAL-A on Bed T decides.
+8. **A shape dimension for the comparison.** Everything in § 5.4 is about totals. A challenger
    whose advantage is spatial has no calibrated comparison beyond the test of B's law.
-8. **Parameter uncertainty.** Every reference set fixes the fitted parameters.
 9. **Compute.** The cost of `J₀`, of an extension, and of Bed T's production run is unmeasured.
-10. **The size of the tolerance when a row is a maximum over many cells.** The single re-run
-    rule of § 12 is a convention.
+10. **The tolerance when a row is a maximum over many cells.** The single re-run rule of § 12 is a
+    convention.
 
 ## Appendix A — the SYNTHETIC toys
 
-Standard library only, a few seconds to under a minute each, run on 2026-12-24. **Toys: direct
-offspring only, invented rates. They check the design's arithmetic. They say nothing about any
-region or model.** Scripts are in session directories that will not outlast the session
-(`…/scratchpad/infer-design/` for revision 1, `…/scratchpad/infer-revise2/` for revision 2);
-stage 1 of § 16 rebuilds all of this as Bed I under version control, and until then every table
-below is a record of a run, not a reproducible result.
+[`docs/evidence/inference_toys.py`](evidence/inference_toys.py) runs them, and
+[`docs/evidence/inference_toys.md`](evidence/inference_toys.md) is its committed output. The
+script's opening note gives the command. They are toys: direct offspring only, invented rates, no
+catalogue read. They check the design's arithmetic and say nothing about any region or model. Bed I
+of § 12 replaces them.
 
-*Count law.* A window holds a Poisson number of roots with mean `ν·k`; each root draws a
-magnitude excess from an exponential law with rate β truncated at 3.4 units and contributes a
-Poisson number of target events with mean `K·exp(α·excess)`. α = 1.642 and β = 2.089 are the
-Türkiye exponents quoted in the task. With a mean yield of 0.3 per root the variance is 3.25
-times the mean at any total.
+*Count law.* A window holds a Poisson number of roots. Each root draws a magnitude excess from an
+exponential law with rate β, truncated at 3.4 units, and contributes a Poisson number of target
+events with mean `K·exp(α·excess)`. α = 1.642 and β = 2.089 are the Türkiye exponents of
+`docs/ETAS_BASELINE.md`. With a mean yield of 0.3 per root the variance is 3.25 times the mean at
+any total. "Quiet" is a mean of 0.9 a window. "Active" is a mean of 30, at a yield of 0.3 or, where
+the variance is given as 8.5 times the mean, of 1.
 
-### A.1 Revision 1 runs (pools of 100 000 windows; 4 000 schedules of 55 windows unless stated)
+*How the figures in the text relate to the committed output.* The text quotes the first runs, of
+1 000 to 4 000 schedules, whose scripts were not committed. The committed script is a
+separate implementation with a recorded seed and more schedules. Of 95 figures
+quoted here and rerun there, 93 agree within 2.3 standard errors of their difference. The other two
+are the candidate's wrong preferences in the quiet toy at three and five times the yield: 0.011 and
+0.052 in the rerun, against 0.028 and 0.083 in § 5.4. The rerun uses the full scale grid and the
+end-of-grid rule, which the first runs did not, and that is the likely reason. No conclusion
+changes: the candidate still fails outside its family (table 6).
 
-"Quiet": ν = 3, mean 0.9. "Active": ν = 30, mean yield 1, mean 30, variance 8.5 times the mean.
-
-| Check | Result |
-|---|---|
-| Poisson N-test rejects the true model, per window | quiet 0.050; active 0.416 |
-| Randomised three-component test rejects the true model (location, dispersion, window, any) | 0.017, 0.013, 0.003, 0.033 |
-| The same, a Poisson reading of the true mean | 0.70 |
-| The same, truth at `k` = 2, 0.5, 1.25 | 0.93, 0.54, 0.12 |
-| Tie pair (0.5 × and 1.756 × the true mean): 95 % t-interval misses | quiet 0.095 (0.093 on one side); active 0.062 |
-| The same, window bootstrap, 500 schedules × 500 resamples | quiet 0.108; active 0.050 |
-| Test of B's law, B true, challenger 0.5 × | 0.051 |
-| Test of B's law, challenger (0.5 ×) true | 0.815 |
-
-The withdrawn rule (R1 on the full schedule, R2, R3 at 0.20; R4, R5 and leave-out not applied),
-every scenario `toy3.py` ran:
-
-| Scenario | W = 12 | W = 55 | W = 110 |
-|---|---|---|---|
-| baseline true, challenger 0.5 × | 0.048 | 0.018 | 0.002 |
-| challenger (0.5 ×) true | 0.264 | 0.690 | 0.780 |
-| tie: baseline 1.756 ×, challenger 0.5 × | 0.254 | 0.053 | 0.003 |
-| worse challenger: baseline 1.25 ×, challenger 0.5 × | 0.105 | 0.036 | 0.004 |
-| worse challenger that inflates: baseline 1.25 ×, challenger 1.756 × (not reported in revision 1) | 0.012 | 0.001 | 0.000 |
-| truth is the baseline at 1.25 ×, challenger 0.5 × | 0.040 | 0.004 | 0.000 |
-| reverse-test power against the truth being the baseline, at 0.20 | 0.64 | 0.95 | 1.00 |
-
-At `α_rev` = 0.05 and W = 55 the first four rows were 0.034, 0.765, 0.165 and 0.106.
-
-### A.2 Revision 2 runs (exact laws by recursion; 1 000 schedules per figure unless stated)
-
-A figure near 0.05 carries a standard error of about 0.007 at 1 000 schedules and 0.011 at 400.
-
-*Seed-free against randomised, quiet, W = 55, 3 000 schedules (`v3.py`).*
-
-| Truth | Randomised: any | Seed-free, normal reference: any | Seed-free location low / high | Seed-free dispersion low / high |
-|---|---|---|---|---|
-| the law itself | 0.033 | 0.033 | 0.006 / 0.010 | 0.001 / 0.018 |
-| rate × 2 | 0.948 | 0.979 | 0.000 / 0.977 | 0.000 / 0.623 |
-| rate × 0.5 | 0.552 | 0.710 | 0.709 / 0.000 | 0.000 / 0.000 |
-| rate × 1.25 | 0.124 | 0.174 | 0.000 / 0.140 | 0.000 / 0.074 |
-| same mean, half the roots, twice the yield | 0.110 | 0.133 | 0.035 / 0.004 | 0.000 / 0.081 |
-| same mean, a third of the roots, three times the yield | 0.177 | 0.225 | 0.094 / 0.001 | 0.000 / 0.118 |
-| same mean, twice the roots, half the yield | 0.033 | 0.033 | 0.001 / 0.028 | 0.002 / 0.003 |
-| same mean, Poisson | 0.133 | 0.154 | 0.000 / 0.113 | 0.043 / 0.000 |
-
-*A law that is too wide or too narrow at the right mean (`v4.py`); seed-free, normal reference;
-randomised in brackets.*
-
-| Forecast law, truth at variance 3.25 × mean | mean 6, W = 55: rejected | its power at rate × 2, × 0.5 | mean 0.9, W = 55: rejected | its power at rate × 2, × 0.5 |
-|---|---|---|---|---|
-| the truth | 0.040 (0.034) | 1.000, 1.000 | 0.035 (0.041) | 0.975, 0.722 (0.934, 0.549) |
-| twice the yield (variance 5.5 × mean) | 0.081 (0.132) | 1.000, 1.000 | 0.024 (0.033) | 0.926, 0.563 |
-| three times the yield (7.7 × mean) | 0.231 (0.321) | 1.000, 0.999 | 0.090 (0.076) | 0.926, 0.510 |
-| half the yield (2.1 × mean) | 0.304 (0.258) | 1.000, 1.000 | 0.145 (0.124) | 0.990, 0.788 |
-| Poisson | 0.991 (0.985) | — | 0.810 (0.705) | — |
-
-Power of the *true* law's test against same-mean alternatives: mean 6 — Poisson 0.844 (0.926),
-half clustered 0.056 (0.100), yield doubled 0.382 (0.317); mean 0.9 — 0.159, 0.030, 0.132. A
-log-score dispersion statistic was tried beside the mean-square one and was weaker in every
-cell; it is not proposed.
-
-*The withdrawn rule and the candidate (`fam.py`)* are tabulated in §§ 5.3 and 5.4. Every test in
-that script is the seed-free form against a normal reference, not the law-product reference,
-and the "re-simulated members" are exact laws with two and three times the yield. Detail not
-given there: with the baseline's mean exact and a truth at three times the yield, the smaller
-family retained no scale at all in 30 % of schedules at mean 6 and covered the true scale in
-59 %; inside the family the true scale was covered in 98 % to 99 %.
-
-*t-interval, tie pair, 3 000 schedules (`v5.py`)*: the table in § 1. "Active" there is ν = 100
-with mean yield 0.3, so its variance is 3.25 times the mean; the revision 1 active toy was more
-dispersed.
-
-*Sequential dependence, 55 windows (`v6.py`)*: the number of roots in a window has mean
-`ν₀ + η × (the previous window's count, capped at 60)`. Quiet: `ν₀` = 1.65, η = 1.5, 1 800
-schedules. Stronger: `ν₀` = 0.75, η = 2.5, 1 800. Active: `ν₀` = 11, η = 1.5, mean 6, 1 500.
-The law-product reference used 1 000 draws per schedule. Results in § 3.
-
-*Not run.* The complete withdrawn rule with leave-out and seed stability (the review's figures
-are quoted as the review's); the candidate with sequence blocks or on dependent windows; the
-consistency power figures at a mean of 30 events per window, which were queued three times and
-never ran because the machine's compute queue was full; anything at the Nepal exponents;
-anything with space or magnitude.
+*What the toys do not do.* Every pooled test uses a normal reference and not the law-product
+reference, except in table 9. Ranks are taken in the exact law, not in `J` draws. Nothing was run
+for the candidate on dependent windows, at the Nepal exponents, on the concentrated bed, or with
+space or magnitude.

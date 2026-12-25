@@ -32,6 +32,7 @@ from rupture.preregistration.load import (
 VACUOUS = "vacuous (no test data in git at registration)"
 STRONG = "strong"
 WEAK = "weak (data predates registration)"
+UNVERIFIED = "unverified (the scored catalogue is not in git)"
 
 
 class RegistrationRefusedError(RuntimeError):
@@ -143,16 +144,30 @@ def _check_data(
     findings: list[str],
     failures: list[str],
 ) -> str:
-    """Classify every declared data path; the experiment's label is its weakest path's."""
-    if not record.test_data_paths:
+    """Classify every data path, the scored catalogue included; the label is the weakest one's.
+
+    The catalogue counts even when ``test_data_paths`` leaves it out. Otherwise it could predate
+    the registration under a label that says the opposite.
+    """
+    run = record.alarm_run
+    undeclared = run.catalog if run and run.catalog not in record.test_data_paths else None
+    paths = (*record.test_data_paths, undeclared) if undeclared else record.test_data_paths
+    if not paths:
         findings.append(
             f"{record.experiment_id}: no test_data_paths; ancestry is vacuous "
             "(prospective, or the data is not in git yet)"
         )
         return VACUOUS
-    label = STRONG
-    for data_path in record.test_data_paths:
+    labels = {STRONG}
+    for data_path in paths:
         try:
+            if data_path == undeclared and not add_commits(repo_root, data_path):
+                findings.append(
+                    f"{record.experiment_id}: the scored catalogue {data_path} is not in git, so "
+                    "nothing shows whether it predates the registration"
+                )
+                labels.add(UNVERIFIED)
+                continue
             data_commit = unique_add_commit(repo_root, data_path)
         except GitError as exc:
             failures.append(f"{record.experiment_id}: {data_path}: {exc}")
@@ -164,8 +179,8 @@ def _check_data(
         )
         (failures if verdict.blocks else findings).append(line)
         if verdict.classification is AncestryClass.WEAK_DATA_PREDATES:
-            label = WEAK
-    return label
+            labels.add(WEAK)
+    return next(label for label in (WEAK, UNVERIFIED, STRONG) if label in labels)
 
 
 def require_passing(repo_root: Path, experiment_id: str) -> PassedRegistration:

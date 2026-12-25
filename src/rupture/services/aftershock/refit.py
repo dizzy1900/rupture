@@ -25,8 +25,6 @@ from the history at issue time rather than persisted. So the fits written are id
 is selected. What the selection changes is the record -- each fit's provenance names the model it
 will be issued under and, for the generic path, the posterior held at that cutoff -- and that a
 zone with no generic regime is refused before any fitting is done.
-
-a fit is a set of rate parameters.
 """
 
 from __future__ import annotations
@@ -171,8 +169,7 @@ def run_refits(
     engine = forecaster or AftershockForecaster()
     region = engine.zone(mainshock, parent_region)
     fit_one: Fitter = fitter if fitter is not None else engine.fit
-    if engine.rate_model is RateModel.ETAS_RJ_GENERIC:
-        engine.generic_parameters(region)  # refuse an unmapped zone before minutes of EM
+    engine.refuse_without_level(region)
     existing = {
         _read_cutoff(path): path for path in sorted(fits_dir.glob(f"*/{FIT_FILE}"))
     }  # ISO cutoff -> file

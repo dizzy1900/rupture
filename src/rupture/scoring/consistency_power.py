@@ -550,10 +550,9 @@ def rate_multiplier_alternative(forecast: npt.ArrayLike, multiplier: float) -> R
     """The truth is ``multiplier`` times the forecast everywhere: shape right, rate wrong.
 
     The alternative the N-test exists to catch, and the only named one here that changes the
-    expected event count. Note that the S, M and CL statistics are *not* blind to it, because they
-    condition on the observed count and a rate error changes that count; their sensitivity to a
-    multiplier runs entirely through the same channel the N-test uses, and reading it as spatial
-    or magnitude skill is a misattribution.
+    expected event count. The conditioned M, S and CL tests are blind to it: given the observed
+    count, a multiplier changes nothing. An unconditioned calculation does respond to it, through
+    the count alone, and reading that as spatial or magnitude skill is a misattribution.
     """
     rates = _validate_rates(forecast)
     if multiplier <= 0.0 or not np.isfinite(multiplier):

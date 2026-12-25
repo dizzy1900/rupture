@@ -221,6 +221,29 @@ def _reregister(root: Path, text: str) -> None:
     _git(root, "commit", "-m", "register")
 
 
+@pytest.mark.parametrize(
+    ("catalog", "declared", "label"),
+    [
+        ("data.txt", "[]", "weak (data predates registration)"),
+        ("data.txt", "[later.txt]", "weak (data predates registration)"),
+        ("later.txt", "[]", "strong"),
+        ("ignored.txt", "[]", "unverified (the scored catalogue is not in git)"),
+        ("ignored.txt", "[later.txt]", "unverified (the scored catalogue is not in git)"),
+        ("ignored.txt", "[data.txt]", "weak (data predates registration)"),
+    ],
+)
+def test_the_scored_catalogue_counts_towards_the_label_when_it_is_not_declared(
+    repo: Path, catalog: str, declared: str, label: str
+) -> None:
+    text = YAML.replace("catalog: data.txt", f"catalog: {catalog}")
+    text = text.replace("test_data_paths:\n  - data.txt", f"test_data_paths: {declared}")
+    _reregister(repo, text)
+    (repo / "later.txt").write_text("events\n", encoding="utf-8")
+    _git(repo, "add", "later.txt")
+    _git(repo, "commit", "-m", "data after registration")
+    assert require_passing(repo, ID).ancestry == label
+
+
 def test_a_registration_without_the_run_needs_a_transcription_and_cannot_be_contradicted(
     repo: Path, inputs: dict[str, Any]
 ) -> None:

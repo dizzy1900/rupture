@@ -306,3 +306,14 @@ def test_a_zone_with_no_generic_regime_is_refused_not_a_server_error(
     )
     assert response.status_code == 422
     assert "has no generic-parameter regime" in response.json()["detail"]
+
+
+def test_an_internal_key_error_is_not_reported_as_a_bad_request(
+    client: TestClient, gorkha: SequenceSpec, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(*_: object, **__: object) -> None:
+        raise KeyError("a missing column")
+
+    monkeypatch.setattr(AftershockForecaster, "forecast", broken)
+    with pytest.raises(KeyError, match="a missing column"):  # a 500 outside the test client
+        client.post("/aftershock/forecast", json=_body(gorkha), headers={API_KEY_HEADER: KEY})
