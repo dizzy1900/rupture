@@ -1,6 +1,6 @@
 # ADR-0066 — ETAS-I: a declared Mc(t), an opt-in inversion, and a fit that is not a forecast
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-12-24)
 - **Date:** 2026-09-10 (UTC)
 - **Implements:** [ADR-0059](0059-reference-baseline-set.md) (ETAS-I is the mandatory reference for
   any claim using sub-completeness events), [ADR-0060](0060-completeness-as-a-field.md) (the time
@@ -179,3 +179,9 @@ is the same class of error as scoring against a baseline someone else ran.
   governing principle is that the harness refuses an invalid result rather than documenting it.
 - **Put the Mc(t) curve in the forecasting adapter.** Rejected: three other consumers need it and
   none of them should import an adapter. See decision 3.
+
+## Amendment (2026-12-24)
+
+[ADR-0073](0073-etas-i-issuance-and-likelihood.md) derives the issuance this ADR did not have, so
+decision 9 (issuance refused) no longer holds. Its refusal of a likelihood still does. Decision 7
+gives way to a separate `baselines/etas-i/` directory. The `Mc(t)` law, the snapping rule and the inversion are unchanged.

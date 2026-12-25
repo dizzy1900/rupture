@@ -29,6 +29,7 @@ from rupture.services.aftershock.forecaster import (
 from rupture.services.aftershock.generic import (
     GENERIC_RJ,
     SETTING_TO_REGIME,
+    NoGenericRegimeError,
     SequenceObservation,
     expected_count,
     generic_for_region,
@@ -101,7 +102,7 @@ def test_region_regime_comes_from_the_tectonic_setting(nepal_region: Region) -> 
 
 def test_unmapped_setting_raises_and_says_what_to_do(nepal_region: Region) -> None:
     mixed = nepal_region.model_copy(update={"tectonic_setting": "mixed"})
-    with pytest.raises(KeyError, match="no generic-parameter regime"):
+    with pytest.raises(NoGenericRegimeError, match="no generic-parameter regime"):
         regime_for_region(mixed)
 
 
@@ -427,4 +428,8 @@ def test_the_issued_grid_is_rescaled_to_exactly_the_posterior_count(
     # The issued grid is a composite and its model id says so, rather than reading as the plain
     # ETAS grid whose spatial shape it borrowed.
     assert issuance.grid.model_id.endswith("+rj-generic")
-    assert issuance.forecast.model_id == "etas-mizrahi+etas-rj-generic"
+    assert issuance.forecast.model_id == issuance.grid.model_id == forecaster.model_id
+    # and the summary carries the composite's snapshot, not the ETAS fit's
+    assert issuance.forecast.parameter_snapshot_hash == issuance.grid.parameter_snapshot_hash
+    assert issuance.forecast.parameter_snapshot_hash != issuance.fit.parameter_snapshot_hash
+    assert issuance.forecast.id.endswith("-etas-rj-generic")

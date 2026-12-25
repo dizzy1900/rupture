@@ -236,7 +236,8 @@ def score_alarm_set(  # noqa: PLR0915 - one scorer, reported in one place
                 notes.append(
                     f"null result: observed G = {declared_gain:.3g}, and the smallest gain this "
                     f"test could have rejected the reference for at {target_power:.0%} power is "
-                    f"G = {mdg:.3g} (ADR-0055 decision 5)"
+                    f"G = {mdg:.3g} (ADR-0055 decision 5), assuming independent targets; it is "
+                    "not a bound for a clustered catalogue"
                 )
     else:
         notes.append(

@@ -14,10 +14,10 @@ the gates and the deployment unit. That system keeps running. The re-architectur
 ports around it and retires nothing.
 
 Current as of 2026-09-04. Where this document and the tree disagree, the tree is right:
-`src/rupture/validation/registry.py` is the authority on gates (its `GATES` tuple currently holds
-**nine** — `schema`, `catalog`, `etas`, `eval`, `hazard`, `cascade`, `risk`, `aftershock`,
-`challengers`; the `language` gate was removed with the banned-word rule on 2026-09-04, and any
-document still saying "ten" is stale), `src/rupture/cli.py` on CLI nouns, `ls contracts/` on the
+`src/rupture/validation/registry.py` is the authority on gates (its `GATES` tuple holds
+**thirteen** as of 2026-12-24 — `schema`, `catalog`, `etas`, `eval`, `hazard`, `cascade`, `risk`,
+`aftershock`, `challengers`, `alarm`, `asof`, `prereg`, `observe`; the `language` gate was removed
+with the banned-word rule on 2026-09-04), `src/rupture/cli.py` on CLI nouns, `ls contracts/` on the
 published contract surface, and `RELEASE_STATUS.md` on what has actually run.
 
 Decisions are recorded in `docs/adr/`. Most of Part I now has one: ADR-0054 (latency-aware
@@ -103,10 +103,11 @@ prediction programme must be able to state and score are not that object:
   shear stress on velocity-strengthening creeping patches), and it exists in nature.
 
 CSEP's consistency tests score the rate-grid form and its simulated-catalogue analogue. They were
-not built to adjudicate alarm-based or precursor claims, and pyCSEP has no alarm-forecast class at
-all. The adjudication machinery for alarms exists and is mature — Molchan diagram and area skill
-score (Zechar & Jordan 2008), conditional nulls (Luen & Stark 2008) — but it lives outside the
-software the field runs. So the scoring gap is an architecture gap: a project that can only
+not built to adjudicate alarm-based or precursor claims. pyCSEP 0.8.0 can plot a Molchan diagram with an area skill score,
+but only for a rate grid and only against cell count: it has no alarm type, no choice of reference,
+no probability gain and no power. The adjudication machinery for alarms exists and is mature — Molchan diagram and area skill
+score (Zechar & Jordan 2008), conditional nulls (Luen & Stark 2008) — but most of it lives
+outside the software the field runs. So the scoring gap is an architecture gap: a project that can only
 represent rate grids can only ever make CSEP-shaped claims, and it cannot referee anybody else's.
 
 The review sharpens this in a way the thesis did not. The binding requirement on alarm scoring is
@@ -142,6 +143,10 @@ mention:
    < 5) with a **2–65 day predictability horizon by segment**. A one-hour-resolution lead-time curve
    extending past a segment's estimated horizon is not a finer measurement, it is a longer
    extrapolation.
+
+   > **Correction, 2026-12-24.** The 2–65 days do not bound a real-time forecast. They apply to slip
+   > rate after a filter whose delay is longer than the horizon. This holds wherever this page cites
+   > the figure. See the correction in `docs/RESEARCH_LANDSCAPE.md` § 3.8.
 
 So the design keeps continuous re-issuance and adds two obligations to it: every score reports its
 statistical power, and every lead-time claim reports the estimated predictability horizon it sits
@@ -205,6 +210,11 @@ gain *loss* on Nepal into a **+0.429** apparent win — a 181 % swing that chang
 timestamp leaks, which the current controls do catch. Latency leaks run in the same direction and no
 current control fires on them.
 
+> **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).** *The leakage
+> figures, here and in the failure-mode table*: `stands-as-description`. Describes this schedule. No
+> inferential reading is attached (ADR-0082). Specific to this schedule. The size of the leakage
+> effect on another schedule is not estimated.
+
 **State of this claim: hypothesis, untested.** Nobody has measured the size of the latency effect,
 including us. The review's opening #1 states the hypothesis as "at least one published result will
 lose significance when replayed on the data that was actually available" and gives it a failure
@@ -226,6 +236,10 @@ Recorded explicitly, because the thesis was a strong prior and the review wins w
 | Build a continuously-running open prospective benchmark as the contributor magnet | **Do not build a parallel benchmark** *of the arms CSEP already scores.* pyCSEP, floatCSEP, EarthquakeNPP and the CSEP California archive exist and are permissively licensed; extending them buys the adjudication Rupture needs, forking them buys isolation | Split, not rejected. The rate-grid and simulated-catalogue arms go to floatCSEP and the CSEP Italy 2024 experiment, and the alarm-forecast class is written to be upstreamed to pyCSEP (ADR-0061). A Rupture-operated forward-in-real-time board is kept for the arms no testing centre scores — alarms, hazard functions, state estimates — with a twelve-month failure criterion (ADR-0057). § 4.4 |
 | Bletery & Nocquet's precursory geodetic slip motivates the geodetic ports | The claim is **leaning negative**: the authors concede common-mode filtering removes it; injection tests show that filter preserves 80–95 % of synthetic tectonic signal; three events dominate the stack; an independent tiltmeter stack bounds Tohoku preslip below 5 × 10¹⁸ N m (~Mw 6.4) (Hirose, Kato & Kimura, GRL 2024 — the peer-reviewed piece of that record) | The geodetic ports are justified by *expressibility and adjudication*, not by asserting the signal is real. Rupture's interest in Bletery & Nocquet is as an arbiter. § 4.3 |
 | Precursor literature motivates non-seismic observation sources | Mostly rebutted, and one citation in the source material is **inverted**: Warden et al. (2020) is tagged `replicated` and is a **failed replication** that finds no significant precursory ULF activity for 2013–2018 and urges caution about EM precursor research | No ULF ingestion path is designed. Non-seismic claims enter as *submitted alarm functions to be scored*, never as Rupture-generated hypotheses. § 4.2 |
+
+> **Correction, 2026-12-24.** In the Bletery & Nocquet row, the 80–95 % is the share of a synthetic
+> stacked signal left after the correction, not a detection rate in real noise. The three events are
+> corrected in `docs/ROADMAP.md`, track T4.
 
 ## 2. The new port set
 
@@ -446,10 +460,10 @@ The supporting types:
 ```python
 # domain/latency.py
 class RevisionPolicy(StrEnum):
-    IMMUTABLE = "immutable"          # a value, once published, never changes
-    SUPERSEDED = "superseded"        # a later product tier replaces this one wholesale
-    AMENDED = "amended"              # individual records are edited in place upstream
-    AMENDED_WITH_DELETION = "amended_with_deletion"   # records may also disappear
+    IMMUTABLE = "immutable"  # a value, once published, never changes
+    SUPERSEDED = "superseded"  # a later product tier replaces this one wholesale
+    AMENDED = "amended"  # individual records are edited in place upstream
+    AMENDED_WITH_DELETION = "amended_with_deletion"  # records may also disappear
 
 
 class ProductTier(RuptureModel):
@@ -698,6 +712,11 @@ series is work item one of § 3.5.
 | DAS (Ridgecrest array into SCSN) | streamed | 0.6 s | `IMMUTABLE` | 100 Hz on 5,000 of 10,000 channels; the one source where latency is not the problem and saturation is |
 | EarthScope S3 miniSEED subset | archive | ~2 days | `IMMUTABLE` | |
 
+> **Correction, 2026-12-24.** The 5-minute rapid series is not the product behind Bletery & Nocquet.
+> Their script fetches from NGL's `kenv/` directory, which NGL's file guide lists as final 5-minute
+> solutions; the rapid ones are under `rapids_5min/`. The final series is not available until well
+> after the event, so the published stack could not have been computed in real time.
+
 Reading across that table: the honest lead times available to a model differ by five orders of
 magnitude between modalities, and a feature set that mixes DAS at 0.6 s with NGL final at two weeks
 has an effective lead time set by its slowest input. `FeatureSet.max_input_available_time` makes that
@@ -798,8 +817,9 @@ class HypothesisBase(RuptureModel):
     feature_hash: str
     parameter_snapshot_hash: str
     preregistration_commit: str | None = Field(
-        default=None, description="Git sha of the pre-registration; None only for exploratory runs, "
-        "which are refused by the scorer (§ 5)."
+        default=None,
+        description="Git sha of the pre-registration; None only for exploratory runs, "
+        "which are refused by the scorer (§ 5).",
     )
     vintage_manifest_hash: str
     vintage_quality: Literal["observed", "reconstructed"]
@@ -808,7 +828,7 @@ class HypothesisBase(RuptureModel):
 
 class RateForecast(HypothesisBase):
     kind: Literal[HypothesisKind.RATE_FORECAST]
-    grid: ForecastGrid                      # the existing domain model, unchanged
+    grid: ForecastGrid  # the existing domain model, unchanged
 
 
 class SimulatedCatalogues(HypothesisBase):
@@ -824,8 +844,9 @@ class AlarmSet(HypothesisBase):
     alarm: tuple[bool, ...]
     alarm_fraction: float = Field(ge=0.0, le=1.0, description="Declared before the window opens.")
     alarm_function: tuple[float, ...] | None = Field(
-        default=None, description="The continuous function the threshold was applied to, kept so a "
-        "Molchan trajectory can be traced over all thresholds rather than one."
+        default=None,
+        description="The continuous function the threshold was applied to, kept so a "
+        "Molchan trajectory can be traced over all thresholds rather than one.",
     )
     threshold: float | None = None
 
@@ -839,7 +860,7 @@ class HazardFunction(HypothesisBase):
 
 class StateEstimate(HypothesisBase):
     kind: Literal[HypothesisKind.STATE_ESTIMATE]
-    quantity: StateQuantity          # SHEAR_STRESS_PROXY | SLIP_RATE | COUPLING | TIME_TO_FAILURE
+    quantity: StateQuantity  # SHEAR_STRESS_PROXY | SLIP_RATE | COUPLING | TIME_TO_FAILURE
     patch_ids: tuple[str, ...]
     mean: tuple[float, ...]
     sd: tuple[float, ...]
@@ -932,6 +953,9 @@ density, which outlives whichever way the verdict falls, and both sides' code an
 (Zenodo 8064086 — note the DataCite record carries both CC-BY-4.0 and an "Embargoed Access" flag, so
 availability must be confirmed before scheduling work on it; `kyleedwardbradley/BN24` is CC0 and
 unrestricted).
+
+> **Correction, 2026-12-24.** Record 8064086 is listed as open access and files from it were
+> downloaded on this date.
 
 ### 4.4 Interoperate, do not fork
 
@@ -1043,9 +1067,7 @@ The expensive, unglamorous half, and it is already built and green:
 Almost nothing, and that is deliberate.
 
 - **The banned-word gate is already gone.** `GATES` no longer contains `language` and
-  `src/rupture/validation/language.py` does not exist. Documents still saying "ten gates" or "the
-  word predict is banned" are stale — `CLAUDE.md` § Make targets is the remaining case, and it is
-  named in § 11.
+  `src/rupture/validation/language.py` does not exist.
 - **The claim that `ForecastGrid` is the output type** is retired. It becomes one arm of five.
 - **Nothing is deleted from `contracts/`.** A version is never withdrawn (ADR-0014). New hypothesis
   arms get new versioned schemas; `forecast-grid.v0.json` stays exactly as published.
@@ -1136,8 +1158,8 @@ flowchart TB
 
   VS["vintage store<br/>daily snapshots + revision diffs<br/>(Part I; not built)"]
   RE["replay harness<br/>as_of clock · FeatureBuilder cache<br/>(Part I; not built)"]
-  SR["scorer registry<br/>rate · simulated · alarm · hazard fn · state<br/>(Part I; not built)"]
-  PR["pre-registration runner<br/>git ancestry check<br/>(Part I; not built)"]
+  SR["scorer registry<br/>rate · simulated · alarm · hazard fn · state<br/>(partly built: alarm arm only)"]
+  PR["pre-registration runner<br/>git ancestry check<br/>(partly built: enforced on the alarm arm)"]
 
   CLI --> P --> A
   CLI --> L --> A
@@ -1274,9 +1296,10 @@ the pre-registration check is cheap for a third party to run.
 
 Deployment is unchanged: one plain Docker image from `infra/docker/Dockerfile`; portable job
 manifests in `infra/jobs/*.yaml` with an `aws:` annotation block any other platform can ignore;
-`.github/workflows/ci.yml` running the eight offline gates — `schema` (as `make schema-check`),
-`catalog`, `etas`, `eval`, `cascade`, `risk`, `aftershock`, `challengers` — plus
-`underwriting-check` on every push and pull request, with the ninth, `validate-hazard`, in the
+`.github/workflows/ci.yml` running the twelve offline gates — `schema` (as `make schema-check`),
+`catalog`, `etas`, `eval`, `cascade`, `risk`, `aftershock`, `challengers`, `alarm`, `asof`,
+`prereg`, `observe` — plus `underwriting-check` on every push and pull request, with the
+thirteenth, `validate-hazard`, in the
 `hazard-integration` job on `main`. The workflow's last step compares the `GATES` tuple against the
 gates it claims to cover and fails if they disagree.
 
@@ -1289,7 +1312,7 @@ The shape is the existing table's; the controls are updated and five rows are ne
 | **Timestamp leakage** — future events reach a fit, a feature, a hyperparameter choice or a preprocessing step; refits inside windows; random splits | hard cutoff on `origin_time` asserted in tests on real catalogue timestamps; `parameter_snapshot_hash` constancy across a schedule; refits only at logged boundaries; k-fold forbidden by protocol; a negative twin injecting a post-cutoff event for every guard. Evidence for why it matters: the deliberate ablation manufactures +0.31 to +2.16 nats/event and flips Nepal from −0.346 to +0.429 |
 | **Latency leakage** — the *value* at time *t* did not exist at time *t*: catalogue revision, orbit lag, product-tier supersession, real-time incompleteness | **not yet defended.** Designed in § 3: `available_as_of(t)` as the only read path; both times on every observation; a vintage store with derived revision diffs; `FeatureSet.max_input_available_time < as_of` asserted; `validate-replay`; reconstructed vintages labelled. Today's controls do not fire on this and saying otherwise would be the exact error the design exists to prevent |
 | **Weak-baseline skill** — beating an unfitted or wrongly-chosen reference | **not yet defended by tooling; defended by review and by `docs/EVALUATION_PROTOCOL.md`, which fixes ETAS as the comparator.** Designed in § 4.2: `Scorer.required_baselines`; the harness refuses to emit a score without every baseline computed on the same data; ETAS-I mandatory below the routine Mc; alarm-rate- and footprint-matched random alarms for every `AlarmSet`; a spatially varying Poisson reference, never uniform |
-| **Silently powerless tests** — a consistency test that could not have rejected anything | **not yet defended, and no result in this repository reports its power.** Designed in § 2.6: `Scorer.power` reported with every score; quadtree grids where a Cartesian grid lacks power; `minimum_detectable_effect` on every null result, in the Hirose form (a bound, not an absence) |
+| **Silently powerless tests** — a consistency test that could not have rejected anything | **partly defended.** Every alarm score carries its power and minimum detectable gain (ADR-0063). The N- and M-tests on the 116 published windows have theirs in `reports/protocol/consistency-power.md`; S, L and CL have none, because their forecast grids are not in git. Nothing refuses a consistency test reported without power. Designed in § 2.6: `Scorer.power` reported with every score; quadtree grids where a Cartesian grid lacks power; `minimum_detectable_effect` on every null result, in the Hirose form (a bound, not an absence) |
 | **Metric abuse** — accuracy or AUC on imbalanced grid cells, RMSE on power-law targets, random splits | **partly defended**: `docs/EVALUATION_PROTOCOL.md` § 7 rule 6 forbids k-fold in the catalogue lane, and nothing else is checked. Designed in § 4.2 to be refused by the scorer registry rather than discouraged in prose; the reference failure is a 97.97 % random forest falling to 21–24 % under walk-forward validation against a 27.69 % baseline |
 | **Overclaiming** — a result published without its protocol, baseline or number; ledger inflation | every claim carries protocol, baseline and number (CLAUDE.md § How Rupture writes about results); pre-registration committed before the test-data vintage, checked by git ancestry; consistency ≠ skill; promotion needs a paired T-test with positive information gain in 2 of 3 regions; `RELEASE_STATUS.md` under-claims by rule; qa-reviewer veto |
 | **Lead-time overreach** — a claim beyond the estimated predictability horizon | **not yet defended**, and not yet needed: no lead-time claim exists in this repository, whose only horizon is the fixed 30-day protocol window. Designed so the horizon estimate travels on `Score`; a claim exceeding an embedding-estimated bound is flagged. Reference point: Cascadia slow slip is low-dimensional chaos with a 2–65 day horizon by segment |
@@ -1319,9 +1342,6 @@ Under-claiming, as the ledger does.
   snapshot series Rupture holds, because Rupture holds none.
 - **The central latency claim is a hypothesis with a failure criterion**, not a result. No
   as-of-minus-final delta has been computed for any model.
-- **`CLAUDE.md` says ten gates and lists `language`.** `GATES` holds nine. The tuple is right, and
-  CLAUDE.md's own rule says so. It also says the challenger noun is "not mounted on `rupture`";
-  `src/rupture/cli.py` mounts it. Both are recorded in `RELEASE_STATUS.md` § Known gaps.
 - **`docs/ROADMAP.md` and `docs/RESEARCH_LANDSCAPE.md` now exist** and this document defers to them
   where they overlap: the landscape owns the evidence and the status register (ADR-0058), the
   roadmap owns the programme and its failure criteria, and this document owns the ports. Where a
