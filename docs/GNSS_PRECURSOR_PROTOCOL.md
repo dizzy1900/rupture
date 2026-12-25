@@ -48,6 +48,9 @@ remainder. Those two sizes are the alternatives tested here: 3.9 × 10¹⁸ N m,
 | Chance of noise doing this | noise lines up by chance; the window and the statistics were chosen after looking | r ≥ 1.82 in 0.3 % of random-window stacks, r and n together in 0.03 %; a second test with 100,000 phase-shuffled stacks gives 0.2 % and 0.02 %; 6.5 % when Green's functions are shuffled between stations |
 | It points to the right place and rake | network shape and shared noise do that by themselves | evidence for slip |
 
+Here *r* is the last point of the stack's 1 h 50 min moving average divided by its maximum in the 46
+hours before, and *n* is the number of steadily rising points at the end.
+
 Hirose, Kato & Kimura (2024, GRL) report no acceleration in tiltmeters in the two hours before
 Tohoku, and any preslip below 5.0 × 10¹⁸ N m. Only the abstract was read.
 
@@ -91,8 +94,8 @@ California, and 2022 and 2019 for Alaska. Days from 3 before to 30 after any lis
 per event is drawn at random to make each noise-only stack, and all stations of an event share that
 window, so correlated noise stays correlated.
 
-**Signal.** The real event contributes only its location, mechanism, time of year and station list,
-through rupture's Okada (1985) code and a 1 × 1 km patch. SYNTHETIC precursors with the authors' 1.27 h
+**Signal.** The real event contributes only its location, mechanism, day of the year, time of day and
+station list. Displacements come from rupture's Okada (1985) code and a 1 × 1 km patch. SYNTHETIC precursors with the authors' 1.27 h
 exponential are then added. Every moment below is the **end moment**, reached at the origin time. The
 statistic is the mean of the last 1 h 50 min minus the median of the first 24 hours, which is the
 numerator of the authors' r. Only windows with no missing epoch are used, as the authors require.

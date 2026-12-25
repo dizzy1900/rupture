@@ -486,8 +486,10 @@ group has replicated the positive result.
 >   they now attribute it to noise shared by the network.
 > - The general shape of the stack survives removing any single event. Removing the three heaviest, which
 >   weakens it strongly, also removes 39.3 % of the expected signal.
-> - The 2023 random-window test gives r ≥ 1.82 in 0.3 % of noise stacks, and r with n ≥ 23 in 0.03 %. A
->   second test, with 100,000 phase-shuffled stacks, gives 0.2 % and 0.02 %.
+> - Two noise tests use r, the last point of the stack's moving average over its earlier maximum, and n,
+>   the number of steadily rising points at its end. The 2023 test, on random time windows, gives r at
+>   or above the published 1.82 in 0.3 % of stacks, and r with n ≥ 23 in 0.03 %. A second test, with
+>   100,000 phase-shuffled stacks, gives 0.2 % and 0.02 %.
 >
 > The random-window rates should be rebuilt before they are reused. In the authors' `make_test_1.py`
 > (Zenodo 8064086) the per-station array is created once per earthquake, so a station missing from one
@@ -512,9 +514,10 @@ station density. Nobody has published one.
 > stations within 500 km, against 7 for Myanmar 2025 and 8 for Kamchatka 2025. A power calculation with
 > SYNTHETIC precursors in two quiet years of real noise finds that the events since 2024-01-01 would
 > give a 95 % upper bound of about Mw 6.2 to 6.3 if there is no precursor, but would detect the published
-> size only 3 to 22 % of the time at a 1 % false-alarm rate ([GNSS_PRECURSOR_PROTOCOL.md](GNSS_PRECURSOR_PROTOCOL.md): a draft, not
-> registered and not reviewed by a geodesist). It is a power calculation for one stack at one time
-> shape, not the injection-recovery curve against lead time and station density described above.
+> size only 3 to 22 % of the time at a 1 % false-alarm rate. It is a draft, not registered and not
+> reviewed by a geodesist: [GNSS_PRECURSOR_PROTOCOL.md](GNSS_PRECURSOR_PROTOCOL.md). It covers one stack
+> and one time shape, and is not the injection-recovery curve against lead time and station density
+> described above.
 
 **What geodesy does show.** Weeks-to-months-scale slow slip before *some* subduction earthquakes is
 not disputed: Tohoku 2011 (Kato et al. 2012, Science; Ito et al. 2013) [`replicated`], Iquique 2014
