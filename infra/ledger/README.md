@@ -8,12 +8,33 @@ workflow: wrong folder, wrong suffix, and its actions are deliberately unpinned.
 
 ```bash
 uv run python -m rupture.prospective dry-run /tmp/ledger --simulations 100
-python3 /tmp/ledger/verify-c01.py /tmp/ledger          # standard library only
+python3 src/rupture/prospective/verifier.py /tmp/ledger    # standard library, Python 3.9+
 uv run python -m rupture.prospective reproduce /tmp/ledger 0
 ```
 
 The dry run replays 2019 windows from a committed catalogue. It proves the machinery and nothing
 about foresight.
+
+## Checking somebody's ledger
+
+Run `verifier.py` from the Rupture repository at the commit the registration names. Do not run
+`rule-c01.py.txt` from inside the ledger: it is the operator's file. Bring three things of your own.
+
+```bash
+python3 src/rupture/prospective/verifier.py LEDGER \
+  --tsa-ca cacert.pem \
+  --public-log listing.jsonl \
+  --scoring-catalog REGION=comcat.geojson
+```
+
+- `cacert.pem`: from the authority's own site. Compare its sha256 with the one published there.
+- `listing.jsonl`: every entry logged under the registered identity, from your own watch of the log
+  since before the registration. One `{"digest": ..., "logged_at": ...}` per line, with the log's
+  signed `integratedTime`. Any digest in it that the ledger does not hold voids every verdict.
+- `comcat.geojson`: your own query over every scored window. Repeat the option for more files.
+
+On a Mac install OpenSSL and name it with `--openssl`; the system one is LibreSSL and refuses valid
+tokens.
 
 ## Before it can start
 
@@ -23,8 +44,9 @@ about foresight.
    (`src/rupture/prospective/ledger.py`). `dryrun.py` shows two complete ones.
 3. Run three slots with `mode="dry-run"` on live snapshots and check that `reproduce` passes in the
    container that will be registered.
-4. Show that somebody else can list the public log for this workflow's identity. Nobody has done
-   this yet, and without it no slot can ever be `on_time`.
+4. Have somebody else start watching the public log for this workflow's identity, and show on a
+   throwaway entry that their listing is complete and carries the log's signed time. Nobody has done
+   this yet. Without it no slot can ever be `on_time`, and a watch that starts later is too late.
 
 ## Switching on
 
@@ -32,11 +54,12 @@ about foresight.
 2. Download the timestamp authority's certificates into `ledger/witness/` as `tsa-ca.pem` and
    `tsa.crt`, and compare their sha256 with the ones the authority publishes.
 3. Register with `Ledger("ledger").register(plan, clock)`, at least 14 days before the first
-   window. Then stamp entry 1 with `rupture.prospective.seal.stamp`, commit and push.
+   window. State the certificates' expiry with `rupture.prospective.seal.expires`; a term that
+   outlasts them is refused. Then stamp entry 1 with `rupture.prospective.seal.stamp`, commit and push.
 4. Copy the example to `.github/workflows/ledger.yml` in that repository. Replace `OWNER`, the
    container digest and every `PIN_A_COMMIT_SHA`.
-5. Run it once by hand. Check that entry 1 has a token and appears in the public log, both dated
-   at least 14 days before the first window.
+5. Run it once by hand. Check that entry 1 has a token, and that the observer's listing holds it with an
+   `integratedTime` (not 0), both at least 14 days before the first window.
 
 ## Keeping it alive
 
@@ -44,4 +67,8 @@ about foresight.
   every job has stopped, once anybody runs the verifier.
 - GitHub disables schedules in public repositories after 60 days without activity. Two missing
   months in a row usually mean this.
+- Never attest anything else under this workflow, and never log an entry that was not pushed. One
+  logged digest that the ledger does not hold voids every verdict for good.
+- A score has 30 days after its due date to be sealed and logged. Later than that, the slot is lost.
+- A cohort that has been replaced is still scored to its end by the same `score` command.
 - To stop, run `Ledger("ledger").close("reason", clock)` and push. Going quiet is also visible.

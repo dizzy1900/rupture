@@ -7,9 +7,10 @@ a real one.
 
 from __future__ import annotations
 
+import re
 import subprocess
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
@@ -24,6 +25,25 @@ def post(url: str, query: bytes) -> bytes:  # pragma: no cover - the only networ
     got = requests.post(url, data=query, headers=headers, timeout=60)
     got.raise_for_status()
     return got.content
+
+
+def expires(*certificates: Path) -> datetime:
+    """The earliest expiry among the authority's certificates, to state at registration."""
+    ends = []
+    for path in certificates:
+        cmd = ["openssl", "x509", "-in", str(path), "-noout", "-enddate"]
+        text = subprocess.run(cmd, capture_output=True, check=True, text=True).stdout
+        when = re.sub(r"\s+", " ", text.strip().removeprefix("notAfter=").removesuffix(" GMT"))
+        ends.append(datetime.strptime(when, "%b %d %H:%M:%S %Y").replace(tzinfo=UTC))
+    return min(ends)
+
+
+def stamp_missing(root: Path, entries: list[v.Entry], url: str, send: Post = post) -> list[int]:
+    """Stamp every entry that has no token, newest first because a forecast cannot wait."""
+    bare = [e for e in entries if not (root / "witness" / f"{e.seq:06d}.tsr").exists()]
+    for e in reversed(bare):
+        stamp(root, e, url, send)
+    return [e.seq for e in bare]
 
 
 def stamp(root: Path, entry: v.Entry, url: str, send: Post = post) -> datetime:

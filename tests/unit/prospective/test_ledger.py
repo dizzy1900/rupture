@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import ast
+import dataclasses
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import csep
 import numpy as np
@@ -12,12 +16,13 @@ from rupture.adapters.catalogs._common import normalise_magnitude_type
 from rupture.adapters.forecasting.grid import build_lattice, magnitude_bin_indices
 from rupture.domain import ForecastGrid, MagnitudePolicy, MagnitudeRecord, Region
 from rupture.pipelines.magnitudes import SourcedMagnitude, preferred_mw
+from rupture.prospective import __main__ as cli
 from rupture.prospective import dryrun, snapshot
 from rupture.prospective import verifier as v
 from rupture.prospective.ledger import Claim, Ledger, RefusedError, export_csep
 from rupture.prospective.models import IssueTimes, PortForecaster, SmoothedPoisson
 
-from .conftest import LATE, REPO, SKIPPED, T0, R, plan, region, scoring
+from .conftest import LATE, REPO, SKIPPED, T0, R, live_plan, plan, region, scoring
 from .conftest import snapshot as shot
 
 H = timedelta(hours=1)
@@ -25,13 +30,35 @@ D = timedelta(days=1)
 
 
 # --------------------------------------------------------------- an outsider's check
-def test_the_copied_rule_runs_with_nothing_but_the_files(finished):
+def test_the_rule_runs_with_nothing_but_the_files(finished):
     """Isolated interpreter, no site-packages: the verifier needs the standard library only."""
-    cmd = [sys.executable, "-I", "-S", str(finished / v.rule_file(1)), str(finished)]
+    cmd = [sys.executable, "-I", "-S", v.__file__, str(finished)]
     done = subprocess.run(cmd, capture_output=True, text=True, check=False, cwd="/")
     assert done.returncode == 0, done.stderr
-    assert "every hash and the whole chain check out" in done.stdout
+    assert "Integrity: the files agree with each other" in done.stdout
     assert v.NOTICE in done.stdout
+
+
+def test_the_rule_runs_on_the_python_that_macos_ships(finished):
+    old = shutil.which("python3.9") or "/usr/bin/python3"
+    if not Path(old).exists():
+        pytest.skip("no older Python here")
+    minor = subprocess.run(
+        [old, "-c", "import sys; print(sys.version_info[1])"], capture_output=True, text=True,
+        check=False,
+    ).stdout.strip()  # fmt: skip
+    if minor not in ("9", "10"):
+        pytest.skip(f"{old} is Python 3.{minor}, which does not test the older versions")
+    cmd = [old, "-I", v.__file__, str(finished)]
+    done = subprocess.run(cmd, capture_output=True, text=True, check=False, cwd="/")
+    assert done.returncode == 0, done.stderr
+
+
+def test_the_rule_uses_nothing_newer_than_python_3_9():
+    text = Path(v.__file__).read_text(encoding="utf-8")
+    ast.parse(text, feature_version=(3, 9))
+    assert "import UTC" not in text
+    assert "strict=" not in text
 
 
 def test_every_forecast_is_reproducible_from_the_files(finished):
@@ -89,6 +116,46 @@ def test_prospective_registration_needs_notice_and_its_witnesses(raw, tmp_path):
         led.register(plan(raw, mode="prospective"), T0 - 13 * D)
     with pytest.raises(RefusedError, match="tsa_url"):
         led.register(plan(raw, mode="prospective"), T0 - 15 * D)
+
+
+@pytest.mark.parametrize(
+    ("change", "says"),
+    [
+        ({"code_commit": "main"}, "full commit hash"),
+        ({"tsa_expires": T0 + 200 * D}, "expires before the last score"),
+        ({"tsa_expires": None}, "tsa_expires"),
+        ({"missed_unit_charge": -1.0}, "reward a missed slot"),
+    ],
+)
+def test_prospective_registration_refuses_what_would_fail_later(raw, tmp_path, change, says):
+    with pytest.raises(RefusedError, match=says):
+        Ledger(tmp_path / "x").register(live_plan(raw, **change), T0 - 20 * D)
+
+
+def test_registration_asks_comcat_low_enough_for_every_scale(raw, tmp_path):
+    """Ms 3.78 becomes Mw 4.60, so a query from M 3.8 can miss a target of the 4.6 regions."""
+    assert v.moment_magnitude(3.78, "ms", "strict") == 4.6
+    assert v.lowest_reported(4.6) < 3.78
+    p = live_plan(raw)
+    high = dataclasses.replace(p.regions[0], snapshot_min_magnitude=3.2)
+    with pytest.raises(RefusedError, match="or targets are lost"):
+        Ledger(tmp_path / "x").register(dataclasses.replace(p, regions=[high]), T0 - 20 * D)
+
+
+def test_unfit_scoring_catalogue_is_refused_before_it_is_sealed(raw, live):
+    s = v.calendar(live.ledger.registration())[0]
+    got = {R: dataclasses.replace(scoring(raw, s)[R], query="from a friend")}
+    with pytest.raises(RefusedError, match="not a ComCat query"):
+        live.ledger.score(0, got, LATE)
+
+
+def test_slot_scored_without_a_re_run_is_a_loss(raw, tmp_path):
+    led = Ledger(tmp_path / "x")
+    led.register(plan(raw), T0 - 14 * D)
+    led.issue(shot(raw, T0 - 6 * H), T0 - 6 * H)
+    led.score(0, scoring(raw, v.calendar(led.registration())[0]), LATE, check=False)
+    unit = v.Verifier(tmp_path / "x").run().cohorts[0].claims[0].units[0]
+    assert (unit.counted, unit.why) == (False, "scored without re-running the forecasts")
 
 
 def test_claim_must_be_covered_and_decidable(raw, tmp_path):
@@ -165,6 +232,21 @@ def test_tempering_keeps_the_total_and_flattens():
     assert soft.total() == pytest.approx(a.total())
     assert soft.rates[1][0] / soft.rates[0][0] == pytest.approx(3.0)
     assert soft.rates[1][1] / soft.rates[1][0] == pytest.approx(0.1)
+
+
+def test_pooled_gain_is_per_event_with_an_error_between_units():
+    units = [v.Unit(i, "r", n, True, "", {"b": m}, None) for i, (n, m) in enumerate(
+        [(1, 1.0), (1, 1.0), (8, -0.5)])]  # fmt: skip
+    gain, half, k = v.pooled_gain(units, "b")
+    assert (gain, k) == (pytest.approx(-0.2), 3)
+    assert half == pytest.approx(1.96 * (((1.2**2) * 2 + 2.4**2) * 3 / 2) ** 0.5 / 10)
+    assert v.pooled_gain(units[:1], "b") is None
+
+
+def test_pooled_gain_is_printed_beside_a_verdict(finished):
+    page = v.render(v.Verifier(finished).run())
+    assert "descriptive, decides nothing: " in page
+    assert "nats per event over 5 counted units" in page
 
 
 def test_win_counts_are_exact():
@@ -254,6 +336,12 @@ def test_exported_grid_is_read_by_pycsep(finished, tmp_path):
     assert got.data.shape == (100, len(spec["magnitude_edges"]))
 
 
+def test_export_writes_the_notice_beside_the_grid(finished, tmp_path):
+    out = tmp_path / "narrow.dat"
+    cli.export(finished, 2, R, "narrow", out)
+    assert v.NOTICE in (tmp_path / "narrow.dat.NOTICE.txt").read_text(encoding="utf-8")
+
+
 # --------------------------------------------------------------- the reference model
 def test_etas_grids_are_accepted_although_they_hold_zeros(tmp_path):
     led = Ledger(tmp_path / "x")
@@ -295,3 +383,16 @@ def test_no_job_is_enabled():
     for path in (REPO / ".github").rglob("*"):
         if path.is_file():
             assert "rupture.prospective" not in path.read_text(encoding="utf-8")
+
+
+def test_the_adr_names_the_hash_of_the_rule():
+    """Checkers compare against the published hash, so an edited rule needs an edited record."""
+    adr = (REPO / "docs/adr/0081-prospective-forecast-ledger.md").read_text(encoding="utf-8")
+    assert v.sha256(Path(v.__file__).read_bytes()) in adr
+
+
+def test_example_job_logs_an_entry_only_after_it_was_pushed():
+    """An entry that is logged but not published cannot be told from a hidden second version."""
+    text = (REPO / "infra/ledger/ledger.workflow.yml.disabled").read_text(encoding="utf-8")
+    after_push = text[text.index("Which recent entries are not in the public log") :]
+    assert after_push.count("steps.publish.outcome == 'success'") == 2

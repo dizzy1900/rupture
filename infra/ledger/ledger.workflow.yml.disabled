@@ -32,26 +32,29 @@ jobs:
         if: always()
         run: python -m rupture.prospective score ledger
       - name: Rewrite the status page and publish
+        id: publish
         if: always()
         run: |
           python -m rupture.prospective verify ledger > ledger/STATUS.md || true
           git config user.name ledger-bot
           git config user.email ledger-bot@users.noreply.github.com
           git add ledger
-          git diff --cached --quiet || { git commit -m "ledger: automatic entry"; git push; }
-      # After the push, never before it: a log entry whose file was not pushed looks like a
-      # hidden second forecast and costs the slot. A failed attestation is retried by the next run.
+          git diff --cached --quiet || git commit -m "ledger: automatic entry"
+          git push
+      # Only after a push that succeeded: a logged entry whose file is not public looks like a
+      # hidden second version, and one such entry voids EVERY verdict of the ledger for good.
+      # A failed attestation is retried by the next run. Attest nothing else under this workflow.
       - name: Which recent entries are not in the public log yet?
         id: logged
-        if: always()
+        if: always() && steps.publish.outcome == 'success'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           { echo "files<<END"
-            for f in $(ls ledger/chain/*.json | tail -5); do
+            for f in $(ls ledger/chain/*.json | tail -20); do
               gh attestation verify "$f" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || echo "$f"
             done
             echo "END"; } >> "$GITHUB_OUTPUT"
       - uses: actions/attest-build-provenance@PIN_A_COMMIT_SHA
-        if: always() && steps.logged.outputs.files != ''
+        if: always() && steps.publish.outcome == 'success' && steps.logged.outputs.files != ''
         with:
           subject-path: ${{ steps.logged.outputs.files }}

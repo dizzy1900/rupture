@@ -11,6 +11,7 @@ from __future__ import annotations
 import gzip
 import json
 import math
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -69,12 +70,15 @@ class Plan:
     container_digest: str | None = None
     tsa_url: str | None = None
     tsa_ca_sha256: str | None = None
+    tsa_expires: datetime | None = None
     public_log_identity: str | None = None
     n_slots: int = 36
     step_days: int = 30
     min_notice_days: int = 14
     max_snapshot_age_hours: float = 6.5
     score_lag_days: int = 90
+    score_grace_days: int = 30
+    missed_unit_charge: float = 2.0
     alpha_total: float = 0.05
     uniform_share: float = 0.001
 
@@ -120,6 +124,40 @@ def grid_bytes(grid: ForecastGrid, times: IssueTimes, uniform_share: float) -> b
     return v.canonical(head) + b"\n" + "\n".join(rows).encode() + b"\n"
 
 
+def _refuse_unfit(plan: Plan, clock: datetime) -> None:
+    """Refuse a plan that would only fail years later, or could never be checked."""
+    if plan.mode not in ("prospective", "dry-run"):
+        msg = "mode is 'prospective' or 'dry-run'"
+        raise RefusedError(msg)
+    if plan.mode == "prospective":
+        if clock > plan.t0 - timedelta(days=plan.min_notice_days):
+            msg = f"register at least {plan.min_notice_days} days before the first window"
+            raise RefusedError(msg)
+        needs = ("container_digest", "tsa_url", "tsa_ca_sha256", "tsa_expires",
+                 "public_log_identity")  # fmt: skip
+        absent = [n for n in needs if getattr(plan, n) is None]
+        if absent:
+            msg = f"a prospective cohort must also state {absent}"
+            raise RefusedError(msg)
+        if re.fullmatch(r"[0-9a-f]{40}", plan.code_commit) is None:
+            msg = "code_commit must be a full commit hash; checkers fetch the rule from it"
+            raise RefusedError(msg)
+        last = plan.t0 + timedelta(
+            days=plan.n_slots * plan.step_days + plan.score_lag_days + plan.score_grace_days
+        )
+        if plan.tsa_expires is None or plan.tsa_expires < last:
+            msg = f"the authority's certificate expires before the last score, {v.iso(last)}"
+            raise RefusedError(msg)
+        for r in plan.regions:
+            floor = v.lowest_reported(r.region.magnitude_bin_edges()[0])
+            if r.snapshot_min_magnitude > floor + 1e-9:
+                msg = f"{r.region.id}: ask ComCat for M {floor:.2f} and up, or targets are lost"
+                raise RefusedError(msg)
+    if not plan.missed_unit_charge >= 0:
+        msg = "missed_unit_charge cannot be negative: that would reward a missed slot"
+        raise RefusedError(msg)
+
+
 class Ledger:
     """One directory holding one chain. ``clock`` is always passed in and proves nothing."""
 
@@ -162,8 +200,11 @@ class Ledger:
         rel_path = str(path.relative_to(self.root))
         return {"bytes": len(data), "path": rel_path, "sha256": v.sha256(data)}
 
-    def registration(self) -> Mapping[str, Any]:
+    def registration(self, cohort: int | None = None) -> Mapping[str, Any]:
+        """The newest cohort, which is the only one that issues, or an older one by number."""
         regs = [e.body for e in self.entries() if e.kind == "registration"]
+        if cohort is not None:
+            regs = [r for r in regs if r["cohort"] == cohort]
         if not regs:
             msg = "nothing is registered in this ledger"
             raise RefusedError(msg)
@@ -185,18 +226,7 @@ class Ledger:
         """Fix everything before the first window. One error budget covers the whole ledger."""
         earlier = [e for e in self.entries() if e.kind == "registration"]
         cohort = len(earlier) + 1
-        if plan.mode not in ("prospective", "dry-run"):
-            msg = "mode is 'prospective' or 'dry-run'"
-            raise RefusedError(msg)
-        if plan.mode == "prospective":
-            if clock > plan.t0 - timedelta(days=plan.min_notice_days):
-                msg = f"register at least {plan.min_notice_days} days before the first window"
-                raise RefusedError(msg)
-            needs = ("container_digest", "tsa_url", "tsa_ca_sha256", "public_log_identity")
-            absent = [n for n in needs if getattr(plan, n) is None]
-            if absent:
-                msg = f"a prospective cohort must also state {absent}"
-                raise RefusedError(msg)
+        _refuse_unfit(plan, clock)
         ids = [r.region.id for r in plan.regions]
         share = v.cohort_alpha(cohort, plan.alpha_total) / max(len(plan.claims), 1)
         claims = []
@@ -251,11 +281,15 @@ class Ledger:
             "alpha_total": plan.alpha_total, "claims": claims, "code_commit": plan.code_commit,
             "cohort": cohort, "container_digest": plan.container_digest,
             "max_snapshot_age_hours": plan.max_snapshot_age_hours,
-            "min_notice_days": plan.min_notice_days, "mode": plan.mode,
+            "min_notice_days": plan.min_notice_days, "missed_unit_charge": plan.missed_unit_charge,
+            "mode": plan.mode,
             "models": {k: dict(m) for k, m in plan.models.items()}, "n_slots": plan.n_slots,
             "public_log_identity": plan.public_log_identity, "regions": regions,
-            "score_lag_days": plan.score_lag_days, "step_days": plan.step_days,
-            "t0": v.iso(plan.t0), "tsa_ca_sha256": plan.tsa_ca_sha256, "tsa_url": plan.tsa_url,
+            "score_grace_days": plan.score_grace_days, "score_lag_days": plan.score_lag_days,
+            "step_days": plan.step_days, "t0": v.iso(plan.t0),
+            "tsa_ca_sha256": plan.tsa_ca_sha256,
+            "tsa_expires": v.iso(plan.tsa_expires) if plan.tsa_expires else None,
+            "tsa_url": plan.tsa_url,
             "uniform_share": plan.uniform_share,
             "verifier_sha256": v.sha256(rule),
         }  # fmt: skip
@@ -266,9 +300,11 @@ class Ledger:
         """The first slot whose window has not opened yet."""
         return next((s for s in v.calendar(self.registration()) if s.start > clock), None)
 
-    def record_gaps(self, clock: datetime, reason: str = "not known") -> list[int]:
+    def record_gaps(
+        self, clock: datetime, reason: str = "not known", *, cohort: int | None = None
+    ) -> list[int]:
         """Write a gap entry for every past slot that holds no forecast."""
-        reg = self.registration()
+        reg = self.registration(cohort)
         c = int(reg["cohort"])
         filled, known = self._of("issue", c), self._of("gap", c)
         new = [
@@ -280,9 +316,9 @@ class Ledger:
             self.append("gap", {"cohort": c, "reason": reason, "slot": k}, clock)
         return new
 
-    def forecasters(self) -> dict[tuple[str, str], Forecaster]:
+    def forecasters(self, cohort: int | None = None) -> dict[tuple[str, str], Forecaster]:
         """Every registered model, built from the ledger's own files."""
-        reg = self.registration()
+        reg = self.registration(cohort)
         out = {}
         for r, spec in reg["regions"].items():
             region = Region.model_validate(spec["region"])
@@ -361,17 +397,19 @@ class Ledger:
         return self.append("issue", body, clock)
 
     # ----------------------------------------------------------------- reproduce and score
-    def reproduce(self, slot: int, tolerance: float = 1e-5) -> dict[str, float]:
+    def reproduce(
+        self, slot: int, tolerance: float = 1e-5, *, cohort: int | None = None
+    ) -> dict[str, float]:
         """Re-run every sealed forecast from its sealed inputs; largest relative difference each.
 
         The tolerance is about the six digits kept in the file, not about the model.
         """
-        reg = self.registration()
+        reg = self.registration(cohort)
         entry = self._of("issue", int(reg["cohort"]))[slot]
         s = v.calendar(reg)[slot]
         times = IssueTimes(v.when(entry.body["snapshot_time"]), s.start, s.end)
         out = {}
-        for (r, m), f in sorted(self.forecasters().items()):
+        for (r, m), f in sorted(self.forecasters(cohort).items()):
             ref = entry.body["forecasts"].get(r, {}).get(m, {})
             if "sha256" not in ref:
                 continue
@@ -390,10 +428,15 @@ class Ledger:
         return {k: (0.0 if d <= tolerance else d) for k, d in out.items()}
 
     def score(
-        self, slot: int, catalogs: Mapping[str, Snapshot], clock: datetime, *, check: bool = True
-    ) -> v.Entry:
-        """Seal the scoring catalogue of a closed window. The verifier computes every score."""
-        reg = self.registration()
+        self, slot: int, catalogs: Mapping[str, Snapshot], clock: datetime, *, check: bool = True,
+        cohort: int | None = None,
+    ) -> v.Entry:  # fmt: skip
+        """Seal the scoring catalogue of a closed window. The verifier computes every score.
+
+        A cohort that has been replaced can and should still be scored to its end. A slot scored
+        with ``check=False`` counts as a loss.
+        """
+        reg = self.registration(cohort)
         c, s = int(reg["cohort"]), v.calendar(reg)[slot]
         due = s.end + timedelta(days=int(reg["score_lag_days"]))
         if clock < due or any(x.fetched_at < due for x in catalogs.values()):
@@ -406,9 +449,16 @@ class Ledger:
         if slot != len(done):
             msg = f"slots are scored in order; slot {len(done)} is next"
             raise RefusedError(msg)
-        self.record_gaps(clock)
+        for r, x in catalogs.items() if reg["mode"] == "prospective" else ():
+            rows = len(json.loads(x.raw)["features"])
+            if gaps := v.query_gaps(x.query, reg["regions"][r], s, rows):
+                msg = f"the scoring catalogue of {r} is unfit: {'; '.join(gaps)}"
+                raise RefusedError(msg)
+        self.record_gaps(clock, cohort=c)
         issued = slot in self._of("issue", c)
-        bad = [k for k, d in self.reproduce(slot).items() if d] if issued and check else []
+        bad = (
+            [k for k, d in self.reproduce(slot, cohort=c).items() if d] if issued and check else []
+        )
         where = f"c{c:02d}/slot-{slot:03d}"
         cats = {
             r: {
@@ -429,6 +479,12 @@ class Ledger:
         """Stop early, on the record. The next cohort still pays for this one's error budget."""
         body = {"cohort": int(self.registration()["cohort"]), "reason": reason}
         return self.append("closure", body, clock)
+
+
+CSEP_NOTICE = (
+    f"{v.NOTICE}\nThe format of the grid beside this file has no place for a notice. Keep the two "
+    "together.\n"
+)
 
 
 def export_csep(root: Path, ref: Mapping[str, Any], region: Mapping[str, Any]) -> str:

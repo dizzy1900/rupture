@@ -3,25 +3,28 @@
 from __future__ import annotations
 
 import sys
+from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import typer
 
 from rupture.domain import Region, utc_now
 from rupture.prospective import dryrun, seal
 from rupture.prospective import verifier as v
-from rupture.prospective.ledger import Ledger, export_csep
+from rupture.prospective.ledger import CSEP_NOTICE, Ledger, export_csep
 from rupture.prospective.snapshot import Snapshot, fetch_comcat
 
 app = typer.Typer(add_completion=False, no_args_is_help=True, help=v.NOTICE)
 LedgerDir = Annotated[Path, typer.Argument(help="ledger directory")]
 
 
-def _fetch(ledger: Ledger, start: dict[str, datetime], end: datetime) -> dict[str, Snapshot]:
+def _fetch(
+    reg: Mapping[str, Any], start: dict[str, datetime], end: datetime
+) -> dict[str, Snapshot]:
     out = {}
-    for r, spec in ledger.registration()["regions"].items():
+    for r, spec in reg["regions"].items():
         region = Region.model_validate(spec["region"])
         out[r] = fetch_comcat(region, start[r], end, spec["snapshot_min_magnitude"])
     return out
@@ -54,40 +57,43 @@ def issue(ledger_dir: LedgerDir) -> None:
     reg, now = ledger.registration(), utc_now()
     slot = ledger.next_slot(now)
     if slot is None or (slot.start - now).total_seconds() > reg["max_snapshot_age_hours"] * 3600:
-        gaps = ledger.record_gaps(now)
-        typer.echo(f"no window opens soon; gaps recorded: {gaps}")
-        return
-    waiting = ledger.issued().get(slot.index)
-    if waiting is not None:  # sealed by an earlier attempt, perhaps without its timestamp
-        if not (ledger_dir / "witness" / f"{waiting.seq:06d}.tsr").exists():
-            seal.stamp(ledger_dir, waiting, reg["tsa_url"])
+        typer.echo(f"no window opens soon; gaps recorded: {ledger.record_gaps(now)}")
+    elif slot.index in ledger.issued():  # by an earlier attempt, perhaps without its timestamp
         typer.echo(f"slot {slot.index} is already filled")
-        return
-    start = {r: v.when(s["base_end"]) for r, s in reg["regions"].items()}
-    entry = ledger.issue(_fetch(ledger, start, now), utc_now())
-    typer.echo(f"sealed at {seal.stamp(ledger_dir, entry, reg['tsa_url']).isoformat()}")
+    else:
+        start = {r: v.when(s["base_end"]) for r, s in reg["regions"].items()}
+        ledger.issue(_fetch(reg, start, now), utc_now())
+        typer.echo(f"slot {slot.index} is filled")
+    typer.echo(f"timestamped: {seal.stamp_missing(ledger_dir, ledger.entries(), reg['tsa_url'])}")
 
 
 @app.command()
 def score(ledger_dir: LedgerDir) -> None:
-    """LIVE: seal the scoring catalogue of every window that is due."""
+    """LIVE: seal the scoring catalogue of every window that is due, in every cohort."""
     ledger = Ledger(ledger_dir)
     _only_prospective(ledger)
-    reg = ledger.registration()
-    done = len([e for e in ledger.entries()
-                if e.kind == "score" and e.body["cohort"] == reg["cohort"]])  # fmt: skip
-    for s in v.calendar(reg)[done:]:
-        if (utc_now() - s.end).days < reg["score_lag_days"]:
-            break
-        start = dict.fromkeys(reg["regions"], s.start)
-        ledger.score(s.index, _fetch(ledger, start, s.end), utc_now())
-        typer.echo(f"scored slot {s.index}")
+    for reg in [e.body for e in ledger.entries() if e.kind == "registration"]:
+        if reg["mode"] != "prospective":
+            continue
+        c = reg["cohort"]
+        done = len([e for e in ledger.entries()
+                    if e.kind == "score" and e.body["cohort"] == c])  # fmt: skip
+        for s in v.calendar(reg)[done:]:
+            if (utc_now() - s.end).days < reg["score_lag_days"]:
+                break
+            start = dict.fromkeys(reg["regions"], s.start)
+            ledger.score(s.index, _fetch(reg, start, s.end), utc_now(), cohort=c)
+            seal.stamp_missing(ledger_dir, ledger.entries(), reg["tsa_url"])
+            typer.echo(f"scored cohort {c} slot {s.index}")
+    seal.stamp_missing(ledger_dir, ledger.entries(), ledger.registration()["tsa_url"])
 
 
 @app.command()
-def reproduce(ledger_dir: LedgerDir, slot: int) -> None:
+def reproduce(
+    ledger_dir: LedgerDir, slot: int, cohort: Annotated[int | None, typer.Option()] = None
+) -> None:
     """Re-run a sealed slot from its sealed inputs. Exit 1 if any forecast differs."""
-    got = Ledger(ledger_dir).reproduce(slot)
+    got = Ledger(ledger_dir).reproduce(slot, cohort=cohort)
     for k, d in got.items():
         typer.echo(f"{k}: {'reproduced' if d == 0 else f'DIFFERS by {d:.3g}'}")
     raise typer.Exit(1 if any(got.values()) else 0)
@@ -95,11 +101,12 @@ def reproduce(ledger_dir: LedgerDir, slot: int) -> None:
 
 @app.command("export-csep")
 def export(ledger_dir: LedgerDir, seq: int, region: str, model: str, out: Path) -> None:
-    """Write one sealed grid in pyCSEP's ASCII format."""
+    """Write one sealed grid in pyCSEP's ASCII format, and the notice in a file beside it."""
     ledger = Ledger(ledger_dir)
-    ref = ledger.entries()[seq - 1].body["forecasts"][region][model]
-    spec = ledger.registration()["regions"][region]
-    out.write_text(export_csep(ledger_dir, ref, spec), encoding="utf-8")
+    body = ledger.entries()[seq - 1].body
+    ref, reg = body["forecasts"][region][model], ledger.registration(body["cohort"])
+    out.with_name(out.name + ".NOTICE.txt").write_text(CSEP_NOTICE, encoding="utf-8")
+    out.write_text(export_csep(ledger_dir, ref, reg["regions"][region]), encoding="utf-8")
 
 
 @app.command()
@@ -107,9 +114,11 @@ def verify(
     ledger_dir: LedgerDir,
     public_log: Annotated[Path | None, typer.Option()] = None,
     tsa_ca: Annotated[Path | None, typer.Option()] = None,
+    scoring_catalog: Annotated[list[str] | None, typer.Option(help="REGION=FILE")] = None,
 ) -> None:
-    """The same check an outsider runs with the copy of the rule inside the ledger."""
+    """The check an outsider runs with ``python3 src/rupture/prospective/verifier.py``."""
     args = [str(ledger_dir)]
+    args += [x for item in scoring_catalog or [] for x in ("--scoring-catalog", item)]
     args += ["--public-log", str(public_log)] if public_log else []
     args += ["--tsa-ca", str(tsa_ca)] if tsa_ca else []
     sys.exit(v.main(args))

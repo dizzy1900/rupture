@@ -1,23 +1,35 @@
 """Check a prospective ledger from its files. Standard library only; nothing else to install.
 
-    python3 verify-c01.py LEDGER_DIR [--public-log listing.jsonl] [--tsa-ca ca.pem]
+    python3 verifier.py LEDGER_DIR --tsa-ca ca.pem --public-log listing.jsonl
+                        [--scoring-catalog REGION=comcat.geojson] [--openssl PATH]
 
 RESEARCH, NOT AN ALERT. The forecasts in a ledger are research records and must not be used to
 decide anything about safety.
 
+RUN THE COPY FROM THE RUPTURE REPOSITORY, at the commit the registration names. The ledger holds
+a copy too (``rule-c01.py.txt``, one per cohort) as a record of what was registered. Do not run
+that one: it is the operator's file, and a rigged copy would vouch for itself.
+
 This one file is the definition of the ledger's rules: the hash chain, the slot statuses, the
-score and the decision. A copy is placed in every ledger as ``verify-c01.py`` (one per
-cohort) and its sha256 is written into the registration, so the rule cannot change once the
-first window has opened.
+score and the decision. Its sha256 is written into the registration. A ledger registered with
+any other rule is reported as a problem and gets no verdict.
 
-What it can establish from the files alone: nothing was edited, which slots are missing, what
-every score is, and (with ``openssl``) when a timestamp authority saw each entry.
+What it can establish from the files alone: the files agree with each other, which slots are
+missing, and what every score is, given the scoring catalogues in the ledger.
 
-What it cannot establish from the files alone: that an entry was *public* before its window
-opened, and that no other version was sealed for the same slot. An operator could hold several
-private ledgers and reveal the best. That needs a listing of the public log which the checker
-obtained independently (``--public-log``). Without one every slot is reported as ``unconfirmed``
-and no claim can succeed.
+What needs something the checker brings:
+
+* ``--tsa-ca``: the timestamp authority's certificate, fetched from the authority. The operator
+  chose the authority, and a private one can sign any time it likes.
+* ``--public-log``: a listing of the public log, from the checker's own reading. Without it nothing
+  shows that an entry was public before its window opened, or that no other version was sealed.
+* ``--scoring-catalog``: the checker's own ComCat download. Without it the earthquakes that decide
+  a claim are the operator's word.
+
+Without the first two every slot is ``unconfirmed`` and no claim can succeed.
+
+Needs Python 3.9 or later. Timestamps need OpenSSL; the LibreSSL that macOS ships as
+``/usr/bin/openssl`` refuses valid tokens.
 """
 
 from __future__ import annotations
@@ -33,14 +45,26 @@ import subprocess
 import sys
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl, urlsplit
 
+UTC = timezone.utc  # noqa: UP017 - datetime.UTC needs Python 3.11 and stock macOS has 3.9
 FORMAT = "rupture-ledger/1"
 NOTICE = "Research record. Not an alert and not advice. Do not use it for safety decisions."
 GENESIS = "0" * 64
-KINDS = ("registration", "issue", "gap", "score", "closure")
+KINDS = {  # what the body of each kind of entry must hold
+    "registration": ("claims", "cohort", "mode", "models", "n_slots", "regions", "t0"),
+    "issue": ("cohort", "forecasts", "inputs", "slot", "snapshot_time"),
+    "gap": ("cohort", "reason", "slot"),
+    "score": ("catalogs", "cohort", "not_reproduced", "reproduction_checked", "slot"),
+    "closure": ("cohort", "reason"),
+}
+# sha256 of each rule that a tagged Rupture release has published, and the release. A file cannot
+# hold its own hash, so this one is recognised by comparing itself with the registration.
+EARLIER_RULES: dict[str, str] = {}
+CLOCK_SKEW = timedelta(minutes=5)  # between the operator's clock and the authority's
 
 # Slot statuses. Only the first two count towards a claim; the second exists only in a dry run.
 ON_TIME = "on_time"
@@ -53,6 +77,7 @@ UNCONFIRMED = "unconfirmed"
 UNPUBLISHED = "unpublished"
 NOT_UNIQUE = "not_unique"
 STALE = "stale_snapshot"
+INCONSISTENT = "inconsistent_times"
 UNREGISTERED = "registered_too_late"
 COUNTED = (ON_TIME, DRY_RUN)
 
@@ -129,6 +154,9 @@ def read_chain(root: Path) -> tuple[list[Entry], list[str]]:
         except ValueError as exc:
             problems.append(f"{path.name}: not JSON ({exc})")
             break
+        if not isinstance(doc, dict) or not isinstance(doc.get("body"), dict):
+            problems.append(f"{path.name}: not a ledger entry")
+            break
         if path.name != f"{i:06d}.json" or doc.get("seq") != i:
             problems.append(f"{path.name}: expected entry {i}; an entry was removed or renamed")
         if canonical(doc) != raw:
@@ -137,18 +165,21 @@ def read_chain(root: Path) -> tuple[list[Entry], list[str]]:
             problems.append(f"{path.name}: does not follow the entry before it (hash chain broken)")
         if doc.get("format") != FORMAT or doc.get("kind") not in KINDS:
             problems.append(f"{path.name}: unknown format or kind")
+        absent = [k for k in KINDS.get(str(doc.get("kind")), ()) if k not in doc["body"]]
+        if absent:
+            problems.append(f"{path.name}: the entry lacks {', '.join(absent)}")
         if doc.get("notice") != NOTICE or doc.get("research_only") is not True:
             problems.append(f"{path.name}: the research-only notice is missing")
         prev = sha256(raw)
-        entries.append(Entry(i, str(doc.get("kind")), doc.get("body") or {}, prev, path))
+        entries.append(Entry(i, str(doc.get("kind")), doc["body"], prev, path))
     if not entries:
         problems.append("the ledger has no entries")
     return entries, problems
 
 
 def rule_file(cohort: int) -> str:
-    """Each cohort keeps the exact copy of this file that it was registered with."""
-    return f"verify-c{cohort:02d}.py"
+    """Where a cohort's registered rule is kept. A record, not a program for checkers to run."""
+    return f"rule-c{cohort:02d}.py.txt"
 
 
 # --------------------------------------------------------------------------- calendar
@@ -166,33 +197,52 @@ def calendar(reg: Mapping[str, Any]) -> list[Slot]:
 
 # --------------------------------------------------------------------------- time evidence
 def token_time(
-    digest: str, token: Path, ca: Path, untrusted: Path | None
+    digest: str, token: Path, ca: Path, untrusted: Path | None, openssl: str | None = None
 ) -> tuple[datetime | None, str]:
-    """Time in an RFC 3161 token over ``digest``, or ``None`` and the reason it does not count."""
-    exe = shutil.which("openssl")
+    """Time in an RFC 3161 token over ``digest``, or ``None`` and the reason it does not count.
+
+    The certificates are checked as of the token's own time, so a token outlives the certificate
+    that signed it. The price is that a signing key stolen after it expired could backdate.
+    """
+    exe = openssl or shutil.which("openssl")
     if exe is None:
         return None, "openssl is not installed, so no timestamp can be checked"
     if not token.exists():
         return None, "no timestamp token"
     if not ca.exists():
         return None, "no authority certificate"
-    cmd = [exe, "ts", "-verify", "-digest", digest, "-in", str(token), "-CAfile", str(ca)]
-    if untrusted is not None and untrusted.exists():
-        cmd += ["-untrusted", str(untrusted)]
-    done = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if done.returncode != 0 or "Verification: OK" not in done.stdout + done.stderr:
-        return None, "the timestamp token does not verify for this entry"
     text = subprocess.run(
         [exe, "ts", "-reply", "-in", str(token), "-text"],
         capture_output=True, text=True, check=False,
     ).stdout  # fmt: skip
-    m = re.search(r"Time stamp:\s*(\w{3})\s+(\d+) (\d\d):(\d\d):(\d\d)(?:\.\d+)? (\d{4}) GMT", text)
+    clock = r"Time stamp:\s*(\w{3})\s+(\d+) (\d\d):(\d\d):(\d\d)(?:\.\d+)? (\d{4}) GMT"
+    m = re.search(clock, text)
     if m is None:
-        return None, "the time in the token could not be read"
+        return None, "the timestamp token does not verify: no time can be read from it"
     month = "JanFebMarAprMayJunJulAugSepOctNovDec".index(m[1]) // 3 + 1
+    t = datetime(int(m[6]), month, int(m[2]), int(m[3]), int(m[4]), int(m[5]), tzinfo=UTC)
+    cmd = [exe, "ts", "-verify", "-digest", digest, "-in", str(token), "-CAfile", str(ca)]
+    cmd += ["-attime", str(int(t.timestamp()))]
+    if untrusted is not None and untrusted.exists():
+        cmd += ["-untrusted", str(untrusted)]
+    done = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if done.returncode != 0 or "Verification: OK" not in done.stdout + done.stderr:
+        name = subprocess.run([exe, "version"], capture_output=True, text=True, check=False).stdout
+        hint = "; this is LibreSSL, use OpenSSL (--openssl)" if name.startswith("LibreSSL") else ""
+        return None, f"the timestamp token does not verify for this entry{hint}"
+    return t, "ok"
+
+
+def certificate_facts(path: Path, openssl: str | None = None) -> str:
+    """Hash, name and expiry of a certificate file. Anyone can choose the name, not the hash."""
+    if not path.exists():
+        return "no certificate file"
+    exe, text = openssl or shutil.which("openssl"), ""
+    if exe is not None:
+        cmd = [exe, "x509", "-in", str(path), "-noout", "-subject", "-enddate"]
+        text = subprocess.run(cmd, capture_output=True, text=True, check=False).stdout
     return (
-        datetime(int(m[6]), month, int(m[2]), int(m[3]), int(m[4]), int(m[5]), tzinfo=UTC),
-        "ok",
+        f"sha256 `{sha256(path.read_bytes())}` ({'; '.join(text.split(chr(10))[:2]) or 'unread'})"
     )
 
 
@@ -201,12 +251,21 @@ def read_public_log(path: Path) -> list[tuple[str, datetime]]:
 
     It must hold EVERY entry logged under the identity named in the registration, and it must come
     from the checker's own reading of the public log, never from the ledger's operator.
+
+    ``logged_at`` is the inclusion time signed by the log (Rekor v1 ``integratedTime``). Rekor v2
+    signs none and reports 0; use the time at which the observer first held a checkpoint that
+    covers the entry. The time inside a Sigstore bundle's RFC 3161 token will not do: it dates
+    the signature, which could have been kept back.
     """
     out = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
             row = json.loads(line)
-            out.append((str(row["digest"]).removeprefix("sha256:"), when(row["logged_at"])))
+            t = when(row["logged_at"])
+            if t.year < 2000:  # integratedTime 0, which would pass as "before every window"
+                msg = f"the listing gives no time for {row['digest']}: the log did not state one"
+                raise LedgerError(msg)
+            out.append((str(row["digest"]).removeprefix("sha256:"), t))
     return sorted(out, key=lambda r: r[1])
 
 
@@ -260,7 +319,7 @@ def temper(grid: Grid, power: float) -> Grid:
     scale = math.fsum(totals) / math.fsum(raised)
     rates = tuple(
         tuple(x * (up * scale / t) for x in row)
-        for row, t, up in zip(grid.rates, totals, raised, strict=True)
+        for row, t, up in zip(grid.rates, totals, raised)  # noqa: B905 - Python 3.9
     )
     return Grid(grid.header, grid.cells, rates)
 
@@ -315,13 +374,52 @@ def parse_comcat(data: bytes, region: Mapping[str, Any]) -> list[Quake]:
     return sorted(out, key=lambda q: (q.time, q.id))
 
 
-def target_bins(
+def lowest_reported(floor: float) -> float:
+    """Smallest ComCat magnitude on any scale that can become Mw ``floor``, less rounding."""
+    mb, ms = (floor - 1.03) / 0.85, (floor - 2.07) / 0.67
+    return min(floor, max(3.5, mb - 0.01), max(3.0, ms - 0.01))
+
+
+_QUERY = {
+    "endtime", "format", "includedeleted", "limit", "maxlatitude", "maxlongitude", "minlatitude",
+    "minlongitude", "minmagnitude", "orderby", "starttime",
+}  # fmt: skip
+
+
+def query_gaps(query: str, spec: Mapping[str, Any], s: Slot, n_rows: int) -> list[str]:
+    """What a sealed ComCat query fails to cover of a window, a region and its magnitudes."""
+    url = urlsplit(query)
+    if url.netloc != "earthquake.usgs.gov" or url.path != "/fdsnws/event/1/query":
+        return ["it is not a ComCat query"]
+    q = dict(parse_qsl(url.query))
+    lon, lat = zip(*spec["region"]["polygon"])  # noqa: B905 - Python 3.9
+    slack = 1e-3  # the query is written to four decimals
+    try:
+        checks = {
+            "the window": when(q["starttime"] + "+00:00") <= s.start
+            and when(q["endtime"] + "+00:00") >= s.end,
+            "the region": float(q["minlongitude"]) <= min(lon) + slack
+            and float(q["maxlongitude"]) >= max(lon) - slack
+            and float(q["minlatitude"]) <= min(lat) + slack
+            and float(q["maxlatitude"]) >= max(lat) - slack,
+            "the magnitude floor": float(q.get("minmagnitude", "-9"))
+            <= lowest_reported(spec["magnitude_edges"][0]) + 1e-9,
+            "every row (the limit was reached)": n_rows < int(q.get("limit", "20000")),
+        }
+    except (KeyError, ValueError) as exc:
+        return [f"it cannot be read ({type(exc).__name__}: {exc})"]
+    out = [f"it does not cover {k}" for k, ok in checks.items() if not ok]
+    extra = sorted(set(q) - _QUERY)
+    return out + ([f"it filters by {', '.join(extra)}"] if extra else [])
+
+
+def targets(
     quakes: Iterable[Quake],
     cells: Sequence[tuple[float, float]],
     reg: Mapping[str, Any],
     slot: Slot,
-) -> list[tuple[int, int]]:
-    """(cell, magnitude bin) of every target: in the window, in a cell, at or above the floor."""
+) -> list[tuple[Quake, int, int]]:
+    """Every target with its cell and magnitude bin: in the window, in a cell, above the floor."""
     dh, edges, width = reg["cell_size_deg"], reg["magnitude_edges"], reg["magnitude_width"]
     lon0, lat0 = min(c[0] for c in cells), min(c[1] for c in cells)
     index = {(round((x - lon0) / dh), round((y - lat0) / dh)): i for i, (x, y) in enumerate(cells)}
@@ -333,8 +431,17 @@ def target_bins(
         cell = index.get(key)
         if cell is not None:
             j = min(math.floor((q.mw - edges[0]) / width + 1e-9), len(edges) - 1)
-            out.append((cell, j))
+            out.append((q, cell, j))
     return out
+
+
+def target_bins(
+    quakes: Iterable[Quake],
+    cells: Sequence[tuple[float, float]],
+    reg: Mapping[str, Any],
+    slot: Slot,
+) -> list[tuple[int, int]]:
+    return [(i, j) for _, i, j in targets(quakes, cells, reg, slot)]
 
 
 # --------------------------------------------------------------------------- score
@@ -375,6 +482,21 @@ def cohort_alpha(cohort: int, total: float) -> float:
 
 
 # --------------------------------------------------------------------------- the report
+def pooled_gain(units: Sequence[Unit], rival: str) -> tuple[float, float, int] | None:
+    """Mean gain per EVENT over the counted units, 1.96 standard errors, and how many units.
+
+    Descriptive only; it decides nothing. Events of one unit cluster, so the error is taken
+    between units. With few units, or one very large one, it is too small.
+    """
+    got = [(u.n, u.n * m) for u in units if u.counted and (m := u.mean_scores[rival]) is not None]
+    if len(got) < 2:
+        return None
+    n = sum(k for k, _ in got)
+    gain = math.fsum(x for _, x in got) / n
+    spread = math.fsum((x - gain * k) ** 2 for k, x in got)
+    return gain, 1.96 * math.sqrt(spread * len(got) / (len(got) - 1)) / n, len(got)
+
+
 @dataclass
 class Unit:
     slot: int
@@ -394,10 +516,13 @@ class ClaimState:
     needed_units: int
     needed_wins: int
     needed_evidence: float
+    missed_charge: float
     wins: dict[str, int] = field(default_factory=dict)
     evidence: dict[str, float] = field(default_factory=dict)
     evidence_without_largest: dict[str, float] = field(default_factory=dict)
     runs: int = 0
+    pooled: dict[str, tuple[float, float, int] | None] = field(default_factory=dict)
+    on_own_catalog: ClaimState | None = None
 
 
 @dataclass(frozen=True)
@@ -409,7 +534,10 @@ class Cohort:
     statuses: Mapping[int, tuple[str, str]]
     issues: Mapping[int, Entry]
     scores: Mapping[int, Entry]
+    lost: Mapping[int, str]  # scored, but in a way that forfeits the slot
     closed: str | None
+    superseded: int | None  # the later cohort that replaced this one
+    overdue: int | None  # the first slot whose score is later than the registration allows
 
 
 @dataclass
@@ -432,6 +560,7 @@ class Report:
     problems: list[str]
     notes: list[str]
     cohorts: list[CohortReport]
+    provenance: list[str]
 
 
 class Verifier:
@@ -444,35 +573,86 @@ class Verifier:
         now: datetime | None = None,
         public_log: Sequence[tuple[str, datetime]] | None = None,
         tsa_ca: Path | None = None,
+        own_catalogs: Mapping[str, Sequence[bytes]] | None = None,
+        openssl: str | None = None,
     ) -> None:
         self.root = root
         self.now = now or datetime.now(tz=UTC)
         self.public_log = public_log
         self.tsa_ca = tsa_ca
+        self.own_catalogs = own_catalogs or {}
+        self.openssl = openssl
         self.problems: list[str] = []
+        self.rule_problems: list[str] = []
         self.notes: list[str] = []
         self.entries: list[Entry] = []
         self._grids: dict[str, Grid | None] = {}
+        self._own: dict[tuple[int, str], list[Quake]] = {}
 
     # ----------------------------------------------------------------- top level
     def run(self) -> Report:
         self.entries, broken = read_chain(self.root)
         self.problems += broken
         cohorts: list[CohortReport] = []
+        regs = [e for e in self.entries if e.kind == "registration"]
         if not broken:
-            regs = [e for e in self.entries if e.kind == "registration"]
-            if [e.body.get("cohort") for e in regs] != list(range(1, len(regs) + 1)):
+            if [e.body["cohort"] for e in regs] != list(range(1, len(regs) + 1)):
                 self.problems.append("cohorts are not numbered 1, 2, 3, ... in the chain")
             else:
                 self._check_all_payloads()
-                cohorts = [self._cohort(e) for e in regs]
+                self._check_disclosure()
+                for e in regs:
+                    try:
+                        cohorts.append(self._cohort(e, len(regs)))
+                    except (KeyError, TypeError, ValueError, IndexError, AttributeError) as exc:
+                        self.problems.append(
+                            f"cohort {e.body['cohort']} cannot be read: {type(exc).__name__}: {exc}"
+                        )
+        self.problems = list(dict.fromkeys(self.problems))
+        if self.problems:  # one found while a claim was being worked out voids that claim too
+            for state in (x for c in cohorts for x in c.claims):
+                state.verdict, state.on_own_catalog = "not computed: integrity failed", None
+        self.problems += self.rule_problems
         head = self.entries[-1].digest if self.entries else GENESIS
         if self.public_log is None:
             self.notes.append(
                 "No independent public-log listing was given, so publication before the window "
                 "and uniqueness are NOT CHECKED."
             )
-        return Report(len(self.entries), head, self.problems, self.notes, cohorts)
+        if not self.own_catalogs:
+            self.notes.append(
+                "No scoring catalogue of your own was given, so the earthquakes behind every "
+                "score are THE OPERATOR'S WORD."
+            )
+        return Report(
+            len(self.entries), head, self.problems, self.notes, cohorts,
+            [] if broken else self._provenance(regs),
+        )  # fmt: skip
+
+    def _provenance(self, regs: Sequence[Entry]) -> list[str]:
+        """Who vouches for the rule, the time and the publication. Each line is for comparing."""
+        out = [f"This rule file: sha256 `{sha256(Path(__file__).read_bytes())}`."]
+        for e in regs:
+            reg = e.body
+            k = f"Cohort {reg['cohort']}"
+            out.append(f"{k} registered rule: sha256 `{reg.get('verifier_sha256')}`.")
+            if reg["mode"] == "dry-run":
+                continue
+            ca = self.tsa_ca or self.root / "witness" / "tsa-ca.pem"
+            whose = "you supplied" if self.tsa_ca else "THE OPERATOR SUPPLIED; fetch your own"
+            out.append(
+                f"{k} timestamp authority, chosen by the operator: {reg.get('tsa_url')}. "
+                f"Certificate {whose}: {certificate_facts(ca, self.openssl)}."
+            )
+            out.append(f"{k} public-log identity to list: `{reg.get('public_log_identity')}`.")
+        return out
+
+    def _check_disclosure(self) -> None:
+        """A logged entry that is not in the chain was replaced, removed or kept back."""
+        known = {x.digest for x in self.entries}
+        for d, t in self.public_log or ():
+            if d not in known:
+                self.problems.append(f"the public log holds {d} ({iso(t)}), absent from the chain")
 
     def _check_all_payloads(self) -> None:
         listed: set[str] = set()
@@ -504,7 +684,7 @@ class Verifier:
         if self.tsa_ca is None and ca.exists() and sha256(ca.read_bytes()) != reg["tsa_ca_sha256"]:
             return None, "the stored authority certificate is not the registered one"
         token = self.root / "witness" / f"{e.seq:06d}.tsr"
-        return token_time(e.digest, token, ca, self.root / "witness" / "tsa.crt")
+        return token_time(e.digest, token, ca, self.root / "witness" / "tsa.crt", self.openssl)
 
     def _published(self, e: Entry) -> datetime | None:
         assert self.public_log is not None
@@ -528,15 +708,20 @@ class Verifier:
             return DRY_RUN, "replayed on past data; proves nothing about foresight"
         return self._evidence(slot, e, reg, since)
 
-    def _evidence(
+    def _evidence(  # noqa: PLR0911 - one return for each way of not being on time
         self, slot: Slot, e: Entry, reg: Mapping[str, Any], since: datetime | None
     ) -> tuple[str, str]:
         """On time means sealed, public and the only one, all before the window opened."""
+        snap = when(e.body["snapshot_time"])
         sealed, why = self._witness(e, reg)
         if sealed is None:
             return UNWITNESSED, why
         if sealed >= slot.start:
             return LATE, f"sealed at {iso(sealed)}, after the window opened"
+        if sealed < snap - CLOCK_SKEW:
+            return INCONSISTENT, f"sealed at {iso(sealed)}, before its input was read"
+        if self.tsa_ca is None:
+            return UNCONFIRMED, f"token says {iso(sealed)}; authority not identified (--tsa-ca)"
         if self.public_log is None:
             return UNCONFIRMED, f"sealed at {iso(sealed)}; publication not checked"
         shown = self._published(e)
@@ -549,7 +734,7 @@ class Verifier:
         return ON_TIME, f"sealed at {iso(sealed)}, public at {iso(shown)}"
 
     # ----------------------------------------------------------------- one cohort
-    def _cohort(self, e: Entry) -> CohortReport:
+    def _cohort(self, e: Entry, n_cohorts: int) -> CohortReport:
         reg = e.body
         cohort, slots = int(reg["cohort"]), calendar(reg)
         dry = reg["mode"] == "dry-run"
@@ -563,8 +748,10 @@ class Verifier:
         copy = self.root / rule_file(cohort)
         if not copy.exists() or sha256(copy.read_bytes()) != reg["verifier_sha256"]:
             self.problems.append(f"cohort {cohort}: {copy.name} is not the registered rule")
-        if sha256(Path(__file__).read_bytes()) != reg["verifier_sha256"]:
-            self.notes.append(f"cohort {cohort} is governed by {copy.name}; run that file for it")
+        if self._other_rule(cohort, reg):
+            why = "not computed: registered with another rule"
+            blank = [ClaimState(str(c["id"]), why, [], 0, 0, 0.0, 0.0) for c in reg["claims"]]
+            return CohortReport(cohort, reg["mode"], None, None, {}, [], {}, set(), blank)
         self._check_registration(cohort, reg)
         statuses: dict[int, tuple[str, str]] = {}
         gaps = {int(x.body["slot"]): str(x.body["reason"]) for x in mine if x.kind == "gap"}
@@ -581,26 +768,116 @@ class Verifier:
                 )
             if s.index in gaps and issues:
                 self.problems.append(f"cohort {cohort} slot {s.index}: both a gap and a forecast")
-        scores: dict[int, Entry] = {}
-        for x in mine:
-            if x.kind == "score" and scores.setdefault(int(x.body["slot"]), x) is not x:
-                self.notes.append(f"entry {x.seq}: later rescore, shown but never used")
+        scores, lost = self._scores(cohort, mine, reg, slots)
         closed = next((str(x.body["reason"]) for x in mine if x.kind == "closure"), None)
         issued = {int(x.body["slot"]): x for x in reversed(mine) if x.kind == "issue"}
-        unchecked = [
-            k for k, x in scores.items() if k in issued and not x.body["reproduction_checked"]
-        ]
-        if unchecked:
-            self.notes.append(f"cohort {cohort}: slots {unchecked} were scored without a re-run")
-        due = timedelta(days=int(reg["score_lag_days"]) + 14)
+        lost.update(
+            (k, "scored without re-running the forecasts")
+            for k, x in scores.items()
+            if k in issued and not x.body["reproduction_checked"]
+        )
+        due = timedelta(days=int(reg["score_lag_days"]) + int(reg["score_grace_days"]))
         overdue = [s.index for s in slots if s.end + due < self.now and s.index not in scores]
         if overdue:
             self.notes.append(f"cohort {cohort}: scoring is overdue for slots {overdue}")
-        ctx = Cohort(reg, slots, statuses, issued, scores, closed)
+        ctx = Cohort(
+            reg, slots, statuses, issued, scores, lost, closed,
+            cohort + 1 if cohort < n_cohorts else None, overdue[0] if overdue else None,
+        )  # fmt: skip
+        self._compare_catalogs(ctx)
         claims = [self._claim(c, ctx) for c in reg["claims"]]
+        for c, state in zip(reg["claims"], claims):  # noqa: B905 - Python 3.9
+            if set(c["regions"]) <= set(self.own_catalogs):
+                state.on_own_catalog = self._claim(c, ctx, own=True)
         return CohortReport(
             cohort, reg["mode"], registered, closed, statuses, slots, gaps, set(scores), claims
         )
+
+    def _scores(
+        self, cohort: int, mine: Sequence[Entry], reg: Mapping[str, Any], slots: Sequence[Slot]
+    ) -> tuple[dict[int, Entry], dict[int, str]]:
+        """The first score of each slot, and why some of them forfeit the slot.
+
+        A score is sealed and logged like a forecast. Without a token it is not a score yet; one
+        that came too late, or was not public in time, can lose a claim but never help it.
+        """
+        scores: dict[int, Entry] = {}
+        lost: dict[int, str] = {}
+        first: dict[int, Entry] = {}
+        for x in mine:
+            if x.kind == "score" and first.setdefault(int(x.body["slot"]), x) is not x:
+                self.notes.append(f"entry {x.seq}: later rescore, shown but never used")
+        if reg["mode"] == "dry-run":
+            return first, lost
+        unproven = [
+            x.seq for x in mine if x.kind in ("gap", "closure") and self._witness(x, reg)[0] is None
+        ]
+        if unproven:
+            self.notes.append(f"cohort {cohort}: entries {unproven} have no proof of time")
+        for k, x in sorted(first.items()):
+            due = slots[k].end + timedelta(days=int(reg["score_lag_days"]))
+            limit = due + timedelta(days=int(reg["score_grace_days"]))
+            for r, cat in x.body["catalogs"].items():
+                rows = len(json.loads(read_payload(self.root, cat))["features"])
+                for gap in query_gaps(str(cat["query"]), reg["regions"][r], slots[k], rows):
+                    self.problems.append(f"slot {k} {r}: the scoring query is unfit: {gap}")
+            sealed, why = self._witness(x, reg)
+            if sealed is None:
+                self.notes.append(f"cohort {cohort} slot {k}: score not accepted: {why}")
+                continue
+            scores[k] = x
+            fetched = max(when(c["fetched_at"]) for c in x.body["catalogs"].values())
+            shown = None if self.public_log is None else self._published(x)
+            if sealed < due:
+                self.problems.append(f"slot {k}: scored before the registered lag")
+            elif sealed < fetched - CLOCK_SKEW:
+                lost[k] = "the score was sealed before its catalogue was read"
+            elif sealed > limit:
+                lost[k] = f"the score was sealed {(sealed - due).days} days after it was due"
+            elif self.public_log is not None and (shown is None or shown > limit):
+                lost[k] = "the score was not in the public log in time"
+        return scores, lost
+
+    def _compare_catalogs(self, c: Cohort) -> None:
+        """Event by event, the sealed targets against the checker's own download."""
+        for r in sorted(set(self.own_catalogs) & set(c.reg["regions"])):
+            for k in sorted(c.scores):
+                sealed = {q.id: (i, j) for q, i, j in self._events(r, c.slots[k], c, own=False)}
+                yours = {q.id: (i, j) for q, i, j in self._events(r, c.slots[k], c, own=True)}
+                parts = {
+                    "only in the ledger": sorted(set(sealed) - set(yours)),
+                    "only in yours": sorted(set(yours) - set(sealed)),
+                    "in another cell or magnitude bin": sorted(
+                        q for q in set(sealed) & set(yours) if sealed[q] != yours[q]
+                    ),
+                }
+                said = [f"{w}: {len(x)} ({', '.join(x[:5])})" for w, x in parts.items() if x]
+                if said:
+                    self.notes.append(f"slot {k} {r}: target events differ; " + "; ".join(said))
+
+    def _other_rule(self, cohort: int, reg: Mapping[str, Any]) -> bool:
+        """Only a rule that Rupture published may judge a cohort, and only that rule does.
+
+        This voids the one cohort. Later cohorts may use a later rule, and each file must still be
+        able to judge its own.
+        """
+        registered = reg["verifier_sha256"]
+        if registered == sha256(Path(__file__).read_bytes()):
+            return False
+        release = EARLIER_RULES.get(registered)
+        if release:
+            self.notes.append(
+                f"cohort {cohort} was registered with the rule of Rupture {release}; check it with "
+                "the verifier.py of that release"
+            )
+        else:
+            self.rule_problems.append(
+                f"cohort {cohort} was registered with a rule that is neither this file nor one "
+                "Rupture had published before it. Do not run the copy in the ledger; get "
+                f"verifier.py from the Rupture repository at commit {reg.get('code_commit')} and "
+                "compare its sha256"
+            )
+        return True
 
     def _check_registration(self, cohort: int, reg: Mapping[str, Any]) -> None:
         share = cohort_alpha(cohort, reg["alpha_total"])
@@ -609,6 +886,8 @@ class Verifier:
         first = next(e.body for e in self.entries if e.kind == "registration")
         if reg["alpha_total"] != first["alpha_total"]:
             self.problems.append(f"cohort {cohort}: the ledger-wide error budget was changed")
+        if not reg["missed_unit_charge"] >= 0:
+            self.problems.append(f"cohort {cohort}: a missed slot would be rewarded")
         for c in reg["claims"]:
             if c["wins_needed"] != wins_needed(c["n_units"], c["alpha"]):
                 self.problems.append(f"cohort {cohort}: claim {c['id']} states a wrong win count")
@@ -645,11 +924,11 @@ class Verifier:
         ref = c.issues[s.index].body["forecasts"].get(region, {}).get(model, {})
         return self.grid(ref, region, c.reg, s) if "sha256" in ref else None
 
-    def _claim(self, claim: Mapping[str, Any], c: Cohort) -> ClaimState:
+    def _claim(self, claim: Mapping[str, Any], c: Cohort, *, own: bool = False) -> ClaimState:
         rivals = [claim["reference"], *claim["controls"]]
         state = ClaimState(
             claim["id"], "", [], int(claim["n_units"]), int(claim["wins_needed"]),
-            math.log(1 / claim["alpha"]),
+            math.log(1 / claim["alpha"]), float(c.reg["missed_unit_charge"]),
         )  # fmt: skip
         if self.problems:
             state.verdict = "not computed: integrity failed"
@@ -661,27 +940,38 @@ class Verifier:
                 break  # never look past a slot that has not been scored
             for region in sorted(claim["regions"]):
                 if len(state.units) < state.needed_units:
-                    u = self._unit(claim, region, s, c)
+                    u = self._unit(claim, region, s, c, own=own)
                     if u is not None:
                         state.units.append(u)
         self._summarise(state, rivals)
+        state.verdict = self._verdict(state, rivals, c, complete=complete)
+        if c.reg["mode"] == "dry-run":
+            state.verdict = f"DRY RUN, not evidence: {state.verdict}"
+        return state
+
+    @staticmethod
+    def _verdict(state: ClaimState, rivals: Sequence[str], c: Cohort, *, complete: bool) -> str:
         if len(state.units) >= state.needed_units:
             won = all(
                 state.wins[r] >= state.needed_wins and state.evidence[r] >= state.needed_evidence
                 for r in rivals
             )
-            state.verdict = "supported" if won else "not supported"
+            return "supported" if won else "not supported"
+        why = None
+        if complete:
+            why = "too few region-months with an earthquake"
         elif c.closed is not None:
-            state.verdict = "undecided: the operator stopped the cohort"
-        elif complete:
-            state.verdict = "undecided: too few region-months with an earthquake"
-        else:
-            state.verdict = "running"
-        if c.reg["mode"] == "dry-run":
-            state.verdict = f"DRY RUN, not evidence: {state.verdict}"
-        return state
+            why = "the operator stopped the cohort"
+        elif c.superseded is not None:
+            last = f"after slot {max(c.issues)}" if c.issues else "before its first forecast"
+            why = f"abandoned {last}, replaced by cohort {c.superseded}"
+        elif c.overdue is not None:
+            why = f"scoring stopped at slot {c.overdue}"
+        return "running" if why is None else f"undecided: {why}"
 
-    def _targets(self, region: str, s: Slot, c: Cohort) -> list[tuple[int, int]]:
+    def _events(
+        self, region: str, s: Slot, c: Cohort, *, own: bool
+    ) -> list[tuple[Quake, int, int]]:
         spec, cat = c.reg["regions"][region], c.scores[s.index].body["catalogs"][region]
         if when(cat["fetched_at"]) < s.end + timedelta(days=int(c.reg["score_lag_days"])):
             self.problems.append(f"slot {s.index} {region}: scored before the registered lag")
@@ -689,12 +979,22 @@ class Verifier:
         cells = [(float(a), float(b)) for a, b in (x.split(",") for x in rows)]
         if cells_sha256(cells) != spec["cells_sha256"]:
             self.problems.append(f"{region}: the registered cells do not match their hash")
-        return target_bins(parse_comcat(read_payload(self.root, cat), spec), cells, spec, s)
+        if own:
+            key = (int(c.reg["cohort"]), region)
+            if key not in self._own:
+                files = [parse_comcat(raw, spec) for raw in self.own_catalogs[region]]
+                self._own[key] = sorted(
+                    {q.id: q for f in files for q in f}.values(), key=lambda q: (q.time, q.id)
+                )
+            return targets(self._own[key], cells, spec, s)
+        return targets(parse_comcat(read_payload(self.root, cat), spec), cells, spec, s)
 
-    def _unit(self, claim: Mapping[str, Any], region: str, s: Slot, c: Cohort) -> Unit | None:
+    def _unit(
+        self, claim: Mapping[str, Any], region: str, s: Slot, c: Cohort, *, own: bool
+    ) -> Unit | None:
         """A region and slot with at least one target; ``None`` when no target occurred."""
-        targets = self._targets(region, s, c)
-        if not targets:
+        hits = [(i, j) for _, i, j in self._events(region, s, c, own=own)]
+        if not hits:
             return None
         rivals = [claim["reference"], *claim["controls"]]
         status, why = c.statuses[s.index]
@@ -707,7 +1007,7 @@ class Verifier:
                 if a is None or b is None:
                     counted, why = False, "a forecast is missing or invalid"
                     continue
-                got = pair_score(a, b, targets)
+                got = pair_score(a, b, hits)
                 means[r] = got.allocation / got.n
                 joint = got.joint if r == claim["reference"] else joint
             models = c.reg["models"]
@@ -718,20 +1018,28 @@ class Verifier:
                 if x.startswith(f"{region}/")
             }:
                 counted, why = False, "a forecast could not be reproduced from its sealed inputs"
-        return Unit(s.index, region, len(targets), counted, why, means, joint)
+        if s.index in c.lost:
+            counted, why = False, c.lost[s.index]
+        return Unit(s.index, region, len(hits), counted, why, means, joint)
 
     @staticmethod
     def _summarise(state: ClaimState, rivals: list[str]) -> None:
-        """Wins and evidence. A unit that does not count is a loss and can never add evidence."""
+        """Wins and evidence. A unit that does not count is a loss and costs evidence.
+
+        It costs the registered charge, or its own score when that is worse. Without the charge an
+        operator who foresaw a bad month could skip it and lose nothing.
+        """
         for r in rivals:
             wins, ev = 0, []
             for u in state.units:
                 m = u.mean_scores[r]
                 wins += u.counted and m is not None and m > 0
-                ev.append((0.0 if m is None else m) if u.counted else min(0.0, m or 0.0))
+                charge = -state.missed_charge
+                ev.append(m if u.counted and m is not None else min(charge, m or 0.0))
             state.wins[r], state.evidence[r] = wins, math.fsum(ev)
             big = max(range(len(ev)), key=lambda i: state.units[i].n, default=None)
             state.evidence_without_largest[r] = math.fsum(x for i, x in enumerate(ev) if i != big)
+            state.pooled[r] = pooled_gain(state.units, r)
         signs = [u.counted and (u.mean_scores[rivals[0]] or 0) > 0 for u in state.units]
         state.runs = sum(1 for i, v in enumerate(signs) if i == 0 or v != signs[i - 1])
 
@@ -741,11 +1049,16 @@ def render(rep: Report) -> str:
     """The status page. Generated from the files and the calendar, never from run logs."""
     out = [f"# Forecast ledger status\n\n**{NOTICE}**\n"]
     out.append(f"{rep.entries} entries; head `{rep.head}`.\n")
+    out += [f"- {p}" for p in rep.provenance]
+    out.append("")
     if rep.problems:
         out.append("**INTEGRITY FAILED.**\n")
         out += [f"- {p}" for p in rep.problems]
     else:
-        out.append("Integrity: every hash and the whole chain check out.")
+        out.append(
+            "Integrity: the files agree with each other. That alone does not show when they were "
+            "written or that the catalogues are genuine."
+        )
     out += [f"- {n}" for n in rep.notes]
     for c in rep.cohorts:
         out.append(f"\n## Cohort {c.cohort} ({c.mode})\n")
@@ -769,19 +1082,40 @@ def render(rep: Report) -> str:
             out.append(f"| {s.index} | {s.start:%Y-%m-%d} | {status} | {done} | {why} |")
         for cl in c.claims:
             out.append(f"\n### Claim {cl.id}: {cl.verdict}\n")
-            out.append(f"{len(cl.units)} of {cl.needed_units} region-months with an earthquake.")
-            if "running" in cl.verdict:
-                out.append("Wins are not shown until the single registered look.")
-                continue
-            for r in cl.wins:
-                out.append(
-                    f"- against {r}: {cl.wins[r]} wins (needs {cl.needed_wins}), evidence "
-                    f"{cl.evidence[r]:+.2f} nats (needs {cl.needed_evidence:.2f}; "
-                    f"{cl.evidence_without_largest[r]:+.2f} without the busiest unit)"
-                )
-            lost = sum(not u.counted for u in cl.units)
-            out.append(f"- {lost} units counted as losses because a slot failed; {cl.runs} runs")
+            if "undecided" in cl.verdict:
+                out.append("**No result. This claim has not been tested to its registered end.**")
+            out += _claim_lines(cl)
+            if cl.on_own_catalog is not None:
+                mine = cl.on_own_catalog
+                same = "the same" if mine.verdict == cl.verdict else "**A DIFFERENT VERDICT**"
+                out.append(f"\nOn YOUR scoring catalogue: {mine.verdict} ({same}).\n")
+                out += _claim_lines(mine)
     return "\n".join(out) + "\n"
+
+
+def _claim_lines(cl: ClaimState) -> list[str]:
+    out = [f"{len(cl.units)} of {cl.needed_units} region-months with an earthquake."]
+    if cl.verdict.endswith("running"):
+        return [*out, "Wins are not shown until the single registered look."]
+    for r in cl.wins:
+        out.append(
+            f"- against {r}: {cl.wins[r]} wins (needs {cl.needed_wins}), evidence "
+            f"{cl.evidence[r]:+.2f} nats (needs {cl.needed_evidence:.2f}; "
+            f"{cl.evidence_without_largest[r]:+.2f} without the busiest unit)"
+        )
+        gain = cl.pooled.get(r)
+        if gain is not None:
+            out.append(
+                f"  - descriptive, decides nothing: {gain[0]:+.3f} +/- {gain[1]:.3f} nats per "
+                f"event over {gain[2]} counted units (rough 95 % interval, too narrow when "
+                "one unit holds most of the events)"
+            )
+    lost = sum(not u.counted for u in cl.units)
+    out.append(
+        f"- {lost} units counted as losses because a slot failed, each charged at least "
+        f"{cl.missed_charge:g} nats; {cl.runs} runs"
+    )
+    return out
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -789,9 +1123,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("ledger", type=Path)
     ap.add_argument("--public-log", type=Path, help="your own listing of the public log (JSONL)")
     ap.add_argument("--tsa-ca", type=Path, help="authority certificate you obtained yourself")
+    ap.add_argument("--openssl", help="path of an OpenSSL, if the default one is LibreSSL")
+    ap.add_argument(
+        "--scoring-catalog", action="append", default=[], metavar="REGION=FILE",
+        help="your own ComCat GeoJSON over every scored window; may be repeated",
+    )  # fmt: skip
     args = ap.parse_args(argv)
+    own: dict[str, list[bytes]] = {}
+    for item in args.scoring_catalog:
+        region, sep, name = item.partition("=")
+        if not sep:
+            ap.error("--scoring-catalog takes REGION=FILE")
+        own.setdefault(region, []).append(Path(name).read_bytes())
     log = read_public_log(args.public_log) if args.public_log else None
-    rep = Verifier(args.ledger, public_log=log, tsa_ca=args.tsa_ca).run()
+    rep = Verifier(
+        args.ledger, public_log=log, tsa_ca=args.tsa_ca, own_catalogs=own, openssl=args.openssl
+    ).run()
     sys.stdout.write(render(rep))
     return 1 if rep.problems else 0
 
