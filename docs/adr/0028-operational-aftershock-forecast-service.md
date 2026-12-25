@@ -93,7 +93,7 @@ assembles the deployment can mount it alongside the avoided-loss service.
   four minutes. The gate checks that each fit's `training_catalog_hash` recomputes from the
   committed slice, so a fit cannot drift away from its data unnoticed.
 - The service reads its offline catalogues from `tests/fixtures/aftershock/`, following the
-  precedent of `rupture.validation._fixture`. When `data/catalogs/<region>/` exists in a full
+  precedent of `rupture.pipelines.california_fixture`. When `data/catalogs/<region>/` exists in a full
   clone, `rupture aftershock forecast --catalog <dir> --region <file>` uses it instead.
 
 ## Alternatives considered

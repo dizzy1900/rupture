@@ -1289,8 +1289,9 @@ machine-learning literature surveyed here and behind CSEP in exactly two respect
 pseudo-prospective rather than prospective, and it is not containerised for third-party
 re-execution. Its ports are catalogue-shaped, which places every line in § 3.7 to § 3.13 outside what
 the current architecture can express. *Updated 2026-12-24:* five gaps were named here, each
-corresponding to a line above. Two remain whole: nothing estimates a completeness field, and there
-is no vintaged data store. Three are partly closed. ETAS-I fits and issues, but has no likelihood and
+corresponding to a line above. Each is now partly closed and none fully. A completeness field can be
+estimated, but nothing reads it (ADR-0074). ComCat's past states can be restored from March 2013
+(ADR-0072), but there is no vintaged store. ETAS-I fits and issues, but has no likelihood and
 has not been scored against. Alarms are scored against a clustering-aware reference (ADR-0063), but
 only on two aftershock sequences and six windows of one California fixture. Test power is reported for alarm scores and for
 the N- and M-tests on the 116 windows, but not for S, L or CL.
