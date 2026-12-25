@@ -18,36 +18,55 @@ import argparse
 import json
 import math
 import sys
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from numpy.typing import NDArray
 
 from rupture.adapters._http import FetchError, RawPayload, fetch_bytes
-from rupture.adapters.observations.ngl import CITATION, parse_tenv3
-from rupture.adapters.observations.ngl_kenv import GPS_J2000, parse_kenv_year
+from rupture.adapters.observations.ngl import (
+    ADAPTER_VERSION,
+    CITATION,
+    IGS20_TENV3_TEMPLATE,
+    LICENCE,
+    SOURCE_ID,
+    STEPS_URL,
+    parse_steps,
+    parse_tenv3,
+    parse_tenv3_coordinates,
+)
+from rupture.adapters.observations.ngl_kenv import (
+    GPS_J2000,
+    KENV_YEAR_TEMPLATE,
+    KenvSeries,
+    parse_kenv_year,
+)
 from rupture.domain import Provenance
 from rupture.geodesy.detectability import Detectability, Span, measure_detectability
 from rupture.geodesy.detector import CommonMode, DetectorConfig
-from rupture.geodesy.okada import RectangularFault, local_east_north_km, moment_magnitude
+from rupture.geodesy.okada import (
+    RectangularFault,
+    local_east_north_km,
+    moment_from_magnitude,
+    moment_magnitude,
+)
 from rupture.geodesy.ramp import Ramp, RampShape
 from rupture.geodesy.series import NetworkSeries, network_from_positions
 
-DEMO_VERSION = "1.1.0"
+FloatArray = NDArray[np.float64]
+
+DEMO_VERSION = "1.2.0"
+"""1.2.0 also lists the daily files the five-minute arm reads coordinates from. The committed
+evidence is 1.1.0; no number differs."""
 LABEL = (
     "DEMONSTRATION of the harness: real NGL noise, one hypothetical fault patch, injected slip. "
     "Not a claim about any earthquake, any real fault, or any published precursor."
 )
-LICENCE = (
-    "CC-BY-4.0: https://geodesy.unr.edu/Disclaimer.php applies the data products policy at "
-    "https://nbmg.unr.edu/Copyright.html, which grants it (both read 2026-12-24)"
-)
-BASE = "https://geodesy.unr.edu"
-DAILY_URL = BASE + "/gps_timeseries/IGS20/tenv3/IGS20/{site}.tenv3"
-KENV_URL = BASE + "/gps_timeseries/IGS20/kenv/{site}/{site}.{year}.kenv.zip"
-STEPS_URL = BASE + "/NGLStationPages/steps.txt"
 
 # Station -> DOIs of the original observations, from the NGL station pages (read 2026-12-24).
 # ZLC1's page lists none.
@@ -156,46 +175,28 @@ def _source(payload: RawPayload, site: str | None = None) -> dict[str, Any]:
     return out
 
 
-def parse_steps(text: str, sites: set[str]) -> dict[str, list[datetime]]:
-    """Every potential step NGL lists for these stations, equipment and earthquake alike."""
-    out: dict[str, list[datetime]] = {s: [] for s in sites}
-    for line in text.splitlines():
-        cols = line.split()
-        if len(cols) >= 3 and cols[0] in sites:
-            out[cols[0]].append(datetime.strptime(cols[1].title(), "%y%b%d").replace(tzinfo=UTC))
-    return out
-
-
-def tenv3_coordinates(payload: bytes) -> tuple[float, float]:
-    """Nominal latitude and longitude, from the first data row of a tenv3 file."""
-    lines = payload.decode("ascii").splitlines()
-    header, row = lines[0].split(), lines[1].split()
-    lon = float(row[header.index("_longitude(deg)")])
-    return float(row[header.index("_latitude(deg)")]), (lon + 180.0) % 360.0 - 180.0
-
-
 def load_daily(cache: Path) -> tuple[NetworkSeries, list[dict[str, Any]]]:
     steps = _fetch(STEPS_URL, cache)
     sources = [_source(steps)]
     positions, coordinates = {}, {}
     for site in STATIONS:
-        payload = _fetch(DAILY_URL.format(site=site), cache)
+        payload = _fetch(IGS20_TENV3_TEMPLATE.format(site=site), cache)
         provenance = Provenance(
-            source="ngl-gnss",
+            source=SOURCE_ID,
             source_url=payload.url,
             retrieved_at=payload.retrieved_at,
             sha256=payload.sha256,
             licence=LICENCE,
-            adapter_version=DEMO_VERSION,
+            adapter_version=ADAPTER_VERSION,
             notes=CITATION,
         )
         positions[site] = parse_tenv3(payload.content, provenance=provenance)
-        coordinates[site] = tenv3_coordinates(payload.content)
+        coordinates[site] = parse_tenv3_coordinates(payload.content)
         sources.append(_source(payload, site))
     series = network_from_positions(
         positions,
         coordinates,
-        breaks=parse_steps(steps.content.decode("ascii"), set(STATIONS)),
+        breaks=parse_steps(steps.content, STATIONS),
         max_horizontal_sigma_m=DAILY.max_horizontal_sigma_m,
         start=DAILY_START,
         end=DAILY_END,
@@ -204,44 +205,66 @@ def load_daily(cache: Path) -> tuple[NetworkSeries, list[dict[str, Any]]]:
 
 
 def load_five_minute(cache: Path) -> tuple[NetworkSeries, list[dict[str, Any]]]:
-    step = timedelta(minutes=5)
-    start = datetime(FIVE_MINUTE_YEAR, 1, 1, tzinfo=UTC)
-    n = round((datetime(FIVE_MINUTE_YEAR + 1, 1, 1, tzinfo=UTC) - start) / step)
-    first = round((start - GPS_J2000).total_seconds())
     steps = _fetch(STEPS_URL, cache)
-    listed = parse_steps(steps.content.decode("ascii"), set(FIVE_MINUTE_STATIONS))
     sources = [_source(steps)]
-    grid = np.full((n, len(FIVE_MINUTE_STATIONS), 3), np.nan)
-    breaks = np.zeros((n, len(FIVE_MINUTE_STATIONS)), dtype=np.bool_)
-    lat, lon = [], []
-    for column, site in enumerate(FIVE_MINUTE_STATIONS):
-        payload = _fetch(KENV_URL.format(site=site, year=FIVE_MINUTE_YEAR), cache)
-        sources.append(_source(payload, site))
-        year = parse_kenv_year(payload.content)
-        index, remainder = np.divmod(year.gps_seconds - first, round(step.total_seconds()))
+    years, coordinates = {}, {}
+    for site in FIVE_MINUTE_STATIONS:
+        payload = _fetch(KENV_YEAR_TEMPLATE.format(site=site, year=FIVE_MINUTE_YEAR), cache)
+        years[site] = parse_kenv_year(payload.content)
+        # A kenv file carries no coordinates; the station's daily file does.
+        daily = _fetch(IGS20_TENV3_TEMPLATE.format(site=site), cache)
+        coordinates[site] = parse_tenv3_coordinates(daily.content)
+        sources += [_source(payload, site), _source(daily, site)]
+    series = network_from_kenv(
+        years,
+        coordinates,
+        parse_steps(steps.content, FIVE_MINUTE_STATIONS),
+        start=datetime(FIVE_MINUTE_YEAR, 1, 1, tzinfo=UTC),
+        end=datetime(FIVE_MINUTE_YEAR + 1, 1, 1, tzinfo=UTC),
+        max_horizontal_sigma_m=FIVE_MINUTE.max_horizontal_sigma_m,
+    )
+    return series, sources
+
+
+def network_from_kenv(
+    kenv: Mapping[str, KenvSeries],
+    coordinates: Mapping[str, tuple[float, float]],
+    step_days: Mapping[str, Iterable[datetime]],
+    *,
+    start: datetime,
+    end: datetime,
+    max_horizontal_sigma_m: float,
+) -> NetworkSeries:
+    """Grid five-minute positions over ``[start, end)``, stations in the order given.
+
+    An epoch is dropped on its formal sigma and never on its position. NGL dates a step to a day,
+    so at this sampling every epoch of that day is marked as a break.
+    """
+    step = timedelta(minutes=5)
+    n = round((end - start) / step)
+    first = round((start - GPS_J2000).total_seconds())
+    grid = np.full((n, len(kenv), 3), np.nan)
+    breaks = np.zeros((n, len(kenv)), dtype=np.bool_)
+    for column, (site, series) in enumerate(kenv.items()):
+        index, remainder = np.divmod(series.gps_seconds - first, round(step.total_seconds()))
         if np.any(remainder != 0) or index.min() < 0 or index.max() >= n:
-            msg = f"{site} has epochs off the five-minute grid of {FIVE_MINUTE_YEAR}"
+            msg = f"{site} has epochs off the five-minute grid of [{start}, {end})"
             raise ValueError(msg)
-        good = year.sigma_m[:, :2].max(axis=1) <= FIVE_MINUTE.max_horizontal_sigma_m
-        grid[index[good], column] = year.enu_m[good]
-        # NGL dates a step to a day, so the whole day is suspect at this sampling.
-        for day in listed[site]:
-            i = math.floor((day - start) / step)
-            if 0 <= i < n:
-                breaks[i : i + 288, column] = True
-        where = tenv3_coordinates(_fetch(DAILY_URL.format(site=site), cache).content)
-        lat.append(where[0])
-        lon.append(where[1])
+        good = series.sigma_m[:, :2].max(axis=1) <= max_horizontal_sigma_m
+        grid[index[good], column] = series.enu_m[good]
+        for day in step_days[site]:
+            onset, over = (math.floor((t - start) / step) for t in (day, day + timedelta(days=1)))
+            breaks[max(onset, 0) : max(over, 0), column] = True
     return NetworkSeries(
-        station_ids=FIVE_MINUTE_STATIONS,
-        latitude_deg=np.array(lat),
-        longitude_deg=np.array(lon),
+        station_ids=tuple(kenv),
+        latitude_deg=np.array([coordinates[site][0] for site in kenv]),
+        longitude_deg=np.array([coordinates[site][1] for site in kenv]),
         start=start,
         step=step,
         positions_m=grid,
         breaks=breaks,
         synthetic=False,
-    ), sources
+    )
 
 
 def _row(result: Detectability, *, filtered: bool, **labels: Any) -> dict[str, Any]:
@@ -277,7 +300,7 @@ def _row(result: Detectability, *, filtered: bool, **labels: Any) -> dict[str, A
         "independent_calibration_windows": result.n_independent_calibration_windows,
         "independent_evaluation_windows": result.n_independent_evaluation_windows,
         "curve_mw_probability": [
-            [mw, result.detection_probability(10.0 ** (1.5 * mw + 9.1))] for mw in MOMENT_GRID_MW
+            [mw, result.detection_probability(moment_from_magnitude(mw))] for mw in MOMENT_GRID_MW
         ],
     }
 
@@ -302,7 +325,14 @@ def run(arm: Arm, cache: Path, *, n_resamples: int) -> dict[str, Any]:
     everyone = tuple(ranked)
     far = tuple(s for s in ranked if distance[s] >= FAR_FIELD_KM)
     split = series.index_of(DAILY_SPLIT) if arm is DAILY else series.n_epochs // 2
-    calibration, evaluation = Span(0, split), Span(split, series.n_epochs)
+    measure = partial(
+        measure_detectability,
+        calibration=Span(0, split),
+        evaluation=Span(split, series.n_epochs),
+        declared_fpr=DECLARED_FPR,
+        stride=arm.stride,
+        n_resamples=n_resamples,
+    )
     networks: dict[str, tuple[tuple[str, ...], CommonMode | None]] = {
         "all stations": (everyone, None),
         "all stations, network common mode removed": (everyone, CommonMode(everyone)),
@@ -328,16 +358,11 @@ def run(arm: Arm, cache: Path, *, n_resamples: int) -> dict[str, Any]:
                 )
                 rows.append(
                     _row(
-                        measure_detectability(
+                        measure(
                             chosen,
                             config,
                             injected_ramp=ramp,
                             injected_unit_displacement=unit[columns],
-                            calibration=calibration,
-                            evaluation=evaluation,
-                            declared_fpr=DECLARED_FPR,
-                            stride=arm.stride,
-                            n_resamples=n_resamples,
                         ),
                         filtered=common is not None,
                         network=name,
@@ -350,18 +375,13 @@ def run(arm: Arm, cache: Path, *, n_resamples: int) -> dict[str, Any]:
         chosen_ids = everyone[:count]
         rows.append(
             _row(
-                measure_detectability(
+                measure(
                     series.select(chosen_ids),
                     DetectorConfig(template=ramp, window_epochs=arm.window_epochs),
                     injected_ramp=ramp,
                     injected_unit_displacement=unit[
                         [series.station_ids.index(s) for s in chosen_ids]
                     ],
-                    calibration=calibration,
-                    evaluation=evaluation,
-                    declared_fpr=DECLARED_FPR,
-                    stride=arm.stride,
-                    n_resamples=n_resamples,
                 ),
                 filtered=False,
                 network=f"station count: nearest {count}",
@@ -369,7 +389,7 @@ def run(arm: Arm, cache: Path, *, n_resamples: int) -> dict[str, Any]:
                 lead_days=0.0,
             )
         )
-    rows.extend(_mismatch(series, arm, unit, east, north, calibration, evaluation, n_resamples))
+    rows.extend(_mismatch(measure, series, arm.ramps[0][0], arm.window_epochs, (east, north)))
     return {
         "label": LABEL,
         "demo_version": DEMO_VERSION,
@@ -402,7 +422,7 @@ def run(arm: Arm, cache: Path, *, n_resamples: int) -> dict[str, Any]:
                 "id": s,
                 "distance_km": distance[s],
                 "horizontal_mm_at_mw6": 1e3
-                * 10.0**18.1
+                * moment_from_magnitude(6.0)
                 * float(np.hypot(*unit[series.station_ids.index(s), :2])),
                 "epochs_present": float(
                     np.mean(np.isfinite(series.positions_m[:, series.station_ids.index(s), 0]))
@@ -415,18 +435,15 @@ def run(arm: Arm, cache: Path, *, n_resamples: int) -> dict[str, Any]:
     }
 
 
-def _mismatch(  # noqa: PLR0917 - private
+def _mismatch(
+    measure: partial[Detectability],
     series: NetworkSeries,
-    arm: Arm,
-    unit: np.ndarray[Any, np.dtype[np.float64]],
-    east: np.ndarray[Any, np.dtype[np.float64]],
-    north: np.ndarray[Any, np.dtype[np.float64]],
-    calibration: Span,
-    evaluation: Span,
-    n_resamples: int,
+    duration: float,
+    window_epochs: int,
+    stations_km: tuple[FloatArray, FloatArray],
 ) -> list[dict[str, Any]]:
     """What a wrong template costs, at zero lead: the curves above assume it is exactly right."""
-    duration = arm.ramps[0][0]
+    unit = FAULT.unit_displacement(*stations_km)
     truth = Ramp(duration, RampShape.EXPONENTIAL)
     shifted = replace(FAULT, north_km=20.0, centre_depth_km=15.0)
     cases = {
@@ -434,22 +451,17 @@ def _mismatch(  # noqa: PLR0917 - private
         "template ramp twice too long": (Ramp(2.0 * duration, RampShape.EXPONENTIAL), unit),
         "template patch 20 km north and 5 km deeper": (
             truth,
-            shifted.unit_displacement(east, north),
+            shifted.unit_displacement(*stations_km),
         ),
     }
     return [
         _row(
-            measure_detectability(
+            measure(
                 series,
-                DetectorConfig(template=template, window_epochs=arm.window_epochs),
+                DetectorConfig(template=template, window_epochs=window_epochs),
                 injected_ramp=truth,
                 injected_unit_displacement=unit,
                 template_unit_displacement=believed,
-                calibration=calibration,
-                evaluation=evaluation,
-                declared_fpr=DECLARED_FPR,
-                stride=arm.stride,
-                n_resamples=n_resamples,
             ),
             filtered=False,
             network=f"all stations; {name}",

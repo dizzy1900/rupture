@@ -9,21 +9,21 @@ from __future__ import annotations
 import io
 import json
 import zipfile
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 from rupture.adapters.fixtures import FixtureFile, load_fixture_dir
-from rupture.adapters.observations.ngl import parse_tenv3
-from rupture.adapters.observations.ngl_kenv import parse_kenv_day, parse_kenv_year
+from rupture.adapters.observations.ngl import parse_tenv3, parse_tenv3_coordinates
+from rupture.adapters.observations.ngl_kenv import KenvSeries, parse_kenv_day, parse_kenv_year
 from rupture.geodesy.detectability import Span, measure_detectability
 from rupture.geodesy.detector import DetectorConfig
 from rupture.geodesy.okada import RectangularFault, local_east_north_km
 from rupture.geodesy.ramp import Ramp
 from rupture.geodesy.series import NetworkSeries, network_from_positions
-from rupture.pipelines.detectability_demo import LABEL, parse_steps, tenv3_coordinates
+from rupture.pipelines.detectability_demo import LABEL, network_from_kenv
 from rupture.pipelines.detectability_tables import LARGE_SLIP_M, LARGE_SLIP_MARK, cell, tables
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "geodesy" / "ngl_wasatch"
@@ -40,7 +40,7 @@ def network() -> NetworkSeries:
     for f in _files(".tenv3"):
         site = f.path.name.split(".")[0]
         positions[site] = parse_tenv3(f.content, provenance=f.provenance)
-        coordinates[site] = tenv3_coordinates(f.content)
+        coordinates[site] = parse_tenv3_coordinates(f.content)
     return network_from_positions(positions, coordinates, max_horizontal_sigma_m=0.005)
 
 
@@ -77,13 +77,16 @@ def test_harness_runs_end_to_end_on_real_noise(network: NetworkSeries) -> None:
     assert 4.5 < magnitude < 7.0
 
 
-def test_kenv_days_and_year_archive_parse_from_real_bytes() -> None:
-    days = _files(".kenv.gz")
+def _two_real_days() -> KenvSeries:
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        for f in reversed(days):  # NGL's archives are not in date order
+        for f in reversed(_files(".kenv.gz")):  # NGL's archives are not in date order
             archive.writestr(f.path.name, f.content)
-    year = parse_kenv_year(buffer.getvalue())
+    return parse_kenv_year(buffer.getvalue())
+
+
+def test_kenv_days_and_year_archive_parse_from_real_bytes() -> None:
+    year = _two_real_days()
     assert year.station_id == "P117"
     assert year.times()[0].isoformat() == "2018-01-01T00:00:00+00:00"
     assert np.all(np.diff(year.gps_seconds) % 300 == 0)
@@ -103,14 +106,32 @@ def test_kenv_refuses_what_it_does_not_recognise() -> None:
         parse_kenv_year(buffer.getvalue())
 
 
-def test_steps_table_keeps_equipment_and_earthquake_rows() -> None:
-    text = (  # rows of https://geodesy.unr.edu/NGLStationPages/steps.txt, read 2026-12-24
-        "P117  12AUG08  1  Antenna_Type_Changed\n"
-        "P117  20MAR18  2   114.815    44.667  5.7 uu60363602\n"
-        "00NA  17MAY04  1  Antenna_Type_Changed\n"
-    )
-    steps = parse_steps(text, {"P117"})
-    assert [d.date().isoformat() for d in steps["P117"]] == ["2012-08-08", "2020-03-18"]
+def test_five_minute_grid_places_real_epochs_drops_on_sigma_and_breaks_whole_days() -> None:
+    kenv = _two_real_days()
+    start, day = datetime(2018, 1, 1, tzinfo=UTC), timedelta(days=1)
+
+    def grid(end: datetime) -> NetworkSeries:
+        return network_from_kenv(
+            {"P117": kenv},
+            {"P117": (40.4, -111.7)},
+            {"P117": [start - 9 * day, start + day]},
+            start=start,
+            end=end,
+            max_horizontal_sigma_m=0.012,
+        )
+
+    net = grid(start + 3 * day)
+    assert (net.start, net.step, net.synthetic) == (start, timedelta(minutes=5), False)
+    assert net.positions_m.shape == (3 * 288, 1, 3)
+    kept = kenv.sigma_m[:, :2].max(axis=1) <= 0.012
+    assert 0 < np.count_nonzero(kept) < kept.size == 576  # the cut must bite for this to test it
+    want = np.full((3 * 288, 3), np.nan)
+    want[:576][kept] = kenv.enu_m[kept]  # both days are complete, so row i is epoch i
+    np.testing.assert_array_equal(net.positions_m[:, 0], want)
+    # The step listed for 2 January marks all of that day; the one in 2017 marks nothing.
+    assert np.flatnonzero(net.breaks[:, 0]).tolist() == list(range(288, 576))
+    with pytest.raises(ValueError, match="off the five-minute grid"):
+        grid(start + day)
 
 
 @pytest.mark.parametrize("arm", ["daily", "five-minute"])

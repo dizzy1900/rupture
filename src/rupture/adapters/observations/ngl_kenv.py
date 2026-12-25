@@ -10,7 +10,7 @@ offset was 18 s in 2018, it is far below the five-minute step, and it is left in
 silently removed. And NGL estimates each day separately, so there can be a small jump at every
 day boundary; that jump is in the noise this parser hands on, not removed by it.
 
-Licence: see :data:`rupture.adapters.observations.ngl.LICENCE` and docs/DETECTABILITY.md.
+Licence: :data:`rupture.adapters.observations.ngl.LICENCE`.
 """
 
 from __future__ import annotations
@@ -23,6 +23,10 @@ from datetime import UTC, datetime, timedelta
 
 import numpy as np
 from numpy.typing import NDArray
+
+KENV_YEAR_TEMPLATE = (
+    "https://geodesy.unr.edu/gps_timeseries/IGS20/kenv/{site}/{site}.{year}.kenv.zip"
+)
 
 GPS_J2000 = datetime(2000, 1, 1, 12, tzinfo=UTC)
 """Zero of ``sec-J2000``, labelled UTC although the count is in GPS time (see the module note)."""
