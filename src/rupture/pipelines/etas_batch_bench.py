@@ -6,6 +6,13 @@ has loaded neither the ``etas`` package nor a catalogue, so its peak memory is t
     python -m rupture.pipelines.etas_batch_bench prepare turkiye-quiet --root TREE --inputs DIR
     python -m rupture.pipelines.etas_batch_bench time turkiye-quiet --inputs DIR --out DIR \\
         --catalogs 10000 --days 1 [--events]
+    python -m rupture.pipelines.etas_batch_bench issue turkiye-quiet --root TREE --out DIR
+    python -m rupture.pipelines.etas_batch_bench export turkiye-quiet --inputs DIR --out DIR \\
+        --catalogs 100000 --days 1
+
+``time`` covers ``simulate_continuations`` and nothing else. ``issue`` measures the steps before it,
+from a fit and a catalogue on disk to a problem, and ``export`` the two routes to pyCSEP after it.
+No limit was ever declared for those, so they are reported without a verdict.
 
 The real cases use the rebuilt plain-ETAS fits, frozen at 2022-01-01, with a **declared** maximum
 magnitude of 8.5. That is a setting of this measurement: regional values are ADR-0080's to decide.
@@ -66,10 +73,22 @@ LIMITS: dict[tuple[str, int, float, bool], tuple[float | None, float, float | No
 }
 
 
-def _real(name: str, root: Path) -> sim.ContinuationProblem:
+def _real(
+    name: str, root: Path, seconds: dict[str, list[float]] | None = None
+) -> sim.ContinuationProblem:
+    """The problem of a real case; ``seconds`` collects the wall time of each step."""
     from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS, load_fit  # noqa: PLC0415
     from rupture.adapters.forecasting.grid import build_lattice  # noqa: PLC0415
     from rupture.pipelines.io import load_catalog, load_region  # noqa: PLC0415
+
+    began = time.perf_counter()
+
+    def lap(step: str) -> None:
+        nonlocal began
+        now = time.perf_counter()
+        if seconds is not None:
+            seconds.setdefault(step, []).append(now - began)
+        began = now
 
     region_id, issue = CASES[name]
     region = load_region(root / "data/regions" / region_id / "region.json")
@@ -80,11 +99,18 @@ def _real(name: str, root: Path) -> sim.ContinuationProblem:
         msg = "the issue time precedes the fit cutoff"
         raise ValueError(msg)
     catalog = load_catalog(root / "data/catalogs" / region_id)
+    lap("load region, fit and catalogue")
     history = MizrahiETAS.training_slice(catalog, region, issue, fit.mc)
+    lap("training_slice")
     state = model.issuance_state(history, issue)
-    return sim.ContinuationProblem.from_issuance(
-        state, region, build_lattice(region), issue, timedelta(days=1), m_max=M_MAX
+    lap("issuance_state")
+    lattice = build_lattice(region)
+    lap("build_lattice")
+    problem = sim.ContinuationProblem.from_issuance(
+        state, region, lattice, issue, timedelta(days=1), m_max=M_MAX
     )
+    lap("from_issuance")
+    return problem
 
 
 def _synthetic(name: str) -> sim.ContinuationProblem:
@@ -206,13 +232,78 @@ def measure(name: str, inputs: Path, catalogs: int, days: float, events: bool) -
     }
 
 
+def measure_issue(name: str, root: Path) -> dict[str, Any]:
+    """Wall time of every step from files on disk to a problem. No limit was declared."""
+    load = os.getloadavg()[0]
+    seconds: dict[str, list[float]] = {}
+    for _ in range(REPEATS):
+        problem = _real(name, root, seconds)
+    return {
+        "label": "SYNTHETIC",
+        "kind": "surroundings",
+        "name": f"{name}, before the simulation",
+        "sources": len(problem.sources),
+        "load_average_at_start": load,
+        "wall_seconds": seconds,
+        "wall_seconds_median": {k: statistics.median(v) for k, v in seconds.items()},
+        "limits": None,
+    }
+
+
+def measure_export(
+    name: str, inputs: Path, catalogs: int, days: float, scratch: Path
+) -> dict[str, Any]:
+    """Wall time of both routes to pyCSEP after a run with events. No limit was declared."""
+    from rupture.adapters.forecasting.etas_batch_export import (  # noqa: PLC0415
+        csep_catalogs,
+        write_csep_ascii,
+    )
+
+    problem = pickle.loads((inputs / f"{name}.pkl").read_bytes())  # written by `prepare` above
+    problem = replace(problem, horizon_days=days)
+    result = sim.simulate_continuations(
+        problem, n_catalogs=catalogs, seed=SEED, max_events_per_catalog=None, keep_events=True
+    )
+    next(csep_catalogs([result]))  # the import of pyCSEP is not the export's
+    load = os.getloadavg()[0]
+    scratch.mkdir(parents=True, exist_ok=True)
+    path = scratch / f"export-{name}-{os.getpid()}.csv"
+    ascii_seconds, memory_seconds, size = [], [], 0
+    try:
+        for _ in range(3):
+            began = time.perf_counter()
+            write_csep_ascii([result], path)
+            ascii_seconds.append(time.perf_counter() - began)
+            size = path.stat().st_size
+            began = time.perf_counter()
+            made = sum(1 for _ in csep_catalogs([result]))
+            memory_seconds.append(time.perf_counter() - began)
+            if made != catalogs:
+                raise RuntimeError("a catalogue is missing from the export")
+    finally:
+        path.unlink(missing_ok=True)
+    return {
+        "label": "SYNTHETIC",
+        "kind": "surroundings",
+        "name": f"{name}, {catalogs} catalogues, {days:g} d, export",
+        "events": int(result.events.sum()),
+        "load_average_at_start": load,
+        "write_csep_ascii_seconds": ascii_seconds,
+        "write_csep_ascii_seconds_median": statistics.median(ascii_seconds),
+        "file_bytes": size,
+        "csep_catalogs_seconds": memory_seconds,
+        "csep_catalogs_seconds_median": statistics.median(memory_seconds),
+        "limits": None,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0] if __doc__ else None)
     commands = parser.add_subparsers(dest="command", required=True)
-    for command in ("prepare", "time"):
+    for command in ("prepare", "time", "issue", "export"):
         sub = commands.add_parser(command)
-        sub.add_argument("name", choices=[*CASES, *SYNTHETIC])
-        sub.add_argument("--inputs", type=Path, required=True)
+        sub.add_argument("name", choices=[*CASES] if command == "issue" else [*CASES, *SYNTHETIC])
+        sub.add_argument("--inputs", type=Path, required=command != "issue")
         sub.add_argument("--root", type=Path, default=Path.cwd(), help="tree holding DVC data")
         sub.add_argument("--out", type=Path)
         sub.add_argument("--catalogs", type=int, default=10_000)
@@ -224,15 +315,22 @@ def main(argv: list[str] | None = None) -> int:
         args.inputs.mkdir(parents=True, exist_ok=True)
         (args.inputs / f"{args.name}.pkl").write_bytes(pickle.dumps(problem))
         return 0
-    found = measure(args.name, args.inputs, args.catalogs, args.days, args.events)
+    shape = f"{args.name}-{args.catalogs}-{args.days:g}d"
+    if args.command == "issue":
+        found, stem = measure_issue(args.name, args.root), f"bench-issue-{args.name}"
+    elif args.command == "export":
+        scratch = args.out or args.inputs
+        found = measure_export(args.name, args.inputs, args.catalogs, args.days, scratch)
+        stem = f"bench-export-{shape}"
+    else:
+        found = measure(args.name, args.inputs, args.catalogs, args.days, args.events)
+        stem = f"bench-{shape}-{'events' if args.events else 'counts'}"
     text = json.dumps(found, indent=2, sort_keys=True)
     if args.out is not None:
         args.out.mkdir(parents=True, exist_ok=True)
-        kind = "events" if args.events else "counts"
-        stem = f"bench-{args.name}-{args.catalogs}-{args.days:g}d-{kind}"
         (args.out / f"{stem}.json").write_text(text + "\n", encoding="utf-8")
     sys.stdout.write(text + "\n")
-    return 0 if found["passed"] else 1
+    return 0 if found.get("passed", True) else 1
 
 
 if __name__ == "__main__":

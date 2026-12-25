@@ -24,7 +24,7 @@ from scipy import stats
 from rupture.adapters.forecasting import etas_batch as sim
 from rupture.adapters.forecasting.etas_batch_export import csep_catalogs, write_csep_ascii
 from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
-from rupture.adapters.forecasting.grid import build_lattice
+from rupture.adapters.forecasting.grid import build_lattice, magnitude_bin_indices
 from rupture.adapters.forecasting.leakage import LeakageError
 from rupture.domain import HELMSTETTER_2006, Catalog, FitResult, Region
 from rupture.pipelines import etas_batch_check as checks
@@ -32,6 +32,16 @@ from tests.unit.forecasting.conftest import FIT_CUTOFF, HORIZON
 
 SEED = checks.SEED
 COLUMNS = tuple(sim.EventTable.__dataclass_fields__)
+PER_CATALOGUE = (
+    "events",
+    "events_in_lattice",
+    "events_scored",
+    "background_events",
+    "later_generation_events",
+    "generations",
+    "censored",
+    "lower_bound",
+)
 
 
 def _run(problem: sim.ContinuationProblem, n: int, **options: object) -> sim.SimulationResult:
@@ -40,8 +50,9 @@ def _run(problem: sim.ContinuationProblem, n: int, **options: object) -> sim.Sim
 
 
 def _assert_same(a: sim.SimulationResult, b: sim.SimulationResult) -> None:
-    for name in ("events", "events_scored", "generations", "censored", "lower_bound"):
+    for name in PER_CATALOGUE:
         assert np.array_equal(getattr(a, name), getattr(b, name)), name
+    assert (a.proposals, a.proposals_kept) == (b.proposals, b.proposals_kept)
     for name in sim.SparseCounts.__dataclass_fields__:
         assert np.array_equal(getattr(a.sparse, name), getattr(b.sparse, name)), name
     assert a.table is not None
@@ -346,6 +357,36 @@ def test_the_cap_is_counted_and_leaves_other_catalogues_alone(
         assert len(diagnostics["censored_lower_bounds"]) == cut.n_censored
 
 
+@pytest.mark.parametrize("cap", [30, 45])
+def test_what_a_censored_catalogue_keeps_does_not_depend_on_its_batch(
+    active: sim.ContinuationProblem, cap: int
+) -> None:
+    """A catalogue past the cap used to run on until another in its batch came close to it."""
+    # Much background: catalogues are then censored while events of theirs still have offspring due.
+    problem = replace(active, law=replace(active.law, mu=active.law.mu * 300.0))
+    whole = _run(problem, 400, max_events_per_catalog=cap, keep_events=True)
+    assert whole.n_censored > 50
+    assert whole.events[whole.censored].max() > 0
+    for options in ({"batch_size": 50}, {"batch_size": 7}, {"batch_size": 1, "max_live_events": 9}):
+        cut = _run(problem, 400, max_events_per_catalog=cap, keep_events=True, **options)
+        _assert_same(whole, cut)
+        assert cut.cdf_bounds(5, "lattice") == whole.cdf_bounds(5, "lattice")
+
+
+def test_the_cap_bounds_a_supercritical_run_in_any_batch(active: sim.ContinuationProblem) -> None:
+    """Where a cap is compulsory it has to hold for a catalogue simulated alone, too."""
+    law = replace(active.law, k0=active.law.k0 * 6.0, mu=active.law.mu * 300.0)
+    problem = replace(active, law=law)
+    assert law.branching_in_window(problem.horizon_days) > 2.0
+    limits = {"max_events_per_catalog": 40, "max_total_events": 20_000, "keep_events": True}
+    together = _run(problem, 60, **limits)
+    alone = _run(problem, 60, batch_size=1, **limits)
+    _assert_same(together, alone)
+    assert together.n_censored == 60
+    assert together.events.max() <= 40
+    assert (together.lower_bound > 40).all()
+
+
 def test_a_censored_run_says_what_it_no_longer_knows(active: sim.ContinuationProblem) -> None:
     whole, cut = _run(active, 2000), _run(active, 2000, max_events_per_catalog=45)
     mean = cut.mean()
@@ -422,6 +463,34 @@ def test_malformed_inputs_are_refused(active: sim.ContinuationProblem) -> None:
         sim.EtasLaw.from_parameters({}, m_ref=4.0, delta_m=0.1)  # type: ignore[call-arg]
 
 
+def test_the_fingerprint_covers_every_input(active: sim.ContinuationProblem) -> None:
+    """The grid and the magnitude bins used to be left out of it."""
+    smooth = sim.SmoothedBackground(np.ones(1), np.ones(1), np.ones(1), 0.1)
+    grid = active.lattice
+    pair = dict(zip(grid.index_of, [1, 0, *range(2, grid.n_cells)], strict=True))
+    changed = {
+        "law": replace(active.law, mu=active.law.mu * 2.0),
+        "sources": replace(active.sources, weight=active.sources.weight * 2.0),
+        "issue_time": active.issue_time + timedelta(days=1),
+        "horizon_days": 8.0,
+        "polygon_lat_lon": active.polygon_lat_lon.buffer(0.1),
+        "area_km2": active.area_km2 * 2.0,
+        "lattice": replace(grid, lon0=grid.lon0 + 0.05),
+        "magnitude_edges": active.magnitude_edges[5:],
+        "magnitude_width": 0.2,
+        "smoothed_background": smooth,
+    }
+    assert set(changed) == set(sim.ContinuationProblem.__dataclass_fields__)
+    prints = [
+        active.fingerprint(),
+        *(replace(active, **{k: v}).fingerprint() for k, v in changed.items()),
+    ]
+    prints += [replace(active, lattice=replace(grid, cell_size_deg=0.2)).fingerprint()]
+    prints += [replace(active, lattice=replace(grid, index_of=pair)).fingerprint()]
+    assert len(set(prints)) == len(prints)
+    assert replace(active).fingerprint() == active.fingerprint()
+
+
 def test_no_history_and_no_background_give_empty_catalogues(
     active: sim.ContinuationProblem,
 ) -> None:
@@ -443,7 +512,10 @@ def test_small_runs_of_the_declared_checks_pass(name: str) -> None:
     assert not failed
 
 
-@pytest.mark.parametrize("name", ["M2", "M5", "M6", "M7", "M9", "M10", "M13", "M14", "M16"])
+@pytest.mark.parametrize(
+    "name",
+    ["M2", "M5", "M6", "M7", "M9", "M10", "M13", "M14", "M16", "M17", "M18", "M19"],
+)
 def test_small_runs_notice_a_wrong_simulator(name: str) -> None:
     mutant = checks.MUTANTS[name]
     scale = {"offspring": 0.03, "weighted_offspring": 0.05}.get(mutant.caught_by, 0.1)
@@ -451,12 +523,28 @@ def test_small_runs_notice_a_wrong_simulator(name: str) -> None:
     assert min(a.p for a in found) < checks.P_LIMIT
 
 
+def test_only_the_new_checks_see_a_misplaced_taper_or_shared_places() -> None:
+    """Why ``taper`` and ``siblings`` exist: these mistakes passed everything declared before."""
+    seed = checks.POWER_SEEDS[0]
+    for name, blind in (("M17", "offspring"), ("M17", "delays"), ("M18", "places")):
+        found = checks.CHECKS[blind](seed, checks.MUTANTS[name], 0.02)
+        assert min(a.p for a in found) >= checks.P_LIMIT, (name, blind)
+
+
+def test_sibling_pairs_are_disjoint_and_of_one_family() -> None:
+    family = np.array([5, 2, 5, 5, 9, 2, 5, 5])
+    a, b = checks._sibling_pairs(family, np.arange(8, dtype=np.uint64)[::-1].copy())
+    assert np.array_equal(family[a], family[b])
+    assert sorted(family[a].tolist()) == [2, 5, 5]
+    assert np.unique(np.concatenate([a, b])).size == 6
+
+
 def test_the_closed_forms_describe_the_package() -> None:
     failed = [a.as_dict() for a in checks.package_oracle(1) if not a.passed]
     assert not failed
 
 
-@pytest.mark.parametrize("name", ["quiet", "active", "weighted", "background"])
+@pytest.mark.parametrize("name", ["quiet", "active", "weighted", "background", "short_taper"])
 def test_the_mean_lies_between_its_bounds(name: str) -> None:
     result = _run(checks.SCENARIOS[name].problem(), 3000)
     mean, d = result.mean(), result.diagnostics()
@@ -491,12 +579,37 @@ def test_csep_ascii_keeps_empty_catalogues_at_both_ends(tmp_path: Path) -> None:
     assert whole.table is not None
     mine = whole.table.take(whole.table.catalog < n)
     rows = np.concatenate([c.catalog for c in read if c.event_count])
-    assert rows["longitude"] == pytest.approx(mine.longitude, abs=1e-6)
-    assert rows["latitude"] == pytest.approx(mine.latitude, abs=1e-6)
-    assert rows["magnitude"] == pytest.approx(mine.magnitude, abs=1e-4)
+    for name in ("longitude", "latitude", "magnitude"):
+        assert np.array_equal(rows[name], getattr(mine, name)), name
     start = problem.issue_time.timestamp() * 1000.0
     assert rows["origin_time"] - start == pytest.approx(mine.time_days * 86_400e3, abs=1.0)
     assert rows["origin_time"].min() >= start
+
+
+def test_the_written_file_bins_as_the_sparse_counts_do(
+    active: sim.ContinuationProblem, tmp_path: Path
+) -> None:
+    """Magnitudes written to four decimals moved about 3 events in 10,000 up by one bin."""
+    result = _run(active, 1500, keep_events=True)
+    assert result.table is not None
+    path = tmp_path / "sim.csv"
+    write_csep_ascii([result], path)
+    text = np.genfromtxt(path, delimiter=",", skip_header=1, usecols=(0, 1, 2, 5))
+    text = text[np.isfinite(text[:, 0])]
+    assert len(text) == len(result.table) > 30_000
+    lattice, edges = active.lattice, active.magnitude_edges
+    cell = lattice.cell_indices(text[:, 0], text[:, 1])
+    bins = magnitude_bin_indices(text[:, 2], edges, active.magnitude_width)
+    assert np.array_equal(cell, result.table.cell)
+    assert np.array_equal(bins, result.table.magnitude_bin)
+    grid = np.zeros((lattice.n_cells, len(edges)))
+    scored = (cell >= 0) & (bins >= 0)
+    np.add.at(grid, (cell[scored], bins[scored]), 1.0)
+    assert np.array_equal(grid / 1500, result.expected_counts())
+    # What was wrong before, on these very events.
+    rounded = magnitude_bin_indices(np.round(text[:, 2], 4), edges, active.magnitude_width)
+    assert (rounded > bins).any()
+    assert not (rounded < bins).any()
 
 
 def test_a_run_of_only_empty_catalogues_round_trips(tmp_path: Path) -> None:

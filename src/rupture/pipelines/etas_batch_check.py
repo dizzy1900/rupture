@@ -245,6 +245,23 @@ def _uniform_weight() -> sim.ContinuationProblem:
 
 
 @cache
+def _short_taper() -> sim.ContinuationProblem:
+    """A taper of five days in a window of thirty.
+
+    With the fitted values, thousands of days, the taper between a simulated parent and its child
+    is 1 to within a per cent or so, and no sample above can tell where it is measured from. Here
+    a taper measured from the issue instant, not from the parent, loses offspring in the later
+    two thirds of the window by a factor.
+    """
+    law = replace(_law(4.3, 8.5, **STRIKE_SLIP), omega=0.2, tau=5.0)
+    law = replace(law, k0=law.k0 * 0.45 / law.branching_in_window(30.0))
+    src = _history(
+        law, 200, (0.5, 10_000.0), (36, 39, 36, 40), extra=((0.5, 37.2, 37.0, 7.8, 1.0),)
+    )
+    return _problem(law, src, 30.0, FIVE_SIDED)
+
+
+@cache
 def _northern() -> sim.ContinuationProblem:
     law = _law(4.3, 7.0, **STRIKE_SLIP)
     law = replace(law, d=5.0, k0=law.k0 * (5.0 / law.d) ** law.rho)  # narrower, as productive
@@ -456,6 +473,42 @@ def _uniform_per_area(problem: sim.ContinuationProblem) -> dict[str, Any]:
     return {"_BatchRun._uniform_place": place}
 
 
+def _taper_from_issue(_: sim.ContinuationProblem) -> dict[str, Any]:
+    original = sim._BatchRun._child_proposals
+
+    def child_proposals(self: sim._BatchRun, rows: Any, row: Any, ordinal: Any) -> Any:
+        event, time_days, _ = original(self, rows, row, ordinal)
+        ids = self.ids[rows.batch[row]]
+        _, v = self.stream.uniforms(ids, event, sim._TAG_ATTRIBUTE, sim._DELAY)
+        return event, time_days, np.asarray(v < sim._keep_probability(self.law, time_days))
+
+    return {"_BatchRun._child_proposals": child_proposals}
+
+
+def _siblings_together(observed: bool) -> Patches:
+    """Every child of one parent lands where the first of them does."""
+
+    def build(_: sim.ContinuationProblem) -> dict[str, Any]:
+        original = sim._BatchRun._settle
+
+        def settle(self: sim._BatchRun, new: Any) -> Any:
+            mine = new.parent_source >= 0 if observed else new.generation > 1
+            child = np.flatnonzero(mine)
+            if child.size:
+                parent = (new.parent_source if observed else new.parent_event)[child]
+                family = np.stack([new.batch[child].astype(np.uint64), parent.astype(np.uint64)])
+                _, first, member = np.unique(family, axis=1, return_index=True, return_inverse=True)
+                source = child[first][member.reshape(-1)]
+                latitude, longitude = new.latitude.copy(), new.longitude.copy()
+                latitude[child], longitude[child] = new.latitude[source], new.longitude[source]
+                new = replace(new, latitude=latitude, longitude=longitude)
+            return original(self, new)
+
+        return {"_BatchRun._settle": settle}
+
+    return build
+
+
 MUTANTS: dict[str, Mutant] = {
     "M1": Mutant("no taper", "zero", _relaw(tau=lambda law: 1e12)),
     "M2": Mutant("degrees at the region's central latitude", "places", patches=_central_latitude),
@@ -505,6 +558,19 @@ MUTANTS: dict[str, Mutant] = {
         "productivity from the binned magnitude",
         "offspring",
         patches=_wrap_offspring(lambda f, p, law, m, left: f(law, _binned(m, law.m0), left)),
+    ),
+    "M17": Mutant(
+        "taper measured from the issue, not from the parent", "taper", patches=_taper_from_issue
+    ),
+    "M18": Mutant(
+        "offspring of one simulated event share a place",
+        "siblings",
+        patches=_siblings_together(observed=False),
+    ),
+    "M19": Mutant(
+        "offspring of one observed source share a place",
+        "siblings",
+        patches=_siblings_together(observed=True),
     ),
 }
 
@@ -701,15 +767,88 @@ def check_delays(seed: int, mutant: Mutant | None, scale: float) -> list[Asserti
         ]
         u = _delay_uniforms(law, age + np.concatenate(times), age, age + days)
         out.append(_ks(f"omega={omega} tau={tau} age={age} days={days}", u))
-    problem, law = _sequence(), _sequence().law
+    out.append(_later_delays(_sequence(), int(70_000 * scale), seed, mutant))
+    return out
+
+
+def _later_delays(
+    problem: sim.ContinuationProblem, n: int, seed: int, mutant: Mutant | None
+) -> Assertion:
     pooled = []
-    for result in _simulate(problem, int(70_000 * scale), seed, mutant):
+    for result in _simulate(problem, n, seed, mutant):
         table, parent, child = _pairs(result)
         start = table.time_days[parent]
-        pooled.append(
-            _delay_uniforms(law, table.time_days[child] - start, 0.0, problem.horizon_days - start)
+        delay = table.time_days[child] - start
+        pooled.append(_delay_uniforms(problem.law, delay, 0.0, problem.horizon_days - start))
+    return _ks("delays from simulated parents", np.concatenate(pooled))
+
+
+def check_taper(seed: int, mutant: Mutant | None, scale: float) -> list[Assertion]:
+    """Offspring numbers and delays from simulated parents where the taper matters.
+
+    The numbers are what can see its origin: an exponential taper measured from anywhere else has
+    the same shape after the parent, so the delays of the offspring that remain are unchanged.
+    """
+    problem = _short_taper()
+    return [
+        *_offspring(problem, int(3_000_000 * scale), seed, mutant),
+        _later_delays(problem, int(15_000 * scale), seed, mutant),
+    ]
+
+
+def _sibling_pairs(family: npt.NDArray[Any], event_id: sim.WordArray) -> tuple[IntArray, IntArray]:
+    """Disjoint pairs of rows with the same ``family``.
+
+    Paired in order of identity, which is a random word: in order of time the delays of a pair
+    would be ordered, and so related, in a correct simulator too.
+    """
+    order = np.lexsort((event_id, family))
+    f = family[order]
+    start = np.concatenate([[True], f[1:] != f[:-1]])
+    rank = np.arange(f.size) - np.flatnonzero(start)[np.cumsum(start) - 1]
+    first = np.flatnonzero((rank[:-1] % 2 == 0) & ~start[1:])
+    return order[first], order[first + 1]
+
+
+def check_siblings(seed: int, mutant: Mutant | None, scale: float) -> list[Assertion]:
+    """Two offspring of one parent take their delays, distances, azimuths and magnitudes apart."""
+    problem = _northern()
+    law, src, days = problem.law, problem.sources, problem.horizon_days
+    families: dict[str, list[FloatArray]] = {"a source": [], "a simulated event": []}
+    for result in _simulate(problem, int(40_000 * scale), seed, mutant):
+        table, parent, child = _pairs(result)
+        start = table.time_days[parent]
+        r, azimuth = _offsets(table, parent, child)
+        columns = [
+            _delay_uniforms(law, table.time_days[child] - start, 0.0, days - start),
+            _radius_uniforms(law, r, table.magnitude[parent]),
+            azimuth,
+            _magnitude_uniforms(law, table.magnitude[child]),
+        ]
+        a, b = _sibling_pairs(parent, table.event_id[child])
+        families["a simulated event"].append(np.array([c[i] for c in columns for i in (a, b)]))
+        born = np.flatnonzero(table.parent_source >= 0)
+        j, t = table.parent_source[born], table.time_days[born]
+        r, azimuth = _offsets_from(
+            src.latitude[j], src.longitude[j], table.latitude[born], table.longitude[born]
         )
-    out.append(_ks("delays from simulated parents", np.concatenate(pooled)))
+        columns = [
+            _delay_uniforms(law, src.age_days[j] + t, src.age_days[j], src.age_days[j] + days),
+            _radius_uniforms(law, r, src.magnitude[j]),
+            azimuth,
+            _magnitude_uniforms(law, table.magnitude[born]),
+        ]
+        a, b = _sibling_pairs(table.catalog[born] * len(src) + j, table.event_id[born])
+        families["a source"].append(np.array([c[i] for c in columns for i in (a, b)]))
+    out = []
+    for name, parts in families.items():
+        t0, t1, r0, r1, az0, az1, m0, m1 = np.concatenate(parts, axis=1)
+        out += [
+            _rank_correlation(f"delays of two offspring of {name}", t0, t1),
+            _rank_correlation(f"distances of two offspring of {name}", r0, r1),
+            _ks(f"azimuths between two offspring of {name}", (az0 - az1) % 1.0),
+            _rank_correlation(f"magnitudes of two offspring of {name}", m0, m1),
+        ]
     return out
 
 
@@ -955,7 +1094,9 @@ CHECKS: dict[str, Check] = {
     "offspring": check_offspring,
     "weighted_offspring": check_weighted_offspring,
     "delays": check_delays,
+    "taper": check_taper,
     "places": check_places,
+    "siblings": check_siblings,
     "magnitudes": check_magnitudes,
     "absent": check_absent,
     "background": check_background,
@@ -1054,7 +1195,10 @@ SCENARIOS: dict[str, Scenario] = {
     "weighted": Scenario(_weighted, 1600, 2),
     "narrow": Scenario(_narrow, 2000, 2, "lattice"),
     "background": Scenario(_background_only, 2000, 1),
+    "short_taper": Scenario(_short_taper, 2000, 2),
 }
+# The place of a scenario here fixes its package seed. Append only.
+PACKAGE_STREAMS = ("quiet", "active", "weighted", "narrow", "background", "real", "short_taper")
 REAL = Scenario(lambda: real_problem(Path.cwd()), 1600, 2)
 
 
@@ -1275,7 +1419,7 @@ def _generations(reference: Columns, sample: Columns) -> list[Assertion]:
     ]
 
 
-REFERENCE_CATALOGS = {"active": 200_000, "narrow": 500_000}
+REFERENCE_CATALOGS = {"active": 200_000, "narrow": 500_000, "short_taper": 200_000}
 
 
 def reference_sample(name: str, problem: sim.ContinuationProblem) -> Columns:
@@ -1466,9 +1610,8 @@ def _dispatch(args: argparse.Namespace) -> bool:
         return _collect(out, args.json)
     case = scenario(args.name, args.root)
     problem = case.problem()
-    names = [*SCENARIOS, "real"]
     if args.command == "package":
-        seed = PACKAGE_SEED + 1000 * (names.index(args.name) + 1) + args.part
+        seed = PACKAGE_SEED + 1000 * (PACKAGE_STREAMS.index(args.name) + 1) + args.part
         size = case.continuations // case.parts
         events = package_sample(problem, size, seed)
         out.mkdir(parents=True, exist_ok=True)
