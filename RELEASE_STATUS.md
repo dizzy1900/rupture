@@ -291,6 +291,11 @@ Replacements are drafted and **not registered**. They pool only windows issued a
 mainshock, distinguish "no effect" from "could not tell", and need ETAS expected rates computed
 without simulation, which does not exist in this tree yet.
 
+The command compares a registration's arm, region, horizon, minimum magnitude and first issue time
+with what it runs. **It does not compare the fit cutoff, the number of windows, Mc, the auxiliary
+years, the simulation count or the seeds**, which a registration states in prose only. The report
+records them all.
+
 ### What the repository does not hold
 
 ADR-0072's figures for California and for the random sample were measured on two files that are **not
@@ -797,8 +802,8 @@ The scientific gaps, unchanged by the re-aim:
 - ~~**The adapter-independence contract names five of ten families; `reporting` has no contract.**~~
   **Closed 2026-09-27** (ADR-0071): the independence contract lists every `adapters.*` package on
   disk, a unit test fails if a new family arrives unlisted, and `rupture.reporting` may import
-  only `domain`. Code shared across families lives in two declared leaves, `rupture.adapters._http`
-  and `rupture.adapters.fixtures`, which a contract forbids from importing any family, and a test
+  only `domain`. Code shared across families lives in three declared leaves, `rupture.adapters._http`,
+  `rupture.adapters._files` and `rupture.adapters.fixtures`, which a contract forbids from importing any family, and a test
   fails if another top-level adapter module appears undeclared (ADR-0071 amendment). **Six cross-family adapter imports are grandfathered by name** —
   `groundmotion.openquake_scenario` and `groundmotion.openquake_event_based` into
   `hazard.job_builder` and `hazard.openquake_docker`, and `cascade.chamoli` into
