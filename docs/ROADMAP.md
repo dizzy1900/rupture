@@ -504,6 +504,11 @@ detectability harness proceeds.
 **Horizon.** 3–12 months, conditional on recruiting a geodesist. Without one, this track does not
 start; see below.
 
+**Status, 2026-12-24.** The adjudication has not started. A first version of the detectability
+harness exists (`rupture.geodesy`, ADR-0076 proposed, [DETECTABILITY.md](DETECTABILITY.md)):
+injection–recovery on real NGL noise for one hypothetical fault, not pre-registered and not reviewed
+by a geodesist. It has no learned denoiser and does not stack earthquakes.
+
 **Who can work on it.** Path B, specifically a geodesist, and this is the scarcest profile in the
 project. The review recommends recruiting deliberately, ideally by co-authoring with participants
 from both sides of the dispute — which is also the strongest available guarantee that the protocol

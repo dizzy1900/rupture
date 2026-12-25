@@ -57,6 +57,9 @@ is the quantile of those values at the declared false-positive rate, per origin,
 - Neighbouring windows overlap, so the number of origins is not a sample size. Each result carries
   its number of non-overlapping windows. A declared rate that the calibration span cannot resolve
   is refused, and intervals resample blocks at least one window long.
+- If the evaluation span's own noise crosses the threshold often enough to reach the target power,
+  the result is refused (`ThresholdDoesNotTransferError`). "Not reached" is only ever the opposite
+  case: no moment, however large, would have been detected often enough.
 - A white-noise threshold is computed as a labelled contrast and never used.
 
 Because the statistic is linear in the data, the moment that would just have been detected at each
@@ -146,10 +149,9 @@ Station counts and deliberately wrong templates, zero lead, 10-day ramp:
 
 **Five-minute positions**, 48-hour window, calibrated on the first half of 2018, measured on the
 second (about 90 independent windows each; one origin every 3 hours; 12 stations). Leads in hours.
-The spacing of origins was first set to 30 minutes and was changed to 3 hours to cut compute, after
-a run had been stopped and, by the builder's account, before it had written any output. The settings
-and the results were first committed together, so the history cannot confirm that order. Neither arm
-is pre-registered.
+The spacing of origins was changed from 30 minutes to 3 hours to cut compute, after a run had been
+stopped. The settings and the results were first committed together, so the history cannot show which
+came first. Neither arm is pre-registered.
 
 Ramp starting 6 hours before the origin:
 
@@ -186,7 +188,9 @@ Station counts and deliberately wrong templates, zero lead, 6-hour ramp:
 | all stations; template patch 20 km north and 5 km deeper | 6.21 [6.17, 6.25]<br>3.1 %, 0.19 m | 6.17 |
 
 All rows, detection curves, station distances, false-positive intervals and source checksums are in
-`reports/detectability/demo-wasatch-daily.json` and `demo-wasatch-five-minute.json`.
+`reports/detectability/demo-wasatch-daily.json` and `demo-wasatch-five-minute.json`. The five-minute
+stations take their coordinates from the daily files, whose checksums are in the daily evidence only;
+runs from demonstration version 1.2.0 on list them in both.
 
 ### What the demonstration shows, and what it does not
 

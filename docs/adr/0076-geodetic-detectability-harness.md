@@ -22,7 +22,8 @@ origins under a 90-day window are counted as independent.
 
 ## Decision
 
-1. **A new package, `rupture.geodesy`,** importing numpy, scipy and `rupture.domain` only.
+1. **A new package, `rupture.geodesy`,** importing numpy, scipy and `rupture.domain` only. An
+   import-linter contract enforces it.
 2. **The forward model is Okada (1985)**, implemented from the paper and tested against its Table 2.
 3. **The detector is linear in the data at a fixed pattern of gaps.** Detrending, common-mode
    removal, ramp fitting and stacking are all linear, so the response to an injected moment is
@@ -37,7 +38,8 @@ origins under a 90-day window are counted as independent.
    non-overlapping windows is required.
 7. **The result is the minimum detectable moment at 80 % power, with a moving-block bootstrap
    interval** that resamples both spans, so the uncertainty of the threshold is included. `None` is
-   returned when no moment reaches the target power.
+   returned when no moment reaches the target power. The opposite case, an evaluation span whose
+   noise alone reaches it, is refused: the threshold does not transfer and there is no result.
 8. **Demonstrations use invented faults and quiet years** and say so in their output. No earthquake
    origin time enters the harness until a pre-registration (ADR-0056) says which and why.
 
@@ -60,7 +62,7 @@ origins under a 90-day window are counted as independent.
 - The thresholds are those of this detector with a known fault and a known ramp. They are neither a
   lower bound for all detectors nor what a blind search would achieve.
 - NGL's products are covered by CC BY 4.0 through the NBMG data policy, which its disclaimer page
-  links. ADR-0067 recorded "no SPDX" from the homepage alone; that note should be revisited.
+  links. ADR-0067 had recorded "no SPDX" from the homepage alone and is amended with this ADR.
 
 ## Alternatives considered
 

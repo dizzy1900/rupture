@@ -251,6 +251,7 @@ src/rupture/
   pipelines/        build_catalog · fit_etas · run_forecast · evaluate
   risk/             ground motion → damage → loss → avoided loss (F2)
   cascade/          earthquake-triggered ground failure and slope exposure (F3)
+  geodesy/          how small a slow slip a GNSS network could have detected (docs/DETECTABILITY.md)
   models/           challenger forecast models and the ensemble
   services/         operational products (the aftershock forecast service)
   validation/       the make validate-* gates (eleven, listed in validation/registry.py)
