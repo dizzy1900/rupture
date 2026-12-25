@@ -17,7 +17,7 @@ import pandas as pd
 import pytest
 from etas import inversion as etas_inversion
 from etas import simulation as etas_sim
-from scipy import integrate, stats
+from scipy import integrate, interpolate, special, stats
 from shapely.geometry import Point, Polygon
 
 from rupture.adapters.forecasting import etas_expected as ee
@@ -306,6 +306,26 @@ def test_progeny_matches_its_closed_form_laplace_transform(n: float) -> None:
     assert transform == pytest.approx(closed, rel=2e-5)
 
 
+@pytest.mark.parametrize("n", [0.9, 1.6])
+def test_source_weights_against_closed_forms(n: float) -> None:
+    """The factor every later generation of the observed history carries, with and without tilt."""
+    ages = np.array([1e-4, 0.02, 1.0, 40.0])
+    horizon = 7.0
+    # exponential kernel: int g(age + L - t) (M(t) - 1) dt = exp(-age / tau) (D(L) - n G(L)) / n
+    mean_delay = 2.0
+    solver = ee._TimeSolver.build(exponential_kernel(n, mean_delay), horizon, 48)
+    descendants = n * math.expm1((n - 1.0) * horizon / mean_delay) / (n - 1.0)
+    later = (descendants + n * math.expm1(-horizon / mean_delay)) / n
+    value = solver.source_weights(ages) @ solver.descendants(np.array([n]))[:, 0]
+    assert value == pytest.approx(np.exp(-ages / mean_delay) * later, rel=1e-4)
+    # Omori kernel: integrated against exp(-tilt t), whose tilt is the growth rate or 0, the
+    # weights hold int g(age + L - t) dt = G(age + L) - G(age)
+    law = ee.TriggeringLaw.from_fit(synthetic_parameters(n=n), m_ref=M_REF, delta_m=DELTA_M)
+    solver = ee._TimeSolver.build(law, horizon, 192)
+    held = solver.source_weights(ages) @ np.exp(-solver.tilt * solver.mesh)
+    assert held == pytest.approx(law.survival(ages) - law.survival(ages + horizon), rel=1e-4)
+
+
 def test_second_generation_against_direct_quadrature() -> None:
     law = ee.TriggeringLaw.from_fit(synthetic_parameters(n=0.9), m_ref=M_REF, delta_m=DELTA_M)
     horizon = 7.0
@@ -457,6 +477,132 @@ def test_the_cell_centre_value_is_not_the_cell_integral() -> None:
     assert centre / integral > 4.0
 
 
+# ------------------------------------------------------------------ space, by a second route
+def published_parameters(name: str) -> tuple[dict[str, float], float]:
+    """A published kernel and its reference magnitude (docs/ETAS_BASELINE.md, rounded table)."""
+    keys = ("log10_mu", "log10_k0", "a", "log10_c", "omega", "log10_tau", "log10_d")
+    keys += ("gamma", "rho", "beta")
+    table = {
+        "nepal": "-7.1428 1.5137 2.4577 -2.4902 -0.0029 3.5733 2.1779 0.7240 1.5855 2.3549",
+        "turkiye": "-7.1908 0.2515 2.2663 -2.3516 -0.0687 3.7436 1.7503 0.4475 1.3948 2.0895",
+        "california": "-6.4601 -2.4114 1.8227 -2.8084 -0.0481 3.7316 -0.4531 1.5036 0.6419 2.1374",
+    }
+    values = [float(v) for v in table[name].split()]
+    return dict(zip(keys, values, strict=True)), {"nepal": 4.4, "turkiye": 4.3}.get(name, 2.7)
+
+
+def gauss(edges: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Sixteen-point Gauss-Legendre nodes and weights on consecutive panels."""
+    nodes, weights = np.polynomial.legendre.leggauss(16)
+    width = np.diff(edges)[:, None]
+    points = edges[:-1, None] + (nodes + 1.0) / 2.0 * width
+    return points.ravel(), (weights / 2.0 * width).ravel()
+
+
+def step_characteristic(xi: np.ndarray, width: np.ndarray | float, rho: float) -> np.ndarray:
+    """Characteristic function of one displacement at spatial frequency ``xi`` (1 / km)."""
+    w = np.clip(xi * np.sqrt(width), 1e-12, 650.0)
+    out: np.ndarray = 2.0 / special.gamma(rho) * (w / 2.0) ** rho * special.kv(rho, w)
+    return out
+
+
+def split_panels(origin: float, centre: float, scale: float, n: int) -> list[np.ndarray]:
+    """Panel edges (km from the source) of ``n`` cells of 0.1 degrees, graded toward the source."""
+    grade = np.array([0.0, 0.02, 0.1, 0.35, 1.0])
+    edges = (origin + 0.1 * np.arange(n + 1) - centre) * scale
+    out: list[np.ndarray] = []
+    for lo, hi in itertools.pairwise(edges):
+        cuts = [lo, 0.0, hi] if lo < 0.0 < hi else [lo, hi]
+        parts = [
+            u + (v - u) * grade if abs(u) < abs(v) else v - (v - u) * grade[::-1]
+            for u, v in itertools.pairwise(cuts)
+        ]
+        out.append(np.unique(np.concatenate(parts)))
+    return out
+
+
+@pytest.mark.parametrize("below_beta", [None, 0.02])
+@pytest.mark.parametrize("name", ["nepal", "turkiye", "california"])
+def test_later_generations_against_a_real_frequency_inversion(
+    name: str, below_beta: float | None
+) -> None:
+    """Published kernels, one SYNTHETIC source: every later generation, cell by cell, no draws.
+
+    The module inverts a Laplace transform on a complex contour. Here the characteristic function
+    of the same cascade is formed at real frequencies with its own magnitude quadrature, inverted
+    by a Hankel transform and integrated over each cell. The time solution, the source weights, the
+    law's constants and the km per degree are the module's own, so an error in one of those is
+    invisible here; each has its own test above. With ``alpha = beta - 0.02`` the branching ratio is
+    kept at its published value; the magnitude integral then reaches widths that overflow.
+    """
+    par, m_ref = published_parameters(name)
+    published = ee.TriggeringLaw.from_fit(par, m_ref=m_ref, delta_m=DELTA_M)
+    if below_beta is not None:
+        par["a"] = par["beta"] - below_beta + par["rho"] * par["gamma"]
+        moved = ee.TriggeringLaw.from_fit(par, m_ref=m_ref, delta_m=DELTA_M)
+        par["log10_k0"] += math.log10(published.branching_ratio / moved.branching_ratio)
+    law = ee.TriggeringLaw.from_fit(par, m_ref=m_ref, delta_m=DELTA_M)
+    assert law.branching_ratio == pytest.approx(published.branching_ratio)
+
+    n, age, horizon_days = 8, 1.0, 30.0
+    lat, magnitude = {"nepal": (27.73, 5.5), "turkiye": (37.73, 6.0)}.get(name, (36.2, 4.5))
+    lon, lon0, lat0 = 30.0, 30.0 - 0.437, lat - 0.363
+    result = ee.expected_triggered_counts(
+        par,
+        ee.SourceTable.from_columns([ISSUE - timedelta(days=age)], [lon], [lat], [magnitude]),
+        rectangle(lon0, lat0, n, n)[0],
+        ISSUE,
+        timedelta(days=horizon_days),
+        m_ref=m_ref,
+        delta_m=DELTA_M,
+    )
+
+    scale_x, scale_y = float(ee.km_per_degree_lon(lat)), ee.KM_PER_DEGREE_LAT
+    reach, unit = 1.05 * 0.1 * n * math.hypot(scale_x, scale_y), math.sqrt(law.d)
+    excess = magnitude - law.m0
+    source_width = float(law.width(excess))
+    xi, weight = gauss(
+        np.concatenate(
+            [
+                [0.0],
+                np.geomspace(1e-9, 2.0 / reach, 50),
+                np.arange(2.0 / reach, 38.0 / math.sqrt(source_width) + 6.0 / reach, 6.0 / reach)[
+                    1:
+                ],
+            ]
+        )
+    )
+    delta = law.beta - law.alpha
+    top = min(36.0 / delta, 2.0 * math.log(650.0 / (1e-9 * unit)) / law.gamma)
+    x, x_weight = gauss(np.linspace(0.0, top, int(top / 0.25) + 1))
+    x_weight = x_weight * law.kappa0 * law.beta * np.exp(-delta * x)
+    widths = law.d * np.exp(law.gamma * x)
+    blocks = np.array_split(xi[:, None], 40)
+    z = np.concatenate([step_characteristic(q, widths, law.rho) @ x_weight for q in blocks])
+    solver = ee._TimeSolver.build(law, horizon_days, 48)
+    in_time = solver.source_weights(np.array([age]))[0] @ solver.descendants(z)
+    transform = float(law.productivity(excess)) * in_time
+    transform = transform * step_characteristic(xi, source_width, law.rho)
+    grid = np.linspace(0.0, math.log1p(reach / (0.15 * unit)), 300)
+    density = np.array(
+        [
+            np.sum(xi * special.j0(xi * r) * transform * weight) / (2.0 * math.pi)
+            for r in 0.15 * unit * np.expm1(grid)
+        ]
+    )
+    log_density = interpolate.CubicSpline(grid, np.log(density))
+    columns = [gauss(e) for e in split_panels(lon0, lon, scale_x, n)]
+    rows = [gauss(e) for e in split_panels(lat0, lat, scale_y, n)]
+    reference = np.array(
+        [
+            wy @ np.exp(log_density(np.log1p(np.hypot(px, py[:, None]) / (0.15 * unit)))) @ wx
+            for py, wy in rows
+            for px, wx in columns
+        ]
+    )
+    assert np.abs(result.later_generations / reference - 1.0).max() < 1e-4
+
+
 # ------------------------------------------------------------------ the whole calculation
 def six_source_problem(
     par: dict[str, float], horizon_days: float, *, m_max: float | None = None, **kwargs: object
@@ -499,6 +645,8 @@ def test_result_is_deterministic_and_refinement_is_small(
     assert diag.time_relative_error < 1e-5
     parts = result.first_generation + result.later_generations + result.background_descendants
     assert np.array_equal(result.triggered, parts)
+    # the approximation that no refinement sees travels with every result
+    assert diag.as_dict()["not_covered_by_rtol"] == ee.FROZEN_EAST_WEST_SCALE
     # nothing is lost or created: the lattice holds less than the whole plane does
     lattice_total = float(result.triggered.sum())
     assert lattice_total < diag.plane_total_history + diag.plane_total_background
@@ -672,6 +820,64 @@ def test_kernel_branches_that_were_not_derived_are_refused() -> None:
     for change in ({"omega": 0.1}, {"omega": 0.0}, {"log10_tau": math.inf}):
         with pytest.raises(ee.UnsupportedKernelError):
             ee.TriggeringLaw.from_fit({**par, **change}, m_ref=M_REF, delta_m=DELTA_M)
+
+
+def test_an_unknown_parameter_is_refused_and_never_becomes_zero_events() -> None:
+    lattice, _, _ = rectangle(30.0, 36.0, 3, 3)
+    table = ee.SourceTable.from_frame(source_frame(SIX_SOURCES[:1]))
+    par = synthetic_parameters(n=0.9)
+    with pytest.raises(ee.ExpectedRateError, match="finite"):
+        ee.expected_triggered_counts(
+            par, table, lattice, ISSUE, timedelta(days=1), m_ref=math.nan, delta_m=DELTA_M
+        )
+    for key in ("a", "gamma", "omega", "beta", "rho", "log10_mu", "log10_k0", "log10_c", "log10_d"):
+        with pytest.raises(ee.ExpectedRateError):
+            ee.TriggeringLaw.from_fit({**par, key: math.nan}, m_ref=M_REF, delta_m=DELTA_M)
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf])
+@pytest.mark.parametrize("part", ["history", "background"])
+def test_a_non_finite_result_is_never_returned(
+    monkeypatch: pytest.MonkeyPatch, bad: float, part: str
+) -> None:
+    """One bad contour value, tolerance off: refused on the first call and from the caches."""
+    lattice, background, _ = rectangle(30.0, 36.0, 3, 3)
+    table = ee.SourceTable.from_frame(source_frame(SIX_SOURCES[:1]))
+    if part == "background":
+        table = ee.SourceTable.from_columns([], [], [], [])
+    original = ee._branching_transform
+
+    def spoiled(law: ee.TriggeringLaw, p: np.ndarray) -> np.ndarray:
+        out = original(law, p)
+        if out.size > 100:  # the contour, not the self-check's few points
+            out.flat[out.size // 2] = bad
+        return out
+
+    def clear() -> None:
+        ee._tables.cache_clear()
+        ee._background_part.cache_clear()
+
+    clear()
+    monkeypatch.setattr(ee, "_branching_transform", spoiled)
+    try:
+        for _ in range(2):
+            with (
+                np.errstate(all="ignore"),
+                pytest.raises(ee.NonFiniteResultError, match="nothing is returned"),
+            ):
+                ee.expected_triggered_counts(
+                    synthetic_parameters(n=0.9),
+                    table,
+                    lattice,
+                    ISSUE,
+                    timedelta(days=1),
+                    m_ref=M_REF,
+                    delta_m=DELTA_M,
+                    background=background if part == "background" else None,
+                    rtol=None,
+                )
+    finally:
+        clear()
 
 
 def test_a_source_at_or_after_the_issue_time_is_leakage() -> None:
@@ -911,5 +1117,7 @@ def test_real_fixture_history_agrees_with_the_simulator(
     totals = grids.sum(axis=1)
     expected_total = float(result.triggered.sum())
     assert abs(float(student(totals, expected_total))) < 4.0
-    # the comparison has to be able to fail: its standard error is a small part of the total
-    assert float(totals.std(ddof=1) / math.sqrt(len(totals))) < 0.05 * expected_total
+    # The comparison has to be able to fail: with this standard error, 4 of them are 6 % of the
+    # total, and the later generations alone are 21 % of it.
+    assert float(totals.std(ddof=1) / math.sqrt(len(totals))) < 0.015 * expected_total
+    assert float(result.later_generations.sum()) > 0.15 * expected_total

@@ -4,7 +4,9 @@
 - **Date:** 2026-12-24 (UTC)
 - **Extends:** [ADR-0018](0018-etas-issuance-without-refit.md) (issuance: the triggered component
   is the mean over stochastic continuations)
-- **Related:** ADR-0073 (ETAS-I issuance; on its own branch, not yet on `main`),
+- **Related:** [ADR-0073](0073-etas-i-issuance-and-likelihood.md) (ETAS-I issuance),
+  [ADR-0080](0080-magnitude-tail-declared-corner.md) (tapered magnitude tail; **not supported
+  here**, see "Not done"),
   [ADR-0065](0065-block-bootstrap-intervals.md) (intervals),
   [ADR-0046](0046-etas-log-likelihood.md), [ADR-0066](0066-etas-i.md)
 - **Code:** `src/rupture/adapters/forecasting/etas_expected.py`,
@@ -150,8 +152,8 @@ question was settled from the package source or by a numerical experiment.
 | Point | Derivation A | Derivation B | Settled by | Outcome |
 |---|---|---|---|---|
 | Summing generations | Laplace transform in the variance, Talbot inversion, no cut-off | generation series cut off by a bound, variances summed by a quadrature operator | both run on the same problems: four synthetic ones and 26 real issue times | they agree on the observed sources' cascades: largest relative cell difference 1.7e-5 (synthetic), 1.8e-5 (Türkiye), 1.4e-5 (Nepal), in line with B's own stated quadrature error. (The background part differs for the reason given under "Background parents".) The module uses A's method: it has no generation cut-off and treats `n > 1` like any other value |
-| Supercritical fits | "nothing changes in the algorithm" on a log-time mesh | the mesh must resolve the growth; an unrefined one did not converge | the as-of fit's parameters, 30 days | **B is right.** A's mesh gives `M(30 d)` = −1.4e32, 3.1e30, 4.1e27 at 24, 48, 96 nodes per e-fold where the converged value is 6.065e26. The module caps the step at `1/(nodes × growth)` and solves for `exp(−st)·D`, which levels off: 6.06435e26 and 6.06545e26 at 24 and 48. A's illustrative 3.6e15 (Türkiye's kernel, n = 3.9) was unconverged; the value is 9.515e14 |
-| The as-of fits | not computed | `M(30 d)` = 6.07e26 and 4.33e22; 3.39 and 3.32 with `m_max` 8.0 | the module | 6.065e26 and 4.329e22; 3.3928 and 3.3229. B's figures stand |
+| Supercritical fits | "nothing changes in the algorithm" on a log-time mesh | the mesh must resolve the growth; an unrefined one did not converge | the as-of fit's parameters, 30 days | **B is right.** A's mesh gives `M(30 d)` = −1.4e32, 3.1e30, 4.1e27 at 24, 48, 96 nodes per e-fold where the converged value is 6.065e26. The module caps the step at `1/(nodes × growth)` and solves for `exp(−st)·D`, which levels off: 6.06435e26 and 6.06545e26 at 24 and 48. A's illustrative 3.6e15 (Türkiye's kernel, n = 3.9) was unconverged; the value is 9.515e14, also with the growth limit bypassed |
+| The as-of fits | not computed | `M(30 d)` = 6.07e26 and 4.33e22; 3.39 and 3.32 with `m_max` 8.0 | the module | 6.065e26 and 4.329e22; 3.3928 and 3.3229. B's figures stand. The two large values were obtained with the module's growth limit bypassed: as shipped it refuses both fits without an `m_max`, because their means grow by more than 30 e-folds in 30 days |
 | `m_max` convention | n = 0.9218 at `m_max` 9.0 | 0.919 "with an upper edge of 9.0" | the adapter passes `m_max + δm/2` | both right for what each states: 0.9218 (bin centre 9.0) and 0.9191 (edge 9.0). The module takes the bin centre, as the adapter does |
 | km per degree of latitude | `2R·asin(sin 0.5°)` = "111.3195" | `Rπ/180` | arithmetic; the package's `haversine` | the same expression. With the package's `R = 6378.1` it is 111.3188; A's digits belong to `R = 6378.137`. The unit suite compares with the package's function to 1e-13 |
 | Size of the frozen east-west scale (below) | 0.47 % of a cell per 0.25° of shift, "not a bound" | 0.13 % (Türkiye) and 0.18 % (Nepal) of a second-generation cell | quadrature over the intermediate parent's latitude, rerun | B's is the right kind of number (an error, not a sensitivity) and is reproduced: see the table of approximations |
@@ -174,7 +176,9 @@ Exact, in the sense that no approximation is made beyond floating point:
 - the ETAS-I weights, `m_max`, the half-bin conventions and the split over magnitude bins.
 
 Approximate. Every row except the last two is a resolution setting, is refined by
-`Resolution.refined()`, and is therefore inside the per-cell error the function returns.
+`Resolution.refined()`, and is therefore inside the per-cell numerical error the function returns
+(`cell_error`). That is not the total error: the frozen east-west scale is outside it and is the
+larger of the two in many cells. Every result names it in `diagnostics.not_covered_by_rtol`.
 
 | What | Size, and how it was obtained |
 |---|---|
@@ -185,7 +189,7 @@ Approximate. Every row except the last two is a resolution setting, is refined b
 | Magnitude quadrature for `Z(p)`: 24-point Gauss–Legendre on panels of 0.5, stopped at `34.5/(β−α)` | measured against 48 points on panels of 0.125 on the whole contour: at most 1.6e-10 (γ = 1.5), 1e-15 (γ = 0.45) |
 | Polygon as strips, 32 per cell row | a sloping edge becomes a staircase. Measured against 128 strips on the real polygons with the published parameters: largest cell change 2.9e-5 (Türkiye), 8.6e-5 (Nepal). With a 0.6 km kernel (California's table parameters on the Türkiye polygon, a synthetic combination): 7.0e-5 at 32, 1.8e-5 at 64. East-west polygon edges are exact at any setting |
 | All of the above together | the function returns the per-cell change between the requested resolution and its refinement and refuses (`ToleranceError`) when the lattice total or the largest cell moved by more than `rtol` (1e-4). Measured on 26 real issue times: total 1.5e-5 to 2.3e-5 |
-| **Frozen east-west scale.** From the second generation on, east-west distances use the km-per-degree of the *observed ancestor's* latitude; the simulator uses each parent's own. The first generation is exact | **not a resolution setting and not covered by `rtol`.** Measured for the second generation of one source by quadrature over the intermediate parent's latitude, largest relative cell error on a 3.5° × 6° box: 0.128 % (Türkiye kernel, M7.8 at 37.7° N), 0.059 % (same, M4.3), 0.145 % (Nepal kernel, M7.8 at 27.7° N), 0.027 % and 0.007 % (California kernel, M6.0 and M3.0 at 36.2° N), **0.290 % at 60.2° N**; mean absolute error 0.001 % to 0.05 %; the box total moves by less than 1e-6. It grows as `tan(latitude)`. **Third and later generations were not measured.** The simulator comparisons below could not resolve an error this small |
+| **Frozen east-west scale.** From the second generation on, east-west distances use the km-per-degree of the *observed ancestor's* latitude; the simulator uses each parent's own. The first generation is exact | **not a resolution setting and not covered by `rtol`.** Measured for the second generation of one source by quadrature over the intermediate parent's latitude, largest relative cell error on a 3.5° × 6° box: 0.128 % (Türkiye kernel, M7.8 at 37.7° N), 0.059 % (same, M4.3), 0.145 % (Nepal kernel, M7.8 at 27.7° N), 0.027 % and 0.007 % (California kernel, M6.0 and M3.0 at 36.2° N), **0.290 % at 60.2° N**; mean absolute error 0.001 % to 0.05 %; the box total moves by less than 1e-6. It grows as `tan(latitude)`. **All later generations together, measured on 2026-12-25** (SYNTHETIC source one day old, 30 days, the same box): Fourier in longitude and convolution in latitude, every parent at its own scale, against the same scheme with the scale frozen. Largest relative cell error of the later generations: **0.262 %** (Türkiye, M7.8), 0.193 % (Türkiye, M4.3), 0.263 % (Nepal, M7.8), 0.036 % and 0.025 % (California, M6.0 and M3.0), **0.595 % at 60.2° N**; of the whole cell, first generation included: 0.225 %, 0.189 %, 0.147 %, 0.021 %, 0.022 % and 0.513 %; the average over expected events is 0.001 % to 0.042 %. So the whole cascade is about twice the second generation alone. The scheme's own second generation gives 0.128 %, 0.059 %, 0.144 %, 0.007 % (California M3.0) and 0.290 %, the figures above, but 0.017 % for California M6.0. A third calculation, in real space and written by the reviewer, also gives 0.017 %, so the earlier 0.027 % is superseded; a step too coarse in the parent's latitude would explain it, which was not confirmed. Towards the regions' northern limits it is larger: 0.295 % for Nepal's kernel at 30.5° N, and 0.305 % for Türkiye's at 42° N, beyond its region's 39.5° N. **Not measured for background parents, for many sources together or for other horizons.** The simulator comparisons below could not resolve an error this small |
 | Background parents share the simulator's law | none against the simulator, which also places them uniformly (ADR-0018). Its difference from the smoothed background law was not measured; switching is a model change the method supports by adding the smoothing variance |
 
 **What was wrong in the first version, and is recorded because it was found by measuring.**
@@ -304,7 +308,7 @@ The mean is not replaced by the median in a Poisson score: the median does not o
 
 ## Evidence
 
-Unit suite, 29 tests, offline, about 75 s (`tests/unit/forecasting/test_etas_expected.py`):
+Unit suite, 42 tests, offline, about two minutes in one process (`tests/unit/forecasting/test_etas_expected.py`):
 
 - **The package's definitions**: productivity against `expected_aftershocks`, the delay law
   against `upper_gamma_ext`, both distance scales against `haversine`, the branching ratio
@@ -333,6 +337,17 @@ Unit suite, 29 tests, offline, about 75 s (`tests/unit/forecasting/test_etas_exp
   - a scratch comparison against derivation A's own 1,731,500 saved continuations of the first
     problem: lattice total 7.19516 ± 0.00351 simulated, 7.19276 calculated (z = +0.68);
     χ² = 136.9 on 144 cells; without later generations χ² = 607,315.
+- **Space, by a second route** (synthetic source, the three published kernels, an 8 × 8 cell
+  lattice): the characteristic function of all later generations at real frequencies, with its own
+  magnitude quadrature, inverted by a Hankel transform. No random draws. Largest cell difference
+  1.3e-5; the test allows 1e-4.
+- **α just below β.** The same comparison at β − α = 0.02, with each kernel's published branching
+  ratio kept: largest cell difference 5e-6. The magnitude integral then reaches kernel widths
+  that overflow a float: the first version gave NaN at 7 of 160 sampled contour points (Nepal)
+  and 9 of 150 (California), and was finite but about a hundred times slower for Türkiye. The
+  transform is now formed from its logarithm and is zero beyond its reach; where the first
+  version was finite the two agree to 1.1e-14; any result that is still not finite raises `NonFiniteResultError`, whatever `rtol` is, and a
+  parameter or reference magnitude that is not finite is refused before anything is calculated.
 - **Convergence under refinement**, **ETAS-I weights** (weights of 1 are plain ETAS bit for bit;
   a weight acts linearly on its own source's whole cascade; a duplicated source is a weight of
   two), **refusals**, **no boundary** (a cell's value does not depend on which other cells
@@ -385,10 +400,13 @@ cost. No real California issue was run because California's fit and catalogue ar
 ## Not done
 
 - **No switch in `MizrahiETAS.forecast`.** `etas_mizrahi.py` is a shared file; the change is
-  described in the integration notes of this work and is about fifteen lines.
-- **Third and later generations of the frozen east-west scale were not measured**, and the
-  approximation was not removed. It can be: convolve later generations by FFT in longitude and
-  a dense matrix in latitude, since the kernel depends on the parent's latitude only. California
+  described in the integration notes of this work and is about fifteen lines. Two conditions bind it.
+  It takes `max_horizon_branching_ratio` from its caller, with no default that hides the choice
+  (decision 4). And it raises on a non-finite count: `forecast` today replaces non-finite cells
+  with zero just before it builds the grid, which would issue "no earthquakes" where the
+  calculation had failed.
+- **The frozen east-west scale was measured but not removed.** It can be: convolve later
+  generations by FFT in longitude and a dense matrix in latitude, since the kernel depends on the parent's latitude only. California
   spans 11° of latitude and should be checked this way before its numbers are published.
 - **The count distribution is not calculated.** Derivation B prototyped the probability
   generating function of the whole-plane count (a fixed-point solve on the same time mesh,
@@ -398,6 +416,8 @@ cost. No real California issue was run because California's fit and catalogue ar
 - **A 365-day horizon, latitudes above 45°, and a real issue with `m_max` set** were not run end
   to end against anything independent (the real Türkiye and Nepal windows were run with
   `m_max` 8.95, with nothing to compare them to).
-- **ETAS-I with real weights** was not run: the weights are tested on synthetic sources only,
-  and ADR-0073 is not on this branch.
+- **ETAS-I with real weights** was not run: the weights are tested on synthetic sources only.
+- **The tapered magnitude law of ADR-0080 is not supported.** Magnitudes here are exponential, or
+  exponential cut at `m_max`. A taper changes `n`, `Z(p)` and the magnitude bins together, so a
+  forecast that declares one must not use this calculation until all three are derived for it.
 - The smoothed background law for the parents of background descendants (a model change).

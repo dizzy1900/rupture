@@ -94,7 +94,9 @@ _MAX_REFINEMENTS = 3
 FROZEN_EAST_WEST_SCALE = (
     "frozen east-west scale: from the second generation on, east-west distances use the latitude "
     "of the observed ancestor (of the strip, for background parents), not of each parent; not in "
-    "cell_error and not covered by rtol; measured sizes in ADR-0077"
+    "cell_error and not covered by rtol; about 0.3 % of a cell's later generations "
+    "inside the Turkiye and Nepal regions and 0.6 % at 60 degrees of latitude, measured for single "
+    "sources (ADR-0077) and not for background parents"
 )
 
 
@@ -153,6 +155,10 @@ class TriggeringLaw:
                 "omega >= 0 and for tau = inf"
             )
             raise UnsupportedKernelError(msg)
+        unknown = [k for k, v in self.__dict__.items() if v is not None and not math.isfinite(v)]
+        if unknown:
+            msg = f"parameters must be finite: {unknown}; unknowns are refused, not guessed"
+            raise ExpectedRateError(msg)
         positive = {"c": self.c, "d": self.d, "rho": self.rho, "beta": self.beta, "k0": self.k0}
         bad = [name for name, value in positive.items() if not (value > 0.0)]
         if bad:
@@ -343,7 +349,7 @@ class TriggeringLaw:
         log_square = np.log(np.maximum(2.0 * np.abs(p_c), 1e-300)) + math.log(self.d)
         modulus = np.exp(np.clip((log_square + self.gamma * x) / 2.0, *_LOG_ARGUMENT_RANGE))
         w = modulus * np.exp(0.5j * np.angle(p_c))
-        near = w.real <= _BESSEL_CUT
+        near = ~(w.real > _BESSEL_CUT)  # a NaN stays in and propagates; it is not a zero
         w = w[near]
         out: ComplexArray = np.zeros(near.shape, dtype=np.complex128)
         out[near] = np.exp(
@@ -720,7 +726,7 @@ def mean_progeny(
 
 # ---------------------------------------------------------------------------- space
 def _branching_transform(law: TriggeringLaw, p: npt.NDArray[Any]) -> ComplexArray:
-    """``Z(p)``: the branching ratio seen at spatial frequency ``|xi|^2 = 2p``; ``Z(0) = n``."""
+    """``Z(p)``: the branching ratio seen at spatial frequency ``|xi|^2 = 2p``; ``n`` as p -> 0."""
     delta = law.beta - law.alpha
     upper = law.x_max
     if delta > 0.0:
