@@ -84,6 +84,29 @@ regions and loses the likelihood test in both; the Türkiye information gain is 
 because of the single window containing the 2023 Kahramanmaraş doublet, and is **-1.19** per event
 without it.
 
+> **Note, 2026-12-24 ([ADR-0082](../docs/adr/0082-inference-under-clustering.md), proposed).**
+>
+> - *Not promoted*: `stands`. This rests on the point estimates and on a missing region. It does not
+>   depend on any suspended interval.
+> - *"Fails both conditions in both evaluated regions"*: `verdict-suspended`. Verdict suspended, not
+>   reversed: it rested on a statistic whose error rate is not established here. Nothing in this
+>   note says the opposite holds (ADR-0082).
+> - *Nepal and Türkiye point gains, and -1.19 with one window left out*: `stands-as-description`.
+>   Describes this schedule. No inferential reading is attached (ADR-0082). The last is a
+>   sensitivity description, not a test.
+> - *Every interval in this card, block bootstrap included*: `interval-suspended`. Interval and
+>   p-value suspended: not shown to hold their nominal level on a schedule of this length and
+>   concentration. The point value describes this schedule. See ADR-0082; calibration test CAL-B
+>   decides. The block-bootstrap figures are a resampling range, not a confidence interval. Whether
+>   any interval holds its level on a schedule in which one window carries most of the targets is
+>   not yet tested.
+> - *Pass rates; "wins the spatial test"*: `stands-as-description`, `pending-reference`. To be
+>   examined against simulated reference sets (ADR-0082). This figure stays; a new result will be
+>   printed beside it. Poisson consistency tests (legacy; not a verdict). For a clustered model a
+>   Poisson test can reject a correct forecast and can pass a wrong one, so a pass rate is a
+>   description of this schedule. The Poisson spatial test does not separate a spatial misfit from
+>   clustering.
+
 **The fitted model is close to its climatological initialisation.** It does train — the scored fits
 improve their own untrained state's held-out negative log-likelihood by 11.1 % (`turkiye-eaf`) and
 3.7 % (`nepal-himalaya`) — but what it learns is close to a static spatial correction. Given a
@@ -95,6 +118,9 @@ refinement over smoothed seismicity and no useful time dependence.
 
 **Leaky ablation** (never a result): a fit that sees its own test windows buys +2.16 nats per event
 of apparent skill in `turkiye-eaf`, about six times the largest honest gain anywhere in this work.
+
+> **Note, 2026-12-24 (ADR-0082).** *The leaky ablation*: `stands-as-description`. Specific to this
+> schedule. The size of the leakage effect on another schedule is not estimated.
 
 ## Leakage controls
 

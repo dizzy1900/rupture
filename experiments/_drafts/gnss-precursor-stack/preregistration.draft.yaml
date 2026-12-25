@@ -1,0 +1,75 @@
+# UNREGISTERED DRAFT. Not a registration, not reviewed by a geodesist, and not to be run.
+# The gate ignores experiments/_drafts/. To register: resolve every "OPEN" below with a geodesist,
+# drop this header, and commit the file as experiments/<id>/preregistration.yaml BEFORE any
+# position from the 48 hours before a listed event is opened.
+# DO NOT RUN ON THE EARTHQUAKES THAT EXIST NOW: the null fails gate 2, no second solution that stops at
+# the origin has been named, and power for the published size at alpha 0.01 is 0.12 to 0.22, or 0.03 to
+# 0.11 with the safe-end threshold this file requires.
+# Reasons, power and the full protocol: docs/GNSS_PRECURSOR_PROTOCOL.md
+experiment_id: gnss-precursor-stack
+hypothesis: >
+  In the last 1 h 50 min before unseen Mw >= 7 earthquakes, five-minute GNSS positions show, on
+  average, an apparent moment projected on the catalogue hypocentre that reaches 3.9e18 N m (Mw 6.3)
+  at the origin time on a 1.27 h exponential, after a translation common to each network is fitted
+  jointly.
+arm: state_estimate
+region_id: global  # OPEN: no such region record exists yet
+magnitude_min: 7.0
+magnitude_max: 9.5
+magnitude_scale: Mw (ANSS ComCat preferred, frozen at registration)
+lead_time: PT5M  # OPEN: the last usable sample; the statistic stopped at 0.5, 1 and 2 h is secondary
+horizon: PT48H
+scoring_rule: >
+  Primary: weighted mean over events of the jointly fitted moment (moment plus one east and one north
+  network translation per epoch), averaged over the 22 five-minute samples that end one sample before
+  the last, minus the median of the first 24 h, divided by the response to the 1.27 h exponential.
+  Station weight in the fit: 1/s2, with s2 half the mean of squared east plus north over the first
+  24 h of the same window after removing medians, for real events and quiet windows alike. Event
+  weights: inverse variance (median absolute deviation) in the quiet windows of reference_baseline,
+  frozen and committed before registration; the one-third rule uses them. Offset rule (threshold 10,
+  12 samples, raw stack) applied alike to events and quiet windows; a flagged event is named and left
+  out, the run is repeated with it, and a changed outcome is inconclusive. Companions on the same
+  events, stations and windows: the raw stack, and the stack after subtracting the mean of stations
+  beyond 200 km, each corrected for its known signal gain. Report the estimate in N m, its one-sided p
+  value, its 95 % and 99 % upper bounds, and each with every event, every network and the two heaviest
+  events left out in turn. Outcome rows, read from the top: ARMS DISAGREE (joint p <= 0.01 with either
+  companion p > 0.05, or either companion p <= 0.01 with joint p > 0.05); APPARENT SIGNAL (joint
+  p <= 0.01, both companions p <= 0.05, joint p <= 0.05 without the heaviest event); APPARENT EXCLUSION
+  (F times the joint 99 % bound below 3.9e18 N m, and F times the 95 % bound below it without the
+  heaviest event); ONE EVENT ONLY (either rule met only with the heaviest event in); INCONCLUSIVE. F
+  keeps wrong exclusion at its nominal rate for slip up to 20 km from the hypocentre (1.23 in present
+  noise; OPEN: distance). Either apparent result becomes a verdict only if a second solution that stops
+  at the origin gives the same row (OPEN: none named, so no verdict is available). Either is general
+  only if no event holds more than one third of the frozen weight.
+reference_baseline: >
+  100,000 noise-only stacks from shifted origins on the same stations: same UTC time of day within
+  1 h, within 45 days of the same day of the year, not within 3 days before or 90 days after any
+  M >= 7 within 1000 km, from as many years before each event as give at least 200 independent 48 h
+  spans per event (about eight or more). An event that cannot reach 200 is dropped before
+  registration. One window per event, shared by all its stations. Thresholds from all quiet years, at
+  the safe end of a 95 % interval from resampling 48 h spans. Each year is also tested against the
+  others: the pooled real rate must be at most 0.075 at nominal 0.05 and 0.015 at nominal 0.01.
+as_of: "2027-01-01T00:00:00Z"  # OPEN: placeholder; the freeze date of the event list and files
+data_vintage: >
+  NGL five-minute final-orbit positions, IGS20 frame, checksums recorded at download. ComCat
+  hypocentres, magnitudes and mechanisms frozen at registration. Events with origin after 2024-01-01
+  only: earlier ones were already stacked by the authors. Final products use data from after the
+  origin, so any verdict, for or against, needs a second solution that stops at the origin time.
+statistical_power:
+  alpha: 0.01
+  target_power: 0.8
+  effect: >
+    An end moment of 3.9e18 N m (Mw 6.3), probably an upper-end target because it is the peak of a
+    disputed stack. TARGET NOT MET: with SYNTHETIC signals in two years of measured quiet noise, five
+    unseen events give power 0.17 (whole-year), 0.12 (own season) or 0.22 (season and time of day) at a
+    true alpha of 0.01, and 0.78, 0.54 or 0.61 at 0.05. With thresholds at the safe end, power at alpha
+    0.01 is 0.03 to 0.11. At half that moment it is 0.03 to 0.05 at alpha 0.01 and 0.20 to 0.28 at 0.05.
+    At Mw 5.6 it is about 0.07 at 0.05. The moment detectable at 80 % power and alpha 0.01 is Mw 6.48 to
+    6.54. Between single years, a nominal 0.01 test of the season and time-of-day null really ran at
+    0.002 and 0.067, so gate 2 is not passed.
+failure_criterion: >
+  APPARENT EXCLUSION as defined in scoring_rule, repeated by the second solution: a precursor of the
+  published apparent moment at or near the hypocentres is then excluded as the average for these events.
+  It carries the same error rate, leave-one-out check, one-third rule and confirmation rule as support.
+  Any other row except a confirmed APPARENT SIGNAL is published as a bound with no verdict.
+test_data_paths: []  # OPEN: DVC pointers, added after registration

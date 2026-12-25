@@ -8,14 +8,19 @@ against known parameters is synthetic and lives at the bottom.
 from __future__ import annotations
 
 import json
-import math
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
+from etas import inversion as etas_inversion
 
-from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS, refuse_unless_correction_exists
+from rupture.adapters.forecasting.etas_mizrahi import (
+    DEFAULT_THETA_0,
+    MizrahiETAS,
+    refuse_unless_correction_exists,
+)
 from rupture.domain import (
     HELMSTETTER_2006,
     Catalog,
@@ -189,33 +194,53 @@ def test_the_correction_is_refused_where_it_does_not_exist(
         bounded.issuance_state(history, AFTER_RIDGECREST)
 
 
-def test_superposed_continuations_have_the_law_of_separate_ones(
-    committed_fit: FitResult, fixture_catalog: Catalog, region: Region
+def test_a_fit_that_ends_where_the_factor_is_undefined_is_not_converged(
+    fixture_catalog: Catalog, region: Region
 ) -> None:
-    """Same expectation, compared through independent batches of each."""
-    model = MizrahiETAS(auxiliary_years=0.5)
-    model.load_fit(committed_fit, region)
-    history = _history(fixture_catalog, region, FIT_CUTOFF)
-    totals = {
-        superpose: np.array(
-            [
-                model.forecast(
-                    history,
-                    FIT_CUTOFF,
-                    HORIZON,
-                    n_simulations=40,
-                    seed=100 * superpose + i,
-                    superpose=superpose,
-                ).total_expected()
-                for i in range(6)
-            ]
-        )
-        for superpose in (1, 40)
-    }
-    spread = math.sqrt(sum(t.var(ddof=1) / t.size for t in totals.values()))
-    assert abs(totals[1].mean() - totals[40].mean()) < 4.0 * spread
-    with pytest.raises(ValueError, match="divide"):
-        model.forecast(history, FIT_CUTOFF, HORIZON, n_simulations=10, superpose=3)
+    """The final parameters are forced: the question is what ``fit`` does with them, not whether
+    this inversion would reach them."""
+
+    class Forced(MizrahiETAS):
+        excess = 0.2
+
+        def _invert_capped(self, calc: Any) -> tuple[bool, str]:
+            theta = dict(DEFAULT_THETA_0)
+            theta["a"] = float(calc.beta) + theta["rho"] * theta["gamma"] + self.excess
+            calc.theta, calc.i = {**theta, "log10_iota": None}, 1
+            calc.pij, calc.target_events, calc.source_events, calc.n_hat, calc.i_hat = (
+                calc.expectation_step(
+                    etas_inversion.parameter_dict2array(calc.theta), calc.m_ref - calc.delta_m / 2
+                )
+            )
+            calc.inversion_done = True
+            return True, "forced"
+
+    def fitted(end: datetime, excess: float) -> FitResult:
+        model = Forced(auxiliary_years=0.5, incompleteness=HELMSTETTER_2006)
+        model.excess = excess
+        return model.fit(fixture_catalog, region, end, mc=MC)
+
+    undefined = fitted(AFTER_RIDGECREST, 0.2)
+    assert undefined.converged is False
+    assert "responsibility factor is undefined" in (undefined.notes or "")
+    assert "undefined" in undefined.diagnostics["converged_reason"]
+    assert fitted(AFTER_RIDGECREST, -0.2).converged is True
+
+
+def test_a_grid_records_what_changes_its_draws(
+    etas_i: MizrahiETAS, model: MizrahiETAS, fixture_catalog: Catalog, region: Region
+) -> None:
+    plain_history = _history(fixture_catalog, region, FIT_CUTOFF)
+    options: dict[str, Any] = {"n_simulations": 2, "seed": 1}
+    plain = model.forecast(plain_history, FIT_CUTOFF, HORIZON, **options).notes or ""
+    assert plain.endswith("seed=1")
+
+    history = _history(fixture_catalog, region, AFTER_RIDGECREST)
+    used = len(etas_i.issuance_state(history, AFTER_RIDGECREST).sources)
+    notes = etas_i.forecast(history, AFTER_RIDGECREST, timedelta(days=1), **options).notes or ""
+    assert "offset=4.5 decay=0.75" in notes
+    assert f"{used} events at or above their own Mc(t)" in notes
+    assert used < len(history)
 
 
 # --------------------------------------------------------------------------- likelihood

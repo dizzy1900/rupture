@@ -128,3 +128,23 @@ changes what "the baseline of record" resolves to for a given task: plain ETAS f
 forecasting at or above completeness, ETAS-I as an additional mandatory reference wherever
 sub-completeness events are used, and task-specific references for the alarm, hazard-function and
 state-estimate arms of [ADR-0055](0055-hypothesis-sum-type-and-scorer-registry.md).
+
+## Note (2026-12-24)
+
+The text above is unchanged. [ADR-0082](0082-inference-under-clustering.md) (proposed) finds that
+the statistics conditions 1 and 2 use have no established error rate for clustered events.
+
+This note does not change the rule. ADR-0082 proposes that no new promotion verdict be issued under
+these statistics until a successor to this ADR is accepted (decision 12).
+
+- *Condition 2 "met" and "meets both conditions in Türkiye"*: `verdict-suspended`. Verdict
+  suspended, not reversed: it rested on a statistic whose error rate is not established here.
+  Nothing in this note says the opposite holds (ADR-0082). Conditions 1 and 2 were evaluated with
+  statistics whose error rates are not established for this schedule. No calibrated rule for
+  preferring one forecast to another exists yet (INFERENCE_DESIGN § 5.3), so this is neither
+  confirmed nor reversed. The ensemble has no declared count law.
+- *The interval [+0.267, +0.404]*: `interval-suspended`. Interval and p-value suspended: not shown
+  to hold their nominal level on a schedule of this length and concentration. The point value
+  describes this schedule. See ADR-0082; calibration test CAL-B decides.
+- *No challenger is promoted*: `stands`. This rests on the point estimates and on a missing region.
+  It does not depend on any suspended interval.

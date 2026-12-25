@@ -84,6 +84,14 @@ and CL-tests per window at α = 0.05, and the paired T- and W-tests against ETAS
 targets. The promotion rule is § 10 of the protocol and is applied mechanically by
 `promotion_verdict`; passing a consistency test means "not rejected", never "skilful".
 
+> **Note, 2026-12-24 ([ADR-0082](../docs/adr/0082-inference-under-clustering.md), proposed).** *Test
+> outcomes for this model*: `interval-suspended`, `pending-reference`. Interval and p-value
+> suspended: not shown to hold their nominal level on a schedule of this length and concentration.
+> The point value describes this schedule. See ADR-0082; calibration test CAL-B decides. To be
+> examined against simulated reference sets (ADR-0082). This figure stays; a new result will be
+> printed beside it. A tally of per-window tests has no error rate in either direction. "Not a win"
+> stands. In Nepal, "worse than ETAS" is a statement about the point estimate on this schedule.
+
 ## Leakage controls
 
 Every one is an assertion that raises, not a filter that hides:
@@ -103,6 +111,10 @@ catalogue — target windows included — buys **+0.68 and +0.77 nats per target
 information gain over ETAS, which on `nepal-himalaya` flips a clearly losing model into an
 apparently winning one. **Ablation figures are never results** and are labelled
 `ntpp-LEAKY-ABLATION-tuning` / `-fit` in every artefact they touch.
+
+> **Note, 2026-12-24 (ADR-0082).** *The ablation figures*: `stands-as-description`. Describes this
+> schedule. No inferential reading is attached (ADR-0082). Specific to this schedule. The size of
+> the leakage effect on another schedule is not estimated.
 
 ## Known limitations
 
@@ -133,6 +145,11 @@ apparently winning one. **Ablation figures are never results** and are labelled
   events; the run was not attempted rather than approximated. It is recorded as an open gap in
   `RELEASE_STATUS.md`, and it is why condition 3 of the promotion rule was unreachable here — the
   verdict rests on two regions, both of which the model lost.
+
+  > **Note, 2026-12-24 (ADR-0082).** *"Both of which the model lost"*: `wording-correction`. It
+  > failed the rule in both. In Türkiye its mean gain was positive (+0.394) and it fell below ETAS
+  > on the likelihood pass rate.
+
 - **No number in this card is comparable to a published EarthquakeNPP figure.** The benchmark's
   conventions were followed where they apply (`docs/CHALLENGER_NTPP.md` § 2), but its seven
   datasets are all Californian, its horizon is rolling 24 hours against this protocol's 30 days,

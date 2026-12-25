@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
+from rupture.adapters._http import FetchError, RawPayload
 from rupture.adapters.catalogs import comcat
 from rupture.domain import EventType, MagnitudeType, Provenance
 from tests.unit.catalogs.conftest import fixture_file
@@ -109,6 +111,38 @@ def test_query_url_carries_bbox_window_and_page_limit(nepal) -> None:  # type: i
     assert "minmagnitude=4" in url
     assert "limit=20000" in url
     assert "minlongitude=80.0000" in url
+
+
+def test_a_count_asks_for_one_magnitude_band_and_refuses_an_error_page(
+    nepal,  # type: ignore[no-untyped-def]
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    asked: list[str] = []
+    status = 200
+
+    def fake(url: str, *, cache_dir: Path | None = None) -> RawPayload:
+        asked.append(url)
+        return RawPayload(url, b'{"count": 7}', datetime(2026, 1, 1, tzinfo=UTC), status)
+
+    monkeypatch.setattr(comcat, "fetch_bytes", fake)
+
+    def count() -> int:
+        return comcat.count_events(
+            nepal,
+            datetime(2015, 4, 25, tzinfo=UTC),
+            datetime(2015, 5, 25, tzinfo=UTC),
+            min_magnitude=3.45,
+            max_magnitude=3.5499,
+            event_type="earthquake",
+        )
+
+    assert count() == 7
+    assert "/count?" in asked[0]
+    for part in ("minmagnitude=3.45&", "maxmagnitude=3.5499&", "eventtype=earthquake"):
+        assert part in asked[0]
+    status = 404
+    with pytest.raises(FetchError, match="HTTP 404"):
+        count()
 
 
 def test_offline_source_filters_to_region_window_and_magnitude(nepal, fixtures_root) -> None:  # type: ignore[no-untyped-def]
