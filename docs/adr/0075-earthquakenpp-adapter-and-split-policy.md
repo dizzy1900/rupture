@@ -39,12 +39,16 @@ tables are in [`../DENSE_BENCHMARK.md`](../DENSE_BENCHMARK.md).
 6. **Published rows are preserved as published**, including upstream coordinate jitter and, in the
    SCEDC files, quarry blasts. A cleaned catalogue is a different dataset and gets a different
    name; it is not substituted under the benchmark's.
-7. **Bytes are committed only where a grant allows it**: verbatim training-period slices of
-   WHITE_06 (CC BY 4.0) and ComCat_25 (USGS public domain). None for SCEDC, QTM or the synthetic
-   files. **One point is open.** 288 of the 300 ComCat rows have the same origin time and magnitude
-   as rows of the SCEDC file, which has no redistribution grant. The slice relies on ComCat being
-   distributed by USGS, as the repository's other ComCat fixtures do; the caveat is in its
-   provenance. Removing the slice is the alternative if that is not accepted.
+7. **Bytes are committed only where a grant allows it**: one verbatim training-period slice of
+   WHITE_06 (CC BY 4.0). None for ComCat, Japan, SCEDC, QTM or the synthetic files. ComCat's
+   USGS-authored data are U.S. public domain, but its solutions contributed by regional networks are
+   not separately covered by that statement and no redistribution grant for them was found; the files
+   do not say which rows those are. In a 300-row ComCat_25 slice cut for the tests, 288 rows have the
+   same origin time and magnitude as rows of the SCEDC file. That slice is not published; its digest,
+   count and query are in `data/raw/earthquakenpp/manifest.json`.
+   `rupture catalog fetch-earthquakenpp <dataset>` downloads a pinned file into the git-ignored
+   `data/raw/earthquakenpp/`, a destination that cannot be changed, and cuts and compares any
+   recorded slice. The fixture writer refuses every dataset but WHITE_06.
 8. **Simulated datasets are named `synthetic_*`** and every catalogue built from them says so.
 9. **Dataset names are not independent samples.** SCEDC_20/25/30 are nested thresholds of one
    file, 85 % of SCEDC_25's 1985–2006 events have a counterpart in ComCat_25, and WHITE_06 and
@@ -61,7 +65,9 @@ tables are in [`../DENSE_BENCHMARK.md`](../DENSE_BENCHMARK.md).
 - Comparisons against EarthquakeNPP's published ETAS numbers are not like-for-like until the
   count discrepancies in item 3 are explained. They have not been raised with the authors.
 - A contributor without the licence to redistribute can still fetch every file for their own use;
-  offline tests exercise the shared logic on the two committed slices.
+  offline tests exercise the shared logic on the committed WHITE_06 slice and on the repository's
+  Kahramanmaraş ComCat bundle, whose solutions are USGS's own. That ComCat_25's own file parses, and
+  that the recorded slice is reproduced from it, is checked only by the opt-in integration test.
 
 ## Alternatives considered
 

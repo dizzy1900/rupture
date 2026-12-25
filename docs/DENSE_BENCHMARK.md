@@ -81,17 +81,24 @@ in NSTPP under CC BY-NC 4.0 as a submodule. That is not a grant over the underly
 
 | Data | Statement, and where it is | Bytes committed |
 |---|---|---|
-| ComCat (and Japan) | "considered to be in the U.S. Public Domain" for USGS-authored or produced data, [usgs.gov copyrights and credits](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits). ComCat also carries contributing networks' solutions, which that sentence does not separately address (see below) | 300-row ComCat_25 slice |
+| ComCat (and Japan) | "considered to be in the U.S. Public Domain" for USGS-authored or produced data, [usgs.gov copyrights and credits](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits). ComCat also carries contributing networks' solutions, which that sentence does not separately cover, and for which no redistribution grant was found (see below) | none |
 | SCEDC | a "non-exclusive, royalty free, non-transferable, worldwide right and license to use, reproduce" and publicly display SCSN public data, [AWS Open Data registry](https://registry.opendata.aws/southern-california-earthquakes/). No redistribution or derivative grant. SCEDC's [citation page](https://scedc.caltech.edu/about/citation.html) states no licence, and `SCEDC/SCEDC-catalogs` has no licence file | none |
 | QTM | **none found.** The [SCEDC QTM page](https://scedc.caltech.edu/data/qtm-catalog.html) asks for citation only. The benchmark applies the SCSN statement above to it; that page does not | none |
 | WHITE | Creative Commons Attribution 4.0 International, [DataCite record for 10.17632/7ywkdx7c62.1](https://api.datacite.org/dois/10.17632/7ywkdx7c62.1) | 400-row slice |
 | synthetic sets | **none found** for the data. The benchmark cites the MIT licence of `lmizrahi/etas`, which covers the generator | none |
 
-**The ComCat slice is not clear of the SCSN question.** 288 of its 300 committed rows have the same
-origin time and magnitude as rows of the SCEDC file, for which the table above finds no
-redistribution grant. The slice rests on ComCat being distributed by USGS as this repository
-already treats it (`docs/DATA_SOURCES.md`). The caveat travels in its `provenance.json`. Whether
-that is enough under [ADR-0062](adr/0062-third-party-licence-quarantine.md) is **not decided here**.
+**Why no ComCat row is committed.** A 300-row ComCat_25 slice was cut for the tests: 300 consecutive
+rows from the 1992 Landers mainshock. 288 of them have the same origin time and magnitude as rows of
+the SCEDC file, for which the table above finds no redistribution grant, so the slice is not
+published. Its sha256, count and query are in
+[`data/raw/earthquakenpp/manifest.json`](../data/raw/earthquakenpp/manifest.json).
+
+**Getting the files.** `rupture catalog fetch-earthquakenpp ComCat_25` (or another dataset of section
+1, such as `SCEDC_25`, or `all`) prints the source, size and terms, downloads the file at the pinned
+commit into the git-ignored `data/raw/earthquakenpp/`, and refuses it if its sha256 is not the
+recorded one. For ComCat_25 it also cuts the 300 rows again and compares them with the recorded
+digest. All ten datasets are eight files, about 57 MB. The files are for local use: do not commit
+them.
 
 ## 3. Where ETAS-I and ETAS can differ
 
@@ -101,6 +108,14 @@ Law: Helmstetter et al. (2006), `Mc(t) = M − 4.5 − 0.75 log10(t days)`, as d
 Full definitions are in `rupture.pipelines.baseline_discrimination`; full output, with episode,
 sequence and window counts under every rule, in
 [`evidence/dense_benchmark_discrimination.json`](evidence/dense_benchmark_discrimination.json).
+That file holds aggregates only and was computed from the pinned files, which are not in this
+repository. To reproduce it:
+
+```bash
+rupture catalog fetch-earthquakenpp all
+python -m rupture.pipelines.baseline_discrimination --local-root data/raw/earthquakenpp \
+    --out docs/evidence/dense_benchmark_discrimination.json
+```
 
 Targets in **training + validation**:
 
@@ -251,7 +266,7 @@ larger). ROADMAP T5's "at least 5 of the 7" could be met largely by one set of e
 
 1. **ComCat_25.** Most independent large sequences (20 M≥6 in development), the most effective
    windows of the sets worth scoring, nearer the hard cut than WHITE_06 or SanJac_10 (retention 0.39
-   or 0.51), and published as USGS data (with the contributed-network caveat of section 2). Its test
+   or 0.51). Its rows cannot be committed (section 2), so a scoring run downloads them. Its test
    period spans El Mayor-Cucapah and Ridgecrest by date.
 2. **SCEDC_25**, as a magnitude-type and network sensitivity on largely the same earthquakes, not
    as a second replication. SCEDC_20 has the larger removed share and also the quarry blasts.

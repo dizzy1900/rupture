@@ -7,10 +7,12 @@ law (:data:`rupture.domain.completeness.HELMSTETTER_2006`, ADR-0066).
 
 Run::
 
-    python -m rupture.pipelines.baseline_discrimination --local-root <EarthquakeNPP clone> \
+    rupture catalog fetch-earthquakenpp all
+    python -m rupture.pipelines.baseline_discrimination --local-root data/raw/earthquakenpp \
         --out docs/evidence/dense_benchmark_discrimination.json
 
-Without ``--local-root`` the pinned files are fetched (and sha256-checked) from GitHub.
+``--local-root`` also accepts a clone of EarthquakeNPP. Without it the pinned files are fetched
+(and sha256-checked) from GitHub. No benchmark file is in this repository apart from one slice.
 
 Definitions used in the output, for a period ``[a, b)``:
 

@@ -1,24 +1,28 @@
-"""The EarthquakeNPP adapter on verbatim slices of two of the benchmark's own files.
+"""The EarthquakeNPP adapter on a verbatim slice of one of the benchmark's own files.
 
-``data/fixtures/earthquakenpp_white`` (CC BY 4.0 upstream) and ``earthquakenpp_comcat`` (USGS
-public domain upstream) are training-period rows cut from the pinned files. The other datasets
-grant no redistribution, so no bytes of theirs are committed.
+``data/fixtures/earthquakenpp_white`` (CC BY 4.0 upstream) holds training-period rows cut from the
+pinned file. No redistribution grant was found for the other datasets, so no bytes of theirs are
+committed; ``rupture catalog fetch-earthquakenpp`` downloads them, and
+``tests/integration/catalogs/test_earthquakenpp_live.py`` checks them.
 """
 
 from __future__ import annotations
 
+import json
+import subprocess
+from dataclasses import replace
 from datetime import UTC, datetime
 from itertools import pairwise
 from pathlib import Path
 
 import pytest
 
-from rupture.adapters._http import FetchError
+from rupture.adapters._http import FetchError, RawPayload
 from rupture.adapters.catalogs import earthquakenpp as enpp
 from rupture.adapters.fixtures import load_fixture_dir
 from rupture.domain import EventType, MagnitudeType, Provenance, sha256_hex
 from rupture.ports.catalog_source import CatalogSource
-from tests.unit.catalogs.conftest import FIXTURES
+from tests.unit.catalogs.conftest import FIXTURES, REPO_ROOT
 
 WHITE = enpp.DATASETS["WHITE_06"]
 COMCAT = enpp.DATASETS["ComCat_25"]
@@ -52,12 +56,12 @@ def test_white_slice_maps_to_a_catalog_with_provenance_and_no_invented_fields() 
 
 
 def test_mw_filters_see_nothing_until_a_magnitude_policy_is_applied() -> None:
-    catalog = enpp.EarthquakeNppSource("ComCat_25", offline_fixtures=FIXTURES).load_development()
-    assert len(catalog) == 300
-    assert len(catalog.at_least(COMCAT.mc)) == 0
-    main = catalog.events[0]
-    assert main.magnitude.value == 7.3  # Landers, 1992-06-28 11:57 UTC
-    assert main.origin_time.replace(microsecond=0) == datetime(1992, 6, 28, 11, 57, 34, tzinfo=UTC)
+    catalog = enpp.EarthquakeNppSource("WHITE_06", offline_fixtures=FIXTURES).load_development()
+    assert min(e.magnitude.value for e in catalog.events) >= WHITE.mc
+    assert len(catalog.at_least(WHITE.mc)) == 0
+    largest = max(catalog.events, key=lambda e: e.magnitude.value)
+    assert largest.magnitude.value == 3.54
+    assert largest.origin_time == datetime(2010, 7, 8, 2, 34, 35, 644000, tzinfo=UTC)
 
 
 def test_published_periods_are_contiguous_and_ordered() -> None:
@@ -157,19 +161,115 @@ def test_datasets_without_a_redistribution_grant_have_no_fixture_and_cannot_get_
             enpp.EarthquakeNppSource(name, offline_fixtures=FIXTURES).load_development()
     assert list(tmp_path.iterdir()) == []
     committed = sorted(p.name for p in FIXTURES.glob("earthquakenpp_*"))
-    assert committed == ["earthquakenpp_comcat", "earthquakenpp_white"]
+    assert committed == ["earthquakenpp_white"]
+    assert [n for n, s in enpp.DATASETS.items() if s.redistributable] == ["WHITE_06"]
 
 
-def test_the_comcat_licence_travels_with_the_contributed_network_caveat() -> None:
-    _, provenance = _slice("earthquakenpp_comcat")
-    assert provenance.licence == COMCAT.licence
+def test_the_comcat_licence_carries_the_contributed_network_caveat() -> None:
+    manifest = json.loads((REPO_ROOT / enpp.LOCAL_DIR / "manifest.json").read_text())
+    assert manifest["licence"] == COMCAT.licence
+    assert not COMCAT.licence.startswith("public-domain")
     assert "contributing networks" in COMCAT.licence
     assert "SCSN" in COMCAT.licence
 
 
+def test_a_missing_file_names_the_command_that_downloads_it(tmp_path: Path) -> None:
+    command = "rupture catalog fetch-earthquakenpp ComCat_25"
+    for source in (
+        enpp.EarthquakeNppSource("ComCat_25", offline_fixtures=FIXTURES),
+        enpp.EarthquakeNppSource("ComCat_25", local_root=tmp_path),
+    ):
+        with pytest.raises(enpp.EarthquakeNppError, match=command):
+            source.load_development()
+
+
+def test_downloads_are_not_cached_among_the_fixtures() -> None:
+    with pytest.raises(enpp.EarthquakeNppError, match="refusing to cache"):
+        enpp.EarthquakeNppSource("ComCat_25", cache_dir=FIXTURES / "earthquakenpp_comcat")
+
+
+def test_downloaded_files_are_git_ignored() -> None:
+    names = [spec.path for spec in enpp.DATASETS.values()]
+    names += list(enpp.recorded_slices(REPO_ROOT, COMCAT))
+    assert len(names) == len(enpp.DATASETS) + 1
+    for name in names:
+        path = str(enpp.LOCAL_DIR / name)
+        done = subprocess.run(["git", "check-ignore", "-q", path], cwd=REPO_ROOT, check=False)
+        assert done.returncode == 0, path
+
+
+def _downloadable(tmp_path: Path, slice_sha256: str) -> enpp.EarthquakeNppDataset:
+    """A spec whose pinned file is the committed White slice, with one recorded cut of it."""
+    content, _ = _slice("earthquakenpp_white")
+    spec = replace(WHITE, sha256=sha256_hex(content), size_bytes=len(content), n_rows=400)
+    directory = tmp_path / enpp.LOCAL_DIR
+    directory.mkdir(parents=True)
+    info = {
+        "source_url": spec.url,
+        "sha256": slice_sha256,
+        "n_events": 5,
+        "query": {"first_data_row": 11, "n_rows": 5},
+    }
+    (directory / "manifest.json").write_text(json.dumps({"files": {"cut.csv": info}}))
+    return spec
+
+
+def test_download_states_its_terms_first_then_verifies_and_recuts_the_recorded_slice(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, _ = _slice("earthquakenpp_white")
+    lines = content.splitlines(keepends=True)
+    cut = lines[0] + b"".join(lines[11:16])
+    spec = _downloadable(tmp_path, sha256_hex(cut))
+    said: list[str] = []
+    fetched: list[str] = []
+
+    def serve(url: str, **_: object) -> RawPayload:
+        printed = "\n".join(said)
+        assert spec.url in printed
+        assert "about 0.0 MB, 400 rows" in printed
+        assert spec.licence in printed
+        fetched.append(url)
+        return RawPayload(url, content, datetime(2026, 12, 24, tzinfo=UTC), 200)
+
+    monkeypatch.setattr(enpp, "fetch_bytes", serve)
+    path = enpp.download(spec, tmp_path, say=said.append)
+    assert path == tmp_path / enpp.LOCAL_DIR / spec.path
+    assert path.read_bytes() == content
+    assert (tmp_path / enpp.LOCAL_DIR / "cut.csv").read_bytes() == cut
+    enpp.download(spec, tmp_path, say=said.append)
+    assert fetched == [spec.url]
+
+
+def test_a_download_that_differs_is_reported_with_both_digests_and_counts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    content, _ = _slice("earthquakenpp_white")
+    spec = _downloadable(tmp_path, "0" * 64)
+    short = b"".join(content.splitlines(keepends=True)[:-1])
+
+    def serve(payload: bytes) -> None:
+        raw = RawPayload(spec.url, payload, datetime(2026, 12, 24, tzinfo=UTC), 200)
+        monkeypatch.setattr(enpp, "fetch_bytes", lambda _url, **_: raw)
+
+    serve(short)
+    with pytest.raises(enpp.EarthquakeNppError) as whole:
+        enpp.download(spec, tmp_path, say=lambda _: None)
+    for part in (sha256_hex(short), "(399 rows)", spec.sha256, "(400 rows"):
+        assert part in str(whole.value)
+    assert not (tmp_path / enpp.LOCAL_DIR / spec.path).exists()
+
+    serve(content)
+    with pytest.raises(enpp.EarthquakeNppError, match="not the original") as cut:
+        enpp.download(spec, tmp_path, say=lambda _: None)
+    assert "0" * 64 in str(cut.value)
+    assert str(cut.value).count("5 rows") == 2
+    assert not (tmp_path / enpp.LOCAL_DIR / "cut.csv").exists()
+
+
 def test_fixture_writer_refuses_bytes_that_are_not_pinned(tmp_path: Path) -> None:
     content, _ = _slice("earthquakenpp_white")
-    with pytest.raises(enpp.EarthquakeNppError, match="not the pinned file"):
+    with pytest.raises(enpp.EarthquakeNppError, match="refusing to read it"):
         enpp.write_fixture(
             WHITE,
             content,

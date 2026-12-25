@@ -79,6 +79,12 @@ their sources and licences in the Prompt 2 table above.
 `src/rupture/adapters/catalogs/refresh.py` and rewrites each `provenance.json`. There is no
 ISC-GEM fixture (form-gated download; ADR-0005).
 
+`earthquakenpp_white/` holds 400 rows of the EarthquakeNPP WHITE file (CC BY 4.0), cut with
+`write_fixture` in `src/rupture/adapters/catalogs/earthquakenpp.py`. No other EarthquakeNPP file is
+committed, because no redistribution grant was found for its records.
+`rupture catalog fetch-earthquakenpp <dataset>` downloads one into the git-ignored
+`data/raw/earthquakenpp/` (ADR-0075).
+
 Rules:
 
 1. Every fixture directory contains a `provenance.json` with the same six provenance fields as a

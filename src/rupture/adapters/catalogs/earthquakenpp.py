@@ -24,17 +24,26 @@ up to 0.0025 degrees to events sharing an epicentre.
 **Splits** are half-open ``[start, end)`` on origin time, as everywhere in rupture:
 auxiliary, training, validation, testing. :meth:`EarthquakeNppSource.load_development` never
 constructs an event at or after ``testing_start``.
+
+**Most files may not be committed**, because no redistribution grant was found for them.
+:func:`download` (``rupture catalog fetch-earthquakenpp <dataset>``) puts the pinned file in the
+git-ignored ``data/raw/earthquakenpp``, laid out as upstream so that it serves as ``local_root``.
+The tracked ``manifest.json`` there records the digest, count and query of a slice that was once
+cut for tests; the slice itself is not in the repository.
 """
 
 from __future__ import annotations
 
 import csv
 import io
+import json
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
+from typing import Any
 
 from rupture.adapters._http import FetchError, fetch_bytes
 from rupture.adapters.catalogs._common import filter_events
@@ -57,11 +66,15 @@ REPO_URL = "https://github.com/ss15859/EarthquakeNPP"
 PINNED_COMMIT = "26d18048e1ca8ff2b02c7016b993de48ed0760f5"
 RAW_BASE = f"https://raw.githubusercontent.com/ss15859/EarthquakeNPP/{PINNED_COMMIT}"
 
+LOCAL_DIR = Path("data") / "raw" / "earthquakenpp"
+"""Where :func:`download` writes, under the repository root. Git-ignored but for the manifest."""
+
 LICENCE_COMCAT = (
-    "public-domain: USGS-authored or produced data (usgs.gov copyrights-and-credits); ComCat also "
-    "carries contributing networks' solutions (in California largely SCSN's, for which no "
-    "redistribution grant was found), which that statement does not separately address; "
-    "processing by EarthquakeNPP (MIT repository)"
+    "no-explicit-grant for contributed solutions: the U.S. public-domain statement covers "
+    "USGS-authored or produced data (usgs.gov copyrights-and-credits) and does not separately "
+    "cover solutions contributing networks supply to ComCat (in California largely SCSN's), for "
+    "which no redistribution grant was found; processing by EarthquakeNPP (MIT repository); "
+    "do not commit bytes"
 )
 LICENCE_WHITE = (
     "CC-BY-4.0: White et al., Mendeley Data doi:10.17632/7ywkdx7c62.1 (DataCite record); "
@@ -103,6 +116,8 @@ class EarthquakeNppDataset:
     path: str
     sha256: str
     file_key: str
+    size_bytes: int
+    n_rows: int
     mc: float
     auxiliary_start: datetime
     training_start: datetime
@@ -120,6 +135,10 @@ class EarthquakeNppDataset:
     @property
     def url(self) -> str:
         return f"{RAW_BASE}/{self.path}"
+
+    @property
+    def fetch_command(self) -> str:
+        return f"rupture catalog fetch-earthquakenpp {self.name}"
 
     def window(self, split: Split) -> tuple[datetime, datetime]:
         """The half-open ``[start, end)`` of one published period."""
@@ -147,6 +166,8 @@ def _build() -> dict[str, EarthquakeNppDataset]:
             path="Datasets/ComCat/ComCat_catalog.csv",
             sha256=comcat_sha,
             file_key="ComCat",
+            size_bytes=8_840_893,
+            n_rows=92_263,
             mc=2.5,
             auxiliary_start=_d(1971),
             training_start=_d(1981),
@@ -156,7 +177,6 @@ def _build() -> dict[str, EarthquakeNppDataset]:
             licence=LICENCE_COMCAT,
             published_train_events=79_037,
             published_test_events=23_059,
-            redistributable=True,
         )
     ]
     for mc, train, test in ((2.0, 128_265, 14_351), (2.5, 43_221, 5_466), (3.0, 12_426, 2_065)):
@@ -166,6 +186,8 @@ def _build() -> dict[str, EarthquakeNppDataset]:
                 path="Datasets/SCEDC/SCEDC_catalog.csv",
                 sha256=scedc_sha,
                 file_key="SCEDC",
+                size_bytes=12_268_138,
+                n_rows=130_424,
                 mc=mc,
                 auxiliary_start=_d(1981),
                 training_start=_d(1985),
@@ -177,11 +199,13 @@ def _build() -> dict[str, EarthquakeNppDataset]:
                 published_test_events=test,
             )
         )
-    for name, stem, sha, train, test in (
+    for name, stem, sha, size, rows, train, test in (
         (
             "SanJac_10",
             "SanJac",
             "611c18758e2e3b5f7dd703d86ccbbd8b49eff06fe1a2fede2943c807475c877f",
+            2_023_558,
+            21_291,
             18_664,
             4_837,
         ),
@@ -189,6 +213,8 @@ def _build() -> dict[str, EarthquakeNppDataset]:
             "SaltonSea_10",
             "SaltonSea",
             "4430d653d163f1eea85767a3258f5b71ee3e6496a875810ca0ea3f113421b072",
+            4_447_121,
+            45_570,
             44_042,
             4_393,
         ),
@@ -199,6 +225,8 @@ def _build() -> dict[str, EarthquakeNppDataset]:
                 path=f"Datasets/QTM/{stem}_catalog.csv",
                 sha256=sha,
                 file_key=f"QTM-{stem}",
+                size_bytes=size,
+                n_rows=rows,
                 mc=1.0,
                 auxiliary_start=_d(2008),
                 training_start=_d(2009),
@@ -216,6 +244,8 @@ def _build() -> dict[str, EarthquakeNppDataset]:
             path="Datasets/WHITE/WHITE_catalog.csv",
             sha256="b5cbd405e9678f0b9cfd3091923460a23633d1b2888f3f297227f0ddaa86666c",
             file_key="WHITE",
+            size_bytes=5_544_954,
+            n_rows=58_636,
             mc=0.6,
             auxiliary_start=_d(2008),
             training_start=_d(2009),
@@ -228,11 +258,13 @@ def _build() -> dict[str, EarthquakeNppDataset]:
             redistributable=True,
         )
     )
-    for name, stem, sha, train, test in (
+    for name, stem, sha, size, rows, train, test in (
         (
             "synthetic_California_25",
             "ETAS_California_catalog",
             "98e9064563f8bb504e55b774bf1b6918c59297574e6652ce0c6a0fc30354dd19",
+            10_501_877,
+            90_862,
             117_550,
             43_327,
         ),
@@ -240,6 +272,8 @@ def _build() -> dict[str, EarthquakeNppDataset]:
             "synthetic_incomplete_California_25",
             "ETAS_California_incomplete_catalog",
             "2d8206067afcf1f14b53f96577e6b83f78acb155ecbba430587a1b86215de433",
+            10_372_463,
+            89_744,
             115_115,
             42_932,
         ),
@@ -250,6 +284,8 @@ def _build() -> dict[str, EarthquakeNppDataset]:
                 path=f"Datasets/ETAS/{stem}.csv",
                 sha256=sha,
                 file_key=name,
+                size_bytes=size,
+                n_rows=rows,
                 mc=2.5,
                 auxiliary_start=_d(1971),
                 training_start=_d(1981),
@@ -269,6 +305,8 @@ def _build() -> dict[str, EarthquakeNppDataset]:
             path="Datasets/Japan_Deprecated/Japan_catalog.csv",
             sha256="7845bbe2d4de930bc80e2f1d6a9797d4f4a63abdcc0e630246654774c22c71c9",
             file_key="Japan",
+            size_bytes=3_245_051,
+            n_rows=37_581,
             mc=2.5,
             auxiliary_start=_d(1990),
             training_start=_d(1992),
@@ -279,7 +317,6 @@ def _build() -> dict[str, EarthquakeNppDataset]:
             published_train_events=22_213,
             published_test_events=15_368,
             magnitude_resolution=0.1,
-            redistributable=True,
         )
     )
     return {d.name: d for d in out}
@@ -363,6 +400,102 @@ def parse_earthquakenpp_csv(
     return events
 
 
+def _verified(spec: EarthquakeNppDataset, content: bytes, where: str) -> str:
+    """The digest of ``content``, or a loud refusal if it is not the pinned file."""
+    digest = sha256_hex(content)
+    if digest != spec.sha256:
+        n_rows = max(len(content.splitlines()) - 1, 0)
+        msg = (
+            f"{spec.name}: {where} has sha256 {digest} ({n_rows} rows), expected {spec.sha256} "
+            f"({spec.n_rows} rows, commit {PINNED_COMMIT[:8]}); "
+            "refusing to read it as the benchmark"
+        )
+        raise EarthquakeNppError(msg)
+    return digest
+
+
+def _fetch_pinned(
+    spec: EarthquakeNppDataset, cache_dir: Path | None = None
+) -> tuple[bytes, datetime, str]:
+    """Bytes, retrieval time and digest of the file at the pinned commit."""
+    try:
+        raw = fetch_bytes(spec.url, cache_dir=cache_dir, ok_statuses=frozenset({200}))
+    except FetchError as exc:
+        msg = f"{spec.name}: fetch failed: {exc}"
+        raise EarthquakeNppError(msg) from exc
+    return raw.content, raw.retrieved_at, _verified(spec, raw.content, spec.url)
+
+
+def _row_times(content: bytes) -> list[datetime]:
+    header, *rows = content.splitlines()
+    column = header.decode("utf-8").split(",").index("time")
+    return [_parse_time(row.decode("utf-8").split(",")[column]) for row in rows]
+
+
+def cut_rows(spec: EarthquakeNppDataset, content: bytes, *, first: int, n_rows: int) -> bytes:
+    """The header and ``n_rows`` verbatim rows from the 1-based data row ``first``.
+
+    Refuses a payload that is not the pinned file and a slice reaching the test period.
+    """
+    _verified(spec, content, "payload")
+    header, *rows = content.splitlines(keepends=True)
+    body = header + b"".join(rows[first - 1 : first - 1 + n_rows])
+    times = _row_times(body)
+    if n_rows < 1 or len(times) != n_rows or max(times) >= spec.testing_start:
+        msg = f"{spec.name}: slice is short or reaches the test period"
+        raise EarthquakeNppError(msg)
+    return body
+
+
+def recorded_slices(root: Path, spec: EarthquakeNppDataset) -> dict[str, dict[str, Any]]:
+    """Slices of this dataset's file recorded in the tracked manifest, by file name."""
+    path = root / LOCAL_DIR / "manifest.json"
+    if not path.is_file():
+        msg = f"{path} is missing; it is tracked in git and records the slices cut from these files"
+        raise EarthquakeNppError(msg)
+    files: dict[str, dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))["files"]
+    return {name: info for name, info in files.items() if info["source_url"] == spec.url}
+
+
+def download(spec: EarthquakeNppDataset, root: Path, *, say: Callable[[str], None]) -> Path:
+    """Put the pinned file under ``root / LOCAL_DIR`` and re-cut any slice the manifest records.
+
+    ``say`` receives the source, size, terms and destination before anything is fetched. The
+    destination is not configurable, so this cannot write into a tracked directory. A file already
+    there is verified, not fetched again.
+    """
+    directory = root / LOCAL_DIR
+    path = directory / spec.path
+    slices = recorded_slices(root, spec)
+    say(f"{spec.name}: {spec.url}")
+    say(f"  download size: about {spec.size_bytes / 1e6:.1f} MB, {spec.n_rows} rows")
+    say(f"  terms: {spec.licence}")
+    say(f"  destination: {path} (git-ignored; keep it out of git)")
+    if path.is_file():
+        content = path.read_bytes()
+        _verified(spec, content, str(path))
+        say("  already there, sha256 as pinned; nothing downloaded")
+    else:
+        content, _, _ = _fetch_pinned(spec)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        say(f"  downloaded, sha256 as pinned: {spec.sha256}")
+    for name, info in slices.items():
+        query = info["query"]
+        body = cut_rows(spec, content, first=query["first_data_row"], n_rows=query["n_rows"])
+        digest = sha256_hex(body)
+        if digest != info["sha256"]:
+            msg = (
+                f"{name}: the new cut is not the original. New: sha256 {digest}, "
+                f"{query['n_rows']} rows. Recorded: sha256 {info['sha256']}, "
+                f"{info['n_events']} rows. Nothing written for it."
+            )
+            raise EarthquakeNppError(msg)
+        (directory / name).write_bytes(body)
+        say(f"  slice {name}: {info['n_events']} rows, sha256 equal to the recorded original")
+    return path
+
+
 def write_fixture(
     spec: EarthquakeNppDataset,
     content: bytes,
@@ -381,18 +514,11 @@ def write_fixture(
     if not spec.redistributable:
         msg = f"{spec.name}: bytes may not be committed. Licence: {spec.licence}"
         raise EarthquakeNppError(msg)
-    if sha256_hex(content) != spec.sha256:
-        msg = f"{spec.name}: payload is not the pinned file"
-        raise EarthquakeNppError(msg)
-    header, *rows = content.splitlines(keepends=True)
-    column = header.decode("utf-8").strip().split(",").index("time")
-    times = [_parse_time(row.decode("utf-8").split(",")[column]) for row in rows]
-    first = next((i for i, t in enumerate(times) if t >= start), len(rows))
-    chosen = rows[first : first + n_rows]
-    if len(chosen) != n_rows or max(times[first : first + n_rows]) >= spec.testing_start:
-        msg = f"{spec.name}: slice is short or reaches the test period"
-        raise EarthquakeNppError(msg)
-    body = header + b"".join(chosen)
+    _verified(spec, content, "payload")
+    first = next(
+        (i for i, t in enumerate(_row_times(content), start=1) if t >= start), len(content)
+    )
+    body = cut_rows(spec, content, first=first, n_rows=n_rows)
     directory.mkdir(parents=True, exist_ok=True)
     filename = f"{spec.file_key.lower()}-{start:%Y%m%dT%H%M}-{n_rows}rows.csv"
     (directory / filename).write_bytes(body)
@@ -411,7 +537,7 @@ def write_fixture(
                 "query": {
                     "commit": PINNED_COMMIT,
                     "upstream_sha256": spec.sha256,
-                    "first_data_row": first + 1,
+                    "first_data_row": first,
                     "n_rows": n_rows,
                 },
                 "notes": notes,
@@ -425,8 +551,9 @@ class EarthquakeNppSource:
 
     Bytes come from, in order of preference: a committed fixture directory
     (``offline_fixtures/earthquakenpp_<dataset>``), a local clone of the repository
-    (``local_root``), or the pinned URL. The last two are checked against the recorded sha256;
-    a fixture is checked against its own ``provenance.json``.
+    (``local_root``; :func:`download` lays its files out the same way), or the pinned URL. The
+    last two are checked against the recorded sha256; a fixture is checked against its own
+    ``provenance.json``.
     """
 
     source_id = SOURCE_ID
@@ -441,19 +568,12 @@ class EarthquakeNppSource:
         offline_fixtures: Path | None = None,
     ) -> None:
         self.spec = dataset(name)
+        if cache_dir is not None and "fixtures" in cache_dir.resolve().parts:
+            msg = f"refusing to cache downloads in {cache_dir}: fixture directories are published"
+            raise EarthquakeNppError(msg)
         self.local_root = local_root
         self.cache_dir = cache_dir
         self.offline_fixtures = offline_fixtures
-
-    def _verified(self, content: bytes, where: str) -> str:
-        digest = sha256_hex(content)
-        if digest != self.spec.sha256:
-            msg = (
-                f"{self.spec.name}: {where} has sha256 {digest}, expected {self.spec.sha256} "
-                f"(commit {PINNED_COMMIT[:8]}); refusing to read it as the benchmark"
-            )
-            raise EarthquakeNppError(msg)
-        return digest
 
     def _payloads(self) -> list[tuple[bytes, Provenance]]:
         if self.offline_fixtures is not None:
@@ -461,7 +581,8 @@ class EarthquakeNppSource:
             if not (directory / "provenance.json").exists():
                 msg = (
                     f"{self.spec.name}: no fixture at {directory}. Licence: {self.spec.licence}. "
-                    "Fetch from the pinned commit instead."
+                    f"Download it with `{self.spec.fetch_command}` and read it with "
+                    f"local_root={LOCAL_DIR}."
                 )
                 raise EarthquakeNppError(msg)
             files = load_fixture_dir(directory, adapter_version=ADAPTER_VERSION)
@@ -469,21 +590,16 @@ class EarthquakeNppSource:
         if self.local_root is not None:
             path = self.local_root / self.spec.path
             if not path.is_file():
-                msg = f"{self.spec.name}: {path} does not exist"
+                msg = (
+                    f"{self.spec.name}: {path} does not exist. `{self.spec.fetch_command}` "
+                    f"downloads it to {LOCAL_DIR}"
+                )
                 raise EarthquakeNppError(msg)
             content = path.read_bytes()
             retrieved_at = datetime.fromtimestamp(path.stat().st_mtime, tz=UTC)
-            digest = self._verified(content, str(path))
+            digest = _verified(self.spec, content, str(path))
         else:
-            try:
-                raw = fetch_bytes(
-                    self.spec.url, cache_dir=self.cache_dir, ok_statuses=frozenset({200})
-                )
-            except FetchError as exc:
-                msg = f"{self.spec.name}: fetch failed: {exc}"
-                raise EarthquakeNppError(msg) from exc
-            content, retrieved_at = raw.content, raw.retrieved_at
-            digest = self._verified(content, self.spec.url)
+            content, retrieved_at, digest = _fetch_pinned(self.spec, self.cache_dir)
         provenance = Provenance(
             source=SOURCE_ID,
             source_url=self.spec.url,

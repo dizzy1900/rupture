@@ -1,8 +1,8 @@
 {
   "source": "earthquakenpp",
-  "licence": "public-domain: USGS-authored or produced data (usgs.gov copyrights-and-credits); ComCat also carries contributing networks' solutions (in California largely SCSN's, for which no redistribution grant was found), which that statement does not separately address; processing by EarthquakeNPP (MIT repository)",
+  "licence": "no-explicit-grant for contributed solutions: the U.S. public-domain statement covers USGS-authored or produced data (usgs.gov copyrights-and-credits) and does not separately cover solutions contributing networks supply to ComCat (in California largely SCSN's), for which no redistribution grant was found; processing by EarthquakeNPP (MIT repository); do not commit bytes",
   "adapter_version": "0.1.0",
-  "rule": "never edited by hand; regenerate with the adapter and re-record provenance",
+  "rule": "a record of a slice that is NOT in the repository; `rupture catalog fetch-earthquakenpp ComCat_25` downloads the pinned file, cuts the slice again and compares it with this record; never commit the data files",
   "files": {
     "comcat-19920628T1100-300rows.csv": {
       "source_url": "https://raw.githubusercontent.com/ss15859/EarthquakeNPP/26d18048e1ca8ff2b02c7016b993de48ed0760f5/Datasets/ComCat/ComCat_catalog.csv",
