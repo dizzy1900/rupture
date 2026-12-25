@@ -293,9 +293,10 @@ showed the earlier generation failed. That gap is a well-scoped opening, not a c
 temporal information gains over USGS forecasts for the Ridgecrest and Puerto Rico sequences and that
 generative neural point processes underperform in catalogue-based evaluation.
 
-**Open code and data.** EarthquakeNPP (MIT) — datasets, splits, ETAS baseline and five model
-wrappers. RECAST is under a **UC Santa Cruz Noncommercial licence**: reimplement, do not vendor.
-FusionEarthquake has **no licence at all** (§ 9.7).
+**Open code and data.** EarthquakeNPP (code MIT) — splits, ETAS baseline, five model wrappers, and
+datasets that carry their own terms (`DENSE_BENCHMARK.md` § 2). RECAST is under a **UC Santa Cruz
+Noncommercial licence**: reimplement, do not vendor. FusionEarthquake has **no licence at all** (§
+9.7).
 
 **Status.** `rebutted` for off-the-shelf neural point processes; `contested`, leaning promising, for
 magnitude-marked long-memory hybrids. The decisive experiment is cheap and nobody has run it: score
@@ -1232,7 +1233,7 @@ them. Maturity reflects the state at survey (2026-09-04) and should be re-checke
 |---|---|---|---|---|
 | [pyCSEP](https://github.com/cseptesting/pycsep) | library | BSD-3-Clause | v0.8.0; 66 stars, ~740 commits | mature, community standard; **repository moved from `SCECcode/pycsep`** |
 | [floatCSEP](https://github.com/cseptesting/floatcsep) | experiment runner | BSD-3-Clause | v0.5.1; ~475 commits; JOSS 2026 | young but official for new CSEP experiments |
-| [EarthquakeNPP](https://github.com/ss15859/EarthquakeNPP) | benchmark + datasets | MIT | 7 California catalogues 1971–2021, Mc 0.6–3.0, 12k–128k training events | published (TMLR 2026), single group, active; no model-plugin interface |
+| [EarthquakeNPP](https://github.com/ss15859/EarthquakeNPP) | benchmark + datasets | code MIT; data per file (`DENSE_BENCHMARK.md` § 2) | 7 California catalogues 1971–2021, Mc 0.6–3.0, 12k–128k training events | published (TMLR 2026), single group, active; no model-plugin interface |
 | [lmizrahi/etas](https://github.com/lmizrahi/etas) | ETAS + ETAS-I implementation | MIT | 102 stars, 33 forks, 351 commits | mature research code; the reference ETAS in EarthquakeNPP and QuakeGen |
 | [opensha-oaf](https://github.com/opensha/opensha-oaf) | operational forecast code | CC0-1.0 | 659 commits; operational since Aug 2018 | production at USGS |
 | [CSEP California next-day benchmark](https://zenodo.org/records/15076187) | forecast archive | CC BY 4.0 | 56.4 GB; 25 models; >50,000 daily forecasts; 571 M ≥ 3.95 targets, 2007–2018 | published (Scientific Data 12:1501) |

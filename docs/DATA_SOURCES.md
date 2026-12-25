@@ -25,6 +25,7 @@ and this table together.
 | **OpenQuake demos** | bundled with the engine source in the pinned image `openquake/engine:3.26.2` (`demos/hazard/AreaSourceClassicalPSHA` and siblings) | job.ini + NRML | as the OpenQuake engine (AGPL-3.0 for the engine; demo inputs distributed with it) | kB | with the image tag | nothing persistent; run as the `validate-hazard` integration test | image tag and digest recorded in the gate output |
 | **NGL GNSS** (Nevada Geodetic Laboratory daily tenv3) | HTTPS `https://geodesy.unr.edu/gps_timeseries/IGS14/tenv3/IGS14/<SITE>.tenv3` (the older documented path under `/gps_timeseries/tenv3/IGS14/` 404'd on 2026-09-13). No API key. | tenv3 text | no SPDX; NGL asks for citation of Blewitt, Hammond & Kreemer 2018, doi:10.1029/2018EO104623 | parent series MB-scale; committed fixture is a 21-line prefix | daily final (IGS orbits ~14 d lag); rapid ~1 d (documented, not measured here) | `data/fixtures/ngl_gnss/` cut of station P595; live fetch is not cached in git | `source=ngl-gnss`, source URL, `retrieved_at`, sha256 of the cut, parent sha256, licence/citation as published |
 | **USGS real-time earthquake GeoJSON feeds** | `https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson` and siblings (live). Offline tests parse a one-day cut of the committed ComCat Ridgecrest GeoJSON, not a live poll. | GeoJSON | US Government work, public domain (USGS) | tens of kB per day | minutes | `data/fixtures/usgs_feed/`; live fetch is not cached in git | `source=usgs-realtime-feed`, feed or parent URL, `retrieved_at`, sha256, licence |
+| **EarthquakeNPP** benchmark catalogues (Stockman, Lawson & Werner, arXiv:2410.08226v3) | `https://github.com/ss15859/EarthquakeNPP` at commit `26d18048`; `rupture catalog fetch-earthquakenpp <dataset>` | CSV | code MIT; data per file: WHITE CC BY 4.0; SCEDC use and display, no redistribution; ComCat, Japan, QTM and the simulated sets `no-explicit-grant` (`docs/DENSE_BENCHMARK.md` § 2) | eight files, 57 MB | none: pinned commit and sha256 | one WHITE slice, `data/fixtures/earthquakenpp_white/`; every other file goes to the git-ignored `data/raw/earthquakenpp/` and is never committed (ADR-0075) | `source=earthquakenpp`, file URL at the commit, sha256, per-file licence |
 
 ### Prompt 2 sources (loss, cascade, aftershock)
 
@@ -73,17 +74,12 @@ their sources and licences in the Prompt 2 table above.
 | `gem_faults/gem_active_faults_harmonized.nepal-bbox.geojson` | the 59 GAF features intersecting 80–89E / 26–31N, copied verbatim from the 13 696-feature file (parent sha256 recorded) | GEM GAF (CC-BY-SA-4.0) |
 | `eshm20/source_model_logic_tree_eshm20_model_v12e.head2048.xml` | byte-exact first 2048 bytes of the ESHM20 source-model logic tree at commit `fbd334de` | ESHM20 (CC-BY-4.0) |
 | `ngl_gnss/P595.tenv3.head` | header plus first 21 data lines of NGL IGS14 daily tenv3 for PBO station P595 (Ridgecrest area); byte-exact prefix of the 2026-09-13 parent file | NGL GNSS |
+| `earthquakenpp_white/white-20100707T2300-400rows.csv` | 400 consecutive rows of the EarthquakeNPP WHITE file from 2010-07-07 23:00 UTC (training period), verbatim; cut with `write_fixture` in `src/rupture/adapters/catalogs/earthquakenpp.py` | EarthquakeNPP WHITE (CC BY 4.0) |
 | `usgs_feed/all_day.ridgecrest-2019-07-06.geojson` | one UTC day cut of the committed ComCat Ridgecrest GeoJSON (parent sha256 recorded), used to exercise the real-time feed parser offline without a live poll | USGS ComCat (same licence) |
 
 `rupture catalog refresh-fixtures` re-cuts the ComCat, ISC and GCMT files with the queries in
 `src/rupture/adapters/catalogs/refresh.py` and rewrites each `provenance.json`. There is no
 ISC-GEM fixture (form-gated download; ADR-0005).
-
-`earthquakenpp_white/` holds 400 rows of the EarthquakeNPP WHITE file (CC BY 4.0), cut with
-`write_fixture` in `src/rupture/adapters/catalogs/earthquakenpp.py`. No other EarthquakeNPP file is
-committed, because no redistribution grant was found for its records.
-`rupture catalog fetch-earthquakenpp <dataset>` downloads one into the git-ignored
-`data/raw/earthquakenpp/` (ADR-0075).
 
 Rules:
 

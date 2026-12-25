@@ -168,7 +168,7 @@ weighted by three factors and the third is the one that moves things:
 | #3 completeness as a field, Mc(x,t) | medium-high | high — four lines stalled on it | high, with one caveat (§ T2 depends on station metadata this repository does not ingest) | **T2** |
 | measurement layer (synthesis § "The measurement problem"; parts of #4) | high | medium-high | very high — the alarm-forecast class is a gap in the field's own open toolchain | **T3** |
 | #2 adjudicate Bletery & Nocquet | high (as adjudication; the verdict itself is likely negative) | medium-high — the reusable product is the detectability harness | medium — needs a geodesist, the scarcest profile, and one data-access question is unresolved | **T4** |
-| #5 beat ETAS-I, not ETAS | high (most likely a negative) | high either way | very high — datasets, splits, harness and both baselines are permissively licensed | **T5** |
+| #5 beat ETAS-I, not ETAS | high (most likely a negative) | high either way | very high — splits, harness and both baselines are permissively licensed; the datasets can be downloaded, and only one may be redistributed | **T5** |
 | #7 residual non-cascading foreshocks | medium | high — would unify the foreshock and slow-slip literatures | medium-high | **T6** |
 | #6 prospective Cascadia slow-slip timing | medium | high — the only prospective test of the transferred lab result | medium-high — labels and stream are public and update themselves | **T7** |
 | #8 global reanalysis from 4.3 billion picks | medium-high | very high — the ERA5-shaped public good | **medium, not high** — see below | **T8**, staged regionally first |
@@ -531,8 +531,11 @@ survives is the first real machine-learning forecasting result in this field.
 
 For the seismologist: this is the track where the ML community's own tools are turned on its own
 strongest claim, and the expected outcome is that the claim does not survive. For the ML researcher:
-this is the track that starts on day one, because the datasets, the splits, the harness and both
-baselines are already permissively licensed and downloadable.
+this is the track that starts on day one, because the splits, the harness and both baselines are
+permissively licensed and the datasets can be downloaded. The data are not all free to pass on: of
+the benchmark's files only WHITE carries an explicit redistribution grant.
+[`DENSE_BENCHMARK.md`](DENSE_BENCHMARK.md) has the licence of each file, the download command, and a
+count of where ETAS-I and ETAS can differ.
 
 **Why now, and not before.** ETAS-I has existed since 2021 under an MIT licence and **no
 machine-learning paper has ever used it as the comparator**. That sentence is the whole opening.
@@ -904,7 +907,7 @@ than about failing to predict.
 
 **A parallel benchmark of the arms CSEP already scores.** The architect's pre-review thesis
 proposed a continuously-running Rupture leaderboard as the contributor magnet, and the review
-contradicts it: pyCSEP (BSD-3), floatCSEP (BSD-3), EarthquakeNPP (MIT) and the CSEP California
+contradicts it: pyCSEP (BSD-3), floatCSEP (BSD-3), EarthquakeNPP (code MIT) and the CSEP California
 archive (56.4 GB, CC BY 4.0) exist and are permissively licensed, and extending them buys the
 adjudication Rupture needs while forking them buys isolation. The 2024 Delphi elicitation of 20
 experts found 74 % agreeing that a model is ready when tested by a third party such as CSEP and
