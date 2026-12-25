@@ -182,6 +182,10 @@ refits never destroy the fit its own DVC stage declares.
 
 `omega` is the Omori exponent offset (`p = 1 + omega`); `beta = b ln 10`.
 
+**Known defects in these inputs.** `reports/regional-mc-audit.md` finds that all three betas are biased low,
+because the fits cut at Mc but assume a bin edge at Mc − 0.05, and that the Nepal and Türkiye Mc is wrong for
+1976 to 1994. No fit has been redone, and the table stands as published.
+
 The fits date from 2026-09-03, before ADR-0046, so the log-likelihood row was **not** produced by
 them. It was computed on 2026-09-04 with `MizrahiETAS.log_likelihood(catalog)`, which rebuilds
 each fit's own window from its diagnostics, runs one expectation step at the stored parameters and

@@ -9,8 +9,9 @@ the amending ADRs are named in a dated Amendment section at the foot of the file
 ADR-0062 record the 2026-09-04 re-aim at earthquake prediction. Numbering runs from 0053 because
 0051 and 0052 were already taken; 0036–0038 were never issued (the numbers were consumed by a
 parallel-branch renumbering) and the gap is left rather than back-filled. 0067–0070 are reserved
-for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way. 0072 is
-claimed by a parallel worktree on catalogue vintages.
+for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way. 0072
+to 0084 were issued together on branches that merge in any order, so a missing number in that range
+is waiting for its branch.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -81,4 +82,5 @@ claimed by a parallel worktree on catalogue vintages.
 | [0071](0071-reporting-and-adapter-family-contracts.md) | Import-linter contracts for reporting and the remaining adapter families | accepted |
 | [0073](0073-etas-i-issuance-and-likelihood.md) | ETAS-I can be issued; its likelihood is still refused, and why | proposed |
 | [0076](0076-geodetic-detectability-harness.md) | A geodetic detectability harness: linear, held out, and calibrated on its own noise | proposed |
+| [0080](0080-magnitude-tail-declared-corner.md) | The magnitude tail: a declared, dated corner by plate-boundary class, tapered and not truncated | proposed |
 | [0082](0082-inference-under-clustering.md) | Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level | proposed |
