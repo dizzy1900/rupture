@@ -221,7 +221,8 @@ def test_synthetic_b_errors_are_stated_with_the_beds_where_the_repair_is_worse()
         assert f"{repaired:.3f} ({b['cutoff']:.0f})" in decision
         assert f"{published:.3f}" in decision
     for text in (document, decision):
-        assert "With a late step" in text
+        # both beds have their step five years before the cutoff; no other late step was tried
+        assert "With a step five years before the cutoff the repair makes b worse" in text
 
 
 def test_neither_document_offers_the_recipe_for_adoption() -> None:
