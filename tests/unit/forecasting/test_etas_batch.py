@@ -487,8 +487,24 @@ def test_the_fingerprint_covers_every_input(active: sim.ContinuationProblem) -> 
     ]
     prints += [replace(active, lattice=replace(grid, cell_size_deg=0.2)).fingerprint()]
     prints += [replace(active, lattice=replace(grid, index_of=pair)).fingerprint()]
+    more = replace(grid, origins=(*grid.origins, (0.0, 0.0)))
+    prints += [replace(active, lattice=more).fingerprint()]
     assert len(set(prints)) == len(prints)
     assert replace(active).fingerprint() == active.fingerprint()
+    same = replace(active, horizon_days=np.float64(active.horizon_days))
+    assert same.fingerprint() == active.fingerprint()
+
+
+def test_the_fingerprint_keeps_columns_apart(active: sim.ContinuationProblem) -> None:
+    """The same numbers in the same order, once as sources only and once partly as background."""
+    x = np.array([1.0, 2.0])
+    two = sim.ObservedSources(x, x, x, x, x)
+    smooth = sim.SmoothedBackground(np.ones(3), np.ones(3), np.ones(3), 1.0)
+    flat = np.concatenate([np.tile(x, 5), np.ones(10)])
+    four = sim.ObservedSources(*flat.reshape(5, 4))
+    a = replace(active, sources=two, smoothed_background=smooth)
+    b = replace(active, sources=four, smoothed_background=None)
+    assert a.fingerprint() != b.fingerprint()
 
 
 def test_no_history_and_no_background_give_empty_catalogues(
@@ -527,8 +543,93 @@ def test_small_runs_notice_a_wrong_simulator(name: str) -> None:
     assert min(a.p for a in found) < checks.P_LIMIT
 
 
-def test_only_the_new_checks_see_a_misplaced_taper_or_shared_places() -> None:
-    """Why ``taper`` and ``siblings`` exist: these mistakes passed everything declared before."""
+def _shared_draws(result: sim.SimulationResult) -> dict[str, int]:
+    """Pairs of events of one catalogue that used the same random number, by what it decided.
+
+    Two independent uniforms agree to 1e-10 about twice in 10^10, so any pair is a shared draw.
+    """
+    problem, table = result.problem, result.table
+    assert table is not None
+    _, parent, child = checks._pairs(result)
+    law, src, days = problem.law, problem.sources, problem.horizon_days
+    born = np.flatnonzero(table.parent_source >= 0)
+    j, t = table.parent_source[born], table.time_days[born]
+    r1, az1 = checks._offsets(table, parent, child)
+    r2, az2 = checks._offsets_from(
+        src.latitude[j], src.longitude[j], table.latitude[born], table.longitude[born]
+    )
+    start = table.time_days[parent]
+    late = checks._delay_uniforms(law, table.time_days[child] - start, 0.0, days - start)
+    early = checks._delay_uniforms(
+        law, src.age_days[j] + t, src.age_days[j], src.age_days[j] + days
+    )
+    rows = np.concatenate([child, born])
+    root = np.flatnonzero(table.is_background)
+    everything = np.arange(len(table))
+    values = {
+        "azimuth": (rows, np.concatenate([az1, az2])),
+        "distance": (
+            rows,
+            np.concatenate(
+                [
+                    checks._radius_uniforms(law, r1, table.magnitude[parent]),
+                    checks._radius_uniforms(law, r2, src.magnitude[j]),
+                ]
+            ),
+        ),
+        "delay of a later event": (child, late),
+        "delay of a direct event": (born, early),
+        "magnitude": (everything, checks._magnitude_uniforms(law, table.magnitude)),
+        "background time": (root, table.time_days[root] / days),
+        "background latitude": (root, table.latitude[root]),
+        "background longitude": (root, table.longitude[root]),
+    }
+    shared = {}
+    for name, (row, u) in values.items():
+        order = np.lexsort((u, table.catalog[row]))
+        same = np.diff(table.catalog[row][order]) == 0
+        shared[name] = int(np.count_nonzero(same & (np.diff(u[order]) < 1e-10)))
+    return shared
+
+
+def test_no_two_events_of_a_catalogue_share_a_draw(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Parents, children, cousins and background events alike.
+
+    The distributional checks pair siblings only. A reviewer found that a child reusing its parent's
+    place, cousins sharing one, and background events sharing a place pass all of them.
+    """
+    problems = {"sequence": checks._sequence(), "background": checks._background_only()}
+    for problem in problems.values():
+        shared = _shared_draws(_run(problem, 300, keep_events=True))
+        assert set(shared.values()) == {0}, shared
+
+    original, place = sim._Stream.uniforms, sim._BatchRun._uniform_place
+
+    def few_keys(index: int) -> object:
+        def uniforms(self: sim._Stream, catalog: object, event: object, tag: object, k: object = 0):  # type: ignore[no-untyped-def]
+            if tag == sim._TAG_ATTRIBUTE and isinstance(k, int) and k == index:
+                event = np.asarray(event) & np.uint64(7)
+            return original(self, catalog, event, tag, k)  # type: ignore[arg-type]
+
+        return uniforms
+
+    for index, name in ((sim._PLACE, "azimuth"), (sim._DELAY, "delay of a later event")):
+        with monkeypatch.context() as patched:
+            patched.setattr(sim._Stream, "uniforms", few_keys(index))
+            found = _shared_draws(_run(problems["sequence"], 300, keep_events=True))
+        assert found[name] > 100, (name, found)
+    with monkeypatch.context() as patched:
+        patched.setattr(
+            sim._BatchRun,
+            "_uniform_place",
+            lambda self, ids, event, attempt: place(self, ids, np.zeros_like(event), attempt),
+        )
+        found = _shared_draws(_run(problems["background"], 300, keep_events=True))
+    assert found["background longitude"] > 100, found
+
+
+def test_the_checks_before_them_miss_a_misplaced_taper_and_shared_places() -> None:
+    """Why ``taper`` and ``siblings`` exist. One seed at 2 % of full size; ADR-0083 has the rest."""
     seed = checks.POWER_SEEDS[0]
     for name, blind in (("M17", "offspring"), ("M17", "delays"), ("M18", "places")):
         found = checks.CHECKS[blind](seed, checks.MUTANTS[name], 0.02)

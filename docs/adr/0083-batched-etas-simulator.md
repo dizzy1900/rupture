@@ -39,7 +39,7 @@ draws every offspring of every past event for all time and then deletes those ou
    bitwise the same for any batch size, memory slice or starting catalogue on one platform. Catalogues
    0 to 9,999 of a 100,000 run are the 10,000 run.
 6. **The checks are declared in code** (`rupture.pipelines.etas_batch_check`), with seeds, limits and
-   nineteen deliberately wrong simulators each of which a named check must reject.
+   twenty deliberately wrong simulators each of which a named check must reject.
 
 ## Why the law is the package's
 
@@ -104,7 +104,7 @@ Every count here is **SYNTHETIC**: simulated catalogues, with no observation sco
 wrong simulators were committed before the first run that counts (commit `17d4eeb`, with later fixes that change
 no limit), and the records are in `reports/protocol/synthetic/eval/etas-batch-check.json`.
 
-**Closed-form checks.** All fourteen pass at full size, seed 2026122401, rejecting at p < 10⁻⁴: random
+**Checks against closed forms.** All fourteen pass at full size, seed 2026122401, rejecting at p < 10⁻⁴: random
 stream, Poisson numbers, empty catalogues, attribution, offspring numbers with and without weights,
 delays, places, magnitudes, independence, background, and use in a count test. The tightest is on
 offspring: 5.09 million direct offspring of 15.0 million simulated parents, 0.023 % below expectation
@@ -124,13 +124,14 @@ at full size on 2026-12-26.
 The first twelve were rerun on the same day, after the fix that stops a censored catalogue at once, and
 reproduce every recorded number exactly.
 
-**Nineteen wrong simulators.** Each is rejected for 20 of 20 seeds (19 were required): no taper; degree
+**Twenty wrong simulators.** Each is rejected for 20 of 20 seeds (19 were required): no taper; degree
 conversion at the region's centre; productivity from the reference magnitude; magnitudes starting half a
 bin high; the maximum without its half bin; weights ignored; weights inherited; `a` for `α`; offspring
 drawn for the whole window; triggering stopped at the polygon; the last 2 % of source mass dropped;
 silent truncation at 200; one uniform used twice; background per km²; background over the bounding box;
 productivity from binned magnitudes; the taper measured from the issue; one place for all offspring of a
-simulated event; one place for all offspring of an observed source.
+simulated event (from the second generation on); one place for all offspring of an observed source; 5 % too
+few offspring of simulated events.
 
 **Against the installed package.** Up to 14 assertions per scenario on whole catalogues: count histogram
 and tail, first time, gaps, largest magnitude, spread, share in the lattice, generations, and correlation
@@ -154,12 +155,26 @@ At 1,600 to 2,000 continuations a scenario cannot see a difference in the count 
 a few per cent; the closed-form checks carry the finer precision. The samples were cut from 4,000–5,000
 before any was drawn, because the package takes 44 to 137 ms per continuation here.
 
-**Against the deterministic calculation** in `feat/etas-expected-counts` (ADR-0077). That code is
-unreviewed, so this is supporting evidence only, and it is not in the committed script. A first run with
-one shared seed gave triggered totals below the calculation in all four real cases, by 0.05 to 0.53 %, the
-largest at z = −2.1. Cases that share a seed share their draws and are not independent, so three were
-repeated with new seeds on 1 to 4 million catalogues, with |z| ≥ 3 fixed beforehand as a discrepancy. The
-differences fell to −0.04 %, −0.01 % and +0.01 %, all with |z| < 0.4.
+**Against the deterministic calculation** of [ADR-0077](0077-etas-expected-counts.md), which shares no code
+with the simulator. The check `expected` compares mean triggered counts inside the lattice: direct
+offspring, all other events, and five blocks of cells from the densest to the sparsest. It was committed
+(`fb4af43`) before any run with a declared seed. It covers negative ω only, because the calculation does.
+
+| Problem | Catalogues | Direct offspring | All other triggered | All | Smallest p of 8 |
+|---|---|---|---|---|---|
+| a week after an M 7.8 | 300,000 | +0.050 ± 0.043 % | −0.55 ± 0.23 % | −0.16 ± 0.09 % | 0.018 |
+| a quiet month | 2,000,000 | +0.004 ± 0.019 % | +0.03 ± 0.06 % | +0.01 ± 0.03 % | 0.031 |
+
+It passes. The −0.55 % (z = −2.4) had the same sign as the pilot runs, so the three appeal seeds were run
+as well, though no rule asked for it. Together they give +0.25 ± 0.14 % (z = +1.8), and all three pass. The
+difference is noise, and all four runs are in the record. An earlier comparison by hand on the real cases,
+with new seeds on 1 to 4 million catalogues, differed by at most 0.04 %, all with |z| < 0.4.
+
+**What the distributional checks do not see.** A second reviewer planted mistakes in neighbouring places. A
+child that reuses its parent's place, cousins that share one, and background events that share a place or a
+time pass the closed-form checks. The package comparison sees all but the cousins. A unit test now asserts
+the property itself: no two events of one catalogue use the same random number for place, delay or
+magnitude. The effect limit printed beside a total number of offspring is never stricter than its p-value.
 
 **Why it is needed.** On synthetic sources with a count variance 6.8 times the mean, a two-sided 5 %
 Poisson count test rejects the true model 22 % of the time. The model's own simulated distribution

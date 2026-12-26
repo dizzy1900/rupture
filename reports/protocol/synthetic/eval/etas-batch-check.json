@@ -152,6 +152,682 @@
     {
       "assertions": [
         {
+          "calculated": 18.29218390108327,
+          "catalogues": 300000,
+          "name": "sequence: direct offspring",
+          "p": 0.5596724450427975,
+          "passed": true,
+          "simulated": 18.287623333333332,
+          "standard_error": 0.007818186193916572,
+          "z": -0.5833281066503686
+        },
+        {
+          "calculated": 9.407908483797295,
+          "catalogues": 300000,
+          "name": "sequence: all other triggered events",
+          "p": 0.006419183173227069,
+          "passed": true,
+          "simulated": 9.47084,
+          "standard_error": 0.023089359945867038,
+          "z": 2.7255634781669578
+        },
+        {
+          "calculated": 7.3422973110940735,
+          "catalogues": 300000,
+          "name": "sequence: block 1 of 5",
+          "p": 0.41029136904498686,
+          "passed": true,
+          "simulated": 7.34816,
+          "standard_error": 0.007120262630738325,
+          "z": 0.8233809916810102
+        },
+        {
+          "calculated": 4.087819871814853,
+          "catalogues": 300000,
+          "name": "sequence: block 2 of 5",
+          "p": 0.007107480590734279,
+          "passed": true,
+          "simulated": 4.102056666666667,
+          "standard_error": 0.0052890166310800716,
+          "z": 2.6917659453278673
+        },
+        {
+          "calculated": 5.28792432107966,
+          "catalogues": 300000,
+          "name": "sequence: block 3 of 5",
+          "p": 0.007773054098883842,
+          "passed": true,
+          "simulated": 5.307356666666666,
+          "standard_error": 0.007300530082092602,
+          "z": 2.6617718670417707
+        },
+        {
+          "calculated": 5.455924398127769,
+          "catalogues": 300000,
+          "name": "sequence: block 4 of 5",
+          "p": 0.015580814706839417,
+          "passed": true,
+          "simulated": 5.476886666666666,
+          "standard_error": 0.008667146312351813,
+          "z": 2.4185894391817127
+        },
+        {
+          "calculated": 5.526126482764197,
+          "catalogues": 300000,
+          "name": "sequence: block 5 of 5",
+          "p": 0.8454005588775857,
+          "passed": true,
+          "simulated": 5.524003333333333,
+          "standard_error": 0.01088848868186153,
+          "z": -0.19499027761318696
+        },
+        {
+          "calculated": 27.700092384880563,
+          "catalogues": 300000,
+          "name": "sequence: all triggered events",
+          "p": 0.02297455103223785,
+          "passed": true,
+          "simulated": 27.758463333333335,
+          "standard_error": 0.025670450522646042,
+          "z": 2.273857578045951
+        },
+        {
+          "calculated": 13.342579797346131,
+          "catalogues": 2000000,
+          "name": "quiet month: direct offspring",
+          "p": 0.23077807899738523,
+          "passed": true,
+          "simulated": 13.3456755,
+          "standard_error": 0.002583289242621028,
+          "z": 1.1983569639799427
+        },
+        {
+          "calculated": 9.755837918085666,
+          "catalogues": 2000000,
+          "name": "quiet month: all other triggered events",
+          "p": 0.3223395270020153,
+          "passed": true,
+          "simulated": 9.7614735,
+          "standard_error": 0.00569445317987578,
+          "z": 0.9896616472762673
+        },
+        {
+          "calculated": 4.66007129940436,
+          "catalogues": 2000000,
+          "name": "quiet month: block 1 of 5",
+          "p": 0.3933116589685999,
+          "passed": true,
+          "simulated": 4.661825,
+          "standard_error": 0.002054410729379406,
+          "z": 0.8536270622816587
+        },
+        {
+          "calculated": 4.598622135311759,
+          "catalogues": 2000000,
+          "name": "quiet month: block 2 of 5",
+          "p": 0.23761579913694153,
+          "passed": true,
+          "simulated": 4.601016,
+          "standard_error": 0.002027037601603068,
+          "z": 1.1809670853408798
+        },
+        {
+          "calculated": 4.60995118282222,
+          "catalogues": 2000000,
+          "name": "quiet month: block 3 of 5",
+          "p": 0.44595514652381973,
+          "passed": true,
+          "simulated": 4.611492,
+          "standard_error": 0.0020216036481982944,
+          "z": 0.7621757010347707
+        },
+        {
+          "calculated": 4.618729971540788,
+          "catalogues": 2000000,
+          "name": "quiet month: block 4 of 5",
+          "p": 0.5832693492619716,
+          "passed": true,
+          "simulated": 4.619917,
+          "standard_error": 0.0021636801513420134,
+          "z": 0.5486154959065709
+        },
+        {
+          "calculated": 4.611043126352665,
+          "catalogues": 2000000,
+          "name": "quiet month: block 5 of 5",
+          "p": 0.4976539804128224,
+          "passed": true,
+          "simulated": 4.612899,
+          "standard_error": 0.0027365273892637322,
+          "z": 0.6781856650205816
+        },
+        {
+          "calculated": 23.0984177154318,
+          "catalogues": 2000000,
+          "name": "quiet month: all triggered events",
+          "p": 0.21050034851206523,
+          "passed": true,
+          "simulated": 23.107149,
+          "standard_error": 0.006972806849176103,
+          "z": 1.2521907973445368
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "expected-2026122411",
+      "passed": true,
+      "seconds": 105.7
+    },
+    {
+      "assertions": [
+        {
+          "calculated": 18.29218390108327,
+          "catalogues": 300000,
+          "name": "sequence: direct offspring",
+          "p": 0.6397437533953065,
+          "passed": true,
+          "simulated": 18.29584,
+          "standard_error": 0.007811224056080666,
+          "z": 0.4680571048121925
+        },
+        {
+          "calculated": 9.407908483797295,
+          "catalogues": 300000,
+          "name": "sequence: all other triggered events",
+          "p": 0.8787451267864086,
+          "passed": true,
+          "simulated": 9.404476666666667,
+          "standard_error": 0.022494841481055815,
+          "z": -0.15256018289869935
+        },
+        {
+          "calculated": 7.3422973110940735,
+          "catalogues": 300000,
+          "name": "sequence: block 1 of 5",
+          "p": 0.3863374411461634,
+          "passed": true,
+          "simulated": 7.3484,
+          "standard_error": 0.007044719157260362,
+          "z": 0.866278522918385
+        },
+        {
+          "calculated": 4.087819871814853,
+          "catalogues": 300000,
+          "name": "sequence: block 2 of 5",
+          "p": 0.7307584109554129,
+          "passed": true,
+          "simulated": 4.08603,
+          "standard_error": 0.005201348936081898,
+          "z": -0.3441168506185781
+        },
+        {
+          "calculated": 5.28792432107966,
+          "catalogues": 300000,
+          "name": "sequence: block 3 of 5",
+          "p": 0.9105286072571617,
+          "passed": true,
+          "simulated": 5.288726666666666,
+          "standard_error": 0.007140096768626247,
+          "z": 0.11237180853512237
+        },
+        {
+          "calculated": 5.455924398127769,
+          "catalogues": 300000,
+          "name": "sequence: block 4 of 5",
+          "p": 0.4470434991017017,
+          "passed": true,
+          "simulated": 5.462383333333333,
+          "standard_error": 0.00849465135223803,
+          "z": 0.7603531843437296
+        },
+        {
+          "calculated": 5.526126482764197,
+          "catalogues": 300000,
+          "name": "sequence: block 5 of 5",
+          "p": 0.2985079308765962,
+          "passed": true,
+          "simulated": 5.514776666666667,
+          "standard_error": 0.010917080526420172,
+          "z": -1.0396383969196368
+        },
+        {
+          "calculated": 27.700092384880563,
+          "catalogues": 300000,
+          "name": "sequence: all triggered events",
+          "p": 0.9928668670141774,
+          "passed": true,
+          "simulated": 27.700316666666666,
+          "standard_error": 0.025086955613651596,
+          "z": 0.008940175506232897
+        },
+        {
+          "calculated": 13.342579797346131,
+          "catalogues": 2000000,
+          "name": "quiet month: direct offspring",
+          "p": 0.7245244931894946,
+          "passed": true,
+          "simulated": 13.34167,
+          "standard_error": 0.0025815828744851607,
+          "z": -0.35241841550871844
+        },
+        {
+          "calculated": 9.755837918085666,
+          "catalogues": 2000000,
+          "name": "quiet month: all other triggered events",
+          "p": 0.7901006562163643,
+          "passed": true,
+          "simulated": 9.7543285,
+          "standard_error": 0.005670668751151482,
+          "z": -0.2661799078564708
+        },
+        {
+          "calculated": 4.66007129940436,
+          "catalogues": 2000000,
+          "name": "quiet month: block 1 of 5",
+          "p": 0.3004403581588717,
+          "passed": true,
+          "simulated": 4.6579465,
+          "standard_error": 0.002051975769075052,
+          "z": -1.0354895200919492
+        },
+        {
+          "calculated": 4.598622135311759,
+          "catalogues": 2000000,
+          "name": "quiet month: block 2 of 5",
+          "p": 0.8148122912434841,
+          "passed": true,
+          "simulated": 4.5981485,
+          "standard_error": 0.0020221602262283436,
+          "z": -0.23422244469843662
+        },
+        {
+          "calculated": 4.60995118282222,
+          "catalogues": 2000000,
+          "name": "quiet month: block 3 of 5",
+          "p": 0.46171071396487373,
+          "passed": true,
+          "simulated": 4.6114385,
+          "standard_error": 0.00202072122570532,
+          "z": 0.7360328376126786
+        },
+        {
+          "calculated": 4.618729971540788,
+          "catalogues": 2000000,
+          "name": "quiet month: block 4 of 5",
+          "p": 0.7434758368208289,
+          "passed": true,
+          "simulated": 4.6180235,
+          "standard_error": 0.0021587870568688925,
+          "z": -0.3272539264773065
+        },
+        {
+          "calculated": 4.611043126352665,
+          "catalogues": 2000000,
+          "name": "quiet month: block 5 of 5",
+          "p": 0.8256437200719245,
+          "passed": true,
+          "simulated": 4.6104415,
+          "standard_error": 0.002731039924063434,
+          "z": -0.22029203870785338
+        },
+        {
+          "calculated": 23.0984177154318,
+          "catalogues": 2000000,
+          "name": "quiet month: all triggered events",
+          "p": 0.7277911325113234,
+          "passed": true,
+          "simulated": 23.0959985,
+          "standard_error": 0.006950463980805426,
+          "z": -0.3480653145575736
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "expected-2026122412",
+      "passed": true,
+      "seconds": 230.7
+    },
+    {
+      "assertions": [
+        {
+          "calculated": 18.29218390108327,
+          "catalogues": 300000,
+          "name": "sequence: direct offspring",
+          "p": 0.6921114900026889,
+          "passed": true,
+          "simulated": 18.289093333333334,
+          "standard_error": 0.007804636646886139,
+          "z": -0.39599124081827364
+        },
+        {
+          "calculated": 9.407908483797295,
+          "catalogues": 300000,
+          "name": "sequence: all other triggered events",
+          "p": 0.6533718785321174,
+          "passed": true,
+          "simulated": 9.418003333333333,
+          "standard_error": 0.022478812382898235,
+          "z": 0.4490828680841948
+        },
+        {
+          "calculated": 7.3422973110940735,
+          "catalogues": 300000,
+          "name": "sequence: block 1 of 5",
+          "p": 0.3420407548928698,
+          "passed": true,
+          "simulated": 7.33562,
+          "standard_error": 0.007027707529867393,
+          "z": -0.9501407202413664
+        },
+        {
+          "calculated": 4.087819871814853,
+          "catalogues": 300000,
+          "name": "sequence: block 2 of 5",
+          "p": 0.5679312637427781,
+          "passed": true,
+          "simulated": 4.0908,
+          "standard_error": 0.005218216784534651,
+          "z": 0.5711008775984927
+        },
+        {
+          "calculated": 5.28792432107966,
+          "catalogues": 300000,
+          "name": "sequence: block 3 of 5",
+          "p": 0.3839195633581758,
+          "passed": true,
+          "simulated": 5.294173333333333,
+          "standard_error": 0.00717702202857628,
+          "z": 0.8706970981546179
+        },
+        {
+          "calculated": 5.455924398127769,
+          "catalogues": 300000,
+          "name": "sequence: block 4 of 5",
+          "p": 0.6523690834876441,
+          "passed": true,
+          "simulated": 5.459716666666667,
+          "standard_error": 0.008418406049171058,
+          "z": 0.4504734645427322
+        },
+        {
+          "calculated": 5.526126482764197,
+          "catalogues": 300000,
+          "name": "sequence: block 5 of 5",
+          "p": 0.9518151122711827,
+          "passed": true,
+          "simulated": 5.526786666666666,
+          "standard_error": 0.010925212711088922,
+          "z": 0.0604275559595338
+        },
+        {
+          "calculated": 27.700092384880563,
+          "catalogues": 300000,
+          "name": "sequence: all triggered events",
+          "p": 0.780044481510713,
+          "passed": true,
+          "simulated": 27.707096666666665,
+          "standard_error": 0.02508148321314989,
+          "z": 0.27926106787935046
+        },
+        {
+          "calculated": 13.342579797346131,
+          "catalogues": 2000000,
+          "name": "quiet month: direct offspring",
+          "p": 0.99758992080728,
+          "passed": true,
+          "simulated": 13.342572,
+          "standard_error": 0.00258139759514391,
+          "z": -0.0030205909175761944
+        },
+        {
+          "calculated": 9.755837918085666,
+          "catalogues": 2000000,
+          "name": "quiet month: all other triggered events",
+          "p": 0.6213307150121745,
+          "passed": true,
+          "simulated": 9.7586465,
+          "standard_error": 0.005685788349746538,
+          "z": 0.49396525891765414
+        },
+        {
+          "calculated": 4.66007129940436,
+          "catalogues": 2000000,
+          "name": "quiet month: block 1 of 5",
+          "p": 0.6376833648707312,
+          "passed": true,
+          "simulated": 4.6610365,
+          "standard_error": 0.002049517924560734,
+          "z": 0.4709403045823106
+        },
+        {
+          "calculated": 4.598622135311759,
+          "catalogues": 2000000,
+          "name": "quiet month: block 2 of 5",
+          "p": 0.23553309495074704,
+          "passed": true,
+          "simulated": 4.6010275,
+          "standard_error": 0.00202774586129488,
+          "z": 1.1862259142794696
+        },
+        {
+          "calculated": 4.60995118282222,
+          "catalogues": 2000000,
+          "name": "quiet month: block 3 of 5",
+          "p": 0.6227880312329661,
+          "passed": true,
+          "simulated": 4.608957,
+          "standard_error": 0.0020210959226345153,
+          "z": -0.4919028389924429
+        },
+        {
+          "calculated": 4.618729971540788,
+          "catalogues": 2000000,
+          "name": "quiet month: block 4 of 5",
+          "p": 0.43059940013345366,
+          "passed": true,
+          "simulated": 4.6170265,
+          "standard_error": 0.002161309611041068,
+          "z": -0.7881663654695512
+        },
+        {
+          "calculated": 4.611043126352665,
+          "catalogues": 2000000,
+          "name": "quiet month: block 5 of 5",
+          "p": 0.43622329606380394,
+          "passed": true,
+          "simulated": 4.613171,
+          "standard_error": 0.002732995590375504,
+          "z": 0.7785865644383327
+        },
+        {
+          "calculated": 23.0984177154318,
+          "catalogues": 2000000,
+          "name": "quiet month: all triggered events",
+          "p": 0.687571800173391,
+          "passed": true,
+          "simulated": 23.1012185,
+          "standard_error": 0.006964483858093617,
+          "z": 0.402152496189124
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "expected-2026122413",
+      "passed": true,
+      "seconds": 161.7
+    },
+    {
+      "assertions": [
+        {
+          "calculated": 18.29218390108327,
+          "catalogues": 300000,
+          "name": "sequence: direct offspring",
+          "p": 0.24203539959189213,
+          "passed": true,
+          "simulated": 18.301326666666668,
+          "standard_error": 0.007814901004413127,
+          "z": 1.1699144465470817
+        },
+        {
+          "calculated": 9.407908483797295,
+          "catalogues": 300000,
+          "name": "sequence: all other triggered events",
+          "p": 0.018231877512700556,
+          "passed": true,
+          "simulated": 9.355776666666667,
+          "standard_error": 0.022081566512392826,
+          "z": -2.360874945234044
+        },
+        {
+          "calculated": 7.3422973110940735,
+          "catalogues": 300000,
+          "name": "sequence: block 1 of 5",
+          "p": 0.29935234348771056,
+          "passed": true,
+          "simulated": 7.335046666666667,
+          "standard_error": 0.006986396116156242,
+          "z": -1.0378232649361525
+        },
+        {
+          "calculated": 4.087819871814853,
+          "catalogues": 300000,
+          "name": "sequence: block 2 of 5",
+          "p": 0.13373739671644963,
+          "passed": true,
+          "simulated": 4.08007,
+          "standard_error": 0.005168216597272257,
+          "z": -1.4995253525061392
+        },
+        {
+          "calculated": 5.28792432107966,
+          "catalogues": 300000,
+          "name": "sequence: block 3 of 5",
+          "p": 0.35100765304192705,
+          "passed": true,
+          "simulated": 5.28131,
+          "standard_error": 0.007092067160171896,
+          "z": -0.9326365543751182
+        },
+        {
+          "calculated": 5.455924398127769,
+          "catalogues": 300000,
+          "name": "sequence: block 4 of 5",
+          "p": 0.6114823203795332,
+          "passed": true,
+          "simulated": 5.451643333333333,
+          "standard_error": 0.00842797840468326,
+          "z": -0.5079586810589521
+        },
+        {
+          "calculated": 5.526126482764197,
+          "catalogues": 300000,
+          "name": "sequence: block 5 of 5",
+          "p": 0.10963638258258664,
+          "passed": true,
+          "simulated": 5.509033333333333,
+          "standard_error": 0.010684356043770979,
+          "z": -1.5998296351074452
+        },
+        {
+          "calculated": 27.700092384880563,
+          "catalogues": 300000,
+          "name": "sequence: all triggered events",
+          "p": 0.0821452757399883,
+          "passed": true,
+          "simulated": 27.657103333333332,
+          "standard_error": 0.024729488251674453,
+          "z": -1.7383720645460607
+        },
+        {
+          "calculated": 13.342579797346131,
+          "catalogues": 2000000,
+          "name": "quiet month: direct offspring",
+          "p": 0.8190596545705385,
+          "passed": true,
+          "simulated": 13.3431705,
+          "standard_error": 0.002582254748855093,
+          "z": 0.22875460065672998
+        },
+        {
+          "calculated": 9.755837918085666,
+          "catalogues": 2000000,
+          "name": "quiet month: all other triggered events",
+          "p": 0.6610408708618014,
+          "passed": true,
+          "simulated": 9.758323,
+          "standard_error": 0.005667536737800808,
+          "z": 0.43847654268567393
+        },
+        {
+          "calculated": 4.66007129940436,
+          "catalogues": 2000000,
+          "name": "quiet month: block 1 of 5",
+          "p": 0.03109684280743769,
+          "passed": true,
+          "simulated": 4.664498,
+          "standard_error": 0.0020533613447575186,
+          "z": 2.155831270001099
+        },
+        {
+          "calculated": 4.598622135311759,
+          "catalogues": 2000000,
+          "name": "quiet month: block 2 of 5",
+          "p": 0.3506182997805056,
+          "passed": true,
+          "simulated": 4.596731,
+          "standard_error": 0.002026091954809506,
+          "z": -0.9333906623880647
+        },
+        {
+          "calculated": 4.60995118282222,
+          "catalogues": 2000000,
+          "name": "quiet month: block 3 of 5",
+          "p": 0.5549914824536519,
+          "passed": true,
+          "simulated": 4.608759,
+          "standard_error": 0.002019631842543559,
+          "z": -0.5902971012373502
+        },
+        {
+          "calculated": 4.618729971540788,
+          "catalogues": 2000000,
+          "name": "quiet month: block 4 of 5",
+          "p": 0.3278233278452598,
+          "passed": true,
+          "simulated": 4.6166195,
+          "standard_error": 0.0021568268989561983,
+          "z": -0.9785076131098245
+        },
+        {
+          "calculated": 4.611043126352665,
+          "catalogues": 2000000,
+          "name": "quiet month: block 5 of 5",
+          "p": 0.15948007745690584,
+          "passed": true,
+          "simulated": 4.614886,
+          "standard_error": 0.002731598402825151,
+          "z": 1.4068223364609533
+        },
+        {
+          "calculated": 23.0984177154318,
+          "catalogues": 2000000,
+          "name": "quiet month: all triggered events",
+          "p": 0.6580964614610851,
+          "passed": true,
+          "simulated": 23.1014935,
+          "standard_error": 0.006950253228317575,
+          "z": 0.4425428063063862
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "expected",
+      "passed": true,
+      "seconds": 54.9
+    },
+    {
+      "assertions": [
+        {
           "D": 0.0004256461863850758,
           "n": 1628157,
           "name": "m_max 8.5, background",
@@ -1581,6 +2257,20 @@
       "seconds": 66.9,
       "seeds": 20,
       "share_of_full_sample": 0.2
+    },
+    {
+      "check": "expected",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "simulated events have 5 % too few offspring",
+      "mutant": "M20",
+      "name": "M20",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 170.60000000000002,
+      "seeds": 20,
+      "share_of_full_sample": 0.1
     }
   ],
   "rules": {

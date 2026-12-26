@@ -575,7 +575,7 @@ MUTANTS: dict[str, Mutant] = {
         "taper measured from the issue, not from the parent", "taper", patches=_taper_from_issue
     ),
     "M18": Mutant(
-        "offspring of one simulated event share a place",
+        "second and later generation offspring of one simulated event share a place",
         "siblings",
         patches=_siblings_together(observed=False),
     ),
@@ -803,6 +803,9 @@ def _later_delays(
 def check_taper(seed: int, mutant: Mutant | None, scale: float) -> list[Assertion]:
     """Offspring numbers and delays from simulated parents where the taper matters.
 
+    The effect limit that ``_offspring`` reports beside its total is never stricter than the
+    p-value, so the p-value alone decides.
+
     The numbers are what can see its origin: an exponential taper measured from anywhere else has
     the same shape after the parent, so the delays of the offspring that remain are unchanged.
     """
@@ -1026,7 +1029,7 @@ def calculated_counts(problem: sim.ContinuationProblem) -> tuple[FloatArray, Flo
         m_ref=law.m0 + 0.05,
         delta_m=0.1,
         m_max=None if law.m_upper is None else law.m_upper - 0.05,
-        background=BackgroundParents(cast(Polygon, polygon), problem.area_km2),
+        background=BackgroundParents(polygon, problem.area_km2),
     )
     return found.first_generation, found.later_generations + found.background_descendants
 

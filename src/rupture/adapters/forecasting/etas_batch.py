@@ -355,12 +355,14 @@ class ContinuationProblem:
         """sha256 of every field: what decides the events, and the cells and bins they fall in."""
         digest = hashlib.sha256()
         grid = self.lattice
+        law = (getattr(self.law, name) for name in self.law.__dataclass_fields__)
         scalars = (
-            self.law,
-            self.horizon_days,
-            self.area_km2,
+            tuple(None if value is None else float(value) for value in law),
+            float(self.horizon_days),
+            float(self.area_km2),
             self.issue_time.astimezone(UTC).isoformat(),
             (float(grid.lon0), float(grid.lat0), float(grid.cell_size_deg)),
+            tuple((float(lon), float(lat)) for lon, lat in grid.origins),
             sorted((int(x), int(y), int(cell)) for (x, y), cell in grid.index_of.items()),
             tuple(float(edge) for edge in self.magnitude_edges),
             float(self.magnitude_width),
@@ -371,6 +373,7 @@ class ContinuationProblem:
         bg = self.smoothed_background
         if bg is not None:
             columns += [bg.latitude, bg.longitude, bg.weight, np.array([bg.sigma_deg])]
+        digest.update(repr([len(column) for column in columns]).encode())
         for column in columns:
             digest.update(np.asarray(column, dtype="<f8").tobytes())
         return digest.hexdigest()
