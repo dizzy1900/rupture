@@ -29,14 +29,18 @@ from __future__ import annotations
 import json
 import math
 import subprocess
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import numpy.typing as npt
+from etas import simulation as etas_sim
+from etas.inversion import upper_gamma_ext
 
 from rupture.adapters.evaluation.pycsep import PyCSEPEvaluator
 from rupture.adapters.forecasting.etas_mizrahi import (
@@ -194,6 +198,48 @@ BENCHMARK_OF = {
 }
 
 
+# ---------------------------------------------------------------------------- faster repeats
+def invert_upper_gamma(a: float, y: npt.ArrayLike) -> npt.NDArray[np.float64]:
+    """``x`` with ``Gamma(a, x) = y`` for ``-1 < a <= 0``: a table in log ``x``, then Newton.
+
+    The package solves this with a general numerical inverse that is over a hundred times slower.
+    Covers ``x`` from 1e-12 to 45; a uniform draw cannot ask for a longer delay than that.
+    """
+    target = np.log(np.asarray(y, dtype=np.float64))
+    grid = np.linspace(math.log(1e-12), math.log(45.0), 4001)
+    values = np.log(upper_gamma_ext(a, np.exp(grid)))
+    if target.size and not (values[-1] <= target.min() and target.max() <= values[0]):
+        msg = "a delay outside the tabulated range was asked for"
+        raise ValueError(msg)
+    log_x = np.interp(target, values[::-1], grid[::-1])
+    for _ in range(4):
+        x = np.exp(log_x)
+        upper = upper_gamma_ext(a, x)
+        slope = -np.power(x, a) * np.exp(-x) / upper
+        log_x = log_x - (np.log(upper) - target) / slope
+    return np.asarray(np.exp(log_x), dtype=np.float64)
+
+
+@contextmanager
+def fast_delays() -> Iterator[None]:
+    """Draw the package's delays through :func:`invert_upper_gamma` where omega >= 0.
+
+    For the repeats only. The same uniform draws give the same delays to about 1e-6, which is not
+    bit for bit, so a published window is always rebuilt through the package's own inverse. For
+    omega < 0 the package has a closed form and nothing changes.
+    """
+    package = etas_sim.inverse_upper_gamma_ext
+
+    def inverse(a: float, y: npt.ArrayLike) -> Any:
+        return package(a, y) if a > 0.0 else invert_upper_gamma(a, y)
+
+    etas_sim.inverse_upper_gamma_ext = inverse
+    try:
+        yield
+    finally:
+        etas_sim.inverse_upper_gamma_ext = package
+
+
 # ---------------------------------------------------------------------------- one window
 def joint_log_likelihood(grid: ForecastGrid, target: Catalog) -> tuple[float, int]:
     """The L-test's Poisson log-likelihood over cells and magnitude bins, and the target count."""
@@ -257,25 +303,28 @@ def audit_window(
     simulated = _arm(rebuilt, target)
     exact = _arm(calculated, target)
     likelihood = next(r for r in verdicts if r.test_name == TestName.L)
-    if exact["n_targets"] and not math.isclose(
-        likelihood.statistic, exact["log_likelihood"], rel_tol=1e-9
+    if (
+        math.isfinite(exact["log_likelihood"])
+        and exact["n_targets"]
+        and not math.isclose(likelihood.statistic, exact["log_likelihood"], rel_tol=1e-9)
     ):
         msg = f"{issue}: this log-likelihood is not the L-test's"
         raise RuntimeError(msg)
-    repeats = [
-        _arm(
-            model.forecast(
-                history,
-                issue,
-                HORIZON,
-                n_simulations=n_simulations,
-                seed=s,
-                superpose=min(superpose, n_simulations),
-            ),
-            target,
-        )
-        for s in reseeds
-    ]
+    with fast_delays():
+        repeats = [
+            _arm(
+                model.forecast(
+                    history,
+                    issue,
+                    HORIZON,
+                    n_simulations=n_simulations,
+                    seed=s,
+                    superpose=min(superpose, n_simulations),
+                ),
+                target,
+            )
+            for s in reseeds
+        ]
     return {
         "issue_time": issue.isoformat(),
         "reproduced": reproduces(window, fit.parameter_snapshot_hash, simulated),
@@ -310,6 +359,7 @@ def shift(windows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     busiest = max(range(len(each)), key=lambda i: int(windows[i]["calculated"]["n_targets"]))
     seeds = np.array([w["reseeded_log_likelihoods"] for w in windows], dtype=np.float64)
     pooled = (seeds.sum(axis=0) - sum(_score(w, "calculated") for w in windows)) / n
+    finite = pooled[np.isfinite(pooled)]
     without_n = n - int(windows[busiest]["calculated"]["n_targets"])
     return {
         "windows": len(windows),
@@ -329,10 +379,12 @@ def shift(windows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         ),
         "reseeded_minus_calculated_per_event": {
             "n_seeds": int(pooled.size),
-            "mean": float(pooled.mean()) if pooled.size else None,
-            "sd": float(pooled.std(ddof=1)) if pooled.size > 1 else None,
-            "min": float(pooled.min()) if pooled.size else None,
-            "max": float(pooled.max()) if pooled.size else None,
+            # a target in a cell no simulated event reached: that seed scores minus infinity
+            "n_minus_infinity": int(pooled.size - finite.size),
+            "mean": float(finite.mean()) if finite.size else None,
+            "sd": float(finite.std(ddof=1)) if finite.size > 1 else None,
+            "min": float(finite.min()) if finite.size else None,
+            "max": float(finite.max()) if finite.size else None,
             "values": [float(v) for v in pooled],
         },
     }
@@ -443,7 +495,14 @@ def _fit_at(work: Path, region_id: str, cutoff: datetime) -> FitResult:
 
 
 def _window_job(
-    root: Path, catalogs_dir: Path, region_id: str, schedule: Schedule, *, index: int, work: Path
+    root: Path,
+    catalogs_dir: Path,
+    region_id: str,
+    schedule: Schedule,
+    *,
+    index: int,
+    work: Path,
+    commit: str,
 ) -> dict[str, Any]:
     out = work / f"{region_id}-{schedule.name}-{index:02d}.json"
     if out.exists():
@@ -460,6 +519,7 @@ def _window_job(
         n_simulations=schedule.n_simulations,
         seed=schedule.seed,
     )
+    record["code_commit"] = commit
     out.write_text(json.dumps(record), encoding="utf-8")
     return record
 
@@ -506,6 +566,9 @@ def run_audit(
     if catalog.event_hash() != REGIONS[region_id].catalog_event_hash:
         msg = f"the catalogue in {catalogs_dir} is not the registered one"
         raise AuditRefusedError(msg)
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
+    ).stdout.strip()
     baseline = baseline_schedule(root, region_id)
     schedules = (baseline, matched_schedule(root, region_id, baseline))
     # keyed by registration, so another registration never resumes this one's windows
@@ -517,7 +580,9 @@ def run_audit(
         fits = [pool.submit(_fit_job, root, catalogs_dir, region_id, c, work) for c in cutoffs]
         hashes = [f.result() for f in fits]
         jobs = {
-            pool.submit(_window_job, root, catalogs_dir, region_id, s, index=i, work=work): (
+            pool.submit(
+                _window_job, root, catalogs_dir, region_id, s, index=i, work=work, commit=commit
+            ): (
                 s.name,
                 i,
             )
@@ -527,9 +592,6 @@ def run_audit(
         for job in as_completed(jobs):
             name, i = jobs[job]
             results[name][i] = job.result()
-    commit = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True
-    ).stdout.strip()
     payload = {
         "schema": SCHEMA,
         "experiment_id": experiment_id(region_id),
@@ -538,7 +600,7 @@ def run_audit(
             "sha256": registration.sha256,
             "ancestry": str(registration.ancestry),
         },
-        "code_commit": commit,
+        "code_commits": sorted({w["code_commit"] for s in results.values() for w in s}),
         "catalog_event_hash": catalog.event_hash(),
         "refits": dict(zip([c.isoformat() for c in cutoffs], hashes, strict=True)),
         "plan": {

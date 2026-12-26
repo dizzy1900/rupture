@@ -13,7 +13,10 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
+from etas import simulation as etas_sim
+from etas.inversion import upper_gamma_ext
 
 from rupture.adapters.evaluation.pycsep import PyCSEPEvaluator
 from rupture.adapters.forecasting.etas_expected import NotForecastableError
@@ -115,10 +118,11 @@ def test_a_calculated_grid_has_no_draws_and_keeps_its_refusals(
     assert "calculated mean (ADR-0077)" in (first.notes or "")
     assert "seed=None" in (first.notes or "")
     simulated = model.forecast(
-        history, CUTOFF, sn.HORIZON, n_simulations=4000, seed=5, superpose=100
+        history, CUTOFF, sn.HORIZON, n_simulations=40000, seed=5, superpose=1000
     )
     # this fit has alpha < beta / 2, so its simulated mean does converge
-    assert simulated.total_expected() == pytest.approx(first.total_expected(), rel=0.05)
+    # and is resolved well below the 2 % that a half-bin slip in m_ref moves the total
+    assert simulated.total_expected() == pytest.approx(first.total_expected(), rel=0.01)
     with pytest.raises(NotForecastableError):
         model.forecast(history, CUTOFF, sn.HORIZON, calculated=CalculatedCounts(1e-6))
 
@@ -192,6 +196,90 @@ def test_the_published_comparisons_are_recovered_from_the_committed_files(region
         assert mine / n == pytest.approx(
             published["pooled_paired_test"]["information_gain_per_event"], abs=1e-9
         )
+
+
+@pytest.mark.parametrize("region_id", list(sn.REGIONS))
+def test_the_ntpp_comparison_is_against_its_own_etas_arm(region_id: str) -> None:
+    """Each window's published T statistic comes back only from the matched arm."""
+    baseline = sn.baseline_schedule(ROOT, region_id)
+    matched = sn.matched_schedule(ROOT, region_id, baseline)
+    scores = sn.challenger_log_likelihoods(ROOT, region_id)["ntpp"]
+    path = ROOT / f"reports/protocol/{region_id}/eval/schedule-{region_id}-ntpp.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))["windows"]
+    arms = {"baseline": baseline, "matched": matched}
+    own = arms[sn.BENCHMARK_OF["ntpp"]].windows
+    checked = 0
+    for w, published in zip(own, raw, strict=True):
+        assert w.fit_cutoff == datetime(2022, 1, 1, tzinfo=UTC)
+        assert w.parameter_hash == baseline.windows[0].parameter_hash
+        if w.n_targets:
+            gain = (scores[w.issue_time] - w.log_likelihood) / w.n_targets
+            assert gain == pytest.approx(published["comparison"]["T"]["statistic"], abs=1e-9)
+            checked += 1
+    assert checked > 20
+
+
+def test_only_reproduced_windows_enter_the_primary_figure() -> None:
+    kept, revised = record(-10.0, -9.0, 4, [-9.5, -9.7]), record(-10.0, 90.0, 5, [-9.0, -9.0])
+    revised["reproduced"] = False
+    out = sn.summarise({"baseline": [kept, revised], "matched": [kept]}, {})
+    assert out["baseline"]["reproduced"]["per_event"] == pytest.approx(0.25)
+    assert out["baseline"]["not_reproduced"]["per_event"] == pytest.approx(20.0)
+    assert out["baseline"]["windows_not_reproduced"] == [revised["issue_time"]]
+    assert out["verdict"] == "material"
+
+
+def test_a_window_without_targets_scores_minus_its_total(
+    model: MizrahiETAS, catalog: Catalog
+) -> None:
+    fit = model.fit_result
+    assert fit is not None
+    history = history_for(catalog, CUTOFF, fit.mc)
+    grid = model.forecast(history, CUTOFF, sn.HORIZON, calculated=CalculatedCounts(1.0))
+    empty = catalog.model_copy(update={"events": ()})
+    assert sn.joint_log_likelihood(grid, empty) == (-grid.total_expected(), 0)
+
+
+def test_targets_are_filtered_by_the_regions_depth(
+    audited: tuple[sn.PublishedWindow, dict[str, Any]],
+    model: MizrahiETAS,
+    catalog: Catalog,
+    region: Region,
+) -> None:
+    window, whole = audited
+    shallow = region.model_copy(update={"depth_max_km": 5.0})
+    out = sn.audit_window(
+        model, catalog, shallow, window, n_simulations=20, seed=3, reseeds=(), superpose=10
+    )
+    assert 0 < out["rebuilt"]["n_targets"] < whole["rebuilt"]["n_targets"]
+    assert not out["reproduced"]
+
+
+@pytest.mark.parametrize("omega", [0.0, 0.012, 0.0987])
+def test_the_faster_delays_are_the_packages_own(omega: float) -> None:
+    """SYNTHETIC draws: one seed, both inverses."""
+    original = etas_sim.inverse_upper_gamma_ext
+    log10_c, log10_tau = -1.9861, 3.1288
+    np.random.seed(4)
+    slow = np.asarray(etas_sim.simulate_aftershock_time(log10_c, omega, log10_tau, size=3000))
+    np.random.seed(4)
+    with sn.fast_delays():
+        fast = np.asarray(etas_sim.simulate_aftershock_time(log10_c, omega, log10_tau, size=3000))
+    assert etas_sim.inverse_upper_gamma_ext is original
+    c, tau = 10.0**log10_c, 10.0**log10_tau
+    assert upper_gamma_ext(-omega, (slow + c) / tau) == pytest.approx(
+        upper_gamma_ext(-omega, (fast + c) / tau), rel=1e-4
+    )
+    np.random.seed(4)
+    asked = (1.0 - np.random.uniform(size=3000)) * upper_gamma_ext(-omega, c / tau)
+    assert upper_gamma_ext(-omega, (fast + c) / tau) == pytest.approx(asked, rel=1e-9)
+
+
+def test_a_seed_that_misses_a_target_cell_is_counted_not_averaged() -> None:
+    out = sn.shift([record(-10.0, -9.0, 4, [-9.5, -math.inf, -9.7])])
+    spread = out["reseeded_minus_calculated_per_event"]
+    assert (spread["n_seeds"], spread["n_minus_infinity"]) == (3, 1)
+    assert spread["mean"] == pytest.approx(-0.15)
 
 
 def test_an_unregistered_audit_is_refused(tmp_path: Path, region: Region) -> None:
