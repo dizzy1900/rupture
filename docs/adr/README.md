@@ -85,5 +85,6 @@ is waiting for its branch.
 | [0074](0074-catalogue-derived-completeness-field.md) | A completeness field estimated from the catalogue, and what it could not show | accepted |
 | [0075](0075-earthquakenpp-adapter-and-split-policy.md) | EarthquakeNPP is read at a pinned commit; its split dates are kept, its counts are not | proposed (item 10 accepted) |
 | [0076](0076-geodetic-detectability-harness.md) | A geodetic detectability harness: linear, held out, and calibrated on its own noise | proposed |
+| [0077](0077-etas-expected-counts.md) | The ETAS expected count is calculated, not simulated | proposed |
 | [0080](0080-magnitude-tail-declared-corner.md) | The magnitude tail: a declared, dated corner by plate-boundary class, tapered and not truncated | proposed |
 | [0082](0082-inference-under-clustering.md) | Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level | proposed |
