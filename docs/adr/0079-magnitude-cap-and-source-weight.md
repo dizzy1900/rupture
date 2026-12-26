@@ -15,7 +15,8 @@
 - **Up to one unit above the reference magnitude the weight is confirmed by simulation** (SYNTHETIC),
   to 0.2 % in all four arms.
 - **Beyond one unit it rests on an identity alone.** No arm is resolved there, and the one arm with
-  `α > β` came out about 3 % low, 2.8 standard errors from 1, for a reason not known.
+  `α > β` came out about 3 % low. That run's standard error was too small: with the exact one it is
+  1.7 standard errors from 1, and 20,000 fresh catalogues give 0.996 ± 0.018. No bias was found.
 
 ## Context
 
@@ -111,10 +112,28 @@ edited; a test lists the three.
 - **`beyond` is about 3 % low in that range**: 0.968 ± 0.011, bootstrap interval 0.947 to 0.991, and
   below 1 in eight of ten equal parts of the run. The specification's own test asks for a ratio within
   0.02 of 1 there, and this arm does not meet it. The identity leaves no room for such a bias in the
-  mean, but nothing here shows that the difference is chance. An error in the simulation, or an
-  effect of the very uneven sizes, has not been excluded.
+  mean. The difference was examined afterwards; see below.
 - The run was meant to reach 320,000 catalogues in `declared`. It was stopped at 40,000 for lack of
   machine time. More catalogues for `beyond` were queued after its result was seen; none ran.
+
+**The 3 % in `beyond`, examined.** SYNTHETIC,
+[`evidence/recorded_event_gate_diagnosis.json`](../evidence/recorded_event_gate_diagnosis.json), rule
+committed before the runs (`9595bae`). Given the past, one event's contribution to the difference has
+mean zero and a variance known exactly from the magnitude law.
+
+| Catalogues | Ratio, Δ > 1 | Sample standard error | Exact standard error | Distance from 1 |
+|---|---|---|---|---|
+| the 20,000 above, same seed | 0.968 | 0.011 | 0.018 | 1.7 |
+| 20,000 fresh | 0.996 | 0.016 | 0.018 | 0.2 |
+
+- *Established:* the sample standard error was too small, by a factor of 1.6. Almost all of the variance
+  comes from rare events more than 3 units above the reference, which a sample may hold too few of,
+  and then it understates both the sum and its spread.
+- *No bias was found.* No magnitude band lies more than 3 standard errors out in either set (largest: 2.8,
+  bins 20 to 29, first set; 0.4 for the same bins in the fresh one). Of the 0.032 shortfall, 0.028
+  is in the top band.
+- *Still **unresolved** by the rule above*, which needs three standard errors within 0.02: a bias of
+  a few per cent is not excluded by simulation. The table above keeps its sample errors, as run.
 
 **How far the cap sets the spread.** Variance of the number of direct aftershocks per event, exact,
 all other parameters fixed (branching ratio in brackets):

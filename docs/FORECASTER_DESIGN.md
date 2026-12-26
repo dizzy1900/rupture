@@ -27,8 +27,8 @@ rest are in draft pull requests, and [HANDOVER.md](HANDOVER.md) says what each s
 | S0(b) capped source weight | proposed ADR-0079, draft pull request 23 | derived, with its synthetic results |
 | S0(c) calendar-cut loader | draft pull request 23 | built; it also refuses everything from 1998-01-01, so that validation cannot be read by accident |
 | Mc(t) curve for ComCat_25 | draft pull request 23 | fitted on D-fit, checked on D-score; fails the criterion of § 4.3 as far as that can be evaluated (§ 13 item 10) |
-| S1 recorded-event score for E0 and E1 | proposed ADR-0078, draft pull request 23 | built. **S1(e) is not met** on SYNTHETIC catalogues: held-out compensator ratio 1.0119 ± 0.0075 against a tolerance of 0.005 |
-| S2(a) positive control | proposed ADR-0078 | **not met** on SYNTHETIC catalogues at true parameters: E1 scores below E0 (§ 13 item 11). Untested on fitted models, which is how the gate is stated |
+| S1 recorded-event score for E0 and E1 | proposed ADR-0078, draft pull request 23 | built. S1(e) is met on 4,000 fresh SYNTHETIC catalogues (0.9978 ± 0.0017, tolerance 0.005), after 200 had given 1.0119 ± 0.0075. S1(c) and S1(f) were not run |
+| S2(a) positive control | proposed ADR-0078 | **not met** on SYNTHETIC catalogues at true parameters: E1 scores below E0 (§ 13 item 11). Untested on fitted models, which is how the gate is stated. On these catalogues no forecaster restricted to recorded events can recover the half it asks for: at most 34 % [31 %, 37 %] |
 | Deterministic expected counts (§ 7.4) | proposed ADR-0077, draft pull request 24 | built for ETAS and ETAS-I; nothing calls it |
 | Batched simulator (S5) | proposed ADR-0083, draft pull request 25 | written; its first checks passed, and two added after review have not been run at full size |
 | Completeness field Mc(x, t) | proposed ADR-0074, on `main` | estimated from data after the cut, so not usable here (§ 16.3) |
@@ -1528,8 +1528,8 @@ conflict is stated here until the owner settles it.
     calibration has to cover this design's contrast before S2's power gate can be computed.
 15. **The size of the S1(e) check.** The scoring branch ran it on 200 catalogues of about 530
     targets. The standard error, 0.0075, is larger than the 0.005 tolerance, so the run could
-    neither pass nor fail the gate cleanly. It needs more or larger catalogues, not a wider
-    tolerance.
+    neither pass nor fail the gate cleanly. It needed more catalogues, not a wider tolerance:
+    4,000 fresh ones, declared beforehand, give 0.9978 ± 0.0017 and meet it.
 16. **Where the ceiling gate's scatter comes from.** S2(b) uses the ceiling of § 3.1, which assumes a
     coefficient of variation of 1.05 from Marsan & Helmstetter (2017), a southern Californian study.
     Only its abstract record was read, and the period of its data was not established. If it runs

@@ -5,7 +5,7 @@
 - **Keeps:** [ADR-0073](0073-etas-i-issuance-and-likelihood.md) decision 2 (an ETAS-I log-likelihood is refused). Nothing here lifts it.
 - **Implements:** stage S1 of `docs/FORECASTER_DESIGN.md` (branch `feat/forecaster-design`, commit `2ad30ff`), as amended by the two calendar decisions recorded below
 - **Uses:** [ADR-0065](0065-block-bootstrap-intervals.md) (block-bootstrap intervals), [ADR-0075](0075-earthquakenpp-adapter-and-split-policy.md) (the dense benchmark and its splits)
-- **Evidence:** `docs/evidence/recorded_event_engine_checks.json`. **Every number in this ADR is SYNTHETIC unless it says otherwise**
+- **Evidence:** `docs/evidence/recorded_event_engine_checks.json` and, for § Why two gates were not met, `docs/evidence/recorded_event_gate_diagnosis.json`. **Every number in this ADR is SYNTHETIC unless it says otherwise**
 
 ## In short
 
@@ -13,8 +13,12 @@
   catalogues. No model was fitted to real rows and no real catalogue was scored.
 - **ETAS-I scores below plain ETAS on this score**, at true parameters, on SYNTHETIC catalogues made
   from ETAS-I's own assumptions: −0.0039 nats per target [−0.0048, −0.0030].
-- **Four of the design's gates are open**: S1(c) and S1(f) were not run, S1(e) and S2(a) were not met.
-  § The design's gates lists all of them.
+- **Three of the design's gates are open**: S1(c) and S1(f) were not run, and S2(a) is not met. S1(e)
+  was not met on 200 catalogues and is met, thresholds unchanged, on 4,000 fresh ones declared
+  beforehand. § The design's gates lists all of them.
+- **On these catalogues no forecaster that sees only recorded events can meet S2(a).** It asks for half
+  of plain ETAS's loss; an estimate that errs high puts the most anyone could recover at 34 %
+  [31 %, 37 %].
 
 ## Context
 
@@ -165,7 +169,7 @@ It is **not**:
    design (`2ad30ff`) and from the specification written for this ADR, and were committed together
    with the evidence. The history therefore does not show that they preceded the runs; only those of
    the design can be checked against an earlier commit. A threshold that is not met is reported as
-   not met. Two are, below.
+   not met. Two were, below; one of them, S1(e), was met by a larger run declared beforehand.
 9. **E1 is not presumed to be the stronger reference** *(proposed; the owner decides)*. On this
    score, at true parameters, on catalogues built from ETAS-I's own assumptions, E1 scores below
    E0. Until that is overturned by fitted models on real training data, a result reported against
@@ -289,13 +293,17 @@ SYNTHETIC throughout. Decision 8 says where the thresholds come from.
 | Kernel mass in a polygon against brute force on the sphere, 200 sources, 50 within 5 km of the boundary | absolute error ≤ 1e-6; doubling moves `Σκ·P` by < 1e-8 relative | 2.0e-8; 9.4e-12 | met |
 | Every quadrature order doubled, densification halved | score moves by < 1e-6 nats per target | 1.9e-15 at most, over 5 catalogues and 3 models | met |
 
-**S1(e) is not met, and the threshold stands.** The estimate is 1.6 standard errors from 1, so it
+**S1(e) was not met by this run, and the threshold stands.** The estimate is 1.6 standard errors from 1, so it
 is inside the three-standard-error condition and outside the 0.005 one. At this catalogue size the
 standard error of 200 catalogues is itself larger than the tolerance, so this run could not have
 resolved the criterion either way; that is a property of the run, not a reason to move the
 number. The fitted scales average 1.02 for the background and 1.04 for triggering on about 425
 fitted targets per catalogue, which is the direction a small-sample fit would push the held-out
-compensator. Whether that is the cause is untested.
+compensator. That was tested afterwards and is not what the measurement shows: see the next section.
+
+The evidence file of this section was written by the engine as it was before the bit-identity change
+of 2026-12-26 (§ What is approximate) and was not regenerated. Six replicates, three per arm,
+were recomputed with both: 10 values differ, by at most 1.3e-14 relative.
 
 The unit tests in `tests/unit/recorded_event/` assert, on smaller seeded SYNTHETIC catalogues:
 agreement with a pair-by-pair reference that integrates every Omori interval by `scipy.quad`;
@@ -311,6 +319,64 @@ The generator shares four things with the scorer: the expected offspring count, 
 the Omori distribution and the curve-to-level routines. The calibration checks above cannot see an
 error in any of them. The pair-by-pair reference and the package comparison can, for the first three.
 
+## Why two gates were not met
+
+SYNTHETIC. `rupture.pipelines.recorded_event_gate_diagnosis`; its seeds, sizes and rules were
+committed before the runs (`9595bae`), except where said. No threshold was moved.
+
+**S1(e): the run was too small.** The same check on 4,000 fresh catalogues gives a held-out ratio of
+**0.9978 ± 0.0017**, inside both conditions (0.005, and three standard errors). The rule was that this
+one run decides and that no more catalogues are drawn. It passes without much room: three of its
+standard errors are 0.0052.
+
+| Held-out compensator over that of the true intensity | 4,000 catalogues, about 430 fitted targets | 500 catalogues, 4 times the fitted span |
+|---|---|---|
+| E1, scales and exponent fitted | 0.9986 ± 0.0009 | 1.0008 ± 0.0016 |
+| all-source model, scales fitted | 0.9993 ± 0.0008 | 1.0014 ± 0.0010 |
+| E1, nothing fitted | 0.9943 ± 0.0004 | 0.9941 ± 0.0011 |
+
+- *Established:* no excess is left. The first run's 1.0119 ± 0.0075 lies 1.8 standard errors of the
+  difference above the second, which chance explains.
+- *Not supported:* that fitting on few events pushes the compensator up. The all-source model, which is
+  exactly right, shows no excess either, and nothing falls when the fitted span is 4 times as long
+  (−0.0022 ± 0.0018). The fitted triggering scale of E1 averages 1.044 at either length (1.053 at
+  the longer), and that of the all-source model 0.997. So E1's is not a small-sample effect.
+  It comes with a source weight fitted below full strength: at full strength the scale averages 0.995
+  (0.999 at the longer span; from per-catalogue results that are not committed).
+
+**S2(a): half of the loss is not there to be recovered.** The best forecaster restricted to recorded
+events issues the average of the true intensity over all sets of missed events that fit the record. A
+particle filter estimates its score on catalogues 0 to 59 of the check. Shares are of plain ETAS's loss
+against the all-source model:
+
+| Forecaster | Share recovered | 95 % interval |
+|---|---|---|
+| best forecaster, estimated from below, 400 particles | −3.9 % | [−5.0 %, −2.6 %] |
+| **best forecaster, estimated from above, 800 particles** | **34.4 %** | **[31.2 %, 37.2 %]** |
+| missed events replaced by their expected number, place and time | −3.9 % | [−5.1 %, −2.6 %] |
+| E1 | −3.7 % | [−5.6 %, −2.1 %] |
+
+- *Established, on this process:* the gate's 50 % is out of reach of every forecaster that sees recorded
+  events alone, fitted or not. The estimate from above also gives the forecaster the missed events
+  from before the window, so it errs in the gate's favour. This says that the gate, as the design
+  states it, cannot pass on these catalogues. What to put in its place is the owner's decision;
+  the threshold stays and the gate stays open.
+- *The first rule failed and is not used.* The declared rule read the estimate from below, and by it
+  the gate is also out of reach. But that estimate lies below plain ETAS (−0.0044 ± 0.0011 nats per
+  target), which the best forecaster cannot do on average: 400 particles are too few. The estimate
+  from above was added **after that was seen**, with its own rule, and committed before it ran
+  (`df35ae1`). Where the best forecaster lies between the two is not known, nor therefore whether
+  it beats plain ETAS by a useful amount.
+- *Ruled out as the main cause:* that E1 loses because its weights stand on the few events that happened
+  to be recorded. Replacing the missed events by their expectation, with no such weights, scores the
+  same as E1 (−0.0002 ± 0.0011 nats per target).
+- *Suspected, not established:* both forecasters add the average effect of missed events everywhere, while
+  in truth it is concentrated in a few clusters. The logarithm then rewards the addition less at
+  targets than the compensator charges for it. That fits part-strength weights doing better.
+- *No bug was found.* The generator's missed events and those the filter draws agree in number, and, in
+  a check that is not committed, in distance and time from the large event before them; given the true missed events the filter
+  returns the engine's all-source score.
+
 ## The design's gates
 
 Stages S1 and S2(a) of `docs/FORECASTER_DESIGN.md` at `2ad30ff`, § 10.
@@ -321,9 +387,9 @@ Stages S1 and S2(a) of `docs/FORECASTER_DESIGN.md` at `2ad30ff`, § 10.
 | S1(b) | doubling every quadrature order moves the score by less than 1e-4 nats per event | met: 1.9e-15 |
 | S1(c) | far-field lumping error below 1e-3 in `ln Λ` on 1,000 random targets | **open: not run.** There is no far-field path to check |
 | S1(d) | changing any event at or after `t` leaves `Λ(t)` bit-identical | met on macOS arm64 and in an x86-64 Linux container without AVX, SYNTHETIC. It failed in CI on 2026-12-25; the cause is fixed (§ What is approximate) and **a CI run on the fixed code is still to be seen** |
-| S1(e) | fitted E1's held-out compensator within 0.005 of 1 and 3 standard errors; time-rescaling rejections in 2–9 % | **open: not met** on the first part (1.0119 ± 0.0075); met on the second (3.5 %) |
+| S1(e) | fitted E1's held-out compensator within 0.005 of 1 and 3 standard errors; time-rescaling rejections in 2–9 % | met on SYNTHETIC catalogues: 0.9978 ± 0.0017 on 4,000 fresh ones, after 1.0119 ± 0.0075 on 200 had not met the first part; second part 3.5 %, on the 200 |
 | S1(f) | one pass on SCEDC_20's rows before the cut in under 120 s and 8 GB, with the cost per retained pair written down | **open: not run.** § Cost times ComCat_25 instead, at 277 s of processor time |
-| S2(a) | fitted E1 beats E0 and recovers at least half of E0's loss | **open: not met** at true parameters, not run on fitted models |
+| S2(a) | fitted E1 beats E0 and recovers at least half of E0's loss | **open: not met** at true parameters, not run on fitted models. The second half cannot be met on these catalogues (§ Why two gates were not met) |
 
 ## What is approximate
 
@@ -396,7 +462,8 @@ and doubling the quadrature moves `Σκ·P` by 1.7e-12 relative (limit 1e-8).
 - The reference the design calls "the incompleteness baseline" is, on this evidence, not known to
   be better than plain ETAS on the score built for it. A challenger that beats E1 alone has shown
   less than the design assumed. Decision 9 is the proposed guard.
-- Four design gates are open: S1(c), S1(e), S1(f) and S2(a). Fitted comparisons should wait for them.
+- Three design gates are open: S1(c), S1(f) and S2(a). Fitted comparisons should wait for them, and
+  S2(a) needs a decision and not only a run, because its 50 % cannot be reached here.
 - The engine costs time on a real catalogue; see § Cost.
 
 ## Alternatives considered
