@@ -56,7 +56,7 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
    **An outsider runs the copy from the Rupture repository at the registered commit, never the copy
    in the ledger**, which is the operator's file. A cohort registered with any other rule gets no
    verdict. The rule at this commit has sha256
-   `f68d5d4ac7159f3783b0d71a91c908ea8a6ef9d3b8d70507a7401325a01bdffa`.
+   `5f17d8ea5588c11f01a28eb0dfcfd93d8ff76c627a63d59bcb1ecd7bcf1fabb1`.
 3. **The terms are constants of that file.** A registration repeats them and cannot change them.
 
    | Term | Value |

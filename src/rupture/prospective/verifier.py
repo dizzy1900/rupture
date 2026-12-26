@@ -1314,7 +1314,7 @@ def one_line(text: object, limit: int = 500) -> str:
 
 
 def plain(text: object) -> str:
-    """Words that may be the operator's, printed as words: no heading, table cell, HTML or emphasis."""
+    """Words that may be the operator's, printed as words: no heading, table cell or HTML."""
     return re.sub(r"([\\`*_\[\]<>|~#&!])", r"\\\1", one_line(text))
 
 

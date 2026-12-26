@@ -710,7 +710,7 @@ rehearsed offline. No prospective forecast has been issued, no job is scheduled,
 nothing was published, and nobody has agreed to operate it. The numbers behind each line are in the ADR.
 
 - **Rule file:** `src/rupture/prospective/verifier.py`, sha256
-  `f68d5d4ac7159f3783b0d71a91c908ea8a6ef9d3b8d70507a7401325a01bdffa`. Checkers run this copy, never
+  `5f17d8ea5588c11f01a28eb0dfcfd93d8ff76c627a63d59bcb1ecd7bcf1fabb1`. Checkers run this copy, never
   the one inside a ledger. No release has been tagged with it yet.
 - **Rehearsed on past data only:** the California fixture box (6 slots, an ETAS test fit at 100
   simulations) and Türkiye (36 slots, two smoothed models), on catalogues downloaded in 2026. Neither is
