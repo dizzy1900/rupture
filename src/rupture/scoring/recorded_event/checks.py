@@ -45,9 +45,9 @@ from scipy.optimize import minimize_scalar
 from scipy.stats import kstest
 
 from rupture.domain.recorded_events import (
+    BinnedMagnitudeLaw,
     CompletenessCurve,
     LevelSteps,
-    MagnitudeLaw,
     event_levels,
     event_raw_curve,
     level_steps,
@@ -191,7 +191,7 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
     relevel: Relevel,
     make_steps: MakeSteps,
     models: Sequence[IntensityModel],
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     geometry: RegionGeometry,
     window: tuple[float, float],
     *,

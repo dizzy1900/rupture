@@ -22,9 +22,9 @@ import numpy as np
 from rupture.domain import Region
 from rupture.domain.recorded_events import (
     WORKFLOW_READ_END,
+    BinnedMagnitudeLaw,
     CompletenessCurve,
     LevelSteps,
-    MagnitudeLaw,
     event_levels,
     event_raw_curve,
     level_steps,
@@ -50,7 +50,7 @@ def scoring_inputs(
     rows: RecordedRows,
     region: Region,
     *,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     curve: CompletenessCurve,
     window: tuple[float, float],
     in_sample: bool = False,

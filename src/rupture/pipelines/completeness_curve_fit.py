@@ -40,7 +40,7 @@ from scipy.special import log_ndtr
 from rupture.domain.completeness import StaiCoefficients, stai_mc_current
 from rupture.domain.recorded_events import (
     RAW_CURVE_FLOOR_BELOW_REFERENCE,
-    MagnitudeLaw,
+    BinnedMagnitudeLaw,
     snapped_levels,
 )
 from rupture.pipelines.recorded_event_data import RecordedRows, requires_cut
@@ -137,7 +137,9 @@ def _raw_index(raw: FloatArray, m_ref: float) -> IntArray:
     return np.asarray(np.rint((raw - low) / RAW_STEP), dtype=np.int64)
 
 
-def log_detection(raw: FloatArray, bins: FloatArray, sigma: float, law: MagnitudeLaw) -> FloatArray:
+def log_detection(
+    raw: FloatArray, bins: FloatArray, sigma: float, law: BinnedMagnitudeLaw
+) -> FloatArray:
     """``ln pi`` of magnitude bins (columns) under curve values (rows)."""
     centre = law.m_ref + law.delta_m * bins
     return np.asarray(
@@ -145,7 +147,7 @@ def log_detection(raw: FloatArray, bins: FloatArray, sigma: float, law: Magnitud
     )
 
 
-def detection_tables(law: MagnitudeLaw, sigmas: FloatArray, tilt: float = 0.0) -> FloatArray:
+def detection_tables(law: BinnedMagnitudeLaw, sigmas: FloatArray, tilt: float = 0.0) -> FloatArray:
     """``ln[pi_k e^{-tilt k dm} / sum_j p_j pi_j e^{-tilt j dm}]`` on (sigma, raw curve, bin).
 
     ``tilt`` applies only where the curve is above ``m_ref``: that is the state "inside a
@@ -162,7 +164,7 @@ def detection_tables(law: MagnitudeLaw, sigmas: FloatArray, tilt: float = 0.0) -
     return out
 
 
-def tilt_tables(law: MagnitudeLaw, tilts: FloatArray, shape: str) -> FloatArray:
+def tilt_tables(law: BinnedMagnitudeLaw, tilts: FloatArray, shape: str) -> FloatArray:
     """As :func:`detection_tables` with everything detected and only the slope changed.
 
     ``shape="step"`` changes the slope by ``tilt`` wherever the curve is above ``m_ref``;
@@ -211,7 +213,7 @@ def likelihood_surface(
     targets: BoolArray,
     tables: FloatArray,
     *,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     a_values: FloatArray,
     b_values: FloatArray,
     block: IntArray,
@@ -411,7 +413,7 @@ class Judged:
 
 @requires_cut
 def judge(
-    rows: RecordedRows, law: MagnitudeLaw, point: CurvePoint, start: float, end: float
+    rows: RecordedRows, law: BinnedMagnitudeLaw, point: CurvePoint, start: float, end: float
 ) -> Judged:
     """Rows of ``[start, end)`` under one curve. Every earlier row is a trigger."""
     raw = raw_curve(rows, point.offset, point.decay, m_ref=law.m_ref)
@@ -428,14 +430,14 @@ def judge(
     )
 
 
-def _law_precedes(rows: RecordedRows, law: MagnitudeLaw, start: float) -> bool:
+def _law_precedes(rows: RecordedRows, law: BinnedMagnitudeLaw, start: float) -> bool:
     """Whether the law was declared, or fitted on nothing at or after day ``start``."""
     if law.fitted_before is None:
         return True
     return rows.origin is not None and rows.day_of(law.fitted_before) <= start
 
 
-def first_bin_check(judged: Judged, law: MagnitudeLaw, *, seed: int) -> dict[str, float]:
+def first_bin_check(judged: Judged, law: BinnedMagnitudeLaw, *, seed: int) -> dict[str, float]:
     """Events in the first bin at the curve, over the number the quiet-time law implies.
 
     Rows at or above the curve in raised steps only. Below 1 means events are still missing just
@@ -450,7 +452,7 @@ def first_bin_check(judged: Judged, law: MagnitudeLaw, *, seed: int) -> dict[str
 
 
 def count_below_check(
-    judged: Judged, law: MagnitudeLaw, sigma: float, *, seed: int
+    judged: Judged, law: BinnedMagnitudeLaw, sigma: float, *, seed: int
 ) -> dict[str, float]:
     """Rows recorded below the curve, over the number the detection law expects.
 
@@ -471,7 +473,7 @@ def count_below_check(
     )
 
 
-def retention(judged: Judged, law: MagnitudeLaw, *, seed: int) -> dict[str, float]:
+def retention(judged: Judged, law: BinnedMagnitudeLaw, *, seed: int) -> dict[str, float]:
     """Maximum-likelihood ``r``: how often an event below the curve is recorded, relative to above.
 
     Among recorded rows judged by level ``l`` the share below the curve is
@@ -506,7 +508,7 @@ def retention(judged: Judged, law: MagnitudeLaw, *, seed: int) -> dict[str, floa
     }
 
 
-def tilt_above(judged: Judged, law: MagnitudeLaw, *, seed: int) -> dict[str, float]:
+def tilt_above(judged: Judged, law: BinnedMagnitudeLaw, *, seed: int) -> dict[str, float]:
     """Change of b-value among events at or above the curve in raised steps, against quiet time.
 
     Nothing is missing there if the curve is right, so this is the b-value question with detection
@@ -542,7 +544,7 @@ def tilt_above(judged: Judged, law: MagnitudeLaw, *, seed: int) -> dict[str, flo
 
 
 def thinning_gaps(
-    judged: Judged, quiet: BoolArray, law: MagnitudeLaw, *, seed: int
+    judged: Judged, quiet: BoolArray, law: BinnedMagnitudeLaw, *, seed: int
 ) -> dict[str, list[dict[str, float]]]:
     """Observed tail shares against the law's, in quiet time and above the curve in raised steps.
 
@@ -592,7 +594,7 @@ def outside_thinning_rule(entries: Sequence[dict[str, float]]) -> list[float]:
 
 
 def changed_b_above(
-    judged: Judged, lean: FloatArray, law: MagnitudeLaw, *, seed: int
+    judged: Judged, lean: FloatArray, law: BinnedMagnitudeLaw, *, seed: int
 ) -> dict[str, float]:
     """Log-likelihood of a changed b-value over the quiet-time law, on rows above the curve only.
 

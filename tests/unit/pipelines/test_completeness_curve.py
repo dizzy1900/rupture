@@ -11,7 +11,7 @@ import pytest
 from scipy.special import ndtr
 
 from rupture.domain.completeness import HELMSTETTER_2006, StaiCoefficients
-from rupture.domain.recorded_events import MagnitudeLaw, event_levels, snapped_levels
+from rupture.domain.recorded_events import BinnedMagnitudeLaw, event_levels, snapped_levels
 from rupture.pipelines import completeness_curve_fit as ccf
 from rupture.pipelines import completeness_curve_run as ccr
 from rupture.pipelines import completeness_curve_synthetic as ccs
@@ -23,11 +23,13 @@ SYNTHETIC_EVIDENCE = REPO_ROOT / "docs" / "evidence" / "completeness_curve_synth
 
 
 @pytest.fixture(scope="module")
-def law() -> MagnitudeLaw:
-    return MagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=2.5, delta_m=0.1, m_top=8.95)
+def law() -> BinnedMagnitudeLaw:
+    return BinnedMagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=2.5, delta_m=0.1, m_top=8.95)
 
 
-def test_levels_agree_with_the_scoring_domain(rows: red.RecordedRows, law: MagnitudeLaw) -> None:
+def test_levels_agree_with_the_scoring_domain(
+    rows: red.RecordedRows, law: BinnedMagnitudeLaw
+) -> None:
     for offset, decay in ((4.5, 0.75), (3.6, 1.25), (1.0, 0.5)):
         curve = StaiCoefficients(offset=offset, decay=decay, citation="test")
         ours = snapped_levels(
@@ -47,7 +49,7 @@ def test_a_radius_that_holds_everything_changes_nothing(rows: red.RecordedRows) 
 
 
 def test_likelihood_against_the_formula_written_out(
-    rows: red.RecordedRows, law: MagnitudeLaw
+    rows: red.RecordedRows, law: BinnedMagnitudeLaw
 ) -> None:
     """Tabulated on a 0.01 grid of the curve, so rows agree to the grid's error and no better."""
     sigma, z = 0.4, 2.0
@@ -78,14 +80,14 @@ def test_likelihood_against_the_formula_written_out(
 
 
 @pytest.mark.parametrize("shape", ["step", "proportional"])
-def test_no_change_of_slope_scores_zero(law: MagnitudeLaw, shape: str) -> None:
+def test_no_change_of_slope_scores_zero(law: BinnedMagnitudeLaw, shape: str) -> None:
     assert np.abs(ccf.tilt_tables(law, np.asarray([0.0]), shape)).max() < 1e-12
     # Certain detection is also the quiet-time law.
     far_below = ccf.detection_tables(law, np.asarray([0.05]))[0, 0]
     assert np.abs(far_below).max() < 1e-12
 
 
-def test_tilt_tables_are_normalised(law: MagnitudeLaw) -> None:
+def test_tilt_tables_are_normalised(law: BinnedMagnitudeLaw) -> None:
     p = law.probabilities()
     for shape in ("step", "proportional"):
         table = ccf.tilt_tables(law, np.asarray([-1.5, 0.7]), shape)
@@ -109,7 +111,7 @@ def test_resamples_keep_the_number_of_blocks() -> None:
 
 
 # --------------------------------------------------------------------------- checks, SYNTHETIC
-def _thinned(r: float, seed: int, law: MagnitudeLaw) -> ccf.Judged:
+def _thinned(r: float, seed: int, law: BinnedMagnitudeLaw) -> ccf.Judged:
     """SYNTHETIC rows at level 8 whose events below the curve survive with probability ``r``."""
     rng = np.random.default_rng(seed)
     bins = rng.choice(law.top_level + 1, size=20_000, p=law.probabilities())
@@ -125,14 +127,14 @@ def _thinned(r: float, seed: int, law: MagnitudeLaw) -> ccf.Judged:
 
 
 @pytest.mark.parametrize("r", [0.2, 0.5, 0.9])
-def test_retention_returns_the_share_that_was_kept(r: float, law: MagnitudeLaw) -> None:
+def test_retention_returns_the_share_that_was_kept(r: float, law: BinnedMagnitudeLaw) -> None:
     found = ccf.retention(_thinned(r, 3, law), law, seed=1)
     assert found["value"] == pytest.approx(r, abs=0.04)
     assert found["lower"] - 0.02 <= r <= found["upper"] + 0.02
 
 
 def test_checks_pass_on_the_law_that_made_the_rows_and_see_a_curve_that_is_too_low(
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
 ) -> None:
     rng = np.random.default_rng(5)
     sigma, n = 0.4, 60_000
@@ -160,7 +162,9 @@ def test_checks_pass_on_the_law_that_made_the_rows_and_see_a_curve_that_is_too_l
     assert ccf.count_below_check(low, law, sigma, seed=1)["value"] < 0.8
 
 
-def test_the_count_below_is_not_pulled_to_one_by_the_rows_it_counts(law: MagnitudeLaw) -> None:
+def test_the_count_below_is_not_pulled_to_one_by_the_rows_it_counts(
+    law: BinnedMagnitudeLaw,
+) -> None:
     """Under a law that expects nearly every event to be recorded, 60 % of those below are gone.
 
     Anchored on the events above the curve the check reads about 0.4. The estimator withdrawn from
@@ -179,9 +183,9 @@ def test_the_count_below_is_not_pulled_to_one_by_the_rows_it_counts(law: Magnitu
     assert below.sum() / (below.size * kept[:8].sum() / kept.sum()) > 0.75
 
 
-def test_a_changed_b_value_above_the_curve_is_seen(law: MagnitudeLaw) -> None:
+def test_a_changed_b_value_above_the_curve_is_seen(law: BinnedMagnitudeLaw) -> None:
     rng = np.random.default_rng(6)
-    flat = MagnitudeLaw.gutenberg_richter(beta=1.84, m_ref=2.5, delta_m=0.1, m_top=8.95)
+    flat = BinnedMagnitudeLaw.gutenberg_richter(beta=1.84, m_ref=2.5, delta_m=0.1, m_top=8.95)
     bins = rng.choice(65, size=8000, p=flat.probabilities())
     judged = ccf.Judged(
         raw=np.full(8000, 2.9),
@@ -219,7 +223,9 @@ def _by_hand(level: int, bins: list[int], **changes: object) -> ccf.Judged:
     )
 
 
-FOUR_BINS = MagnitudeLaw(m_ref=2.5, delta_m=0.1, pmf=(0.4, 0.3, 0.2, 0.1), kind="gutenberg-richter")
+FOUR_BINS = BinnedMagnitudeLaw(
+    m_ref=2.5, delta_m=0.1, pmf=(0.4, 0.3, 0.2, 0.1), kind="gutenberg-richter"
+)
 
 
 def test_thinning_gaps_are_the_shares_counted_by_hand() -> None:
@@ -243,7 +249,7 @@ def test_a_law_is_not_judged_on_the_rows_it_was_fitted_to(rows: red.RecordedRows
     start = rows.day_of(datetime(1992, 1, 1, tzinfo=UTC))
     quiet = np.ones(len(rows), dtype=bool)
     for year, allowed in ((1992, True), (1993, False)):
-        law = MagnitudeLaw.from_quiet_training(
+        law = BinnedMagnitudeLaw.from_quiet_training(
             rows.bin_index,
             m_ref=2.5,
             delta_m=0.1,

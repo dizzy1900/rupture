@@ -47,8 +47,8 @@ import numpy.typing as npt
 from rupture.domain.recorded_events import (
     SYNTHETIC_PREFIX,
     WORKFLOW_READ_END,
+    BinnedMagnitudeLaw,
     LevelSteps,
-    MagnitudeLaw,
     snapped_levels,
 )
 from rupture.scoring.recorded_event.geometry import (
@@ -426,7 +426,7 @@ def _positions(lon: FloatArray, lat: FloatArray, geometry: RegionGeometry) -> Fl
 def source_kernel_mass(
     parameters: EtasParameters,
     catalogue: RecordedCatalogue,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     geometry: RegionGeometry,
     options: EngineOptions | None = None,
 ) -> FloatArray:
@@ -682,7 +682,7 @@ class _Runner:
 def _build_sources(
     model: IntensityModel,
     catalogue: RecordedCatalogue,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     geometry: RegionGeometry,
     *,
     omega: FloatArray,
@@ -715,7 +715,7 @@ def _build_sources(
 def _source_weights(
     model: IntensityModel,
     catalogue: RecordedCatalogue,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     detection: Detection | None,
     override: FloatArray | None,
 ) -> tuple[BoolArray, FloatArray]:
@@ -751,7 +751,7 @@ def _check_mode(mode: str) -> None:
 
 def _check_rows(
     catalogue: RecordedCatalogue,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     steps: LevelSteps,
     geometry: RegionGeometry,
     end: float,
@@ -792,7 +792,7 @@ def _check_rows(
 def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signature
     model: IntensityModel,
     catalogue: RecordedCatalogue,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     steps: LevelSteps,
     geometry: RegionGeometry,
     windows: Sequence[tuple[float, float]],
@@ -1025,7 +1025,7 @@ recorded_event_log_score = evaluate
 def time_rescaling_residuals(  # noqa: PLR0917 - mirrors :func:`evaluate`
     model: IntensityModel,
     catalogue: RecordedCatalogue,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     steps: LevelSteps,
     geometry: RegionGeometry,
     window: tuple[float, float],

@@ -10,9 +10,9 @@ import pytest
 
 from rupture.domain.completeness import HELMSTETTER_2006, StaiCoefficients
 from rupture.domain.recorded_events import (
+    BinnedMagnitudeLaw,
     CompletenessCurve,
     LevelSteps,
-    MagnitudeLaw,
     event_levels,
     event_raw_curve,
     level_steps,
@@ -22,8 +22,8 @@ CURVE = StaiCoefficients(offset=2.0, decay=0.75, citation="synthetic: declared f
 M_REF, DM = 3.0, 0.1
 
 
-def _law(beta: float = math.log(10.0), m_top: float = 7.45) -> MagnitudeLaw:
-    return MagnitudeLaw.gutenberg_richter(beta=beta, m_ref=M_REF, delta_m=DM, m_top=m_top)
+def _law(beta: float = math.log(10.0), m_top: float = 7.45) -> BinnedMagnitudeLaw:
+    return BinnedMagnitudeLaw.gutenberg_richter(beta=beta, m_ref=M_REF, delta_m=DM, m_top=m_top)
 
 
 # ----------------------------------------------------------------- acceptance test 8
@@ -73,7 +73,7 @@ def test_weight_times_in_domain_productivity_is_the_whole_productivity() -> None
 def test_first_bin_fraction_moves_every_tail_above_the_first_bin() -> None:
     whole, half = (
         _law(),
-        MagnitudeLaw.gutenberg_richter(
+        BinnedMagnitudeLaw.gutenberg_richter(
             beta=math.log(10.0), m_ref=M_REF, delta_m=DM, m_top=7.45, first_bin_fraction=0.5
         ),
     )
@@ -84,14 +84,14 @@ def test_first_bin_fraction_moves_every_tail_above_the_first_bin() -> None:
 
 def test_gutenberg_richter_refuses_a_top_that_is_not_a_bin_edge() -> None:
     with pytest.raises(ValueError, match="not a bin edge"):
-        MagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=M_REF, delta_m=DM, m_top=7.4)
+        BinnedMagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=M_REF, delta_m=DM, m_top=7.4)
 
 
 def test_empirical_law_keeps_observed_shares_below_the_tail_and_fits_a_slope_above() -> None:
     rng = np.random.default_rng(5)
     truth = _law(2.0)
     bins = rng.choice(len(truth.pmf), size=60_000, p=truth.probabilities())
-    law = MagnitudeLaw.from_quiet_training(
+    law = BinnedMagnitudeLaw.from_quiet_training(
         bins,
         m_ref=M_REF,
         delta_m=DM,
@@ -111,7 +111,7 @@ def test_empirical_law_keeps_observed_shares_below_the_tail_and_fits_a_slope_abo
 
 def test_empirical_law_refuses_too_few_rows_and_a_missing_cut() -> None:
     with pytest.raises(ValueError, match="fewer than min_tail_count"):
-        MagnitudeLaw.from_quiet_training(
+        BinnedMagnitudeLaw.from_quiet_training(
             np.zeros(10, dtype=np.int64),
             m_ref=M_REF,
             delta_m=DM,
@@ -119,12 +119,12 @@ def test_empirical_law_refuses_too_few_rows_and_a_missing_cut() -> None:
             fitted_before=datetime(1990, 1, 1, tzinfo=UTC),
         )
     with pytest.raises(ValueError, match="fitted before"):
-        MagnitudeLaw(m_ref=M_REF, delta_m=DM, pmf=(0.5, 0.5), kind="training-empirical")
+        BinnedMagnitudeLaw(m_ref=M_REF, delta_m=DM, pmf=(0.5, 0.5), kind="training-empirical")
 
 
 def test_a_pmf_that_does_not_sum_to_one_is_refused() -> None:
     with pytest.raises(ValueError, match="not 1"):
-        MagnitudeLaw(m_ref=M_REF, delta_m=DM, pmf=(0.5, 0.4), kind="gutenberg-richter")
+        BinnedMagnitudeLaw(m_ref=M_REF, delta_m=DM, pmf=(0.5, 0.4), kind="gutenberg-richter")
 
 
 # ----------------------------------------------------------------- levels

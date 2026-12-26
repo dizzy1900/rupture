@@ -17,7 +17,7 @@ import pytest
 from scipy.integrate import quad
 from scipy.stats import norm
 
-from rupture.domain.recorded_events import CompletenessCurve, LevelSteps, MagnitudeLaw
+from rupture.domain.recorded_events import BinnedMagnitudeLaw, CompletenessCurve, LevelSteps
 from rupture.scoring.blocks import moving_block_bootstrap, pooled_information_gain
 from rupture.scoring.recorded_event import score as score_module
 from rupture.scoring.recorded_event.geometry import haversine_km
@@ -832,7 +832,7 @@ def test_partial_sums_are_not_reused_under_another_magnitude_grid_or_other_code(
     mass = np.ones(len(rec))
     wide = setup.law.model_copy(update={"delta_m": 2.0 * setup.law.delta_m})
 
-    def score(law: MagnitudeLaw, checkpoint: Checkpoint | None) -> ScoreTable:
+    def score(law: BinnedMagnitudeLaw, checkpoint: Checkpoint | None) -> ScoreTable:
         return evaluate(
             plain_etas(setup.parameters),
             rec,

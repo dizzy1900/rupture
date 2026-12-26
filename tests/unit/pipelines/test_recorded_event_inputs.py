@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from rupture.domain.completeness import stai_mc_current
-from rupture.domain.recorded_events import CompletenessCurve, MagnitudeLaw
+from rupture.domain.recorded_events import BinnedMagnitudeLaw, CompletenessCurve
 from rupture.pipelines import recorded_event_data as red
 from rupture.pipelines.completeness_curve_run import read_curve
 from rupture.pipelines.recorded_event_inputs import scoring_inputs
@@ -31,8 +31,8 @@ def curve() -> CompletenessCurve:
 
 
 @pytest.fixture(scope="module")
-def law() -> MagnitudeLaw:
-    return MagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=2.5, delta_m=0.1, m_top=8.95)
+def law() -> BinnedMagnitudeLaw:
+    return BinnedMagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=2.5, delta_m=0.1, m_top=8.95)
 
 
 @pytest.fixture(scope="module")
@@ -41,7 +41,7 @@ def simulated(rows: red.RecordedRows) -> red.RecordedRows:
 
 
 def test_the_fitted_curve_scores_synthetic_rows(
-    simulated: red.RecordedRows, law: MagnitudeLaw, curve: CompletenessCurve
+    simulated: red.RecordedRows, law: BinnedMagnitudeLaw, curve: CompletenessCurve
 ) -> None:
     """The window opens after the second row, so the first two are auxiliary."""
     start = float(simulated.days[1]) + 1e-6
@@ -74,7 +74,7 @@ def test_the_fitted_curve_scores_synthetic_rows(
 
 
 def test_a_curve_or_law_that_saw_the_window_is_refused(
-    rows: red.RecordedRows, law: MagnitudeLaw, curve: CompletenessCurve
+    rows: red.RecordedRows, law: BinnedMagnitudeLaw, curve: CompletenessCurve
 ) -> None:
     """Rows named as a real dataset; no score is taken from them."""
     seen = datetime(1992, 7, 1, tzinfo=UTC)
@@ -95,6 +95,6 @@ def test_a_curve_or_law_that_saw_the_window_is_refused(
 def test_rows_on_another_magnitude_grid_are_refused(
     simulated: red.RecordedRows, curve: CompletenessCurve
 ) -> None:
-    other = MagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=3.0, delta_m=0.1, m_top=8.95)
+    other = BinnedMagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=3.0, delta_m=0.1, m_top=8.95)
     with pytest.raises(ValueError, match="same magnitude grid"):
         scoring_inputs(simulated, REGION, law=other, curve=curve, window=(0.0, 1e4))

@@ -4,8 +4,8 @@ A catalogue records an earthquake only if the network could see it, and for minu
 a large event it cannot see small ones. A score for *recorded* events therefore needs three
 declared objects, each frozen before anything is scored, and this module holds them:
 
-* :class:`MagnitudeLaw`, a probability mass function over magnitude bins, shared by every model in
-  a comparison. Its tail ``q_l`` is the share of all events at or above bin ``l``.
+* :class:`BinnedMagnitudeLaw`, a probability mass function over magnitude bins, shared by every
+  model in a comparison. Its tail ``q_l`` is the share of all events at or above bin ``l``.
 * :class:`CompletenessCurve`, a declared Mc(t) law in the family of
   :class:`~rupture.domain.completeness.StaiCoefficients` with the spread of a soft detection law
   fitted around it.
@@ -14,8 +14,8 @@ declared objects, each frozen before anything is scored, and this module holds t
   strictly before ``t`` and of nothing else, which is what makes the score proper.
 
 Nothing here estimates anything from a real catalogue except
-:meth:`MagnitudeLaw.from_quiet_training`, which is handed bin indices by a caller that has already
-applied the calendar guard. Pure numpy and pydantic, like the rest of ``rupture.domain``.
+:meth:`BinnedMagnitudeLaw.from_quiet_training`, which is handed bin indices by a caller that has
+already applied the calendar guard. Pure numpy and pydantic, like the rest of ``rupture.domain``.
 
 **Names.** This is a declared Mc(t) curve. It is not the rate-dependent detection model of
 Mizrahi, Nandan & Wiemer (2021), whose code is ``lmizrahi/petai``; the two are different models and
@@ -65,8 +65,10 @@ The floor exists only so that a trigger's influence has a finite expiry. A soft 
 this far below the reference is within rounding of certain detection."""
 
 
-class MagnitudeLaw(RuptureModel):
+class BinnedMagnitudeLaw(RuptureModel):
     """A probability mass function over magnitude bins ``k = 0..K``.
+
+    Not :class:`rupture.domain.magnitude_law.MagnitudeLaw`, the continuous tail of ADR-0080.
 
     Bin ``k`` is centred on ``m_ref + k * delta_m``, the convention of the pinned ``etas`` package
     (``m = delta_m * floor(m_raw / delta_m + 1/2)``). The law is capped: there is no mass above bin
@@ -90,7 +92,7 @@ class MagnitudeLaw(RuptureModel):
     )
 
     @model_validator(mode="after")
-    def _check(self) -> MagnitudeLaw:
+    def _check(self) -> BinnedMagnitudeLaw:
         p = np.asarray(self.pmf, dtype=np.float64)
         if not np.all(np.isfinite(p)) or np.any(p < 0.0):
             msg = "pmf entries must be finite and non-negative"
@@ -151,7 +153,7 @@ class MagnitudeLaw(RuptureModel):
         delta_m: float,
         m_top: float,
         first_bin_fraction: float = 1.0,
-    ) -> MagnitudeLaw:
+    ) -> BinnedMagnitudeLaw:
         """Truncated Gutenberg-Richter mass on bins from ``m_ref - delta_m/2`` up to ``m_top``.
 
         ``first_bin_fraction`` is the upper share of the first bin that the catalogue holds. A file
@@ -192,7 +194,7 @@ class MagnitudeLaw(RuptureModel):
         m_top: float,
         min_tail_count: int = 1000,
         fitted_before: UTCDatetime,
-    ) -> MagnitudeLaw:
+    ) -> BinnedMagnitudeLaw:
         """Observed shares below ``K_e``, a truncated Gutenberg-Richter tail from ``K_e`` up.
 
         ``bin_index`` are the bins of rows recorded in quiet time, chosen and guarded by the
@@ -465,9 +467,9 @@ __all__ = [
     "RAW_CURVE_FLOOR_BELOW_REFERENCE",
     "SYNTHETIC_PREFIX",
     "WORKFLOW_READ_END",
+    "BinnedMagnitudeLaw",
     "CompletenessCurve",
     "LevelSteps",
-    "MagnitudeLaw",
     "event_levels",
     "event_raw_curve",
     "level_steps",

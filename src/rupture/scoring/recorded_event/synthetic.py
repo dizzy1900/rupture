@@ -41,8 +41,8 @@ from rupture.domain.completeness import StaiCoefficients
 from rupture.domain.recorded_events import (
     RAW_CURVE_FLOOR_BELOW_REFERENCE,
     SYNTHETIC_PREFIX,
+    BinnedMagnitudeLaw,
     LevelSteps,
-    MagnitudeLaw,
     level_steps,
     snapped_levels,
 )
@@ -85,7 +85,7 @@ class SyntheticSetup:
     """Everything a SYNTHETIC catalogue is drawn from."""
 
     parameters: EtasParameters
-    law: MagnitudeLaw
+    law: BinnedMagnitudeLaw
     curve: StaiCoefficients
     geometry: RegionGeometry
     auxiliary_days: float
@@ -114,7 +114,9 @@ def default_setup(thinning: Thinning = "hard", *, sigma: float = 0.0) -> Synthet
     """A 4 degree box near the equator, 800 days with 100 auxiliary, bins 3.0 to 7.4."""
     return SyntheticSetup(
         parameters=TRUE_PARAMETERS,
-        law=MagnitudeLaw.gutenberg_richter(beta=math.log(10.0), m_ref=3.0, delta_m=0.1, m_top=7.45),
+        law=BinnedMagnitudeLaw.gutenberg_richter(
+            beta=math.log(10.0), m_ref=3.0, delta_m=0.1, m_top=7.45
+        ),
         curve=SYNTHETIC_CURVE,
         geometry=RegionGeometry(((0.0, 1.0), (4.0, 1.0), (4.0, 5.0), (0.0, 5.0))),
         auxiliary_days=100.0,

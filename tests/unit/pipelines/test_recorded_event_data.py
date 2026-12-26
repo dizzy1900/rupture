@@ -18,7 +18,7 @@ import pytest
 from rupture.adapters.catalogs import earthquakenpp as enpp
 from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.domain import Catalog, MagnitudePolicy
-from rupture.domain.recorded_events import CompletenessCurve, MagnitudeLaw
+from rupture.domain.recorded_events import BinnedMagnitudeLaw, CompletenessCurve
 from rupture.pipelines import completeness_curve_fit as ccf
 from rupture.pipelines import completeness_curve_run as ccr
 from rupture.pipelines import etas_pin_regression as pin
@@ -106,7 +106,7 @@ def test_every_entry_point_refuses_one_row_at_the_cut(catalog: Catalog, instant:
     region = red.benchmark_region("ComCat_25")
     bad = _redated(catalog, instant)
     late = red.to_rows(bad, region, "ComCat_25", ORIGIN)
-    law = MagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=2.5, delta_m=0.1, m_top=8.95)
+    law = BinnedMagnitudeLaw.gutenberg_richter(beta=2.3, m_ref=2.5, delta_m=0.1, m_top=8.95)
     point = ccf.CurvePoint(4.5, 0.75, 0.25)
     everything = np.ones(len(late), dtype=bool)
     calls: dict[str, Callable[[], object]] = {

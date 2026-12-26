@@ -41,7 +41,7 @@ from rupture.domain.completeness import StaiCoefficients
 from rupture.domain.recorded_events import (
     RAW_CURVE_FLOOR_BELOW_REFERENCE,
     SYNTHETIC_PREFIX,
-    MagnitudeLaw,
+    BinnedMagnitudeLaw,
 )
 from rupture.pipelines import completeness_curve_fit as ccf
 from rupture.pipelines.recorded_event_data import RecordedRows
@@ -81,7 +81,7 @@ def process() -> SyntheticSetup:
 
     The background rate is set so that a catalogue holds about as many rows as the real fit fold.
     """
-    law = MagnitudeLaw.gutenberg_richter(beta=BETA, m_ref=M_REF, delta_m=DELTA_M, m_top=M_TOP)
+    law = BinnedMagnitudeLaw.gutenberg_richter(beta=BETA, m_ref=M_REF, delta_m=DELTA_M, m_top=M_TOP)
     raw = EtasParameters(
         log10_mu=-4.82,
         log10_k0=-3.0,
@@ -109,7 +109,7 @@ def observe(
     rng: np.random.Generator, days: FloatArray, bins: npt.NDArray[np.int64], world: str
 ) -> tuple[npt.NDArray[np.bool_], npt.NDArray[np.int64]]:
     """What is recorded, and with which magnitude, one event at a time in order."""
-    p = MagnitudeLaw.gutenberg_richter(
+    p = BinnedMagnitudeLaw.gutenberg_richter(
         beta=BETA, m_ref=M_REF, delta_m=DELTA_M, m_top=M_TOP
     ).probabilities()
     k = np.arange(p.size, dtype=np.float64)
@@ -167,7 +167,7 @@ def replicate(world: str, index: int) -> dict[str, Any]:
     targets = rows.days >= AUXILIARY_DAYS
     quiet = ccf.quiet_rows(rows.days, rows.magnitudes) & targets
     counts = np.bincount(rows.bin_index[quiet])
-    law = MagnitudeLaw.from_quiet_training(
+    law = BinnedMagnitudeLaw.from_quiet_training(
         rows.bin_index[quiet],
         m_ref=M_REF,
         delta_m=DELTA_M,

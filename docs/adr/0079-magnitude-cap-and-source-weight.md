@@ -35,7 +35,7 @@ belong to ADR-0080.
 ## Decision
 
 1. **Every model in a recorded-event comparison shares one declared magnitude law**, a probability
-   `p_k` for each magnitude bin (`rupture.domain.recorded_events.MagnitudeLaw`). It is frozen before
+   `p_k` for each magnitude bin (`rupture.domain.recorded_events.BinnedMagnitudeLaw`). It is frozen before
    anything is scored. The requirement is that `Σ p_k e^{2αk·dm}` stays bounded as the table is
    extended. A hard cap does that; so does the tapered law ADR-0080 proposes.
 2. **The weight of record** for a source judged at level `l` is
@@ -60,7 +60,7 @@ belong to ADR-0080.
 6. **A branching ratio is quoted with its magnitude law.** The fitted `k0` and `α` imply different
    ratios under different tails.
 7. **An event above the top bin is an error, not a rounding problem.** The engine refuses to score a
-   catalogue that holds one, and `MagnitudeLaw.from_quiet_training` refuses to be fitted on one. A
+   catalogue that holds one, and `BinnedMagnitudeLaw.from_quiet_training` refuses to be fitted on one. A
    hard cap can be contradicted by the next earthquake; a taper tabulated far enough cannot. That
    is a reason to prefer ADR-0080's form when a value is declared.
 8. **ADR-0073 stands for the adapter.** `etas_mizrahi.py` still refuses `α ≥ β` and `m_max` where a

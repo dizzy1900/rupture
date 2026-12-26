@@ -42,7 +42,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
-from rupture.domain.recorded_events import CompletenessCurve, MagnitudeLaw
+from rupture.domain.recorded_events import BinnedMagnitudeLaw, CompletenessCurve
 from rupture.scoring.recorded_event.kernels import (
     EtasParameters,
     branching_ratio,
@@ -93,7 +93,7 @@ def setup_for(arm: str) -> SyntheticSetup:
     )
 
 
-def _beta(law: MagnitudeLaw) -> float:
+def _beta(law: BinnedMagnitudeLaw) -> float:
     if law.beta_tail is None:  # pragma: no cover - a Gutenberg-Richter law always has one
         msg = "the synthetic magnitude law has no slope"
         raise ValueError(msg)
@@ -181,7 +181,7 @@ def offspring_moments(setup: SyntheticSetup, caps: tuple[float, ...]) -> list[di
     law, parameters = setup.law, setup.parameters
     out = []
     for cap in caps:
-        capped = MagnitudeLaw.gutenberg_richter(
+        capped = BinnedMagnitudeLaw.gutenberg_richter(
             beta=_beta(law), m_ref=law.m_ref, delta_m=law.delta_m, m_top=law.m_ref - 0.05 + cap
         )
         p = capped.probabilities()

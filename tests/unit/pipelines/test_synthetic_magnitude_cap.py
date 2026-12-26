@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from rupture.domain.recorded_events import CompletenessCurve, MagnitudeLaw, event_levels
+from rupture.domain.recorded_events import BinnedMagnitudeLaw, CompletenessCurve, event_levels
 from rupture.pipelines import synthetic_magnitude_cap as cap
 from rupture.scoring.recorded_event.kernels import branching_ratio, kappa, omori_mass
 from rupture.scoring.recorded_event.model import (
@@ -24,8 +24,8 @@ EVIDENCE = REPO_ROOT / "docs" / "evidence" / "magnitude_cap_synthetic.json"
 BETA = math.log(10.0)
 
 
-def _capped(top: float) -> MagnitudeLaw:
-    return MagnitudeLaw.gutenberg_richter(beta=BETA, m_ref=3.0, delta_m=0.1, m_top=top)
+def _capped(top: float) -> BinnedMagnitudeLaw:
+    return BinnedMagnitudeLaw.gutenberg_richter(beta=BETA, m_ref=3.0, delta_m=0.1, m_top=top)
 
 
 @pytest.mark.parametrize("alpha", [0.0, 1.0, BETA, 0.85 * BETA, 1.1 * BETA])
@@ -77,7 +77,7 @@ def test_the_identity_does_not_need_a_hard_cap() -> None:
     lower, corner = 0.1 * k, 5.0
     survive = np.exp(-BETA * lower - 10 ** (1.5 * (lower - corner)) + 10 ** (-1.5 * corner))
     pmf = survive - np.append(survive[1:], 0.0)
-    law = MagnitudeLaw(
+    law = BinnedMagnitudeLaw(
         m_ref=3.0, delta_m=0.1, pmf=tuple(pmf / math.fsum(pmf)), kind="gutenberg-richter"
     )
     for alpha in (1.0, 1.1 * BETA):

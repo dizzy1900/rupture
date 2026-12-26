@@ -49,7 +49,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy.special import ndtr
 
-from rupture.domain.recorded_events import CompletenessCurve, MagnitudeLaw
+from rupture.domain.recorded_events import BinnedMagnitudeLaw, CompletenessCurve
 from rupture.scoring.recorded_event.kernels import EtasParameters
 
 FloatArray = npt.NDArray[np.float64]
@@ -152,7 +152,7 @@ def hard_detection() -> Detection:
 
 
 def detection_weight(
-    raw_curve: npt.ArrayLike, law: MagnitudeLaw, alpha: float, detection: Detection
+    raw_curve: npt.ArrayLike, law: BinnedMagnitudeLaw, alpha: float, detection: Detection
 ) -> FloatArray:
     """``W = A_0(alpha) / sum_k p_k * pi_k * exp(alpha * k * delta_m)`` at each raw-curve value."""
     raw = np.atleast_1d(np.asarray(raw_curve, dtype=np.float64))
@@ -180,7 +180,7 @@ def source_selection(
     level: IntArray,
     recorded: BoolArray,
     raw_curve: FloatArray | None,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     detection: Detection | None = None,
 ) -> tuple[BoolArray, FloatArray]:
     """``(is a source, omega)`` for every row of a catalogue, under ``model``."""

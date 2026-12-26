@@ -12,7 +12,7 @@ import math
 import numpy as np
 import pytest
 
-from rupture.domain.recorded_events import MagnitudeLaw
+from rupture.domain.recorded_events import BinnedMagnitudeLaw
 from rupture.scoring.recorded_event.geometry import RegionGeometry
 from rupture.scoring.recorded_event.score import EngineOptions
 from rupture.scoring.recorded_event.synthetic import (
@@ -38,7 +38,9 @@ def small_setup(
     """The engine's default SYNTHETIC process on a shorter span, so one score takes ~0.1 s."""
     return SyntheticSetup(
         parameters=TRUE_PARAMETERS,
-        law=MagnitudeLaw.gutenberg_richter(beta=math.log(10.0), m_ref=3.0, delta_m=0.1, m_top=7.45),
+        law=BinnedMagnitudeLaw.gutenberg_richter(
+            beta=math.log(10.0), m_ref=3.0, delta_m=0.1, m_top=7.45
+        ),
         curve=SYNTHETIC_CURVE,
         geometry=RegionGeometry(((0.0, 1.0), (4.0, 1.0), (4.0, 5.0), (0.0, 5.0))),
         auxiliary_days=auxiliary_days,

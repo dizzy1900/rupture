@@ -37,8 +37,8 @@ import numpy.typing as npt
 from rupture.adapters.catalogs.earthquakenpp import DATASETS, PINNED_COMMIT
 from rupture.domain.recorded_events import (
     WORKFLOW_READ_END,
+    BinnedMagnitudeLaw,
     CompletenessCurve,
-    MagnitudeLaw,
     level_steps,
 )
 from rupture.pipelines import completeness_curve_fit as ccf
@@ -73,13 +73,13 @@ def load(benchmark: Path, before: datetime) -> RecordedRows:
 @requires_cut
 def quiet_law(
     rows: RecordedRows, start: datetime, end: datetime, quiet: npt.NDArray[np.bool_] | None = None
-) -> MagnitudeLaw:
+) -> BinnedMagnitudeLaw:
     """The magnitude law of quiet rows in ``[start, end)``."""
     if quiet is None:
         quiet = ccf.quiet_rows(rows.days, rows.magnitudes)
     inside = (rows.days >= rows.day_of(start)) & (rows.days < rows.day_of(end))
     region = benchmark_region(DATASET)
-    return MagnitudeLaw.from_quiet_training(
+    return BinnedMagnitudeLaw.from_quiet_training(
         rows.bin_index[quiet & inside],
         m_ref=region.target_min_magnitude,
         delta_m=region.magnitude_bin_width,
@@ -96,7 +96,7 @@ def _blocks(rows: RecordedRows, start: datetime, end: datetime) -> tuple[Any, An
 
 def _surface(
     rows: RecordedRows,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     tables: FloatArray,
     grid: tuple[FloatArray, FloatArray],
     end: datetime,
@@ -337,7 +337,7 @@ def sequences(rows: RecordedRows, start: float, end: float) -> list[dict[str, An
 
 
 def _row_values(
-    rows: RecordedRows, law: MagnitudeLaw, table: FloatArray, offset: float, decay: float
+    rows: RecordedRows, law: BinnedMagnitudeLaw, table: FloatArray, offset: float, decay: float
 ) -> FloatArray:
     raw = ccf.raw_curve(rows, offset, decay, m_ref=law.m_ref)
     each = np.arange(rows.days.size)
@@ -354,7 +354,7 @@ def _row_values(
 
 def _checks(
     rows: RecordedRows,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     point: ccf.CurvePoint,
     period: tuple[datetime, datetime],
     interior: bool,
@@ -378,7 +378,7 @@ def _checks(
 
 def _raised_days(
     rows: RecordedRows,
-    law: MagnitudeLaw,
+    law: BinnedMagnitudeLaw,
     curves: tuple[ccf.CurvePoint, ccf.CurvePoint],
     start: float,
     end: float,
@@ -412,7 +412,7 @@ def stage_check(benchmark: Path, work: Path) -> None:
     """Read 1990-1998 and judge what was fitted on 1981-1990."""
     estimate = _read(work / "estimate-fit.json")
     point = _point(estimate)
-    law = MagnitudeLaw.model_validate(estimate["magnitude_law"])
+    law = BinnedMagnitudeLaw.model_validate(estimate["magnitude_law"])
     rows = load(benchmark, WORKFLOW_READ_END)
     start, end = rows.day_of(FIT_END), rows.day_of(WORKFLOW_READ_END)
     interior = bool(estimate["grid_maximum_interior"])
@@ -524,7 +524,7 @@ def stage_above(benchmark: Path, work: Path) -> None:
     """
     estimate = _read(work / "estimate-fit.json")
     point = _point(estimate)
-    law = MagnitudeLaw.model_validate(estimate["magnitude_law"])
+    law = BinnedMagnitudeLaw.model_validate(estimate["magnitude_law"])
     rows = load(benchmark, WORKFLOW_READ_END)
     start, end = rows.day_of(FIT_END), rows.day_of(WORKFLOW_READ_END)
     held = (rows.days >= start) & (rows.days < end)
