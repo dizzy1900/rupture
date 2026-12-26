@@ -1,0 +1,3620 @@
+{
+  "label": "SYNTHETIC: simulated catalogues with declared parameters; no observation enters",
+  "passed": true,
+  "records": [
+    {
+      "assertions": [
+        {
+          "n": 661957,
+          "name": "parent and child magnitude",
+          "p": 0.11413958513920978,
+          "passed": true,
+          "z": 1.5798571458514408
+        },
+        {
+          "n": 661957,
+          "name": "delay and distance",
+          "p": 0.11569080243927454,
+          "passed": true,
+          "z": -1.5731210034085017
+        },
+        {
+          "n": 661957,
+          "name": "delay and magnitude",
+          "p": 0.2140222042567922,
+          "passed": true,
+          "z": -1.2425811918162832
+        },
+        {
+          "n": 661957,
+          "name": "distance and magnitude",
+          "p": 0.26775373930329005,
+          "passed": true,
+          "z": 1.1082502854881453
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "absent",
+      "passed": true,
+      "seconds": 4.2
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 28.47688144329336,
+          "dof": 30,
+          "name": "events per source group",
+          "p": 0.5451815345101055,
+          "passed": true
+        },
+        {
+          "name": "direct offspring",
+          "p": 0.9284345269649277,
+          "passed": true,
+          "z": 0.08981462390243009
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "attribution",
+      "passed": true,
+      "seconds": 4.1
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 10.55343839776817,
+          "dof": 9,
+          "name": "number",
+          "p": 0.3075635450770095,
+          "passed": true
+        },
+        {
+          "D": 0.0006071635819485666,
+          "n": 1498404,
+          "name": "times",
+          "p": 0.638352357476473,
+          "passed": true
+        },
+        {
+          "D": 0.0007097447823853353,
+          "n": 1498404,
+          "name": "latitude",
+          "p": 0.43702631387889235,
+          "passed": true
+        },
+        {
+          "chi2": 897.1889624026069,
+          "dof": 878,
+          "name": "smoothed cells",
+          "p": 0.3189965109131309,
+          "passed": true
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "background",
+      "passed": true,
+      "seconds": 3.2
+    },
+    {
+      "assertions": [
+        {
+          "D": 0.0008207067570711324,
+          "n": 1001059,
+          "name": "omega=-0.0029 tau=3743.0 age=0.02 days=1.0",
+          "p": 0.5098957794233849,
+          "passed": true
+        },
+        {
+          "D": 0.0008787021065537748,
+          "n": 1001098,
+          "name": "omega=0.0127 tau=3896.0 age=400.0 days=30.0",
+          "p": 0.4218634327164893,
+          "passed": true
+        },
+        {
+          "D": 0.0006738959155979662,
+          "n": 1001672,
+          "name": "omega=0.0 tau=10.0 age=5.0 days=30.0",
+          "p": 0.7529541646861146,
+          "passed": true
+        },
+        {
+          "D": 0.0008228094019208654,
+          "n": 1001061,
+          "name": "omega=0.3 tau=3162.0 age=0.0001 days=1.0",
+          "p": 0.5065625077904431,
+          "passed": true
+        },
+        {
+          "D": 0.0011673717674366424,
+          "n": 1000108,
+          "name": "omega=-0.5 tau=30.0 age=2000.0 days=365.0",
+          "p": 0.13084790832852633,
+          "passed": true
+        },
+        {
+          "D": 0.0011034533246286893,
+          "n": 661957,
+          "name": "delays from simulated parents",
+          "p": 0.395522236437977,
+          "passed": true
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "delays",
+      "passed": true,
+      "seconds": 15.4
+    },
+    {
+      "assertions": [
+        {
+          "calculated": 18.29218390108327,
+          "catalogues": 300000,
+          "name": "sequence: direct offspring",
+          "p": 0.5596724450427975,
+          "passed": true,
+          "simulated": 18.287623333333332,
+          "standard_error": 0.007818186193916572,
+          "z": -0.5833281066503686
+        },
+        {
+          "calculated": 9.407908483797295,
+          "catalogues": 300000,
+          "name": "sequence: all other triggered events",
+          "p": 0.006419183173227069,
+          "passed": true,
+          "simulated": 9.47084,
+          "standard_error": 0.023089359945867038,
+          "z": 2.7255634781669578
+        },
+        {
+          "calculated": 7.3422973110940735,
+          "catalogues": 300000,
+          "name": "sequence: block 1 of 5",
+          "p": 0.41029136904498686,
+          "passed": true,
+          "simulated": 7.34816,
+          "standard_error": 0.007120262630738325,
+          "z": 0.8233809916810102
+        },
+        {
+          "calculated": 4.087819871814853,
+          "catalogues": 300000,
+          "name": "sequence: block 2 of 5",
+          "p": 0.007107480590734279,
+          "passed": true,
+          "simulated": 4.102056666666667,
+          "standard_error": 0.0052890166310800716,
+          "z": 2.6917659453278673
+        },
+        {
+          "calculated": 5.28792432107966,
+          "catalogues": 300000,
+          "name": "sequence: block 3 of 5",
+          "p": 0.007773054098883842,
+          "passed": true,
+          "simulated": 5.307356666666666,
+          "standard_error": 0.007300530082092602,
+          "z": 2.6617718670417707
+        },
+        {
+          "calculated": 5.455924398127769,
+          "catalogues": 300000,
+          "name": "sequence: block 4 of 5",
+          "p": 0.015580814706839417,
+          "passed": true,
+          "simulated": 5.476886666666666,
+          "standard_error": 0.008667146312351813,
+          "z": 2.4185894391817127
+        },
+        {
+          "calculated": 5.526126482764197,
+          "catalogues": 300000,
+          "name": "sequence: block 5 of 5",
+          "p": 0.8454005588775857,
+          "passed": true,
+          "simulated": 5.524003333333333,
+          "standard_error": 0.01088848868186153,
+          "z": -0.19499027761318696
+        },
+        {
+          "calculated": 27.700092384880563,
+          "catalogues": 300000,
+          "name": "sequence: all triggered events",
+          "p": 0.02297455103223785,
+          "passed": true,
+          "simulated": 27.758463333333335,
+          "standard_error": 0.025670450522646042,
+          "z": 2.273857578045951
+        },
+        {
+          "calculated": 13.342579797346131,
+          "catalogues": 2000000,
+          "name": "quiet month: direct offspring",
+          "p": 0.23077807899738523,
+          "passed": true,
+          "simulated": 13.3456755,
+          "standard_error": 0.002583289242621028,
+          "z": 1.1983569639799427
+        },
+        {
+          "calculated": 9.755837918085666,
+          "catalogues": 2000000,
+          "name": "quiet month: all other triggered events",
+          "p": 0.3223395270020153,
+          "passed": true,
+          "simulated": 9.7614735,
+          "standard_error": 0.00569445317987578,
+          "z": 0.9896616472762673
+        },
+        {
+          "calculated": 4.66007129940436,
+          "catalogues": 2000000,
+          "name": "quiet month: block 1 of 5",
+          "p": 0.3933116589685999,
+          "passed": true,
+          "simulated": 4.661825,
+          "standard_error": 0.002054410729379406,
+          "z": 0.8536270622816587
+        },
+        {
+          "calculated": 4.598622135311759,
+          "catalogues": 2000000,
+          "name": "quiet month: block 2 of 5",
+          "p": 0.23761579913694153,
+          "passed": true,
+          "simulated": 4.601016,
+          "standard_error": 0.002027037601603068,
+          "z": 1.1809670853408798
+        },
+        {
+          "calculated": 4.60995118282222,
+          "catalogues": 2000000,
+          "name": "quiet month: block 3 of 5",
+          "p": 0.44595514652381973,
+          "passed": true,
+          "simulated": 4.611492,
+          "standard_error": 0.0020216036481982944,
+          "z": 0.7621757010347707
+        },
+        {
+          "calculated": 4.618729971540788,
+          "catalogues": 2000000,
+          "name": "quiet month: block 4 of 5",
+          "p": 0.5832693492619716,
+          "passed": true,
+          "simulated": 4.619917,
+          "standard_error": 0.0021636801513420134,
+          "z": 0.5486154959065709
+        },
+        {
+          "calculated": 4.611043126352665,
+          "catalogues": 2000000,
+          "name": "quiet month: block 5 of 5",
+          "p": 0.4976539804128224,
+          "passed": true,
+          "simulated": 4.612899,
+          "standard_error": 0.0027365273892637322,
+          "z": 0.6781856650205816
+        },
+        {
+          "calculated": 23.0984177154318,
+          "catalogues": 2000000,
+          "name": "quiet month: all triggered events",
+          "p": 0.21050034851206523,
+          "passed": true,
+          "simulated": 23.107149,
+          "standard_error": 0.006972806849176103,
+          "z": 1.2521907973445368
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "expected-2026122411",
+      "passed": true,
+      "seconds": 105.7
+    },
+    {
+      "assertions": [
+        {
+          "calculated": 18.29218390108327,
+          "catalogues": 300000,
+          "name": "sequence: direct offspring",
+          "p": 0.6397437533953065,
+          "passed": true,
+          "simulated": 18.29584,
+          "standard_error": 0.007811224056080666,
+          "z": 0.4680571048121925
+        },
+        {
+          "calculated": 9.407908483797295,
+          "catalogues": 300000,
+          "name": "sequence: all other triggered events",
+          "p": 0.8787451267864086,
+          "passed": true,
+          "simulated": 9.404476666666667,
+          "standard_error": 0.022494841481055815,
+          "z": -0.15256018289869935
+        },
+        {
+          "calculated": 7.3422973110940735,
+          "catalogues": 300000,
+          "name": "sequence: block 1 of 5",
+          "p": 0.3863374411461634,
+          "passed": true,
+          "simulated": 7.3484,
+          "standard_error": 0.007044719157260362,
+          "z": 0.866278522918385
+        },
+        {
+          "calculated": 4.087819871814853,
+          "catalogues": 300000,
+          "name": "sequence: block 2 of 5",
+          "p": 0.7307584109554129,
+          "passed": true,
+          "simulated": 4.08603,
+          "standard_error": 0.005201348936081898,
+          "z": -0.3441168506185781
+        },
+        {
+          "calculated": 5.28792432107966,
+          "catalogues": 300000,
+          "name": "sequence: block 3 of 5",
+          "p": 0.9105286072571617,
+          "passed": true,
+          "simulated": 5.288726666666666,
+          "standard_error": 0.007140096768626247,
+          "z": 0.11237180853512237
+        },
+        {
+          "calculated": 5.455924398127769,
+          "catalogues": 300000,
+          "name": "sequence: block 4 of 5",
+          "p": 0.4470434991017017,
+          "passed": true,
+          "simulated": 5.462383333333333,
+          "standard_error": 0.00849465135223803,
+          "z": 0.7603531843437296
+        },
+        {
+          "calculated": 5.526126482764197,
+          "catalogues": 300000,
+          "name": "sequence: block 5 of 5",
+          "p": 0.2985079308765962,
+          "passed": true,
+          "simulated": 5.514776666666667,
+          "standard_error": 0.010917080526420172,
+          "z": -1.0396383969196368
+        },
+        {
+          "calculated": 27.700092384880563,
+          "catalogues": 300000,
+          "name": "sequence: all triggered events",
+          "p": 0.9928668670141774,
+          "passed": true,
+          "simulated": 27.700316666666666,
+          "standard_error": 0.025086955613651596,
+          "z": 0.008940175506232897
+        },
+        {
+          "calculated": 13.342579797346131,
+          "catalogues": 2000000,
+          "name": "quiet month: direct offspring",
+          "p": 0.7245244931894946,
+          "passed": true,
+          "simulated": 13.34167,
+          "standard_error": 0.0025815828744851607,
+          "z": -0.35241841550871844
+        },
+        {
+          "calculated": 9.755837918085666,
+          "catalogues": 2000000,
+          "name": "quiet month: all other triggered events",
+          "p": 0.7901006562163643,
+          "passed": true,
+          "simulated": 9.7543285,
+          "standard_error": 0.005670668751151482,
+          "z": -0.2661799078564708
+        },
+        {
+          "calculated": 4.66007129940436,
+          "catalogues": 2000000,
+          "name": "quiet month: block 1 of 5",
+          "p": 0.3004403581588717,
+          "passed": true,
+          "simulated": 4.6579465,
+          "standard_error": 0.002051975769075052,
+          "z": -1.0354895200919492
+        },
+        {
+          "calculated": 4.598622135311759,
+          "catalogues": 2000000,
+          "name": "quiet month: block 2 of 5",
+          "p": 0.8148122912434841,
+          "passed": true,
+          "simulated": 4.5981485,
+          "standard_error": 0.0020221602262283436,
+          "z": -0.23422244469843662
+        },
+        {
+          "calculated": 4.60995118282222,
+          "catalogues": 2000000,
+          "name": "quiet month: block 3 of 5",
+          "p": 0.46171071396487373,
+          "passed": true,
+          "simulated": 4.6114385,
+          "standard_error": 0.00202072122570532,
+          "z": 0.7360328376126786
+        },
+        {
+          "calculated": 4.618729971540788,
+          "catalogues": 2000000,
+          "name": "quiet month: block 4 of 5",
+          "p": 0.7434758368208289,
+          "passed": true,
+          "simulated": 4.6180235,
+          "standard_error": 0.0021587870568688925,
+          "z": -0.3272539264773065
+        },
+        {
+          "calculated": 4.611043126352665,
+          "catalogues": 2000000,
+          "name": "quiet month: block 5 of 5",
+          "p": 0.8256437200719245,
+          "passed": true,
+          "simulated": 4.6104415,
+          "standard_error": 0.002731039924063434,
+          "z": -0.22029203870785338
+        },
+        {
+          "calculated": 23.0984177154318,
+          "catalogues": 2000000,
+          "name": "quiet month: all triggered events",
+          "p": 0.7277911325113234,
+          "passed": true,
+          "simulated": 23.0959985,
+          "standard_error": 0.006950463980805426,
+          "z": -0.3480653145575736
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "expected-2026122412",
+      "passed": true,
+      "seconds": 230.7
+    },
+    {
+      "assertions": [
+        {
+          "calculated": 18.29218390108327,
+          "catalogues": 300000,
+          "name": "sequence: direct offspring",
+          "p": 0.6921114900026889,
+          "passed": true,
+          "simulated": 18.289093333333334,
+          "standard_error": 0.007804636646886139,
+          "z": -0.39599124081827364
+        },
+        {
+          "calculated": 9.407908483797295,
+          "catalogues": 300000,
+          "name": "sequence: all other triggered events",
+          "p": 0.6533718785321174,
+          "passed": true,
+          "simulated": 9.418003333333333,
+          "standard_error": 0.022478812382898235,
+          "z": 0.4490828680841948
+        },
+        {
+          "calculated": 7.3422973110940735,
+          "catalogues": 300000,
+          "name": "sequence: block 1 of 5",
+          "p": 0.3420407548928698,
+          "passed": true,
+          "simulated": 7.33562,
+          "standard_error": 0.007027707529867393,
+          "z": -0.9501407202413664
+        },
+        {
+          "calculated": 4.087819871814853,
+          "catalogues": 300000,
+          "name": "sequence: block 2 of 5",
+          "p": 0.5679312637427781,
+          "passed": true,
+          "simulated": 4.0908,
+          "standard_error": 0.005218216784534651,
+          "z": 0.5711008775984927
+        },
+        {
+          "calculated": 5.28792432107966,
+          "catalogues": 300000,
+          "name": "sequence: block 3 of 5",
+          "p": 0.3839195633581758,
+          "passed": true,
+          "simulated": 5.294173333333333,
+          "standard_error": 0.00717702202857628,
+          "z": 0.8706970981546179
+        },
+        {
+          "calculated": 5.455924398127769,
+          "catalogues": 300000,
+          "name": "sequence: block 4 of 5",
+          "p": 0.6523690834876441,
+          "passed": true,
+          "simulated": 5.459716666666667,
+          "standard_error": 0.008418406049171058,
+          "z": 0.4504734645427322
+        },
+        {
+          "calculated": 5.526126482764197,
+          "catalogues": 300000,
+          "name": "sequence: block 5 of 5",
+          "p": 0.9518151122711827,
+          "passed": true,
+          "simulated": 5.526786666666666,
+          "standard_error": 0.010925212711088922,
+          "z": 0.0604275559595338
+        },
+        {
+          "calculated": 27.700092384880563,
+          "catalogues": 300000,
+          "name": "sequence: all triggered events",
+          "p": 0.780044481510713,
+          "passed": true,
+          "simulated": 27.707096666666665,
+          "standard_error": 0.02508148321314989,
+          "z": 0.27926106787935046
+        },
+        {
+          "calculated": 13.342579797346131,
+          "catalogues": 2000000,
+          "name": "quiet month: direct offspring",
+          "p": 0.99758992080728,
+          "passed": true,
+          "simulated": 13.342572,
+          "standard_error": 0.00258139759514391,
+          "z": -0.0030205909175761944
+        },
+        {
+          "calculated": 9.755837918085666,
+          "catalogues": 2000000,
+          "name": "quiet month: all other triggered events",
+          "p": 0.6213307150121745,
+          "passed": true,
+          "simulated": 9.7586465,
+          "standard_error": 0.005685788349746538,
+          "z": 0.49396525891765414
+        },
+        {
+          "calculated": 4.66007129940436,
+          "catalogues": 2000000,
+          "name": "quiet month: block 1 of 5",
+          "p": 0.6376833648707312,
+          "passed": true,
+          "simulated": 4.6610365,
+          "standard_error": 0.002049517924560734,
+          "z": 0.4709403045823106
+        },
+        {
+          "calculated": 4.598622135311759,
+          "catalogues": 2000000,
+          "name": "quiet month: block 2 of 5",
+          "p": 0.23553309495074704,
+          "passed": true,
+          "simulated": 4.6010275,
+          "standard_error": 0.00202774586129488,
+          "z": 1.1862259142794696
+        },
+        {
+          "calculated": 4.60995118282222,
+          "catalogues": 2000000,
+          "name": "quiet month: block 3 of 5",
+          "p": 0.6227880312329661,
+          "passed": true,
+          "simulated": 4.608957,
+          "standard_error": 0.0020210959226345153,
+          "z": -0.4919028389924429
+        },
+        {
+          "calculated": 4.618729971540788,
+          "catalogues": 2000000,
+          "name": "quiet month: block 4 of 5",
+          "p": 0.43059940013345366,
+          "passed": true,
+          "simulated": 4.6170265,
+          "standard_error": 0.002161309611041068,
+          "z": -0.7881663654695512
+        },
+        {
+          "calculated": 4.611043126352665,
+          "catalogues": 2000000,
+          "name": "quiet month: block 5 of 5",
+          "p": 0.43622329606380394,
+          "passed": true,
+          "simulated": 4.613171,
+          "standard_error": 0.002732995590375504,
+          "z": 0.7785865644383327
+        },
+        {
+          "calculated": 23.0984177154318,
+          "catalogues": 2000000,
+          "name": "quiet month: all triggered events",
+          "p": 0.687571800173391,
+          "passed": true,
+          "simulated": 23.1012185,
+          "standard_error": 0.006964483858093617,
+          "z": 0.402152496189124
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "expected-2026122413",
+      "passed": true,
+      "seconds": 161.7
+    },
+    {
+      "assertions": [
+        {
+          "calculated": 18.29218390108327,
+          "catalogues": 300000,
+          "name": "sequence: direct offspring",
+          "p": 0.24203539959189213,
+          "passed": true,
+          "simulated": 18.301326666666668,
+          "standard_error": 0.007814901004413127,
+          "z": 1.1699144465470817
+        },
+        {
+          "calculated": 9.407908483797295,
+          "catalogues": 300000,
+          "name": "sequence: all other triggered events",
+          "p": 0.018231877512700556,
+          "passed": true,
+          "simulated": 9.355776666666667,
+          "standard_error": 0.022081566512392826,
+          "z": -2.360874945234044
+        },
+        {
+          "calculated": 7.3422973110940735,
+          "catalogues": 300000,
+          "name": "sequence: block 1 of 5",
+          "p": 0.29935234348771056,
+          "passed": true,
+          "simulated": 7.335046666666667,
+          "standard_error": 0.006986396116156242,
+          "z": -1.0378232649361525
+        },
+        {
+          "calculated": 4.087819871814853,
+          "catalogues": 300000,
+          "name": "sequence: block 2 of 5",
+          "p": 0.13373739671644963,
+          "passed": true,
+          "simulated": 4.08007,
+          "standard_error": 0.005168216597272257,
+          "z": -1.4995253525061392
+        },
+        {
+          "calculated": 5.28792432107966,
+          "catalogues": 300000,
+          "name": "sequence: block 3 of 5",
+          "p": 0.35100765304192705,
+          "passed": true,
+          "simulated": 5.28131,
+          "standard_error": 0.007092067160171896,
+          "z": -0.9326365543751182
+        },
+        {
+          "calculated": 5.455924398127769,
+          "catalogues": 300000,
+          "name": "sequence: block 4 of 5",
+          "p": 0.6114823203795332,
+          "passed": true,
+          "simulated": 5.451643333333333,
+          "standard_error": 0.00842797840468326,
+          "z": -0.5079586810589521
+        },
+        {
+          "calculated": 5.526126482764197,
+          "catalogues": 300000,
+          "name": "sequence: block 5 of 5",
+          "p": 0.10963638258258664,
+          "passed": true,
+          "simulated": 5.509033333333333,
+          "standard_error": 0.010684356043770979,
+          "z": -1.5998296351074452
+        },
+        {
+          "calculated": 27.700092384880563,
+          "catalogues": 300000,
+          "name": "sequence: all triggered events",
+          "p": 0.0821452757399883,
+          "passed": true,
+          "simulated": 27.657103333333332,
+          "standard_error": 0.024729488251674453,
+          "z": -1.7383720645460607
+        },
+        {
+          "calculated": 13.342579797346131,
+          "catalogues": 2000000,
+          "name": "quiet month: direct offspring",
+          "p": 0.8190596545705385,
+          "passed": true,
+          "simulated": 13.3431705,
+          "standard_error": 0.002582254748855093,
+          "z": 0.22875460065672998
+        },
+        {
+          "calculated": 9.755837918085666,
+          "catalogues": 2000000,
+          "name": "quiet month: all other triggered events",
+          "p": 0.6610408708618014,
+          "passed": true,
+          "simulated": 9.758323,
+          "standard_error": 0.005667536737800808,
+          "z": 0.43847654268567393
+        },
+        {
+          "calculated": 4.66007129940436,
+          "catalogues": 2000000,
+          "name": "quiet month: block 1 of 5",
+          "p": 0.03109684280743769,
+          "passed": true,
+          "simulated": 4.664498,
+          "standard_error": 0.0020533613447575186,
+          "z": 2.155831270001099
+        },
+        {
+          "calculated": 4.598622135311759,
+          "catalogues": 2000000,
+          "name": "quiet month: block 2 of 5",
+          "p": 0.3506182997805056,
+          "passed": true,
+          "simulated": 4.596731,
+          "standard_error": 0.002026091954809506,
+          "z": -0.9333906623880647
+        },
+        {
+          "calculated": 4.60995118282222,
+          "catalogues": 2000000,
+          "name": "quiet month: block 3 of 5",
+          "p": 0.5549914824536519,
+          "passed": true,
+          "simulated": 4.608759,
+          "standard_error": 0.002019631842543559,
+          "z": -0.5902971012373502
+        },
+        {
+          "calculated": 4.618729971540788,
+          "catalogues": 2000000,
+          "name": "quiet month: block 4 of 5",
+          "p": 0.3278233278452598,
+          "passed": true,
+          "simulated": 4.6166195,
+          "standard_error": 0.0021568268989561983,
+          "z": -0.9785076131098245
+        },
+        {
+          "calculated": 4.611043126352665,
+          "catalogues": 2000000,
+          "name": "quiet month: block 5 of 5",
+          "p": 0.15948007745690584,
+          "passed": true,
+          "simulated": 4.614886,
+          "standard_error": 0.002731598402825151,
+          "z": 1.4068223364609533
+        },
+        {
+          "calculated": 23.0984177154318,
+          "catalogues": 2000000,
+          "name": "quiet month: all triggered events",
+          "p": 0.6580964614610851,
+          "passed": true,
+          "simulated": 23.1014935,
+          "standard_error": 0.006950253228317575,
+          "z": 0.4425428063063862
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "expected",
+      "passed": true,
+      "seconds": 54.9
+    },
+    {
+      "assertions": [
+        {
+          "D": 0.0004256461863850758,
+          "n": 1628157,
+          "name": "m_max 8.5, background",
+          "p": 0.929431913534118,
+          "passed": true
+        },
+        {
+          "D": 0.000789803326619043,
+          "n": 2144663,
+          "name": "m_max 8.5, triggered",
+          "p": 0.13760869270938003,
+          "passed": true
+        },
+        {
+          "n": 0,
+          "name": "m_max 8.5, outside the bounds",
+          "p": 1.0,
+          "passed": true
+        },
+        {
+          "D": 0.00042564618638485374,
+          "n": 1628157,
+          "name": "m_max = m_ref + 1, background",
+          "p": 0.9294319135343889,
+          "passed": true
+        },
+        {
+          "D": 0.0009441432648756853,
+          "n": 1429166,
+          "name": "m_max = m_ref + 1, triggered",
+          "p": 0.15631277642398633,
+          "passed": true
+        },
+        {
+          "n": 0,
+          "name": "m_max = m_ref + 1, outside the bounds",
+          "p": 1.0,
+          "passed": true
+        },
+        {
+          "chi2": 4.930519031046897,
+          "dof": 6,
+          "name": "m_max = m_ref + 1, top six half bins",
+          "p": 0.5527550429318489,
+          "passed": true
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "magnitudes",
+      "passed": true,
+      "seconds": 13.5
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 324.9616806943442,
+          "dof": 300,
+          "name": "offspring per stratum",
+          "p": 0.1540713818019391,
+          "passed": true
+        },
+        {
+          "effect": -0.00023102871469316,
+          "effect_limit": 0.002,
+          "expected": 5091237.221991595,
+          "name": "all offspring",
+          "p": 0.602166242052003,
+          "parents": 15010127,
+          "passed": true,
+          "z": -0.5212878810330724
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "offspring",
+      "passed": true,
+      "seconds": 26.5
+    },
+    {
+      "assertions": [
+        {
+          "n": 1350328,
+          "name": "number",
+          "p": 0.9859766720025979,
+          "passed": true,
+          "z": 0.01757654019013893
+        },
+        {
+          "effect": 3.914646384828302e-13,
+          "effect_limit": 1e-06,
+          "name": "expected numbers",
+          "p": 1.0,
+          "passed": true
+        },
+        {
+          "D": 0.000988017538415431,
+          "n": 1350328,
+          "name": "times",
+          "p": 0.14310149385142046,
+          "passed": true
+        },
+        {
+          "D": 0.00045474767387210235,
+          "n": 1350328,
+          "name": "distances",
+          "p": 0.942681782177455,
+          "passed": true
+        },
+        {
+          "D": 0.0007558058391365224,
+          "n": 1350328,
+          "name": "azimuths",
+          "p": 0.42320980742424696,
+          "passed": true
+        },
+        {
+          "D": 0.0003692310047793135,
+          "n": 1350328,
+          "name": "magnitudes",
+          "p": 0.992790061603909,
+          "passed": true
+        }
+      ],
+      "kind": "package",
+      "label": "SYNTHETIC",
+      "name": "oracle",
+      "passed": true,
+      "seconds": 80.6
+    },
+    {
+      "assertions": [
+        {
+          "D": 0.0009219022289830292,
+          "n": 1673388,
+          "name": "distance",
+          "p": 0.11623963384225466,
+          "passed": true
+        },
+        {
+          "D": 0.000597977479651568,
+          "n": 1673388,
+          "name": "azimuth",
+          "p": 0.5875126716119495,
+          "passed": true
+        },
+        {
+          "n": 1673388,
+          "name": "distance and azimuth",
+          "p": 0.29989862973779136,
+          "passed": true,
+          "z": 1.0366507986052624
+        },
+        {
+          "n": 1673388,
+          "name": "distance and parent magnitude",
+          "p": 0.987880374490132,
+          "passed": true,
+          "z": 0.015190282149713092
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "places",
+      "passed": true,
+      "seconds": 7.6
+    },
+    {
+      "assertions": [
+        {
+          "n": 2,
+          "name": "mean 1e-06",
+          "p": 0.5284822353142306,
+          "passed": true
+        },
+        {
+          "chi2": 0.5604610878854182,
+          "dof": 2,
+          "name": "mean 0.01",
+          "p": 0.7556095201757369,
+          "passed": true
+        },
+        {
+          "chi2": 4.210045123682961,
+          "dof": 5,
+          "name": "mean 0.5",
+          "p": 0.5195879750312994,
+          "passed": true
+        },
+        {
+          "chi2": 4.794326632376429,
+          "dof": 12,
+          "name": "mean 3",
+          "p": 0.9644979839437714,
+          "passed": true
+        },
+        {
+          "chi2": 41.93327934042308,
+          "dof": 44,
+          "name": "mean 30",
+          "p": 0.5605786571929425,
+          "passed": true
+        },
+        {
+          "chi2": 57.77349712602164,
+          "dof": 57,
+          "name": "mean 49.999",
+          "p": 0.44648763480601866,
+          "passed": true
+        },
+        {
+          "chi2": 38.54829294983387,
+          "dof": 57,
+          "name": "mean 50",
+          "p": 0.9710234531133486,
+          "passed": true
+        },
+        {
+          "chi2": 161.3145233373523,
+          "dof": 162,
+          "name": "mean 400",
+          "p": 0.5004288002287344,
+          "passed": true
+        },
+        {
+          "chi2": 792.1182758409014,
+          "dof": 811,
+          "name": "mean 10000",
+          "p": 0.6757809184647849,
+          "passed": true
+        },
+        {
+          "chi2": 8269.652864360738,
+          "dof": 8111,
+          "name": "mean 1e+06",
+          "p": 0.10696254540515732,
+          "passed": true
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "poisson",
+      "passed": true,
+      "seconds": 62.7
+    },
+    {
+      "assertions": [
+        {
+          "n": 1384452,
+          "name": "delays of two offspring of a source",
+          "p": 0.768828014507891,
+          "passed": true,
+          "z": 0.29390824908037017
+        },
+        {
+          "n": 1384452,
+          "name": "distances of two offspring of a source",
+          "p": 0.6049381906817869,
+          "passed": true,
+          "z": -0.5173122691586209
+        },
+        {
+          "D": 0.0007409170725558578,
+          "n": 1384452,
+          "name": "azimuths between two offspring of a source",
+          "p": 0.43263760282189656,
+          "passed": true
+        },
+        {
+          "n": 1384452,
+          "name": "magnitudes of two offspring of a source",
+          "p": 0.10302262757158479,
+          "passed": true,
+          "z": -1.630373283810223
+        },
+        {
+          "n": 271883,
+          "name": "delays of two offspring of a simulated event",
+          "p": 0.6367124895176941,
+          "passed": true,
+          "z": 0.47230025340372833
+        },
+        {
+          "n": 271883,
+          "name": "distances of two offspring of a simulated event",
+          "p": 0.994028292035062,
+          "passed": true,
+          "z": 0.007484495893136916
+        },
+        {
+          "D": 0.0027522096552345943,
+          "n": 271883,
+          "name": "azimuths between two offspring of a simulated event",
+          "p": 0.032466809802827346,
+          "passed": true
+        },
+        {
+          "n": 271883,
+          "name": "magnitudes of two offspring of a simulated event",
+          "p": 0.9839276620057188,
+          "passed": true,
+          "z": 0.02014505089942579
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "siblings",
+      "passed": true,
+      "seconds": 15.8
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 964.9721999999999,
+          "dof": 999,
+          "name": "uniform, word 0",
+          "p": 0.7749135107454435,
+          "passed": true
+        },
+        {
+          "chi2": 1090.3182,
+          "dof": 999,
+          "name": "uniform, word 1",
+          "p": 0.022823830802780685,
+          "passed": true
+        },
+        {
+          "name": "neighbouring catalogues",
+          "p": 0.2326977020153963,
+          "passed": true,
+          "z": 1.193438455122219
+        },
+        {
+          "name": "two words of a block",
+          "p": 0.22819895841893423,
+          "passed": true,
+          "z": -1.2050112513248463
+        },
+        {
+          "name": "two slots of an event",
+          "p": 0.7735318891011322,
+          "passed": true,
+          "z": 0.2877581307757276
+        },
+        {
+          "name": "neighbouring children",
+          "p": 0.5858105201251658,
+          "passed": true,
+          "z": -0.5449171214209563
+        },
+        {
+          "name": "neighbouring seeds",
+          "p": 0.04569957886462142,
+          "passed": true,
+          "z": -1.9981575798935372
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "stream",
+      "passed": true,
+      "seconds": 1.0
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 201.00015565368489,
+          "dof": 220,
+          "name": "offspring per stratum",
+          "p": 0.8162673882537622,
+          "passed": true
+        },
+        {
+          "effect": -0.0004228971635318324,
+          "effect_limit": 0.003355814845129903,
+          "expected": 1350620.1734403567,
+          "name": "all offspring",
+          "p": 0.6230905642090196,
+          "parents": 3003120,
+          "passed": true,
+          "z": -0.49147495135724695
+        },
+        {
+          "D": 0.0021551921240016148,
+          "n": 91452,
+          "name": "delays from simulated parents",
+          "p": 0.7884383178976944,
+          "passed": true
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "taper",
+      "passed": true,
+      "seconds": 10.6
+    },
+    {
+      "assertions": [
+        {
+          "D": 0.026860565990212804,
+          "n": 2000,
+          "name": "probability-integral transform",
+          "p": 0.10958785004073224,
+          "passed": true
+        },
+        {
+          "effect": -0.013000000000000005,
+          "effect_limit": 0.016,
+          "name": "own-distribution test, 5 % level",
+          "p": 1.0,
+          "passed": true,
+          "rate": 0.037
+        },
+        {
+          "mean": 28.0591,
+          "name": "Poisson test with the same mean rejects over 10 %",
+          "p": 1.0,
+          "passed": true,
+          "rate": 0.2215,
+          "variance": 189.43240719000002
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "use",
+      "passed": true,
+      "seconds": 0.4
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 145.2103491528608,
+          "dof": 150,
+          "name": "offspring per stratum",
+          "p": 0.5951931450748894,
+          "passed": true
+        },
+        {
+          "effect": 0.0002696475958821054,
+          "effect_limit": 0.0038556168404243326,
+          "expected": 1023155.1086847286,
+          "name": "all offspring",
+          "p": 0.7850441744995651,
+          "parents": 3009859,
+          "passed": true,
+          "z": 0.27275159007358046
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "weighted_offspring",
+      "passed": true,
+      "seconds": 5.4
+    },
+    {
+      "assertions": [
+        {
+          "effect": -0.0011058888961791302,
+          "effect_limit": 0.004,
+          "exact": 0.3678794411714424,
+          "n": 2000000,
+          "name": "empty catalogues",
+          "observed": 0.3682865,
+          "p": 0.23263678774849567,
+          "passed": true
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "zero",
+      "passed": true,
+      "seconds": 2.9
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 43.016478309518725,
+          "dof": 24,
+          "name": "count histogram",
+          "p": 0.009904131851415764,
+          "passed": true
+        },
+        {
+          "expected": 194.84,
+          "level": 149.0,
+          "name": "more than the 0.9 quantile",
+          "observed": 207,
+          "p": 0.3653588991727267,
+          "passed": true
+        },
+        {
+          "expected": 19.490000000000002,
+          "level": 232.0,
+          "name": "more than the 0.99 quantile",
+          "observed": 22,
+          "p": 0.5676491104907291,
+          "passed": true
+        },
+        {
+          "expected": 1.99,
+          "level": 312.0,
+          "name": "more than the 0.999 quantile",
+          "observed": 2,
+          "p": 0.7279747940727761,
+          "passed": true
+        },
+        {
+          "mean_reference": 116.68514,
+          "mean_sample": 117.808,
+          "name": "mean of log(1 + N)",
+          "p": 0.061582098042843036,
+          "passed": true,
+          "z": 1.8692927370705834
+        },
+        {
+          "D": 0.01786500000000013,
+          "name": "first_time",
+          "p": 0.546330458641013,
+          "passed": true
+        },
+        {
+          "D": 0.024519999999999986,
+          "name": "shortest_gap",
+          "p": 0.18179505266394114,
+          "passed": true
+        },
+        {
+          "D": 0.036055000000000004,
+          "name": "median_gap",
+          "p": 0.011337249629792026,
+          "passed": true
+        },
+        {
+          "D": 0.030185000000000017,
+          "name": "largest_magnitude",
+          "p": 0.053108591590125376,
+          "passed": true
+        },
+        {
+          "D": 0.0276249999999999,
+          "name": "spread_km",
+          "p": 0.09559911488530815,
+          "passed": true
+        },
+        {
+          "D": 0.014304999999999998,
+          "name": "share_in_lattice",
+          "p": 0.8069757083797455,
+          "passed": true
+        },
+        {
+          "chi2": 7.83920104558342,
+          "dof": 11,
+          "name": "generation classes",
+          "p": 0.7276314947813955,
+          "passed": true
+        },
+        {
+          "name": "correlation of direct and later",
+          "p": 0.6670955338438054,
+          "passed": true,
+          "z": 0.43013762244443315
+        }
+      ],
+      "kind": "package",
+      "label": "SYNTHETIC",
+      "name": "active",
+      "passed": true,
+      "seconds": 53.7
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 12.888425675300283,
+          "dof": 12,
+          "name": "count histogram",
+          "p": 0.3772023221582848,
+          "passed": true
+        },
+        {
+          "name": "empty catalogues",
+          "p": 0.3255880333148877,
+          "passed": true,
+          "reference": 0.049191
+        },
+        {
+          "expected": 170.81,
+          "level": 10.0,
+          "name": "more than the 0.9 quantile",
+          "observed": 146,
+          "p": 0.04981380175184581,
+          "passed": true
+        },
+        {
+          "expected": 17.176000000000002,
+          "level": 21.0,
+          "name": "more than the 0.99 quantile",
+          "observed": 18,
+          "p": 0.8078301626272033,
+          "passed": true
+        },
+        {
+          "expected": 1.9940000000000002,
+          "level": 42.0,
+          "name": "more than the 0.999 quantile",
+          "observed": 2,
+          "p": 0.7285166591893915,
+          "passed": true
+        },
+        {
+          "mean_reference": 5.024925,
+          "mean_sample": 4.923,
+          "name": "mean of log(1 + N)",
+          "p": 0.2423982107958612,
+          "passed": true,
+          "z": -1.1690134540723416
+        },
+        {
+          "D": 0.028939018097589475,
+          "name": "first_time",
+          "p": 0.083016876606406,
+          "passed": true
+        },
+        {
+          "D": 0.015794089840798553,
+          "name": "shortest_gap",
+          "p": 0.7922582056236532,
+          "passed": true
+        },
+        {
+          "D": 0.046402077255916385,
+          "name": "median_gap",
+          "p": 0.004425977017008529,
+          "passed": true
+        },
+        {
+          "D": 0.02542700940661291,
+          "name": "largest_magnitude",
+          "p": 0.17104947832977768,
+          "passed": true
+        },
+        {
+          "D": 0.022679252510173997,
+          "name": "spread_km",
+          "p": 0.35084394720061385,
+          "passed": true
+        },
+        {
+          "D": 0.006223200509097117,
+          "name": "share_in_lattice",
+          "p": 0.9999993234621503,
+          "passed": true
+        },
+        {
+          "chi2": 6.771658254674466,
+          "dof": 9,
+          "name": "generation classes",
+          "p": 0.6608793039083467,
+          "passed": true
+        },
+        {
+          "name": "correlation of direct and later",
+          "p": 0.6169238820165253,
+          "passed": true,
+          "z": -0.5002147379223537
+        }
+      ],
+      "kind": "package",
+      "label": "SYNTHETIC",
+      "name": "background",
+      "passed": true,
+      "seconds": 8.1
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 7.000306699503968,
+          "dof": 17,
+          "name": "count histogram",
+          "p": 0.9835449288718721,
+          "passed": true
+        },
+        {
+          "expected": 178.092,
+          "level": 21.0,
+          "name": "more than the 0.9 quantile",
+          "observed": 182,
+          "p": 0.753440700421908,
+          "passed": true
+        },
+        {
+          "expected": 19.928,
+          "level": 42.0,
+          "name": "more than the 0.99 quantile",
+          "observed": 12,
+          "p": 0.08938376381130889,
+          "passed": true
+        },
+        {
+          "expected": 1.9919999999999998,
+          "level": 84.0,
+          "name": "more than the 0.999 quantile",
+          "observed": 0,
+          "p": 0.277632510025877,
+          "passed": true
+        },
+        {
+          "mean_reference": 13.415614,
+          "mean_sample": 13.3395,
+          "name": "mean of log(1 + N)",
+          "p": 0.7387084410901694,
+          "passed": true,
+          "z": 0.33356419412201505
+        },
+        {
+          "D": 0.023431999999999953,
+          "name": "first_time",
+          "p": 0.22062448428096137,
+          "passed": true
+        },
+        {
+          "D": 0.01709007054042322,
+          "name": "shortest_gap",
+          "p": 0.5995403494652229,
+          "passed": true
+        },
+        {
+          "D": 0.01225478773938704,
+          "name": "median_gap",
+          "p": 0.922183807871751,
+          "passed": true
+        },
+        {
+          "D": 0.027901999999999982,
+          "name": "largest_magnitude",
+          "p": 0.08826921904869667,
+          "passed": true
+        },
+        {
+          "D": 0.030425656553939362,
+          "name": "spread_km",
+          "p": 0.04901768704848397,
+          "passed": true
+        },
+        {
+          "D": 0.02135599999999993,
+          "name": "share_in_lattice",
+          "p": 0.3191152128798532,
+          "passed": true
+        },
+        {
+          "chi2": 10.623690147858746,
+          "dof": 11,
+          "name": "generation classes",
+          "p": 0.4753060454609682,
+          "passed": true
+        },
+        {
+          "name": "correlation of direct and later",
+          "p": 0.35038401527641005,
+          "passed": true,
+          "z": -0.9338446856982273
+        }
+      ],
+      "kind": "package",
+      "label": "SYNTHETIC",
+      "name": "narrow",
+      "passed": true,
+      "seconds": 20.6
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 20.161721044385374,
+          "dof": 23,
+          "name": "count histogram",
+          "p": 0.6321372928850967,
+          "passed": true
+        },
+        {
+          "expected": 192.894,
+          "level": 36.0,
+          "name": "more than the 0.9 quantile",
+          "observed": 192,
+          "p": 1.0,
+          "passed": true
+        },
+        {
+          "expected": 18.628,
+          "level": 58.0,
+          "name": "more than the 0.99 quantile",
+          "observed": 25,
+          "p": 0.16004976765861179,
+          "passed": true
+        },
+        {
+          "expected": 1.996,
+          "level": 92.0,
+          "name": "more than the 0.999 quantile",
+          "observed": 3,
+          "p": 0.4579826909116257,
+          "passed": true
+        },
+        {
+          "mean_reference": 23.946979,
+          "mean_sample": 24.088,
+          "name": "mean of log(1 + N)",
+          "p": 0.6956541656149595,
+          "passed": true,
+          "z": 0.391193563460616
+        },
+        {
+          "D": 0.016729999999999995,
+          "name": "first_time",
+          "p": 0.6252584674280555,
+          "passed": true
+        },
+        {
+          "D": 0.011722682226822267,
+          "name": "shortest_gap",
+          "p": 0.9436772680033324,
+          "passed": true
+        },
+        {
+          "D": 0.018392770387912094,
+          "name": "median_gap",
+          "p": 0.5033780424990081,
+          "passed": true
+        },
+        {
+          "D": 0.009344999999999937,
+          "name": "largest_magnitude",
+          "p": 0.9943256413443103,
+          "passed": true
+        },
+        {
+          "D": 0.027599160991609917,
+          "name": "spread_km",
+          "p": 0.09382766153214805,
+          "passed": true
+        },
+        {
+          "D": 0.01650999999999997,
+          "name": "share_in_lattice",
+          "p": 0.6418203417650719,
+          "passed": true
+        },
+        {
+          "chi2": 14.731200472932084,
+          "dof": 11,
+          "name": "generation classes",
+          "p": 0.1951363734231561,
+          "passed": true
+        },
+        {
+          "name": "correlation of direct and later",
+          "p": 0.049725620074984295,
+          "passed": true,
+          "z": -1.9623167346556045
+        }
+      ],
+      "kind": "package",
+      "label": "SYNTHETIC",
+      "name": "quiet",
+      "passed": true,
+      "seconds": 43.5
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 7.0238187521939075,
+          "dof": 6,
+          "name": "count histogram",
+          "p": 0.3186500732152399,
+          "passed": true
+        },
+        {
+          "name": "empty catalogues",
+          "p": 0.168651468356345,
+          "passed": true,
+          "reference": 0.474046
+        },
+        {
+          "expected": 132.3744,
+          "level": 3.0,
+          "name": "more than the 0.9 quantile",
+          "observed": 120,
+          "p": 0.2761531430429476,
+          "passed": true
+        },
+        {
+          "expected": 15.7472,
+          "level": 9.0,
+          "name": "more than the 0.99 quantile",
+          "observed": 14,
+          "p": 0.7994216112196522,
+          "passed": true
+        },
+        {
+          "expected": 1.52,
+          "level": 29.0,
+          "name": "more than the 0.999 quantile",
+          "observed": 2,
+          "p": 0.6674821284135686,
+          "passed": true
+        },
+        {
+          "mean_reference": 1.244531,
+          "mean_sample": 1.1575,
+          "name": "mean of log(1 + N)",
+          "p": 0.09486646438768914,
+          "passed": true,
+          "z": -1.670267428761655
+        },
+        {
+          "D": 0.042615174752205776,
+          "name": "first_time",
+          "p": 0.10139910703335175,
+          "passed": true
+        },
+        {
+          "D": 0.03981165261363023,
+          "name": "shortest_gap",
+          "p": 0.5450071284115376,
+          "passed": true
+        },
+        {
+          "D": 0.05957207014366017,
+          "name": "median_gap",
+          "p": 0.40017143831491875,
+          "passed": true
+        },
+        {
+          "D": 0.029588909686788956,
+          "name": "largest_magnitude",
+          "p": 0.4661485660409078,
+          "passed": true
+        },
+        {
+          "D": 0.028781503941622377,
+          "name": "spread_km",
+          "p": 0.889448891720168,
+          "passed": true
+        },
+        {
+          "D": 0.0070482990548243404,
+          "name": "share_in_lattice",
+          "p": 0.9999999999967671,
+          "passed": true
+        },
+        {
+          "chi2": 2.507579480434195,
+          "dof": 4,
+          "name": "generation classes",
+          "p": 0.6432790857939954,
+          "passed": true
+        },
+        {
+          "name": "correlation of direct and later",
+          "p": 0.24581316770202566,
+          "passed": true,
+          "z": 1.1605789554973038
+        }
+      ],
+      "kind": "package",
+      "label": "SYNTHETIC",
+      "name": "real",
+      "passed": true,
+      "seconds": 7.7
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 13.541432462825103,
+          "dof": 17,
+          "name": "count histogram",
+          "p": 0.6992542581239592,
+          "passed": true
+        },
+        {
+          "expected": 178.85999999999999,
+          "level": 22.0,
+          "name": "more than the 0.9 quantile",
+          "observed": 162,
+          "p": 0.19597218471541794,
+          "passed": true
+        },
+        {
+          "expected": 19.810000000000002,
+          "level": 66.0,
+          "name": "more than the 0.99 quantile",
+          "observed": 13,
+          "p": 0.1410353273180737,
+          "passed": true
+        },
+        {
+          "expected": 2.0,
+          "level": 190.0,
+          "name": "more than the 0.999 quantile",
+          "observed": 0,
+          "p": 0.27798615860417564,
+          "passed": true
+        },
+        {
+          "mean_reference": 13.255405,
+          "mean_sample": 12.5505,
+          "name": "mean of log(1 + N)",
+          "p": 0.02806804027442134,
+          "passed": true,
+          "z": -2.1963340780836407
+        },
+        {
+          "D": 0.021040989512448927,
+          "name": "first_time",
+          "p": 0.339925954850695,
+          "passed": true
+        },
+        {
+          "D": 0.02497105572916325,
+          "name": "shortest_gap",
+          "p": 0.16868557248729887,
+          "passed": true
+        },
+        {
+          "D": 0.02355881579481872,
+          "name": "median_gap",
+          "p": 0.22870392281731877,
+          "passed": true
+        },
+        {
+          "D": 0.021528940837402977,
+          "name": "largest_magnitude",
+          "p": 0.31332303195947653,
+          "passed": true
+        },
+        {
+          "D": 0.02595346571714019,
+          "name": "spread_km",
+          "p": 0.13846278707496795,
+          "passed": true
+        },
+        {
+          "D": 0.005281282523416857,
+          "name": "share_in_lattice",
+          "p": 0.9999999959220355,
+          "passed": true
+        },
+        {
+          "chi2": 4.159782769940481,
+          "dof": 11,
+          "name": "generation classes",
+          "p": 0.9650075741330187,
+          "passed": true
+        },
+        {
+          "name": "correlation of direct and later",
+          "p": 0.3188572685985036,
+          "passed": true,
+          "z": 0.9968089181982379
+        }
+      ],
+      "kind": "package",
+      "label": "SYNTHETIC",
+      "name": "short_taper",
+      "passed": true,
+      "seconds": 7.2
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 16.55093821255981,
+          "dof": 24,
+          "name": "count histogram",
+          "p": 0.8671722352143331,
+          "passed": true
+        },
+        {
+          "expected": 155.92159999999998,
+          "level": 48.0,
+          "name": "more than the 0.9 quantile",
+          "observed": 166,
+          "p": 0.399072309686549,
+          "passed": true
+        },
+        {
+          "expected": 15.700800000000001,
+          "level": 85.0,
+          "name": "more than the 0.99 quantile",
+          "observed": 18,
+          "p": 0.5247703265002908,
+          "passed": true
+        },
+        {
+          "expected": 1.5599999999999998,
+          "level": 167.0,
+          "name": "more than the 0.999 quantile",
+          "observed": 2,
+          "p": 0.6721174119038675,
+          "passed": true
+        },
+        {
+          "mean_reference": 33.326675,
+          "mean_sample": 33.52625,
+          "name": "mean of log(1 + N)",
+          "p": 0.673714257098083,
+          "passed": true,
+          "z": 0.42105590827902556
+        },
+        {
+          "D": 0.015417000000000014,
+          "name": "first_time",
+          "p": 0.836446745353367,
+          "passed": true
+        },
+        {
+          "D": 0.020708999999999977,
+          "name": "shortest_gap",
+          "p": 0.49350113876010226,
+          "passed": true
+        },
+        {
+          "D": 0.018270999999999926,
+          "name": "median_gap",
+          "p": 0.6536719653273497,
+          "passed": true
+        },
+        {
+          "D": 0.01907399999999998,
+          "name": "largest_magnitude",
+          "p": 0.5996891429734463,
+          "passed": true
+        },
+        {
+          "D": 0.019184999999999952,
+          "name": "spread_km",
+          "p": 0.592280634758489,
+          "passed": true
+        },
+        {
+          "D": 0.017013,
+          "name": "share_in_lattice",
+          "p": 0.7376825052685251,
+          "passed": true
+        },
+        {
+          "chi2": 10.733120694735405,
+          "dof": 11,
+          "name": "generation classes",
+          "p": 0.46588493354127947,
+          "passed": true
+        },
+        {
+          "name": "correlation of direct and later",
+          "p": 0.6226326759404925,
+          "passed": true,
+          "z": 0.4921226008107396
+        }
+      ],
+      "kind": "package",
+      "label": "SYNTHETIC",
+      "name": "weighted",
+      "passed": true,
+      "seconds": 53.0
+    },
+    {
+      "check": "zero",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "no taper",
+      "mutant": "M1",
+      "name": "M1",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 69.7,
+      "seeds": 20,
+      "share_of_full_sample": 1.0
+    },
+    {
+      "check": "places",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "degrees at the region's central latitude",
+      "mutant": "M2",
+      "name": "M2",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 25.6,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
+    },
+    {
+      "check": "offspring",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "productivity and width referred to m_ref",
+      "mutant": "M3",
+      "name": "M3",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 56.6,
+      "seeds": 20,
+      "share_of_full_sample": 0.1
+    },
+    {
+      "check": "magnitudes",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "magnitudes start at m_ref",
+      "mutant": "M4",
+      "name": "M4",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 53.9,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
+    },
+    {
+      "check": "magnitudes",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "upper bound without the half bin",
+      "mutant": "M5",
+      "name": "M5",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 57.2,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
+    },
+    {
+      "check": "attribution",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "source weights ignored",
+      "mutant": "M6",
+      "name": "M6",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 4.2,
+      "seeds": 20,
+      "share_of_full_sample": 0.1
+    },
+    {
+      "check": "weighted_offspring",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "source weights inherited by simulated events",
+      "mutant": "M7",
+      "name": "M7",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 30.3,
+      "seeds": 20,
+      "share_of_full_sample": 0.3
+    },
+    {
+      "check": "offspring",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "exp(a m) in place of exp(alpha m)",
+      "mutant": "M8",
+      "name": "M8",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 104.3,
+      "seeds": 20,
+      "share_of_full_sample": 0.1
+    },
+    {
+      "check": "offspring",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "offspring numbers for the whole window, not what is left of it",
+      "mutant": "M9",
+      "name": "M9",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 52.0,
+      "seeds": 20,
+      "share_of_full_sample": 0.1
+    },
+    {
+      "check": "offspring",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "events outside the polygon do not trigger",
+      "mutant": "M10",
+      "name": "M10",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 47.3,
+      "seeds": 20,
+      "share_of_full_sample": 0.1
+    },
+    {
+      "check": "zero",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 3.7900088810636534e-47,
+      "mistake": "sources carrying the last 2 % of mass dropped",
+      "mutant": "M11",
+      "name": "M11",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 47.0,
+      "seeds": 20,
+      "share_of_full_sample": 1.0
+    },
+    {
+      "check": "compare:active",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 7.566746018531517e-09,
+      "mistake": "catalogues silently cut at 200 events",
+      "mutant": "M12",
+      "name": "M12",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 294.7,
+      "seeds": 20,
+      "share_of_full_sample": 1.0
+    },
+    {
+      "check": "absent",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "one uniform for delay and magnitude",
+      "mutant": "M13",
+      "name": "M13",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 10.1,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
+    },
+    {
+      "check": "background",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "background uniform per km^2",
+      "mutant": "M14",
+      "name": "M14",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 12.3,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
+    },
+    {
+      "check": "zero",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "background rate from the bounding box",
+      "mutant": "M15",
+      "name": "M15",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 55.4,
+      "seeds": 20,
+      "share_of_full_sample": 1.0
+    },
+    {
+      "check": "offspring",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 4.777142491907591e-156,
+      "mistake": "productivity from the binned magnitude",
+      "mutant": "M16",
+      "name": "M16",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 53.6,
+      "seeds": 20,
+      "share_of_full_sample": 0.1
+    },
+    {
+      "check": "taper",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "taper measured from the issue, not from the parent",
+      "mutant": "M17",
+      "name": "M17",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 51.0,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
+    },
+    {
+      "check": "siblings",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "second and later generation offspring of one simulated event share a place",
+      "mutant": "M18",
+      "name": "M18",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 62.1,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
+    },
+    {
+      "check": "siblings",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "offspring of one observed source share a place",
+      "mutant": "M19",
+      "name": "M19",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 66.9,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
+    },
+    {
+      "check": "expected",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "simulated events have 5 % too few offspring",
+      "mutant": "M20",
+      "name": "M20",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 170.60000000000002,
+      "seeds": 20,
+      "share_of_full_sample": 0.1
+    }
+  ],
+  "rules": {
+    "p_limit": 0.0001,
+    "package_seed": 2026122402,
+    "power_needed": 19,
+    "power_seeds": [
+      2026122501,
+      2026122502,
+      2026122503,
+      2026122504,
+      2026122505,
+      2026122506,
+      2026122507,
+      2026122508,
+      2026122509,
+      2026122510,
+      2026122511,
+      2026122512,
+      2026122513,
+      2026122514,
+      2026122515,
+      2026122516,
+      2026122517,
+      2026122518,
+      2026122519,
+      2026122520
+    ],
+    "seed": 2026122401
+  },
+  "timings": [
+    {
+      "cpu_seconds_median": 6.201499000000002,
+      "diagnostics": {
+        "branching_in_window": 0.4829677949732784,
+        "events_outside_lattice": 81387,
+        "largest_catalog": 2120,
+        "max_generation": 16,
+        "mean_lower_bound": 621.4504200192068,
+        "mean_upper_bound": 1201.9568877476186,
+        "n_censored": 0,
+        "proposals": 11349726,
+        "proposals_kept": 11340268,
+        "share_in_largest_1_percent": 0.01428134156486279
+      },
+      "events": 11343052,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        null,
+        1500000000.0,
+        2e-06
+      ],
+      "load_average_at_start": 26.43017578125,
+      "m_max": 8.5,
+      "mean_events": 1134.3052,
+      "mean_standard_error": 1.2981416188006016,
+      "microseconds_per_event": 0.6438415450269039,
+      "name": "large-sequence, 10000 catalogues, 30 d, counts",
+      "passed": true,
+      "peak_bytes": 746389504.0,
+      "peak_bytes_before": 76775424.0,
+      "quantiles": {
+        "0.5": 1115.0,
+        "0.9": 1307.0,
+        "0.99": 1526.0,
+        "0.999": 1741.0
+      },
+      "share_empty": 0.0,
+      "sources": 201,
+      "variance": 16850.031452960004,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds_per_event": true
+      },
+      "wall_seconds": [
+        7.347800416988321,
+        7.349470708984882,
+        7.303128125000512,
+        7.223750500008464,
+        7.015106500010006
+      ],
+      "wall_seconds_median": 7.303128125000512
+    },
+    {
+      "cpu_seconds_median": 0.043179999999999996,
+      "diagnostics": {
+        "branching_in_window": 0.2884459938550676,
+        "events_outside_lattice": 10660,
+        "largest_catalog": 56,
+        "max_generation": 8,
+        "mean_lower_bound": 5.515833253627758,
+        "mean_upper_bound": 7.751812520192978,
+        "n_censored": 0,
+        "proposals": 74430,
+        "proposals_kept": 74428,
+        "share_in_largest_1_percent": 0.03261481541060082
+      },
+      "events": 74598,
+      "issue_time": "2025-01-07T02:05:20+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        0.5,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 29.80908203125,
+      "m_max": 8.5,
+      "mean_events": 7.4598,
+      "mean_standard_error": 0.039989477513855856,
+      "microseconds_per_event": 0.5982840289545173,
+      "name": "nepal-active, 10000 catalogues, 1 d, counts",
+      "passed": true,
+      "peak_bytes": 97107968.0,
+      "peak_bytes_before": 75628544.0,
+      "quantiles": {
+        "0.5": 7.0,
+        "0.9": 12.0,
+        "0.99": 19.0,
+        "0.999": 32.0
+      },
+      "share_empty": 0.0046,
+      "sources": 849,
+      "variance": 15.98998396,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.09070345800137147,
+        0.042578207998303697,
+        0.044415541022317484,
+        0.046145792002789676,
+        0.04463079199194908
+      ],
+      "wall_seconds_median": 0.04463079199194908
+    },
+    {
+      "cpu_seconds_median": 0.12188899999999991,
+      "diagnostics": {
+        "branching_in_window": 0.46116461918673457,
+        "events_outside_lattice": 31204,
+        "largest_catalog": 131,
+        "max_generation": 14,
+        "mean_lower_bound": 11.941415384600282,
+        "mean_upper_bound": 22.161528009866533,
+        "n_censored": 0,
+        "proposals": 208852,
+        "proposals_kept": 208625,
+        "share_in_largest_1_percent": 0.03320279563042215
+      },
+      "events": 213476,
+      "issue_time": "2025-01-07T02:05:20+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        null,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 29.80908203125,
+      "m_max": 8.5,
+      "mean_events": 21.3476,
+      "mean_standard_error": 0.10111953293006253,
+      "microseconds_per_event": 0.6196426437371175,
+      "name": "nepal-active, 10000 catalogues, 30 d, counts",
+      "passed": true,
+      "peak_bytes": 119111680.0,
+      "peak_bytes_before": 77709312.0,
+      "quantiles": {
+        "0.5": 20.0,
+        "0.9": 33.0,
+        "0.99": 55.0,
+        "0.999": 91.0
+      },
+      "share_empty": 0.0,
+      "sources": 849,
+      "variance": 102.24137424,
+      "verdicts": {
+        "peak_bytes": true
+      },
+      "wall_seconds": [
+        0.16855670799850486,
+        0.1322788330144249,
+        0.13287362499977462,
+        0.1306394999846816,
+        0.12065658398205414
+      ],
+      "wall_seconds_median": 0.1322788330144249
+    },
+    {
+      "cpu_seconds_median": 0.4786419999999998,
+      "diagnostics": {
+        "branching_in_window": 0.2884459938550676,
+        "events_outside_lattice": 106565,
+        "largest_catalog": 66,
+        "max_generation": 10,
+        "mean_lower_bound": 5.515833253627758,
+        "mean_upper_bound": 7.751812520192978,
+        "n_censored": 0,
+        "proposals": 746456,
+        "proposals_kept": 746411,
+        "share_in_largest_1_percent": 0.03271092382825294
+      },
+      "events": 748007,
+      "issue_time": "2025-01-07T02:05:20+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        5.0,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 28.623046875,
+      "m_max": 8.5,
+      "mean_events": 7.48007,
+      "mean_standard_error": 0.012711335245812585,
+      "microseconds_per_event": 0.6850680100372686,
+      "name": "nepal-active, 100000 catalogues, 1 d, counts",
+      "passed": true,
+      "peak_bytes": 124583936.0,
+      "peak_bytes_before": 78004224.0,
+      "quantiles": {
+        "0.5": 7.0,
+        "0.9": 13.0,
+        "0.99": 20.0,
+        "0.999": 31.0
+      },
+      "share_empty": 0.00419,
+      "sources": 849,
+      "variance": 16.1576427951,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.5302540419797879,
+        0.5272763750108425,
+        0.5124356669839472,
+        0.5117492499994114,
+        0.49217779099126346
+      ],
+      "wall_seconds_median": 0.5124356669839472
+    },
+    {
+      "cpu_seconds_median": 0.7103759999999997,
+      "diagnostics": {
+        "branching_in_window": 0.2884459938550676,
+        "events_outside_lattice": 106565,
+        "largest_catalog": 66,
+        "max_generation": 10,
+        "mean_lower_bound": 5.515833253627758,
+        "mean_upper_bound": 7.751812520192978,
+        "n_censored": 0,
+        "proposals": 746456,
+        "proposals_kept": 746411,
+        "share_in_largest_1_percent": 0.03271092382825294
+      },
+      "events": 748007,
+      "issue_time": "2025-01-07T02:05:20+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        5.0,
+        2000000000.0,
+        null
+      ],
+      "load_average_at_start": 28.49267578125,
+      "m_max": 8.5,
+      "mean_events": 7.48007,
+      "mean_standard_error": 0.012711335245812585,
+      "microseconds_per_event": 1.0084369196960752,
+      "name": "nepal-active, 100000 catalogues, 1 d, events",
+      "passed": true,
+      "peak_bytes": 276299776.0,
+      "peak_bytes_before": 77873152.0,
+      "quantiles": {
+        "0.5": 7.0,
+        "0.9": 13.0,
+        "0.99": 20.0,
+        "0.999": 31.0
+      },
+      "share_empty": 0.00419,
+      "sources": 849,
+      "variance": 16.1576427951,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.7537652909813914,
+        0.7291220829938538,
+        0.7543178749911021,
+        0.7797980829782318,
+        0.7699860839929897
+      ],
+      "wall_seconds_median": 0.7543178749911021
+    },
+    {
+      "cpu_seconds_median": 0.007078999999999835,
+      "diagnostics": {
+        "branching_in_window": 0.2884459938550676,
+        "events_outside_lattice": 18,
+        "largest_catalog": 11,
+        "max_generation": 4,
+        "mean_lower_bound": 0.025529282662263536,
+        "mean_upper_bound": 0.03587820803733009,
+        "n_censored": 0,
+        "proposals": 215,
+        "proposals_kept": 215,
+        "share_in_largest_1_percent": 0.6051948051948052
+      },
+      "events": 385,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        0.5,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 30.9443359375,
+      "m_max": 8.5,
+      "mean_events": 0.0385,
+      "mean_standard_error": 0.0030988280483962567,
+      "microseconds_per_event": 20.671644181545293,
+      "name": "nepal-quiet, 10000 catalogues, 1 d, counts",
+      "passed": true,
+      "peak_bytes": 76922880.0,
+      "peak_bytes_before": 76267520.0,
+      "quantiles": {
+        "0.5": 0.0,
+        "0.9": 0.0,
+        "0.99": 1.0,
+        "0.999": 4.0
+      },
+      "share_empty": 0.9748,
+      "sources": 772,
+      "variance": 0.09601775000000001,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.18297183301183395,
+        0.0075207909976597875,
+        0.007749499985948205,
+        0.008225666999351233,
+        0.007958583009894937
+      ],
+      "wall_seconds_median": 0.007958583009894937
+    },
+    {
+      "cpu_seconds_median": 0.0208870000000001,
+      "diagnostics": {
+        "branching_in_window": 0.46116461918673457,
+        "events_outside_lattice": 380,
+        "largest_catalog": 58,
+        "max_generation": 12,
+        "mean_lower_bound": 0.7513825592414511,
+        "mean_upper_bound": 1.3944566114188488,
+        "n_censored": 0,
+        "proposals": 7550,
+        "proposals_kept": 7535,
+        "share_in_largest_1_percent": 0.11811722912966252
+      },
+      "events": 12386,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        null,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 30.22802734375,
+      "m_max": 8.5,
+      "mean_events": 1.2386,
+      "mean_standard_error": 0.021579471062960178,
+      "microseconds_per_event": 1.8496420131617308,
+      "name": "nepal-quiet, 10000 catalogues, 30 d, counts",
+      "passed": true,
+      "peak_bytes": 82870272.0,
+      "peak_bytes_before": 76988416.0,
+      "quantiles": {
+        "0.5": 1.0,
+        "0.9": 3.0,
+        "0.99": 9.0,
+        "0.999": 21.0
+      },
+      "share_empty": 0.4703,
+      "sources": 772,
+      "variance": 4.65627004,
+      "verdicts": {
+        "peak_bytes": true
+      },
+      "wall_seconds": [
+        0.09245991701027378,
+        0.026160541019635275,
+        0.022570625005755574,
+        0.0229096659750212,
+        0.01748058301745914
+      ],
+      "wall_seconds_median": 0.0229096659750212
+    },
+    {
+      "cpu_seconds_median": 0.06120699999999979,
+      "diagnostics": {
+        "branching_in_window": 0.2884459938550676,
+        "events_outside_lattice": 86,
+        "largest_catalog": 31,
+        "max_generation": 7,
+        "mean_lower_bound": 0.025529282662263536,
+        "mean_upper_bound": 0.03587820803733009,
+        "n_censored": 0,
+        "proposals": 1775,
+        "proposals_kept": 1775,
+        "share_in_largest_1_percent": 0.5499851676060517
+      },
+      "events": 3371,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        5.0,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 30.22802734375,
+      "m_max": 8.5,
+      "mean_events": 0.03371,
+      "mean_standard_error": 0.0008482591316546756,
+      "microseconds_per_event": 19.193636894779175,
+      "name": "nepal-quiet, 100000 catalogues, 1 d, counts",
+      "passed": true,
+      "peak_bytes": 98697216.0,
+      "peak_bytes_before": 77529088.0,
+      "quantiles": {
+        "0.5": 0.0,
+        "0.9": 0.0,
+        "0.99": 1.0,
+        "0.999": 3.0
+      },
+      "share_empty": 0.97483,
+      "sources": 772,
+      "variance": 0.07195363590000001,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.11047179100569338,
+        0.056674416991882026,
+        0.0619963750068564,
+        0.06601658399449661,
+        0.0647017499723006
+      ],
+      "wall_seconds_median": 0.0647017499723006
+    },
+    {
+      "cpu_seconds_median": 0.06131600000000015,
+      "diagnostics": {
+        "branching_in_window": 0.2884459938550676,
+        "events_outside_lattice": 86,
+        "largest_catalog": 31,
+        "max_generation": 7,
+        "mean_lower_bound": 0.025529282662263536,
+        "mean_upper_bound": 0.03587820803733009,
+        "n_censored": 0,
+        "proposals": 1775,
+        "proposals_kept": 1775,
+        "share_in_largest_1_percent": 0.5499851676060517
+      },
+      "events": 3371,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        5.0,
+        2000000000.0,
+        null
+      ],
+      "load_average_at_start": 30.22802734375,
+      "m_max": 8.5,
+      "mean_events": 0.03371,
+      "mean_standard_error": 0.0008482591316546756,
+      "microseconds_per_event": 20.80714178989354,
+      "name": "nepal-quiet, 100000 catalogues, 1 d, events",
+      "passed": true,
+      "peak_bytes": 97632256.0,
+      "peak_bytes_before": 78086144.0,
+      "quantiles": {
+        "0.5": 0.0,
+        "0.9": 0.0,
+        "0.99": 1.0,
+        "0.999": 3.0
+      },
+      "share_empty": 0.97483,
+      "sources": 772,
+      "variance": 0.07195363590000001,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.10334266698919237,
+        0.061034874990582466,
+        0.06788074999349192,
+        0.07014087497373112,
+        0.07215583298238926
+      ],
+      "wall_seconds_median": 0.07014087497373112
+    },
+    {
+      "cpu_seconds_median": 0.048912999999999984,
+      "diagnostics": {
+        "branching_in_window": 0.34428920317000944,
+        "events_outside_lattice": 257,
+        "largest_catalog": 24,
+        "max_generation": 8,
+        "mean_lower_bound": 3.671980462247947,
+        "mean_upper_bound": 5.6,
+        "n_censored": 0,
+        "proposals": 36401,
+        "proposals_kept": 36397,
+        "share_in_largest_1_percent": 0.03333724845352752
+      },
+      "events": 51084,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        0.25,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 24.38427734375,
+      "m_max": 8.5,
+      "mean_events": 5.1084,
+      "mean_standard_error": 0.0321379562017077,
+      "microseconds_per_event": 1.0020325930879759,
+      "name": "ordinary-day, 10000 catalogues, 1 d, counts",
+      "passed": true,
+      "peak_bytes": 86130688.0,
+      "peak_bytes_before": 68829184.0,
+      "quantiles": {
+        "0.5": 5.0,
+        "0.9": 9.0,
+        "0.99": 15.0,
+        "0.999": 19.0
+      },
+      "share_empty": 0.0266,
+      "sources": 90000,
+      "variance": 10.327449439999999,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.1286054999800399,
+        0.059560916997725144,
+        0.04845841697533615,
+        0.0480132499942556,
+        0.05118783298530616
+      ],
+      "wall_seconds_median": 0.05118783298530616
+    },
+    {
+      "cpu_seconds_median": 0.5570999999999997,
+      "diagnostics": {
+        "branching_in_window": 0.34428920317000944,
+        "events_outside_lattice": 2519,
+        "largest_catalog": 57,
+        "max_generation": 10,
+        "mean_lower_bound": 3.671980462247947,
+        "mean_upper_bound": 5.6,
+        "n_censored": 0,
+        "proposals": 365693,
+        "proposals_kept": 365669,
+        "share_in_largest_1_percent": 0.03434807402373197
+      },
+      "events": 512052,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        5.0,
+        2000000000.0,
+        null
+      ],
+      "load_average_at_start": 24.38427734375,
+      "m_max": 8.5,
+      "mean_events": 5.12052,
+      "mean_standard_error": 0.010253731061716356,
+      "microseconds_per_event": 1.1931624307552815,
+      "name": "ordinary-day, 100000 catalogues, 1 d, events",
+      "passed": true,
+      "peak_bytes": 225804288.0,
+      "peak_bytes_before": 79560704.0,
+      "quantiles": {
+        "0.5": 5.0,
+        "0.9": 9.0,
+        "0.99": 15.0,
+        "0.999": 21.0
+      },
+      "share_empty": 0.02564,
+      "sources": 90000,
+      "variance": 10.5137949296,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.8015529999975115,
+        0.609604458004469,
+        0.5483222499897238,
+        0.6157172080129385,
+        0.6109612089931034
+      ],
+      "wall_seconds_median": 0.6109612089931034
+    },
+    {
+      "cpu_seconds_median": 0.15188200000000007,
+      "diagnostics": {
+        "branching_in_window": 0.26270889161926514,
+        "events_outside_lattice": 477,
+        "largest_catalog": 136,
+        "max_generation": 10,
+        "mean_lower_bound": 21.279551346959213,
+        "mean_upper_bound": 28.86180384528728,
+        "n_censored": 0,
+        "proposals": 277331,
+        "proposals_kept": 277319,
+        "share_in_largest_1_percent": 0.028712325211692567
+      },
+      "events": 277407,
+      "issue_time": "2023-02-06T02:17:36+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        0.5,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 27.75927734375,
+      "m_max": 8.5,
+      "mean_events": 27.7407,
+      "mean_standard_error": 0.09462717253082285,
+      "microseconds_per_event": 0.6420013410702425,
+      "name": "turkiye-active, 10000 catalogues, 1 d, counts",
+      "passed": true,
+      "peak_bytes": 147406848.0,
+      "peak_bytes_before": 82460672.0,
+      "quantiles": {
+        "0.5": 26.0,
+        "0.9": 38.0,
+        "0.99": 61.0,
+        "0.999": 103.0
+      },
+      "share_empty": 0.0,
+      "sources": 442,
+      "variance": 89.53406351,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.43671729101333767,
+        0.17809566602227278,
+        0.16721387498546392,
+        0.15995062500587665,
+        0.1909625839907676
+      ],
+      "wall_seconds_median": 0.17809566602227278
+    },
+    {
+      "cpu_seconds_median": 0.49639000000000033,
+      "diagnostics": {
+        "branching_in_window": 0.4845139944880268,
+        "events_outside_lattice": 2337,
+        "largest_catalog": 508,
+        "max_generation": 14,
+        "mean_lower_bound": 49.2520775833997,
+        "mean_upper_bound": 95.54493634503861,
+        "n_censored": 0,
+        "proposals": 905468,
+        "proposals_kept": 904721,
+        "share_in_largest_1_percent": 0.03422608879651039
+      },
+      "events": 907378,
+      "issue_time": "2023-02-06T02:17:36+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        null,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 27.8583984375,
+      "m_max": 8.5,
+      "mean_events": 90.7378,
+      "mean_standard_error": 0.3762835952448698,
+      "microseconds_per_event": 0.6729726111935719,
+      "name": "turkiye-active, 10000 catalogues, 30 d, counts",
+      "passed": true,
+      "peak_bytes": 281673728.0,
+      "peak_bytes_before": 77987840.0,
+      "quantiles": {
+        "0.5": 82.0,
+        "0.9": 126.0,
+        "0.99": 249.0,
+        "0.999": 398.0
+      },
+      "share_empty": 0.0,
+      "sources": 442,
+      "variance": 1415.75185116,
+      "verdicts": {
+        "peak_bytes": true
+      },
+      "wall_seconds": [
+        0.7372600410017185,
+        0.6277935830003116,
+        0.6106405419996008,
+        0.5414167910057586,
+        0.5154580000089481
+      ],
+      "wall_seconds_median": 0.6106405419996008
+    },
+    {
+      "cpu_seconds_median": 1.5227579999999996,
+      "diagnostics": {
+        "branching_in_window": 0.26270889161926514,
+        "events_outside_lattice": 5070,
+        "largest_catalog": 218,
+        "max_generation": 10,
+        "mean_lower_bound": 21.279551346959213,
+        "mean_upper_bound": 28.86180384528728,
+        "n_censored": 0,
+        "proposals": 2770422,
+        "proposals_kept": 2770299,
+        "share_in_largest_1_percent": 0.02898686178167058
+      },
+      "events": 2771152,
+      "issue_time": "2023-02-06T02:17:36+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        5.0,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 27.86962890625,
+      "m_max": 8.5,
+      "mean_events": 27.71152,
+      "mean_standard_error": 0.03003980387409624,
+      "microseconds_per_event": 0.6956825778601757,
+      "name": "turkiye-active, 100000 catalogues, 1 d, counts",
+      "passed": true,
+      "peak_bytes": 231931904.0,
+      "peak_bytes_before": 78020608.0,
+      "quantiles": {
+        "0.5": 26.0,
+        "0.9": 38.0,
+        "0.99": 61.0,
+        "0.999": 105.0
+      },
+      "share_empty": 0.0,
+      "sources": 442,
+      "variance": 90.2380792896,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        2.008853959006956,
+        1.8536699170072097,
+        1.9116212500084657,
+        1.9278421670023818,
+        2.230246624996653
+      ],
+      "wall_seconds_median": 1.9278421670023818
+    },
+    {
+      "cpu_seconds_median": 2.930612,
+      "diagnostics": {
+        "branching_in_window": 0.26270889161926514,
+        "events_outside_lattice": 5070,
+        "largest_catalog": 218,
+        "max_generation": 10,
+        "mean_lower_bound": 21.279551346959213,
+        "mean_upper_bound": 28.86180384528728,
+        "n_censored": 0,
+        "proposals": 2770422,
+        "proposals_kept": 2770299,
+        "share_in_largest_1_percent": 0.02898686178167058
+      },
+      "events": 2771152,
+      "issue_time": "2023-02-06T02:17:36+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        5.0,
+        2000000000.0,
+        null
+      ],
+      "load_average_at_start": 30.27880859375,
+      "m_max": 8.5,
+      "mean_events": 27.71152,
+      "mean_standard_error": 0.03003980387409624,
+      "microseconds_per_event": 1.2042545695783071,
+      "name": "turkiye-active, 100000 catalogues, 1 d, events",
+      "passed": true,
+      "peak_bytes": 707362816.0,
+      "peak_bytes_before": 78823424.0,
+      "quantiles": {
+        "0.5": 26.0,
+        "0.9": 38.0,
+        "0.99": 61.0,
+        "0.999": 105.0
+      },
+      "share_empty": 0.0,
+      "sources": 442,
+      "variance": 90.2380792896,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        3.619139874994289,
+        3.337172458996065,
+        3.0126046249934006,
+        3.2174997499969322,
+        3.539932499988936
+      ],
+      "wall_seconds_median": 3.337172458996065
+    },
+    {
+      "cpu_seconds_median": 0.006458000000000075,
+      "diagnostics": {
+        "branching_in_window": 0.26270889161926514,
+        "events_outside_lattice": 2,
+        "largest_catalog": 9,
+        "max_generation": 4,
+        "mean_lower_bound": 0.01979351691418547,
+        "mean_upper_bound": 0.02684627101723321,
+        "n_censored": 0,
+        "proposals": 170,
+        "proposals_kept": 170,
+        "share_in_largest_1_percent": 0.6511627906976745
+      },
+      "events": 258,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        0.5,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 22.341796875,
+      "m_max": 8.5,
+      "mean_events": 0.0258,
+      "mean_standard_error": 0.002305204415391328,
+      "microseconds_per_event": 26.2012247893194,
+      "name": "turkiye-quiet, 10000 catalogues, 1 d, counts",
+      "passed": true,
+      "peak_bytes": 78970880.0,
+      "peak_bytes_before": 76398592.0,
+      "quantiles": {
+        "0.5": 0.0,
+        "0.9": 0.0,
+        "0.99": 1.0,
+        "0.999": 3.0
+      },
+      "share_empty": 0.981,
+      "sources": 405,
+      "variance": 0.05313435999999999,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.21542383302585222,
+        0.008417665987508371,
+        0.005801874998724088,
+        0.0055474160180892795,
+        0.0067599159956444055
+      ],
+      "wall_seconds_median": 0.0067599159956444055
+    },
+    {
+      "cpu_seconds_median": 0.01504099999999986,
+      "diagnostics": {
+        "branching_in_window": 0.4845139944880268,
+        "events_outside_lattice": 234,
+        "largest_catalog": 126,
+        "max_generation": 7,
+        "mean_lower_bound": 0.5779643526804707,
+        "mean_upper_bound": 1.121202799882889,
+        "n_censored": 0,
+        "proposals": 6850,
+        "proposals_kept": 6841,
+        "share_in_largest_1_percent": 0.1886712992208886
+      },
+      "events": 9498,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        null,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 22.341796875,
+      "m_max": 8.5,
+      "mean_events": 0.9498,
+      "mean_standard_error": 0.027309752438603795,
+      "microseconds_per_event": 1.7653936609938807,
+      "name": "turkiye-quiet, 10000 catalogues, 30 d, counts",
+      "passed": true,
+      "peak_bytes": 84656128.0,
+      "peak_bytes_before": 79478784.0,
+      "quantiles": {
+        "0.5": 0.0,
+        "0.9": 2.0,
+        "0.99": 8.0,
+        "0.999": 34.0
+      },
+      "share_empty": 0.5607,
+      "sources": 405,
+      "variance": 7.45747996,
+      "verdicts": {
+        "peak_bytes": true
+      },
+      "wall_seconds": [
+        0.06546779201016761,
+        0.013078000018140301,
+        0.015614333999110386,
+        0.01676770899211988,
+        0.016944000002695248
+      ],
+      "wall_seconds_median": 0.01676770899211988
+    },
+    {
+      "cpu_seconds_median": 0.053321000000000174,
+      "diagnostics": {
+        "branching_in_window": 0.26270889161926514,
+        "events_outside_lattice": 35,
+        "largest_catalog": 26,
+        "max_generation": 4,
+        "mean_lower_bound": 0.01979351691418547,
+        "mean_upper_bound": 0.02684627101723321,
+        "n_censored": 0,
+        "proposals": 1552,
+        "proposals_kept": 1552,
+        "share_in_largest_1_percent": 0.6108108108108108
+      },
+      "events": 2405,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        5.0,
+        1000000000.0,
+        null
+      ],
+      "load_average_at_start": 27.75927734375,
+      "m_max": 8.5,
+      "mean_events": 0.02405,
+      "mean_standard_error": 0.0006803826895255655,
+      "microseconds_per_event": 24.20843700372968,
+      "name": "turkiye-quiet, 100000 catalogues, 1 d, counts",
+      "passed": true,
+      "peak_bytes": 100204544.0,
+      "peak_bytes_before": 79577088.0,
+      "quantiles": {
+        "0.5": 0.0,
+        "0.9": 0.0,
+        "0.99": 1.0,
+        "0.999": 2.0
+      },
+      "share_empty": 0.98064,
+      "sources": 405,
+      "variance": 0.0462915975,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.10612625000067055,
+        0.07479633399634622,
+        0.05822129099396989,
+        0.056997666019015014,
+        0.054931624996243045
+      ],
+      "wall_seconds_median": 0.05822129099396989
+    },
+    {
+      "cpu_seconds_median": 0.04595899999999986,
+      "diagnostics": {
+        "branching_in_window": 0.26270889161926514,
+        "events_outside_lattice": 35,
+        "largest_catalog": 26,
+        "max_generation": 4,
+        "mean_lower_bound": 0.01979351691418547,
+        "mean_upper_bound": 0.02684627101723321,
+        "n_censored": 0,
+        "proposals": 1552,
+        "proposals_kept": 1552,
+        "share_in_largest_1_percent": 0.6108108108108108
+      },
+      "events": 2405,
+      "issue_time": "2022-01-01T00:00:00+00:00",
+      "kind": "benchmark",
+      "label": "SYNTHETIC",
+      "limits": [
+        5.0,
+        2000000000.0,
+        null
+      ],
+      "load_average_at_start": 27.75927734375,
+      "m_max": 8.5,
+      "mean_events": 0.02405,
+      "mean_standard_error": 0.0006803826895255655,
+      "microseconds_per_event": 19.638998755360344,
+      "name": "turkiye-quiet, 100000 catalogues, 1 d, events",
+      "passed": true,
+      "peak_bytes": 102203392.0,
+      "peak_bytes_before": 79282176.0,
+      "quantiles": {
+        "0.5": 0.0,
+        "0.9": 0.0,
+        "0.99": 1.0,
+        "0.999": 2.0
+      },
+      "share_empty": 0.98064,
+      "sources": 405,
+      "variance": 0.0462915975,
+      "verdicts": {
+        "peak_bytes": true,
+        "seconds": true
+      },
+      "wall_seconds": [
+        0.131972292001592,
+        0.045830125018255785,
+        0.047231792006641626,
+        0.04063354097888805,
+        0.0494226660230197
+      ],
+      "wall_seconds_median": 0.047231792006641626
+    },
+    {
+      "csep_catalogs_seconds": [
+        0.052275875001214445,
+        0.05082712502917275,
+        0.04756908299168572
+      ],
+      "csep_catalogs_seconds_median": 0.05082712502917275,
+      "events": 74598,
+      "file_bytes": 7784177,
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 22.30029296875,
+      "name": "nepal-active, 10000 catalogues, 1 d, export",
+      "write_csep_ascii_seconds": [
+        0.12085937499068677,
+        0.1104674160014838,
+        0.10446062497794628
+      ],
+      "write_csep_ascii_seconds_median": 0.1104674160014838
+    },
+    {
+      "csep_catalogs_seconds": [
+        0.6077929160092026,
+        0.6080293339909986,
+        0.5921317909960635
+      ],
+      "csep_catalogs_seconds_median": 0.6077929160092026,
+      "events": 748007,
+      "file_bytes": 78802881,
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 20.75439453125,
+      "name": "nepal-active, 100000 catalogues, 1 d, export",
+      "write_csep_ascii_seconds": [
+        1.2578068749862723,
+        1.3631065000081435,
+        1.8506705000181682
+      ],
+      "write_csep_ascii_seconds_median": 1.3631065000081435
+    },
+    {
+      "csep_catalogs_seconds": [
+        0.3272255840129219,
+        0.2940057080122642,
+        0.2687278750236146
+      ],
+      "csep_catalogs_seconds_median": 0.2940057080122642,
+      "events": 277407,
+      "file_bytes": 28941125,
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 35.8701171875,
+      "name": "turkiye-active, 10000 catalogues, 1 d, export",
+      "write_csep_ascii_seconds": [
+        1.079540915961843,
+        0.8329806250403635,
+        0.8780976659618318
+      ],
+      "write_csep_ascii_seconds_median": 0.8780976659618318
+    },
+    {
+      "csep_catalogs_seconds": [
+        2.4322183749754913,
+        1.9981783329858445,
+        2.1253749590250663
+      ],
+      "csep_catalogs_seconds_median": 2.1253749590250663,
+      "events": 2771152,
+      "file_bytes": 291866124,
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 32.63427734375,
+      "name": "turkiye-active, 100000 catalogues, 1 d, export",
+      "write_csep_ascii_seconds": [
+        7.1361981249647215,
+        6.746507041971199,
+        6.210333624971099
+      ],
+      "write_csep_ascii_seconds_median": 6.746507041971199
+    },
+    {
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 39.58740234375,
+      "name": "nepal-active, before the simulation",
+      "sources": 849,
+      "wall_seconds": {
+        "build_lattice": [
+          0.04839570797048509,
+          0.08028975001070648,
+          0.04543674999149516,
+          0.03873816697159782,
+          0.03436341701308265
+        ],
+        "from_issuance": [
+          0.001504375017248094,
+          0.0009489579824730754,
+          0.0013158340007066727,
+          0.0009008750203065574,
+          0.0006245420081540942
+        ],
+        "issuance_state": [
+          5.976908208976965,
+          6.285603875003289,
+          6.856712625012733,
+          7.8070203750394285,
+          5.8338090410106815
+        ],
+        "load region, fit and catalogue": [
+          0.770454624958802,
+          0.46695620799437165,
+          0.9092546249739826,
+          0.7135945420013741,
+          0.8810422499664128
+        ],
+        "training_slice": [
+          0.012982125044800341,
+          0.011828250018879771,
+          0.010094332974404097,
+          0.01627558295149356,
+          0.010336417006328702
+        ]
+      },
+      "wall_seconds_median": {
+        "build_lattice": 0.04543674999149516,
+        "from_issuance": 0.0009489579824730754,
+        "issuance_state": 6.285603875003289,
+        "load region, fit and catalogue": 0.770454624958802,
+        "training_slice": 0.011828250018879771
+      }
+    },
+    {
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 40.9716796875,
+      "name": "nepal-quiet, before the simulation",
+      "sources": 772,
+      "wall_seconds": {
+        "build_lattice": [
+          0.05398179101757705,
+          0.03698608296690509,
+          0.04963020799914375,
+          0.03914237499702722,
+          0.05303029203787446
+        ],
+        "from_issuance": [
+          0.0007863749633543193,
+          0.0006624170346185565,
+          0.0009040830191224813,
+          0.0008794169989414513,
+          0.0007436659652739763
+        ],
+        "issuance_state": [
+          3.6136224169749767,
+          3.8125369590125047,
+          4.330539124959614,
+          4.175810708024073,
+          4.207654249970801
+        ],
+        "load region, fit and catalogue": [
+          0.8935919999494217,
+          0.3764391249860637,
+          0.410646167001687,
+          0.6204393340158276,
+          0.5822763750329614
+        ],
+        "training_slice": [
+          0.007467500050552189,
+          0.007614416012074798,
+          0.011632917041424662,
+          0.013339624973013997,
+          0.011065541999414563
+        ]
+      },
+      "wall_seconds_median": {
+        "build_lattice": 0.04963020799914375,
+        "from_issuance": 0.0007863749633543193,
+        "issuance_state": 4.175810708024073,
+        "load region, fit and catalogue": 0.5822763750329614,
+        "training_slice": 0.011065541999414563
+      }
+    },
+    {
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 54.40673828125,
+      "name": "turkiye-active, before the simulation",
+      "sources": 442,
+      "wall_seconds": {
+        "build_lattice": [
+          0.021280916989780962,
+          0.02649383305106312,
+          0.0213848749990575,
+          0.02845312497811392,
+          0.022710125020239502
+        ],
+        "from_issuance": [
+          0.0005287920357659459,
+          0.0005669999518431723,
+          0.000655542011372745,
+          0.0006366249872371554,
+          0.0006239159847609699
+        ],
+        "issuance_state": [
+          2.069825165963266,
+          1.8498142919852398,
+          1.9068786249845289,
+          2.070200416026637,
+          2.1968556249630637
+        ],
+        "load region, fit and catalogue": [
+          1.5785081250360236,
+          0.9844673330080695,
+          0.9902912910329178,
+          1.1328439160133712,
+          1.0605256669805385
+        ],
+        "training_slice": [
+          0.005821792001370341,
+          0.0077701249974779785,
+          0.0058115419815294445,
+          0.008250208979006857,
+          0.013965875026769936
+        ]
+      },
+      "wall_seconds_median": {
+        "build_lattice": 0.022710125020239502,
+        "from_issuance": 0.0006239159847609699,
+        "issuance_state": 2.069825165963266,
+        "load region, fit and catalogue": 1.0605256669805385,
+        "training_slice": 0.0077701249974779785
+      }
+    },
+    {
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 34.99951171875,
+      "name": "turkiye-quiet, before the simulation",
+      "sources": 405,
+      "wall_seconds": {
+        "build_lattice": [
+          0.021872958983294666,
+          0.022718833992257714,
+          0.02696475002449006,
+          0.022618999995756894,
+          0.029701665975153446
+        ],
+        "from_issuance": [
+          0.0005654579726979136,
+          0.000532791018486023,
+          0.0004757919814437628,
+          0.0005363330128602684,
+          0.0005039590178057551
+        ],
+        "issuance_state": [
+          2.506373500043992,
+          2.2017529159784317,
+          2.381808166974224,
+          2.508648582966998,
+          2.3847381669911556
+        ],
+        "load region, fit and catalogue": [
+          3.3658794999937527,
+          1.0285676670027897,
+          1.1690807080012746,
+          1.029999874997884,
+          0.963108750001993
+        ],
+        "training_slice": [
+          0.005577582982368767,
+          0.012871416984125972,
+          0.011207833013031632,
+          0.017378250020556152,
+          0.005379042006097734
+        ]
+      },
+      "wall_seconds_median": {
+        "build_lattice": 0.022718833992257714,
+        "from_issuance": 0.000532791018486023,
+        "issuance_state": 2.3847381669911556,
+        "load region, fit and catalogue": 1.029999874997884,
+        "training_slice": 0.011207833013031632
+      }
+    }
+  ]
+}
