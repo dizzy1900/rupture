@@ -170,11 +170,16 @@ as well, though no rule asked for it. Together they give +0.25 ± 0.14 % (z = +1
 difference is noise, and all four runs are in the record. An earlier comparison by hand on the real cases,
 with new seeds on 1 to 4 million catalogues, differed by at most 0.04 %, all with |z| < 0.4.
 
-**What the distributional checks do not see.** A second reviewer planted mistakes in neighbouring places. A
-child that reuses its parent's place, cousins that share one, and background events that share a place or a
-time pass the closed-form checks. The package comparison sees all but the cousins. A unit test now asserts
-the property itself: no two events of one catalogue use the same random number for place, delay or
-magnitude. The effect limit printed beside a total number of offspring is never stricter than its p-value.
+**What the distributional checks do not see reliably.** A second reviewer planted mistakes in neighbouring
+places. A child that reuses its parent's place, and background events that share a place or a time, passed the
+closed-form checks. Cousins that share a place were rejected by `places` for only 6 of 10 seeds, and by
+accident. The reviewer then put each wrong simulator in the package's place, without running the package:
+one or two of the six synthetic scenarios caught each mistake except the cousins, which none did. A unit
+test now asserts the property itself: no two events of one catalogue use the same random number for place,
+delay or magnitude.
+
+Every source weight is 1 in `expected`; weights are tested by `attribution` and `weighted_offspring`. The
+effect limit printed beside a total number of offspring is never stricter than its p-value.
 
 **Why it is needed.** On synthetic sources with a count variance 6.8 times the mean, a two-sided 5 %
 Poisson count test rejects the true model 22 % of the time. The model's own simulated distribution

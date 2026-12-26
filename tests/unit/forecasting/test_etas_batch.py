@@ -10,6 +10,7 @@ import math
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import csep
@@ -559,10 +560,14 @@ def _shared_draws(result: sim.SimulationResult) -> dict[str, int]:
         src.latitude[j], src.longitude[j], table.latitude[born], table.longitude[born]
     )
     start = table.time_days[parent]
-    late = checks._delay_uniforms(law, table.time_days[child] - start, 0.0, days - start)
-    early = checks._delay_uniforms(
-        law, src.age_days[j] + t, src.age_days[j], src.age_days[j] + days
-    )
+
+    def raw(delay: Any, age: Any, span: Any) -> Any:
+        """The number a delay was drawn with: the simulator inverts the law before its taper."""
+        phi = [-np.expm1(-law.omega * np.log1p(x / (age + law.c))) for x in (delay, span)]
+        return phi[0] / phi[1]
+
+    late = raw(table.time_days[child] - start, 0.0, days - start)
+    early = raw(t, src.age_days[j], days)
     rows = np.concatenate([child, born])
     root = np.flatnonzero(table.is_background)
     everything = np.arange(len(table))
@@ -577,8 +582,7 @@ def _shared_draws(result: sim.SimulationResult) -> dict[str, int]:
                 ]
             ),
         ),
-        "delay of a later event": (child, late),
-        "delay of a direct event": (born, early),
+        "delay": (rows, np.concatenate([late, early])),
         "magnitude": (everything, checks._magnitude_uniforms(law, table.magnitude)),
         "background time": (root, table.time_days[root] / days),
         "background latitude": (root, table.latitude[root]),
@@ -595,8 +599,8 @@ def _shared_draws(result: sim.SimulationResult) -> dict[str, int]:
 def test_no_two_events_of_a_catalogue_share_a_draw(monkeypatch: pytest.MonkeyPatch) -> None:
     """Parents, children, cousins and background events alike.
 
-    The distributional checks pair siblings only. A reviewer found that a child reusing its parent's
-    place, cousins sharing one, and background events sharing a place pass all of them.
+    The distributional checks pair siblings only. A reviewer found that they do not reliably catch
+    a child reusing its parent's place, cousins sharing one, or background events sharing one.
     """
     problems = {"sequence": checks._sequence(), "background": checks._background_only()}
     for problem in problems.values():
@@ -613,7 +617,7 @@ def test_no_two_events_of_a_catalogue_share_a_draw(monkeypatch: pytest.MonkeyPat
 
         return uniforms
 
-    for index, name in ((sim._PLACE, "azimuth"), (sim._DELAY, "delay of a later event")):
+    for index, name in ((sim._PLACE, "azimuth"), (sim._DELAY, "delay")):
         with monkeypatch.context() as patched:
             patched.setattr(sim._Stream, "uniforms", few_keys(index))
             found = _shared_draws(_run(problems["sequence"], 300, keep_events=True))
