@@ -9,7 +9,7 @@ is being spent.
 - `main` holds everything finished: pull requests 11 to 29. Its checks passed after 29, OpenQuake included.
 - **One thing is half done: the simulation-noise audit** (draft 30, branch `feat/simulation-noise-audit`).
   It is paused with 114 of 220 windows saved and no score read. Start there:
-  [reports/simulation-noise](../reports/simulation-noise/README.md) has the commands and the steps after them.
+  [reports/simulation-noise](https://github.com/dizzy1900/rupture/blob/feat/simulation-noise-audit/reports/simulation-noise/README.md) has the commands and the steps after them.
 - What each other piece still needs is under "What to do next".
 - **No forecasting result has changed.** No model has beaten ETAS here, and this period produced no
   claim that one does.
@@ -43,7 +43,7 @@ downloads the data.
 | 21 | ComCat's past states since March 2013 (ADR-0072) | Both replays are inconclusive |
 | 22 | A sealed record of forecasts made in advance (ADR-0081) | Built and rehearsed on past data. **NOT operating. Do not switch it on**; see below |
 | 23 | A score for incomplete catalogues (ADR-0078, ADR-0079) | On synthetic catalogues ETAS-I scores below plain ETAS. One of its gates, S2(a), is not met and two were not run. No model fitted, nothing real scored |
-| 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Only the audit (draft 30) calls it. It now covers fits with 0 ≤ ω < 1 |
+| 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Only the audit calls it, in draft 30, which also extends it to fits with 0 ≤ ω < 1 |
 | 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Nothing calls it. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
 | 26 | A repaired recipe for the Nepal and Türkiye baselines (ADR-0084) | Not for adoption as designed: worse in Nepal on 2015 to 2021, and it makes b worse when completeness improves five years before the cutoff. A second version needs its own name and declaration before its first real run |
 | 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted; stage 2 has not run |
@@ -59,7 +59,7 @@ published. Do not delete or rebuild them.
 None of the rest is started. Most wait for a decision in the owner's list below.
 
 - **Draft registrations that waited for calculated counts** (ETAS-I against ETAS, and vintage replays after
-  a mainshock) can now move: the counts are connected in draft 30. They are in
+  a mainshock) can now move: draft 30 connects the counts, so merge it first. They are in
   [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md).
   Registering one needs the owner's yes.
 - **Recorded-event score (23):** settle what gate S2(a) should ask, run gates S1(c) and S1(f), then fit a

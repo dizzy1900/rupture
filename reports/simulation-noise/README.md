@@ -47,5 +47,5 @@ rupture evaluate simulation-noise --region nepal-himalaya --work-dir reports/sim
 3. If a mistake that affects the numbers turns up, record it openly. Do not quietly run again.
 4. Fill in "Results" and "Consequences" in ADR-0085. Print the new figures beside the published ones in
    `docs/BASELINE_RESULTS.md` and `reports/CHALLENGER_EVALUATION.md`, and leave the published ones as they are.
-   Update `RELEASE_STATUS.md` and `docs/HANDOVER.md`.
+   Update `RELEASE_STATUS.md` and `docs/HANDOVER.md`, which call this draft and paused.
 5. Have someone who did not write it check it. Merge with a merge commit when CI is green on that commit.
