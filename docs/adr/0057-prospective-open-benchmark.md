@@ -9,7 +9,9 @@
 - **Related:** [ADR-0054](0054-latency-aware-observation-sources.md),
   [ADR-0055](0055-hypothesis-sum-type-and-scorer-registry.md),
   [ADR-0056](0056-preregistration-by-git-ancestry.md),
-  [ADR-0061](0061-interoperate-with-csep-do-not-fork.md)
+  [ADR-0061](0061-interoperate-with-csep-do-not-fork.md),
+  [ADR-0081](0081-prospective-forecast-ledger.md) (proposed): a smaller ledger one person could run.
+  It supplies a cost estimate; the owner and the roadmap track are still missing.
 
 ## Context
 
