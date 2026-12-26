@@ -20,7 +20,6 @@ these are the inputs to a rate model.
 from __future__ import annotations
 
 import itertools
-import json
 import math
 from dataclasses import dataclass
 from datetime import datetime
@@ -445,8 +444,3 @@ def sample_set(
     return SampleSet(
         issue_times=tuple(issue_times), window_ends=tuple(ends), dynamic=dyn, counts=counts
     )
-
-
-def write_provenance(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")

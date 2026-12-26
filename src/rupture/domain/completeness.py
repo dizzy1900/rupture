@@ -235,9 +235,6 @@ class McSteps:
     def __len__(self) -> int:
         return int(self.start.size)
 
-    def duration(self) -> float:
-        return float(np.sum(self.end - self.start))
-
 
 def stai_mc_steps(
     days: npt.ArrayLike,

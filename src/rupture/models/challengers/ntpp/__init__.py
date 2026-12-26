@@ -8,8 +8,9 @@ Monte Carlo simulation of the branching process onto the protocol lattice.
 Modules: :mod:`kernels` (basis functions and their integrals), :mod:`model` (the ``nn.Module``,
 features and log-likelihood), :mod:`simulate` (branching-process sampler), :mod:`adapter` (the
 ``ForecastModel`` implementation and persistence), :mod:`train` (hyperparameter selection on a
-validation window only), :mod:`schedule` (the pseudo-prospective run and the ETAS comparison),
-:mod:`ablation` (the deliberately leaky variants, which are never results).
+validation window only). The runs live in :mod:`rupture.pipelines`: ``ntpp_schedule`` (the
+pseudo-prospective run and the ETAS comparison) and ``ntpp_ablation`` (the deliberately leaky
+variants, which are never results).
 
 See ``docs/CHALLENGER_NTPP.md`` and ADR-0029. The expected outcome is that this does not beat
 ETAS; a negative result established without leakage is the deliverable.

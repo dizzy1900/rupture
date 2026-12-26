@@ -50,7 +50,7 @@ optimiser failed.
 
 **What it is not.** It does not model magnitude dependence in the mark distribution, aftershock
 anisotropy, finite-fault geometry, or time-varying completeness.
-this produces expected counts per cell and magnitude bin
+It produces expected counts per cell and magnitude bin
 over a horizon, and nothing more.
 
 Conventions follow the EarthquakeNPP benchmark (Stockman, Lawson & Werner, TMLR 2026;

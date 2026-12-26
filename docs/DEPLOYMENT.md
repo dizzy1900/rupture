@@ -166,7 +166,7 @@ duration — so recording `elapsed_seconds` in the schedule reports and in the `
 `select-ntpp` and `train-ntpp` invoke `python -m rupture.commands.challenger ntpp ...`, written
 before `src/rupture/cli.py` mounted the challenger sub-app (`rupture challenger ntpp ...` now works
 too), and `run-ensemble-protocol` invokes
-`python -m rupture.models.ensemble.protocol_runner` because that runner is an argparse `main()`
+`python -m rupture.pipelines.ensemble_protocol` because that runner is an argparse `main()`
 with no verb. Both forms run today. `stochastic-event-set` is different again: its command names a
 `rupture forecast simulate` verb that **does not exist**, and the manifest says so in its `status`
 field. `tests/unit/hazard/test_job_manifests.py` resolves every command against the typer

@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import json
 import logging
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -37,7 +37,6 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 import torch
-from torch import nn
 
 from rupture import __version__ as rupture_version
 from rupture.adapters.forecasting.etas_mizrahi import gr_bin_probabilities
@@ -46,6 +45,7 @@ from rupture.adapters.forecasting.leakage import (
     assert_issue_after_fit,
 )
 from rupture.domain import Catalog, FitResult, ForecastGrid, Region, snapshot_hash, utc_now
+from rupture.domain.b_value import b_value_aki
 from rupture.models.challengers.gridded import features as feat
 from rupture.models.challengers.gridded._data import (
     SEAM_SOURCE,
@@ -53,7 +53,6 @@ from rupture.models.challengers.gridded._data import (
     blocked_time_forward_split,
 )
 from rupture.models.challengers.gridded.net import GriddedRateNet, poisson_nll, weights_sha256
-from rupture.pipelines.completeness import b_value_aki
 
 log = logging.getLogger(__name__)
 
@@ -739,12 +738,3 @@ def load_fit(
         beta=float(payload["beta"]),
     )
     return model
-
-
-def with_config(model: GriddedChallenger, **changes: Any) -> GriddedChallenger:
-    """A fresh, unfitted model with the same faults source and a modified config."""
-    return GriddedChallenger(replace(model.config, **changes), faults_path=model.faults_path)
-
-
-def count_parameters(net: nn.Module) -> int:
-    return int(sum(p.numel() for p in net.parameters()))

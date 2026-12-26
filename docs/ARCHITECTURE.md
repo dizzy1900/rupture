@@ -1217,17 +1217,13 @@ Every row here exists in the tree today.
 
 Rules enforced by import-linter: `domain` imports nothing from `adapters`, `pipelines`, `cli`,
 `validation`, `commands`, `risk`, `cascade`, `models` or `services`; `ports` imports only `domain`;
-and the five original adapter families (`catalogs`, `sources`, `forecasting`, `evaluation`, `hazard`)
-do not import each other.
+and the eleven adapter families do not import each other (ADR-0071). `cascade` imports no other Prompt 2
+package, `models` imports no pipeline (ADR-0086), and `scoring`, `reporting` and `geodesy` import only
+`domain`. `pyproject.toml` has the full list.
 
-**What those contracts do not cover, stated plainly.** The independence contract was written for five
-adapter families and has not been extended to `groundmotion`, `exposure`, `vulnerability`, `cascade`
-or `storage`. Nothing forbids `cascade` importing `models`, and `models` already imports `pipelines`
-— six import statements across three modules, an inward-facing model reaching into the orchestration
-layer. Both are in `RELEASE_STATUS.md` § Known gaps; a green `lint-imports` says nothing about them.
-The Part I ports would be added under the same rules, and `ObservationSource` belongs in a new
-`observations` adapter family that **should** be added to the independence contract when it is
-created rather than repeating this omission.
+**What those contracts do not cover, stated plainly.** Six imports between adapter families are excepted
+by name: `groundmotion` into `hazard`'s OpenQuake runner, and `cascade.chamoli` into `groundmotion`.
+`risk` and `services` import each other, and no contract separates them.
 
 ## 8. Batch forecast lifecycle, hazard and risk
 
