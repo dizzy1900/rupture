@@ -13,6 +13,7 @@ import resource
 import signal
 import subprocess
 import sys
+from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 
@@ -140,7 +141,7 @@ def test_every_region_of_the_library_has_a_sensible_grid(name):
     [
         ({"cell_size_deg": 0.0}, "cell size is not positive"),
         ({"cell_size_deg": -0.1}, "cell size is not positive"),
-        ({"cell_size_deg": 1e-6}, "more than 1000000 cells"),
+        ({"cell_size_deg": 1e-300}, "too fine to check"),
         ({"cell_size_deg": 0.2}, "cell_size_deg is not the region's own"),
         ({"depth_max_km": 5.0}, "depth_max_km is not"),
         ({"depth_min_km": 5.0}, "depth_min_km is not"),
@@ -258,7 +259,7 @@ def test_no_operator_string_reaches_the_page_as_markup(finished, term):
     page = v.render(rep)
     assert [h.split()[0] for h in headings(page)] == ["#", "##", "###"]
     assert "against `x** " in page
-    assert "operator says: x" in page
+    assert 'operator says: "x' in page
     rep = judged(term, everywhere)
     assert rep.problems == []
     assert [h.split()[0] for h in headings(v.render(rep))] == ["#", "##", "###"]
@@ -605,15 +606,20 @@ def test_the_lock_holds_against_another_process_and_ends_with_the_step(raw, tmp_
     assert other_process() == "free"
 
 
-@pytest.fixture
+@contextmanager
 def small_files():
-    """A real limit of 100 bytes a file. Python meets it when it flushes, not when it writes."""
+    """A real limit of 100 bytes a file. Python meets it when it flushes, not when it writes.
+
+    Not a fixture: pytest's own output may go to a file, and would meet the limit too.
+    """
     old = resource.getrlimit(resource.RLIMIT_FSIZE)
     handler = signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
     resource.setrlimit(resource.RLIMIT_FSIZE, (100, old[1]))
-    yield
-    resource.setrlimit(resource.RLIMIT_FSIZE, old)
-    signal.signal(signal.SIGXFSZ, handler)
+    try:
+        yield
+    finally:
+        resource.setrlimit(resource.RLIMIT_FSIZE, old)
+        signal.signal(signal.SIGXFSZ, handler)
 
 
 @pytest.fixture
@@ -621,10 +627,10 @@ def ready(raw, tmp_path) -> Ledger:
     return begun(raw, tmp_path / "x")
 
 
-def test_a_full_disk_leaves_no_half_entry_and_no_half_payload(ready, small_files):
-    with pytest.raises(OSError, match="too large"):
+def test_a_full_disk_leaves_no_half_entry_and_no_half_payload(ready):
+    with small_files(), pytest.raises(OSError, match="too large"):
         ready.close("x", T0)
-    with pytest.raises(OSError, match="too large"):
+    with small_files(), pytest.raises(OSError, match="too large"):
         ready.put("c01/slot-000/x", bytes(range(256)) * 8)
     assert [p.name for p in (ready.root / "chain").iterdir()] == ["000001.json"]
     assert not list(ready.root.rglob("x.gz"))

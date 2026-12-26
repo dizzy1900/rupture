@@ -7,6 +7,7 @@ a real one.
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 from collections.abc import Callable
@@ -16,6 +17,7 @@ from pathlib import Path
 import requests
 
 from rupture.prospective import verifier as v
+from rupture.prospective.files import sync, write_new
 
 Post = Callable[[str, bytes], bytes]
 
@@ -47,7 +49,10 @@ def stamp_missing(root: Path, entries: list[v.Entry], url: str, send: Post = pos
 
 
 def stamp(root: Path, entry: v.Entry, url: str, send: Post = post) -> datetime:
-    """Obtain, check and store a token for ``entry``; raise if it does not verify."""
+    """Obtain, check and store a token for ``entry``; raise if it does not verify.
+
+    It gets its name only once it is whole and verified, so what bears that name needs no retry.
+    """
     query = subprocess.run(
         ["openssl", "ts", "-query", "-digest", entry.digest, "-sha256", "-cert"],
         capture_output=True, check=True,
@@ -56,11 +61,17 @@ def stamp(root: Path, entry: v.Entry, url: str, send: Post = post) -> datetime:
     if token.exists():
         msg = f"entry {entry.seq} already has a token"
         raise FileExistsError(msg)
-    token.write_bytes(send(url, query))
-    got, why = v.token_time(
-        entry.digest, token, root / "witness" / "tsa-ca.pem", root / "witness" / "tsa.crt"
-    )
-    if got is None:
-        token.unlink()
-        raise RuntimeError(why)
+    part = token.with_suffix(".part")
+    part.unlink(missing_ok=True)  # left by an attempt that was killed
+    write_new(part, send(url, query))
+    try:
+        got, why = v.token_time(
+            entry.digest, part, root / "witness" / "tsa-ca.pem", root / "witness" / "tsa.crt"
+        )
+        if got is None:
+            raise RuntimeError(why)
+        os.link(part, token)  # unlike a rename, it fails if a token has appeared meanwhile
+        sync(token.parent)
+    finally:
+        part.unlink()
     return got

@@ -16,7 +16,7 @@ from rupture.adapters._http import FetchError, fetch_bytes
 from rupture.adapters.catalogs.comcat import PAGE_LIMIT, parse_comcat_geojson, query_url
 from rupture.domain import Catalog, Provenance, Region, utc_now
 from rupture.pipelines.magnitudes import SourcedMagnitude, preferred_mw
-from rupture.prospective.verifier import sha256
+from rupture.prospective.verifier import asked_box, sha256
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,9 +28,16 @@ class Snapshot:
     query: str
 
 
+def whole_cells_url(region: Region, start: datetime, end: datetime, min_magnitude: float) -> str:
+    """The query for every cell of the region, which can reach past the polygon by half a cell."""
+    w, s, e, n = asked_box(region.polygon, region.cell_size_deg)
+    box = region.model_copy(update={"polygon": ((w, s), (e, s), (e, n), (w, n))})
+    return query_url(box, start, end, min_magnitude=min_magnitude) + "&includedeleted=true"
+
+
 def fetch_comcat(region: Region, start: datetime, end: datetime, min_magnitude: float) -> Snapshot:
     """One unpaged query. A window that needs paging is refused rather than cut short."""
-    url = query_url(region, start, end, min_magnitude=min_magnitude) + "&includedeleted=true"
+    url = whole_cells_url(region, start, end, min_magnitude)
     got = fetch_bytes(url)
     if got.status_code != 200:
         msg = f"ComCat returned HTTP {got.status_code} for {url}"

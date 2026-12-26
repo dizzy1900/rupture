@@ -28,6 +28,7 @@ from rupture.adapters.forecasting.grid import build_lattice
 from rupture.domain import ForecastGrid, Region
 from rupture.prospective import snapshot as snap
 from rupture.prospective import verifier as v
+from rupture.prospective.files import real_directory, write_new
 from rupture.prospective.models import Forecaster, IssueTimes, build
 from rupture.prospective.snapshot import Snapshot
 
@@ -51,23 +52,6 @@ def _one_writer[**P, T](
             return step(self, *args, **kwargs)
 
     return held
-
-
-def _write_new(path: Path, data: bytes, made: list[Path] | None = None) -> None:
-    """Create ``path`` whole and on the disk, or not at all. Never replaces a file.
-
-    The flush is inside the ``try`` because a full disk is often reported only then.
-    """
-    with path.open("xb") as f:
-        try:
-            if made is not None:
-                made.append(path)
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-        except BaseException:
-            path.unlink()
-            raise
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,11 +140,21 @@ def grid_bytes(grid: ForecastGrid, times: IssueTimes, uniform_share: float) -> b
     return v.canonical(head) + b"\n" + "\n".join(rows).encode() + b"\n"
 
 
-def _refuse_unfit(plan: Plan, clock: datetime) -> None:
-    """Refuse a plan that would only fail years later, or could never be checked."""
-    if plan.mode not in v.MODES:
-        msg = "mode is 'prospective' or 'dry-run'"
-        raise RefusedError(msg)
+def _grid_terms(r: RegionPlan) -> dict[str, Any]:
+    """The region and what follows from it, as the registration states them."""
+    return {
+        "cell_size_deg": r.region.cell_size_deg,
+        "depth_max_km": r.region.depth_max_km,
+        "depth_min_km": r.region.depth_min_km,
+        "magnitude_edges": list(r.region.magnitude_bin_edges()),
+        "magnitude_policy": r.region.magnitude_policy.value,
+        "magnitude_width": r.region.magnitude_bin_width,
+        "region": r.region.model_dump(mode="json"),
+    }
+
+
+def _refuse_names_and_grids(plan: Plan) -> None:
+    """Refuse what could not be stored under its name, or what the verifier would void for ever."""
     ids = [r.region.id for r in plan.regions]
     if len(set(ids)) != len(ids):
         msg = "a region is given twice"
@@ -169,6 +163,22 @@ def _refuse_unfit(plan: Plan, clock: datetime) -> None:
         if SAFE_NAME.fullmatch(name) is None:
             msg = f"{name!r} is not a plain name: use letters, digits, '.', '_' and '-'"
             raise RefusedError(msg)
+    for kind, names in (("model", [*plan.models]), ("claim", [c.id for c in plan.claims])):
+        if len({n.casefold() for n in names}) != len(names):
+            msg = f"two {kind}s have the same name, or names that differ only by capital letters"
+            raise RefusedError(msg)
+    for r in plan.regions:
+        if faults := v.region_faults(_grid_terms(r)):
+            msg = f"{r.region.id}: {'; '.join(faults)}"
+            raise RefusedError(msg)
+
+
+def _refuse_unfit(plan: Plan, clock: datetime) -> None:
+    """Refuse a plan that would only fail years later, or could never be checked."""
+    if plan.mode not in v.MODES:
+        msg = "mode is 'prospective' or 'dry-run'"
+        raise RefusedError(msg)
+    _refuse_names_and_grids(plan)
     if plan.mode == "prospective":
         if clock > plan.t0 - timedelta(days=v.TERMS["min_notice_days"]):
             msg = f"register at least {v.TERMS['min_notice_days']} days before the first window"
@@ -268,11 +278,19 @@ class Ledger:
             "research_only": True,
             "seq": seq,
         }
-        path = self.root / "chain" / f"{seq:06d}.json"
-        path.parent.mkdir(parents=True, exist_ok=True)
+        path = self._own_directory("chain") / f"{seq:06d}.json"
         raw = v.canonical(doc)
-        _write_new(path, raw)  # half an entry would break the chain
+        write_new(path, raw)  # half an entry would break the chain
         return v.Entry(seq, kind, json.loads(raw)["body"], v.sha256(raw), path)
+
+    def _own_directory(self, *parts: str) -> Path:
+        path = self.root
+        for part in parts:
+            try:
+                path = real_directory(path / part)
+            except NotADirectoryError as exc:
+                raise RefusedError(str(exc)) from exc
+        return path
 
     def put(self, rel: str, data: bytes) -> dict[str, Any]:
         """Store a payload compressed; the recorded hash is of the uncompressed bytes.
@@ -283,15 +301,9 @@ class Ledger:
         if len(data) > v.MAX_PAYLOAD or not all(_PART.fullmatch(p) for p in parts):
             msg = f"{rel!r} cannot be a payload: its name is not plain or it is too large"
             raise RefusedError(msg)
-        path = self.root / "payloads"
-        for part in (*parts[:-1], f"{parts[-1]}.gz"):
-            if path.is_symlink():
-                msg = f"{path} is a symbolic link; a ledger holds its own files"
-                raise RefusedError(msg)
-            path.mkdir(parents=True, exist_ok=True)
-            path /= part
+        path = self._own_directory("payloads", *parts[:-1]) / f"{parts[-1]}.gz"
         try:
-            _write_new(path, gzip.compress(data, compresslevel=9, mtime=0), self._stored)
+            write_new(path, gzip.compress(data, compresslevel=9, mtime=0), self._stored)
         except FileExistsError as exc:
             msg = f"{path} exists already; infra/ledger/README.md says when it may be deleted"
             raise RefusedError(msg) from exc
@@ -311,10 +323,8 @@ class Ledger:
         except BaseException:
             entries, broken = v.read_chain(self.root)
             named = {str(ref["path"]) for e in entries for ref in v.payload_refs(e.body)}
-            if broken and v.chain_files(
-                self.root
-            ):  # what it names cannot be known, so nothing is removed
-                raise
+            if broken and v.chain_files(self.root):
+                raise  # what the chain names cannot be known, so nothing is removed
             for path in self._stored:
                 if str(path.relative_to(self.root)) not in named:
                     path.unlink(missing_ok=True)
@@ -395,22 +405,13 @@ class Ledger:
                     "query": r.base.query,
                 },
                 "base_end": v.iso(r.base_end),
-                "cell_size_deg": r.region.cell_size_deg,
+                **_grid_terms(r),
                 "cells": self.put(f"{where}.cells.csv", text),
                 "cells_sha256": v.cells_sha256(cells[r.region.id]),
-                "depth_max_km": r.region.depth_max_km,
-                "depth_min_km": r.region.depth_min_km,
-                "magnitude_edges": list(r.region.magnitude_bin_edges()),
-                "magnitude_policy": r.region.magnitude_policy.value,
-                "magnitude_width": r.region.magnitude_bin_width,
-                "region": r.region.model_dump(mode="json"),
                 "snapshot_min_magnitude": r.snapshot_min_magnitude,
                 "training_start": v.iso(r.training_start),
             }
         rule = Path(v.__file__).read_bytes()
-        copy = self.root / v.rule_file(cohort)
-        copy.unlink(missing_ok=True)  # left by an interrupted attempt; the cohort is not registered
-        _write_new(copy, rule)
         body = {
             **v.TERMS, "claims": claims, "code_commit": plan.code_commit, "cohort": cohort,
             "container_digest": plan.container_digest, "mode": plan.mode,
@@ -422,6 +423,13 @@ class Ledger:
             "tsa_url": plan.tsa_url,
             "verifier_sha256": v.sha256(rule),
         }  # fmt: skip
+        judge = v.Verifier(self.root)  # what it would void for ever must not be sealed
+        judge.check_registration(cohort, json.loads(v.canonical(body)))
+        if judge.problems:
+            raise RefusedError("; ".join(judge.problems))
+        copy = self.root / v.rule_file(cohort)
+        copy.unlink(missing_ok=True)  # left by an interrupted attempt; the cohort is not registered
+        write_new(copy, rule)
         return self.append("registration", body, clock)
 
     # ----------------------------------------------------------------- issue

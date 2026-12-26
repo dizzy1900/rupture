@@ -84,7 +84,8 @@ TERMS: dict[str, float] = {
 EARLIER_RULES: dict[str, str] = {}
 CLOCK_SKEW = timedelta(minutes=5)  # between the operator's clock and the authority's
 MAX_PAYLOAD = 1 << 28  # bytes after decompression; a small file can unpack to any size
-MAX_LATTICE = 1_000_000  # cells in a region's bounding box
+MAX_WORK = 5_000_000  # cells in a region's bounding box, times the corners of its polygon
+MAX_CORNERS = 1000  # of a polygon
 MODES = ("prospective", "dry-run")
 
 # Slot statuses. Only the first two count towards a claim; the second exists only in a dry run.
@@ -179,12 +180,13 @@ def chain_files(root: Path) -> list[Path]:
     return sorted((root / "chain").glob("*.json"))
 
 
-def read_chain(root: Path) -> tuple[list[Entry], list[str]]:
-    """Every entry in order, plus every way in which the chain is broken."""
+def read_chain(root: Path, before: int | None = None) -> tuple[list[Entry], list[str]]:
+    """Every entry in order (or those before entry ``before``), and how the chain is broken."""
     entries: list[Entry] = []
     problems: list[str] = []
     prev = GENESIS
-    for i, path in enumerate(chain_files(root), start=1):
+    files = chain_files(root)
+    for i, path in enumerate(files if before is None else files[: before - 1], start=1):
         raw = path.read_bytes()
         try:
             doc = load_json(raw)
@@ -410,13 +412,79 @@ def side(x: float, y: float, ring: Sequence[Sequence[float]]) -> int:
     return 1 if odd else -1
 
 
-def lattice_faults(spec: Mapping[str, Any], cells: Sequence[tuple[float, float]]) -> list[str]:
-    """How the registered cells and magnitude bins differ from those the region itself defines.
+def outline(ring: Sequence[Sequence[float]], dh: float) -> tuple[float, float, int, int]:
+    """Lower-left corner of the lattice over a polygon, and its columns and rows of cells."""
+    (w, e), (s, n) = ((min(c), max(c)) for c in zip(*ring))  # noqa: B905 - Python 3.9
+    lon0, lat0 = (math.floor(c / dh + 1e-9) * dh for c in (w, s))
+    return lon0, lat0, math.ceil((e - lon0) / dh - 1e-9), math.ceil((n - lat0) / dh - 1e-9)
 
-    The region's polygon, cell size and magnitudes fix the grid: every cell whose centre is in the
-    polygon, once, and nothing else; bins of one width from the threshold to the top. On any other
-    grid a forecast could win by where it puts its total instead of by where the earthquakes are.
+
+def query_box(ring: Sequence[Sequence[float]], dh: float) -> tuple[float, float, float, float]:
+    """West, south, east and north limits that hold every cell WHOLE, not only the polygon.
+
+    A cell belongs to the region by its centre, so its outer part may lie outside the polygon. If
+    nobody asked for the earthquakes there, a forecast that knew it would win for that alone.
     """
+    lon0, lat0, nx, ny = outline(ring, dh)
+    return (
+        max(-180.0, lon0),
+        max(-90.0, lat0),
+        min(180.0, lon0 + nx * dh),
+        min(90.0, lat0 + ny * dh),
+    )
+
+
+def asked_box(ring: Sequence[Sequence[float]], dh: float) -> tuple[float, float, float, float]:
+    """The same limits for a URL: rounded outwards to four decimals."""
+    w, s, e, n = query_box(ring, dh)
+    return (
+        math.floor(w * 1e4 + 1e-3) / 1e4,
+        math.floor(s * 1e4 + 1e-3) / 1e4,
+        math.ceil(e * 1e4 - 1e-3) / 1e4,
+        math.ceil(n * 1e4 - 1e-3) / 1e4,
+    )
+
+
+def _touch(a: Sequence[float], b: Sequence[float], c: Sequence[float], d: Sequence[float]) -> bool:
+    """Whether the segments ab and cd have a point in common."""
+
+    def turn(p: Sequence[float], q: Sequence[float], r: Sequence[float]) -> int:
+        x = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+        return (x > 1e-12) - (x < -1e-12)
+
+    if any(max(a[k], b[k]) < min(c[k], d[k]) or max(c[k], d[k]) < min(a[k], b[k]) for k in (0, 1)):
+        return False
+    return turn(a, b, c) * turn(a, b, d) <= 0 and turn(c, d, a) * turn(c, d, b) <= 0
+
+
+def polygon_faults(ring: Sequence[Sequence[float]]) -> list[str]:
+    """Why a polygon does not outline one piece of ground once."""
+    pts = [tuple(p) for p in ring]
+    if len(pts) > 1 and pts[0] == pts[-1]:
+        pts.pop()
+    if not 3 <= len(pts) <= MAX_CORNERS:
+        return [f"the polygon does not have 3 to {MAX_CORNERS} corners"]
+    if not all(-180.0 <= x <= 180.0 and -90.0 <= y <= 90.0 for x, y in pts):  # NaN fails too
+        return ["a corner of the polygon is outside longitude -180 to 180 or latitude -90 to 90"]
+    if len(set(pts)) != len(pts):
+        return ["the polygon has the same corner twice"]
+    n = len(pts)
+    x0, y0 = pts[0]
+    area = math.fsum(
+        (pts[k - 1][0] - x0) * (pts[k][1] - y0) - (pts[k][0] - x0) * (pts[k - 1][1] - y0)
+        for k in range(n)
+    )
+    if abs(area) < 1e-9:
+        return ["the polygon encloses no area"]
+    for k in range(n):
+        for m in range(k + 2, n + min(k - 1, 0)):
+            if _touch(pts[k], pts[(k + 1) % n], pts[m], pts[(m + 1) % n]):
+                return ["the polygon crosses or touches itself"]
+    return []
+
+
+def region_faults(spec: Mapping[str, Any]) -> list[str]:
+    """What is wrong with a registered region before any cell of it is looked at."""
     region = spec["region"]
     same = {
         "cell_size_deg": "cell_size_deg", "depth_max_km": "depth_max_km",
@@ -437,13 +505,27 @@ def lattice_faults(spec: Mapping[str, Any], cells: Sequence[tuple[float, float]]
     ):
         out.append("the magnitude bins do not run in equal steps from the threshold to the top")
     dh, ring = spec["cell_size_deg"], region["polygon"]
+    if wrong := polygon_faults(ring):
+        return out + wrong
     if not dh > 0:
         return [*out, "the cell size is not positive"]
-    (w, e), (s, n) = ((min(c), max(c)) for c in zip(*ring))  # noqa: B905 - Python 3.9
-    lon0, lat0 = (math.floor(c / dh + 1e-9) * dh for c in (w, s))
-    nx, ny = math.ceil((e - lon0) / dh - 1e-9), math.ceil((n - lat0) / dh - 1e-9)
-    if nx * ny > MAX_LATTICE:
-        return [*out, f"the region has more than {MAX_LATTICE} cells"]
+    wide, high = (max(c) - min(c) for c in zip(*ring))  # noqa: B905 - Python 3.9
+    if (wide / dh + 1) * (high / dh + 1) * len(ring) > MAX_WORK:
+        out.append(f"the lattice is too fine to check: cells times corners pass {MAX_WORK}")
+    return out
+
+
+def lattice_faults(spec: Mapping[str, Any], cells: Sequence[tuple[float, float]]) -> list[str]:
+    """How the registered cells and magnitude bins differ from those the region itself defines.
+
+    The region's polygon, cell size and magnitudes fix the grid: every cell whose centre is in the
+    polygon, once, and nothing else; bins of one width from the threshold to the top. On any other
+    grid a forecast could win by where it puts its total instead of by where the earthquakes are.
+    """
+    if out := region_faults(spec):
+        return out
+    dh, ring = spec["cell_size_deg"], spec["region"]["polygon"]
+    lon0, lat0, nx, ny = outline(ring, dh)
     keys = [(round((x - lon0) / dh), round((y - lat0) / dh)) for x, y in cells]
     have = set(keys)
     if len(have) != len(keys):
@@ -453,6 +535,11 @@ def lattice_faults(spec: Mapping[str, Any], cells: Sequence[tuple[float, float]]
         for (x, y), (i, j) in zip(cells, keys)  # noqa: B905 - Python 3.9
     ):
         out.append("some cells are not on the region's lattice")
+    if any(
+        x < -180 - 2e-6 or x + dh > 180 + 2e-6 or y < -90 - 2e-6 or y + dh > 90 + 2e-6
+        for x, y in cells
+    ):
+        out.append("some cells reach past longitude 180 or a pole, where no earthquake is reported")
     where = {
         (i, j): side(lon0 + (i + 0.5) * dh, lat0 + (j + 0.5) * dh, ring)
         for i in range(nx)
@@ -565,20 +652,23 @@ def query_gaps(query: str, spec: Mapping[str, Any], s: Slot, n_rows: int) -> lis
     url = urlsplit(query)
     if url.netloc != "earthquake.usgs.gov" or url.path != "/fdsnws/event/1/query":
         return ["it is not a ComCat query"]
-    q = dict(parse_qsl(url.query))
-    lon, lat = zip(*spec["region"]["polygon"])  # noqa: B905 - Python 3.9
-    slack = 1e-3  # the query is written to four decimals
+    said = parse_qsl(url.query, keep_blank_values=True)
+    q = dict(said)
+    west, south, east, north = query_box(spec["region"]["polygon"], spec["cell_size_deg"])
+    slack = 1e-6  # the cells are written to six decimals
     try:
         checks = {
             "the window": when(q["starttime"] + "+00:00") <= s.start
             and when(q["endtime"] + "+00:00") >= s.end,
-            "the region": float(q["minlongitude"]) <= min(lon) + slack
-            and float(q["maxlongitude"]) >= max(lon) - slack
-            and float(q["minlatitude"]) <= min(lat) + slack
-            and float(q["maxlatitude"]) >= max(lat) - slack,
+            "every cell of the region": float(q["minlongitude"]) <= west + slack
+            and float(q["maxlongitude"]) >= east - slack
+            and float(q["minlatitude"]) <= south + slack
+            and float(q["maxlatitude"]) >= north - slack,
             "the magnitude floor": float(q.get("minmagnitude", "-9"))
             <= lowest_reported(spec["magnitude_edges"][0]) + 1e-9,
             "every row (the limit was reached)": n_rows < int(q.get("limit", "20000")),
+            "events that are not deleted": q.get("includedeleted", "true") in ("true", "false"),
+            "one thing only (a term is given twice)": len(said) == len(q),
         }
     except (KeyError, ValueError) as exc:
         return [f"it cannot be read ({type(exc).__name__}: {exc})"]
@@ -756,6 +846,9 @@ class Report:
     notes: list[str]
     cohorts: list[CohortReport]
     provenance: list[str]
+    void: bool = False  # a problem that voids every claim, whoever caused it
+    first_fault: int | None = None  # the entry with which the ledger stopped being whole
+    before: int | None = None  # set when the checker asked for a part of the chain
 
 
 class Verifier:
@@ -770,8 +863,12 @@ class Verifier:
         tsa_ca: Path | None = None,
         own_catalogs: Mapping[str, Sequence[bytes]] | None = None,
         openssl: str | None = None,
+        before: int | None = None,
+        probe: bool = False,
     ) -> None:
         self.root = root
+        self.before = before
+        self.probe = probe  # one step of the search for the first bad entry
         self.now = now or datetime.now(tz=UTC)
         self.public_log = public_log
         self.tsa_ca = tsa_ca
@@ -786,7 +883,8 @@ class Verifier:
 
     # ----------------------------------------------------------------- top level
     def run(self) -> Report:
-        self.entries, broken = read_chain(self.root)
+        self.entries, broken = read_chain(self.root, self.before)
+        self.known = {sha256(p.read_bytes()) for p in chain_files(self.root)}
         self.problems += broken
         cohorts: list[CohortReport] = []
         regs = [e for e in self.entries if e.kind == "registration"]
@@ -815,6 +913,7 @@ class Verifier:
         if self.problems:  # one found while a claim was being worked out voids that claim too
             for state in (x for c in cohorts for x in c.claims):
                 state.verdict, state.on_own_catalog = "not computed: integrity failed", None
+        void = bool(self.problems)
         self.problems += self.rule_problems
         head = self.entries[-1].digest if self.entries else GENESIS
         if self.public_log is None:
@@ -838,8 +937,48 @@ class Verifier:
             )
         return Report(
             len(self.entries), head, self.problems, self.notes, cohorts,
-            [] if broken else self._provenance(regs),
+            [] if broken else self._provenance(regs) + self._own_query(regs, void=void),
+            void, self._first_fault() if void and not self.probe else None, self.before,
         )  # fmt: skip
+
+    def _first_fault(self) -> int | None:
+        """The entry N such that the ledger is whole before it and is not whole with it.
+
+        ``None`` when the entries alone are whole and the fault is in something else: a file that no
+        entry names, or an entry in the public log that the ledger does not hold.
+        """
+
+        def bad(n: int) -> bool:
+            return Verifier(
+                self.root, now=self.now, public_log=self.public_log, tsa_ca=self.tsa_ca,
+                openssl=self.openssl, before=n + 1, probe=True,
+            ).run().void  # fmt: skip
+
+        files = len(chain_files(self.root)[: None if self.before is None else self.before - 1])
+        if not files or not bad(files):
+            return None
+        good, first = 0, files
+        while first - good > 1:
+            middle = (good + first) // 2
+            good, first = (good, middle) if bad(middle) else (middle, first)
+        return first
+
+    def _own_query(self, regs: Sequence[Entry], *, void: bool) -> list[str]:
+        """What a checker's own ComCat query must ask for, so that no cell is cut."""
+        out = []
+        mine = sha256(Path(__file__).read_bytes())
+        for e in regs if not void else ():
+            if e.body["verifier_sha256"] != mine:
+                continue  # its terms were not checked by this file
+            for r, x in e.body["regions"].items():
+                w, s, east, n = asked_box(x["region"]["polygon"], x["cell_size_deg"])
+                floor = math.floor(lowest_reported(x["magnitude_edges"][0]) * 100) / 100
+                out.append(
+                    f"Cohort {e.body['cohort']}, region {code(r)}: ask ComCat yourself for "
+                    f"longitude {w} to {east}, latitude {s} to {n} and magnitude "
+                    f"{floor:g} and up."
+                )
+        return out
 
     def _provenance(self, regs: Sequence[Entry]) -> list[str]:
         """Who vouches for the rule, the time and the publication. Each line is for comparing."""
@@ -861,9 +1000,8 @@ class Verifier:
 
     def _check_disclosure(self) -> None:
         """A logged entry that is not in the chain was replaced, removed or kept back."""
-        known = {x.digest for x in self.entries}
-        for d, t in self.public_log or ():
-            if d not in known:
+        for d, t in self.public_log or () if not self.probe else ():
+            if d not in self.known:
                 self.problems.append(f"the public log holds {d} ({iso(t)}), absent from the chain")
 
     def _check_order(self, regs: Sequence[Entry]) -> None:
@@ -887,6 +1025,8 @@ class Verifier:
                     read_payload(self.root, ref)
                 except LedgerError as exc:
                     self.problems.append(str(exc))
+        if self.before is not None:  # the later entries may name the others
+            return
         on_disk = {str(p.relative_to(self.root)) for p in (self.root / "payloads").rglob("*.gz")}
         for extra in sorted(on_disk - listed):
             self.problems.append(f"payload {extra} is in the directory but not in the chain")
@@ -942,9 +1082,8 @@ class Verifier:
             return UNPUBLISHED, "not in the public log before the window opened"
         if shown < snap - CLOCK_SKEW:
             return INCONSISTENT, f"public at {iso(shown)}, before its input was read"
-        known = {x.digest for x in self.entries}
         lo = since or datetime.min.replace(tzinfo=UTC)
-        if any(lo <= t < slot.start and d not in known for d, t in self.public_log):
+        if any(lo <= t < slot.start and d not in self.known for d, t in self.public_log):
             return NOT_UNIQUE, "the public log holds an entry that this ledger does not disclose"
         return ON_TIME, f"sealed at {iso(sealed)}, public at {iso(shown)}"
 
@@ -967,7 +1106,7 @@ class Verifier:
             why = "not computed: registered with another rule"
             blank = [ClaimState(str(c["id"]), why, [], 0, 0, 0.0, 0.0) for c in reg["claims"]]
             return CohortReport(cohort, reg["mode"], None, None, {}, [], {}, set(), blank)
-        self._check_registration(cohort, reg)
+        self.check_registration(cohort, reg)
         for x in mine:
             k = x.body.get("slot", 0)
             if type(k) is not int or not 0 <= k < len(slots):
@@ -1081,7 +1220,11 @@ class Verifier:
                         q for q in set(sealed) & set(yours) if sealed[q] != yours[q]
                     ),
                 }
-                said = [f"{w}: {len(x)} ({', '.join(x[:5])})" for w, x in parts.items() if x]
+                said = [
+                    f"{w}: {len(x)} ({', '.join(one_line(q, 40) for q in x[:5])})"
+                    for w, x in parts.items()
+                    if x
+                ]
                 if said:
                     self.notes.append(f"slot {k} {r}: target events differ; " + "; ".join(said))
 
@@ -1109,7 +1252,7 @@ class Verifier:
             )
         return True
 
-    def _check_registration(self, cohort: int, reg: Mapping[str, Any]) -> None:
+    def check_registration(self, cohort: int, reg: Mapping[str, Any]) -> None:
         """The terms are this file's, the claims stay within them, and no region counts twice."""
         for k, x in TERMS.items():
             if reg.get(k) != x:
@@ -1245,8 +1388,8 @@ class Verifier:
         sealed = parse_comcat(read_payload(self.root, cat), spec)
         if twice := repeated(q.id for q in sealed):
             self.problems.append(
-                f"slot {s.index} {region}: the scoring catalogue holds {', '.join(twice[:5])} more "
-                "than once"
+                f"slot {s.index} {region}: the scoring catalogue holds "
+                f"{', '.join(one_line(q, 40) for q in twice[:5])} more than once"
             )
         return targets(sealed, cells, spec, s)
 
@@ -1307,15 +1450,29 @@ class Verifier:
 
 
 # --------------------------------------------------------------------------- printing
+# characters that Python calls printable and that a page shows as nothing or as a space
+_BLANK = re.compile(
+    "[\u034f\u115f\u1160\u17b4\u17b5\u180b-\u180f\u2800\u3164\ufe00-\ufe0f\uffa0"
+    "\U000e0100-\U000e01ef]"
+)
+
+
 def one_line(text: object, limit: int = 500) -> str:
-    """Any text on one line, without control, direction-changing or other invisible characters."""
-    line = "".join(c if c.isprintable() else " " for c in str(text)[: limit + 1])
+    """Any text on one line, with one space for each run of blank or invisible characters."""
+    line = "".join(c if c.isprintable() else " " for c in _BLANK.sub(" ", str(text)))
+    line = " ".join(line.split())
     return line if len(line) <= limit else line[:limit] + " [cut]"
 
 
 def plain(text: object) -> str:
     """Words that may be the operator's, printed as words: no heading, table cell or HTML."""
     return re.sub(r"([\\`*_\[\]<>|~#&!])", r"\\\1", one_line(text))
+
+
+def quoted(text: object) -> str:
+    """A sentence of the operator's, in quotation marks and with its links switched off."""
+    words = plain(str(text).replace('"', "'"))
+    return '"' + re.sub(r"(?i):(?=//)|(?<=www)\.|@", lambda m: "\\" + m[0], words) + '"'
 
 
 def code(text: object) -> str:
@@ -1329,14 +1486,7 @@ def render(rep: Report) -> str:
     out.append(f"{rep.entries} entries; head `{rep.head}`.\n")
     out += [f"- {p}" for p in rep.provenance]
     out.append("")
-    if rep.problems:
-        out.append("**INTEGRITY FAILED.**\n")
-        out += [f"- {plain(p)}" for p in rep.problems]
-    else:
-        out.append(
-            "Integrity: the files agree with each other. That alone does not show when they were "
-            "written or that the catalogues are genuine."
-        )
+    out += _integrity(rep)
     out += [f"- {plain(n)}" for n in rep.notes]
     for c in rep.cohorts:
         out.append(f"\n## Cohort {c.cohort} ({code(c.mode)})\n")
@@ -1346,7 +1496,7 @@ def render(rep: Report) -> str:
             f"Terms, fixed by the rule: {', '.join(f'{k} {x:g}' for k, x in TERMS.items())}.\n"
         )
         if c.closed:
-            out.append(f"**Stopped by the operator, who says:** {plain(c.closed)}\n")
+            out.append(f"**Stopped by the operator, who says:** {quoted(c.closed)}\n")
         tally: dict[str, int] = {}
         for status, _ in c.statuses.values():
             tally[status] = tally.get(status, 0) + 1
@@ -1354,15 +1504,17 @@ def render(rep: Report) -> str:
         out.append("| Slot | Window start | Status | Scored | Detail |\n|---|---|---|---|---|")
         for s in c.slots:
             status, why = c.statuses[s.index]
-            why = (
-                f"{why}; operator says: {c.gaps_recorded[s.index]}"
-                if s.index in c.gaps_recorded
-                else why
-            )
+            why = plain(why)
+            if s.index in c.gaps_recorded:
+                why += f"; operator says: {quoted(c.gaps_recorded[s.index])}"
             done = "yes" if s.index in c.scored else "no"
-            out.append(f"| {s.index} | {s.start:%Y-%m-%d} | {status} | {done} | {plain(why)} |")
+            out.append(f"| {s.index} | {s.start:%Y-%m-%d} | {status} | {done} | {why} |")
         for cl in c.claims:
             out.append(f"\n### Claim {code(cl.id)}: {plain(cl.verdict)}\n")
+            if cl.verdict.startswith("not computed"):
+                if rep.void:
+                    out.append("**Void. Read this as a failed claim, not as an untested one.**")
+                continue
             if "undecided" in cl.verdict:
                 out.append("**No result. This claim has not been tested to its registered end.**")
             out += _claim_lines(cl)
@@ -1372,6 +1524,45 @@ def render(rep: Report) -> str:
                 out.append(f"\nOn YOUR scoring catalogue: {plain(mine.verdict)} ({same}).\n")
                 out += _claim_lines(mine)
     return "\n".join(out) + "\n"
+
+
+def _integrity(rep: Report) -> list[str]:
+    out = []
+    if rep.before is not None:
+        out.append(
+            f"**Only the entries before entry {rep.before} were read, as the checker asked. This "
+            "is not the state of the whole ledger.**\n"
+        )
+    if rep.void:
+        out.append(
+            "**INTEGRITY FAILED. Read this ledger as failed, not as untested.** No claim gets a "
+            "verdict. The operator can bring this about at any time, for example after seeing that "
+            "a claim is lost, so it is never a neutral outcome.\n"
+        )
+        out += [f"- {plain(p)}" for p in rep.problems]
+        out += ["", _how_it_stood(rep), ""]
+    elif rep.problems:
+        out.append("**A cohort could not be judged.**\n")
+        out += [f"- {plain(p)}" for p in rep.problems]
+    else:
+        out.append(
+            "Integrity: the files agree with each other. That alone does not show when they were "
+            "written or that the catalogues are genuine."
+        )
+    return out
+
+
+def _how_it_stood(rep: Report) -> str:
+    if rep.first_fault is None:
+        return (
+            "No entry is at fault by itself; the fault lies in a file that no entry names or in "
+            f"the public log. To judge the entries alone, add `--before {rep.entries + 1}`."
+        )
+    return (
+        f"The first entry at fault is **entry {rep.first_fault}**. To see how the ledger stood "
+        f"before it, add `--before {rep.first_fault}`. A damaged or missing file may have been "
+        "changed later than the entry that names it."
+    )
 
 
 def _claim_lines(cl: ClaimState) -> list[str]:
@@ -1409,7 +1600,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--scoring-catalog", action="append", default=[], metavar="REGION=FILE",
         help="your own ComCat GeoJSON over every scored window; may be repeated",
     )  # fmt: skip
+    ap.add_argument(
+        "--before", type=int, metavar="ENTRY",
+        help="read only the entries before this one, to see how the ledger stood then",
+    )  # fmt: skip
     args = ap.parse_args(argv)
+    if args.before is not None and args.before < 2:
+        ap.error("--before takes the number of an entry after the first")
     if not (args.ledger / "chain").is_dir():
         ap.error(f"{args.ledger} is not a ledger: it has no chain directory")
     if args.tsa_ca and not args.tsa_ca.is_file():
@@ -1436,7 +1633,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     except LedgerError as exc:
         ap.error(str(exc))
     rep = Verifier(
-        args.ledger, public_log=log, tsa_ca=args.tsa_ca, own_catalogs=own, openssl=args.openssl
+        args.ledger,
+        public_log=log,
+        tsa_ca=args.tsa_ca,
+        own_catalogs=own,
+        openssl=args.openssl,
+        before=args.before,
     ).run()
     if hasattr(sys.stdout, "reconfigure"):  # a name that the terminal cannot show is no traceback
         sys.stdout.reconfigure(errors="backslashreplace")
