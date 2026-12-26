@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import dataclasses
 import itertools
+import json
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -338,6 +340,26 @@ def test_the_share_is_of_the_loss_against_the_all_source_model() -> None:
     assert out["gain_per_target_over_E0"]["value"] == pytest.approx(0.3 * 15.0 / 50.0)
     assert out["gate_out_of_reach_of_any_forecaster_on_recorded_rows"] is True
     assert out["catalogues_with_a_share_above_one_half"] == 0
+
+
+def test_a_catalogue_with_nothing_to_recover_is_not_counted() -> None:
+    """Where plain ETAS loses nothing, a share of its loss means nothing."""
+    rows = _upper_rows([0.3] * 10)
+    rows[0] |= {"all-source": -101.0, "best-from-above": -99.9}
+    assert diagnosis.summarise_upper(rows)["catalogues_with_a_share_above_one_half"] == 0
+
+
+def test_the_adr_quotes_the_committed_upper_bound() -> None:
+    root = Path(__file__).parents[3]
+    evidence = json.loads((root / "docs/evidence/recorded_event_gate_diagnosis.json").read_text())
+    above = evidence["s2a_ceiling_from_above"]
+    adr = " ".join((root / "docs/adr/0078-recorded-event-log-score.md").read_text().split())
+    count, total = above["catalogues_with_a_share_above_one_half"], above["catalogues"]
+    assert f"in {count} of the {total} catalogues the estimate from above exceeds one half" in adr
+    share = above["share_of_E0_loss_recovered"]
+    low, high = share["interval_95"]
+    assert f"{share['value']:.0%}".replace("%", " %") in adr
+    assert f"[{low:.0%}, {high:.0%}]".replace("%", " %") in adr
 
 
 def test_the_verdict_reads_the_upper_end_of_the_interval() -> None:

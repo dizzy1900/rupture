@@ -456,7 +456,7 @@
   },
   "s2a_ceiling_from_above": {
     "catalogues": 60,
-    "catalogues_with_a_share_above_one_half": 4,
+    "catalogues_with_a_share_above_one_half": 3,
     "gain_per_target_over_E0": {
       "interval_95": [
         0.027348135856472538,
