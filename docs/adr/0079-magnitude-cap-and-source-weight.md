@@ -125,6 +125,7 @@ mean zero and a variance known exactly from the magnitude law.
 |---|---|---|---|---|
 | the 20,000 above, same seed | 0.968 | 0.011 | 0.018 | 1.7 |
 | 20,000 fresh | 0.996 | 0.016 | 0.018 | 0.2 |
+| both, pooled (not declared) | 0.983 | 0.010 | 0.013 | 1.4 |
 
 - *Established:* the sample standard error was too small, by a factor of 1.6. Almost all of the variance
   comes from rare events more than 3 units above the reference, which a sample may hold too few of,

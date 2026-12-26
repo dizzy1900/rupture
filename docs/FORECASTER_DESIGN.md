@@ -16,21 +16,21 @@ Roadmap track T5 (`ROADMAP.md` § 5) asks for a catalogue forecaster that beats 
 ETAS. Three designs were proposed for it. This document judges them, chooses one, and specifies it
 far enough for an engineer and a seismologist to start work and to know when to stop.
 
-**What exists on 2026-12-25.** Parts of stages S0 and S1 (§ 10) are built. Some are on `main`; the
-rest are in draft pull requests, and [HANDOVER.md](HANDOVER.md) says what each still needs.
+**What exists on 2026-12-26.** Parts of stages S0 and S1 (§ 10) are built and on `main`.
+[HANDOVER.md](HANDOVER.md) says what is still needed.
 
 | Part | Where | State |
 |---|---|---|
 | ETAS-I issuance (E1p's weights) | proposed ADR-0073, on `main` | built; checked on SYNTHETIC catalogues |
 | Dense-benchmark audit and loader | proposed ADR-0075, on `main` | built; no model scored |
-| S0(a) pinned package against upstream 4.1.0 | draft pull request 23, commit `37b8085` | within tolerance on ComCat_25 1988–1989 and a SYNTHETIC catalogue, not on the fixture the gate names (§ 13 item 9) |
-| S0(b) capped source weight | proposed ADR-0079, draft pull request 23 | derived, with its synthetic results |
-| S0(c) calendar-cut loader | draft pull request 23 | built; it also refuses everything from 1998-01-01, so that validation cannot be read by accident |
-| Mc(t) curve for ComCat_25 | draft pull request 23 | fitted on D-fit, checked on D-score; fails the criterion of § 4.3 as far as that can be evaluated (§ 13 item 10) |
-| S1 recorded-event score for E0 and E1 | proposed ADR-0078, draft pull request 23 | built. S1(e) is met on 4,000 fresh SYNTHETIC catalogues (0.9978 ± 0.0017, tolerance 0.005), after 200 had given 1.0119 ± 0.0075. S1(c) and S1(f) were not run |
-| S2(a) positive control | proposed ADR-0078 | **not met** on SYNTHETIC catalogues at true parameters: E1 scores below E0 (§ 13 item 11). Untested on fitted models, which is how the gate is stated. On these catalogues no forecaster restricted to recorded events can recover the half it asks for: at most 34 % [31 %, 37 %] |
-| Deterministic expected counts (§ 7.4) | proposed ADR-0077, draft pull request 24 | built for ETAS and ETAS-I; nothing calls it |
-| Batched simulator (S5) | proposed ADR-0083, draft pull request 25 | written; its first checks passed, and two added after review have not been run at full size |
+| S0(a) pinned package against upstream 4.1.0 | on `main` (pull request 23), commit `37b8085` | within tolerance on ComCat_25 1988–1989 and a SYNTHETIC catalogue, not on the fixture the gate names (§ 13 item 9) |
+| S0(b) capped source weight | proposed ADR-0079, on `main` | derived, with its synthetic results |
+| S0(c) calendar-cut loader | on `main` | built; it also refuses everything from 1998-01-01, so that validation cannot be read by accident |
+| Mc(t) curve for ComCat_25 | on `main` | fitted on D-fit, checked on D-score; fails the criterion of § 4.3 as far as that can be evaluated (§ 13 item 10) |
+| S1 recorded-event score for E0 and E1 | proposed ADR-0078, on `main` | built. S1(e), SYNTHETIC: ratio half met on 4,000 catalogues (not the 200 the gate names, which gave 1.0119 ± 0.0075): 0.9978 ± 0.0017, 95 % interval [0.9944, 1.0013], tolerance 0.005; time-rescaling half met on the original 200. S1(c) and S1(f) were not run |
+| S2(a) positive control | proposed ADR-0078, on `main` | **not met** on SYNTHETIC catalogues at true parameters: E1 scores below E0 (§ 13 item 11). Untested on fitted models, which is how the gate is stated. On these catalogues the half it asks for is out of reach of any forecaster restricted to recorded events: at most 34 % [31 %, 37 %] at true parameters, an average over 60 catalogues, 3 of which exceed one half |
+| Deterministic expected counts (§ 7.4) | proposed ADR-0077, on `main` | built for ETAS and ETAS-I; nothing calls it |
+| Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude; nothing calls it |
 | Completeness field Mc(x, t) | proposed ADR-0074, on `main` | estimated from data after the cut, so not usable here (§ 16.3) |
 | E2, C1, C2, C3, P, RP-ETAS-I | — | not built |
 
@@ -892,8 +892,7 @@ level 1, and `n̄ = n_br · G(T)` for C2. With level 2 or C3 the multiplier is t
 the system is space-dependent, and the scalar count cannot be expected to match the simulator to
 2 %. For those two models stage S5 checks only that the simulated mean lies between the scalar
 counts computed at the smallest and the largest clipped `M` over the cells that carry 99 % of
-`S(T)`. An exact per-cell count exists for ETAS and ETAS-I (proposed ADR-0077, draft
-pull request 24) but takes one branching ratio for the whole region. Until it accepts a
+`S(T)`. An exact per-cell count exists for ETAS and ETAS-I (proposed ADR-0077) but takes one branching ratio for the whole region. Until it accepts a
 field, the level-2 simulator's mean is bracketed, not verified.
 
 For `(t + c)^{−p}` on `t ∈ [10⁻⁶, 2 × 10⁴]` days with `c = 0.01`, log-spaced quadrature of the
@@ -1529,7 +1528,10 @@ conflict is stated here until the owner settles it.
 15. **The size of the S1(e) check.** The scoring branch ran it on 200 catalogues of about 530
     targets. The standard error, 0.0075, is larger than the 0.005 tolerance, so the run could
     neither pass nor fail the gate cleanly. It needed more catalogues, not a wider tolerance:
-    4,000 fresh ones, declared beforehand, give 0.9978 ± 0.0017 and meet it.
+    4,000 fresh ones, declared beforehand, give 0.9978 ± 0.0017. So the ratio half is met on 4,000,
+    not on the 200 the gate names; the time-rescaling half is met on the original 200. The 95 %
+    interval, [0.9944, 1.0013], crosses 0.995: the gate's point rule is met, and equivalence within
+    0.005 is not shown by that ratio alone.
 16. **Where the ceiling gate's scatter comes from.** S2(b) uses the ceiling of § 3.1, which assumes a
     coefficient of variation of 1.05 from Marsan & Helmstetter (2017), a southern Californian study.
     Only its abstract record was read, and the period of its data was not established. If it runs
