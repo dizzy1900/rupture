@@ -39,7 +39,7 @@ MODELS = {
     "new": {"type": "x"},
     "old": {"type": "x"},
     "other": {"type": "x"},
-    "soft": {"type": "tempered", "base": "old", "power": 0.9},
+    "soft": {"type": "tempered", "base": "other", "power": 0.9},
 }
 
 
@@ -187,7 +187,8 @@ def test_a_forecast_that_cannot_be_reproduced_loses_the_month_and_costs_evidence
 
 
 def test_a_tempered_control_fails_with_the_forecast_it_is_made_from():
-    months, bad = [even(0.6)] * 9, {0: [f"{R}/old"]}
+    """Its base is in the claim under no other name, so nothing else would notice."""
+    months, bad = [even(0.6)] * 9, {0: [f"{R}/other"]}
     state = judge(months, controls=("soft",), not_reproduced=bad)
     assert not state.units[0].counted
 
