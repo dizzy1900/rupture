@@ -392,9 +392,7 @@ def protocol_run(
     minutes.
 
     This exists because the committed evidence behind a promotion verdict must be regenerable
-    through the repository's own entry points. It was previously reachable only as
-    ``python -m rupture.pipelines.ensemble_protocol``, a module path that appears in no
-    Makefile and no command table.
+    through the repository's own entry points.
     """
     from rupture.pipelines.ensemble_protocol import (  # noqa: PLC0415 - torch, and hours long
         Paths,

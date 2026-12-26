@@ -567,8 +567,8 @@ validated grid as `etas-mizrahi+rj-generic` with its own snapshot hash.
 ### Prompt 2 import boundaries
 
 Four import-linter contracts now govern the Prompt 2 packages relative to each other, closing the
-Known-gaps entry below. They are a ratchet, not a refactor: the six pre-existing
-`models -> pipelines` edges are grandfathered by name, so a seventh cannot arrive silently.
+Known-gaps entry below. They began as a ratchet: the six existing
+`models -> pipelines` imports were excepted by name, so a seventh could not arrive silently.
 The six were removed on 2026-12-26 by moving the schedule runners into `pipelines` (ADR-0086); no
 model imports a pipeline now. The justifying prose was cut back in review after three of
 its factual claims failed checking (`risk` does not import `cascade`; `run_ntpp_schedule` has three

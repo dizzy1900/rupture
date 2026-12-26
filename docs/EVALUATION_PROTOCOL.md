@@ -4,8 +4,7 @@
 issued.** This document fixes the regions, thresholds, grid, horizons, tests, significance levels,
 schedule, leakage rules and promotion rule *in advance*, so that no choice below can be tuned to
 make a result look better. Changes to any numbered rule require an ADR that states what was known
-at the time of the change. this protocol is how it scores
-the rate forecasts it does issue.
+at the time of the change.
 
 The protocol follows CSEP practice for gridded rate forecasts (Schorlemmer et al. 2007;
 Zechar, Gerstenberger & Rhoades 2010; Werner et al. 2011; Rhoades et al. 2011; Schorlemmer et al.

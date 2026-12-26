@@ -361,7 +361,8 @@ cannot later claim a forecast was issued from different parameters than it was.
 
 Your model lives under `src/rupture/models/challengers/<name>/`, with an adapter that implements
 the port. `src/rupture/models/challengers/ntpp/` is the worked example: `model.py`, `kernels.py`,
-`train.py`, `adapter.py`, `schedule.py`, `simulate.py`, `ablation.py`.
+`train.py`, `adapter.py`, `simulate.py`. Code that runs a schedule goes in `src/rupture/pipelines/`
+(`ntpp_schedule.py`, `ntpp_ablation.py`), because a model may not import a pipeline (ADR-0086).
 
 **Say plainly what this interface cannot express, because it is a great deal.** A `Catalog` in and
 a rate grid out cannot represent continuous seismic or acoustic energy, GNSS displacement, DAS
