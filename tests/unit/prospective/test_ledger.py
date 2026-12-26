@@ -630,6 +630,17 @@ def test_the_evidence_names_the_rule_and_the_commit(tmp_path, monkeypatch):
     }
 
 
+def test_the_committed_evidence_was_made_by_this_rule():
+    """After any edit of the rule, replay: ``python -m rupture.prospective evidence``."""
+    got = json.loads((REPO / "docs/evidence/ledger_dry_run.json").read_bytes())
+    assert got["made_by"]["verifier_sha256"] == v.sha256(Path(v.__file__).read_bytes())
+    assert set(got) == {"made_by", *dryrun.CASES}
+    for case in dryrun.CASES:
+        assert got[case]["problems"] == []
+        assert got[case]["claim"]["verdict"].startswith("DRY RUN, not evidence")
+        assert got[case]["label"] == "DRY RUN on past data; not a prospective result"
+
+
 def test_no_evidence_is_written_from_uncommitted_code(tmp_path, monkeypatch):
     out = tmp_path / "e.json"
     said = [" M src/rupture/prospective/verifier.py\n", "c" * 40]
