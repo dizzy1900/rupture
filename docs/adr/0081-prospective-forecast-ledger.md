@@ -56,7 +56,7 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
    **An outsider runs the copy from the Rupture repository at the registered commit, never the copy
    in the ledger**, which is the operator's file. A cohort registered with any other rule gets no
    verdict. The rule at this commit has sha256
-   `5f17d8ea5588c11f01a28eb0dfcfd93d8ff76c627a63d59bcb1ecd7bcf1fabb1`.
+   `b69034ccab1f7eb1a6cf9ab1000df1572229b4936cf1d5ce848c2f3911a734cf`.
 3. **The terms are constants of that file.** A registration repeats them and cannot change them.
 
    | Term | Value |
@@ -96,16 +96,24 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
     that is late, or was sealed before its catalogue was read, forfeits the slot. **This narrows the
     choice of a ComCat revision and does not remove it:** within the 30 days of grace the operator may
     pick the day, and could read the catalogue every day first. The sealed query must cover the window,
-    the region and every magnitude that can become a target, for every registered region, and may not
-    list an event twice. Slots are scored in order, the first score stands, and nothing after an
-    unscored slot is looked at.
+    every cell of the region to its outer edge, and every magnitude that can become a target, for every
+    registered region, and may not list an event twice. Slots are scored in order, the first score
+    stands, and nothing after an unscored slot is looked at.
 12. **Any model that returns a `ForecastGrid` can enter.** The even share exists because the simulated
     ETAS grids are exactly zero in some cells, where one earthquake would make the score infinite.
     Nothing here depends on the calculated ETAS counts of ADR-0077.
     The grid must be the one the registered region defines: every cell whose centre is in the polygon,
-    once and nothing else, and magnitude bins of one width up to the region's maximum. On another grid a
-    copy of the reference could win, so the verifier gives no verdict.
-13. **Every entry, grid and status page says it is research and not an alert.** The verifier treats a
+    once and nothing else, and magnitude bins of one width up to the region's maximum. A cell counts
+    whole, even where it reaches past the polygon. The polygon must outline one piece of ground once,
+    within longitude -180 to 180 and latitude -90 to 90. Where cells name ground twice, or ground whose
+    earthquakes nobody asks for, a copy of the reference that leaves them out can win. Two reviews found
+    five senseless grids. The verifier gives no verdict on any of the five, and registration refuses what the
+    verifier would void. That is not proof that no other way exists.
+13. **A voided ledger counts as failed, not as untested.** Any fault in the files voids every claim, and
+    the operator can cause one at will: a single bad entry, appended after a claim is lost, is enough. The
+    rule cannot prevent that. So the page says to read it as a failure, prints no neutral progress lines,
+    and names the first entry at fault. `--before N` shows how the ledger stood before entry N.
+14. **Every entry, grid and status page says it is research and not an alert.** The verifier treats a
     missing notice as damage.
 
 ### The score
@@ -262,6 +270,9 @@ target data, and beating a deliberately broad smoothing proves little.
   changing, so a difference is a question, not a proof. The verifier cannot tell whether the checker's
   file covers every window; missing coverage looks like events found only in the ledger. Reading
   ComCat's stored history as of the due date (ADR-0072) is not built into the ledger.
+- **The operator can always avoid a printed defeat:** by voiding the ledger (rule 13), or more cheaply by
+  stopping before the look, which reads `undecided: the operator stopped the cohort`. Quitting costs the
+  cohort's share of the error budget and nothing else. Whether it should count as a loss is open.
 - **A cut-off chain cannot be told from one that stopped** without the listing.
 - **The age of a snapshot is declared by the operator.** The verifier rejects a token older than the
   declared read, but a snapshot read days earlier and declared fresh would pass.

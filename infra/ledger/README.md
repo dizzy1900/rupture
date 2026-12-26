@@ -32,10 +32,15 @@ python3 src/rupture/prospective/verifier.py LEDGER \
 - `listing.jsonl`: every entry logged under the registered identity, from your own watch of the log
   since before the registration. One `{"digest": ..., "logged_at": ...}` per line, with the log's
   signed `integratedTime`, as Unix seconds or as an ISO time with its zone. Any digest in it that the ledger does not hold voids every verdict.
-- `comcat.geojson`: your own query over every scored window. Repeat the option for more files.
+- `comcat.geojson`: your own query over every scored window. The page prints the box and the magnitude
+  that it must cover; the box can be wider than the region's polygon. Repeat the option for more files.
 
 The exit status is 0 when the files hold together, 1 when they do not, and 2 when something you brought
 cannot be used. The verdict is on the page, not in the status.
+
+**`INTEGRITY FAILED` means failed, not untested.** The operator can cause it at any time, for example by
+appending one bad entry after losing a claim. First rule out a bad copy by fetching the ledger again. The
+page names the first entry at fault; `--before N` shows how the ledger stood before entry N.
 
 On a Mac install OpenSSL and name it with `--openssl`; the system one is LibreSSL and refuses valid
 tokens.

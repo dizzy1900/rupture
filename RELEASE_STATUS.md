@@ -12,9 +12,10 @@ Maturity: `not started` · `scaffold` (structure, no behaviour) · `stub` (runs,
 "not implemented") · `working` (offline tests pass) · `validated` (ran on real data; the result is
 recorded, whatever it was).
 
-**Unfinished on 2026-12-26.** Three pieces of work are in draft pull requests 22, 23 and 26 and are not
-on `main`: the prospective ledger, the recorded-event score, and the repaired Nepal and Türkiye
-baselines. None has produced a forecast result. Three more have since landed: calculated ETAS counts
+**Unfinished on 2026-12-26.** Two pieces of work are in draft pull requests 23 and 26 and are not
+on `main`: the recorded-event score, and the repaired Nepal and Türkiye
+baselines. Neither has produced a forecast result. Four more have since landed: the prospective ledger
+(ADR-0081, proposed), built and **not operating** (below); calculated ETAS counts
 (ADR-0077) and a batched ETAS simulator (ADR-0083), both proposed and called by nothing, so no
 published number changes; and stage 1 of the inference calibration (below).
 The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
@@ -710,14 +711,17 @@ rehearsed offline. No prospective forecast has been issued, no job is scheduled,
 nothing was published, and nobody has agreed to operate it. The numbers behind each line are in the ADR.
 
 - **Rule file:** `src/rupture/prospective/verifier.py`, sha256
-  `5f17d8ea5588c11f01a28eb0dfcfd93d8ff76c627a63d59bcb1ecd7bcf1fabb1`. Checkers run this copy, never
+  `b69034ccab1f7eb1a6cf9ab1000df1572229b4936cf1d5ce848c2f3911a734cf`. Checkers run this copy, never
   the one inside a ledger. No release has been tagged with it yet.
 - **Rehearsed on past data only:** the California fixture box (6 slots, an ETAS test fit at 100
   simulations) and Türkiye (36 slots, two smoothed models), on catalogues downloaded in 2026. Neither is
   a result about a model. `docs/evidence/ledger_dry_run.json` names the commit and the rule that made it.
 - **Decision rule tested directly:** each condition for a supported claim has its own test, on SYNTHETIC
-  forecasts. The tests check the rule, not any model. An independent review then found ways to make the
-  page say "supported" with senseless grids or forged text; each is refused now and has its own test.
+  forecasts. The tests check the rule, not any model. Two independent
+  reviews then found ways to make the page say "supported" for a copy of the reference, or forge the
+  words. Every way they found is refused now and has its own test; others may exist.
+- **An operator can avoid a printed defeat** by stopping before the look or by spoiling the ledger. The
+  page says to read a spoiled ledger as failed, but nothing can prevent it.
 - **Never run:** the live ComCat fetch, a real timestamp request and the example scheduled job. ETAS at
   1,000 simulations was not timed.
 - **Blocks any launch:** nobody has produced the independent, complete public-log listing that an on-time
