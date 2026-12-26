@@ -8,16 +8,19 @@ happened.
 
 from __future__ import annotations
 
+import fcntl
 import gzip
 import json
 import math
+import os
 import re
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from functools import wraps
 from pathlib import Path
-from typing import Any
+from typing import Any, Concatenate
 
 import numpy as np
 
@@ -31,6 +34,40 @@ from rupture.prospective.snapshot import Snapshot
 
 class RefusedError(RuntimeError):
     """The step would break a rule of the ledger, so nothing was written."""
+
+
+SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")  # of a model, a claim or a region
+_PART = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")  # of a payload's path: a name and endings
+
+
+def _one_writer[**P, T](
+    step: Callable[Concatenate[Ledger, P], T],
+) -> Callable[Concatenate[Ledger, P], T]:
+    """Hold the ledger for the whole step, so that two processes cannot fill one slot."""
+
+    @wraps(step)
+    def held(self: Ledger, /, *args: P.args, **kwargs: P.kwargs) -> T:
+        with self._lock():
+            return step(self, *args, **kwargs)
+
+    return held
+
+
+def _write_new(path: Path, data: bytes, made: list[Path] | None = None) -> None:
+    """Create ``path`` whole and on the disk, or not at all. Never replaces a file.
+
+    The flush is inside the ``try`` because a full disk is often reported only then.
+    """
+    with path.open("xb") as f:
+        try:
+            if made is not None:
+                made.append(path)
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        except BaseException:
+            path.unlink()
+            raise
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,9 +158,17 @@ def grid_bytes(grid: ForecastGrid, times: IssueTimes, uniform_share: float) -> b
 
 def _refuse_unfit(plan: Plan, clock: datetime) -> None:
     """Refuse a plan that would only fail years later, or could never be checked."""
-    if plan.mode not in ("prospective", "dry-run"):
+    if plan.mode not in v.MODES:
         msg = "mode is 'prospective' or 'dry-run'"
         raise RefusedError(msg)
+    ids = [r.region.id for r in plan.regions]
+    if len(set(ids)) != len(ids):
+        msg = "a region is given twice"
+        raise RefusedError(msg)
+    for name in (*plan.models, *(c.id for c in plan.claims), *ids):
+        if SAFE_NAME.fullmatch(name) is None:
+            msg = f"{name!r} is not a plain name: use letters, digits, '.', '_' and '-'"
+            raise RefusedError(msg)
     if plan.mode == "prospective":
         if clock > plan.t0 - timedelta(days=v.TERMS["min_notice_days"]):
             msg = f"register at least {v.TERMS['min_notice_days']} days before the first window"
@@ -171,11 +216,35 @@ def _covers(plan: Plan, c: Claim) -> None:
 
 
 class Ledger:
-    """One directory holding one chain. ``clock`` is always passed in and proves nothing."""
+    """One directory holding one chain. ``clock`` is always passed in and proves nothing.
+
+    One writer at a time: each step locks the directory and is refused while another process, or
+    another ``Ledger``, holds it. The lock ends with the process and works on one machine only.
+    """
 
     def __init__(self, root: Path) -> None:
         self.root = root
         self._stored: list[Path] = []
+        self._held = False
+
+    @contextmanager
+    def _lock(self) -> Iterator[None]:
+        if self._held:  # a step within a step
+            yield
+            return
+        self.root.mkdir(parents=True, exist_ok=True)
+        handle = os.open(self.root, os.O_RDONLY)
+        try:
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                msg = f"another writer holds {self.root}; nothing was written"
+                raise RefusedError(msg) from exc
+            self._held = True
+            yield
+        finally:
+            self._held = False
+            os.close(handle)
 
     # ----------------------------------------------------------------- the chain
     def entries(self) -> list[v.Entry]:
@@ -185,6 +254,7 @@ class Ledger:
             raise RefusedError(msg)
         return entries
 
+    @_one_writer
     def append(self, kind: str, body: Mapping[str, Any], clock: datetime) -> v.Entry:
         before = self.entries()
         seq = len(before) + 1
@@ -201,26 +271,36 @@ class Ledger:
         path = self.root / "chain" / f"{seq:06d}.json"
         path.parent.mkdir(parents=True, exist_ok=True)
         raw = v.canonical(doc)
-        with path.open("xb") as f:
-            try:
-                f.write(raw)
-            except BaseException:  # half an entry would break the chain
-                path.unlink()
-                raise
+        _write_new(path, raw)  # half an entry would break the chain
         return v.Entry(seq, kind, json.loads(raw)["body"], v.sha256(raw), path)
 
     def put(self, rel: str, data: bytes) -> dict[str, Any]:
-        """Store a payload compressed; the recorded hash is of the uncompressed bytes."""
-        path = self.root / "payloads" / f"{rel}.gz"
-        self._stored.append(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(gzip.compress(data, compresslevel=9, mtime=0))
+        """Store a payload compressed; the recorded hash is of the uncompressed bytes.
+
+        It is always a new file in a real directory of this ledger.
+        """
+        parts = rel.split("/")
+        if len(data) > v.MAX_PAYLOAD or not all(_PART.fullmatch(p) for p in parts):
+            msg = f"{rel!r} cannot be a payload: its name is not plain or it is too large"
+            raise RefusedError(msg)
+        path = self.root / "payloads"
+        for part in (*parts[:-1], f"{parts[-1]}.gz"):
+            if path.is_symlink():
+                msg = f"{path} is a symbolic link; a ledger holds its own files"
+                raise RefusedError(msg)
+            path.mkdir(parents=True, exist_ok=True)
+            path /= part
+        try:
+            _write_new(path, gzip.compress(data, compresslevel=9, mtime=0), self._stored)
+        except FileExistsError as exc:
+            msg = f"{path} exists already; infra/ledger/README.md says when it may be deleted"
+            raise RefusedError(msg) from exc
         rel_path = str(path.relative_to(self.root))
         return {"bytes": len(data), "path": rel_path, "sha256": v.sha256(data)}
 
     @contextmanager
     def _all_or_nothing(self) -> Iterator[None]:
-        """If the step fails or is interrupted, remove the payloads that no entry came to name.
+        """If the step fails or is interrupted, remove the payloads that it made and nothing names.
 
         A process that is killed outright cannot do this; ``infra/ledger/README.md`` says how to
         recover then.
@@ -229,9 +309,14 @@ class Ledger:
         try:
             yield
         except BaseException:
-            chain = b"".join(p.read_bytes() for p in v.chain_files(self.root))
+            entries, broken = v.read_chain(self.root)
+            named = {str(ref["path"]) for e in entries for ref in v.payload_refs(e.body)}
+            if broken and v.chain_files(
+                self.root
+            ):  # what it names cannot be known, so nothing is removed
+                raise
             for path in self._stored:
-                if str(path.relative_to(self.root)).encode() not in chain:
+                if str(path.relative_to(self.root)) not in named:
                     path.unlink(missing_ok=True)
             raise
 
@@ -257,6 +342,7 @@ class Ledger:
         return self._of("issue", int(self.registration()["cohort"]))
 
     # ----------------------------------------------------------------- register
+    @_one_writer
     def register(self, plan: Plan, clock: datetime) -> v.Entry:
         """Fix everything before the first window. One error budget covers the whole ledger."""
         earlier = [e for e in self.entries() if e.kind == "registration"]
@@ -323,7 +409,8 @@ class Ledger:
             }
         rule = Path(v.__file__).read_bytes()
         copy = self.root / v.rule_file(cohort)
-        copy.write_bytes(rule)
+        copy.unlink(missing_ok=True)  # left by an interrupted attempt; the cohort is not registered
+        _write_new(copy, rule)
         body = {
             **v.TERMS, "claims": claims, "code_commit": plan.code_commit, "cohort": cohort,
             "container_digest": plan.container_digest, "mode": plan.mode,
@@ -348,6 +435,7 @@ class Ledger:
     def _closed(self, cohort: int) -> bool:
         return any(e.kind == "closure" and e.body["cohort"] == cohort for e in self.entries())
 
+    @_one_writer
     def record_gaps(
         self, clock: datetime, reason: str = "not known", *, cohort: int | None = None
     ) -> list[int]:
@@ -397,6 +485,7 @@ class Ledger:
             raise ValueError(msg)
         return grid_bytes(grid, times, float(reg["uniform_share"]))
 
+    @_one_writer
     def issue(
         self,
         snapshots: Mapping[str, Snapshot],
@@ -480,6 +569,7 @@ class Ledger:
             )
         return {k: (0.0 if d <= tolerance else d) for k, d in out.items()}
 
+    @_one_writer
     def score(
         self, slot: int, catalogs: Mapping[str, Snapshot], clock: datetime, *, check: bool = True,
         cohort: int | None = None,
@@ -505,6 +595,10 @@ class Ledger:
         if slot != len(done):
             msg = f"slots are scored in order; slot {len(done)} is next"
             raise RefusedError(msg)
+        for r, x in catalogs.items():
+            if twice := v.repeated(str(f.get("id")) for f in json.loads(x.raw)["features"]):
+                msg = f"the scoring catalogue of {r} holds {twice[:5]} more than once"
+                raise RefusedError(msg)
         for r, x in catalogs.items() if reg["mode"] == "prospective" else ():
             rows = len(json.loads(x.raw)["features"])
             if gaps := v.query_gaps(x.query, reg["regions"][r], s, rows):
@@ -532,6 +626,7 @@ class Ledger:
             }  # fmt: skip
             return self.append("score", body, clock)
 
+    @_one_writer
     def close(self, reason: str, clock: datetime) -> v.Entry:
         """Stop issuing for good. The slots left are losses if the cohort is scored to its end.
 

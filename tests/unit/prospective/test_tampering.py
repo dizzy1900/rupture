@@ -469,12 +469,12 @@ def test_handover_after_the_last_forecast_is_not_an_abandonment(finished, raw):
     assert rep.cohorts[0].claims[0].verdict.endswith("running")
     page = v.render(rep)
     assert "Wins are not shown" in page
-    assert "against broad" not in page, "a look before the registered one"
+    assert "against `broad`" not in page, "a look before the registered one"
     for s in v.calendar(led.registration(1))[3:]:
         led.score(s.index, scoring(raw, s), LATE, cohort=1)
     done = check(finished).cohorts[0].claims[0]
     assert done.verdict.endswith(": not supported")
-    assert "against broad" in v.render(check(finished))
+    assert "against `broad`" in v.render(check(finished))
 
 
 def test_cohort_replaced_before_its_last_forecast_is_abandoned(raw, tmp_path):

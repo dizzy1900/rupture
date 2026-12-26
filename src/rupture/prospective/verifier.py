@@ -83,6 +83,9 @@ TERMS: dict[str, float] = {
 # hold its own hash, so this one is recognised by comparing itself with the registration.
 EARLIER_RULES: dict[str, str] = {}
 CLOCK_SKEW = timedelta(minutes=5)  # between the operator's clock and the authority's
+MAX_PAYLOAD = 1 << 28  # bytes after decompression; a small file can unpack to any size
+MAX_LATTICE = 1_000_000  # cells in a region's bounding box
+MODES = ("prospective", "dry-run")
 
 # Slot statuses. Only the first two count towards a claim; the second exists only in a dry run.
 ON_TIME = "on_time"
@@ -117,6 +120,15 @@ def canonical(obj: Any) -> bytes:
     return text.encode("utf-8")
 
 
+def load_json(data: str | bytes) -> Any:
+    """``json.loads``, with an error like any other for a document nested too deeply to read."""
+    try:
+        return json.loads(data)
+    except RecursionError as exc:
+        msg = "it is nested too deeply"
+        raise LedgerError(msg) from exc
+
+
 def when(text: str) -> datetime:
     """An ISO 8601 time with its zone. ``Z`` is spelled out because Python 3.9 does not know it."""
     t = datetime.fromisoformat(text[:-1] + "+00:00" if text[-1:] in ("Z", "z") else text)
@@ -132,15 +144,21 @@ def iso(t: datetime) -> str:
 
 def read_payload(root: Path, ref: Mapping[str, Any]) -> bytes:
     """Decompress a payload and refuse it unless it hashes to what the chain recorded."""
-    path = (root / str(ref["path"])).resolve()
-    if not path.is_relative_to(root.resolve()):
-        msg = f"payload path leaves the ledger: {ref['path']}"
-        raise LedgerError(msg)
     try:
-        data = gzip.decompress(path.read_bytes())
+        path = (root / str(ref["path"])).resolve()
+        inside = path.is_relative_to(root.resolve())
+        if inside:
+            with gzip.open(path) as f:
+                data = f.read(MAX_PAYLOAD + 1)
     except (OSError, EOFError, ValueError, zlib.error) as exc:
         msg = f"payload {ref['path']} cannot be read: {exc}"
         raise LedgerError(msg) from exc
+    if not inside:
+        msg = f"payload path leaves the ledger: {ref['path']}"
+        raise LedgerError(msg)
+    if len(data) > MAX_PAYLOAD:
+        msg = f"payload {ref['path']} unpacks to more than {MAX_PAYLOAD} bytes"
+        raise LedgerError(msg)
     if sha256(data) != ref["sha256"]:
         msg = f"payload {ref['path']} does not match the sha256 in the chain"
         raise LedgerError(msg)
@@ -169,9 +187,9 @@ def read_chain(root: Path) -> tuple[list[Entry], list[str]]:
     for i, path in enumerate(chain_files(root), start=1):
         raw = path.read_bytes()
         try:
-            doc = json.loads(raw)
+            doc = load_json(raw)
             unchanged = canonical(doc) == raw
-        except ValueError as exc:
+        except (ValueError, RecursionError) as exc:
             problems.append(f"{path.name}: not JSON ({exc})")
             break
         if not isinstance(doc, dict) or not isinstance(doc.get("body"), dict):
@@ -195,6 +213,21 @@ def read_chain(root: Path) -> tuple[list[Entry], list[str]]:
     if not entries:
         problems.append("the ledger has no entries")
     return entries, problems
+
+
+def payload_refs(body: Any) -> list[Mapping[str, Any]]:
+    """Every payload that the body of an entry names, wherever it stands in it."""
+    out, todo = [], [body]
+    while todo:
+        node = todo.pop()
+        if isinstance(node, Mapping):
+            if "sha256" in node and "path" in node:
+                out.append(node)
+            else:
+                todo += node.values()
+        elif isinstance(node, list):
+            todo += node
+    return out
 
 
 def rule_file(cohort: int) -> str:
@@ -264,9 +297,8 @@ def certificate_facts(path: Path, openssl: str | None = None) -> str:
     if exe is not None:
         cmd = [exe, "x509", "-in", str(path), "-noout", "-subject", "-enddate"]
         text = subprocess.run(cmd, capture_output=True, text=True, check=False).stdout
-    return (
-        f"sha256 `{sha256(path.read_bytes())}` ({'; '.join(text.split(chr(10))[:2]) or 'unread'})"
-    )
+    facts = "; ".join(text.split("\n")[:2])
+    return f"sha256 `{sha256(path.read_bytes())}` ({code(facts) if facts else 'unread'})"
 
 
 def read_public_log(path: Path) -> list[tuple[str, datetime]]:
@@ -291,7 +323,7 @@ def read_public_log(path: Path) -> list[tuple[str, datetime]]:
     for i, line in enumerate(lines, start=1):
         if line.strip():
             try:
-                row = json.loads(line)
+                row = load_json(line)
                 digest, t = str(row["digest"]), log_time(row["logged_at"])
             except (LookupError, TypeError, ValueError, ArithmeticError, OSError) as exc:
                 msg = f"line {i} of the listing cannot be read: {type(exc).__name__}: {exc}"
@@ -340,7 +372,7 @@ def parse_grid(data: bytes) -> Grid:
     is the total times the share.
     """
     lines = data.decode("utf-8").splitlines()
-    header = json.loads(lines[0])
+    header = load_json(lines[0])
     if header.get("notice") != NOTICE:
         msg = "a forecast grid lacks the research-only notice"
         raise LedgerError(msg)
@@ -355,12 +387,82 @@ def parse_grid(data: bytes) -> Grid:
         if len(v) != width + 2:
             msg = "a forecast grid row has the wrong number of columns"
             raise LedgerError(msg)
-        if not all(math.isfinite(x) and x > 0.0 for x in (*v[2:], *(shares or ()))):
+        row = tuple(v[2] * x for x in shares) if shares else tuple(v[2:])
+        if not all(math.isfinite(x) and x > 0.0 for x in (*v[2:], *(shares or ()), *row)):
             msg = "a forecast grid holds a zero, negative or non-finite rate"
             raise LedgerError(msg)
         cells.append((v[0], v[1]))
-        rates.append(tuple(v[2] * x for x in shares) if shares else tuple(v[2:]))
+        rates.append(row)
     return Grid(header, tuple(cells), tuple(rates))
+
+
+def side(x: float, y: float, ring: Sequence[Sequence[float]]) -> int:
+    """1 when a point is inside a polygon, -1 outside, 0 within a millionth of a degree of it."""
+    odd = False
+    for (x1, y1), (x2, y2) in zip(ring, [*ring[1:], ring[0]]):  # noqa: B905 - Python 3.9
+        dx, dy = x2 - x1, y2 - y1
+        long = dx * dx + dy * dy
+        s = 0.0 if long == 0 else min(1.0, max(0.0, ((x - x1) * dx + (y - y1) * dy) / long))
+        if math.hypot(x - x1 - s * dx, y - y1 - s * dy) < 1e-6:
+            return 0
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * dx / dy:
+            odd = not odd
+    return 1 if odd else -1
+
+
+def lattice_faults(spec: Mapping[str, Any], cells: Sequence[tuple[float, float]]) -> list[str]:
+    """How the registered cells and magnitude bins differ from those the region itself defines.
+
+    The region's polygon, cell size and magnitudes fix the grid: every cell whose centre is in the
+    polygon, once, and nothing else; bins of one width from the threshold to the top. On any other
+    grid a forecast could win by where it puts its total instead of by where the earthquakes are.
+    """
+    region = spec["region"]
+    same = {
+        "cell_size_deg": "cell_size_deg", "depth_max_km": "depth_max_km",
+        "depth_min_km": "depth_min_km", "magnitude_policy": "magnitude_policy",
+        "magnitude_width": "magnitude_bin_width",
+    }  # fmt: skip
+    out = [f"{k} is not the region's own" for k, own in same.items() if spec[k] != region[own]]
+    edges, width, first = (
+        spec["magnitude_edges"],
+        spec["magnitude_width"],
+        region["target_min_magnitude"],
+    )
+    if not (
+        width > 0
+        and edges
+        and all(abs(m - first - j * width) < 1e-6 for j, m in enumerate(edges))
+        and edges[-1] - 1e-6 <= region["magnitude_max"] < edges[-1] + width + 1e-6
+    ):
+        out.append("the magnitude bins do not run in equal steps from the threshold to the top")
+    dh, ring = spec["cell_size_deg"], region["polygon"]
+    if not dh > 0:
+        return [*out, "the cell size is not positive"]
+    (w, e), (s, n) = ((min(c), max(c)) for c in zip(*ring))  # noqa: B905 - Python 3.9
+    lon0, lat0 = (math.floor(c / dh + 1e-9) * dh for c in (w, s))
+    nx, ny = math.ceil((e - lon0) / dh - 1e-9), math.ceil((n - lat0) / dh - 1e-9)
+    if nx * ny > MAX_LATTICE:
+        return [*out, f"the region has more than {MAX_LATTICE} cells"]
+    keys = [(round((x - lon0) / dh), round((y - lat0) / dh)) for x, y in cells]
+    have = set(keys)
+    if len(have) != len(keys):
+        out.append(f"{len(keys) - len(have)} cells are listed twice")
+    if any(
+        max(abs(x - lon0 - i * dh), abs(y - lat0 - j * dh)) > 2e-6
+        for (x, y), (i, j) in zip(cells, keys)  # noqa: B905 - Python 3.9
+    ):
+        out.append("some cells are not on the region's lattice")
+    where = {
+        (i, j): side(lon0 + (i + 0.5) * dh, lat0 + (j + 0.5) * dh, ring)
+        for i in range(nx)
+        for j in range(ny)
+    }
+    if extra := sum(where.get(k, -1) < 0 for k in have):
+        out.append(f"{extra} cells are outside the region")
+    if gone := sum(at > 0 and k not in have for k, at in where.items()):
+        out.append(f"{gone} cells of the region are missing")
+    return out
 
 
 def temper(grid: Grid, power: float) -> Grid:
@@ -409,7 +511,7 @@ def moment_magnitude(value: float, scale: str | None, policy: str) -> float | No
 def parse_comcat(data: bytes, region: Mapping[str, Any]) -> list[Quake]:
     """Earthquakes in a raw ComCat GeoJSON file, by the registered magnitude and depth rule."""
     out = []
-    for feat in json.loads(data)["features"]:
+    for feat in load_json(data)["features"]:
         p, c = feat["properties"], (feat.get("geometry") or {}).get("coordinates") or []
         if p.get("type") != "earthquake" or p.get("status") == "deleted":
             continue
@@ -423,6 +525,12 @@ def parse_comcat(data: bytes, region: Mapping[str, Any]) -> list[Quake]:
             t = datetime(1970, 1, 1, tzinfo=UTC) + timedelta(milliseconds=int(p["time"]))
             out.append(Quake(str(feat["id"]), t, float(c[0]), float(c[1]), mw))
     return sorted(out, key=lambda q: (q.time, q.id))
+
+
+def repeated(ids: Iterable[str]) -> list[str]:
+    """Ids given more than once. One event listed fifty times would weigh fifty times as much."""
+    seen: set[str] = set()
+    return sorted({x for x in ids if x in seen or seen.add(x)})  # type: ignore[func-returns-value]
 
 
 def read_catalog(path: Path) -> bytes:
@@ -673,7 +781,7 @@ class Verifier:
         self.rule_problems: list[str] = []
         self.notes: list[str] = []
         self.entries: list[Entry] = []
-        self._grids: dict[str, Grid | None] = {}
+        self._grids: dict[tuple[str, str, int, str, int], Grid | None] = {}
         self._own: dict[tuple[int, str], list[Quake]] = {}
 
     # ----------------------------------------------------------------- top level
@@ -688,6 +796,7 @@ class Verifier:
             else:
                 self._check_all_payloads()
                 self._check_disclosure()
+                self._check_order(regs)
                 for e in regs:
                     try:
                         cohorts.append(self._cohort(e, len(regs)))
@@ -697,6 +806,7 @@ class Verifier:
                         ValueError,
                         AttributeError,
                         ArithmeticError,
+                        RecursionError,
                     ) as exc:
                         self.problems.append(
                             f"cohort {e.body['cohort']} cannot be read: {type(exc).__name__}: {exc}"
@@ -712,10 +822,19 @@ class Verifier:
                 "No independent public-log listing was given, so publication before the window "
                 "and uniqueness are NOT CHECKED."
             )
-        if not self.own_catalogs:
+        used: set[str] = set()
+        for e in regs:
+            used |= set(e.body.get("regions") or ())
+        if not used & set(self.own_catalogs):
             self.notes.append(
                 "No scoring catalogue of your own was given, so the earthquakes behind every "
                 "score are THE OPERATOR'S WORD."
+            )
+        elif lacking := sorted(used - set(self.own_catalogs)):
+            self.notes.append(
+                "In some regions the earthquakes are THE OPERATOR'S WORD, and no claim that counts "
+                "them was judged on yours, because no scoring catalogue of your own was given for: "
+                f"{', '.join(lacking)}."
             )
         return Report(
             len(self.entries), head, self.problems, self.notes, cohorts,
@@ -728,16 +847,16 @@ class Verifier:
         for e in regs:
             reg = e.body
             k = f"Cohort {reg['cohort']}"
-            out.append(f"{k} registered rule: sha256 `{reg.get('verifier_sha256')}`.")
+            out.append(f"{k} registered rule: sha256 {code(reg.get('verifier_sha256'))}.")
             if reg["mode"] == "dry-run":
                 continue
             ca = self.tsa_ca or self.root / "witness" / "tsa-ca.pem"
             whose = "you supplied" if self.tsa_ca else "THE OPERATOR SUPPLIED; fetch your own"
             out.append(
-                f"{k} timestamp authority, chosen by the operator: {reg.get('tsa_url')}. "
+                f"{k} timestamp authority, chosen by the operator: {code(reg.get('tsa_url'))}. "
                 f"Certificate {whose}: {certificate_facts(ca, self.openssl)}."
             )
-            out.append(f"{k} public-log identity to list: `{reg.get('public_log_identity')}`.")
+            out.append(f"{k} public-log identity to list: {code(reg.get('public_log_identity'))}.")
         return out
 
     def _check_disclosure(self) -> None:
@@ -747,26 +866,27 @@ class Verifier:
             if d not in known:
                 self.problems.append(f"the public log holds {d} ({iso(t)}), absent from the chain")
 
+    def _check_order(self, regs: Sequence[Entry]) -> None:
+        """Each entry follows its cohort's registration, and no forecast follows a closure."""
+        closed: set[int] = set()
+        for e in self.entries:
+            c = e.body["cohort"]
+            if type(c) is not int or not 1 <= c <= len(regs) or e.seq < regs[c - 1].seq:
+                self.problems.append(f"entry {e.seq}: no cohort {c} was registered before it")
+            elif e.kind == "closure":
+                closed.add(c)
+            elif e.kind == "issue" and c in closed:
+                self.problems.append(f"entry {e.seq}: a forecast after cohort {c} was closed")
+
     def _check_all_payloads(self) -> None:
         listed: set[str] = set()
-
-        def walk(node: Any) -> None:
-            if isinstance(node, Mapping):
-                if "sha256" in node and "path" in node:
-                    listed.add(str(node["path"]))
-                    try:
-                        read_payload(self.root, node)
-                    except LedgerError as exc:
-                        self.problems.append(str(exc))
-                else:
-                    for v in node.values():
-                        walk(v)
-            elif isinstance(node, list):
-                for v in node:
-                    walk(v)
-
         for e in self.entries:
-            walk(e.body)
+            for ref in payload_refs(e.body):
+                listed.add(str(ref["path"]))
+                try:
+                    read_payload(self.root, ref)
+                except LedgerError as exc:
+                    self.problems.append(str(exc))
         on_disk = {str(p.relative_to(self.root)) for p in (self.root / "payloads").rglob("*.gz")}
         for extra in sorted(on_disk - listed):
             self.problems.append(f"payload {extra} is in the directory but not in the chain")
@@ -849,8 +969,9 @@ class Verifier:
             return CohortReport(cohort, reg["mode"], None, None, {}, [], {}, set(), blank)
         self._check_registration(cohort, reg)
         for x in mine:
-            if "slot" in x.body and not 0 <= int(x.body["slot"]) < len(slots):
-                self.problems.append(f"entry {x.seq}: cohort {cohort} has no slot {x.body['slot']}")
+            k = x.body.get("slot", 0)
+            if type(k) is not int or not 0 <= k < len(slots):
+                self.problems.append(f"entry {x.seq}: cohort {cohort} has no slot {k}")
         statuses: dict[int, tuple[str, str]] = {}
         gaps = {int(x.body["slot"]): str(x.body["reason"]) for x in mine if x.kind == "gap"}
         for s in slots:
@@ -926,7 +1047,7 @@ class Verifier:
             due = slots[k].end + timedelta(days=int(reg["score_lag_days"]))
             limit = due + timedelta(days=int(reg["score_grace_days"]))
             for r, cat in x.body["catalogs"].items():
-                rows = len(json.loads(read_payload(self.root, cat))["features"])
+                rows = len(load_json(read_payload(self.root, cat))["features"])
                 for gap in query_gaps(str(cat["query"]), reg["regions"][r], slots[k], rows):
                     self.problems.append(f"slot {k} {r}: the scoring query is unfit: {gap}")
             sealed, why = self._witness(x, reg)
@@ -993,6 +1114,8 @@ class Verifier:
         for k, x in TERMS.items():
             if reg.get(k) != x:
                 self.problems.append(f"cohort {cohort}: {k} is {reg.get(k)}, but the rule says {x}")
+        if reg["mode"] not in MODES:
+            self.problems.append(f"cohort {cohort}: there is no mode {reg['mode']}")
         spent = [c["alpha"] for c in reg["claims"]]
         share = cohort_alpha(cohort, TERMS["alpha_total"])
         if not all(a > 0 for a in spent) or math.fsum(spent) > share * (1 + 1e-9):
@@ -1001,6 +1124,11 @@ class Verifier:
             if m["type"] == "tempered" and reg["models"][m["base"]]["type"] == "tempered":
                 self.problems.append(f"cohort {cohort}: {name} tempers a tempered model")
         ground = {r: (self._cells(r, x), x["cell_size_deg"]) for r, x in reg["regions"].items()}
+        for r, x in reg["regions"].items():
+            if x["region"]["id"] != r:
+                self.problems.append(f"cohort {cohort}: region {r} is another region's record")
+            for fault in lattice_faults(x, ground[r][0]):
+                self.problems.append(f"cohort {cohort}: region {r}: {fault}")
         for c in reg["claims"]:
             if c["wins_needed"] != wins_needed(c["n_units"], c["alpha"]):
                 self.problems.append(f"cohort {cohort}: claim {c['id']} states a wrong win count")
@@ -1018,7 +1146,8 @@ class Verifier:
     def grid(
         self, ref: Mapping[str, Any], region: str, reg: Mapping[str, Any], s: Slot
     ) -> Grid | None:
-        key = str(ref["path"])
+        name = str(ref["path"])
+        key = (name, str(ref["sha256"]), int(reg["cohort"]), region, s.index)
         if key not in self._grids:
             while len(self._grids) >= 6:  # a national grid is large; keep only the current few
                 self._grids.pop(next(iter(self._grids)))
@@ -1028,14 +1157,16 @@ class Verifier:
                 want = {
                     "region": region, "window_start": iso(s.start), "window_end": iso(s.end),
                     "magnitude_edges": reg["regions"][region]["magnitude_edges"],
+                    "magnitude_width": reg["regions"][region]["magnitude_width"],
+                    "cell_size_deg": reg["regions"][region]["cell_size_deg"],
                 }  # fmt: skip
                 bad = [k for k, v in want.items() if g.header.get(k) != v]
                 if bad or cells_sha256(g.cells) != reg["regions"][region]["cells_sha256"]:
-                    msg = f"grid {key} is not on the registered grid ({', '.join(bad) or 'cells'})"
+                    msg = f"grid {name} is not on the registered grid ({', '.join(bad) or 'cells'})"
                     raise LedgerError(msg)
                 self._grids[key] = g
             except (LedgerError, ValueError, KeyError, IndexError) as exc:
-                self.problems.append(f"{key}: {exc}")
+                self.problems.append(f"{name}: {exc}")
         return self._grids[key]
 
     def _model_grid(self, model: str, region: str, s: Slot, c: Cohort) -> Grid | None:
@@ -1111,7 +1242,13 @@ class Verifier:
                     {q.id: q for f in files for q in f}.values(), key=lambda q: (q.time, q.id)
                 )
             return targets(self._own[key], cells, spec, s)
-        return targets(parse_comcat(read_payload(self.root, cat), spec), cells, spec, s)
+        sealed = parse_comcat(read_payload(self.root, cat), spec)
+        if twice := repeated(q.id for q in sealed):
+            self.problems.append(
+                f"slot {s.index} {region}: the scoring catalogue holds {', '.join(twice[:5])} more "
+                "than once"
+            )
+        return targets(sealed, cells, spec, s)
 
     def _unit(
         self, claim: Mapping[str, Any], region: str, s: Slot, c: Cohort, *, own: bool
@@ -1135,7 +1272,8 @@ class Verifier:
                 means[r] = got.allocation / got.n
                 joint = got.joint if r == claim["reference"] else joint
             models = c.reg["models"]
-            used = {models[m].get("base", m) for m in (claim["model"], *rivals)}
+            used = {claim["model"], *rivals}
+            used |= {models[m]["base"] for m in used if models[m]["type"] == "tempered"}
             if used & {
                 x.split("/", 1)[1]
                 for x in c.scores[s.index].body["not_reproduced"]
@@ -1169,6 +1307,22 @@ class Verifier:
 
 
 # --------------------------------------------------------------------------- printing
+def one_line(text: object, limit: int = 500) -> str:
+    """Any text on one line, without control, direction-changing or other invisible characters."""
+    line = "".join(c if c.isprintable() else " " for c in str(text)[: limit + 1])
+    return line if len(line) <= limit else line[:limit] + " [cut]"
+
+
+def plain(text: object) -> str:
+    """Words that may be the operator's, printed as words: no heading, table cell, HTML or emphasis."""
+    return re.sub(r"([\\`*_\[\]<>|~#&!])", r"\\\1", one_line(text))
+
+
+def code(text: object) -> str:
+    """A name in a code span, so that it is seen where the operator's text begins and ends."""
+    return f"`{one_line(text).replace('`', chr(39))}`"
+
+
 def render(rep: Report) -> str:
     """The status page. Generated from the files and the calendar, never from run logs."""
     out = [f"# Forecast ledger status\n\n**{NOTICE}**\n"]
@@ -1177,22 +1331,22 @@ def render(rep: Report) -> str:
     out.append("")
     if rep.problems:
         out.append("**INTEGRITY FAILED.**\n")
-        out += [f"- {p}" for p in rep.problems]
+        out += [f"- {plain(p)}" for p in rep.problems]
     else:
         out.append(
             "Integrity: the files agree with each other. That alone does not show when they were "
             "written or that the catalogues are genuine."
         )
-    out += [f"- {n}" for n in rep.notes]
+    out += [f"- {plain(n)}" for n in rep.notes]
     for c in rep.cohorts:
-        out.append(f"\n## Cohort {c.cohort} ({c.mode})\n")
+        out.append(f"\n## Cohort {c.cohort} ({code(c.mode)})\n")
         if c.mode == "dry-run":
             out.append("**DRY RUN on past data. Nothing here was forecast in advance.**\n")
         out.append(
             f"Terms, fixed by the rule: {', '.join(f'{k} {x:g}' for k, x in TERMS.items())}.\n"
         )
         if c.closed:
-            out.append(f"**Stopped by the operator: {c.closed}**\n")
+            out.append(f"**Stopped by the operator, who says:** {plain(c.closed)}\n")
         tally: dict[str, int] = {}
         for status, _ in c.statuses.values():
             tally[status] = tally.get(status, 0) + 1
@@ -1206,16 +1360,16 @@ def render(rep: Report) -> str:
                 else why
             )
             done = "yes" if s.index in c.scored else "no"
-            out.append(f"| {s.index} | {s.start:%Y-%m-%d} | {status} | {done} | {why} |")
+            out.append(f"| {s.index} | {s.start:%Y-%m-%d} | {status} | {done} | {plain(why)} |")
         for cl in c.claims:
-            out.append(f"\n### Claim {cl.id}: {cl.verdict}\n")
+            out.append(f"\n### Claim {code(cl.id)}: {plain(cl.verdict)}\n")
             if "undecided" in cl.verdict:
                 out.append("**No result. This claim has not been tested to its registered end.**")
             out += _claim_lines(cl)
             if cl.on_own_catalog is not None:
                 mine = cl.on_own_catalog
                 same = "the same" if mine.verdict == cl.verdict else "**A DIFFERENT VERDICT**"
-                out.append(f"\nOn YOUR scoring catalogue: {mine.verdict} ({same}).\n")
+                out.append(f"\nOn YOUR scoring catalogue: {plain(mine.verdict)} ({same}).\n")
                 out += _claim_lines(mine)
     return "\n".join(out) + "\n"
 
@@ -1226,7 +1380,7 @@ def _claim_lines(cl: ClaimState) -> list[str]:
         return [*out, "Wins are not shown before the single registered look."]
     for r in cl.wins:
         out.append(
-            f"- against {r}: {cl.wins[r]} wins (needs {cl.needed_wins}), evidence "
+            f"- against {code(r)}: {cl.wins[r]} wins (needs {cl.needed_wins}), evidence "
             f"{cl.evidence[r]:+.2f} nats (needs {cl.needed_evidence:.2f}; "
             f"{cl.evidence_without_largest[r]:+.2f} without the busiest unit)"
         )
@@ -1284,6 +1438,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     rep = Verifier(
         args.ledger, public_log=log, tsa_ca=args.tsa_ca, own_catalogs=own, openssl=args.openssl
     ).run()
+    if hasattr(sys.stdout, "reconfigure"):  # a name that the terminal cannot show is no traceback
+        sys.stdout.reconfigure(errors="backslashreplace")
     sys.stdout.write(render(rep))
     return 1 if rep.problems else 0
 

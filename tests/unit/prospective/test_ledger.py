@@ -387,7 +387,7 @@ def test_restarting_does_not_refresh_the_error_budget(raw, tmp_path):
     assert a == pytest.approx(4 * b)
     rep = v.Verifier(tmp_path / "x").run()
     assert rep.problems == []
-    assert "Stopped by the operator: fell behind" in v.render(rep)
+    assert "Stopped by the operator, who says:** fell behind" in v.render(rep)
     assert sum(v.cohort_alpha(k, 0.05) for k in range(1, 5000)) < 0.05
 
 
