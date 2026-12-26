@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import itertools
 from typing import Any
 
 import numpy as np
@@ -10,6 +11,8 @@ import pytest
 
 from rupture.pipelines import recorded_event_checks as checks
 from rupture.pipelines import recorded_event_gate_diagnosis as diagnosis
+from rupture.pipelines import synthetic_magnitude_cap as cap
+from rupture.scoring.recorded_event.kernels import kappa
 from rupture.scoring.recorded_event.model import all_source_intensity
 from rupture.scoring.recorded_event.score import evaluate, source_kernel_mass
 from rupture.scoring.recorded_event.synthetic import SyntheticCatalogue, default_setup, simulate
@@ -157,3 +160,240 @@ def test_what_was_declared_before_the_runs() -> None:
     assert set(diagnosis.DECLARED) == {"ceiling", "ceiling-upper", "held-out", "beyond"}
     assert checks.HELD_OUT_TOLERANCE == 0.005
     assert checks.RECOVERY_MINIMUM == 0.5
+
+
+# --------------------------------------------------------------------- the particles' weights
+# A hidden two-state chain with known noise. Its probability is a short exact sum, so the two
+# estimates of the filter can be held to it, with many resamplings and no rare events.
+STAY, SAID, STEPS, FEW = 0.8, (0.8, 0.3), 8, 6
+
+
+def _heard_given(state: Any, heard: int) -> Any:
+    chance = np.where(np.asarray(state) == 1, SAID[1], SAID[0])
+    return chance if heard else 1.0 - chance
+
+
+def _chain_probability(heard: Any) -> float:
+    belief, total = np.array([0.5, 0.5]), 1.0
+    move = np.array([[STAY, 1.0 - STAY], [1.0 - STAY, STAY]])
+    for h in heard:
+        joint = (belief @ move) * _heard_given(np.arange(2), int(h))
+        total *= float(joint.sum())
+        belief = joint / joint.sum()
+    return total
+
+
+def _estimate(rng: Any, heard: Any, kept: Any) -> tuple[float, int]:
+    """The filter's probability of ``heard``; ``kept`` is the true chain, or None."""
+    weights = diagnosis._Weights(rng, FEW, reweight=True, keep_first=kept is not None)
+    state = rng.integers(0, 2, FEW)
+    if kept is not None:
+        state[0] = kept[0]
+    log_z, resampled = 0.0, 0
+    for step, h in enumerate(heard, start=1):
+        state = np.where(rng.random(FEW) < STAY, state, 1 - state)
+        if kept is not None:
+            state[0] = kept[step]
+        value, chosen = weights.average(np.log(_heard_given(state, int(h))))
+        log_z += value
+        if chosen is not None:
+            resampled += 1
+            state = state[chosen]
+    return float(np.exp(log_z)), resampled
+
+
+def _low_and_high(n: int) -> tuple[Any, Any, int]:
+    low, high, resampled = np.empty(n), np.empty(n), 0
+    for i in range(n):
+        rng = np.random.default_rng([20270101, i])
+        truth = [int(rng.integers(0, 2))]
+        for _ in range(STEPS):
+            truth.append(truth[-1] if rng.random() < STAY else 1 - truth[-1])
+        heard = [int(rng.random() < _heard_given(s, 1)) for s in truth[1:]]
+        exact = _chain_probability(heard)
+        a, k = _estimate(rng, heard, None)
+        b, m = _estimate(rng, heard, truth)
+        low[i], high[i], resampled = a / exact, exact / b, resampled + k + m
+    return low, high, resampled
+
+
+def test_the_two_estimates_bracket_a_probability_known_exactly() -> None:
+    """``E[low] = Z``, ``E[1 / high] = 1 / Z``, hence ``E[exp(log low - log high)] = 1``."""
+    low, high, resampled = _low_and_high(6000)
+    assert resampled > 6000
+    for ratio in (low, high, low * high):
+        error = ratio.std(ddof=1) / np.sqrt(ratio.size)
+        assert error < 0.02
+        assert abs(ratio.mean() - 1.0) < 3.5 * error
+    assert np.log(low).mean() < 0.0 < -np.log(high).mean()
+
+
+def test_copies_follow_the_weights_and_the_first_particle_can_be_pinned() -> None:
+    share = np.array([0.02, 0.9, 0.05, 0.03])
+    drawn = {True: np.zeros(4), False: np.zeros(4)}
+    for i in range(2000):
+        for pinned, count in list(drawn.items()):
+            weights = diagnosis._Weights(
+                np.random.default_rng([3, i]), 4, reweight=True, keep_first=pinned
+            )
+            value, chosen = weights.average(np.log(share))
+            assert value == pytest.approx(np.log(share.mean()))
+            assert chosen is not None
+            assert np.array_equal(weights.log_w, np.zeros(4))
+            if pinned:
+                assert chosen[0] == 0
+            drawn[pinned] = count + np.bincount(chosen[1:] if pinned else chosen, minlength=4)
+    for count in drawn.values():
+        assert count / count.sum() == pytest.approx(share, abs=0.02)
+
+
+@pytest.mark.parametrize("keep_truth", [False, True])
+def test_the_filter_makes_the_copies_its_weights_ask_for(
+    catalogue: SyntheticCatalogue, monkeypatch: pytest.MonkeyPatch, keep_truth: bool
+) -> None:
+    asked: list[Any] = []
+    made: list[Any] = []
+    average, picked = diagnosis._Weights.average, diagnosis._Hidden.picked
+
+    def ask(self: Any, increment: Any) -> Any:
+        assert self.keep_first is keep_truth
+        value, chosen = average(self, increment)
+        if chosen is not None:
+            asked.append(chosen)
+        return value, chosen
+
+    def make(self: Any, chosen: Any) -> Any:
+        made.append(chosen)
+        return picked(self, chosen)
+
+    monkeypatch.setattr(diagnosis._Weights, "average", ask)
+    monkeypatch.setattr(diagnosis._Hidden, "picked", make)
+    diagnosis.filtered_score(np.random.default_rng(2), catalogue, 20, keep_truth=keep_truth)
+    assert len(asked) > 3
+    assert len(made) == len(asked)
+    assert all(np.array_equal(a, m) for a, m in zip(asked, made, strict=True))
+
+
+def test_low_over_high_averages_one_on_drawn_catalogues() -> None:
+    """The same identity through the whole filter, on short SYNTHETIC catalogues.
+
+    Kernels are 30 km wide here. With the check's own narrow ones the average rests on the rare
+    particle that puts a missed parent beside its child, and no affordable sample shows it.
+    """
+    base = default_setup("hard")
+    wide = dataclasses.replace(
+        base.parameters,
+        log10_mu=-5.0,
+        log10_k0=1.5,
+        a=1.0,
+        log10_c=-1.0,
+        log10_d=3.0,
+        gamma=0.2,
+    )
+    setup = dataclasses.replace(
+        base,
+        parameters=wide,
+        curve=base.curve.model_copy(update={"offset": 1.0}),
+        auxiliary_days=1e-6,
+        end_days=6.0,
+    )
+    gap: list[float] = []
+    missed = index = 0
+    while len(gap) < 80:
+        rng = np.random.default_rng([20270102, index])
+        index += 1
+        cat = simulate(rng, setup)
+        bins = cat.bin_index[cat.recorded]
+        # Chosen by recorded rows alone, as the identity requires.
+        if not (4 <= bins.size <= 25 and 10 <= bins.max() <= 25):
+            continue
+        missed += int(np.sum(~cat.recorded))
+        low = diagnosis.filtered_score(rng, cat, 40)
+        gap.append(low - diagnosis.filtered_score(rng, cat, 40, keep_truth=True))
+    ratio = np.exp(np.asarray(gap))
+    error = ratio.std(ddof=1) / np.sqrt(ratio.size)
+    assert missed > 400
+    assert error < 0.1
+    assert abs(ratio.mean() - 1.0) < 3.5 * error
+
+
+# --------------------------------------------------------------------- summaries, by hand
+def _upper_rows(shares: list[float]) -> list[dict[str, float]]:
+    """Catalogues whose E0 loses 10, 20, 10, ... nats, the given shares of them recovered."""
+    return [
+        {
+            "E0": -100.0,
+            "all-source": -100.0 + (lost := 10.0 * (1 + i % 2)),
+            "best-from-above": -100.0 + share * lost,
+            "n_targets": 50.0,
+        }
+        for i, share in enumerate(shares)
+    ]
+
+
+def test_the_share_is_of_the_loss_against_the_all_source_model() -> None:
+    out = diagnosis.summarise_upper(_upper_rows([0.3] * 10))
+    assert out["share_of_E0_loss_recovered"]["value"] == pytest.approx(0.3)
+    assert out["share_of_E0_loss_recovered"]["interval_95"] == pytest.approx([0.3, 0.3])
+    assert out["gain_per_target_over_E0"]["value"] == pytest.approx(0.3 * 15.0 / 50.0)
+    assert out["gate_out_of_reach_of_any_forecaster_on_recorded_rows"] is True
+    assert out["catalogues_with_a_share_above_one_half"] == 0
+
+
+def test_the_verdict_reads_the_upper_end_of_the_interval() -> None:
+    """Share 0.4 with an interval that holds 0.5: the question stays open."""
+    out = diagnosis.summarise_upper(_upper_rows([0.0, 0.0, 0.8, 0.8] * 3))
+    low, high = out["share_of_E0_loss_recovered"]["interval_95"]
+    assert out["share_of_E0_loss_recovered"]["value"] == pytest.approx(0.4)
+    assert low < 0.4
+    assert high > 0.5
+    assert out["gate_out_of_reach_of_any_forecaster_on_recorded_rows"] is False
+    assert out["catalogues_with_a_share_above_one_half"] == 6
+
+
+def test_the_exact_standard_error_by_hand() -> None:
+    """Two catalogues, variances 9 and 16 and true totals 10 and 15: 5 / 25."""
+    blank = [0.0, 0.0, 0.0] * (len(diagnosis.MAGNITUDE_BANDS) - 1)
+    table = np.asarray([[10.0, *blank, 9.0], [15.0, *blank, 16.0]])
+    table[:, 1], table[:, 2], table[:, 3] = [1.0, 0.0], [0.0, 0.5], [4.0, 0.0]
+    out = diagnosis.summarise_beyond(table)
+    assert out["total"]["exact_standard_error"] == pytest.approx(5.0 / 25.0)
+    assert out["total"]["difference_over_truth"] == pytest.approx(1.0 / 25.0)
+    first = out["bands"]["bins 0 to 9"]
+    assert first["exact_standard_error"] == pytest.approx(2.0 / 25.0)
+    assert first["difference_over_truth"] == pytest.approx(0.5 / 25.0)
+    assert out["ratio"] == pytest.approx(1.04)
+
+
+def test_the_exact_variance_is_the_magnitude_laws_own() -> None:
+    """Each column of one catalogue against a sum written out event by event, bin by bin."""
+    index = 3
+    row = diagnosis.beyond_replicate(index, 1)
+    setup = cap.setup_for("beyond")
+    law, p = setup.law, setup.parameters
+    cat = simulate(np.random.default_rng([1, index]), setup)
+    size = kappa(p, np.arange(law.top_level + 1), law.delta_m)
+    pmf, weight = law.probabilities(), law.source_weight(p.alpha)
+    per_unit = cap.issued(p, setup, cat.days, cat.bin_index.astype(np.float64))
+    per_unit = per_unit / size[cat.bin_index]
+    edges = diagnosis.MAGNITUDE_BANDS
+    mean, variance = np.zeros(len(edges) - 1), np.zeros(len(edges) - 1)
+    total, n = 0.0, 0
+    for level, unit in zip(cat.level.tolist(), per_unit.tolist(), strict=True):
+        if level <= cap.JUDGED_SPLIT_BINS:
+            continue
+        n += 1
+        value = [
+            unit * size[k] * ((weight[level] if k >= level else 0.0) - 1.0) for k in range(pmf.size)
+        ]
+        for b, (lo, hi) in enumerate(itertools.pairwise(edges)):
+            inside = [v if lo <= k < hi else 0.0 for k, v in enumerate(value)]
+            m = sum(q * v for q, v in zip(pmf, inside, strict=True))
+            mean[b] += m
+            variance[b] += sum(q * (v - m) ** 2 for q, v in zip(pmf, inside, strict=True))
+        m = sum(q * v for q, v in zip(pmf, value, strict=True))
+        total += sum(q * (v - m) ** 2 for q, v in zip(pmf, value, strict=True))
+    assert n > 10
+    assert row[2:-1:3] == pytest.approx(mean, rel=1e-9)
+    assert row[3:-1:3] == pytest.approx(variance, rel=1e-9)
+    assert row[-1] == pytest.approx(total, rel=1e-9)

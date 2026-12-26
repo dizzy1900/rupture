@@ -328,6 +328,41 @@ def _made(
     return _Hidden(owner, days, lon, lat, bins, carried, np.zeros(days.size))
 
 
+class _Weights:
+    """The particles' weights, and the moment they are traded for copies.
+
+    ``keep_first`` pins particle 0: it is never replaced, and the others are drawn independently.
+    """
+
+    def __init__(
+        self, rng: np.random.Generator, particles: int, *, reweight: bool, keep_first: bool
+    ) -> None:
+        self.rng, self.particles = rng, particles
+        self.reweight, self.keep_first = reweight, keep_first
+        self.log_w: FloatArray = np.zeros(particles)
+
+    def average(self, log_increment: FloatArray) -> tuple[float, IntArray | None]:
+        """The log of the weighted mean of ``exp(log_increment)``, and its use as new weights.
+
+        Where few particles carry the weight, also which particle each one becomes a copy of. The
+        weights are then equal again."""
+        n = self.particles
+        base = self.log_w - np.logaddexp.reduce(self.log_w)
+        value = float(np.logaddexp.reduce(base + log_increment))
+        if not self.reweight:
+            return value, None
+        self.log_w = base + log_increment - value
+        w = np.exp(self.log_w)
+        if 1.0 / float(np.sum(w * w)) >= 0.5 * n:
+            return value, None
+        at = self.rng.random(n) if self.keep_first else (self.rng.random() + np.arange(n)) / n
+        chosen = np.minimum(np.searchsorted(np.cumsum(w), at), n - 1).astype(np.int64)
+        if self.keep_first:
+            chosen[0] = 0
+        self.log_w = np.zeros(n)
+        return value, chosen
+
+
 def filtered_score(  # noqa: PLR0915 - one recursion, in time order
     rng: np.random.Generator,
     cat: SyntheticCatalogue,
@@ -363,7 +398,6 @@ def filtered_score(  # noqa: PLR0915 - one recursion, in time order
     level_of = steps.level_before(edges[1:])
     event_at = {float(t): i for i, t in enumerate(r_t)}
     hidden = _Hidden.none()
-    log_w = np.zeros(particles)
     quiet = np.zeros(particles)
     score = 0.0
     truth = _Hidden.none()
@@ -380,25 +414,13 @@ def filtered_score(  # noqa: PLR0915 - one recursion, in time order
             np.zeros(row.size),
         )
 
+    weights = _Weights(rng, particles, reweight=reweight, keep_first=keep_truth)
+
     def average(log_increment: FloatArray) -> float:
-        """The weighted mean of ``exp(log_increment)``, and its use as new weights."""
-        nonlocal log_w, hidden
-        base = log_w - np.logaddexp.reduce(log_w)
-        value = float(np.logaddexp.reduce(base + log_increment))
-        if reweight:
-            log_w = base + log_increment - value
-            w = np.exp(log_w)
-            if 1.0 / float(np.sum(w * w)) < 0.5 * particles:
-                if keep_truth:
-                    at = rng.random(particles)
-                    at[0] = 0.0
-                else:
-                    at = (rng.random() + np.arange(particles)) / particles
-                chosen = np.minimum(np.searchsorted(np.cumsum(w), at), particles - 1)
-                if keep_truth:
-                    chosen[0] = 0
-                hidden = hidden.picked(chosen.astype(np.int64))
-                log_w = np.zeros(particles)
+        nonlocal hidden
+        value, chosen = weights.average(log_increment)
+        if chosen is not None:
+            hidden = hidden.picked(chosen)
         return value
 
     for s, e, level in zip(edges[:-1], edges[1:], level_of, strict=True):
@@ -697,6 +719,7 @@ def summarise_upper(rows: list[dict[str, float]]) -> dict[str, Any]:
     return {
         "catalogues": len(rows),
         "particles": UPPER_PARTICLES,
+        "catalogues_with_a_share_above_one_half": int(np.sum((lost > 0.0) & (won > 0.5 * lost))),
         "gain_per_target_over_E0": {**_ratio(won, n), "interval_95": _interval(won, n, rng)},
         "share_of_E0_loss_recovered": share,
         "gate_out_of_reach_of_any_forecaster_on_recorded_rows": bool(high < 0.5),
@@ -709,6 +732,7 @@ HELD_OUT_MODELS = ("E1-fitted", "E1-scales-only", "all-source-fitted", "E1-unfit
 def summarise_held_out(
     short: list[dict[str, float]], long: list[dict[str, float]]
 ) -> dict[str, Any]:
+    rng = np.random.default_rng(FILTER_SEED)
     out: dict[str, Any] = {}
     for name, rows in (("check_size", short), ("four_times_the_fitted_span", long)):
         n, true = _column(rows, "held_out_n"), _column(rows, "true")
@@ -718,6 +742,10 @@ def summarise_held_out(
             "over_count": {m: _ratio(_column(rows, m), n) for m in HELD_OUT_MODELS},
             "over_true_compensator": {
                 m: _ratio(_column(rows, m), true) for m in HELD_OUT_MODELS if m != "true"
+            },
+            "interval_95_of_E1_fitted": {
+                "over_count": _interval(_column(rows, "E1-fitted"), n, rng),
+                "over_true_compensator": _interval(_column(rows, "E1-fitted"), true, rng),
             },
             "fitted_values": {
                 key: {
@@ -845,6 +873,10 @@ def summarise(work: Path) -> dict[str, Any]:
     for key in ("beyond", "beyond-fresh"):
         if rows[key]:
             out[f"adr_0079_{key.replace('-', '_')}"] = summarise_beyond(np.asarray(rows[key]))
+    if rows["beyond"] and rows["beyond-fresh"]:
+        out["adr_0079_both_sets_pooled_not_declared"] = summarise_beyond(
+            np.asarray(rows["beyond"] + rows["beyond-fresh"])
+        )
     return out
 
 

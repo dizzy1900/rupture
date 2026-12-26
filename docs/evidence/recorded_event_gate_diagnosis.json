@@ -93,6 +93,53 @@
     },
     "verdict": "unresolved"
   },
+  "adr_0079_both_sets_pooled_not_declared": {
+    "bands": {
+      "bins 0 to 9": {
+        "difference_over_truth": 5.833866769593418e-05,
+        "exact_standard_error": 4.835154191196412e-05,
+        "expected_over_truth": -0.14273082974750748,
+        "observed_over_truth": -0.14267249107981153,
+        "sample_standard_error": 4.95707082803222e-05,
+        "z": 1.176877832086425
+      },
+      "bins 10 to 19": {
+        "difference_over_truth": -0.00018466079878244002,
+        "exact_standard_error": 0.00023362259773346966,
+        "expected_over_truth": -0.12790826653534415,
+        "observed_over_truth": -0.12809292733412658,
+        "sample_standard_error": 0.0002327444226660091,
+        "z": -0.7904235316872552
+      },
+      "bins 20 to 29": {
+        "difference_over_truth": -0.0017229496881730714,
+        "exact_standard_error": 0.0007589962884342525,
+        "expected_over_truth": -0.014306152427448914,
+        "observed_over_truth": -0.016029102115621988,
+        "sample_standard_error": 0.0007675124182921877,
+        "z": -2.244849265119192
+      },
+      "bins 30 to 44": {
+        "difference_over_truth": -0.015536500465955814,
+        "exact_standard_error": 0.01276814359936817,
+        "expected_over_truth": 0.28494524871030047,
+        "observed_over_truth": 0.26940874824434463,
+        "sample_standard_error": 0.009728210712370733,
+        "z": -1.2168174915204302
+      }
+    },
+    "biased": false,
+    "catalogues": 40000,
+    "ratio": 0.9826142277147846,
+    "standard_error": 0.01279378604307527,
+    "total": {
+      "difference_over_truth": -0.017385772285215463,
+      "exact_standard_error": 0.01279378604307527,
+      "sample_standard_error": 0.009722427662431294,
+      "z": -1.3589231699419921
+    },
+    "verdict": "unresolved"
+  },
   "declared_before_the_runs": {
     "beyond": "The 20,000 catalogues of ADR-0079's run (its seed) and 20,000 fresh ones (seed 20261231). The fresh ones alone are judged by ADR-0079's unchanged rule, and their standard error is the larger of the sample's and the exact one. A bias is reported if either set lies further than 3 of those standard errors from 1, in total or in any magnitude band.",
     "ceiling": "Catalogues 0-59 of the check's own 'hard' arm (seed 20261227), so nothing is redrawn. Two others, 1000 and 1001, were used to debug the filter and are not counted. The gate cannot be met by any forecaster restricted to recorded rows, on this process, if the upper end of the 95 % interval of the best forecaster's recovered share is below 0.5, both with all the particles and after adding the difference that quadrupling them made. E1's shortfall is put down to its weights if mean-field scores above E1 with an interval excluding zero.",
@@ -124,6 +171,16 @@
           "mean": 0.34106794038237126,
           "standard_deviation": 0.3357336186284675
         }
+      },
+      "interval_95_of_E1_fitted": {
+        "over_count": [
+          0.994358833724113,
+          1.0013026693244662
+        ],
+        "over_true_compensator": [
+          0.9969076810483504,
+          1.000368734582417
+        ]
       },
       "mean_fitted_targets": 431.72375,
       "over_count": {
@@ -206,6 +263,16 @@
           "mean": 0.29669060915900825,
           "standard_deviation": 0.1974549790233063
         }
+      },
+      "interval_95_of_E1_fitted": {
+        "over_count": [
+          0.9914180230569857,
+          1.008566389770438
+        ],
+        "over_true_compensator": [
+          0.9976945112529523,
+          1.003925563380453
+        ]
       },
       "mean_fitted_targets": 1748.066,
       "over_count": {
@@ -389,6 +456,7 @@
   },
   "s2a_ceiling_from_above": {
     "catalogues": 60,
+    "catalogues_with_a_share_above_one_half": 4,
     "gain_per_target_over_E0": {
       "interval_95": [
         0.027348135856472538,

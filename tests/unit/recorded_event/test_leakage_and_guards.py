@@ -192,6 +192,42 @@ def test_bit_identity_does_not_rest_on_how_a_machine_rounds(
         assert counts[key] == 0, f"{key}: {counts}"
 
 
+PRODUCTS = {"dot", "vdot", "inner", "matmul", "matvec", "vecmat", "vecdot", "einsum"} | {
+    "einsum_path",
+    "tensordot",
+    "multi_dot",
+    "matrix_power",
+    "linalg",
+    "blas",
+}
+"""Names under which numpy or scipy hands an array to BLAS."""
+
+
+def _matrix_products(tree: ast.AST) -> list[int]:
+    """Lines with a matrix product, spelt as an operator, an attribute, a name or an import."""
+    allowed = {
+        id(node)
+        for function in ast.walk(tree)
+        if isinstance(function, ast.FunctionDef) and function.name == "near_boundary"
+        for node in ast.walk(function)
+    }
+    lines = []
+    for node in ast.walk(tree):
+        if id(node) in allowed:
+            continue
+        operator = isinstance(node, ast.BinOp | ast.AugAssign) and isinstance(node.op, ast.MatMult)
+        named = (isinstance(node, ast.Attribute) and node.attr in PRODUCTS) or (
+            isinstance(node, ast.Name) and node.id in PRODUCTS
+        )
+        imported = isinstance(node, ast.Import | ast.ImportFrom) and any(
+            PRODUCTS & set(name.split("."))
+            for name in (getattr(node, "module", None) or "", *(a.name for a in node.names))
+        )
+        if operator or named or imported:
+            lines.append(node.lineno)
+    return sorted(set(lines))
+
+
 @pytest.mark.parametrize("path", ENGINE, ids=lambda p: p.name)
 def test_no_rate_or_weight_goes_through_a_matrix_product(path: Path) -> None:
     """BLAS rounds a row by its place among the rows, and no patch above can reach it.
@@ -199,23 +235,27 @@ def test_no_rate_or_weight_goes_through_a_matrix_product(path: Path) -> None:
     That was the cause of the failure on Linux: the detection weights were one matrix product
     over all rows. The one product left decides whether a row lies on the region's edge.
     """
-    tree = ast.parse(path.read_text())
-    allowed = {
-        id(node)
-        for function in ast.walk(tree)
-        if isinstance(function, ast.FunctionDef) and function.name == "near_boundary"
-        for node in ast.walk(function)
-    }
-    products = [
-        node.lineno
-        for node in ast.walk(tree)
-        if id(node) not in allowed
-        and (
-            (isinstance(node, ast.BinOp) and isinstance(node.op, ast.MatMult))
-            or (isinstance(node, ast.Attribute) and node.attr in {"dot", "matmul", "einsum"})
-        )
-    ]
-    assert products == []
+    assert _matrix_products(ast.parse(path.read_text())) == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "c = a @ b",
+        "a @= b",
+        "c = a.dot(b)",
+        "c = np.matmul(a, b)",
+        "c = np.einsum('ij,j', a, b)",
+        "c = np.inner(a, b)",
+        "c = np.vdot(a, b)",
+        "c = np.tensordot(a, b, 1)",
+        "c = np.linalg.multi_dot([a, b])",
+        "from numpy import inner as product",
+        "from scipy.linalg.blas import dgemv",
+    ],
+)
+def test_the_product_guard_sees_every_spelling(line: str) -> None:
+    assert _matrix_products(ast.parse(line)) == [1]
 
 
 def test_the_leakage_check_can_fail() -> None:
