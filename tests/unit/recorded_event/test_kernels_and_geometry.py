@@ -10,8 +10,8 @@ import pytest
 from etas import inversion as etas_inversion
 from scipy.integrate import quad
 
+from rupture.pipelines.recorded_event_checks import brute_force_kernel_mass, exact_radial_mass
 from rupture.scoring.recorded_event import kernels
-from rupture.scoring.recorded_event.checks import brute_force_kernel_mass, exact_radial_mass
 from rupture.scoring.recorded_event.geometry import (
     EARTH_RADIUS_KM,
     RegionGeometry,

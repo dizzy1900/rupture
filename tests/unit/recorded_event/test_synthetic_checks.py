@@ -16,7 +16,7 @@ import pytest
 from scipy.stats import kstest
 
 from rupture.domain.recorded_events import event_levels, event_raw_curve
-from rupture.scoring.recorded_event import checks
+from rupture.pipelines import recorded_event_checks as checks
 from rupture.scoring.recorded_event.model import all_source_intensity
 from rupture.scoring.recorded_event.score import evaluate, time_rescaling_residuals
 from rupture.scoring.recorded_event.synthetic import (

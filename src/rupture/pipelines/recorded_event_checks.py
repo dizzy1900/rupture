@@ -24,8 +24,8 @@ Arms, each a set of replicates drawn from :func:`rupture.scoring.recorded_event.
 
 Run in resumable chunks, each well inside five minutes::
 
-    python -m rupture.scoring.recorded_event.checks run --arm hard --first 0 --count 50 --out <dir>
-    python -m rupture.scoring.recorded_event.checks summarise --chunks <dir> --out <evidence.json>
+    python -m rupture.pipelines.recorded_event_checks run --arm hard --first 0 --count 50 --out DIR
+    python -m rupture.pipelines.recorded_event_checks summarise --chunks DIR --out FILE
 """
 
 from __future__ import annotations
@@ -116,7 +116,7 @@ def exact_radial_mass(
 
     ``integral_0^L rho * exp(-rho * l) * sinc(x(l) / Re) dl`` with ``l = ln(1 + x**2 / delta)``,
     by Gauss-Legendre. No series in ``x / Re`` is used, so it checks the series in
-    :func:`~.kernels.radial_mass` rather than repeating it.
+    :func:`rupture.scoring.recorded_event.kernels.radial_mass` rather than repeating it.
     """
     r = np.atleast_1d(np.asarray(radius, dtype=np.float64))
     upper = np.log1p(r * r / delta)

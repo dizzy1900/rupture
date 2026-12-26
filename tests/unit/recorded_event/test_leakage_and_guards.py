@@ -24,7 +24,7 @@ from rupture.domain.recorded_events import (
     event_raw_curve,
     level_steps,
 )
-from rupture.scoring.recorded_event import checks
+from rupture.pipelines import recorded_event_checks as checks
 from rupture.scoring.recorded_event.model import (
     plain_etas,
     probit_detection,
