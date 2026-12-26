@@ -61,6 +61,11 @@ from scipy.integrate import quad
 from shapely.geometry import Polygon
 
 from rupture.adapters.forecasting import etas_batch as sim
+from rupture.adapters.forecasting.etas_expected import (
+    BackgroundParents,
+    SourceTable,
+    expected_triggered_counts,
+)
 from rupture.adapters.forecasting.etas_mizrahi import smoothed_background_mass
 from rupture.adapters.forecasting.grid import Lattice, build_lattice
 from rupture.domain import Region
@@ -242,6 +247,13 @@ def _uniform_weight() -> sim.ContinuationProblem:
     problem = _sequence()
     src = problem.sources
     return replace(problem, sources=replace(src, weight=np.full(len(src), 2.5)))
+
+
+@cache
+def _quiet() -> sim.ContinuationProblem:
+    law = _law(4.4, 8.5, **THRUST)
+    src = _history(law, 300, (0.5, 15_000.0), (36, 39, 36, 40))
+    return _problem(law, src, 30.0, FIVE_SIDED)
 
 
 @cache
@@ -571,6 +583,11 @@ MUTANTS: dict[str, Mutant] = {
         "offspring of one observed source share a place",
         "siblings",
         patches=_siblings_together(observed=True),
+    ),
+    "M20": Mutant(
+        "simulated events have 5 % too few offspring",
+        "expected",
+        patches=_wrap_offspring(lambda f, p, law, m, left: 0.95 * f(law, m, left)),
     ),
 }
 
@@ -984,6 +1001,104 @@ def check_background(seed: int, mutant: Mutant | None, scale: float) -> list[Ass
     return out
 
 
+def calculated_counts(problem: sim.ContinuationProblem) -> tuple[FloatArray, FloatArray]:
+    """Expected (direct, all other triggered) events per lattice cell, from ADR-0077's calculation.
+
+    It shares no code with the simulator: a Volterra equation in time and a scale mixture in space.
+    """
+    law, src = problem.law, problem.sources
+    names = ("log10_k0", "a", "log10_c", "omega", "log10_tau", "log10_d", "gamma", "rho")
+    parameters = dict(zip(names, _package_theta(law), strict=True))
+    ages = pd.to_timedelta(np.round(src.age_days * 86_400e9).astype(np.int64), unit="ns")
+    polygon = shapely.transform(problem.polygon_lat_lon, lambda xy: xy[:, ::-1])
+    found = expected_triggered_counts(
+        {**parameters, "log10_mu": math.log10(law.mu), "beta": law.beta},
+        SourceTable.from_columns(
+            pd.Timestamp(problem.issue_time) - ages,
+            src.longitude,
+            src.latitude,
+            src.magnitude,
+            src.weight,
+        ),
+        problem.lattice,
+        problem.issue_time,
+        timedelta(days=problem.horizon_days),
+        m_ref=law.m0 + 0.05,
+        delta_m=0.1,
+        m_max=None if law.m_upper is None else law.m_upper - 0.05,
+        background=BackgroundParents(cast(Polygon, polygon), problem.area_km2),
+    )
+    return found.first_generation, found.later_generations + found.background_descendants
+
+
+# (problem, catalogues at full size). Chosen after pilot runs at a tenth of these sizes with seeds 1
+# and 2, for run time and standard error, and committed before any run with a declared seed. The
+# calculation covers omega < 0 only, which rules out _short_taper. From the second generation on it
+# freezes the east-west scale (ADR-0077), so a small excess in single blocks would not by itself
+# convict the simulator.
+EXPECTED_CASES: dict[str, tuple[Callable[[], sim.ContinuationProblem], int]] = {
+    "sequence": (_sequence, 300_000),
+    "quiet month": (_quiet, 2_000_000),
+}
+EXPECTED_BLOCKS = 5
+
+
+def check_expected(seed: int, mutant: Mutant | None, scale: float) -> list[Assertion]:
+    """Mean counts in the lattice against the deterministic calculation of ADR-0077.
+
+    Every other check looks at one step of the process. This one looks at the sum over all
+    generations: the direct offspring, the rest, and blocks of cells that each hold an equal share
+    of the calculated total, from the densest cells to the sparsest. One number per catalogue, so
+    that dependence within a catalogue is in the standard error.
+    """
+    out = []
+    for name, (build, size) in EXPECTED_CASES.items():
+        problem = build()
+        direct, later = calculated_counts(problem)
+        cells = direct + later
+        order = np.argsort(-cells, kind="stable")
+        before = np.cumsum(cells[order]) - cells[order]
+        share = EXPECTED_BLOCKS * before / cells.sum()
+        block = np.empty(cells.size, dtype=np.int64)
+        block[order] = np.minimum(share, EXPECTED_BLOCKS - 1).astype(np.int64)
+        by_block = np.bincount(block, weights=cells, minlength=EXPECTED_BLOCKS)
+        want = np.concatenate([[direct.sum(), later.sum()], by_block, [cells.sum()]])
+        n = int(size * scale)
+        total, square = np.zeros(want.size), np.zeros(want.size)
+        for result in _simulate(problem, n, seed, mutant):
+            table = result.table
+            if table is None:
+                continue
+            use = np.flatnonzero((table.cell >= 0) & (table.generation > 0))
+            row = table.catalog[use] - result.first_catalog
+            part = np.where(table.parent_source[use] >= 0, 0, 1)
+            counts = np.zeros((result.n_catalogs, want.size))
+            for column in (part, 2 + block[table.cell[use]], np.full(use.size, want.size - 1)):
+                np.add.at(counts, (row, column), 1.0)
+            total += counts.sum(axis=0)
+            square += (counts**2).sum(axis=0)
+        mean = total / n
+        error = np.sqrt((square / n - mean**2) / (n - 1))
+        labels = [
+            "direct offspring",
+            "all other triggered events",
+            *(f"block {i + 1} of {EXPECTED_BLOCKS}" for i in range(EXPECTED_BLOCKS)),
+            "all triggered events",
+        ]
+        out += [
+            _z(
+                f"{name}: {label}",
+                float((m - w) / se),
+                simulated=float(m),
+                calculated=float(w),
+                standard_error=float(se),
+                catalogues=n,
+            )
+            for label, m, se, w in zip(labels, mean, error, want, strict=True)
+        ]
+    return out
+
+
 def _poisson_fit(name: str, x: IntArray, mean: float) -> Assertion:
     lo, hi = (int(stats.poisson.ppf(q, mean)) for q in (25.0 / x.size, 1.0 - 25.0 / x.size))
     k = np.arange(lo, hi)
@@ -1101,10 +1216,17 @@ CHECKS: dict[str, Check] = {
     "absent": check_absent,
     "background": check_background,
     "use": check_use,
+    "expected": check_expected,
 }
 # Sample size of a power run as a share of the check's own. A wrong simulator rejected at the
 # smaller size would be rejected at the full one.
-POWER_SCALE = {"offspring": 0.1, "weighted_offspring": 0.3, "zero": 1.0, "attribution": 0.1}
+POWER_SCALE = {
+    "offspring": 0.1,
+    "weighted_offspring": 0.3,
+    "zero": 1.0,
+    "attribution": 0.1,
+    "expected": 0.1,
+}
 
 
 # --------------------------------------------------------------------------- against the package
@@ -1123,13 +1245,6 @@ def _active() -> sim.ContinuationProblem:
     age, magnitude = problem.sources.age_days.copy(), problem.sources.magnitude.copy()
     age[-1], magnitude[-1] = 0.02, 8.4
     return replace(problem, sources=replace(problem.sources, age_days=age, magnitude=magnitude))
-
-
-@cache
-def _quiet() -> sim.ContinuationProblem:
-    law = _law(4.4, 8.5, **THRUST)
-    src = _history(law, 300, (0.5, 15_000.0), (36, 39, 36, 40))
-    return _problem(law, src, 30.0, FIVE_SIDED)
 
 
 @cache

@@ -507,18 +507,22 @@ def test_no_history_and_no_background_give_empty_catalogues(
 # --------------------------------------------------------------------------- distributions
 @pytest.mark.parametrize("name", list(checks.CHECKS))
 def test_small_runs_of_the_declared_checks_pass(name: str) -> None:
-    scale = {"offspring": 0.01, "weighted_offspring": 0.05, "use": 1.0}.get(name, 0.05)
+    scale = {"offspring": 0.01, "weighted_offspring": 0.05, "use": 1.0, "expected": 0.02}.get(
+        name, 0.05
+    )
     failed = [a.as_dict() for a in checks.CHECKS[name](SEED, None, scale) if not a.passed]
     assert not failed
 
 
 @pytest.mark.parametrize(
     "name",
-    ["M2", "M5", "M6", "M7", "M9", "M10", "M13", "M14", "M16", "M17", "M18", "M19"],
+    ["M2", "M5", "M6", "M7", "M9", "M10", "M13", "M14", "M16", "M17", "M18", "M19", "M20"],
 )
 def test_small_runs_notice_a_wrong_simulator(name: str) -> None:
     mutant = checks.MUTANTS[name]
-    scale = {"offspring": 0.03, "weighted_offspring": 0.05}.get(mutant.caught_by, 0.1)
+    scale = {"offspring": 0.03, "weighted_offspring": 0.05, "expected": 0.02}.get(
+        mutant.caught_by, 0.1
+    )
     found = checks.CHECKS[mutant.caught_by](checks.POWER_SEEDS[0], mutant, scale)
     assert min(a.p for a in found) < checks.P_LIMIT
 
