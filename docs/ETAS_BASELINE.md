@@ -211,6 +211,13 @@ what keeps a simulated sequence finite is only the forecast horizon. It rests on
 this rather than tuning it away; it is the reason to treat Türkiye rates as weakly constrained,
 and the schedule below shows the model still scoring well there.
 
+> **Note, 2026-12-26 ([ADR-0084](adr/0084-era-aligned-baseline-recipe.md), proposed).** The 1.044 stands as
+> what this fit stores. It does not show that Türkiye is at or above criticality. The fit's early years
+> are incomplete and its cut sits half a bin above its magnitude law; with those repaired the stored
+> ratio is 0.827, and with a maximum magnitude of 8.0 this fit's own ratio is 0.853. Nor is Türkiye shown
+> to be below it: the ratio counts offspring for ever, on a taper time the likelihood disfavours and sets
+> no upper limit to, and at the maximum the repaired fit exceeds 1 as well. No published number changes.
+
 > **Note, 2026-12-24 (ADR-0082).** *"Still scoring well there"*: `stands-as-description`,
 > `pending-reference`. Describes this schedule. No inferential reading is attached (ADR-0082). To be
 > examined against simulated reference sets (ADR-0082). This figure stays; a new result will be

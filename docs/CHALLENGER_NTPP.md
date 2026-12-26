@@ -109,6 +109,14 @@ own bounds, which the fit sits inside. Near-critical fits are a property of thes
 of maximum likelihood on them, not a defect peculiar to the challenger. On `nepal-himalaya` the
 baseline is comfortably subcritical at 0.689.
 
+> **Note, 2026-12-26 ([ADR-0084](adr/0084-era-aligned-baseline-recipe.md), proposed).** This paragraph, and
+> § 5 where it returns to the 1.044, lean on both ratios more than they bear. The Türkiye fit has
+> incomplete early years and a cut half a bin above its magnitude law; with those repaired the stored
+> ratio is 0.827. Both ratios also count offspring for ever, on a taper time the likelihood disfavours and
+> sets no upper limit to, and at the maximum of the likelihood both regions exceed 1. So neither
+> "supercritical" for Türkiye nor "comfortably subcritical" for Nepal is established. No published number
+> changes.
+
 **What is deliberately not neural.** An earlier version let the MLP add a bounded offset to
 productivity. On a few hundred events that produced a productivity curve oscillating by a factor
 of fifty between neighbouring half-magnitude steps, and it made `alpha` non-identifiable because

@@ -1,0 +1,162 @@
+{
+  "converged": true,
+  "diagnostics": {
+    "area_km2": 226112.99403003877,
+    "at_bound": [],
+    "auxiliary_start": "1976-05-10T18:43:53.913000+00:00",
+    "auxiliary_years": 2.0,
+    "b_value": 1.158285347453678,
+    "beta_fixed": false,
+    "branching_ratio": 0.6281062122031852,
+    "branching_ratio_note": null,
+    "converged_reason": "tolerance 0.001 reached",
+    "coppersmith_multiplier": 100.0,
+    "delta_m": 0.1,
+    "em_tolerance": 0.001,
+    "etas_commit": "097f08b69a4f06f9c38d14799dedfbd4543144e3",
+    "iterations": 28,
+    "log_likelihood_note": "space-time ETAS log-likelihood of the primary window at the fitted theta, conditional on the auxiliary catalogue; magnitudes excluded (fixed beta); no spatial boundary correction, matching the package's own EM objective. See point_process_log_likelihood and ADR-0046.",
+    "log_likelihood_terms": {
+      "background_integral": 242.27123773258884,
+      "log_likelihood": -8842.980800309751,
+      "n_sources": 692,
+      "n_targets": 681,
+      "observed_term": -8161.980894134869,
+      "triggering_integral": 438.7286684422921
+    },
+    "max_iterations": 200,
+    "max_seconds": 231.65425029100152,
+    "mc": 4.5,
+    "mc_source": "baseline recipe",
+    "n_hat_background": 242.25966929565465,
+    "n_source_events": 692,
+    "n_target_events": 681,
+    "optimisation_step": "etas_objective.optimise",
+    "ranges": {
+      "a": [
+        0.01,
+        20
+      ],
+      "gamma": [
+        -1,
+        5.0
+      ],
+      "log10_c": [
+        -8,
+        0
+      ],
+      "log10_d": [
+        -4,
+        3
+      ],
+      "log10_k0": [
+        -20,
+        10
+      ],
+      "log10_mu": [
+        -10,
+        0
+      ],
+      "log10_tau": [
+        0.01,
+        12.26
+      ],
+      "omega": [
+        -0.99,
+        1
+      ],
+      "rho": [
+        0.01,
+        5.0
+      ]
+    },
+    "recipe": {
+      "b_uncertainty": 0.041822802123070095,
+      "b_value": 1.1401053925533011,
+      "constants": {
+        "auxiliary_years_without_split": 2.0,
+        "bin_width": 0.1,
+        "likelihood_ratio_limit": 7.0,
+        "low_bins": 3,
+        "max_rounds": 6,
+        "maxc_correction": 0.2,
+        "min_after": 50,
+        "min_before": 10,
+        "min_events_b": 30,
+        "odds_ratio_limit": 0.75,
+        "reference_years": 10,
+        "stability_bins": 6,
+        "target_fallback": 0.3
+      },
+      "cut_edge": 4.45,
+      "design_cutoff": "2022-01-01T00:00:00Z",
+      "era_start": null,
+      "fullest_bin": 4.3,
+      "fullest_bin_margin": 1,
+      "input_event_digest": "979d1c128e0a5b11278a908fe0d2c4d6bf7128fbbf2c1c7a749e61bef1976671",
+      "input_max_origin_time": "2021-12-29T19:08:17.798000Z",
+      "input_min_origin_time": "1976-05-10T18:43:53.913000Z",
+      "input_n_events": 1682,
+      "law_edge": 4.45,
+      "low_band_ratio": 0.7680919567897971,
+      "m_max": null,
+      "mc": 4.5,
+      "mc_shift": 0.0,
+      "mc_source": "maximum curvature + 0.2 on events before the design cutoff",
+      "n_before_era_at_mc": 0,
+      "n_in_era_at_mc": 692,
+      "name": "era-aligned-v1",
+      "region_id": "nepal-himalaya",
+      "rounds": [],
+      "splits": [],
+      "switches": {
+        "aligned": true,
+        "era": false,
+        "vintage": true
+      },
+      "target_floor": 4.8,
+      "target_source": "larger of mc and b-value stability"
+    },
+    "recipe_hash": "8bbbf0ebc12f05744d66f4f36d0e009da89ff21c83906ae98332ea00faffb4a1",
+    "runtime_s": 15.032,
+    "theta_0": {
+      "a": 1.8,
+      "gamma": 1.2,
+      "log10_c": -2.5,
+      "log10_d": -0.5,
+      "log10_iota": null,
+      "log10_k0": -2.5,
+      "log10_mu": -6.0,
+      "log10_tau": 3.5,
+      "omega": -0.02,
+      "rho": 0.6
+    },
+    "timewindow_end": "2022-01-01T00:00:00+00:00",
+    "timewindow_start": "1978-05-11T06:43:53.913000+00:00",
+    "training_max_origin_time": "2021-10-18T08:11:57.070000+00:00"
+  },
+  "fit_cutoff": "2022-01-01T00:00:00Z",
+  "fitted_at": "2026-12-25T03:47:10.945118Z",
+  "log_likelihood": -8842.980800309751,
+  "mc": 4.5,
+  "model_id": "etas-mizrahi-attribution",
+  "model_version": "etas-3.0.0+097f08b",
+  "n_events": 692,
+  "notes": null,
+  "parameter_snapshot_hash": "209315daf6a38bf60e2523a5ef4877803c84e0eb97d5864c796008f2c0e569da",
+  "parameters": {
+    "a": 2.535442194720743,
+    "beta": 2.667050574480268,
+    "gamma": 0.8021251294041978,
+    "log10_c": -2.4967293091193468,
+    "log10_d": 2.1205986413798183,
+    "log10_k0": 1.3370887333834163,
+    "log10_mu": -7.172531582799914,
+    "log10_tau": 3.61073650217723,
+    "omega": 0.0037621200076865245,
+    "rho": 1.5405509077092385
+  },
+  "region_id": "nepal-himalaya",
+  "training_catalog_hash": "78bde50c3aacb5c710df214344e5e8d08a26e6f8a0bbdbc72f256c126d96a3d5",
+  "training_start": "1976-05-10T18:43:53.913000Z"
+}

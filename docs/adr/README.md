@@ -92,3 +92,4 @@ is waiting for its branch.
 | [0081](0081-prospective-forecast-ledger.md) | A small ledger of forecasts sealed before the earthquakes | proposed |
 | [0082](0082-inference-under-clustering.md) | Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level | proposed |
 | [0083](0083-batched-etas-simulator.md) | Many ETAS continuations drawn together from the package's law | proposed |
+| [0084](0084-era-aligned-baseline-recipe.md) | A regional ETAS recipe that decides its own inputs before the cutoff | proposed (not for adoption as designed) |

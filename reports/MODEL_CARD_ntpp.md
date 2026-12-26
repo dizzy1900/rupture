@@ -126,6 +126,10 @@ apparently winning one. **Ablation figures are never results** and are labelled
   productivity law is only weakly identified by these catalogues. The ETAS baseline's own
   `turkiye-eaf` fit is itself supercritical (1.044), so this is a property of the data as much as
   of the model.
+  *Note, 2026-12-26 ([ADR-0084](../docs/adr/0084-era-aligned-baseline-recipe.md), proposed): whether the
+  region is supercritical is not established. That fit has incomplete early years, a cut half a bin above
+  its magnitude law and no maximum magnitude (with one at 8.0 its ratio is 0.853). No published number
+  changes.*
 - The triggering kernel is isotropic. Real aftershock clouds follow the ruptured fault, and this
   model has no way to express that; it is the most likely reason for its spatial scores.
 - No finite-fault geometry, no anisotropy, no time-varying completeness, no magnitude dependence

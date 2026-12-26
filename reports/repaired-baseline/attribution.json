@@ -1,0 +1,4205 @@
+{
+ "attribution": {
+  "nepal-himalaya/2015-01-01": {
+   "b": {
+    "difference": 0.5482098400129527,
+    "published": 0.9595323089459948,
+    "repaired": 1.5077421489589475,
+    "repairs": {
+     "A": {
+      "applied_first": 0.06855141428235911,
+      "applied_last": 0.13636574609492524,
+      "mean_over_orders": 0.10390906258498037
+     },
+     "E": {
+      "applied_first": 0.31160867237484524,
+      "applied_last": 0.411934479501437,
+      "mean_over_orders": 0.36322205833447935
+     },
+     "V": {
+      "applied_first": 0.0730117023973893,
+      "applied_last": 0.0862447709969203,
+      "mean_over_orders": 0.08107871909349298
+     }
+    }
+   },
+   "background_per_year_above_common_edge": {
+    "difference": -0.6776311497689567,
+    "published": 1.7449139432289371,
+    "repaired": 1.0672827934599805,
+    "repairs": {
+     "A": {
+      "applied_first": -0.15850194829964792,
+      "applied_last": 0.11425540281561619,
+      "mean_over_orders": -0.025328151348541654
+     },
+     "E": {
+      "applied_first": -0.6857541442159738,
+      "applied_last": -0.7639288611213471,
+      "mean_over_orders": -0.7280463812751863
+     },
+     "V": {
+      "applied_first": -0.06000997839667832,
+      "applied_last": 0.21790650131927236,
+      "mean_over_orders": 0.07574338285477122
+     }
+    }
+   },
+   "branching_ratio": {
+    "difference": 0.026015809551894864,
+    "published": 0.6682542670317965,
+    "repaired": 0.6942700765836913,
+    "repairs": {
+     "A": {
+      "applied_first": 0.027493495450279015,
+      "applied_last": -0.026721070657249713,
+      "mean_over_orders": 0.003285611849733916
+     },
+     "E": {
+      "applied_first": 0.0797235647790604,
+      "applied_last": 0.05158799413154069,
+      "mean_over_orders": 0.06855517890851981
+     },
+     "V": {
+      "applied_first": 0.002140628794416788,
+      "applied_last": -0.09958939011357304,
+      "mean_over_orders": -0.045824981206358854
+     }
+    }
+   },
+   "branching_ratio_above_common_edge": {
+    "difference": -0.045932161587850684,
+    "published": 0.3985292134337593,
+    "repaired": 0.3525970518459086,
+    "repairs": {
+     "A": {
+      "applied_first": -0.030645328194430665,
+      "applied_last": -0.04194559340246529,
+      "mean_over_orders": -0.03641379486362297
+     },
+     "E": {
+      "applied_first": -0.02243782476255457,
+      "applied_last": -0.04849758785523123,
+      "mean_over_orders": -0.03558604037406789
+     },
+     "V": {
+      "applied_first": 0.03761215582191463,
+      "applied_last": 0.01475985960811571,
+      "mean_over_orders": 0.026067673649840178
+     }
+    }
+   },
+   "branching_ratio_with_m_max": {
+    "difference": 0.028824960815987732,
+    "published": 0.6653794857578621,
+    "repaired": 0.6942044465738498,
+    "repairs": {
+     "A": {
+      "applied_first": 0.02953738236516734,
+      "applied_last": -0.026598090302397237,
+      "mean_over_orders": 0.004222172597443841
+     },
+     "E": {
+      "applied_first": 0.0820539522461835,
+      "applied_last": 0.0525244503175073,
+      "mean_over_orders": 0.07004172784790419
+     },
+     "V": {
+      "applied_first": 0.0031720440408644635,
+      "applied_last": -0.09955497643170264,
+      "mean_over_orders": -0.045438939629360305
+     }
+    }
+   },
+   "offspring_within_10_years": {
+    "difference": -0.05631418935893695,
+    "published": 0.6102961446181886,
+    "repaired": 0.5539819552592516,
+    "repairs": {
+     "A": {
+      "applied_first": 0.03442617318593988,
+      "applied_last": -0.016790758186481125,
+      "mean_over_orders": 0.012426356548321856
+     },
+     "E": {
+      "applied_first": 0.001333837296888185,
+      "applied_last": -0.029207630205304147,
+      "mean_over_orders": -0.010328247405615498
+     },
+     "V": {
+      "applied_first": -0.004639996621204512,
+      "applied_last": -0.11940189847926708,
+      "mean_over_orders": -0.05841229850164331
+     }
+    }
+   },
+   "offspring_within_10_years_above_common_edge": {
+    "difference": -0.08261521244436432,
+    "published": 0.3639645184110283,
+    "repaired": 0.28134930596666397,
+    "repairs": {
+     "A": {
+      "applied_first": -0.02306086918025052,
+      "applied_last": -0.030990418397824016,
+      "mean_over_orders": -0.02652131851733686
+     },
+     "E": {
+      "applied_first": -0.056430311555613066,
+      "applied_last": -0.08261636702497205,
+      "mean_over_orders": -0.06901901401859215
+     },
+     "V": {
+      "applied_first": 0.03005951627374337,
+      "applied_last": -0.0052179266340148245,
+      "mean_over_orders": 0.012925120091564685
+     }
+    }
+   },
+   "offspring_within_10_years_with_m_max": {
+    "difference": -0.0537411081544753,
+    "published": 0.6076706949732569,
+    "repaired": 0.5539295868187816,
+    "repairs": {
+     "A": {
+      "applied_first": 0.03628166543265665,
+      "applied_last": -0.016693813212976027,
+      "mean_over_orders": 0.013263223556425285
+     },
+     "E": {
+      "applied_first": 0.0035141299330773146,
+      "applied_last": -0.028350674659483377,
+      "mean_over_orders": -0.008948974916618058
+     },
+     "V": {
+      "applied_first": -0.00367990268602969,
+      "applied_last": -0.11936940579570532,
+      "mean_over_orders": -0.058055356794282524
+     }
+    }
+   },
+   "offspring_within_1_year": {
+    "difference": -0.08688308764459446,
+    "published": 0.3795779340050634,
+    "repaired": 0.29269484636046894,
+    "repairs": {
+     "A": {
+      "applied_first": 0.023762226903688233,
+      "applied_last": -0.005331724129921167,
+      "mean_over_orders": 0.012685272561852385
+     },
+     "E": {
+      "applied_first": -0.04486403494121277,
+      "applied_last": -0.06477721361411487,
+      "mean_over_orders": -0.051350603102694965
+     },
+     "V": {
+      "applied_first": -0.011920779797749581,
+      "applied_last": -0.09145477675969188,
+      "mean_over_orders": -0.04821775710375188
+     }
+    }
+   },
+   "offspring_within_1_year_above_common_edge": {
+    "difference": -0.07772013093965704,
+    "published": 0.226370264940862,
+    "repaired": 0.14865013400120494,
+    "repairs": {
+     "A": {
+      "applied_first": -0.013099948499146835,
+      "applied_last": -0.014436738737171634,
+      "mean_over_orders": -0.012663820413113593
+     },
+     "E": {
+      "applied_first": -0.058072476219351576,
+      "applied_last": -0.07444637205302285,
+      "mean_over_orders": -0.06515490093114157
+     },
+     "V": {
+      "applied_first": 0.012817854853818006,
+      "applied_last": -0.014829720454713063,
+      "mean_over_orders": 9.85904045981143e-05
+     }
+    }
+   },
+   "offspring_within_1_year_with_m_max": {
+    "difference": -0.08527783969011077,
+    "published": 0.3779450173287161,
+    "repaired": 0.29266717763860534,
+    "repairs": {
+     "A": {
+      "applied_first": 0.024913455987853828,
+      "applied_last": -0.005281429480994693,
+      "mean_over_orders": 0.01319390672571142
+     },
+     "E": {
+      "applied_first": -0.043474729994992356,
+      "applied_last": -0.06424750283767217,
+      "mean_over_orders": -0.05048322294405041
+     },
+     "V": {
+      "applied_first": -0.01129879967841907,
+      "applied_last": -0.09143403420968821,
+      "mean_over_orders": -0.04798852347177178
+     }
+    }
+   },
+   "productivity_exponent": {
+    "difference": 0.2960691949681231,
+    "published": 0.917184949959005,
+    "repaired": 1.2132541449271281,
+    "repairs": {
+     "A": {
+      "applied_first": -0.14298425771085344,
+      "applied_last": 0.06520869891451486,
+      "mean_over_orders": -0.03653054190370342
+     },
+     "E": {
+      "applied_first": 0.2908723945107443,
+      "applied_last": 0.26157295625312504,
+      "mean_over_orders": 0.27857991287640055
+     },
+     "V": {
+      "applied_first": 0.027333820726338276,
+      "applied_last": 0.07599135227558196,
+      "mean_over_orders": 0.054019823995425986
+     }
+    }
+   }
+  },
+  "nepal-himalaya/2022-01-01": {
+   "b": {
+    "difference": 0.2693837255888185,
+    "published": 1.0227136951910865,
+    "repaired": 1.292097420779905,
+    "repairs": {
+     "A": {
+      "applied_first": 0.09634523989051491,
+      "applied_last": 0.1351513335311718,
+      "mean_over_orders": 0.11426209502603211
+     },
+     "E": {
+      "applied_first": 0.1342323920576467,
+      "applied_last": 0.1338120733262269,
+      "mean_over_orders": 0.13253604100712557
+     },
+     "V": {
+      "applied_first": 0.04814356248094409,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.022585589555660812
+     }
+    }
+   },
+   "background_per_year_above_common_edge": {
+    "difference": -0.3262827052393362,
+    "published": 2.317694656589291,
+    "repaired": 1.9914119513499546,
+    "repairs": {
+     "A": {
+      "applied_first": -0.12893235698169958,
+      "applied_last": -0.102416466767,
+      "mean_over_orders": -0.07908211094477324
+     },
+     "E": {
+      "applied_first": -0.22386623847233622,
+      "applied_last": -0.5026001603872525,
+      "mean_over_orders": -0.3266408985002178
+     },
+     "V": {
+      "applied_first": 0.08569600655215659,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.07944030420565484
+     }
+    }
+   },
+   "branching_ratio": {
+    "difference": 0.01054310374346279,
+    "published": 0.6890817149519015,
+    "repaired": 0.6996248186953643,
+    "repairs": {
+     "A": {
+      "applied_first": -0.004893929900710803,
+      "applied_last": -0.009243300717073022,
+      "mean_over_orders": -0.009479648495476518
+     },
+     "E": {
+      "applied_first": 0.01978640446053581,
+      "applied_last": 0.07151860649217912,
+      "mean_over_orders": 0.04324147228977286
+     },
+     "V": {
+      "applied_first": -0.041615373728497884,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.02321872005083355
+     }
+    }
+   },
+   "branching_ratio_above_common_edge": {
+    "difference": -0.09336898892665435,
+    "published": 0.45364660352934594,
+    "repaired": 0.3602776146026916,
+    "repairs": {
+     "A": {
+      "applied_first": -0.04575841349101356,
+      "applied_last": -0.05389297886787653,
+      "mean_over_orders": -0.048775900977767364
+     },
+     "E": {
+      "applied_first": -0.03947601005877782,
+      "applied_last": -0.056483164967600974,
+      "mean_over_orders": -0.046929792311511724
+     },
+     "V": {
+      "applied_first": 0.002573818321894128,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.00233670436262474
+     }
+    }
+   },
+   "branching_ratio_with_m_max": {
+    "difference": 0.01840282433403284,
+    "published": 0.6805662375136533,
+    "repaired": 0.6989690618476861,
+    "repairs": {
+     "A": {
+      "applied_first": 0.0006393133769309056,
+      "applied_last": -0.007396879498170694,
+      "mean_over_orders": -0.006197415161321182
+     },
+     "E": {
+      "applied_first": 0.025799703832203535,
+      "applied_last": 0.07316039570608324,
+      "mean_over_orders": 0.046661417668442104
+     },
+     "V": {
+      "applied_first": -0.03848509214477358,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.022061178173088076
+     }
+    }
+   },
+   "offspring_within_10_years": {
+    "difference": 0.0030974201500880705,
+    "published": 0.6770548105856666,
+    "repaired": 0.6801522307357547,
+    "repairs": {
+     "A": {
+      "applied_first": -0.004178459057257222,
+      "applied_last": -0.006297934728574206,
+      "mean_over_orders": -0.00742450509807574
+     },
+     "E": {
+      "applied_first": 0.009395354878662276,
+      "applied_last": 0.06392176978990827,
+      "mean_over_orders": 0.034472254129125246
+     },
+     "V": {
+      "applied_first": -0.04352804135160282,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.023950328880961436
+     }
+    }
+   },
+   "offspring_within_10_years_above_common_edge": {
+    "difference": -0.09547882796411483,
+    "published": 0.44572887157052365,
+    "repaired": 0.3502500436064088,
+    "repairs": {
+     "A": {
+      "applied_first": -0.0445841520342275,
+      "applied_last": -0.050822405037474316,
+      "mean_over_orders": -0.04652546600501618
+     },
+     "E": {
+      "applied_first": -0.044656422926640515,
+      "applied_last": -0.05863094229868382,
+      "mean_over_orders": -0.05046587008182744
+     },
+     "V": {
+      "applied_first": 0.000669391183788115,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0015125081227287858
+     }
+    }
+   },
+   "offspring_within_10_years_with_m_max": {
+    "difference": 0.010826767264467851,
+    "published": 0.6686879582386963,
+    "repaired": 0.6795147255031642,
+    "repairs": {
+     "A": {
+      "applied_first": 0.0012554633467410925,
+      "applied_last": -0.004512393274780924,
+      "mean_over_orders": -0.0042179019174419605
+     },
+     "E": {
+      "applied_first": 0.015339160539248775,
+      "applied_last": 0.0655383703774256,
+      "mean_over_orders": 0.037849328504915146
+     },
+     "V": {
+      "applied_first": -0.04043044473916657,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.02280465932300533
+     }
+    }
+   },
+   "offspring_within_1_year": {
+    "difference": 0.0022082828180021163,
+    "published": 0.5924064811842148,
+    "repaired": 0.5946147640022169,
+    "repairs": {
+     "A": {
+      "applied_first": -0.005383172721191043,
+      "applied_last": -0.006543101380164895,
+      "mean_over_orders": -0.00783543601283443
+     },
+     "E": {
+      "applied_first": 0.008751384198167012,
+      "applied_last": 0.054065619692672984,
+      "mean_over_orders": 0.02953620298326354
+     },
+     "V": {
+      "applied_first": -0.035240370380541064,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.019492484152426992
+     }
+    }
+   },
+   "offspring_within_1_year_above_common_edge": {
+    "difference": -0.08380010027386325,
+    "published": 0.39000191452874194,
+    "repaired": 0.3062018142548787,
+    "repairs": {
+     "A": {
+      "applied_first": -0.04003969650787853,
+      "applied_last": -0.04503687606920542,
+      "mean_over_orders": -0.041519628403610086
+     },
+     "E": {
+      "applied_first": -0.03876322420465783,
+      "applied_last": -0.05246313508274175,
+      "mean_over_orders": -0.044594521758767894
+     },
+     "V": {
+      "applied_first": 0.0025907840071656696,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0023140498885147283
+     }
+    }
+   },
+   "offspring_within_1_year_with_m_max": {
+    "difference": 0.008971743842370095,
+    "published": 0.585085689012058,
+    "repaired": 0.5940574328544281,
+    "repairs": {
+     "A": {
+      "applied_first": -0.0006210946942155626,
+      "applied_last": -0.004978452452789717,
+      "mean_over_orders": -0.005022941069955397
+     },
+     "E": {
+      "applied_first": 0.013950196295159811,
+      "applied_last": 0.05548556011690664,
+      "mean_over_orders": 0.03249471070958047
+     },
+     "V": {
+      "applied_first": -0.03255371660160444,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.01850002579725498
+     }
+    }
+   },
+   "productivity_exponent": {
+    "difference": 0.006209057340311075,
+    "published": 1.3097818721275014,
+    "repaired": 1.3159909294678125,
+    "repairs": {
+     "A": {
+      "applied_first": -0.02615176669793584,
+      "applied_last": -0.004497010767610332,
+      "mean_over_orders": -0.01080630113636664
+     },
+     "E": {
+      "applied_first": 0.010706068107921407,
+      "applied_last": 0.016263330947096977,
+      "mean_over_orders": 0.018002787123915637
+     },
+     "V": {
+      "applied_first": -0.011011032487288741,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.0009874286472379241
+     }
+    }
+   }
+  },
+  "turkiye-eaf/2015-01-01": {
+   "b": {
+    "difference": 0.3020953040341967,
+    "published": 0.8817559575656069,
+    "repaired": 1.1838512615998036,
+    "repairs": {
+     "A": {
+      "applied_first": 0.03746147187561688,
+      "applied_last": 0.09693282603817344,
+      "mean_over_orders": 0.07255475886498601
+     },
+     "E": {
+      "applied_first": 0.1366963492700779,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0737057845431298
+     },
+     "V": {
+      "applied_first": 0.20516247799602327,
+      "applied_last": 0.09579182343995685,
+      "mean_over_orders": 0.15583476062608093
+     }
+    }
+   },
+   "background_per_year_above_common_edge": {
+    "difference": 0.20821660306731538,
+    "published": 1.4494652919517197,
+    "repaired": 1.657681895019035,
+    "repairs": {
+     "A": {
+      "applied_first": -0.006390348144341029,
+      "applied_last": 0.1627128902986399,
+      "mean_over_orders": 0.08628063530389946
+     },
+     "E": {
+      "applied_first": -0.5347789258626349,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.2592700987045674
+     },
+     "V": {
+      "applied_first": 0.045503712768675486,
+      "applied_last": 0.7006696917137911,
+      "mean_over_orders": 0.3812060664679833
+     }
+    }
+   },
+   "branching_ratio": {
+    "difference": -0.7230701339795402,
+    "published": 1.4045225520056177,
+    "repaired": 0.6814524180260775,
+    "repairs": {
+     "A": {
+      "applied_first": -0.34807449227218656,
+      "applied_last": -0.037152253397043755,
+      "mean_over_orders": -0.14352856723738658
+     },
+     "E": {
+      "applied_first": -0.539321163692599,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.2205757762490709
+     },
+     "V": {
+      "applied_first": -0.6859178805824965,
+      "applied_last": -0.13018331159812624,
+      "mean_over_orders": -0.35896579049308275
+     }
+    }
+   },
+   "branching_ratio_above_common_edge": {
+    "difference": -0.6472797715145925,
+    "published": 1.255412456195103,
+    "repaired": 0.6081326846805105,
+    "repairs": {
+     "A": {
+      "applied_first": -0.365102943657733,
+      "applied_last": -0.040414651960711256,
+      "mean_over_orders": -0.15427794928741187
+     },
+     "E": {
+      "applied_first": -0.6634850451724804,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.2832616740644299
+     },
+     "V": {
+      "applied_first": -0.6068651195538812,
+      "applied_last": 0.09042312618475934,
+      "mean_over_orders": -0.20974014816275066
+     }
+    }
+   },
+   "branching_ratio_with_m_max": {
+    "difference": -0.25252372801439504,
+    "published": 0.9213437851976247,
+    "repaired": 0.6688200571832297,
+    "repairs": {
+     "A": {
+      "applied_first": -0.07255929252276816,
+      "applied_last": -0.030065458064291506,
+      "mean_over_orders": -0.046127780956120856
+     },
+     "E": {
+      "applied_first": -0.07952812149975652,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.034579466412469284
+     },
+     "V": {
+      "applied_first": -0.22245826995010354,
+      "applied_last": -0.13154388001632422,
+      "mean_over_orders": -0.1718164806458049
+     }
+    }
+   },
+   "offspring_within_10_years": {
+    "difference": -0.7066449311892599,
+    "published": 1.3378357754563093,
+    "repaired": 0.6311908442670494,
+    "repairs": {
+     "A": {
+      "applied_first": -0.32662867519129213,
+      "applied_last": -0.03322091105423275,
+      "mean_over_orders": -0.13175472527088117
+     },
+     "E": {
+      "applied_first": -0.5622121623043589,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.23293601330029817
+     },
+     "V": {
+      "applied_first": -0.6734240201350271,
+      "applied_last": -0.10682450080489658,
+      "mean_over_orders": -0.3419541926180806
+     }
+    }
+   },
+   "offspring_within_10_years_above_common_edge": {
+    "difference": -0.6325265109558874,
+    "published": 1.1958054318550864,
+    "repaired": 0.563278920899199,
+    "repairs": {
+     "A": {
+      "applied_first": -0.34362222018025934,
+      "applied_last": -0.03635880966742744,
+      "mean_over_orders": -0.14270226013239626
+     },
+     "E": {
+      "applied_first": -0.6651626434099238,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.28529306691351475
+     },
+     "V": {
+      "applied_first": -0.59616770128846,
+      "applied_last": 0.0925288238856129,
+      "mean_over_orders": -0.20453118390997638
+     }
+    }
+   },
+   "offspring_within_10_years_with_m_max": {
+    "difference": -0.25810814957064065,
+    "published": 0.8775983522454579,
+    "repaired": 0.6194902026748172,
+    "repairs": {
+     "A": {
+      "applied_first": -0.06516190761397678,
+      "applied_last": -0.02668949865475001,
+      "mean_over_orders": -0.03954757395767387
+     },
+     "E": {
+      "applied_first": -0.12293924570109205,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.0550914936738565
+     },
+     "V": {
+      "applied_first": -0.23141865091589064,
+      "applied_last": -0.10827577131570898,
+      "mean_over_orders": -0.1634690819391103
+     }
+    }
+   },
+   "offspring_within_1_year": {
+    "difference": -0.5904981525393753,
+    "published": 1.0268131715637336,
+    "repaired": 0.43631501902435826,
+    "repairs": {
+     "A": {
+      "applied_first": -0.24376916577763696,
+      "applied_last": -0.006998122142681029,
+      "mean_over_orders": -0.08772461329708915
+     },
+     "E": {
+      "applied_first": -0.4551781769718214,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.18993005782284084
+     },
+     "V": {
+      "applied_first": -0.5835000303966944,
+      "applied_last": -0.11750499376833606,
+      "mean_over_orders": -0.31284348141944535
+     }
+    }
+   },
+   "offspring_within_1_year_above_common_edge": {
+    "difference": -0.5284318780103012,
+    "published": 0.9178023121989392,
+    "repaired": 0.3893704341886379,
+    "repairs": {
+     "A": {
+      "applied_first": -0.25790093733850505,
+      "applied_last": -0.010723760067787858,
+      "mean_over_orders": -0.09763296716431041
+     },
+     "E": {
+      "applied_first": -0.5267183091340888,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.22667977302820835
+     },
+     "V": {
+      "applied_first": -0.5177081179425134,
+      "applied_last": 0.03611107922927631,
+      "mean_over_orders": -0.2041191378177825
+     }
+    }
+   },
+   "offspring_within_1_year_with_m_max": {
+    "difference": -0.2453457493463062,
+    "published": 0.6735726192707829,
+    "repaired": 0.4282268699244767,
+    "repairs": {
+     "A": {
+      "applied_first": -0.04444977402560912,
+      "applied_last": -0.0029213613651239423,
+      "mean_over_orders": -0.017953179120899176
+     },
+     "E": {
+      "applied_first": -0.11738847663597962,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.05296184974352246
+     },
+     "V": {
+      "applied_first": -0.24242438798118227,
+      "applied_last": -0.11790183013152161,
+      "mean_over_orders": -0.1744307204818846
+     }
+    }
+   },
+   "productivity_exponent": {
+    "difference": -0.16215011445661354,
+    "published": 1.7497349849184856,
+    "repaired": 1.587584870461872,
+    "repairs": {
+     "A": {
+      "applied_first": -0.060904894920867036,
+      "applied_last": 0.1106264858773709,
+      "mean_over_orders": 0.03253310358147857
+     },
+     "E": {
+      "applied_first": -0.3536076048797636,
+      "applied_last": 0.0,
+      "mean_over_orders": -0.16913149433665517
+     },
+     "V": {
+      "applied_first": -0.27277660033398443,
+      "applied_last": 0.20632853672465723,
+      "mean_over_orders": -0.025551723701436952
+     }
+    }
+   }
+  },
+  "turkiye-eaf/2022-01-01": {
+   "b": {
+    "difference": 0.16869772421177942,
+    "published": 0.9074377431591031,
+    "repaired": 1.0761354673708825,
+    "repairs": {
+     "A": {
+      "applied_first": 0.03751058753088754,
+      "applied_last": 0.05997510323317412,
+      "mean_over_orders": 0.04874284538203083
+     },
+     "E": {
+      "applied_first": 0.1087226209786053,
+      "applied_last": 0.13118713668089188,
+      "mean_over_orders": 0.1199548788297486
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "background_per_year_above_common_edge": {
+    "difference": -0.4424600315290049,
+    "published": 1.405954165966264,
+    "repaired": 0.9634941344372591,
+    "repairs": {
+     "A": {
+      "applied_first": -0.019450945920867158,
+      "applied_last": 0.001300629857942881,
+      "mean_over_orders": -0.009075158031462138
+     },
+     "E": {
+      "applied_first": -0.4437606613869478,
+      "applied_last": -0.42300908560813777,
+      "mean_over_orders": -0.43338487349754284
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "branching_ratio": {
+    "difference": -0.21709660404594033,
+    "published": 1.0437607723208802,
+    "repaired": 0.8266641682749398,
+    "repairs": {
+     "A": {
+      "applied_first": -0.15554184047517028,
+      "applied_last": -0.03996489200674569,
+      "mean_over_orders": -0.097753366240958
+     },
+     "E": {
+      "applied_first": -0.17713171203919464,
+      "applied_last": -0.061554763570770055,
+      "mean_over_orders": -0.11934323780498235
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "branching_ratio_above_common_edge": {
+    "difference": -0.35045094597067417,
+    "published": 0.8727869321758024,
+    "repaired": 0.5223359862051282,
+    "repairs": {
+     "A": {
+      "applied_first": -0.1778889758647234,
+      "applied_last": -0.0697909113183881,
+      "mean_over_orders": -0.12383994359155576
+     },
+     "E": {
+      "applied_first": -0.28066003465228606,
+      "applied_last": -0.17256197010595076,
+      "mean_over_orders": -0.2266110023791184
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "branching_ratio_with_m_max": {
+    "difference": -0.03710916183194535,
+    "published": 0.8532903941491599,
+    "repaired": 0.8161812323172145,
+    "repairs": {
+     "A": {
+      "applied_first": -0.05112965976477102,
+      "applied_last": -0.02731736892501202,
+      "mean_over_orders": -0.039223514344891526
+     },
+     "E": {
+      "applied_first": -0.009791792906933328,
+      "applied_last": 0.01402049793282567,
+      "mean_over_orders": 0.002114352512946172
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "offspring_within_10_years": {
+    "difference": -0.23451734356325504,
+    "published": 0.993567017662765,
+    "repaired": 0.75904967409951,
+    "repairs": {
+     "A": {
+      "applied_first": -0.14524189255150277,
+      "applied_last": -0.030723131917474444,
+      "mean_over_orders": -0.08798251223448861
+     },
+     "E": {
+      "applied_first": -0.2037942116457806,
+      "applied_last": -0.08927545101175227,
+      "mean_over_orders": -0.14653483132876644
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "offspring_within_10_years_above_common_edge": {
+    "difference": -0.3512020998904153,
+    "published": 0.8308151946817501,
+    "repaired": 0.47961309479133485,
+    "repairs": {
+     "A": {
+      "applied_first": -0.16712815245424129,
+      "applied_last": -0.060001537128897886,
+      "mean_over_orders": -0.1135648447915696
+     },
+     "E": {
+      "applied_first": -0.2912005627615174,
+      "applied_last": -0.184073947436174,
+      "mean_over_orders": -0.23763725509884567
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "offspring_within_10_years_with_m_max": {
+    "difference": -0.0628320739096313,
+    "published": 0.8122562320769314,
+    "repaired": 0.7494241581673001,
+    "repairs": {
+     "A": {
+      "applied_first": -0.04612405344624082,
+      "applied_last": -0.019269493714099695,
+      "mean_over_orders": -0.03269677358017026
+     },
+     "E": {
+      "applied_first": -0.04356258019553161,
+      "applied_last": -0.016708020463390483,
+      "mean_over_orders": -0.03013530032946105
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "offspring_within_1_year": {
+    "difference": -0.19635960009012776,
+    "published": 0.7957823746238806,
+    "repaired": 0.5994227745337528,
+    "repairs": {
+     "A": {
+      "applied_first": -0.11297246541104145,
+      "applied_last": -0.019592449446145688,
+      "mean_over_orders": -0.06628245742859357
+     },
+     "E": {
+      "applied_first": -0.17676715064398207,
+      "applied_last": -0.08338713467908632,
+      "mean_over_orders": -0.1300771426615342
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "offspring_within_1_year_above_common_edge": {
+    "difference": -0.2866775312651924,
+    "published": 0.6654287800864286,
+    "repaired": 0.3787512488212362,
+    "repairs": {
+     "A": {
+      "applied_first": -0.13123254372048665,
+      "applied_last": -0.04419275443651827,
+      "mean_over_orders": -0.08771264907850246
+     },
+     "E": {
+      "applied_first": -0.24248477682867414,
+      "applied_last": -0.15544498754470576,
+      "mean_over_orders": -0.19896488218668992
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "offspring_within_1_year_with_m_max": {
+    "difference": -0.058742772778967334,
+    "published": 0.6505642615691369,
+    "repaired": 0.5918214887901696,
+    "repairs": {
+     "A": {
+      "applied_first": -0.033910778310290546,
+      "applied_last": -0.010672126419288275,
+      "mean_over_orders": -0.02229145236478941
+     },
+     "E": {
+      "applied_first": -0.04807064635967906,
+      "applied_last": -0.024831994468676788,
+      "mean_over_orders": -0.03645132041417792
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   },
+   "productivity_exponent": {
+    "difference": -0.31204253721857844,
+    "published": 1.642217283237383,
+    "repaired": 1.3301747460188045,
+    "repairs": {
+     "A": {
+      "applied_first": -0.08002646369869493,
+      "applied_last": -0.05739576908861155,
+      "mean_over_orders": -0.06871111639365324
+     },
+     "E": {
+      "applied_first": -0.2546467681299669,
+      "applied_last": -0.23201607351988351,
+      "mean_over_orders": -0.2433314208249252
+     },
+     "V": {
+      "applied_first": 0.0,
+      "applied_last": 0.0,
+      "mean_over_orders": 0.0
+     }
+    }
+   }
+  }
+ },
+ "common_edge": {
+  "nepal-himalaya": 4.75,
+  "turkiye-eaf": 4.65
+ },
+ "fits": {
+  "nepal-himalaya/2015-01-01": {
+   "---": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 37,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -6101.227810874858,
+    "marks": {
+     "C1 converged": {
+      "iterations": 37,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=2.713 outside [-6.00, 2.00]",
+       "log10_d=2.517 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6682542670317965,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 393,
+    "n_targets": 382,
+    "parameter_snapshot_hash": "a88deb94ff1cf3838d530ebfdd9f0b59b9bfadee4431bcf392c4376144d7f94e",
+    "parameters": {
+     "a": 2.3853424613344387,
+     "beta": 2.209404790825205,
+     "gamma": 0.7686339903572161,
+     "log10_c": -2.752247119604792,
+     "log10_d": 2.5166762181115754,
+     "log10_k0": 2.7131905883084384,
+     "log10_mu": -7.291328808668065,
+     "log10_tau": 3.616325017248076,
+     "omega": -0.25944891442071005,
+     "rho": 1.9100866339427949
+    },
+    "quantities": {
+     "b": 0.9595323089459948,
+     "background_per_year_above_common_edge": 1.7449139432289371,
+     "branching_ratio": 0.6682542670317965,
+     "branching_ratio_above_common_edge": 0.3985292134337593,
+     "branching_ratio_with_m_max": 0.6653794857578621,
+     "offspring_within_10_years": 0.6102961446181886,
+     "offspring_within_10_years_above_common_edge": 0.3639645184110283,
+     "offspring_within_10_years_with_m_max": 0.6076706949732569,
+     "offspring_within_1_year": 0.3795779340050634,
+     "offspring_within_1_year_above_common_edge": 0.226370264940862,
+     "offspring_within_1_year_with_m_max": 0.3779450173287161,
+     "productivity_exponent": 0.917184949959005
+    }
+   },
+   "--A": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 33,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -6608.922702170539,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       418,
+       429
+      ],
+      "passed": true,
+      "recipe": [
+       418,
+       429
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.3672502554554242,
+      "package": 2.3672502554554242,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 33,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_d=2.374 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6957477624820755,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 429,
+    "n_targets": 418,
+    "parameter_snapshot_hash": "c2390b3767ebbd6823b91694a08d38e4207b563fa49ed7aa9bb2291475b753ba",
+    "parameters": {
+     "a": 1.6729329404298419,
+     "beta": 2.3672502554554242,
+     "gamma": 0.6775902061933684,
+     "log10_c": -4.451497704517014,
+     "log10_d": 2.373505758478897,
+     "log10_k0": 0.9591957846702204,
+     "log10_mu": -7.305266271039232,
+     "log10_tau": 3.553166342579659,
+     "omega": -0.27248625633682344,
+     "rho": 1.3263654639146498
+    },
+    "quantities": {
+     "b": 1.028083723228354,
+     "background_per_year_above_common_edge": 1.5864119949292892,
+     "branching_ratio": 0.6957477624820755,
+     "branching_ratio_above_common_edge": 0.36788388523932863,
+     "branching_ratio_with_m_max": 0.6949168681230294,
+     "offspring_within_10_years": 0.6447223178041285,
+     "offspring_within_10_years_above_common_edge": 0.34090364923077776,
+     "offspring_within_10_years_with_m_max": 0.6439523604059135,
+     "offspring_within_1_year": 0.40334016090875163,
+     "offspring_within_1_year_above_common_edge": 0.21327031644171515,
+     "offspring_within_1_year_with_m_max": 0.40285847331656993,
+     "productivity_exponent": 0.7742006922481516
+    }
+   },
+   "-V-": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 40,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -5172.739922800529,
+    "marks": {
+     "C1 converged": {
+      "iterations": 40,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=2.273 outside [-6.00, 2.00]",
+       "log10_d=2.452 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6703948958262133,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.5,
+    "n_sources": 332,
+    "n_targets": 321,
+    "parameter_snapshot_hash": "8c0103272931571b3168aa6b0bcd678270a2d1feff971717e6cefbd7890cfdd3",
+    "parameters": {
+     "a": 2.5735785930310087,
+     "beta": 2.3775204483795513,
+     "gamma": 0.9062595417255771,
+     "log10_c": -2.8655891373236972,
+     "log10_d": 2.4524317217886993,
+     "log10_k0": 2.2730516564595367,
+     "log10_mu": -7.380577389605789,
+     "log10_tau": 3.636965440433375,
+     "omega": -0.2708714624119074,
+     "rho": 1.797564326047072
+    },
+    "quantities": {
+     "b": 1.0325440113433841,
+     "background_per_year_above_common_edge": 1.6849039648322588,
+     "branching_ratio": 0.6703948958262133,
+     "branching_ratio_above_common_edge": 0.4361413692556739,
+     "branching_ratio_with_m_max": 0.6685515297987266,
+     "offspring_within_10_years": 0.6056561479969841,
+     "offspring_within_10_years_above_common_edge": 0.39402403468477165,
+     "offspring_within_10_years_with_m_max": 0.6039907922872272,
+     "offspring_within_1_year": 0.3676571542073138,
+     "offspring_within_1_year_above_common_edge": 0.23918811979468,
+     "offspring_within_1_year_with_m_max": 0.36664621765029703,
+     "productivity_exponent": 0.9445187706853433
+    }
+   },
+   "-VA": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 42,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -5609.376177072956,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       349,
+       360
+      ],
+      "passed": true,
+      "recipe": [
+       349,
+       360
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.523190404481413,
+      "package": 2.5231904044814106,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 42,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=2.264 outside [-6.00, 2.00]",
+       "log10_d=2.465 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6426820824521506,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.5,
+    "n_sources": 360,
+    "n_targets": 349,
+    "parameter_snapshot_hash": "04dfd83399896e5c136b58e481ff0e92276c31d34199f575767ddf8363b4a795",
+    "parameters": {
+     "a": 2.530873359807411,
+     "beta": 2.5231904044814106,
+     "gamma": 0.885801825632183,
+     "log10_c": -2.8250403803663087,
+     "log10_d": 2.465201404656663,
+     "log10_k0": 2.2636305170041253,
+     "log10_mu": -7.325434900718906,
+     "log10_tau": 3.6287122917448724,
+     "omega": -0.2663756279093907,
+     "rho": 1.7827827008669384
+    },
+    "quantities": {
+     "b": 1.0958076694575105,
+     "background_per_year_above_common_edge": 1.8312116545813275,
+     "branching_ratio": 0.6426820824521506,
+     "branching_ratio_above_common_edge": 0.40109463970113984,
+     "branching_ratio_with_m_max": 0.6416799962563425,
+     "offspring_within_10_years": 0.5831895854645558,
+     "offspring_within_10_years_above_common_edge": 0.363965672991636,
+     "offspring_within_10_years_with_m_max": 0.582280261478265,
+     "offspring_within_1_year": 0.3574720599745838,
+     "offspring_within_1_year_above_common_edge": 0.2230965060542278,
+     "offspring_within_1_year_with_m_max": 0.3569146804762775,
+     "productivity_exponent": 0.9516811886740031
+    }
+   },
+   "E--": {
+    "converged": true,
+    "era_start": "1995-01-01T00:00:00Z",
+    "iterations": 43,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 2
+    },
+    "log_likelihood": -3730.2916070181896,
+    "marks": {
+     "C1 converged": {
+      "iterations": 43,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=6.022 outside [-6.00, 2.00]",
+       "a=4.188 outside [0.50, 3.50]",
+       "log10_d=2.653 outside [-4.00, 2.00]",
+       "rho=3.023 outside [0.05, 3.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.7479778318108569,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 393,
+    "n_targets": 237,
+    "parameter_snapshot_hash": "2b1a6fb0c4abee2aa10ba2f5e374ffceea90c1fddc8b86f934bc6bbe52f08603",
+    "parameters": {
+     "a": 4.187971284959901,
+     "beta": 2.9269102746831894,
+     "gamma": 0.9858436465000937,
+     "log10_c": -2.840122744933393,
+     "log10_d": 2.653453856952555,
+     "log10_k0": 6.022266367808192,
+     "log10_mu": -7.383497864206298,
+     "log10_tau": 3.849025389720965,
+     "omega": -0.2993701072826811,
+     "rho": 3.022704412681802
+    },
+    "quantities": {
+     "b": 1.27114098132084,
+     "background_per_year_above_common_edge": 1.0591597990129633,
+     "branching_ratio": 0.7479778318108569,
+     "branching_ratio_above_common_edge": 0.37609138867120473,
+     "branching_ratio_with_m_max": 0.7474334380040456,
+     "offspring_within_10_years": 0.6116299819150768,
+     "offspring_within_10_years_above_common_edge": 0.3075342068554152,
+     "offspring_within_10_years_with_m_max": 0.6111848249063342,
+     "offspring_within_1_year": 0.33471389906385063,
+     "offspring_within_1_year_above_common_edge": 0.1682977887215104,
+     "offspring_within_1_year_with_m_max": 0.33447028733372375,
+     "productivity_exponent": 1.2080573444697493
+    }
+   },
+   "E-A": {
+    "converged": true,
+    "era_start": "1995-01-01T00:00:00Z",
+    "iterations": 49,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 2
+    },
+    "log_likelihood": -4233.824675863079,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       273,
+       429
+      ],
+      "passed": true,
+      "recipe": [
+       273,
+       429
+      ]
+     },
+     "B2 beta": {
+      "independent": 3.2731186722254866,
+      "package": 3.273118672225487,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 49,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_d=2.290 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.7938594666972644,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 429,
+    "n_targets": 273,
+    "parameter_snapshot_hash": "5c6f8ecd8d632f2b31ea750558aea992e41084863cb0d0ec8c620a958cdcc4cb",
+    "parameters": {
+     "a": 2.3659498527509633,
+     "beta": 3.273118672225487,
+     "gamma": 0.9369880672873406,
+     "log10_c": -4.903051675072963,
+     "log10_d": 2.2895000540323096,
+     "log10_k0": 0.7505355218850677,
+     "log10_mu": -7.4192166593133,
+     "log10_tau": 3.785704773090787,
+     "omega": -0.289489936459614,
+     "rho": 1.311315589809558
+    },
+    "quantities": {
+     "b": 1.4214973779620272,
+     "background_per_year_above_common_edge": 0.8493762921407081,
+     "branching_ratio": 0.7938594666972644,
+     "branching_ratio_above_common_edge": 0.3378371922377929,
+     "branching_ratio_with_m_max": 0.7937594230055525,
+     "offspring_within_10_years": 0.6733838537385187,
+     "offspring_within_10_years_above_common_edge": 0.2865672326006788,
+     "offspring_within_10_years_with_m_max": 0.6732989926144869,
+     "offspring_within_1_year": 0.3841496231201608,
+     "offspring_within_1_year_above_common_edge": 0.163479854455918,
+     "offspring_within_1_year_with_m_max": 0.38410121184829354,
+     "productivity_exponent": 1.1372627926515462
+    }
+   },
+   "EV-": {
+    "converged": true,
+    "era_start": "1994-01-01T00:00:00Z",
+    "iterations": 44,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 2
+    },
+    "log_likelihood": -3015.9709970739805,
+    "marks": {
+     "C1 converged": {
+      "iterations": 44,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=6.231 outside [-6.00, 2.00]",
+       "a=5.123 outside [0.50, 3.50]",
+       "log10_d=2.583 outside [-4.00, 2.00]",
+       "rho=3.194 outside [0.05, 3.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.720991147240941,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.5,
+    "n_sources": 332,
+    "n_targets": 189,
+    "parameter_snapshot_hash": "2aca3d7a3b01efd27c45e85bc96d774288ec0e885d82eaa6995b7d076f8ac118",
+    "parameters": {
+     "a": 5.1225405871626695,
+     "beta": 3.157710862118495,
+     "gamma": 1.2442650035391187,
+     "log10_c": -3.046996330738638,
+     "log10_d": 2.582507904373718,
+     "log10_k0": 6.230770408355722,
+     "log10_mu": -7.526397441668813,
+     "log10_tau": 3.8814773916920133,
+     "omega": -0.32067470095146733,
+     "rho": 3.1942513289735075
+    },
+    "quantities": {
+     "b": 1.3713764028640223,
+     "background_per_year_above_common_edge": 0.9530273906443643,
+     "branching_ratio": 0.720991147240941,
+     "branching_ratio_above_common_edge": 0.3945426452483739,
+     "branching_ratio_with_m_max": 0.7208025368762471,
+     "offspring_within_10_years": 0.5707727134457328,
+     "offspring_within_10_years_above_common_edge": 0.312339724364488,
+     "offspring_within_10_years_with_m_max": 0.5706234000317576,
+     "offspring_within_1_year": 0.2980265704903901,
+     "offspring_within_1_year_above_common_edge": 0.16308687273837658,
+     "offspring_within_1_year_with_m_max": 0.29794860711960003,
+     "productivity_exponent": 1.1480454460126133
+    }
+   },
+   "EVA": {
+    "converged": true,
+    "era_start": "1994-01-01T00:00:00Z",
+    "iterations": 50,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 2
+    },
+    "log_likelihood": -3418.067493487282,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       215,
+       360
+      ],
+      "passed": true,
+      "recipe": [
+       215,
+       360
+      ]
+     },
+     "B2 beta": {
+      "independent": 3.471704596271684,
+      "package": 3.471704596271681,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 50,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=5.128 outside [-6.00, 2.00]",
+       "a=4.678 outside [0.50, 3.50]",
+       "log10_d=2.551 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6942700765836913,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.5,
+    "n_sources": 360,
+    "n_targets": 215,
+    "parameter_snapshot_hash": "ed81bd436505c7b915e6c26f9ea3d81911ade77cddd6469f2457dad4e2265ec8",
+    "parameters": {
+     "a": 4.678001975951134,
+     "beta": 3.471704596271681,
+     "gamma": 1.2290321295350604,
+     "log10_c": -2.9969201502630542,
+     "log10_d": 2.551159487044317,
+     "log10_k0": 5.128221229197597,
+     "log10_mu": -7.436313592706111,
+     "log10_tau": 3.8744978099290512,
+     "omega": -0.315272805624199,
+     "rho": 2.819086456539351
+    },
+    "quantities": {
+     "b": 1.5077421489589475,
+     "background_per_year_above_common_edge": 1.0672827934599805,
+     "branching_ratio": 0.6942700765836913,
+     "branching_ratio_above_common_edge": 0.3525970518459086,
+     "branching_ratio_with_m_max": 0.6942044465738498,
+     "offspring_within_10_years": 0.5539819552592516,
+     "offspring_within_10_years_above_common_edge": 0.28134930596666397,
+     "offspring_within_10_years_with_m_max": 0.5539295868187816,
+     "offspring_within_1_year": 0.29269484636046894,
+     "offspring_within_1_year_above_common_edge": 0.14865013400120494,
+     "offspring_within_1_year_with_m_max": 0.29266717763860534,
+     "productivity_exponent": 1.2132541449271281
+    }
+   },
+   "EVA+0.1": {
+    "converged": true,
+    "era_start": "1994-01-01T00:00:00Z",
+    "iterations": 38,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 2
+    },
+    "log_likelihood": -2566.20631721183,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       158,
+       296
+      ],
+      "passed": true,
+      "recipe": [
+       158,
+       296
+      ]
+     },
+     "B2 beta": {
+      "independent": 3.638712108093274,
+      "package": 3.6387121080932645,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 38,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=8.230 outside [-6.00, 2.00]",
+       "a=5.403 outside [0.50, 3.50]",
+       "log10_d=2.746 outside [-4.00, 2.00]",
+       "rho=3.725 outside [0.05, 3.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.7192246347769026,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.6,
+    "n_sources": 296,
+    "n_targets": 158,
+    "parameter_snapshot_hash": "80c83fc8ede316fc6c48f0d7a6fa9406518dd08c82790278c258b47081a76d88",
+    "parameters": {
+     "a": 5.40254584189726,
+     "beta": 3.6387121080932645,
+     "gamma": 1.195673740088825,
+     "log10_c": -3.1194644263894036,
+     "log10_d": 2.7458481043941965,
+     "log10_k0": 8.230133964668184,
+     "log10_mu": -7.640102507443195,
+     "log10_tau": 3.838510963472476,
+     "omega": -0.36972589253787547,
+     "rho": 3.7254157637016916
+    },
+    "quantities": {
+     "b": 1.5802725897794534,
+     "background_per_year_above_common_edge": 0.913605530403832,
+     "branching_ratio": 0.7192246347769026,
+     "branching_ratio_above_common_edge": 0.4199199603176326,
+     "branching_ratio_with_m_max": 0.7192097409957056,
+     "offspring_within_10_years": 0.5599263647067437,
+     "offspring_within_10_years_above_common_edge": 0.326913519753652,
+     "offspring_within_10_years_with_m_max": 0.5599147696912796,
+     "offspring_within_1_year": 0.26773194707714326,
+     "offspring_within_1_year_above_common_edge": 0.15631554198261036,
+     "offspring_within_1_year_with_m_max": 0.26772640285514865,
+     "productivity_exponent": 0.9481640423261917
+    }
+   },
+   "EVA+0.2": {
+    "converged": true,
+    "era_start": "1991-01-01T00:00:00Z",
+    "iterations": 59,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 2
+    },
+    "log_likelihood": -2382.525578019946,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       143,
+       247
+      ],
+      "passed": true,
+      "recipe": [
+       143,
+       247
+      ]
+     },
+     "B2 beta": {
+      "independent": 3.6748586004294803,
+      "package": 3.674858600429477,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 59,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=4.613 outside [-6.00, 2.00]",
+       "a=4.717 outside [0.50, 3.50]",
+       "log10_d=2.672 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6718655589825696,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.7,
+    "n_sources": 247,
+    "n_targets": 143,
+    "parameter_snapshot_hash": "707cc950126537c6afda4669817883160721aaeb13d1bc3c686ba8f629b32e6c",
+    "parameters": {
+     "a": 4.717341759801503,
+     "beta": 3.674858600429477,
+     "gamma": 1.3560682501336192,
+     "log10_c": -3.361817178766175,
+     "log10_d": 2.6719549202122055,
+     "log10_k0": 4.613435775214645,
+     "log10_mu": -7.698428718306346,
+     "log10_tau": 3.818062422502285,
+     "omega": -0.4002273803466149,
+     "rho": 2.5885084009217425
+    },
+    "quantities": {
+     "b": 1.5959708119412288,
+     "background_per_year_above_common_edge": 1.1452226946419404,
+     "branching_ratio": 0.6718655589825696,
+     "branching_ratio_above_common_edge": 0.5249416794390243,
+     "branching_ratio_with_m_max": 0.6718215375444295,
+     "offspring_within_10_years": 0.5167551833087197,
+     "offspring_within_10_years_above_common_edge": 0.4037509143878258,
+     "offspring_within_10_years_with_m_max": 0.5167213248886363,
+     "offspring_within_1_year": 0.23372172826832982,
+     "offspring_within_1_year_above_common_edge": 0.18261134972354093,
+     "offspring_within_1_year_with_m_max": 0.23370641454006172,
+     "productivity_exponent": 1.2071477021073829
+    }
+   }
+  },
+  "nepal-himalaya/2022-01-01": {
+   "---": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 28,
+    "large_events": {
+     "before_cutoff": 11,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 11
+    },
+    "log_likelihood": -9797.123828158365,
+    "marks": {
+     "C1 converged": {
+      "iterations": 28,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_d=2.178 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6890817149519015,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 772,
+    "n_targets": 761,
+    "parameter_snapshot_hash": "bcd6f66f8bb373913b1886da0bcb0ecab7e58d16e0ed1a2b5ad645b2aa36de49",
+    "parameters": {
+     "a": 2.45765749140333,
+     "beta": 2.354885308947852,
+     "gamma": 0.7239879815103456,
+     "log10_c": -2.490181650293819,
+     "log10_d": 2.177929518809012,
+     "log10_k0": 1.5136571689920608,
+     "log10_mu": -7.142774047675064,
+     "log10_tau": 3.57327280184893,
+     "omega": -0.0028770896880452343,
+     "rho": 1.585489881864048
+    },
+    "quantities": {
+     "b": 1.0227136951910865,
+     "background_per_year_above_common_edge": 2.317694656589291,
+     "branching_ratio": 0.6890817149519015,
+     "branching_ratio_above_common_edge": 0.45364660352934594,
+     "branching_ratio_with_m_max": 0.6805662375136533,
+     "offspring_within_10_years": 0.6770548105856666,
+     "offspring_within_10_years_above_common_edge": 0.44572887157052365,
+     "offspring_within_10_years_with_m_max": 0.6686879582386963,
+     "offspring_within_1_year": 0.5924064811842148,
+     "offspring_within_1_year_above_common_edge": 0.39000191452874194,
+     "offspring_within_1_year_with_m_max": 0.585085689012058,
+     "productivity_exponent": 1.3097818721275014
+    }
+   },
+   "--A": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 27,
+    "large_events": {
+     "before_cutoff": 11,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 11
+    },
+    "log_likelihood": -10819.96885218607,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       855,
+       866
+      ],
+      "passed": true,
+      "recipe": [
+       855,
+       866
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.576728422100686,
+      "package": 2.576728422100687,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 27,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_d=2.176 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6841877850511907,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 866,
+    "n_targets": 855,
+    "parameter_snapshot_hash": "aac79113c26858861da1e4e8b450ec6fa5c30cff4475bc7275e3280171af6448",
+    "parameters": {
+     "a": 2.2321472525501034,
+     "beta": 2.576728422100687,
+     "gamma": 0.6429483311452017,
+     "log10_c": -2.4734431189239907,
+     "log10_d": 2.1760205601691722,
+     "log10_k0": 1.2902193009734257,
+     "log10_mu": -7.129093571638846,
+     "log10_tau": 3.5455890184074366,
+     "omega": -0.008919171457385565,
+     "rho": 1.4752618541385205
+    },
+    "quantities": {
+     "b": 1.1190589350816014,
+     "background_per_year_above_common_edge": 2.1887622996075913,
+     "branching_ratio": 0.6841877850511907,
+     "branching_ratio_above_common_edge": 0.4078881900383324,
+     "branching_ratio_with_m_max": 0.6812055508905842,
+     "offspring_within_10_years": 0.6728763515284094,
+     "offspring_within_10_years_above_common_edge": 0.40114471953629616,
+     "offspring_within_10_years_with_m_max": 0.6699434215854374,
+     "offspring_within_1_year": 0.5870233084630238,
+     "offspring_within_1_year_above_common_edge": 0.3499622180208634,
+     "offspring_within_1_year_with_m_max": 0.5844645943178425,
+     "productivity_exponent": 1.2836301054295656
+    }
+   },
+   "-V-": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 28,
+    "large_events": {
+     "before_cutoff": 11,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 11
+    },
+    "log_likelihood": -7985.255342713074,
+    "marks": {
+     "C1 converged": {
+      "iterations": 28,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_d=2.181 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6474663412234036,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.5,
+    "n_sources": 622,
+    "n_targets": 611,
+    "parameter_snapshot_hash": "914a7b45bdcc57017fc5c7236559f246fb87d0c60bc67f9f79d7f820e91745ea",
+    "parameters": {
+     "a": 2.514577508262713,
+     "beta": 2.4657399582401016,
+     "gamma": 0.754570330829052,
+     "log10_c": -2.4551040511157987,
+     "log10_d": 2.1808806833549883,
+     "log10_k0": 1.585323377914169,
+     "log10_mu": -7.214834198295544,
+     "log10_tau": 3.6719208082988444,
+     "omega": 0.013737012829060728,
+     "rho": 1.6112569219183113
+    },
+    "quantities": {
+     "b": 1.0708572576720305,
+     "background_per_year_above_common_edge": 2.4033906631414474,
+     "branching_ratio": 0.6474663412234036,
+     "branching_ratio_above_common_edge": 0.45622042185124007,
+     "branching_ratio_with_m_max": 0.6420811453688797,
+     "offspring_within_10_years": 0.6335267692340638,
+     "offspring_within_10_years_above_common_edge": 0.44639826275431177,
+     "offspring_within_10_years_with_m_max": 0.6282575134995297,
+     "offspring_within_1_year": 0.5571661108036737,
+     "offspring_within_1_year_above_common_edge": 0.3925926985359076,
+     "offspring_within_1_year_with_m_max": 0.5525319724104536,
+     "productivity_exponent": 1.2987708396402127
+    }
+   },
+   "-VA": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 28,
+    "large_events": {
+     "before_cutoff": 11,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 11
+    },
+    "log_likelihood": -8842.980800309751,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       681,
+       692
+      ],
+      "passed": true,
+      "recipe": [
+       681,
+       692
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.6670505744802697,
+      "package": 2.667050574480268,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 28,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_d=2.121 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6281062122031852,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.5,
+    "n_sources": 692,
+    "n_targets": 681,
+    "parameter_snapshot_hash": "209315daf6a38bf60e2523a5ef4877803c84e0eb97d5864c796008f2c0e569da",
+    "parameters": {
+     "a": 2.535442194720743,
+     "beta": 2.667050574480268,
+     "gamma": 0.8021251294041978,
+     "log10_c": -2.4967293091193468,
+     "log10_d": 2.1205986413798183,
+     "log10_k0": 1.3370887333834163,
+     "log10_mu": -7.172531582799914,
+     "log10_tau": 3.61073650217723,
+     "omega": 0.0037621200076865245,
+     "rho": 1.5405509077092385
+    },
+    "quantities": {
+     "b": 1.158285347453678,
+     "background_per_year_above_common_edge": 2.494012111737207,
+     "branching_ratio": 0.6281062122031852,
+     "branching_ratio_above_common_edge": 0.41676077957029256,
+     "branching_ratio_with_m_max": 0.6258086661416029,
+     "offspring_within_10_years": 0.6162304609458464,
+     "offspring_within_10_years_above_common_edge": 0.40888098590509264,
+     "offspring_within_10_years_with_m_max": 0.6139763551257386,
+     "offspring_within_1_year": 0.5405491443095439,
+     "offspring_within_1_year_above_common_edge": 0.35866494933762044,
+     "offspring_within_1_year_with_m_max": 0.5385718727375215,
+     "productivity_exponent": 1.2997275985207155
+    }
+   },
+   "E--": {
+    "converged": true,
+    "era_start": "1995-01-01T00:00:00Z",
+    "iterations": 30,
+    "large_events": {
+     "before_cutoff": 11,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 8
+    },
+    "log_likelihood": -7387.144630693949,
+    "marks": {
+     "C1 converged": {
+      "iterations": 30,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=2.034 outside [-6.00, 2.00]",
+       "log10_d=2.183 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.7088681194124373,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 772,
+    "n_targets": 616,
+    "parameter_snapshot_hash": "e3bd1a1444b6a62de339b7f8cb311575c534ccfa7e7752e2598be7ca479e2b90",
+    "parameters": {
+     "a": 2.694519022588279,
+     "beta": 2.663966813896722,
+     "gamma": 0.7770756906613875,
+     "log10_c": -2.438295213817185,
+     "log10_d": 2.1834138732280532,
+     "log10_k0": 2.0336108846012646,
+     "log10_mu": -7.133196220466125,
+     "log10_tau": 3.830072616666798,
+     "omega": 0.020898031950916555,
+     "rho": 1.7682075232380332
+    },
+    "quantities": {
+     "b": 1.1569460872487332,
+     "background_per_year_above_common_edge": 2.0938284181169546,
+     "branching_ratio": 0.7088681194124373,
+     "branching_ratio_above_common_edge": 0.4141705934705681,
+     "branching_ratio_with_m_max": 0.7063659413458568,
+     "offspring_within_10_years": 0.6864501654643289,
+     "offspring_within_10_years_above_common_edge": 0.40107244864388314,
+     "offspring_within_10_years_with_m_max": 0.6840271187779451,
+     "offspring_within_1_year": 0.6011578653823818,
+     "offspring_within_1_year_above_common_edge": 0.3512386903240841,
+     "offspring_within_1_year_with_m_max": 0.5990358853072179,
+     "productivity_exponent": 1.3204879402354228
+    }
+   },
+   "E-A": {
+    "converged": true,
+    "era_start": "1995-01-01T00:00:00Z",
+    "iterations": 28,
+    "large_events": {
+     "before_cutoff": 11,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 8
+    },
+    "log_likelihood": -8403.05055559431,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       710,
+       866
+      ],
+      "passed": true,
+      "recipe": [
+       710,
+       866
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.9751642597838637,
+      "package": 2.975164259783864,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 28,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_d=2.165 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6996248186953643,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 866,
+    "n_targets": 710,
+    "parameter_snapshot_hash": "e3435d9217077c2cfe430d2e247743f4dc3092bea2147eb3d50068c82f666c70",
+    "parameters": {
+     "a": 2.401258736051651,
+     "beta": 2.975164259783864,
+     "gamma": 0.6869775856906081,
+     "log10_c": -2.404542016834071,
+     "log10_d": 2.164892036536638,
+     "log10_k0": 1.58663047882499,
+     "log10_mu": -7.100915667752861,
+     "log10_tau": 3.761737557920425,
+     "omega": 0.01546192405908763,
+     "rho": 1.5797717846832446
+    },
+    "quantities": {
+     "b": 1.292097420779905,
+     "background_per_year_above_common_edge": 1.9914119513499546,
+     "branching_ratio": 0.6996248186953643,
+     "branching_ratio_above_common_edge": 0.3602776146026916,
+     "branching_ratio_with_m_max": 0.6989690618476861,
+     "offspring_within_10_years": 0.6801522307357547,
+     "offspring_within_10_years_above_common_edge": 0.3502500436064088,
+     "offspring_within_10_years_with_m_max": 0.6795147255031642,
+     "offspring_within_1_year": 0.5946147640022169,
+     "offspring_within_1_year_above_common_edge": 0.3062018142548787,
+     "offspring_within_1_year_with_m_max": 0.5940574328544281,
+     "productivity_exponent": 1.3159909294678125
+    }
+   },
+   "EV-": {
+    "converged": true,
+    "era_start": "1995-01-01T00:00:00Z",
+    "iterations": 30,
+    "large_events": {
+     "before_cutoff": 11,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 8
+    },
+    "log_likelihood": -7387.144630693949,
+    "marks": {
+     "C1 converged": {
+      "iterations": 30,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=2.034 outside [-6.00, 2.00]",
+       "log10_d=2.183 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.7088681194124373,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 772,
+    "n_targets": 616,
+    "parameter_snapshot_hash": "e3bd1a1444b6a62de339b7f8cb311575c534ccfa7e7752e2598be7ca479e2b90",
+    "parameters": {
+     "a": 2.694519022588279,
+     "beta": 2.663966813896722,
+     "gamma": 0.7770756906613875,
+     "log10_c": -2.438295213817185,
+     "log10_d": 2.1834138732280532,
+     "log10_k0": 2.0336108846012646,
+     "log10_mu": -7.133196220466125,
+     "log10_tau": 3.830072616666798,
+     "omega": 0.020898031950916555,
+     "rho": 1.7682075232380332
+    },
+    "quantities": {
+     "b": 1.1569460872487332,
+     "background_per_year_above_common_edge": 2.0938284181169546,
+     "branching_ratio": 0.7088681194124373,
+     "branching_ratio_above_common_edge": 0.4141705934705681,
+     "branching_ratio_with_m_max": 0.7063659413458568,
+     "offspring_within_10_years": 0.6864501654643289,
+     "offspring_within_10_years_above_common_edge": 0.40107244864388314,
+     "offspring_within_10_years_with_m_max": 0.6840271187779451,
+     "offspring_within_1_year": 0.6011578653823818,
+     "offspring_within_1_year_above_common_edge": 0.3512386903240841,
+     "offspring_within_1_year_with_m_max": 0.5990358853072179,
+     "productivity_exponent": 1.3204879402354228
+    }
+   },
+   "EVA": {
+    "converged": true,
+    "era_start": "1995-01-01T00:00:00Z",
+    "iterations": 28,
+    "large_events": {
+     "before_cutoff": 11,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 8
+    },
+    "log_likelihood": -8403.05055559431,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       710,
+       866
+      ],
+      "passed": true,
+      "recipe": [
+       710,
+       866
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.9751642597838637,
+      "package": 2.975164259783864,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 28,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_d=2.165 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6996248186953643,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 866,
+    "n_targets": 710,
+    "parameter_snapshot_hash": "e3435d9217077c2cfe430d2e247743f4dc3092bea2147eb3d50068c82f666c70",
+    "parameters": {
+     "a": 2.401258736051651,
+     "beta": 2.975164259783864,
+     "gamma": 0.6869775856906081,
+     "log10_c": -2.404542016834071,
+     "log10_d": 2.164892036536638,
+     "log10_k0": 1.58663047882499,
+     "log10_mu": -7.100915667752861,
+     "log10_tau": 3.761737557920425,
+     "omega": 0.01546192405908763,
+     "rho": 1.5797717846832446
+    },
+    "quantities": {
+     "b": 1.292097420779905,
+     "background_per_year_above_common_edge": 1.9914119513499546,
+     "branching_ratio": 0.6996248186953643,
+     "branching_ratio_above_common_edge": 0.3602776146026916,
+     "branching_ratio_with_m_max": 0.6989690618476861,
+     "offspring_within_10_years": 0.6801522307357547,
+     "offspring_within_10_years_above_common_edge": 0.3502500436064088,
+     "offspring_within_10_years_with_m_max": 0.6795147255031642,
+     "offspring_within_1_year": 0.5946147640022169,
+     "offspring_within_1_year_above_common_edge": 0.3062018142548787,
+     "offspring_within_1_year_with_m_max": 0.5940574328544281,
+     "productivity_exponent": 1.3159909294678125
+    }
+   },
+   "EVA+0.1": {
+    "converged": true,
+    "era_start": "1994-01-01T00:00:00Z",
+    "iterations": 28,
+    "large_events": {
+     "before_cutoff": 11,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 8
+    },
+    "log_likelihood": -6615.505692892398,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       547,
+       692
+      ],
+      "passed": true,
+      "recipe": [
+       547,
+       692
+      ]
+     },
+     "B2 beta": {
+      "independent": 3.056568094896311,
+      "package": 3.0565680948963085,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 28,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=2.078 outside [-6.00, 2.00]",
+       "log10_d=2.129 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6600668611976168,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.5,
+    "n_sources": 692,
+    "n_targets": 547,
+    "parameter_snapshot_hash": "f7dbfaa16d55a225e7af73ca71baae1c44f32449002bae6ea744831438be8841",
+    "parameters": {
+     "a": 2.941162634840205,
+     "beta": 3.0565680948963085,
+     "gamma": 0.8972958613770038,
+     "log10_c": -2.452903613538836,
+     "log10_d": 2.1291931678330007,
+     "log10_k0": 2.078058875697899,
+     "log10_mu": -7.180496001652379,
+     "log10_tau": 3.9228307199828643,
+     "omega": 0.026870687101013403,
+     "rho": 1.8192137767911227
+    },
+    "quantities": {
+     "b": 1.3274506571750018,
+     "background_per_year_above_common_edge": 2.178635351734284,
+     "branching_ratio": 0.6600668611976168,
+     "branching_ratio_above_common_edge": 0.39072641096008875,
+     "branching_ratio_with_m_max": 0.6595593469392926,
+     "offspring_within_10_years": 0.6354818986878455,
+     "offspring_within_10_years_above_common_edge": 0.3761733486421256,
+     "offspring_within_10_years_with_m_max": 0.6349932873918538,
+     "offspring_within_1_year": 0.5571699255573244,
+     "offspring_within_1_year_above_common_edge": 0.32981659602319574,
+     "offspring_within_1_year_with_m_max": 0.5567415270144606,
+     "productivity_exponent": 1.3087896419655023
+    }
+   },
+   "EVA+0.2": {
+    "converged": true,
+    "era_start": "1994-01-01T00:00:00Z",
+    "iterations": 31,
+    "large_events": {
+     "before_cutoff": 11,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1980-07-29 M6.54",
+      "1980-11-19 M6.25",
+      "1988-08-20 M6.84"
+     ],
+     "targets": 8
+    },
+    "log_likelihood": -4981.019559998958,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       410,
+       548
+      ],
+      "passed": true,
+      "recipe": [
+       410,
+       548
+      ]
+     },
+     "B2 beta": {
+      "independent": 3.119390500973409,
+      "package": 3.1193905009734015,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 31,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=2.819 outside [-6.00, 2.00]",
+       "log10_d=2.271 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.666581845102703,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.6,
+    "n_sources": 548,
+    "n_targets": 410,
+    "parameter_snapshot_hash": "b06d0430e372df88e62bdb1442800262d94e694bfea6c9cd76775f8483e3efe1",
+    "parameters": {
+     "a": 2.9215619790984757,
+     "beta": 3.1193905009734015,
+     "gamma": 0.8382541445855787,
+     "log10_c": -2.487254665918837,
+     "log10_d": 2.271352321936637,
+     "log10_k0": 2.81870899357691,
+     "log10_mu": -7.315892184835625,
+     "log10_tau": 4.052472126465361,
+     "omega": 0.0364361082656123,
+     "rho": 2.0039799162431517
+    },
+    "quantities": {
+     "b": 1.3547340814741684,
+     "background_per_year_above_common_edge": 2.138339921924843,
+     "branching_ratio": 0.666581845102703,
+     "branching_ratio_above_common_edge": 0.457889702999713,
+     "branching_ratio_with_m_max": 0.6662196290845096,
+     "offspring_within_10_years": 0.6370658556604175,
+     "offspring_within_10_years_above_common_edge": 0.43761452188164873,
+     "offspring_within_10_years_with_m_max": 0.6367196784291298,
+     "offspring_within_1_year": 0.5610930967206794,
+     "offspring_within_1_year_above_common_edge": 0.385427165921443,
+     "offspring_within_1_year_with_m_max": 0.560788202567286,
+     "productivity_exponent": 1.241717508641393
+    }
+   }
+  },
+  "turkiye-eaf/2015-01-01": {
+   "---": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 28,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -4376.296641676907,
+    "marks": {
+     "C1 converged": {
+      "iterations": 28,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_d=2.110 outside [-4.00, 2.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 1.4045225520056177,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": false
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 319,
+    "n_targets": 303,
+    "parameter_snapshot_hash": "6575dfa267ceaa5c74823cdda9694fec34dc410198a0b968b4421a46e0564f45",
+    "parameters": {
+     "a": 1.7589007830961891,
+     "beta": 2.030318123549257,
+     "gamma": 0.005910886382739992,
+     "log10_c": -2.536726423174871,
+     "log10_d": 2.1097354015939227,
+     "log10_k0": 1.017631950568083,
+     "log10_mu": -7.1878150627971245,
+     "log10_tau": 3.647133129576675,
+     "omega": -0.11570826150363046,
+     "rho": 1.550663907949259
+    },
+    "quantities": {
+     "b": 0.8817559575656069,
+     "background_per_year_above_common_edge": 1.4494652919517197,
+     "branching_ratio": 1.4045225520056177,
+     "branching_ratio_above_common_edge": 1.255412456195103,
+     "branching_ratio_with_m_max": 0.9213437851976247,
+     "offspring_within_10_years": 1.3378357754563093,
+     "offspring_within_10_years_above_common_edge": 1.1958054318550864,
+     "offspring_within_10_years_with_m_max": 0.8775983522454579,
+     "offspring_within_1_year": 1.0268131715637336,
+     "offspring_within_1_year_above_common_edge": 0.9178023121989392,
+     "offspring_within_1_year_with_m_max": 0.6735726192707829,
+     "productivity_exponent": 1.7497349849184856
+    }
+   },
+   "--A": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 27,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -4598.276906663928,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       322,
+       338
+      ],
+      "passed": true,
+      "recipe": [
+       322,
+       338
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.11657635025167,
+      "package": 2.116576350251668,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 27,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 1.0564480597334311,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": false
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 338,
+    "n_targets": 322,
+    "parameter_snapshot_hash": "5aa7dbbbd5551961909e5f687246d5d6aaf1f1d893cac6f8dde014e9a26a0d37",
+    "parameters": {
+     "a": 1.9417037821454541,
+     "beta": 2.116576350251668,
+     "gamma": 0.18080151987243012,
+     "log10_c": -2.4228129265855753,
+     "log10_d": 1.9150940851324194,
+     "log10_k0": 0.4355619110341334,
+     "log10_mu": -7.174749408426728,
+     "log10_tau": 3.6231160922374275,
+     "omega": -0.10978384024749065,
+     "rho": 1.398625920436167
+    },
+    "quantities": {
+     "b": 0.9192174294412238,
+     "background_per_year_above_common_edge": 1.4430749438073787,
+     "branching_ratio": 1.0564480597334311,
+     "branching_ratio_above_common_edge": 0.89030951253737,
+     "branching_ratio_with_m_max": 0.8487844926748566,
+     "offspring_within_10_years": 1.0112071002650171,
+     "offspring_within_10_years_above_common_edge": 0.852183211674827,
+     "offspring_within_10_years_with_m_max": 0.8124364446314811,
+     "offspring_within_1_year": 0.7830440057860967,
+     "offspring_within_1_year_above_common_edge": 0.6599013748604341,
+     "offspring_within_1_year_with_m_max": 0.6291228452451738,
+     "productivity_exponent": 1.6888300899976185
+    }
+   },
+   "-V-": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 27,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -2820.287118475449,
+    "marks": {
+     "C1 converged": {
+      "iterations": 27,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [
+       "a"
+      ],
+      "passed": false
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=5.325 outside [-6.00, 2.00]",
+       "a=0.010 outside [0.50, 3.50]",
+       "log10_d=2.766 outside [-4.00, 2.00]",
+       "gamma=-0.554 outside [0.00, 3.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.7186046714231212,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.6,
+    "n_sources": 196,
+    "n_targets": 182,
+    "parameter_snapshot_hash": "5f4fcd2156d113b19b8b382ee6ea7857471e9198cf85dbadc69064227e2dab85",
+    "parameters": {
+     "a": 0.01,
+     "beta": 2.5027221870246192,
+     "gamma": -0.553543527699369,
+     "log10_c": -3.358092547933826,
+     "log10_d": 2.7662496865392283,
+     "log10_k0": 5.325145656346184,
+     "log10_mu": -7.4184012342200685,
+     "log10_tau": 3.631562674621805,
+     "omega": -0.21884836479548853,
+     "rho": 2.6501229102640873
+    },
+    "quantities": {
+     "b": 1.0869184355616301,
+     "background_per_year_above_common_edge": 1.4949690047203952,
+     "branching_ratio": 0.7186046714231212,
+     "branching_ratio_above_common_edge": 0.6485473366412218,
+     "branching_ratio_with_m_max": 0.6988855152475212,
+     "offspring_within_10_years": 0.6644117553212822,
+     "offspring_within_10_years_above_common_edge": 0.5996377305666264,
+     "offspring_within_10_years_with_m_max": 0.6461797013295673,
+     "offspring_within_1_year": 0.4433131411670393,
+     "offspring_within_1_year_above_common_edge": 0.4000941942564258,
+     "offspring_within_1_year_with_m_max": 0.43114823128960067,
+     "productivity_exponent": 1.4769583845845011
+    }
+   },
+   "-VA": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 26,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -3116.002059186799,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       204,
+       218
+      ],
+      "passed": true,
+      "recipe": [
+       204,
+       218
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.725918267281909,
+      "package": 2.7259182672819025,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 26,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [
+       "a"
+      ],
+      "passed": false
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=5.708 outside [-6.00, 2.00]",
+       "a=0.010 outside [0.50, 3.50]",
+       "log10_d=2.772 outside [-4.00, 2.00]",
+       "gamma=-0.570 outside [0.00, 3.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6814524180260775,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.6,
+    "n_sources": 218,
+    "n_targets": 204,
+    "parameter_snapshot_hash": "b671b71fa38464c3a1f053b68a3390cf99b64ffea85d87a4cbed9fe3fe3353a0",
+    "parameters": {
+     "a": 0.01,
+     "beta": 2.7259182672819025,
+     "gamma": -0.5704836409510794,
+     "log10_c": -3.0280969332303043,
+     "log10_d": 2.772177280961538,
+     "log10_k0": 5.708028588753412,
+     "log10_mu": -7.36383894592496,
+     "log10_tau": 3.667117780547542,
+     "omega": -0.19033547605968953,
+     "rho": 2.7653463784374397
+    },
+    "quantities": {
+     "b": 1.1838512615998036,
+     "background_per_year_above_common_edge": 1.657681895019035,
+     "branching_ratio": 0.6814524180260775,
+     "branching_ratio_above_common_edge": 0.6081326846805105,
+     "branching_ratio_with_m_max": 0.6688200571832297,
+     "offspring_within_10_years": 0.6311908442670494,
+     "offspring_within_10_years_above_common_edge": 0.563278920899199,
+     "offspring_within_10_years_with_m_max": 0.6194902026748172,
+     "offspring_within_1_year": 0.43631501902435826,
+     "offspring_within_1_year_above_common_edge": 0.3893704341886379,
+     "offspring_within_1_year_with_m_max": 0.4282268699244767,
+     "productivity_exponent": 1.587584870461872
+    }
+   },
+   "E--": {
+    "converged": true,
+    "era_start": "1996-01-01T00:00:00Z",
+    "iterations": 37,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1986-05-05 M6.03"
+     ],
+     "targets": 4
+    },
+    "log_likelihood": -2508.211583918339,
+    "marks": {
+     "C1 converged": {
+      "iterations": 37,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.8652013883130187,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 319,
+    "n_targets": 185,
+    "parameter_snapshot_hash": "d8f730b8c113fba589469352cf0288a415e006612bb2a0fcfeb9961b2b41b215",
+    "parameters": {
+     "a": 1.6344224772951954,
+     "beta": 2.345073099645246,
+     "gamma": 0.14836447856014412,
+     "log10_c": -2.394720747540569,
+     "log10_d": 1.909589400548845,
+     "log10_k0": 1.0440654328212344,
+     "log10_mu": -7.333072137811326,
+     "log10_tau": 3.955988687266761,
+     "omega": -0.11574743411185548,
+     "rho": 1.6061465626347566
+    },
+    "quantities": {
+     "b": 1.0184523068356848,
+     "background_per_year_above_common_edge": 0.9146863660890848,
+     "branching_ratio": 0.8652013883130187,
+     "branching_ratio_above_common_edge": 0.5919274110226226,
+     "branching_ratio_with_m_max": 0.8418156636978682,
+     "offspring_within_10_years": 0.7756236131519504,
+     "offspring_within_10_years_above_common_edge": 0.5306427884451625,
+     "offspring_within_10_years_with_m_max": 0.7546591065443659,
+     "offspring_within_1_year": 0.5716349945919122,
+     "offspring_within_1_year_above_common_edge": 0.3910840030648504,
+     "offspring_within_1_year_with_m_max": 0.5561841426348033,
+     "productivity_exponent": 1.396127380038722
+    }
+   },
+   "E-A": {
+    "converged": true,
+    "era_start": "1996-01-01T00:00:00Z",
+    "iterations": 32,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1986-05-05 M6.03"
+     ],
+     "targets": 4
+    },
+    "log_likelihood": -2718.2579027451,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       203,
+       338
+      ],
+      "passed": true,
+      "recipe": [
+       203,
+       338
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.5053494425983436,
+      "package": 2.50534944259834,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 32,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.8116357296242037,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 338,
+    "n_targets": 203,
+    "parameter_snapshot_hash": "cf454051a8f1d1cf1e02ba6a6ced005cc0051c96d963c38594ec8b2ca0917c33",
+    "parameters": {
+     "a": 1.8505394364850514,
+     "beta": 2.50534944259834,
+     "gamma": 0.3152866549287827,
+     "log10_c": -2.2661582709316646,
+     "log10_d": 1.7387299792539082,
+     "log10_k0": 0.5765473978774844,
+     "log10_mu": -7.285584015311287,
+     "log10_tau": 3.920360921154884,
+     "omega": -0.10318507703791721,
+     "rho": 1.4884331303328986
+    },
+    "quantities": {
+     "b": 1.0880594381598467,
+     "background_per_year_above_common_edge": 0.957012203305244,
+     "branching_ratio": 0.8116357296242037,
+     "branching_ratio_above_common_edge": 0.5177095584957512,
+     "branching_ratio_with_m_max": 0.8003639371995539,
+     "offspring_within_10_years": 0.738015345071946,
+     "offspring_within_10_years_above_common_edge": 0.47075009701358606,
+     "offspring_within_10_years_with_m_max": 0.7277659739905262,
+     "offspring_within_1_year": 0.5538200127926943,
+     "offspring_within_1_year_above_common_edge": 0.3532593549593616,
+     "offspring_within_1_year_with_m_max": 0.5461287000559983,
+     "productivity_exponent": 1.3812563337372148
+    }
+   },
+   "EV-": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 27,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -2820.287118475449,
+    "marks": {
+     "C1 converged": {
+      "iterations": 27,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [
+       "a"
+      ],
+      "passed": false
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=5.325 outside [-6.00, 2.00]",
+       "a=0.010 outside [0.50, 3.50]",
+       "log10_d=2.766 outside [-4.00, 2.00]",
+       "gamma=-0.554 outside [0.00, 3.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.7186046714231212,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.6,
+    "n_sources": 196,
+    "n_targets": 182,
+    "parameter_snapshot_hash": "5f4fcd2156d113b19b8b382ee6ea7857471e9198cf85dbadc69064227e2dab85",
+    "parameters": {
+     "a": 0.01,
+     "beta": 2.5027221870246192,
+     "gamma": -0.553543527699369,
+     "log10_c": -3.358092547933826,
+     "log10_d": 2.7662496865392283,
+     "log10_k0": 5.325145656346184,
+     "log10_mu": -7.4184012342200685,
+     "log10_tau": 3.631562674621805,
+     "omega": -0.21884836479548853,
+     "rho": 2.6501229102640873
+    },
+    "quantities": {
+     "b": 1.0869184355616301,
+     "background_per_year_above_common_edge": 1.4949690047203952,
+     "branching_ratio": 0.7186046714231212,
+     "branching_ratio_above_common_edge": 0.6485473366412218,
+     "branching_ratio_with_m_max": 0.6988855152475212,
+     "offspring_within_10_years": 0.6644117553212822,
+     "offspring_within_10_years_above_common_edge": 0.5996377305666264,
+     "offspring_within_10_years_with_m_max": 0.6461797013295673,
+     "offspring_within_1_year": 0.4433131411670393,
+     "offspring_within_1_year_above_common_edge": 0.4000941942564258,
+     "offspring_within_1_year_with_m_max": 0.43114823128960067,
+     "productivity_exponent": 1.4769583845845011
+    }
+   },
+   "EVA": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 26,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -3116.002059186799,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       204,
+       218
+      ],
+      "passed": true,
+      "recipe": [
+       204,
+       218
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.725918267281909,
+      "package": 2.7259182672819025,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 26,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [
+       "a"
+      ],
+      "passed": false
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=5.708 outside [-6.00, 2.00]",
+       "a=0.010 outside [0.50, 3.50]",
+       "log10_d=2.772 outside [-4.00, 2.00]",
+       "gamma=-0.570 outside [0.00, 3.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6814524180260775,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.6,
+    "n_sources": 218,
+    "n_targets": 204,
+    "parameter_snapshot_hash": "b671b71fa38464c3a1f053b68a3390cf99b64ffea85d87a4cbed9fe3fe3353a0",
+    "parameters": {
+     "a": 0.01,
+     "beta": 2.7259182672819025,
+     "gamma": -0.5704836409510794,
+     "log10_c": -3.0280969332303043,
+     "log10_d": 2.772177280961538,
+     "log10_k0": 5.708028588753412,
+     "log10_mu": -7.36383894592496,
+     "log10_tau": 3.667117780547542,
+     "omega": -0.19033547605968953,
+     "rho": 2.7653463784374397
+    },
+    "quantities": {
+     "b": 1.1838512615998036,
+     "background_per_year_above_common_edge": 1.657681895019035,
+     "branching_ratio": 0.6814524180260775,
+     "branching_ratio_above_common_edge": 0.6081326846805105,
+     "branching_ratio_with_m_max": 0.6688200571832297,
+     "offspring_within_10_years": 0.6311908442670494,
+     "offspring_within_10_years_above_common_edge": 0.563278920899199,
+     "offspring_within_10_years_with_m_max": 0.6194902026748172,
+     "offspring_within_1_year": 0.43631501902435826,
+     "offspring_within_1_year_above_common_edge": 0.3893704341886379,
+     "offspring_within_1_year_with_m_max": 0.4282268699244767,
+     "productivity_exponent": 1.587584870461872
+    }
+   },
+   "EVA+0.1": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 30,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -2482.545029466663,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       158,
+       172
+      ],
+      "passed": true,
+      "recipe": [
+       158,
+       172
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.7800046816587907,
+      "package": 2.7800046816587902,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 30,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [
+       "a"
+      ],
+      "passed": false
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=6.760 outside [-6.00, 2.00]",
+       "a=0.010 outside [0.50, 3.50]",
+       "log10_d=2.826 outside [-4.00, 2.00]",
+       "gamma=-0.494 outside [0.00, 3.00]",
+       "rho=3.072 outside [0.05, 3.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6379338437929963,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.7,
+    "n_sources": 172,
+    "n_targets": 158,
+    "parameter_snapshot_hash": "34f4c591b610488bc0ad252a9ebbe007fb5f913e074780d6d8b43954b6d81432",
+    "parameters": {
+     "a": 0.01,
+     "beta": 2.7800046816587902,
+     "gamma": -0.4939105268721082,
+     "log10_c": -2.486816598055433,
+     "log10_d": 2.8259791973470167,
+     "log10_k0": 6.7595331940206265,
+     "log10_mu": -7.442655509321352,
+     "log10_tau": 3.6908831619701012,
+     "omega": -0.1999414372067553,
+     "rho": 3.072296088052745
+    },
+    "quantities": {
+     "b": 1.2073406929096187,
+     "background_per_year_above_common_edge": 1.8158072967281187,
+     "branching_ratio": 0.6379338437929963,
+     "branching_ratio_above_common_edge": 0.6379338437929963,
+     "branching_ratio_with_m_max": 0.6289626215171851,
+     "offspring_within_10_years": 0.5843453523656038,
+     "offspring_within_10_years_above_common_edge": 0.5843453523656038,
+     "offspring_within_10_years_with_m_max": 0.5761277415695694,
+     "offspring_within_1_year": 0.3927272715083674,
+     "offspring_within_1_year_above_common_edge": 0.3927272715083674,
+     "offspring_within_1_year_with_m_max": 0.38720437335716396,
+     "productivity_exponent": 1.527439379557248
+    }
+   },
+   "EVA+0.2": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 25,
+    "large_events": {
+     "before_cutoff": 5,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 5
+    },
+    "log_likelihood": -2037.850478040935,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       130,
+       141
+      ],
+      "passed": true,
+      "recipe": [
+       130,
+       141
+      ]
+     },
+     "B2 beta": {
+      "independent": 3.061063397778393,
+      "package": 3.0610633977783874,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 25,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [
+       "a"
+      ],
+      "passed": false
+     },
+     "C3 plausible": {
+      "outside": [
+       "log10_k0=7.882 outside [-6.00, 2.00]",
+       "a=0.010 outside [0.50, 3.50]",
+       "log10_d=2.866 outside [-4.00, 2.00]",
+       "gamma=-0.483 outside [0.00, 3.00]",
+       "rho=3.393 outside [0.05, 3.00]"
+      ],
+      "passed": false
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.6137859545332716,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.8,
+    "n_sources": 141,
+    "n_targets": 130,
+    "parameter_snapshot_hash": "100319cd48a90fda93c8769a3b8f17e2f14a63c0b1767ae119ef5a221ab1f96f",
+    "parameters": {
+     "a": 0.01,
+     "beta": 3.0610633977783874,
+     "gamma": -0.4829201541474987,
+     "log10_c": -2.444772236386905,
+     "log10_d": 2.8658647503784356,
+     "log10_k0": 7.881547486716398,
+     "log10_mu": -7.530499520090902,
+     "log10_tau": 3.6946670951165026,
+     "omega": -0.17548592828321882,
+     "rho": 3.393423871052092
+    },
+    "quantities": {
+     "b": 1.3294029424111724,
+     "background_per_year_above_common_edge": 2.014494288565984,
+     "branching_ratio": 0.6137859545332716,
+     "branching_ratio_above_common_edge": 0.7068915934739256,
+     "branching_ratio_with_m_max": 0.6080041423448712,
+     "offspring_within_10_years": 0.5673206416486735,
+     "offspring_within_10_years_above_common_edge": 0.6533779234010507,
+     "offspring_within_10_years_with_m_max": 0.561976528808702,
+     "offspring_within_1_year": 0.3956756834326528,
+     "offspring_within_1_year_above_common_edge": 0.45569601633077245,
+     "offspring_within_1_year_with_m_max": 0.39194845169620135,
+     "productivity_exponent": 1.6487527788962781
+    }
+   }
+  },
+  "turkiye-eaf/2022-01-01": {
+   "---": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 27,
+    "large_events": {
+     "before_cutoff": 6,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 6
+    },
+    "log_likelihood": -5388.7550214033945,
+    "marks": {
+     "C1 converged": {
+      "iterations": 27,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 1.0437607723208802,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": false
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 405,
+    "n_targets": 389,
+    "parameter_snapshot_hash": "f0b0865d96031a8530a1ac4c5f2fe83de3b031f9646041783d9e4d3c9349503b",
+    "parameters": {
+     "a": 2.26632721614591,
+     "beta": 2.0894526202183106,
+     "gamma": 0.4474568702726728,
+     "log10_c": -2.3516106501330665,
+     "log10_d": 1.7502732768418807,
+     "log10_k0": 0.2514826821638783,
+     "log10_mu": -7.190779006076818,
+     "log10_tau": 3.743581020769121,
+     "omega": -0.06872243551316258,
+     "rho": 1.3947934971435454
+    },
+    "quantities": {
+     "b": 0.9074377431591031,
+     "background_per_year_above_common_edge": 1.405954165966264,
+     "branching_ratio": 1.0437607723208802,
+     "branching_ratio_above_common_edge": 0.8727869321758024,
+     "branching_ratio_with_m_max": 0.8532903941491599,
+     "offspring_within_10_years": 0.993567017662765,
+     "offspring_within_10_years_above_common_edge": 0.8308151946817501,
+     "offspring_within_10_years_with_m_max": 0.8122562320769314,
+     "offspring_within_1_year": 0.7957823746238806,
+     "offspring_within_1_year_above_common_edge": 0.6654287800864286,
+     "offspring_within_1_year_with_m_max": 0.6505642615691369,
+     "productivity_exponent": 1.642217283237383
+    }
+   },
+   "--A": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 26,
+    "large_events": {
+     "before_cutoff": 6,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 6
+    },
+    "log_likelihood": -5645.800663495914,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       412,
+       428
+      ],
+      "passed": true,
+      "recipe": [
+       412,
+       428
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.1758239398963837,
+      "package": 2.1758239398963806,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 26,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.8882189318457099,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 428,
+    "n_targets": 412,
+    "parameter_snapshot_hash": "513d8228ab67455ceddd8be079fd145a75011b3a302c05363f1f3c6ee6733465",
+    "parameters": {
+     "a": 2.2094781526523497,
+     "beta": 2.1758239398963806,
+     "gamma": 0.4604168505370244,
+     "log10_c": -2.2622194360141203,
+     "log10_d": 1.7143022455856705,
+     "log10_k0": 0.2844946582657282,
+     "log10_mu": -7.181825051471138,
+     "log10_tau": 3.726061097302173,
+     "omega": -0.0640798899983576,
+     "rho": 1.405872379255177
+    },
+    "quantities": {
+     "b": 0.9449483306899906,
+     "background_per_year_above_common_edge": 1.3865032200453968,
+     "branching_ratio": 0.8882189318457099,
+     "branching_ratio_above_common_edge": 0.694897956311079,
+     "branching_ratio_with_m_max": 0.8021607343843888,
+     "offspring_within_10_years": 0.8483251251112622,
+     "offspring_within_10_years_above_common_edge": 0.6636870422275088,
+     "offspring_within_10_years_with_m_max": 0.7661321786306906,
+     "offspring_within_1_year": 0.6828099092128391,
+     "offspring_within_1_year_above_common_edge": 0.5341962363659419,
+     "offspring_within_1_year_with_m_max": 0.6166534832588464,
+     "productivity_exponent": 1.562190819538688
+    }
+   },
+   "-V-": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 27,
+    "large_events": {
+     "before_cutoff": 6,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 6
+    },
+    "log_likelihood": -5388.7550214033945,
+    "marks": {
+     "C1 converged": {
+      "iterations": 27,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 1.0437607723208802,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": false
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 405,
+    "n_targets": 389,
+    "parameter_snapshot_hash": "f0b0865d96031a8530a1ac4c5f2fe83de3b031f9646041783d9e4d3c9349503b",
+    "parameters": {
+     "a": 2.26632721614591,
+     "beta": 2.0894526202183106,
+     "gamma": 0.4474568702726728,
+     "log10_c": -2.3516106501330665,
+     "log10_d": 1.7502732768418807,
+     "log10_k0": 0.2514826821638783,
+     "log10_mu": -7.190779006076818,
+     "log10_tau": 3.743581020769121,
+     "omega": -0.06872243551316258,
+     "rho": 1.3947934971435454
+    },
+    "quantities": {
+     "b": 0.9074377431591031,
+     "background_per_year_above_common_edge": 1.405954165966264,
+     "branching_ratio": 1.0437607723208802,
+     "branching_ratio_above_common_edge": 0.8727869321758024,
+     "branching_ratio_with_m_max": 0.8532903941491599,
+     "offspring_within_10_years": 0.993567017662765,
+     "offspring_within_10_years_above_common_edge": 0.8308151946817501,
+     "offspring_within_10_years_with_m_max": 0.8122562320769314,
+     "offspring_within_1_year": 0.7957823746238806,
+     "offspring_within_1_year_above_common_edge": 0.6654287800864286,
+     "offspring_within_1_year_with_m_max": 0.6505642615691369,
+     "productivity_exponent": 1.642217283237383
+    }
+   },
+   "-VA": {
+    "converged": true,
+    "era_start": null,
+    "iterations": 26,
+    "large_events": {
+     "before_cutoff": 6,
+     "lower_edge": 5.95,
+     "sources_only": [],
+     "targets": 6
+    },
+    "log_likelihood": -5645.800663495914,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       412,
+       428
+      ],
+      "passed": true,
+      "recipe": [
+       412,
+       428
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.1758239398963837,
+      "package": 2.1758239398963806,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 26,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.8882189318457099,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 428,
+    "n_targets": 412,
+    "parameter_snapshot_hash": "513d8228ab67455ceddd8be079fd145a75011b3a302c05363f1f3c6ee6733465",
+    "parameters": {
+     "a": 2.2094781526523497,
+     "beta": 2.1758239398963806,
+     "gamma": 0.4604168505370244,
+     "log10_c": -2.2622194360141203,
+     "log10_d": 1.7143022455856705,
+     "log10_k0": 0.2844946582657282,
+     "log10_mu": -7.181825051471138,
+     "log10_tau": 3.726061097302173,
+     "omega": -0.0640798899983576,
+     "rho": 1.405872379255177
+    },
+    "quantities": {
+     "b": 0.9449483306899906,
+     "background_per_year_above_common_edge": 1.3865032200453968,
+     "branching_ratio": 0.8882189318457099,
+     "branching_ratio_above_common_edge": 0.694897956311079,
+     "branching_ratio_with_m_max": 0.8021607343843888,
+     "offspring_within_10_years": 0.8483251251112622,
+     "offspring_within_10_years_above_common_edge": 0.6636870422275088,
+     "offspring_within_10_years_with_m_max": 0.7661321786306906,
+     "offspring_within_1_year": 0.6828099092128391,
+     "offspring_within_1_year_above_common_edge": 0.5341962363659419,
+     "offspring_within_1_year_with_m_max": 0.6166534832588464,
+     "productivity_exponent": 1.562190819538688
+    }
+   },
+   "E--": {
+    "converged": true,
+    "era_start": "1996-01-01T00:00:00Z",
+    "iterations": 32,
+    "large_events": {
+     "before_cutoff": 6,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1986-05-05 M6.03"
+     ],
+     "targets": 5
+    },
+    "log_likelihood": -3510.621329123387,
+    "marks": {
+     "C1 converged": {
+      "iterations": 32,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.8666290602816855,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 405,
+    "n_targets": 271,
+    "parameter_snapshot_hash": "1d51e5833891d300bc8c8e5bcfb97db63e5ad2e4f62aca8cc093337ea0f9f408",
+    "parameters": {
+     "a": 2.239846649381602,
+     "beta": 2.339795706554889,
+     "gamma": 0.5430973386585318,
+     "log10_c": -2.3098477083644204,
+     "log10_d": 1.654485129681784,
+     "log10_k0": 0.6295463042771527,
+     "log10_mu": -7.311998699810789,
+     "log10_tau": 4.0201378411617235,
+     "omega": -0.06655693594589161,
+     "rho": 1.5692879961064357
+    },
+    "quantities": {
+     "b": 1.0161603641377084,
+     "background_per_year_above_common_edge": 0.9621935045793162,
+     "branching_ratio": 0.8666290602816855,
+     "branching_ratio_above_common_edge": 0.5921268975235163,
+     "branching_ratio_with_m_max": 0.8434986012422265,
+     "offspring_within_10_years": 0.7897728060169844,
+     "offspring_within_10_years_above_common_edge": 0.5396146319202327,
+     "offspring_within_10_years_with_m_max": 0.7686936518813998,
+     "offspring_within_1_year": 0.6190152239798985,
+     "offspring_within_1_year_above_common_edge": 0.42294400325775444,
+     "offspring_within_1_year_with_m_max": 0.6024936152094579,
+     "productivity_exponent": 1.387570515107416
+    }
+   },
+   "E-A": {
+    "converged": true,
+    "era_start": "1996-01-01T00:00:00Z",
+    "iterations": 30,
+    "large_events": {
+     "before_cutoff": 6,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1986-05-05 M6.03"
+     ],
+     "targets": 5
+    },
+    "log_likelihood": -3756.8497400545375,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       293,
+       428
+      ],
+      "passed": true,
+      "recipe": [
+       293,
+       428
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.4778934852103762,
+      "package": 2.4778934852103744,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 30,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.8266641682749398,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 428,
+    "n_targets": 293,
+    "parameter_snapshot_hash": "78e92cd345cb75b9587771640dd1e81d1e0f1c4c1fce2781635190af38aaf158",
+    "parameters": {
+     "a": 2.1758778208508454,
+     "beta": 2.4778934852103744,
+     "gamma": 0.5211239402658067,
+     "log10_c": -2.218967197783422,
+     "log10_d": 1.6553268155695882,
+     "log10_k0": 0.7848983001758716,
+     "log10_mu": -7.287422004228682,
+     "log10_tau": 3.9937131625142284,
+     "omega": -0.05990619499247797,
+     "rho": 1.6228444127910875
+    },
+    "quantities": {
+     "b": 1.0761354673708825,
+     "background_per_year_above_common_edge": 0.9634941344372591,
+     "branching_ratio": 0.8266641682749398,
+     "branching_ratio_above_common_edge": 0.5223359862051282,
+     "branching_ratio_with_m_max": 0.8161812323172145,
+     "offspring_within_10_years": 0.75904967409951,
+     "offspring_within_10_years_above_common_edge": 0.47961309479133485,
+     "offspring_within_10_years_with_m_max": 0.7494241581673001,
+     "offspring_within_1_year": 0.5994227745337528,
+     "offspring_within_1_year_above_common_edge": 0.3787512488212362,
+     "offspring_within_1_year_with_m_max": 0.5918214887901696,
+     "productivity_exponent": 1.3301747460188045
+    }
+   },
+   "EV-": {
+    "converged": true,
+    "era_start": "1996-01-01T00:00:00Z",
+    "iterations": 32,
+    "large_events": {
+     "before_cutoff": 6,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1986-05-05 M6.03"
+     ],
+     "targets": 5
+    },
+    "log_likelihood": -3510.621329123387,
+    "marks": {
+     "C1 converged": {
+      "iterations": 32,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.8666290602816855,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 405,
+    "n_targets": 271,
+    "parameter_snapshot_hash": "1d51e5833891d300bc8c8e5bcfb97db63e5ad2e4f62aca8cc093337ea0f9f408",
+    "parameters": {
+     "a": 2.239846649381602,
+     "beta": 2.339795706554889,
+     "gamma": 0.5430973386585318,
+     "log10_c": -2.3098477083644204,
+     "log10_d": 1.654485129681784,
+     "log10_k0": 0.6295463042771527,
+     "log10_mu": -7.311998699810789,
+     "log10_tau": 4.0201378411617235,
+     "omega": -0.06655693594589161,
+     "rho": 1.5692879961064357
+    },
+    "quantities": {
+     "b": 1.0161603641377084,
+     "background_per_year_above_common_edge": 0.9621935045793162,
+     "branching_ratio": 0.8666290602816855,
+     "branching_ratio_above_common_edge": 0.5921268975235163,
+     "branching_ratio_with_m_max": 0.8434986012422265,
+     "offspring_within_10_years": 0.7897728060169844,
+     "offspring_within_10_years_above_common_edge": 0.5396146319202327,
+     "offspring_within_10_years_with_m_max": 0.7686936518813998,
+     "offspring_within_1_year": 0.6190152239798985,
+     "offspring_within_1_year_above_common_edge": 0.42294400325775444,
+     "offspring_within_1_year_with_m_max": 0.6024936152094579,
+     "productivity_exponent": 1.387570515107416
+    }
+   },
+   "EVA": {
+    "converged": true,
+    "era_start": "1996-01-01T00:00:00Z",
+    "iterations": 30,
+    "large_events": {
+     "before_cutoff": 6,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1986-05-05 M6.03"
+     ],
+     "targets": 5
+    },
+    "log_likelihood": -3756.8497400545375,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       293,
+       428
+      ],
+      "passed": true,
+      "recipe": [
+       293,
+       428
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.4778934852103762,
+      "package": 2.4778934852103744,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 30,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.8266641682749398,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.3,
+    "n_sources": 428,
+    "n_targets": 293,
+    "parameter_snapshot_hash": "78e92cd345cb75b9587771640dd1e81d1e0f1c4c1fce2781635190af38aaf158",
+    "parameters": {
+     "a": 2.1758778208508454,
+     "beta": 2.4778934852103744,
+     "gamma": 0.5211239402658067,
+     "log10_c": -2.218967197783422,
+     "log10_d": 1.6553268155695882,
+     "log10_k0": 0.7848983001758716,
+     "log10_mu": -7.287422004228682,
+     "log10_tau": 3.9937131625142284,
+     "omega": -0.05990619499247797,
+     "rho": 1.6228444127910875
+    },
+    "quantities": {
+     "b": 1.0761354673708825,
+     "background_per_year_above_common_edge": 0.9634941344372591,
+     "branching_ratio": 0.8266641682749398,
+     "branching_ratio_above_common_edge": 0.5223359862051282,
+     "branching_ratio_with_m_max": 0.8161812323172145,
+     "offspring_within_10_years": 0.75904967409951,
+     "offspring_within_10_years_above_common_edge": 0.47961309479133485,
+     "offspring_within_10_years_with_m_max": 0.7494241581673001,
+     "offspring_within_1_year": 0.5994227745337528,
+     "offspring_within_1_year_above_common_edge": 0.3787512488212362,
+     "offspring_within_1_year_with_m_max": 0.5918214887901696,
+     "productivity_exponent": 1.3301747460188045
+    }
+   },
+   "EVA+0.1": {
+    "converged": true,
+    "era_start": "1996-01-01T00:00:00Z",
+    "iterations": 31,
+    "large_events": {
+     "before_cutoff": 6,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1986-05-05 M6.03"
+     ],
+     "targets": 5
+    },
+    "log_likelihood": -3114.381366145955,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       235,
+       365
+      ],
+      "passed": true,
+      "recipe": [
+       235,
+       365
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.5557355404336337,
+      "package": 2.555735540433635,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 31,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.8015016056806393,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.4,
+    "n_sources": 365,
+    "n_targets": 235,
+    "parameter_snapshot_hash": "bad7452d2c1d0b6f26feff68afcf6b76e63ebb7ff5f7a27166c750182bfeef29",
+    "parameters": {
+     "a": 2.4898167943813077,
+     "beta": 2.555735540433635,
+     "gamma": 0.6523573570027953,
+     "log10_c": -2.2792078387555605,
+     "log10_d": 1.6606100808164714,
+     "log10_k0": 0.6678259106199473,
+     "log10_mu": -7.351827457239681,
+     "log10_tau": 4.017759200551309,
+     "omega": -0.07669666750700765,
+     "rho": 1.5938650412056963
+    },
+    "quantities": {
+     "b": 1.1099418424143528,
+     "background_per_year_above_common_edge": 1.039717266471594,
+     "branching_ratio": 0.8015016056806393,
+     "branching_ratio_above_common_edge": 0.5752360486027028,
+     "branching_ratio_with_m_max": 0.7881607559089686,
+     "offspring_within_10_years": 0.7260607617688809,
+     "offspring_within_10_years_above_common_edge": 0.5210923105896007,
+     "offspring_within_10_years_with_m_max": 0.7139756112473947,
+     "offspring_within_1_year": 0.5610300364311581,
+     "offspring_within_1_year_above_common_edge": 0.4026500995341492,
+     "offspring_within_1_year_with_m_max": 0.5516917925893794,
+     "productivity_exponent": 1.4500472086812082
+    }
+   },
+   "EVA+0.2": {
+    "converged": true,
+    "era_start": "1996-01-01T00:00:00Z",
+    "iterations": 38,
+    "large_events": {
+     "before_cutoff": 6,
+     "lower_edge": 5.95,
+     "sources_only": [
+      "1986-05-05 M6.03"
+     ],
+     "targets": 5
+    },
+    "log_likelihood": -2457.662589196214,
+    "marks": {
+     "B1 counts": {
+      "package": [
+       180,
+       308
+      ],
+      "passed": true,
+      "recipe": [
+       180,
+       308
+      ]
+     },
+     "B2 beta": {
+      "independent": 2.5237712763702804,
+      "package": 2.523771276370279,
+      "passed": true
+     },
+     "B3 edges": {
+      "admitted_below": 0,
+      "dropped_above": 0,
+      "passed": true
+     },
+     "C1 converged": {
+      "iterations": 38,
+      "passed": true
+     },
+     "C2 no bound, all finite": {
+      "at_bound": [],
+      "passed": true
+     },
+     "C3 plausible": {
+      "outside": [],
+      "passed": true
+     },
+     "C4 stationary": {
+      "branching_ratio": 0.7923817243347688,
+      "note": "true of these parameters only: the taper that makes the ratio finite is set by the package's optimisation step, not by the events (taper-profile.json)",
+      "passed": true
+     }
+    },
+    "mc": 4.5,
+    "n_sources": 308,
+    "n_targets": 180,
+    "parameter_snapshot_hash": "9cd5c48da89d624b4135886ffe9581178d16524820dc717e27c6eec134efb394",
+    "parameters": {
+     "a": 2.6908457527170344,
+     "beta": 2.523771276370279,
+     "gamma": 0.7665661888793536,
+     "log10_c": -2.4058713343487517,
+     "log10_d": 1.6289406434856062,
+     "log10_k0": 0.747232077915756,
+     "log10_mu": -7.439177621860424,
+     "log10_tau": 4.04354372985609,
+     "omega": -0.09591484081818161,
+     "rho": 1.6775742999668448
+    },
+    "quantities": {
+     "b": 1.0960599389135388,
+     "background_per_year_above_common_edge": 1.1049322677759676,
+     "branching_ratio": 0.7923817243347688,
+     "branching_ratio_above_common_edge": 0.6335024065713037,
+     "branching_ratio_with_m_max": 0.778358077863244,
+     "offspring_within_10_years": 0.705954711030331,
+     "offspring_within_10_years_above_common_edge": 0.5644047491674844,
+     "offspring_within_10_years_with_m_max": 0.6934606579895339,
+     "offspring_within_1_year": 0.5320420777167416,
+     "offspring_within_1_year_above_common_edge": 0.42536308736009426,
+     "offspring_within_1_year_with_m_max": 0.5226259468586769,
+     "productivity_exponent": 1.4048740150295007
+    }
+   }
+  }
+ },
+ "label": "ETAS fits on events before each cutoff; nothing is scored here",
+ "m_max": {
+  "nepal-himalaya": 8.5,
+  "turkiye-eaf": 8.0
+ },
+ "published_fit_reproduced": {
+  "nepal-himalaya": true,
+  "turkiye-eaf": true
+ }
+}

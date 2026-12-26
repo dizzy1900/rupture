@@ -224,7 +224,7 @@ opt-in (`make test-integration`, `make validate-hazard`). Rupture is not on PyPI
 | Document | What it is for |
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | the nine principles, the repository conventions and the gate wiring. Read first; every one of them binds a pull request from a stranger exactly as it binds the owner |
-| [docs/HANDOVER.md](docs/HANDOVER.md) | where the work stopped on 2026-12-25: what is finished, what is in draft, what to do next and what waits for the owner. Start here to pick the project up |
+| [docs/HANDOVER.md](docs/HANDOVER.md) | where the work stands on 2026-12-26: what is finished, what to do next and what waits for the owner. Start here to pick the project up |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | the research programme: what is being attempted, in what order, with each line's success and abandon criteria |
 | [docs/FORECASTER_DESIGN.md](docs/FORECASTER_DESIGN.md) | the proposed design for roadmap track T5, a catalogue forecaster to test against ETAS-I. Not accepted and not fitted or scored; § 13 lists the open decisions |
 | [docs/SLOW_SLIP_FEASIBILITY.md](docs/SLOW_SLIP_FEASIBILITY.md) | why roadmap track T7, a Cascadia slow-slip forecast, should not be started as written, and the audit proposed instead. Nothing was fitted to data or registered |

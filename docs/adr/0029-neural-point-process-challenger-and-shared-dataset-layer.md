@@ -104,6 +104,12 @@ Recorded alongside it because it matters for how both models are read: the ETAS 
 inversion bounds. Near-critical fits are a property of these catalogues and of maximum likelihood
 on them, not a defect peculiar to the challenger.
 
+> **Note, 2026-12-26 ([ADR-0084](0084-era-aligned-baseline-recipe.md), proposed).** The 1.044 stands as what
+> that fit stores, but the fit has incomplete early years and a cut half a bin above its magnitude law;
+> with those repaired the stored ratio is 0.827. Either value rests on a taper time the likelihood
+> disfavours and sets no upper limit to. Neither shows on which side of 1 these catalogues lie. The
+> decision above does not depend on it.
+
 ### 4. Forecasts are Monte Carlo continuations with an analytic background
 
 The branching representation is simulated exactly (Poisson offspring counts from the closed-form

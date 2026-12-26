@@ -1,0 +1,929 @@
+{
+ "declared_constants": {
+  "auxiliary_years_without_split": 2.0,
+  "bin_width": 0.1,
+  "likelihood_ratio_limit": 7.0,
+  "low_bins": 3,
+  "max_rounds": 6,
+  "maxc_correction": 0.2,
+  "min_after": 50,
+  "min_before": 10,
+  "min_events_b": 30,
+  "odds_ratio_limit": 0.75,
+  "reference_years": 10,
+  "stability_bins": 6,
+  "target_fallback": 0.3
+ },
+ "early_checks": {
+  "nepal-himalaya/2015-01-01": {
+   "counts_from_mc_up": {
+    "after": [
+     53,
+     39,
+     36,
+     19
+    ],
+    "before": [
+     4,
+     4,
+     3,
+     5
+    ]
+   },
+   "fullest_bin": {
+    "alarm": true,
+    "candidates": 6,
+    "highest_mc_of_the_early_years": 5.0
+   },
+   "lowest_bin": {
+    "alarm": false,
+    "best_start": 1996.0,
+    "likelihood_ratio": 1.1892526779668344,
+    "odds_ratio": 0.601725377426312
+   },
+   "rule": {
+    "best_start": 1996.0,
+    "likelihood_ratio": 3.0564119995675014
+   }
+  },
+  "nepal-himalaya/2022-01-01": {
+   "counts_from_mc_up": {
+    "after": [
+     169,
+     127,
+     108,
+     78
+    ],
+    "before": [
+     1,
+     9,
+     6,
+     5
+    ]
+   },
+   "fullest_bin": {
+    "alarm": true,
+    "candidates": 17,
+    "highest_mc_of_the_early_years": 4.8
+   },
+   "lowest_bin": {
+    "alarm": true,
+    "best_start": 1997.0,
+    "likelihood_ratio": 10.775969003816726,
+    "odds_ratio": 0.14812128246046713
+   },
+   "rule": {
+    "best_start": 2002.0,
+    "likelihood_ratio": 1.5518377700449264
+   }
+  },
+  "turkiye-eaf/2015-01-01": {
+   "counts_from_mc_up": {
+    "after": [
+     37,
+     14,
+     16,
+     18
+    ],
+    "before": [
+     9,
+     17,
+     19,
+     17
+    ]
+   },
+   "fullest_bin": {
+    "alarm": true,
+    "candidates": 28,
+    "highest_mc_of_the_early_years": 5.1
+   },
+   "lowest_bin": {
+    "alarm": true,
+    "best_start": 1991.0,
+    "likelihood_ratio": 13.67126830470292,
+    "odds_ratio": 0.26532544378698225
+   },
+   "rule": {
+    "best_start": 1979.0,
+    "likelihood_ratio": 2.866758388997141
+   }
+  },
+  "turkiye-eaf/2022-01-01": {
+   "counts_from_mc_up": {
+    "after": [
+     58,
+     52,
+     41,
+     38
+    ],
+    "before": [
+     0,
+     3,
+     1,
+     5
+    ]
+   },
+   "fullest_bin": {
+    "alarm": true,
+    "candidates": 15,
+    "highest_mc_of_the_early_years": 4.8
+   },
+   "lowest_bin": {
+    "alarm": false,
+    "best_start": 1998.0,
+    "likelihood_ratio": 4.498194162163259,
+    "odds_ratio": 0.18355718355718356
+   },
+   "rule": {
+    "best_start": 2011.0,
+    "likelihood_ratio": 1.0243995312543461
+   }
+  }
+ },
+ "early_checks_false_alarms": {
+  "10/yr, +0.7, to 2015": {
+   "fullest_bin": 0.6525,
+   "lowest_bin": 0.035
+  },
+  "10/yr, +0.7, to 2022": {
+   "fullest_bin": 0.7225,
+   "lowest_bin": 0.0375
+  },
+  "17/yr, +0.6, to 2015": {
+   "fullest_bin": 0.64,
+   "lowest_bin": 0.045
+  },
+  "17/yr, +0.6, to 2022": {
+   "fullest_bin": 0.675,
+   "lowest_bin": 0.0275
+  },
+  "6/yr, +0.7, to 2015": {
+   "fullest_bin": 0.6675,
+   "lowest_bin": 0.0475
+  },
+  "6/yr, +0.7, to 2022": {
+   "fullest_bin": 0.655,
+   "lowest_bin": 0.04
+  },
+  "catalogues": 400,
+  "label": "SYNTHETIC, no step: every alarm is false",
+  "seed": 20261224
+ },
+ "label": "added after the fits; events before each cutoff only; no fit and no score",
+ "one_constant_changed": {
+  "nepal-himalaya/2015-01-01": {
+   "declared": {
+    "era_start": 1994,
+    "fullest_bin_margin": 26,
+    "mc": 4.5,
+    "targets_at_mc": 215
+   },
+   "likelihood_ratio_limit": {
+    "20.0": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    },
+    "4.0": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    },
+    "50.0": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    },
+    "9.0": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    }
+   },
+   "low_bins": {
+    "1": {
+     "era_start": 1993,
+     "fullest_bin_margin": 28,
+     "mc": 4.5,
+     "targets_at_mc": 230
+    },
+    "2": {
+     "era_start": 1995,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 208
+    },
+    "4": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    },
+    "5": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    }
+   },
+   "maxc_correction": {
+    "0.1": {
+     "era_start": 1995,
+     "fullest_bin_margin": 26,
+     "mc": 4.4,
+     "targets_at_mc": 273
+    },
+    "0.3": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.6,
+     "targets_at_mc": 158
+    }
+   },
+   "min_after": {
+    "100": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    },
+    "30": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    }
+   },
+   "min_before": {
+    "30": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    },
+    "5": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    }
+   },
+   "odds_ratio_limit": {
+    "0.3": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    },
+    "0.5": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    },
+    "0.9": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    }
+   },
+   "reference_years": {
+    "12": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    },
+    "15": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    },
+    "8": {
+     "era_start": 1994,
+     "fullest_bin_margin": 26,
+     "mc": 4.5,
+     "targets_at_mc": 215
+    }
+   }
+  },
+  "nepal-himalaya/2022-01-01": {
+   "declared": {
+    "era_start": 1995,
+    "fullest_bin_margin": 2,
+    "mc": 4.4,
+    "targets_at_mc": 710
+   },
+   "likelihood_ratio_limit": {
+    "20.0": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "4.0": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "50.0": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "9.0": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    }
+   },
+   "low_bins": {
+    "1": {
+     "era_start": 1997,
+     "fullest_bin_margin": 4,
+     "mc": 4.4,
+     "targets_at_mc": 679
+    },
+    "2": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "4": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "5": {
+     "era_start": 1994,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 717
+    }
+   },
+   "maxc_correction": {
+    "0.1": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.3,
+     "targets_at_mc": 949
+    },
+    "0.3": {
+     "era_start": 1994,
+     "fullest_bin_margin": 2,
+     "mc": 4.5,
+     "targets_at_mc": 547
+    }
+   },
+   "min_after": {
+    "100": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "30": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    }
+   },
+   "min_before": {
+    "30": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "5": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    }
+   },
+   "odds_ratio_limit": {
+    "0.3": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "0.5": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "0.9": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    }
+   },
+   "reference_years": {
+    "12": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "15": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    },
+    "8": {
+     "era_start": 1995,
+     "fullest_bin_margin": 2,
+     "mc": 4.4,
+     "targets_at_mc": 710
+    }
+   }
+  },
+  "turkiye-eaf/2015-01-01": {
+   "declared": {
+    "era_start": null,
+    "fullest_bin_margin": 1,
+    "mc": 4.6,
+    "targets_at_mc": 218
+   },
+   "likelihood_ratio_limit": {
+    "20.0": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "4.0": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "50.0": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "9.0": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    }
+   },
+   "low_bins": {
+    "1": {
+     "era_start": 1991,
+     "fullest_bin_margin": 8,
+     "mc": 4.6,
+     "targets_at_mc": 125
+    },
+    "2": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "4": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "5": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    }
+   },
+   "maxc_correction": {
+    "0.1": {
+     "era_start": 1996,
+     "fullest_bin_margin": 7,
+     "mc": 4.5,
+     "targets_at_mc": 120
+    },
+    "0.3": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.7,
+     "targets_at_mc": 172
+    }
+   },
+   "min_after": {
+    "100": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "30": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    }
+   },
+   "min_before": {
+    "30": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "5": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    }
+   },
+   "odds_ratio_limit": {
+    "0.3": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "0.5": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "0.9": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    }
+   },
+   "reference_years": {
+    "12": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "15": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    },
+    "8": {
+     "era_start": null,
+     "fullest_bin_margin": 1,
+     "mc": 4.6,
+     "targets_at_mc": 218
+    }
+   }
+  },
+  "turkiye-eaf/2022-01-01": {
+   "declared": {
+    "era_start": 1996,
+    "fullest_bin_margin": 4,
+    "mc": 4.3,
+    "targets_at_mc": 293
+   },
+   "likelihood_ratio_limit": {
+    "20.0": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "4.0": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "50.0": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "9.0": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    }
+   },
+   "low_bins": {
+    "1": {
+     "era_start": 1998,
+     "fullest_bin_margin": 3,
+     "mc": 4.3,
+     "targets_at_mc": 283
+    },
+    "2": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "4": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "5": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    }
+   },
+   "maxc_correction": {
+    "0.1": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.2,
+     "targets_at_mc": 342
+    },
+    "0.3": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.4,
+     "targets_at_mc": 235
+    }
+   },
+   "min_after": {
+    "100": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "30": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    }
+   },
+   "min_before": {
+    "30": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "5": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    }
+   },
+   "odds_ratio_limit": {
+    "0.3": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "0.5": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "0.9": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    }
+   },
+   "reference_years": {
+    "12": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "15": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    },
+    "8": {
+     "era_start": 1996,
+     "fullest_bin_margin": 4,
+     "mc": 4.3,
+     "targets_at_mc": 293
+    }
+   }
+  }
+ },
+ "other_cutoffs": {
+  "nepal-himalaya": {
+   "2008-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 8,
+    "mc": 4.5,
+    "targets_at_mc": 158
+   },
+   "2009-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 15,
+    "mc": 4.5,
+    "targets_at_mc": 168
+   },
+   "2010-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 18,
+    "mc": 4.5,
+    "targets_at_mc": 169
+   },
+   "2011-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 20,
+    "mc": 4.5,
+    "targets_at_mc": 175
+   },
+   "2012-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 25,
+    "mc": 4.5,
+    "targets_at_mc": 185
+   },
+   "2013-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 30,
+    "mc": 4.5,
+    "targets_at_mc": 199
+   },
+   "2014-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 28,
+    "mc": 4.5,
+    "targets_at_mc": 212
+   },
+   "2015-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 26,
+    "mc": 4.5,
+    "targets_at_mc": 215
+   },
+   "2016-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 5,
+    "mc": 4.5,
+    "targets_at_mc": 467
+   },
+   "2017-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 9,
+    "mc": 4.5,
+    "targets_at_mc": 502
+   },
+   "2018-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 4,
+    "mc": 4.5,
+    "targets_at_mc": 521
+   },
+   "2019-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 2,
+    "mc": 4.5,
+    "targets_at_mc": 525
+   },
+   "2020-01-01": {
+    "era_start": 1994,
+    "fullest_bin_margin": 1,
+    "mc": 4.5,
+    "targets_at_mc": 531
+   },
+   "2021-01-01": {
+    "era_start": 1995,
+    "fullest_bin_margin": 3,
+    "mc": 4.4,
+    "targets_at_mc": 694
+   },
+   "2022-01-01": {
+    "era_start": 1995,
+    "fullest_bin_margin": 2,
+    "mc": 4.4,
+    "targets_at_mc": 710
+   }
+  },
+  "turkiye-eaf": {
+   "2008-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 7,
+    "mc": 4.8,
+    "targets_at_mc": 120
+   },
+   "2009-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 6,
+    "mc": 4.8,
+    "targets_at_mc": 122
+   },
+   "2010-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 7,
+    "mc": 4.8,
+    "targets_at_mc": 123
+   },
+   "2011-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 5,
+    "mc": 4.8,
+    "targets_at_mc": 132
+   },
+   "2012-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 2,
+    "mc": 4.8,
+    "targets_at_mc": 133
+   },
+   "2013-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 1,
+    "mc": 4.8,
+    "targets_at_mc": 138
+   },
+   "2014-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 0,
+    "mc": 4.6,
+    "targets_at_mc": 215
+   },
+   "2015-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 1,
+    "mc": 4.6,
+    "targets_at_mc": 218
+   },
+   "2016-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 1,
+    "mc": 4.6,
+    "targets_at_mc": 220
+   },
+   "2017-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 0,
+    "mc": 4.6,
+    "targets_at_mc": 221
+   },
+   "2018-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 0,
+    "mc": 4.6,
+    "targets_at_mc": 223
+   },
+   "2019-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 0,
+    "mc": 4.6,
+    "targets_at_mc": 226
+   },
+   "2020-01-01": {
+    "era_start": null,
+    "fullest_bin_margin": 0,
+    "mc": 4.6,
+    "targets_at_mc": 231
+   },
+   "2021-01-01": {
+    "era_start": 1996,
+    "fullest_bin_margin": 3,
+    "mc": 4.3,
+    "targets_at_mc": 285
+   },
+   "2022-01-01": {
+    "era_start": 1996,
+    "fullest_bin_margin": 4,
+    "mc": 4.3,
+    "targets_at_mc": 293
+   }
+  }
+ }
+}

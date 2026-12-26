@@ -150,6 +150,18 @@ def _to_float(value: Any) -> float:
     return float(np.asarray(value, dtype=np.float64))
 
 
+def _check_draws(n_simulations: int, superpose: int, horizon: timedelta) -> None:
+    if n_simulations < 1:
+        msg = "n_simulations must be >= 1"
+        raise ValueError(msg)
+    if superpose < 1 or n_simulations % superpose != 0:
+        msg = f"superpose={superpose} must be positive and divide n_simulations={n_simulations}"
+        raise ValueError(msg)
+    if horizon <= timedelta(0):
+        msg = "horizon must be positive"
+        raise ValueError(msg)
+
+
 def gr_bin_probabilities(
     beta: float, mc_lower: float, edges: tuple[float, ...], m_max_upper: float | None
 ) -> npt.NDArray[np.float64]:
@@ -702,6 +714,7 @@ class MizrahiETAS:
         *,
         n_simulations: int = 100,
         seed: int | None = None,
+        superpose: int = 1,
     ) -> ForecastGrid:
         """Issue expected counts for ``[issue_time, issue_time + horizon)`` from the loaded fit.
 
@@ -714,6 +727,12 @@ class MizrahiETAS:
         background component and the magnitude distribution are analytic. With ``seed`` set the
         result is reproducible (the package draws from numpy's global RNG, which is seeded here).
 
+        ``superpose`` draws that many continuations per call to the package by repeating every
+        source and multiplying the background rate. Continuations are independent and branching is
+        Poisson, so their superposition has exactly the law of separate runs and only the sum over
+        runs is ever used; it is several times faster and gives different draws for one ``seed``.
+        The default of 1 is the path every published number came from.
+
         Under ETAS-I (ADR-0073) the history is reduced to the events above their own Mc(t), and
         each carries its responsibility factor ``xi + 1`` for the unrecorded events around it. The
         continuation itself is simulated above the one scalar cut ``m_ref`` with a factor of 1,
@@ -722,12 +741,7 @@ class MizrahiETAS:
         its own large mainshock will record fewer.
         """
         fit, region, lattice = self._require_fit()
-        if n_simulations < 1:
-            msg = "n_simulations must be >= 1"
-            raise ValueError(msg)
-        if horizon <= timedelta(0):
-            msg = "horizon must be positive"
-            raise ValueError(msg)
+        _check_draws(n_simulations, superpose, horizon)
         assert_issue_after_fit(issue_time, fit.fit_cutoff)
         assert_all_before(history, issue_time, what="forecast history")
         self._check_history_contents(history, fit.mc)
@@ -748,14 +762,18 @@ class MizrahiETAS:
         dropped_outside_cells = 0
         if seed is not None:
             np.random.seed(seed)  # the package draws from numpy's global legacy RNG
-        for _ in range(n_simulations):
+        sources, theta = state.sources, state.calc.theta
+        if superpose > 1:
+            sources = sources.loc[sources.index.repeat(superpose)].reset_index(drop=True)
+            theta = {**theta, "log10_mu": theta["log10_mu"] + math.log10(superpose)}
+        for _ in range(n_simulations // superpose):
             cont = sim.simulate_catalog_continuation(
-                state.sources,
+                sources,
                 auxiliary_start=state.calc.auxiliary_start,
                 auxiliary_end=start_naive,
                 polygon=polygon_lat_lon,
                 simulation_end=end_naive,
-                parameters=state.calc.theta,
+                parameters=theta,
                 mc=mc_lower,
                 m_max=(self.m_max + delta_m / 2.0) if self.m_max is not None else None,
                 beta_main=state.calc.beta,

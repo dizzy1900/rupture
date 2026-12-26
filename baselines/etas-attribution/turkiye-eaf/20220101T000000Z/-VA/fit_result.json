@@ -1,0 +1,162 @@
+{
+  "converged": true,
+  "diagnostics": {
+    "area_km2": 137763.7771793055,
+    "at_bound": [],
+    "auxiliary_start": "1976-01-07T13:58:59.307000+00:00",
+    "auxiliary_years": 2.0,
+    "b_value": 0.9449483306899906,
+    "beta_fixed": false,
+    "branching_ratio": 0.8882189318457099,
+    "branching_ratio_note": null,
+    "converged_reason": "tolerance 0.001 reached",
+    "coppersmith_multiplier": 100.0,
+    "delta_m": 0.1,
+    "em_tolerance": 0.001,
+    "etas_commit": "097f08b69a4f06f9c38d14799dedfbd4543144e3",
+    "iterations": 26,
+    "log_likelihood_note": "space-time ETAS log-likelihood of the primary window at the fitted theta, conditional on the auxiliary catalogue; magnitudes excluded (fixed beta); no spatial boundary correction, matching the package's own EM objective. See point_process_log_likelihood and ADR-0046.",
+    "log_likelihood_terms": {
+      "background_integral": 145.60908951899103,
+      "log_likelihood": -5645.800663495914,
+      "n_sources": 428,
+      "n_targets": 412,
+      "observed_term": -5233.801024111222,
+      "triggering_integral": 266.3905498657001
+    },
+    "max_iterations": 200,
+    "max_seconds": 216.48110779101262,
+    "mc": 4.3,
+    "mc_source": "baseline recipe",
+    "n_hat_background": 145.59837150709717,
+    "n_source_events": 428,
+    "n_target_events": 412,
+    "optimisation_step": "etas_objective.optimise",
+    "ranges": {
+      "a": [
+        0.01,
+        20
+      ],
+      "gamma": [
+        -1,
+        5.0
+      ],
+      "log10_c": [
+        -8,
+        0
+      ],
+      "log10_d": [
+        -4,
+        3
+      ],
+      "log10_k0": [
+        -20,
+        10
+      ],
+      "log10_mu": [
+        -10,
+        0
+      ],
+      "log10_tau": [
+        0.01,
+        12.26
+      ],
+      "omega": [
+        -0.99,
+        1
+      ],
+      "rho": [
+        0.01,
+        5.0
+      ]
+    },
+    "recipe": {
+      "b_uncertainty": 0.03700529076101156,
+      "b_value": 0.927535121030897,
+      "constants": {
+        "auxiliary_years_without_split": 2.0,
+        "bin_width": 0.1,
+        "likelihood_ratio_limit": 7.0,
+        "low_bins": 3,
+        "max_rounds": 6,
+        "maxc_correction": 0.2,
+        "min_after": 50,
+        "min_before": 10,
+        "min_events_b": 30,
+        "odds_ratio_limit": 0.75,
+        "reference_years": 10,
+        "stability_bins": 6,
+        "target_fallback": 0.3
+      },
+      "cut_edge": 4.25,
+      "design_cutoff": "2022-01-01T00:00:00Z",
+      "era_start": null,
+      "fullest_bin": 4.1,
+      "fullest_bin_margin": 3,
+      "input_event_digest": "0f4158e85d0ad1c55c168bbe0443f884ac275dbf8f588c111d7ad97f1dd87c6f",
+      "input_max_origin_time": "2021-11-12T09:19:14.952000Z",
+      "input_min_origin_time": "1976-01-07T13:58:59.307000Z",
+      "input_n_events": 775,
+      "law_edge": 4.25,
+      "low_band_ratio": 0.5366729588633428,
+      "m_max": null,
+      "mc": 4.3,
+      "mc_shift": 0.0,
+      "mc_source": "maximum curvature + 0.2 on events before the design cutoff",
+      "n_before_era_at_mc": 0,
+      "n_in_era_at_mc": 428,
+      "name": "era-aligned-v1",
+      "region_id": "turkiye-eaf",
+      "rounds": [],
+      "splits": [],
+      "switches": {
+        "aligned": true,
+        "era": false,
+        "vintage": true
+      },
+      "target_floor": 4.6,
+      "target_source": "larger of mc and b-value stability"
+    },
+    "recipe_hash": "9c30b464996c81b48f3a7d27f4cffdd04995ddaa31623f8ed9ae1211df9c1232",
+    "runtime_s": 1.957,
+    "theta_0": {
+      "a": 1.8,
+      "gamma": 1.2,
+      "log10_c": -2.5,
+      "log10_d": -0.5,
+      "log10_iota": null,
+      "log10_k0": -2.5,
+      "log10_mu": -6.0,
+      "log10_tau": 3.5,
+      "omega": -0.02,
+      "rho": 0.6
+    },
+    "timewindow_end": "2022-01-01T00:00:00+00:00",
+    "timewindow_start": "1978-01-07T01:58:59.307000+00:00",
+    "training_max_origin_time": "2021-11-12T09:19:14.952000+00:00"
+  },
+  "fit_cutoff": "2022-01-01T00:00:00Z",
+  "fitted_at": "2026-12-25T03:47:13.027760Z",
+  "log_likelihood": -5645.800663495914,
+  "mc": 4.3,
+  "model_id": "etas-mizrahi-attribution",
+  "model_version": "etas-3.0.0+097f08b",
+  "n_events": 428,
+  "notes": null,
+  "parameter_snapshot_hash": "513d8228ab67455ceddd8be079fd145a75011b3a302c05363f1f3c6ee6733465",
+  "parameters": {
+    "a": 2.2094781526523497,
+    "beta": 2.1758239398963806,
+    "gamma": 0.4604168505370244,
+    "log10_c": -2.2622194360141203,
+    "log10_d": 1.7143022455856705,
+    "log10_k0": 0.2844946582657282,
+    "log10_mu": -7.181825051471138,
+    "log10_tau": 3.726061097302173,
+    "omega": -0.0640798899983576,
+    "rho": 1.405872379255177
+  },
+  "region_id": "turkiye-eaf",
+  "training_catalog_hash": "02eb7cd2161866c823af2578bfdc015433535e24b891fee98dbc16cbb1941b36",
+  "training_start": "1976-01-07T13:58:59.307000Z"
+}
