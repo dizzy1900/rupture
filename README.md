@@ -316,9 +316,8 @@ reports/            the published evidence: model cards, protocol and challenger
 
 The architecture is hexagonal: `domain/` imports nothing from `adapters/`, enforced in CI by
 import-linter. Every adapter family, the `reporting` package and the Prompt 2 packages relative to
-each other are under a contract (ADR-0071). Twelve pre-existing edges are grandfathered by name —
-six `models -> pipelines` imports and six cross-family adapter imports — so a thirteenth fails the
-build; inverting the twelve is open and recorded in `RELEASE_STATUS.md` § Known gaps.
+each other are under a contract (ADR-0071). Six cross-family adapter imports are excepted by name, so
+a seventh fails the build; inverting them is open and recorded in `RELEASE_STATUS.md` § Known gaps.
 
 ## Sibling project
 

@@ -1,7 +1,7 @@
 """The promotion rule of ``docs/EVALUATION_PROTOCOL.md`` § 10, encoded exactly once.
 
 Before this module the rule lived in two places that read it differently — a per-window tally in
-``challengers/ntpp/schedule.py`` and a schedule-pooled test in ``ensemble/protocol_runner.py`` —
+``pipelines/ntpp_schedule.py`` and a schedule-pooled test in ``pipelines/ensemble_protocol.py`` —
 so the two challengers were judged under two different rules. ADR-0040 reconciles them to the
 single reading encoded here, and ``rupture validate challengers`` recomputes every published
 verdict from this module over the committed evidence, so no promotion claim can be editorial.
@@ -159,7 +159,7 @@ def condition_2(
 ) -> dict[str, Any]:
     """The pooled paired T-test decides; the per-window tally and the W-test are evidence.
 
-    ``pooled`` is a :func:`rupture.models.ensemble.protocol_runner.pooled_paired_test` result.
+    ``pooled`` is a :func:`rupture.pipelines.ensemble_protocol.pooled_paired_test` result.
     ``per_window`` is the schedule's own window-by-window tally (``t_test_wins`` and friends),
     recorded so a reader can see when the two readings disagree — as they do for the Türkiye
     ensemble, where the pooled test wins and 2 of 10 decidable windows do.

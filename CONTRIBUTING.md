@@ -361,7 +361,8 @@ cannot later claim a forecast was issued from different parameters than it was.
 
 Your model lives under `src/rupture/models/challengers/<name>/`, with an adapter that implements
 the port. `src/rupture/models/challengers/ntpp/` is the worked example: `model.py`, `kernels.py`,
-`train.py`, `adapter.py`, `schedule.py`, `simulate.py`, `ablation.py`.
+`train.py`, `adapter.py`, `simulate.py`. Code that runs a schedule goes in `src/rupture/pipelines/`
+(`ntpp_schedule.py`, `ntpp_ablation.py`), because a model may not import a pipeline (ADR-0086).
 
 **Say plainly what this interface cannot express, because it is a great deal.** A `Catalog` in and
 a rate grid out cannot represent continuous seismic or acoustic energy, GNSS displacement, DAS
@@ -671,10 +672,9 @@ only `domain`; `adapters/` implement ports. All three are import-linter contract
 `pyproject.toml` and fail CI. The adapter-independence contract lists every `adapters.*`
 package on disk, and `tests/unit/architecture/test_adapter_families.py` fails if a new family
 arrives unlisted; `rupture.reporting` may import only `domain` (ADR-0071). What a green
-`lint-imports` does **not** say, stated rather than implied: twelve pre-existing edges are
-grandfathered by name — six `models -> pipelines` imports, and six cross-family adapter imports
-(`groundmotion` into `hazard`'s OpenQuake runner, `cascade.chamoli` into `groundmotion`). A new
-edge fails the build; those twelve are allowed until someone inverts them.
+`lint-imports` does **not** say, stated rather than implied: six cross-family adapter
+imports are excepted by name (`groundmotion` into `hazard`'s OpenQuake runner, `cascade.chamoli` into
+`groundmotion`). A new edge fails the build; those six are allowed until someone inverts them.
 
 **Tests.** `tests/unit` is offline (sockets disabled), `tests/integration` is opt-in and marked
 `integration`, `tests/contract` covers JSON Schema round-trips and the fixtures shared with

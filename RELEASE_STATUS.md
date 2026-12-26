@@ -567,9 +567,10 @@ validated grid as `etas-mizrahi+rj-generic` with its own snapshot hash.
 ### Prompt 2 import boundaries
 
 Four import-linter contracts now govern the Prompt 2 packages relative to each other, closing the
-Known-gaps entry below. They are a ratchet, not a refactor: the six pre-existing
-`models -> pipelines` edges are grandfathered by name, so a seventh cannot arrive silently.
-Inverting the six is a separate change. The justifying prose was cut back in review after three of
+Known-gaps entry below. They began as a ratchet: the six existing
+`models -> pipelines` imports were excepted by name, so a seventh could not arrive silently.
+The six were removed on 2026-12-26 by moving the schedule runners into `pipelines` (ADR-0086); no
+model imports a pipeline now. The justifying prose was cut back in review after three of
 its factual claims failed checking (`risk` does not import `cascade`; `run_ntpp_schedule` has three
 callers, not two; the dependency-graph figures were stale).
 
@@ -1067,7 +1068,7 @@ The scientific gaps, unchanged by the re-aim:
   asymmetry is deliberate and noted here rather than tidied away. **The gridded and ensemble
   *fits* are therefore not retained** — their *scores* are, in
   `reports/challenger/<region>/schedule-<region>-challengers.json`, which is committed.
-- ~~**No import-linter contract governs the four Prompt 2 packages relative to each other.**~~ **Closed 2026-09-10** — four contracts added; the six pre-existing `models -> pipelines` edges are grandfathered by name so a seventh cannot arrive silently, and inverting them remains open. The original text follows.
+- ~~**No import-linter contract governs the four Prompt 2 packages relative to each other.**~~ **Closed 2026-09-10** — four contracts added, with the six existing `models -> pipelines` imports listed as exceptions. **The six were removed on 2026-12-26** (ADR-0086) and the exceptions with them. The original text follows.
 - **(original entry)** **No import-linter contract governs the four Prompt 2 packages relative to each other.** `domain`
   and `ports` are protected from all of them, but nothing stops `cascade` importing `models`, and
   `models` already imports `pipelines` — six import statements across three modules

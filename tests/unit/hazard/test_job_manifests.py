@@ -47,7 +47,7 @@ VERB_PREFIX = {
     "run-ensemble-protocol": [
         "python",
         "-m",
-        "rupture.models.ensemble.protocol_runner",
+        "rupture.pipelines.ensemble_protocol",
         "--region",
     ],
     "stochastic-event-set": ["rupture", "forecast", "simulate", "--model", "etas", "--region"],

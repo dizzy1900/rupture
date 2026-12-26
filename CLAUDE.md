@@ -143,9 +143,10 @@ Recorded as ADR-0001 and ADR-0002; summarised here.
   `risk/`, `cascade/`, `models/` and `services/` the Prompt-2 layers, and `reporting/` the code
   that draws committed evidence into figures.
   Further contracts keep the eleven adapter families independent (ADR-0071), hold `scoring` and
-  `reporting` to `domain`, and set the Prompt-2 boundaries. **Existing violations are grandfathered
-  by name**, not fixed: six adapter edges and six `models` → `pipelines` imports, listed under
-  `ignore_imports` in `pyproject.toml`. A green `lint-imports` says nothing about those twelve.
+  `reporting` to `domain`, and set the Prompt-2 boundaries. **Six adapter edges are
+  grandfathered by name**, not fixed, under `ignore_imports` in `pyproject.toml`; a green
+  `lint-imports` says nothing about those. The six `models` → `pipelines` imports once listed there
+  are gone (ADR-0086).
 - **Tests** are split into `tests/unit` (offline; `make test` passes `--disable-socket
   --allow-unix-socket` so any network call fails), `tests/integration` (network or Docker; marked
   `integration`, opt-in via `make test-integration`) and `tests/contract` (JSON Schema round-trips

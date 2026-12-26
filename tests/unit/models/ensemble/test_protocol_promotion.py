@@ -1,4 +1,4 @@
-"""``protocol_runner.promotion_decision``: the plumbing between a run's report and the rule.
+"""``ensemble_protocol.promotion_decision``: the plumbing between a run's report and the rule.
 
 The rule itself is specified in ``tests/unit/models/test_promotion.py``. What is checked here is
 the part this module still owns — that the *consecutive* window run is counted from the schedule's
@@ -13,8 +13,8 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from rupture.models.ensemble.protocol_runner import HORIZON, promotion_decision
 from rupture.models.promotion import pooled_paired_test
+from rupture.pipelines.ensemble_protocol import HORIZON, promotion_decision
 
 START = datetime(2022, 1, 1, tzinfo=UTC)
 

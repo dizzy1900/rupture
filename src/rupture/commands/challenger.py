@@ -44,7 +44,6 @@ from rupture.commands._stub import EXIT_NOT_IMPLEMENTED
 from rupture.domain import Catalog, FitResult, Region, parse_horizon, utc_now
 from rupture.models.challengers.ntpp import NeuralTPPForecaster, NTPPConfig, save_fit
 from rupture.models.challengers.ntpp.adapter import MODEL_ID, load_saved_fit
-from rupture.models.challengers.ntpp.schedule import promotion_verdict, run_ntpp_schedule
 from rupture.models.challengers.ntpp.train import (
     HYPERPARAMETERS_FILE,
     candidate_configs,
@@ -53,6 +52,7 @@ from rupture.models.challengers.ntpp.train import (
     select_config,
 )
 from rupture.pipelines import io
+from rupture.pipelines.ntpp_schedule import promotion_verdict, run_ntpp_schedule
 from rupture.pipelines.run_forecast import history_for
 from rupture.ports import RunRecord
 
@@ -315,7 +315,7 @@ def ablate(  # noqa: PLR0917 - typer options
     runs against separately simulated benchmark grids would carry the benchmark's Monte Carlo
     noise into the difference alongside the leak.
     """
-    from rupture.models.challengers.ntpp.ablation import (  # noqa: PLC0415 - heavy, and rarely run
+    from rupture.pipelines.ntpp_ablation import (  # noqa: PLC0415 - heavy, and rarely run
         LEAKY_BANNER,
         run_ablations,
         write_ablation_report,
@@ -387,16 +387,14 @@ def protocol_run(
 
     Hyperparameter search, the weight-fitting block, the test fit, the 55-window schedule for both
     the gridded challenger and the ensemble, and the leaky ablation — the stages of
-    ``rupture.models.ensemble.protocol_runner``, which every committed C1b and ensemble number
+    ``rupture.pipelines.ensemble_protocol``, which every committed C1b and ensemble number
     came from. Each stage caches to disk, so a run is resumable; a full region is hours, not
     minutes.
 
     This exists because the committed evidence behind a promotion verdict must be regenerable
-    through the repository's own entry points. It was previously reachable only as
-    ``python -m rupture.models.ensemble.protocol_runner``, a module path that appears in no
-    Makefile and no command table.
+    through the repository's own entry points.
     """
-    from rupture.models.ensemble.protocol_runner import (  # noqa: PLC0415 - torch, and hours long
+    from rupture.pipelines.ensemble_protocol import (  # noqa: PLC0415 - torch, and hours long
         Paths,
         run_region,
     )

@@ -46,7 +46,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
-from rupture.adapters.forecasting.grid import build_lattice, magnitude_bin_indices
+from rupture.adapters.forecasting.grid import magnitude_bin_indices
 from rupture.adapters.forecasting.leakage import assert_all_before, assert_within_window
 from rupture.domain import (
     Catalog,
@@ -484,8 +484,3 @@ class LogLinearEnsemble:
                     f"issue time {issue_time.isoformat()}"
                 )
                 raise ValueError(msg)
-
-
-def lattice_cell_count(region: Region) -> int:
-    """Convenience for reports: how many cells the region's lattice holds."""
-    return build_lattice(region).n_cells

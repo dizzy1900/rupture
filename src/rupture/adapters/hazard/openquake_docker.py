@@ -32,7 +32,7 @@ from typing import Any
 
 from rupture import __version__
 from rupture.adapters.hazard import job_builder, result_parser
-from rupture.domain import HazardCurveSet, Provenance, sha256_hex, utc_now
+from rupture.domain import HazardCurveSet, Provenance, utc_now
 from rupture.ports.hazard_engine import ClassicalPSHAJob, ScenarioGroundMotionJob
 
 ENGINE_ID = "openquake.engine"
@@ -494,8 +494,3 @@ def _append_log(path: Path, argv: list[str], stdout: Any, stderr: Any) -> None:
         fh.write("--- stderr ---\n")
         fh.write(_text(stderr))
         fh.write("\n")
-
-
-def job_hash_of(job: ClassicalPSHAJob) -> str:
-    """Hash of the job model alone (no files), for logs and manifests."""
-    return sha256_hex(job.canonical_json())
