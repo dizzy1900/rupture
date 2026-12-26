@@ -14,11 +14,12 @@ import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from rupture.adapters.forecasting.smoothed_poisson import SmoothedPoisson
 from rupture.domain import Region
 from rupture.prospective import verifier as v
 from rupture.prospective.ledger import grid_bytes
-from rupture.prospective.models import IssueTimes, SmoothedPoisson
-from rupture.prospective.snapshot import history
+from rupture.prospective.models import IssueTimes
+from rupture.prospective.snapshot import Snapshot, history
 
 REPO = Path(__file__).resolve().parents[2]
 CASES = (
@@ -42,7 +43,8 @@ def main() -> None:
         raw = (REPO / f"tests/fixtures/{fixture}.geojson").read_bytes()
         began = time.process_time()
         model = SmoothedPoisson(region, training_start=datetime(2005, 1, 1, tzinfo=UTC), mc=mc)
-        grid = model.forecast(history([raw], region, at), at, month)
+        shot = Snapshot(raw, at, "committed fixture; the read time is the simulated one")
+        grid = model.forecast(history([shot], region, at), at, month)
         data = grid_bytes(grid, IssueTimes(at, at, at + month), 0.001)
         cpu = time.process_time() - began
         rows = (",".join(f"{x:.6g}" for x in row) for row in grid.expected_counts)

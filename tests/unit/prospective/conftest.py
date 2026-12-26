@@ -39,7 +39,7 @@ def region() -> Region:
 
 def plan(raw: bytes, **changes) -> Plan:
     start, base_end = datetime(2018, 1, 1, tzinfo=UTC), datetime(2019, 6, 1, tzinfo=UTC)
-    base = cut(raw, start, base_end, fetched_at=base_end, note="").raw
+    base = cut(raw, start, base_end, fetched_at=base_end, note="test")
     models = {
         "narrow": {
             "type": "smoothed-poisson",

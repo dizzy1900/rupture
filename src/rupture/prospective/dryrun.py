@@ -21,6 +21,7 @@ from rupture.prospective.ledger import Claim, Ledger, Plan, RegionPlan
 from rupture.prospective.snapshot import cut
 
 TEMPERED = {"type": "tempered", "power": 0.9}
+CUT = "DRY RUN: cut from a committed {} fixture downloaded in 2026"
 
 
 def _smoothed(regions: dict[str, float], **extra: float) -> dict[str, Any]:
@@ -54,7 +55,7 @@ def california(repo: Path, ledger: Ledger, n_simulations: int) -> tuple[Plan, by
         "smoothed": _smoothed({region.id: 3.0}),
         "smoothed-tempered": {**TEMPERED, "base": "smoothed"},
     }
-    base = cut(raw, start, base_end, fetched_at=base_end, note="").raw
+    base = cut(raw, start, base_end, fetched_at=base_end, note=CUT.format("california"))
     claim = Claim(
         "etas-beats-smoothed", "etas", "smoothed", (region.id,), 6, ("smoothed-tempered",)
     )
@@ -79,7 +80,7 @@ def turkiye(repo: Path, ledger: Ledger, n_simulations: int) -> tuple[Plan, bytes
         "broad": _smoothed({region.id: 4.6}, sigma_deg=1.0),
         "broad-tempered": {**TEMPERED, "base": "broad"},
     }
-    base = cut(raw, start, base_end, fetched_at=base_end, note="").raw
+    base = cut(raw, start, base_end, fetched_at=base_end, note=CUT.format("turkiye"))
     claim = Claim(
         "smoothed-beats-broad", "smoothed", "broad", (region.id,), 15, ("broad-tempered",)
     )
@@ -114,7 +115,7 @@ def run(
         if s.index in skip:
             continue
         now = s.start - timedelta(hours=6)
-        note = f"DRY RUN: cut from a committed {case} fixture downloaded in 2026"
+        note = CUT.format(case)
         began = time.perf_counter()
         shot = cut(raw, rp.base_end, now, fetched_at=now, note=note)
         e = ledger.issue({rp.region.id: shot}, now)

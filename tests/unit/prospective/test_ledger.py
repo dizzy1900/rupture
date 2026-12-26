@@ -14,19 +14,25 @@ import pytest
 
 from rupture.adapters.catalogs._common import normalise_magnitude_type
 from rupture.adapters.forecasting.grid import build_lattice, magnitude_bin_indices
+from rupture.adapters.forecasting.leakage import LeakageError
+from rupture.adapters.forecasting.smoothed_poisson import SmoothedPoisson
 from rupture.domain import ForecastGrid, MagnitudePolicy, MagnitudeRecord, Region
 from rupture.pipelines.magnitudes import SourcedMagnitude, preferred_mw
 from rupture.prospective import __main__ as cli
 from rupture.prospective import dryrun, snapshot
 from rupture.prospective import verifier as v
 from rupture.prospective.ledger import Claim, Ledger, RefusedError, export_csep
-from rupture.prospective.models import IssueTimes, PortForecaster, SmoothedPoisson
+from rupture.prospective.models import IssueTimes, PortForecaster
 
-from .conftest import LATE, REPO, SKIPPED, T0, R, live_plan, plan, region, scoring
+from .conftest import FIXTURE, LATE, REPO, SKIPPED, T0, R, live_plan, plan, region, scoring
 from .conftest import snapshot as shot
 
 H = timedelta(hours=1)
 D = timedelta(days=1)
+
+
+def read(raw: bytes) -> snapshot.Snapshot:
+    return snapshot.Snapshot(raw, LATE, "test")
 
 
 # --------------------------------------------------------------- an outsider's check
@@ -39,7 +45,13 @@ def test_the_rule_runs_with_nothing_but_the_files(finished):
     assert v.NOTICE in done.stdout
 
 
-def test_the_rule_runs_on_the_python_that_macos_ships(finished):
+def test_the_rule_runs_on_the_python_that_macos_ships(finished, tmp_path):
+    """With a listing whose times end in ``Z``, which Python 3.9 cannot read by itself."""
+    listing = tmp_path / "log.jsonl"
+    digests = [e.digest for e in v.read_chain(finished)[0]]
+    listing.write_text(
+        "".join(f'{{"digest": "{d}", "logged_at": "2026-12-16T10:00:00Z"}}\n' for d in digests)
+    )
     old = shutil.which("python3.9") or "/usr/bin/python3"
     if not Path(old).exists():
         pytest.skip("no older Python here")
@@ -49,7 +61,7 @@ def test_the_rule_runs_on_the_python_that_macos_ships(finished):
     ).stdout.strip()  # fmt: skip
     if minor not in ("9", "10"):
         pytest.skip(f"{old} is Python 3.{minor}, which does not test the older versions")
-    cmd = [old, "-I", v.__file__, str(finished)]
+    cmd = [old, "-I", v.__file__, str(finished), "--public-log", str(listing)]
     done = subprocess.run(cmd, capture_output=True, text=True, check=False, cwd="/")
     assert done.returncode == 0, done.stderr
 
@@ -59,6 +71,85 @@ def test_the_rule_uses_nothing_newer_than_python_3_9():
     ast.parse(text, feature_version=(3, 9))
     assert "import UTC" not in text
     assert "strict=" not in text
+
+
+def test_the_rule_imports_the_standard_library_only():
+    names = set()
+    for node in ast.walk(ast.parse(Path(v.__file__).read_text(encoding="utf-8"))):
+        if isinstance(node, ast.ImportFrom):
+            assert node.level == 0
+            names.add(node.module.split(".")[0])
+        elif isinstance(node, ast.Import):
+            names |= {a.name.split(".")[0] for a in node.names}
+    assert "json" in names
+    assert names <= sys.stdlib_module_names
+
+
+# --------------------------------------------------------------- what the checker brings
+AA = "a" * 64
+GOOD = f'{{"digest": "{AA}", "logged_at": "2026-12-16T10:00:00+00:00"}}'
+
+
+@pytest.mark.parametrize(
+    "written",
+    ['"2026-12-16T10:00:00Z"', '"2026-12-16T11:00:00+01:00"', "1797415200", '"1797415200"'],
+)
+def test_a_listing_may_state_the_time_as_the_log_does(tmp_path, written):
+    path = tmp_path / "log.jsonl"
+    path.write_text(f'\n{{"digest": "sha256:{AA.upper()}", "logged_at": {written}}}\n')
+    want = datetime.fromisoformat("2026-12-16T10:00:00+00:00")
+    assert v.read_public_log(path) == [(AA, want)]
+
+
+@pytest.mark.parametrize(
+    ("line", "says"),
+    [
+        ("not json", "line 2 of the listing"),
+        ("[1, 2]", "line 2 of the listing"),
+        (f'{{"digest": "{AA}"}}', "logged_at"),
+        (f'{{"digest": "{AA}", "logged_at": "2026-12-16T10:00:00"}}', "without a timezone"),
+        (f'{{"digest": "{AA}", "logged_at": "yesterday"}}', "line 2 of the listing"),
+        (f'{{"digest": "{AA}", "logged_at": null}}', "neither an ISO time"),
+        (f'{{"digest": "{AA}", "logged_at": true}}', "neither an ISO time"),
+        (f'{{"digest": "{AA}", "logged_at": 1797415200000000}}', "line 2 of the listing"),
+        (f'{{"digest": "{AA}", "logged_at": 0}}', "gives no time"),
+        ('{"digest": "000001.json", "logged_at": 1797415200}', "is not a sha256"),
+    ],
+)
+def test_a_bad_listing_is_named_and_not_a_traceback(finished, tmp_path, capsys, line, says):
+    path = tmp_path / "log.jsonl"
+    path.write_text(f"{GOOD}\n{line}\n")
+    assert refused(capsys, str(finished), "--public-log", str(path)).count(says) == 1
+
+
+def refused(capsys, *args: str) -> str:
+    """What the checker is told when an argument cannot be used. Exit 1 would blame the ledger."""
+    with pytest.raises(SystemExit) as stop:
+        v.main(args)
+    assert stop.value.code == 2
+    return capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "text", ["nonsense", "[]", "{}", '{"features": [{}]}', '{"features": 3}', None]
+)
+def test_a_bad_scoring_catalogue_is_not_blamed_on_the_ledger(finished, tmp_path, capsys, text):
+    path = tmp_path / "mine.geojson"
+    if text is not None:
+        path.write_text(text)
+    err = refused(capsys, str(finished), "--scoring-catalog", f"{R}={path}")
+    assert "is not a ComCat GeoJSON file" in err
+
+
+def test_other_bad_arguments_are_named(finished, tmp_path, capsys):
+    none = str(tmp_path / "none")
+    assert "is not a ledger" in refused(capsys, none)
+    assert "there is no file" in refused(capsys, str(finished), "--tsa-ca", none)
+    assert "is not a program" in refused(capsys, str(finished), "--openssl", none)
+    assert "the listing cannot be read" in refused(capsys, str(finished), "--public-log", none)
+    assert "REGION=FILE" in refused(capsys, str(finished), "--scoring-catalog", "file")
+    spelt = refused(capsys, str(finished), "--scoring-catalog", f"nepal={FIXTURE}")
+    assert "no region 'nepal'" in spelt, "unused, it would silence THE OPERATOR'S WORD"
 
 
 def test_every_forecast_is_reproducible_from_the_files(finished):
@@ -108,6 +199,102 @@ def test_scoring_waits_and_goes_in_order(raw, tmp_path):
     led.score(0, scoring(raw, slots[0]), LATE)
     with pytest.raises(RefusedError, match="first score stands"):
         led.score(0, scoring(raw, slots[0]), LATE)
+
+
+def test_scoring_needs_a_catalogue_for_every_region(raw, tmp_path):
+    led = Ledger(tmp_path / "x")
+    led.register(plan(raw), T0 - 14 * D)
+    got = scoring(raw, v.calendar(led.registration())[0])
+    for wrong in ({}, {"elsewhere": got[R]}, {**got, "elsewhere": got[R]}):
+        with pytest.raises(RefusedError, match="one scoring catalogue per registered region"):
+            led.score(0, wrong, LATE)
+    assert len(led.entries()) == 1
+
+
+# --------------------------------------------------------------- interrupted steps
+def files(led: Ledger) -> set[str]:
+    return {str(p.relative_to(led.root)) for p in led.root.rglob("*") if p.is_file()}
+
+
+@pytest.mark.parametrize("stop", [KeyboardInterrupt, OSError("disk full")])
+@pytest.mark.parametrize("step", ["register", "issue", "score"])
+@pytest.mark.parametrize("where", ["put", "append"])
+def test_an_interrupted_step_leaves_no_orphan_and_can_be_repeated(  # noqa: PLR0917
+    raw, tmp_path, monkeypatch, stop, step, where
+):
+    led, at = Ledger(tmp_path / "x"), T0 - 6 * H
+    steps = {
+        "register": lambda: led.register(plan(raw), T0 - 14 * D),
+        "issue": lambda: led.issue(shot(raw, at), at),
+        "score": lambda: led.score(0, scoring(raw, v.calendar(led.registration())[0]), LATE),
+    }
+    for earlier in list(steps)[: list(steps).index(step)]:
+        steps[earlier]()
+    before = files(led)
+    done = getattr(Ledger, where)
+
+    def fail(self, *args):
+        """Stop once the bytes are on the disk (a payload) or before they are (an entry)."""
+        if where == "put":
+            done(self, *args)
+        raise stop
+
+    with monkeypatch.context() as m:
+        m.setattr(Ledger, where, fail)
+        with pytest.raises(stop if isinstance(stop, type) else type(stop)):
+            steps[step]()
+    left = files(led) - before - {v.rule_file(1)}
+    assert all(name.startswith("chain/") for name in left), "gap records may stay, payloads not"
+    if step != "register":
+        assert v.Verifier(led.root).run().problems == []
+    steps[step]()
+    assert v.Verifier(led.root).run().problems == []
+
+
+def test_an_interruption_after_the_entry_keeps_what_the_entry_names(raw, tmp_path, monkeypatch):
+    led, at = Ledger(tmp_path / "x"), T0 - 6 * H
+    led.register(plan(raw), T0 - 14 * D)
+    done = Ledger.append
+
+    def late(self, *args):
+        done(self, *args)
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as m:
+        m.setattr(Ledger, "append", late)
+        with pytest.raises(KeyboardInterrupt):
+            led.issue(shot(raw, at), at)
+    assert len(led.entries()) == 2
+    assert v.Verifier(led.root).run().problems == []
+
+
+def test_half_an_entry_is_not_left_behind(raw, tmp_path, monkeypatch):
+    led = Ledger(tmp_path / "x")
+    led.register(plan(raw), T0 - 14 * D)
+    usual = Path.open
+
+    class Full:
+        def __init__(self, f):
+            self.f = f
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            self.f.close()
+
+        def read(self):
+            return self.f.read()
+
+        def write(self, data):
+            self.f.write(data[:10])
+            raise OSError("disk full")
+
+    with monkeypatch.context() as m:
+        m.setattr(Path, "open", lambda p, *a, **k: Full(usual(p, *a, **k)))
+        with pytest.raises(OSError, match="disk full"):
+            led.close("x", T0)
+    assert len(led.entries()) == 1
 
 
 def test_prospective_registration_needs_notice_and_its_witnesses(raw, tmp_path):
@@ -210,21 +397,47 @@ def test_mainshock_between_snapshot_and_window_is_unseen_and_on_the_record(raw, 
     e = led.issue(shot(raw, t0 - 4 * H), t0 - 4 * H)
     assert (e.body["snapshot_time"], e.body["window_start"]) == (v.iso(t0 - 4 * H), v.iso(t0))
     text = v.read_payload(tmp_path / "x", e.body["inputs"][R])
-    seen = snapshot.history([text], region(), t0)
-    all_of_it = snapshot.history([raw], region(), t0)
+    seen = snapshot.history([read(text)], region(), t0)
+    all_of_it = snapshot.history([read(raw)], region(), t0)
     assert max(q.mw for q in seen.events) < 7 < max(q.mw for q in all_of_it.events)
+
+
+def test_history_carries_the_read_time_and_checksum_of_each_snapshot(raw, tmp_path):
+    led = Ledger(tmp_path / "x")
+    led.register(plan(raw), T0 - 14 * D)
+    base = led.registration()["regions"][R]["base_catalog"]
+    asked = "https://earthquake.usgs.gov/fdsnws/event/1/query?x=1"
+    new = dataclasses.replace(shot(raw, T0 - 6 * H)[R], query=asked)
+    got = snapshot.history([led._sealed(base), new], region(), T0 - 6 * H)
+    seen = {
+        (p.retrieved_at, p.sha256, p.source_url, p.notes)
+        for p in (e.provenance for e in got.events)
+    }
+    assert seen == {
+        (v.when(base["fetched_at"]), base["sha256"], None, "test"),
+        (T0 - 6 * H, v.sha256(new.raw), asked, None),
+    }
+
+
+def test_the_floor_refuses_a_history_that_reaches_the_issue_time(raw):
+    hist = snapshot.history([read(raw)], region(), T0 + 5 * D)
+    floor = SmoothedPoisson(region(), training_start=T0 - 365 * D, mc=3.0)
+    last = hist.max_origin_time()
+    with pytest.raises(LeakageError, match="smoothed-poisson"):
+        floor.forecast(hist, last, 30 * D)
+    assert floor.forecast(hist, last + timedelta(microseconds=1), 30 * D).total_expected() > 0
 
 
 def test_history_after_the_snapshot_never_reaches_a_model(raw):
     snap = T0 + 5 * D
-    got = snapshot.history([raw], region(), snap)
+    got = snapshot.history([read(raw)], region(), snap)
     assert len(got) > 50
     assert got.max_origin_time() < snap
 
 
 def test_difference_rule_equals_the_window_alone_for_a_poisson_model(raw):
     times = IssueTimes(T0 - 6 * H, T0, T0 + 30 * D)
-    hist = snapshot.history([raw], region(), times.snapshot)
+    hist = snapshot.history([read(raw)], region(), times.snapshot)
     m = SmoothedPoisson(region(), training_start=T0 - 365 * D, mc=3.0)
     whole = PortForecaster(m, "difference")(hist, times)
     fixed = m.forecast(hist, times.snapshot, times.end - times.start)
@@ -320,7 +533,7 @@ def test_standalone_magnitudes_and_bins_agree_with_the_library(name):
         "magnitude_width": reg.magnitude_bin_width,
     }
     far = datetime.fromisoformat("2030-01-01T00:00:00+00:00")
-    lib = [e for e in snapshot.history([raw], reg, far).events if e.mw is not None]
+    lib = [e for e in snapshot.history([read(raw)], reg, far).events if e.mw is not None]
     mine = v.parse_comcat(raw, spec)
     assert [(q.id, q.mw) for q in mine] == [(e.source_event_id, e.mw) for e in lib]
     lat = build_lattice(reg)
@@ -371,7 +584,7 @@ def test_etas_grids_are_accepted_although_they_hold_zeros(tmp_path):
     rid, spec = p.regions[0].region.id, led.registration()
     f = led.forecasters()[rid, "etas"]
     times = IssueTimes(T0 - 6 * H, T0, T0 + 30 * D)
-    direct = f(snapshot.history([raw], p.regions[0].region, times.snapshot), times)
+    direct = f(snapshot.history([read(raw)], p.regions[0].region, times.snapshot), times)
     assert (direct.counts() == 0).any(), "if this stops being true the uniform share can go"
     at = times.snapshot
     e = led.issue({rid: snapshot.cut(raw, p.regions[0].base_end, at, fetched_at=at, note="t")}, at)

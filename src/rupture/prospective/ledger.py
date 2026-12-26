@@ -12,7 +12,8 @@ import gzip
 import json
 import math
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -54,7 +55,7 @@ class RegionPlan:
 
     region: Region
     training_start: datetime
-    base: bytes
+    base: Snapshot
     base_end: datetime
     snapshot_min_magnitude: float
 
@@ -151,11 +152,30 @@ def _refuse_unfit(plan: Plan, clock: datetime) -> None:
                 raise RefusedError(msg)
 
 
+def _covers(plan: Plan, c: Claim) -> None:
+    """Refuse a claim that names a model or a region the plan does not hold."""
+    ids = [r.region.id for r in plan.regions]
+    for m in (c.model, c.reference, *c.controls):
+        spec = plan.models.get(m)
+        has = plan.models.get(spec["base"]) if spec and spec["type"] == "tempered" else spec
+        if has is None:
+            msg = f"claim {c.id}: model {m} is not registered"
+            raise RefusedError(msg)
+        if has["type"] == "tempered":
+            msg = f"claim {c.id}: model {m} tempers a tempered model"
+            raise RefusedError(msg)
+        lacking = [r for r in c.regions if r not in ids or r not in has["regions"]]
+        if lacking:
+            msg = f"claim {c.id}: model {m} does not cover {lacking}"
+            raise RefusedError(msg)
+
+
 class Ledger:
     """One directory holding one chain. ``clock`` is always passed in and proves nothing."""
 
     def __init__(self, root: Path) -> None:
         self.root = root
+        self._stored: list[Path] = []
 
     # ----------------------------------------------------------------- the chain
     def entries(self) -> list[v.Entry]:
@@ -182,16 +202,38 @@ class Ledger:
         path.parent.mkdir(parents=True, exist_ok=True)
         raw = v.canonical(doc)
         with path.open("xb") as f:
-            f.write(raw)
+            try:
+                f.write(raw)
+            except BaseException:  # half an entry would break the chain
+                path.unlink()
+                raise
         return v.Entry(seq, kind, json.loads(raw)["body"], v.sha256(raw), path)
 
     def put(self, rel: str, data: bytes) -> dict[str, Any]:
         """Store a payload compressed; the recorded hash is of the uncompressed bytes."""
         path = self.root / "payloads" / f"{rel}.gz"
+        self._stored.append(path)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(gzip.compress(data, compresslevel=9, mtime=0))
         rel_path = str(path.relative_to(self.root))
         return {"bytes": len(data), "path": rel_path, "sha256": v.sha256(data)}
+
+    @contextmanager
+    def _all_or_nothing(self) -> Iterator[None]:
+        """If the step fails or is interrupted, remove the payloads that no entry came to name.
+
+        A process that is killed outright cannot do this; ``infra/ledger/README.md`` says how to
+        recover then.
+        """
+        self._stored = []
+        try:
+            yield
+        except BaseException:
+            chain = b"".join(p.read_bytes() for p in v.chain_files(self.root))
+            for path in self._stored:
+                if str(path.relative_to(self.root)).encode() not in chain:
+                    path.unlink(missing_ok=True)
+            raise
 
     def registration(self, cohort: int | None = None) -> Mapping[str, Any]:
         """The newest cohort, which is the only one that issues, or an older one by number."""
@@ -220,19 +262,12 @@ class Ledger:
         earlier = [e for e in self.entries() if e.kind == "registration"]
         cohort = len(earlier) + 1
         _refuse_unfit(plan, clock)
-        ids = [r.region.id for r in plan.regions]
         share = v.cohort_alpha(cohort, v.TERMS["alpha_total"]) / max(len(plan.claims), 1)
         cells = {r.region.id: build_lattice(r.region).origins for r in plan.regions}
         ground = {r.region.id: (cells[r.region.id], r.region.cell_size_deg) for r in plan.regions}
         claims = []
         for c in plan.claims:
-            for m in (c.model, c.reference, *c.controls):
-                spec = plan.models[m]
-                has = plan.models[spec["base"]] if spec["type"] == "tempered" else spec
-                lacking = [r for r in c.regions if r not in ids or r not in has["regions"]]
-                if lacking:
-                    msg = f"claim {c.id}: model {m} does not cover {lacking}"
-                    raise RefusedError(msg)
+            _covers(plan, c)
             if twice := v.shared_ground(c.regions, ground):
                 msg = f"claim {c.id}: an earthquake would count twice in {'; '.join(twice)}"
                 raise RefusedError(msg)
@@ -252,12 +287,27 @@ class Ledger:
                     "wins_needed": need,
                 }
             )
+        with self._all_or_nothing():
+            return self._seal_plan(plan, cohort, claims, cells, clock)
+
+    def _seal_plan(
+        self,
+        plan: Plan,
+        cohort: int,
+        claims: Sequence[Mapping[str, Any]],
+        cells: Mapping[str, Sequence[tuple[float, float]]],
+        clock: datetime,
+    ) -> v.Entry:
         regions = {}
         for r in plan.regions:
             text = "\n".join(f"{lon:.6f},{lat:.6f}" for lon, lat in cells[r.region.id]).encode()
             where = f"c{cohort:02d}/registration/{r.region.id}"
             regions[r.region.id] = {
-                "base_catalog": self.put(f"{where}.base.geojson", r.base),
+                "base_catalog": {
+                    **self.put(f"{where}.base.geojson", r.base.raw),
+                    "fetched_at": v.iso(r.base.fetched_at),
+                    "query": r.base.query,
+                },
                 "base_end": v.iso(r.base_end),
                 "cell_size_deg": r.region.cell_size_deg,
                 "cells": self.put(f"{where}.cells.csv", text),
@@ -326,13 +376,17 @@ class Ledger:
                     out[r, m] = build(self.root, model, region, start)
         return out
 
+    def _sealed(self, ref: Mapping[str, Any]) -> Snapshot:
+        """A snapshot as the chain recorded it: its bytes, its read time and its query."""
+        return Snapshot(v.read_payload(self.root, ref), v.when(ref["fetched_at"]), ref["query"])
+
     def _forecast(
-        self, f: Forecaster, reg: Mapping[str, Any], r: str, raw: bytes, times: IssueTimes
+        self, f: Forecaster, reg: Mapping[str, Any], r: str, shot: Snapshot, times: IssueTimes
     ) -> bytes:
         spec = reg["regions"][r]
         region = Region.model_validate(spec["region"])
-        base = v.read_payload(self.root, spec["base_catalog"])
-        grid = f(snap.history([base, raw], region, times.snapshot), times)
+        base = self._sealed(spec["base_catalog"])
+        grid = f(snap.history([base, shot], region, times.snapshot), times)
         if (grid.issue_time, grid.window_end) != (times.start, times.end):
             msg = "the forecast is for a different window"
             raise ValueError(msg)
@@ -375,24 +429,25 @@ class Ledger:
         inputs = {}
         for (r, m), f in sorted((forecasters or self.forecasters()).items()):
             try:
-                data = self._forecast(f, reg, r, snapshots[r].raw, times)
+                data = self._forecast(f, reg, r, snapshots[r], times)
                 v.parse_grid(data)  # refuses zero and non-finite rates before they are sealed
                 made[r, m] = data
             except (ValueError, RuntimeError, ArithmeticError) as exc:
                 forecasts.setdefault(r, {})[m] = {"failed": f"{type(exc).__name__}: {exc}"[:300]}
         self.record_gaps(clock)
         where = f"c{c:02d}/slot-{slot.index:03d}"
-        for (r, m), data in made.items():
-            forecasts.setdefault(r, {})[m] = self.put(f"{where}/{r}/{m}.grid.csv", data)
-        for r, s in snapshots.items():
-            ref = self.put(f"{where}/{r}/input.geojson", s.raw)
-            inputs[r] = {**ref, "fetched_at": v.iso(s.fetched_at), "query": s.query}
-        body = {
-            "cohort": c, "forecasts": forecasts, "inputs": inputs, "slot": slot.index,
-            "snapshot_time": v.iso(taken), "window_end": v.iso(slot.end),
-            "window_start": v.iso(slot.start),
-        }  # fmt: skip
-        return self.append("issue", body, clock)
+        with self._all_or_nothing():
+            for (r, m), data in made.items():
+                forecasts.setdefault(r, {})[m] = self.put(f"{where}/{r}/{m}.grid.csv", data)
+            for r, s in snapshots.items():
+                ref = self.put(f"{where}/{r}/input.geojson", s.raw)
+                inputs[r] = {**ref, "fetched_at": v.iso(s.fetched_at), "query": s.query}
+            body = {
+                "cohort": c, "forecasts": forecasts, "inputs": inputs, "slot": slot.index,
+                "snapshot_time": v.iso(taken), "window_end": v.iso(slot.end),
+                "window_start": v.iso(slot.start),
+            }  # fmt: skip
+            return self.append("issue", body, clock)
 
     # ----------------------------------------------------------------- reproduce and score
     def reproduce(
@@ -411,9 +466,9 @@ class Ledger:
             ref = entry.body["forecasts"].get(r, {}).get(m, {})
             if "sha256" not in ref:
                 continue
-            raw = v.read_payload(self.root, entry.body["inputs"][r])
+            shot = self._sealed(entry.body["inputs"][r])
             try:
-                again = v.parse_grid(self._forecast(f, reg, r, raw, times))
+                again = v.parse_grid(self._forecast(f, reg, r, shot, times))
             except (ValueError, RuntimeError, ArithmeticError):
                 out[f"{r}/{m}"] = math.inf
                 continue
@@ -436,6 +491,9 @@ class Ledger:
         """
         reg = self.registration(cohort)
         c, s = int(reg["cohort"]), v.calendar(reg)[slot]
+        if set(catalogs) != set(reg["regions"]):
+            msg = "one scoring catalogue per registered region is needed"
+            raise RefusedError(msg)
         due = s.end + timedelta(days=int(reg["score_lag_days"]))
         if clock < due or any(x.fetched_at < due for x in catalogs.values()):
             msg = f"slot {slot} may be scored from {v.iso(due)}"
@@ -458,20 +516,21 @@ class Ledger:
             [k for k, d in self.reproduce(slot, cohort=c).items() if d] if issued and check else []
         )
         where = f"c{c:02d}/slot-{slot:03d}"
-        cats = {
-            r: {
-                **self.put(f"{where}/{r}/scoring.geojson", x.raw),
-                "days_late": round((x.fetched_at - due).total_seconds() / 86400, 3),
-                "fetched_at": v.iso(x.fetched_at),
-                "query": x.query,
+        with self._all_or_nothing():
+            cats = {
+                r: {
+                    **self.put(f"{where}/{r}/scoring.geojson", x.raw),
+                    "days_late": round((x.fetched_at - due).total_seconds() / 86400, 3),
+                    "fetched_at": v.iso(x.fetched_at),
+                    "query": x.query,
+                }
+                for r, x in catalogs.items()
             }
-            for r, x in catalogs.items()
-        }
-        body = {
-            "catalogs": cats, "cohort": c, "not_reproduced": bad,
-            "reproduction_checked": bool(issued and check), "slot": slot,
-        }  # fmt: skip
-        return self.append("score", body, clock)
+            body = {
+                "catalogs": cats, "cohort": c, "not_reproduced": bad,
+                "reproduction_checked": bool(issued and check), "slot": slot,
+            }  # fmt: skip
+            return self.append("score", body, clock)
 
     def close(self, reason: str, clock: datetime) -> v.Entry:
         """Stop issuing for good. The slots left are losses if the cohort is scored to its end.

@@ -7,6 +7,7 @@ its snapshots from committed files instead.
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -15,10 +16,13 @@ from rupture.adapters._http import FetchError, fetch_bytes
 from rupture.adapters.catalogs.comcat import PAGE_LIMIT, parse_comcat_geojson, query_url
 from rupture.domain import Catalog, Provenance, Region, utc_now
 from rupture.pipelines.magnitudes import SourcedMagnitude, preferred_mw
+from rupture.prospective.verifier import sha256
 
 
 @dataclass(frozen=True, slots=True)
 class Snapshot:
+    """``query`` is the URL that was read, or a note when the bytes were cut from a file."""
+
     raw: bytes
     fetched_at: datetime
     query: str
@@ -46,13 +50,24 @@ def cut(raw: bytes, start: datetime, end: datetime, *, fetched_at: datetime, not
     return Snapshot(json.dumps(body, separators=(",", ":")).encode(), fetched_at, note)
 
 
-def history(raws: list[bytes], region: Region, before: datetime) -> Catalog:
-    """Earthquakes before ``before`` with Mw from ComCat's preferred magnitude alone (ADR-0017)."""
+def history(shots: Sequence[Snapshot], region: Region, before: datetime) -> Catalog:
+    """Earthquakes before ``before`` with Mw from ComCat's preferred magnitude alone (ADR-0017).
+
+    Every record carries the read time and checksum of the snapshot it came from. When two
+    snapshots hold the same event, the first one given is used.
+    """
     events, seen = [], set()
-    now = utc_now()
-    for raw in raws:
-        prov = Provenance(source="usgs-comcat", retrieved_at=now, adapter_version="prospective-1")
-        live = json.loads(raw)
+    for shot in shots:
+        is_url = shot.query.startswith("https://")
+        prov = Provenance(
+            source="usgs-comcat",
+            source_url=shot.query if is_url else None,
+            retrieved_at=shot.fetched_at,
+            sha256=sha256(shot.raw),
+            adapter_version="prospective-1",
+            notes=None if is_url else shot.query or None,
+        )
+        live = json.loads(shot.raw)
         live["features"] = [
             f for f in live["features"] if f["properties"].get("status") != "deleted"
         ]
@@ -73,6 +88,6 @@ def history(raws: list[bytes], region: Region, before: datetime) -> Catalog:
         region_id=region.id,
         events=tuple(events),
         sources=("usgs-comcat",),
-        built_at=now,
+        built_at=utc_now(),
         builder_version="prospective-1",
     ).earthquakes()
