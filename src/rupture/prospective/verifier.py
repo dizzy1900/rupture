@@ -28,6 +28,9 @@ What needs something the checker brings:
 
 Without the first two every slot is ``unconfirmed`` and no claim can succeed.
 
+Exit status: 0 when the files hold together, 1 when they do not, 2 when something you gave it (a
+path, a listing, a catalogue) cannot be used. Read the page for the verdict; 0 is not "supported".
+
 Needs Python 3.9 or later. Timestamps need OpenSSL; the LibreSSL that macOS ships as
 ``/usr/bin/openssl`` refuses valid tokens.
 """
@@ -115,7 +118,8 @@ def canonical(obj: Any) -> bytes:
 
 
 def when(text: str) -> datetime:
-    t = datetime.fromisoformat(text)
+    """An ISO 8601 time with its zone. ``Z`` is spelled out because Python 3.9 does not know it."""
+    t = datetime.fromisoformat(text[:-1] + "+00:00" if text[-1:] in ("Z", "z") else text)
     if t.tzinfo is None:
         msg = f"timestamp without a timezone: {text}"
         raise LedgerError(msg)
@@ -179,7 +183,7 @@ def read_chain(root: Path) -> tuple[list[Entry], list[str]]:
             problems.append(f"{path.name}: bytes are not in canonical form")
         if doc.get("prev") != prev:
             problems.append(f"{path.name}: does not follow the entry before it (hash chain broken)")
-        if doc.get("format") != FORMAT or doc.get("kind") not in KINDS:
+        if doc.get("format") != FORMAT or str(doc.get("kind")) not in KINDS:
             problems.append(f"{path.name}: unknown format or kind")
         absent = [k for k in KINDS.get(str(doc.get("kind")), ()) if k not in doc["body"]]
         if absent:
@@ -266,7 +270,9 @@ def certificate_facts(path: Path, openssl: str | None = None) -> str:
 
 
 def read_public_log(path: Path) -> list[tuple[str, datetime]]:
-    """One JSON object per line: ``{"digest": "<sha256>", "logged_at": "<ISO time>"}``.
+    """One JSON object per line: ``{"digest": "<sha256>", "logged_at": <time>}``.
+
+    The time is ISO 8601 with a zone, or whole Unix seconds as the log itself states them.
 
     It must hold EVERY entry logged under the identity named in the registration, and it must come
     from the checker's own reading of the public log, never from the ledger's operator.
@@ -277,15 +283,38 @@ def read_public_log(path: Path) -> list[tuple[str, datetime]]:
     the signature, which could have been kept back.
     """
     out = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, ValueError) as exc:
+        msg = f"the listing cannot be read: {exc}"
+        raise LedgerError(msg) from exc
+    for i, line in enumerate(lines, start=1):
         if line.strip():
-            row = json.loads(line)
-            t = when(row["logged_at"])
+            try:
+                row = json.loads(line)
+                digest, t = str(row["digest"]), log_time(row["logged_at"])
+            except (LookupError, TypeError, ValueError, ArithmeticError, OSError) as exc:
+                msg = f"line {i} of the listing cannot be read: {type(exc).__name__}: {exc}"
+                raise LedgerError(msg) from exc
             if t.year < 2000:  # integratedTime 0, which would pass as "before every window"
-                msg = f"the listing gives no time for {row['digest']}: the log did not state one"
+                msg = f"the listing gives no time for {digest}: the log did not state one"
                 raise LedgerError(msg)
-            out.append((str(row["digest"]).removeprefix("sha256:"), t))
+            digest = digest.removeprefix("sha256:").lower()
+            if re.fullmatch(r"[0-9a-f]{64}", digest) is None:  # it would pass for a hidden entry
+                msg = f"line {i} of the listing: {digest!r} is not a sha256"
+                raise LedgerError(msg)
+            out.append((digest, t))
     return sorted(out, key=lambda r: r[1])
+
+
+def log_time(value: Any) -> datetime:
+    """Unix seconds (a number, or digits in a string as protobuf JSON writes them) or ISO text."""
+    if isinstance(value, str) and not value.isdigit():
+        return when(value)
+    if isinstance(value, (int, str)) and not isinstance(value, bool):
+        return datetime.fromtimestamp(int(value), tz=UTC)
+    msg = f"{value!r} is neither an ISO time nor whole Unix seconds"
+    raise LedgerError(msg)
 
 
 # --------------------------------------------------------------------------- grids
@@ -317,6 +346,9 @@ def parse_grid(data: bytes) -> Grid:
         raise LedgerError(msg)
     cells, rates = [], []
     shares = header.get("magnitude_shares")
+    if shares and len(shares) != len(header["magnitude_edges"]):
+        msg = "a forecast grid has the wrong number of magnitude shares"
+        raise LedgerError(msg)
     width = 1 if shares else len(header["magnitude_edges"])
     for line in lines[1:]:
         v = [float(x) for x in line.split(",")]
@@ -391,6 +423,21 @@ def parse_comcat(data: bytes, region: Mapping[str, Any]) -> list[Quake]:
             t = datetime(1970, 1, 1, tzinfo=UTC) + timedelta(milliseconds=int(p["time"]))
             out.append(Quake(str(feat["id"]), t, float(c[0]), float(c[1]), mw))
     return sorted(out, key=lambda q: (q.time, q.id))
+
+
+def read_catalog(path: Path) -> bytes:
+    """A checker's own ComCat file, refused at once when it is not one.
+
+    Found later, a fault in it would be reported as a fault in the operator's ledger.
+    """
+    anywhere = {"depth_min_km": -math.inf, "depth_max_km": math.inf, "magnitude_policy": ""}
+    try:
+        data = path.read_bytes()
+        parse_comcat(data, anywhere)
+    except (OSError, LookupError, TypeError, ValueError, AttributeError, ArithmeticError) as exc:
+        msg = f"{path} is not a ComCat GeoJSON file: {type(exc).__name__}: {exc}"
+        raise LedgerError(msg) from exc
+    return data
 
 
 def lowest_reported(floor: float) -> float:
@@ -801,6 +848,9 @@ class Verifier:
             blank = [ClaimState(str(c["id"]), why, [], 0, 0, 0.0, 0.0) for c in reg["claims"]]
             return CohortReport(cohort, reg["mode"], None, None, {}, [], {}, set(), blank)
         self._check_registration(cohort, reg)
+        for x in mine:
+            if "slot" in x.body and not 0 <= int(x.body["slot"]) < len(slots):
+                self.problems.append(f"entry {x.seq}: cohort {cohort} has no slot {x.body['slot']}")
         statuses: dict[int, tuple[str, str]] = {}
         gaps = {int(x.body["slot"]): str(x.body["reason"]) for x in mine if x.kind == "gap"}
         for s in slots:
@@ -841,6 +891,19 @@ class Verifier:
             cohort, reg["mode"], registered, closed, statuses, slots, gaps, set(scores), claims
         )
 
+    def _first_scores(self, mine: Sequence[Entry], reg: Mapping[str, Any]) -> dict[int, Entry]:
+        first: dict[int, Entry] = {}
+        for x in mine:
+            if x.kind != "score":
+                continue
+            if set(x.body["catalogs"]) != set(reg["regions"]):
+                self.problems.append(
+                    f"slot {x.body['slot']}: not one scoring catalogue per registered region"
+                )
+            elif first.setdefault(int(x.body["slot"]), x) is not x:
+                self.notes.append(f"entry {x.seq}: later rescore, shown but never used")
+        return first
+
     def _scores(
         self, cohort: int, mine: Sequence[Entry], reg: Mapping[str, Any], slots: Sequence[Slot]
     ) -> tuple[dict[int, Entry], dict[int, str]]:
@@ -851,10 +914,7 @@ class Verifier:
         """
         scores: dict[int, Entry] = {}
         lost: dict[int, str] = {}
-        first: dict[int, Entry] = {}
-        for x in mine:
-            if x.kind == "score" and first.setdefault(int(x.body["slot"]), x) is not x:
-                self.notes.append(f"entry {x.seq}: later rescore, shown but never used")
+        first = self._first_scores(mine, reg)
         if reg["mode"] == "dry-run":
             return first, lost
         unproven = [
@@ -937,6 +997,9 @@ class Verifier:
         share = cohort_alpha(cohort, TERMS["alpha_total"])
         if not all(a > 0 for a in spent) or math.fsum(spent) > share * (1 + 1e-9):
             self.problems.append(f"cohort {cohort}: claims spend more than their error budget")
+        for name, m in reg["models"].items():  # or a failed re-run of the base would go unseen
+            if m["type"] == "tempered" and reg["models"][m["base"]]["type"] == "tempered":
+                self.problems.append(f"cohort {cohort}: {name} tempers a tempered model")
         ground = {r: (self._cells(r, x), x["cell_size_deg"]) for r, x in reg["regions"].items()}
         for c in reg["claims"]:
             if c["wins_needed"] != wins_needed(c["n_units"], c["alpha"]):
@@ -1193,13 +1256,31 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="your own ComCat GeoJSON over every scored window; may be repeated",
     )  # fmt: skip
     args = ap.parse_args(argv)
+    if not (args.ledger / "chain").is_dir():
+        ap.error(f"{args.ledger} is not a ledger: it has no chain directory")
+    if args.tsa_ca and not args.tsa_ca.is_file():
+        ap.error(f"--tsa-ca: there is no file {args.tsa_ca}")
+    if args.openssl and shutil.which(args.openssl) is None:
+        ap.error(f"--openssl: {args.openssl} is not a program")
+    regions = {
+        r for e in read_chain(args.ledger)[0]
+        if e.kind == "registration" and isinstance(e.body.get("regions"), dict)
+        for r in e.body["regions"]
+    }  # fmt: skip
     own: dict[str, list[bytes]] = {}
-    for item in args.scoring_catalog:
-        region, sep, name = item.partition("=")
-        if not sep:
-            ap.error("--scoring-catalog takes REGION=FILE")
-        own.setdefault(region, []).append(Path(name).read_bytes())
-    log = read_public_log(args.public_log) if args.public_log else None
+    log = None
+    try:
+        for item in args.scoring_catalog:
+            region, sep, name = item.partition("=")
+            if not sep:
+                ap.error("--scoring-catalog takes REGION=FILE")
+            if regions and region not in regions:  # unused, it would pass for a comparison
+                ap.error(f"--scoring-catalog: no region {region!r}; it has {sorted(regions)}")
+            own.setdefault(region, []).append(read_catalog(Path(name)))
+        if args.public_log:
+            log = read_public_log(args.public_log)
+    except LedgerError as exc:
+        ap.error(str(exc))
     rep = Verifier(
         args.ledger, public_log=log, tsa_ca=args.tsa_ca, own_catalogs=own, openssl=args.openssl
     ).run()
