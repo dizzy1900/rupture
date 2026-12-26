@@ -11,7 +11,7 @@ ADR-0062 record the 2026-09-04 re-aim at earthquake prediction. Numbering runs f
 parallel-branch renumbering) and the gap is left rather than back-filled. 0067–0070 are reserved
 for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way. 0072
 to 0084 were issued together on branches that merge in any order, so a missing number in that range
-is waiting for its branch. 0085 is taken by the simulation-noise audit, on its own branch.
+is waiting for its branch.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -93,4 +93,5 @@ is waiting for its branch. 0085 is taken by the simulation-noise audit, on its o
 | [0082](0082-inference-under-clustering.md) | Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level | proposed |
 | [0083](0083-batched-etas-simulator.md) | Many ETAS continuations drawn together from the package's law | proposed |
 | [0084](0084-era-aligned-baseline-recipe.md) | A regional ETAS recipe that decides its own inputs before the cutoff | proposed (not for adoption as designed) |
+| [0085](0085-simulation-noise-audit.md) | The published ETAS scores are audited for simulation noise, and are not replaced | proposed (paused, no result) |
 | [0086](0086-models-do-not-import-pipelines.md) | Models do not import pipelines, without exceptions | proposed |

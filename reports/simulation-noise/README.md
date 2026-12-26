@@ -31,8 +31,8 @@ rupture evaluate simulation-noise --region nepal-himalaya --work-dir reports/sim
 ```
 
 - Finished windows are read, not recomputed. Stopping loses only the windows in progress.
-- Set `OMP_NUM_THREADS=1`. With five workers on a busy laptop, the last 65 windows took about 1 h 25 min or
-  a little more. The remaining ones are mostly the shorter kind.
+- Set `OMP_NUM_THREADS=1`. With five workers on a busy laptop, the last 65 windows took two hours. The
+  remaining ones are mostly the shorter kind.
 - `src`, `data/regions`, `reports/protocol` and `reports/challenger` must have no uncommitted changes.
 - It writes `experiments/simulation-noise-<region>/result.json` once, and never overwrites it.
 

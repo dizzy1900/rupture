@@ -56,7 +56,7 @@ The other six are ETAS vintage replays (ADR-0072), all **superseded** (ADR-0056 
 A review found that their failure criterion treated "interval contains zero" as "no effect", and
 that the 30-day schedules put most targets in a window where both arms have the same inputs. The
 files stay as written, because a registration is never edited. Replacements named
-`vintage-replay-etas-*-after-1d` are drafted and not registered. They wait for ETAS expected rates
+`vintage-replay-etas-*-after-1d` are drafted in `_drafts/vintage-replay-after-1d/` and not registered. They wait for ETAS expected rates
 that do not depend on simulation.
 
 Names starting with `_` are ignored (templates, notes). `README.md` is not an experiment.
