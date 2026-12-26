@@ -10,8 +10,10 @@ validator and are not data.
 from __future__ import annotations
 
 import ast
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -25,6 +27,8 @@ from rupture.domain.recorded_events import (
     level_steps,
 )
 from rupture.pipelines import recorded_event_checks as checks
+from rupture.scoring.recorded_event import kernels
+from rupture.scoring.recorded_event import model as model_module
 from rupture.scoring.recorded_event.model import (
     plain_etas,
     probit_detection,
@@ -44,22 +48,18 @@ REPO = Path(__file__).resolve().parents[3]
 ENGINE = [
     *sorted((REPO / "src/rupture/scoring/recorded_event").glob("*.py")),
     REPO / "src/rupture/domain/recorded_events.py",
+    REPO / "src/rupture/domain/completeness.py",
+    REPO / "src/rupture/domain/fixed_blocks.py",
 ]
+CHECKS = REPO / "src/rupture/pipelines/recorded_event_checks.py"
+"""The command-line runner of the engine's checks. It may multiply matrices; it scores nothing."""
 THESE_TESTS = sorted(Path(__file__).parent.glob("*.py"))
 INSTANTS = 40
 
 
 # ----------------------------------------------------------------- acceptance test 4
-@pytest.mark.parametrize("which", ["hard", "soft"])
-def test_changing_rows_at_or_after_t_leaves_everything_before_t_bit_identical(
-    which: str, hard_catalogue: SyntheticCatalogue, soft_catalogue: SyntheticCatalogue
-) -> None:
-    """Random instants on two catalogues; E0, E1 and E1s; delete, alter, append.
-
-    The 200-instant run the specification asks for is in the committed evidence file
-    (``numerical_checks.leakage``); this is the same routine on fewer instants.
-    """
-    cat = hard_catalogue if which == "hard" else soft_catalogue
+def _leakage_counts(cat: SyntheticCatalogue, instants: int) -> dict[str, int]:
+    """Delete, alter or append rows after random instants, for E0, E1 and E1s."""
     setup = cat.setup
     law, curve = setup.law, setup.curve
     rec = cat.as_recorded()
@@ -101,7 +101,7 @@ def test_changing_rows_at_or_after_t_leaves_everything_before_t_bit_identical(
         dataset=rec.dataset,
     )
     p = setup.parameters
-    counts = checks.leakage_mismatches(
+    return checks.leakage_mismatches(
         base,
         relevel,
         make_steps,
@@ -109,16 +109,113 @@ def test_changing_rows_at_or_after_t_leaves_everything_before_t_bit_identical(
         law,
         setup.geometry,
         setup.window,
-        instants=INSTANTS,
+        instants=instants,
         seed=4,
         detection=probit_detection(CompletenessCurve(coefficients=curve, sigma=0.2)),
         options=SMALL,
     )
+
+
+MOVED = ("level", "thinning", "rate", "temporal_rate", "compensator")
+
+
+@pytest.mark.parametrize("which", ["hard", "soft"])
+def test_changing_rows_at_or_after_t_leaves_everything_before_t_bit_identical(
+    which: str, hard_catalogue: SyntheticCatalogue, soft_catalogue: SyntheticCatalogue
+) -> None:
+    """Random instants on two catalogues; E0, E1 and E1s; delete, alter, append.
+
+    The 200-instant run the specification asks for is in the committed evidence file
+    (``numerical_checks.leakage``); this is the same routine on fewer instants.
+    """
+    counts = _leakage_counts(hard_catalogue if which == "hard" else soft_catalogue, INSTANTS)
     assert counts["instants"] == INSTANTS
     assert counts["compared_rates"] > 5_000
     assert counts["compared_compensators"] > 2_000
-    for key in ("level", "thinning", "rate", "temporal_rate", "compensator"):
+    for key in MOVED:
         assert counts[key] == 0, f"{key}: {counts}"
+
+
+ELEMENTWISE = [
+    "exp",
+    "expm1",
+    "log",
+    "log10",
+    "log1p",
+    "power",
+    "sin",
+    "cos",
+    "arcsin",
+    "sinh",
+    "cosh",
+    "arcsinh",
+    "arctan2",
+    "hypot",
+]
+
+
+def _round_by_position(real: Callable[..., Any]) -> Callable[..., Any]:
+    """``real``, its last digit moved by an amount set by the array's shape and the place in it."""
+
+    def nudged(*args: Any, **kwargs: Any) -> Any:
+        out = real(*args, **kwargs)
+        if not isinstance(out, np.ndarray) or out.size < 2:
+            return out
+        steps = np.random.default_rng([out.size, *out.shape]).integers(-1, 2, out.shape)
+        return np.where(steps == 0, out, np.nextafter(out, np.where(steps > 0, np.inf, -np.inf)))
+
+    return nudged
+
+
+@pytest.mark.parametrize("which", ["hard", "soft"])
+def test_bit_identity_does_not_rest_on_how_a_machine_rounds(
+    which: str,
+    hard_catalogue: SyntheticCatalogue,
+    soft_catalogue: SyntheticCatalogue,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The same check on a machine made to round by position, the hardest case there can be.
+
+    A processor may return another last digit for the same number at another place in an array or
+    in an array of another length. Here every one does, in every elementwise function the engine
+    and the curve call, so a value before ``t`` stays bit-identical only if each number met the
+    same place in an array of the same shape. This holds or fails alike on every platform.
+    """
+    for name in ELEMENTWISE:
+        monkeypatch.setattr(np, name, _round_by_position(getattr(np, name)))
+    monkeypatch.setattr(kernels, "gammaincc", _round_by_position(kernels.gammaincc))
+    detect = _round_by_position(model_module.ndtr)
+    monkeypatch.setattr(model_module, "ndtr", lambda x: np.clip(detect(x), 0.0, 1.0))
+    counts = _leakage_counts(hard_catalogue if which == "hard" else soft_catalogue, 12)
+    assert counts["compared_rates"] > 1_000
+    for key in MOVED:
+        assert counts[key] == 0, f"{key}: {counts}"
+
+
+@pytest.mark.parametrize("path", ENGINE, ids=lambda p: p.name)
+def test_no_rate_or_weight_goes_through_a_matrix_product(path: Path) -> None:
+    """BLAS rounds a row by its place among the rows, and no patch above can reach it.
+
+    That was the cause of the failure on Linux: the detection weights were one matrix product
+    over all rows. The one product left decides whether a row lies on the region's edge.
+    """
+    tree = ast.parse(path.read_text())
+    allowed = {
+        id(node)
+        for function in ast.walk(tree)
+        if isinstance(function, ast.FunctionDef) and function.name == "near_boundary"
+        for node in ast.walk(function)
+    }
+    products = [
+        node.lineno
+        for node in ast.walk(tree)
+        if id(node) not in allowed
+        and (
+            (isinstance(node, ast.BinOp) and isinstance(node.op, ast.MatMult))
+            or (isinstance(node, ast.Attribute) and node.attr in {"dot", "matmul", "einsum"})
+        )
+    ]
+    assert products == []
 
 
 def test_the_leakage_check_can_fail() -> None:
@@ -321,7 +418,7 @@ def _without_docstrings(tree: ast.Module) -> ast.Module:
     return tree
 
 
-@pytest.mark.parametrize("path", ENGINE + THESE_TESTS, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", [*ENGINE, CHECKS, *THESE_TESTS], ids=lambda p: p.name)
 def test_no_engine_module_or_test_reads_a_benchmark_file_or_the_2018_fixture(path: Path) -> None:
     """The ADR-0066 fixture is Californian 2018-2019 and is out of bounds here."""
     tree = _without_docstrings(ast.parse(path.read_text()))
@@ -336,7 +433,7 @@ def test_no_engine_module_or_test_reads_a_benchmark_file_or_the_2018_fixture(pat
     assert hits == []
 
 
-@pytest.mark.parametrize("path", ENGINE, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", [*ENGINE, CHECKS], ids=lambda p: p.name)
 def test_the_engine_imports_only_domain_numpy_and_scipy(path: Path) -> None:
     allowed_rupture = ("rupture.domain", "rupture.scoring.recorded_event")
     allowed_third = {"numpy", "scipy", "pydantic"}
@@ -370,7 +467,7 @@ def test_the_engine_imports_only_domain_numpy_and_scipy(path: Path) -> None:
                 assert root in allowed_third | stdlib, f"{path.name} imports {module}"
 
 
-@pytest.mark.parametrize("path", ENGINE, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", [*ENGINE, CHECKS], ids=lambda p: p.name)
 def test_nothing_in_the_engine_is_called_a_likelihood(path: Path) -> None:
     """The score is not an ETAS-I likelihood (ADR-0073 refuses one), and no name may suggest it."""
     for node in ast.walk(ast.parse(path.read_text())):

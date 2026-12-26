@@ -698,10 +698,8 @@ def test_what_the_engine_refuses(hard_catalogue: SyntheticCatalogue) -> None:
     cat = hard_catalogue
     setup = cat.setup
     model = plain_etas(setup.parameters)
-    with pytest.raises(NotImplementedError, match="not built"):
-        _score(model, cat, mode="fast")
     with pytest.raises(ValueError, match="unknown mode"):
-        _score(model, cat, mode="quick")
+        _score(model, cat, mode="fast")
     with pytest.raises(ValueError, match="needs the area"):
         _score(model, cat, mode="package-equivalence")
     with pytest.raises(ValueError, match="outside the level function"):

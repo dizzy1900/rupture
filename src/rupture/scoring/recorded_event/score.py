@@ -23,9 +23,12 @@ with any published benchmark value. Nothing in this package is called a likeliho
 (level piece, earlier source) pairs. Both are done in arrays of one fixed shape: sources in
 blocks of ``source_block`` in time order, targets or pieces in blocks of ``target_block``, short
 blocks padded with rows that contribute an exact zero. A target's sum is the sequential sum of
-its block sums. No row at or after a target's instant can change the shape of an array, the
-position of a pair inside it, or the order of an addition, so the rate at ``t`` is bit-identical
-whatever happens at or after ``t``. The tests assert exactly that.
+its block sums. Everything else that is computed row by row (kernel masses, detection weights,
+positions, the curve itself) either looks its value up in a table with one entry per magnitude bin
+or goes through :func:`rupture.domain.fixed_blocks.in_fixed_blocks`. No row at or after a target's
+instant can change the shape of an array, the position of a number inside it, or the order of an
+addition, so the rate at ``t`` is bit-identical whatever happens at or after ``t``. The tests assert
+exactly that, also with numpy's functions made to round by position and length.
 """
 
 from __future__ import annotations
@@ -44,6 +47,8 @@ from typing import Any, Literal
 import numpy as np
 import numpy.typing as npt
 
+from rupture.domain import fixed_blocks
+from rupture.domain.fixed_blocks import in_fixed_blocks
 from rupture.domain.recorded_events import (
     SYNTHETIC_PREFIX,
     WORKFLOW_READ_END,
@@ -77,7 +82,7 @@ IntArray = npt.NDArray[np.int64]
 BoolArray = npt.NDArray[np.bool_]
 
 NS_PER_DAY = 86_400e9
-Mode = Literal["exact", "fast", "package-equivalence"]
+Mode = Literal["exact", "package-equivalence"]
 EDGE_TOLERANCE_DAYS = 1e-9
 """How close to a fall of the level a row may sit and still carry the level of either side."""
 CURVE_TOLERANCE = 1e-9
@@ -296,7 +301,7 @@ class ScoreTable:
         )
 
     def log_thinning(self) -> FloatArray:
-        return np.asarray(np.log(self.thinning[self.target_level]), dtype=np.float64)
+        return np.asarray(np.log(self.thinning)[self.target_level], dtype=np.float64)
 
     def mark_term(self) -> float:
         """``sum ln[p_k / q_l]``: the same for every model under one law and one curve."""
@@ -324,7 +329,7 @@ class ScoreTable:
         if q.shape != self.thinning.shape or np.any(q <= 0.0):
             msg = "a thinning needs one positive value per level"
             raise ValueError(msg)
-        shift = np.log(self.thinning[self.target_level]) - np.log(q[self.target_level])
+        shift = (np.log(self.thinning) - np.log(q))[self.target_level]
         values = {name: getattr(self, name) for name in self.__dataclass_fields__}
         values["thinning"] = q
         values["log_mark"] = self.log_mark + shift
@@ -420,7 +425,15 @@ def _positions(lon: FloatArray, lat: FloatArray, geometry: RegionGeometry) -> Fl
     if geometry.earth_radius_km is None:
         return np.stack((lon, lat, np.zeros_like(lon)), axis=1)
     p, l_ = np.radians(lat), np.radians(lon)
-    return np.stack((np.cos(p) * np.cos(l_), np.cos(p) * np.sin(l_), np.sin(p)), axis=1)
+    cos_p, sin_p = in_fixed_blocks(np.cos, p), in_fixed_blocks(np.sin, p)
+    cos_l, sin_l = in_fixed_blocks(np.cos, l_), in_fixed_blocks(np.sin, l_)
+    return np.stack((cos_p * cos_l, cos_p * sin_l, sin_p), axis=1)
+
+
+def _by_bin(function: Callable[[IntArray], FloatArray], law: BinnedMagnitudeLaw) -> FloatArray:
+    """``function`` of every bin of the law. Rows look their value up, so it cannot depend on
+    how many rows there are."""
+    return function(np.arange(law.top_level + 1))
 
 
 def source_kernel_mass(
@@ -432,7 +445,7 @@ def source_kernel_mass(
 ) -> FloatArray:
     """``P_j`` for every row. It depends on ``d``, ``gamma`` and ``rho`` only."""
     opt = options or EngineOptions()
-    delta = spatial_scale(parameters, catalogue.bin_index, law.delta_m)
+    delta = _by_bin(lambda k: spatial_scale(parameters, k, law.delta_m), law)[catalogue.bin_index]
     return kernel_mass_in_region(
         catalogue.lon,
         catalogue.lat,
@@ -613,9 +626,10 @@ def _mass_pass(
 # --------------------------------------------------------------------------- checkpointing
 @functools.cache
 def _code_digest() -> str:
-    """The source of this package. Partial sums on disk are not reused once it has changed."""
+    """The source of this package and of the blocked arithmetic it uses. Partial sums on disk are
+    not reused once either has changed."""
     digest = hashlib.sha256()
-    for path in sorted(Path(__file__).parent.glob("*.py")):
+    for path in [*sorted(Path(__file__).parent.glob("*.py")), Path(fixed_blocks.__file__)]:
         digest.update(path.read_bytes())
     return digest.hexdigest()
 
@@ -693,18 +707,18 @@ def _build_sources(
     p = model.parameters
     normaliser = omori_normaliser(p)
     bins = catalogue.bin_index[rows]
-    delta = spatial_scale(p, bins, law.delta_m)
-    offspring = omega[rows] * kappa(p, bins, law.delta_m)
+    delta = _by_bin(lambda k: spatial_scale(p, k, law.delta_m), law)
+    offspring = omega[rows] * _by_bin(lambda k: kappa(p, k, law.delta_m), law)[bins]
     cut = None
     if cut_multiplier is not None:
-        cut = np.square(coppersmith_cut_km(law.m_ref + law.delta_m * bins, cut_multiplier))
+        cut = np.square(coppersmith_cut_km(law.bin_centres(), cut_multiplier))[bins]
     return _Sources(
         row=rows,
         days=catalogue.days[rows],
         ns=catalogue.time_ns[rows],
         xyz=_positions(catalogue.lon[rows], catalogue.lat[rows], geometry),
-        delta=delta,
-        spatial_amplitude=offspring * (p.rho / math.pi) * np.power(delta, p.rho) / normaliser,
+        delta=delta[bins],
+        spatial_amplitude=offspring * (p.rho / math.pi) * np.power(delta, p.rho)[bins] / normaliser,
         temporal_amplitude=offspring * mass[rows] / normaliser,
         cut_squared=cut,
         weight=omega[rows],
@@ -737,13 +751,6 @@ def _source_weights(
 
 
 def _check_mode(mode: str) -> None:
-    if mode == "fast":
-        msg = (
-            "mode='fast' is not built: no reported score may use an approximation, and the "
-            "optimiser-only approximations (far-field lumping, interpolated old sources) have "
-            "not been written or tested"
-        )
-        raise NotImplementedError(msg)
     if mode not in {"exact", "package-equivalence"}:
         msg = f"unknown mode {mode!r}"
         raise ValueError(msg)
@@ -813,12 +820,16 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     strictly earlier source with no distance cut, every level piece against every earlier source,
     kernel mass inside the region. ``mode="package-equivalence"`` reproduces the pinned package's
     conventions instead (its distance cut, a whole-plane compensator, its area) and exists to be
-    compared with the package where the level is never raised. ``mode="fast"`` is refused: the
-    approximations the optimiser may use are not built.
+    compared with the package where the level is never raised.
 
     ``steps`` must be the level function of this catalogue's recorded rows, from no later than its
     first row to at least the end of ``windows``. The engine checks that it gives every row the
-    level the catalogue states, so targets, weights and compensator share one curve.
+    level the catalogue states, so targets, weights and compensator share one curve. **It checks
+    this only at the rows.** What ``steps`` says between rows, which the compensator integrates,
+    is not verified, and a ``raw_curve`` is verified only to one magnitude bin. A caller with
+    recorded rows must therefore take ``catalogue``, ``steps`` and ``detection`` from
+    :func:`rupture.pipelines.recorded_event_inputs.scoring_inputs`, which derives all three from
+    one curve and one set of rows.
 
     ``source_weight_override`` replaces ``omega`` for every source and is for negative controls
     (shuffled or inverted weights). ``kernel_mass`` passes in ``P_j`` computed earlier by
@@ -877,6 +888,9 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     if np.any(pmf[target_bin] <= 0.0):
         msg = "a target sits in a bin the magnitude law gives no mass"
         raise ValueError(msg)
+
+    with np.errstate(divide="ignore"):  # a bin without mass holds no target: checked just above
+        log_pmf = np.log(pmf)
 
     runner = _Runner(
         checkpoint=checkpoint,
@@ -962,9 +976,9 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
         target_window=window_of[targets].astype(np.int64),
         target_level=target_level.astype(np.int64),
         target_bin=target_bin.astype(np.int64),
-        log_rate=np.log(rate),
-        log_temporal_rate=np.log(temporal_rate),
-        log_mark=np.log(pmf[target_bin]) - np.log(thinning[target_level]),
+        log_rate=in_fixed_blocks(np.log, rate),
+        log_temporal_rate=in_fixed_blocks(np.log, temporal_rate),
+        log_mark=log_pmf[target_bin] - np.log(thinning)[target_level],
         thinning=thinning,
         exposure_by_level=background + triggered,
         background_exposure_by_level=background,

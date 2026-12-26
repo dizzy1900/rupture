@@ -39,6 +39,7 @@ It is a different model and is not reachable from here.
 
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass
 
 import numpy as np
@@ -46,6 +47,7 @@ import numpy.typing as npt
 from pydantic import Field
 
 from rupture.domain.common import RuptureModel
+from rupture.domain.fixed_blocks import in_fixed_blocks
 
 FloatArray = npt.NDArray[np.float64]
 
@@ -187,7 +189,9 @@ def stai_mc_current(
     m = m_in[order]
     sorted_out = np.full(n, float(background_mc), dtype=np.float64)
 
-    horizon = coefficients.influence_days(m, background_mc)
+    # In fixed blocks, here and below: how many rows a trigger reaches depends on later rows, and
+    # the value at a row must not (rupture.domain.fixed_blocks).
+    horizon = in_fixed_blocks(lambda x: coefficients.influence_days(x, background_mc), m)
     # Time of the first later event that dominates this one; +inf when none does.
     dom = _next_ge_index(m)
     dom_time = np.where(dom < n, t[np.minimum(dom, n - 1)], np.inf)
@@ -197,7 +201,8 @@ def stai_mc_current(
 
     for j in np.flatnonzero(hi_all > lo_all):
         lo, hi = int(lo_all[j]), int(hi_all[j])
-        contribution = coefficients.mc_after(m[j], t[lo:hi] - t[j])
+        after = functools.partial(coefficients.mc_after, m[j])
+        contribution = in_fixed_blocks(after, t[lo:hi] - t[j], block=64)
         np.maximum(sorted_out[lo:hi], contribution, out=sorted_out[lo:hi])
 
     out[order] = sorted_out
@@ -287,7 +292,8 @@ def stai_mc_steps(
         if not active.any():
             break
         starts = t[active]
-        ends = starts + coefficients.influence_days(m[active], below)
+        reach_days = functools.partial(coefficients.influence_days, background_mc=below)
+        ends = starts + in_fixed_blocks(reach_days, m[active])
         starts, ends = np.clip(starts, lo, hi), np.clip(ends, lo, hi)
         # Union of intervals already sorted by start: a new group opens where a start lies beyond
         # every end seen so far.

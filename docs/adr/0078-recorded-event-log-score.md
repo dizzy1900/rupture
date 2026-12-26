@@ -81,8 +81,10 @@ the same domain, targets, thinning and compensator routine as E0 and E1.
 
 **Gains.** `G(A, B) = (S_A − S_B) / N` in nats per target. Three derived forms are computed from
 the same table: `G^(1)`, each model first rescaled by its own best global factor; `G^(L)`, by its
-own best factor per level; and the leverage `L = (C_A − C_B)/N`, which is how far `G` moves per
-unit relative error in a common thinning.
+own best factor per level; and the leverage `L = Σ_{l≥1} (C_{A,l} − C_{B,l}) / N`, over the raised
+levels only, where `C_{M,l}` is the part of the compensator spent at level `l`. `G` moves by `−e·L`
+when the thinning in raised steps carries a common relative error `e`. Level 0 is left out because
+its thinning is 1 by definition and cannot be wrong.
 
 ## What it is, and what it is not
 
@@ -125,16 +127,21 @@ It is **not**:
    not and auxiliary rows included: a level wrongly too high would silently drop a target, and a
    wrong level on an earlier row would change its source weight. Within 1e-9 day of a fall of the
    level a row may carry the value of either side. Where a raw curve is given, for E1s, each level must be that
-   curve snapped to the grid. The engine cannot see a curve that is wrong everywhere in the same
-   way. `rupture.pipelines.recorded_event_inputs` derives all of it from one curve and one set of
+   curve snapped to the grid. **The level function is verified only
+   at rows, and the raw curve only to one magnitude bin.** The engine does not see an error between
+   rows, where the compensator integrates the level, nor a curve that is wrong everywhere in the
+   same way. Callers with recorded rows must therefore go through `scoring_inputs` and not
+   assemble a catalogue, a level function and a detection law themselves. `rupture.pipelines.recorded_event_inputs` derives all of it from one curve and one set of
    rows, and refuses a curve or a magnitude law fitted on rows inside the window unless the caller
    states that the window is being fitted. A row outside the region is refused too.
 5. **Leakage is excluded by construction and asserted on bits.** A source is used only if its
    time, in integer nanoseconds derived from its day, is strictly less than the target's, so of two
    rows with one timestamp neither is a source or a curve trigger for the other. Every pair sum is
    done in arrays of one fixed shape, sources in blocks in time order, short blocks padded with rows that
-   contribute an exact zero, block sums added in sequence. No row at or after `t` can change the
-   shape of an array, the position of a pair in it or the order of an addition.
+   contribute an exact zero, block sums added in sequence. Everything else computed row by row is either looked up in a table
+   with one entry per magnitude bin or evaluated in blocks of one fixed length
+   (`rupture.domain.fixed_blocks`), and no matrix product is used. No row at or after `t` can change
+   the shape of an array, the position of a number in it or the order of an addition.
 6. **One calendar, enforced in the engine.** A catalogue is either SYNTHETIC by name, with no
    calendar, or it states its origin and how far it was read. For every other dataset name, known
    or not, the engine refuses a claimed read past **1998-01-01**, a row at or after it, and a
@@ -154,7 +161,7 @@ It is **not**:
    ([`evidence/etas_pin_regression.json`](../evidence/etas_pin_regression.json)): identical at the
    starting parameters, and fitted parameters within 0.11 %, on three stand-in cases (two on
    ComCat_25 rows of 1988–1989, one SYNTHETIC). The published ETAS-I fits were not rerun.
-8. **Acceptance thresholds are constants in `checks.py`, pinned by a test.** They were taken from the
+8. **Acceptance thresholds are constants in `pipelines/recorded_event_checks.py`, pinned by a test.** They were taken from the
    design (`2ad30ff`) and from the specification written for this ADR, and were committed together
    with the evidence. The history therefore does not show that they preceded the runs; only those of
    the design can be checked against an earlier commit. A threshold that is not met is reported as
@@ -313,7 +320,7 @@ Stages S1 and S2(a) of `docs/FORECASTER_DESIGN.md` at `2ad30ff`, § 10.
 | S1(a) | per-event log rates equal to the pinned package's to 1e-8 where no level is raised, on the ADR-0066 fixture | met on a SYNTHETIC catalogue in place of the fixture, which lies past the read limit |
 | S1(b) | doubling every quadrature order moves the score by less than 1e-4 nats per event | met: 1.9e-15 |
 | S1(c) | far-field lumping error below 1e-3 in `ln Λ` on 1,000 random targets | **open: not run.** There is no far-field path to check |
-| S1(d) | changing any event at or after `t` leaves `Λ(t)` bit-identical | met on macOS arm64, SYNTHETIC; **not met on Linux x86-64**, where rounding differs by up to 34 units in the last place |
+| S1(d) | changing any event at or after `t` leaves `Λ(t)` bit-identical | met on macOS arm64 and in an x86-64 Linux container without AVX, SYNTHETIC. It failed in CI on 2026-12-25; the cause is fixed (§ What is approximate) and **a CI run on the fixed code is still to be seen** |
 | S1(e) | fitted E1's held-out compensator within 0.005 of 1 and 3 standard errors; time-rescaling rejections in 2–9 % | **open: not met** on the first part (1.0119 ± 0.0075); met on the second (3.5 %) |
 | S1(f) | one pass on SCEDC_20's rows before the cut in under 120 s and 8 GB, with the cost per retained pair written down | **open: not run.** § Cost times ComCat_25 instead, at 277 s of processor time |
 | S2(a) | fitted E1 beats E0 and recovers at least half of E0's loss | **open: not met** at true parameters, not run on fitted models |
@@ -323,14 +330,17 @@ Stages S1 and S2(a) of `docs/FORECASTER_DESIGN.md` at `2ad30ff`, § 10.
 - **The first-order sphere correction** to the radial kernel mass, used by the brute-force
   reference; the engine's own boundary integral is done in an azimuthal-equidistant plane about
   each source. The two agree to 2.0e-8 on the 200 sources above.
-- **Bit-identity under changes at or after `t`** rests on one stated assumption: numpy's
-  elementwise functions return the same value for the same input wherever it sits in an array.
-  The pair sums do not need it. The kernel-mass and compensator passes use variable-length masked
-  arrays and do. The leakage check exercises both and found no differing bit on macOS arm64.
-  **On Linux x86-64 the assumption fails (CI, 2026-12-25).** Of 9,669 to 9,786 compared per arm, up to
-  1 rate, 2 temporal rates and 10 compensators differ, by at most 34 units in the last place, about
-  7e-15 of the value. A deliberate look-ahead differs by more than a million. This is rounding, not
-  leakage, but it is not bit-identity, so the test fails there and has not been relaxed.
+- **Bit-identity under changes at or after `t`** no longer assumes that a function returns the
+  same bits wherever a number sits in an array. It did until 2026-12-26, and in CI on Linux x86-64
+  up to 1 rate, 2 temporal rates and 10 compensators of about 9,700 per arm differed, by at most
+  34 units in the last place (about 7e-15). A deliberate look-ahead differs by more than a million.
+  **The cause found is one matrix product**, in the detection weights of E1s: BLAS rounds a row by
+  its place among the rows and by how many follow. In an x86-64 container the old code differed in
+  10 of 7,109 compensators for E1s and in none for E0 or E1; the new code differs in none. numpy's
+  own functions showed no dependence on position there, but that processor offered no AVX, and CI's
+  may differ. So the code no longer relies on them either: a test makes numpy's elementwise functions
+  round by array shape and position and still finds no differing bit. That test fails on the old
+  code, on any machine.
 - **In the soft arm**, an event just above the hard curve is detected with probability `Φ(2)`,
   0.977, not 1, so the all-source intensity times `q` is slightly miscalibrated there by
   construction (0.9973 ± 0.0028 over the count).
@@ -368,8 +378,8 @@ and doubling the quadrature moves `Σκ·P` by 1.7e-12 relative (limit 1e-8).
 - **No fit of a model**: not E0-R (E0's form fitted on this score), not polished E1 or E1s, not the
   design's E2. The S1(e) check above refits two scales and an exponent and nothing else. Therefore
   none of the fitted controls (PC-3, PC-4, the three-way split on fitted models).
-- **No fast path.** `mode="fast"` raises. Every number comes from the exact pass, so the
-  fast-against-reference check has nothing to compare.
+- **No fast path.** Every number comes from the exact pass, so the fast-against-reference check has
+  nothing to compare.
 - **No analytic gradients**, and so no polish of a fit. A polish by finite differences would stop
   before convergence and could decide the sign of differences of 0.001 nats.
 - **No refit under a perturbed thinning.** Decision 11 needs it before a fitted gain is claimed.

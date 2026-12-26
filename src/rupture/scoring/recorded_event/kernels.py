@@ -17,7 +17,8 @@ with ``mc = m_ref - delta_m / 2``. The same thing, for a source in bin ``k`` (so
   with ``delta_k = d * exp(gamma * (k + 1/2) * delta_m)``.
 
 The rewriting matters because a compensator integrates ``h`` and ``s`` separately. The product is
-checked term by term against the package in the tests (``tests/unit/scoring``).
+checked term by term against the package in the tests
+(``tests/unit/recorded_event/test_kernels_and_geometry.py``).
 
 Units are the package's: days, kilometres, rates per day per square kilometre.
 """
@@ -33,6 +34,8 @@ import numpy as np
 import numpy.typing as npt
 from scipy.special import exp1, gammaincc
 from scipy.special import gamma as gamma_function
+
+from rupture.domain.fixed_blocks import in_fixed_blocks
 
 FloatArray = npt.NDArray[np.float64]
 
@@ -197,8 +200,13 @@ def omori_mass(
     out = np.zeros(lo.size, dtype=np.float64)
 
     midpoint_below, gauss_below = MIDPOINT_BELOW * rule_scale, GAUSS_BELOW * rule_scale
+
+    def density(u: FloatArray) -> FloatArray:
+        return np.exp(omori_log_density(p, u, log_i))
+
+    # How many intervals each rule gets depends on the rows, so each is evaluated in fixed blocks.
     mid = relative < midpoint_below
-    out[mid] = length[mid] * np.exp(omori_log_density(p, lo[mid] + 0.5 * length[mid], log_i))
+    out[mid] = length[mid] * in_fixed_blocks(density, lo[mid] + 0.5 * length[mid])
 
     gauss = (relative >= midpoint_below) & (relative < gauss_below)
     if gauss.any():
@@ -208,15 +216,18 @@ def omori_mass(
         # order that depends on where the row sits, and the leakage test compares bits.
         total = np.zeros_like(half)
         for node, weight in zip(_GAUSS3_X, _GAUSS3_W, strict=True):
-            total += weight * np.exp(omori_log_density(p, centre + half * node, log_i))
+            total += weight * in_fixed_blocks(density, centre + half * node)
         out[gauss] = half * total
 
     closed = relative >= gauss_below
     if closed.any():
         whole = float(upper_gamma(-p.omega, p.c / p.tau))
+
+        def survival(u: FloatArray) -> FloatArray:
+            return upper_gamma(-p.omega, (u + p.c) / p.tau)
+
         out[closed] = (
-            upper_gamma(-p.omega, (lo[closed] + p.c) / p.tau)
-            - upper_gamma(-p.omega, (hi[closed] + p.c) / p.tau)
+            in_fixed_blocks(survival, lo[closed]) - in_fixed_blocks(survival, hi[closed])
         ) / whole
     return out.reshape(shape)
 

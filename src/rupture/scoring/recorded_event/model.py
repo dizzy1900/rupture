@@ -49,6 +49,7 @@ import numpy as np
 import numpy.typing as npt
 from scipy.special import ndtr
 
+from rupture.domain.fixed_blocks import in_fixed_blocks
 from rupture.domain.recorded_events import BinnedMagnitudeLaw, CompletenessCurve
 from rupture.scoring.recorded_event.kernels import EtasParameters
 
@@ -60,6 +61,8 @@ Detection = Callable[[FloatArray], FloatArray]
 """Probability that an event is recorded, given ``magnitude - raw curve`` in magnitude units."""
 
 HARD_MARGIN_TOLERANCE = 1e-10
+WEIGHT_BLOCK = 512
+"""Rows whose detection weights are computed together: always exactly this many."""
 
 
 class SourceRule(StrEnum):
@@ -161,15 +164,23 @@ def detection_weight(
     productivity = p * np.exp(alpha * k * law.delta_m)
     out = np.empty(raw.size, dtype=np.float64)
     centres = law.bin_centres()
-    for first in range(0, raw.size, 8192):
-        sl = slice(first, min(raw.size, first + 8192))
-        recorded = detection(centres[None, :] - raw[sl, None])
+    for first in range(0, raw.size, WEIGHT_BLOCK):
+        last = min(raw.size, first + WEIGHT_BLOCK)
+        # Always WEIGHT_BLOCK rows, so that a row's weight has the same bits whatever follows it.
+        block = np.full(WEIGHT_BLOCK, law.m_ref, dtype=np.float64)
+        block[: last - first] = raw[first:last]
+        recorded = detection(centres[None, :] - block[:, None])
         if np.any(recorded < 0.0) or np.any(recorded > 1.0):
             msg = "a detection law must return probabilities"
             raise ValueError(msg)
-        carried = recorded @ productivity
+        # Bin by bin, not a matrix product: BLAS adds a row's terms in an order that depends on
+        # where the row sits and on how many follow it.
+        carried = np.zeros(WEIGHT_BLOCK, dtype=np.float64)
+        for k_bin in range(p.size):
+            carried += recorded[:, k_bin] * productivity[k_bin]
         with np.errstate(divide="ignore"):
-            out[sl] = np.where(carried > 0.0, float(np.sum(productivity)) / carried, np.inf)
+            weight = np.where(carried > 0.0, float(np.sum(productivity)) / carried, np.inf)
+        out[first:last] = weight[: last - first]
     return out
 
 
@@ -205,7 +216,8 @@ def source_selection(
         weight = detection_weight(raw_curve, law, alpha, detection)
     if model.weights is not WeightRule.UNIT:
         if model.weight_exponent != 1.0:
-            weight = np.power(weight, model.weight_exponent)
+            exponent = model.weight_exponent
+            weight = in_fixed_blocks(lambda w: np.power(w, exponent), weight)
         if model.weight_clip is not None:
             weight = np.minimum(weight, model.weight_clip)
     if np.any(~np.isfinite(weight[chosen])):

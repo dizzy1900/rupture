@@ -39,6 +39,7 @@ from functools import cached_property
 import numpy as np
 import numpy.typing as npt
 
+from rupture.domain.fixed_blocks import in_fixed_blocks
 from rupture.scoring.recorded_event.kernels import radial_mass
 
 FloatArray = npt.NDArray[np.float64]
@@ -217,11 +218,14 @@ def kernel_mass_in_region(
     glx, glw = np.polynomial.legendre.leggauss(nodes)
     out = np.empty(xs.size, dtype=np.float64)
     for first in range(0, xs.size, _SOURCE_CHUNK):
-        sl = slice(first, min(xs.size, first + _SOURCE_CHUNK))
-        out[sl] = _mass_chunk(
-            xs[sl],
-            ys[sl],
-            dl[sl],
+        # Always _SOURCE_CHUNK sources, a short chunk filled up with copies of its first one, so
+        # that a source's mass has the same bits whatever rows follow it.
+        rows = np.arange(first, first + _SOURCE_CHUNK)
+        rows[rows >= xs.size] = first
+        mass = _mass_chunk(
+            xs[rows],
+            ys[rows],
+            dl[rows],
             rho,
             starts=starts,
             mids=mids,
@@ -229,6 +233,7 @@ def kernel_mass_in_region(
             glx=glx,
             glw=glw,
         )
+        out[first : first + _SOURCE_CHUNK] = mass[: xs.size - first]
     return out
 
 
@@ -266,26 +271,30 @@ def _mass_chunk(
     within = np.arange(edge_of.size) - first_panel[edge_of]
     width = ((y_hi - y_lo).ravel() / flat)[edge_of]
     centre = y_lo.ravel()[edge_of] + (within + 0.5) * width
-    y = centre[:, None] + 0.5 * width[:, None] * glx[None, :]
-
-    def per_panel(a: FloatArray) -> FloatArray:
-        return np.asarray(a.ravel()[edge_of][:, None], dtype=np.float64)
-
-    tau = per_panel(tau0) + per_panel(scale) * np.sinh(y)
-    px = per_panel(cx) + tau * (per_panel(dx) + tau * per_panel(ex))
-    py = per_panel(cy) + tau * (per_panel(dy) + tau * per_panel(ey))
-    vx = per_panel(dx) + 2.0 * tau * per_panel(ex)
-    vy = per_panel(dy) + 2.0 * tau * per_panel(ey)
-    r2 = px * px + py * py
     source_of = edge_of // n_edges
-    mass = radial_mass(r2, delta[source_of][:, None], rho, earth_radius_km=radius)
-    turning = (px * vy - py * vx) / np.where(r2 > 0.0, r2, 1.0)
-    integrand = mass * turning * per_panel(scale) * np.cosh(y)
-    # Node by node, not a matrix product: a BLAS routine may add a row's terms in an order that
-    # depends on where the row sits, and a source's mass must not depend on its neighbours.
-    weighted = np.zeros(integrand.shape[0], dtype=np.float64)
-    for node in range(glw.size):
-        weighted += integrand[:, node] * glw[node]
-    per_panel_sum = 0.5 * width * weighted
+
+    def panel_sum(*columns: FloatArray) -> FloatArray:
+        """The integral over each panel. Row ``i`` of every column describes panel ``i``."""
+        mid, wide, t0, sc, x0, x1, x2, y0, y1, y2, dl = (c[:, None] for c in columns)
+        y = mid + 0.5 * wide * glx[None, :]
+        tau = t0 + sc * np.sinh(y)
+        px = x0 + tau * (x1 + tau * x2)
+        py = y0 + tau * (y1 + tau * y2)
+        vx = x1 + 2.0 * tau * x2
+        vy = y1 + 2.0 * tau * y2
+        r2 = px * px + py * py
+        mass = radial_mass(r2, dl, rho, earth_radius_km=radius)
+        turning = (px * vy - py * vx) / np.where(r2 > 0.0, r2, 1.0)
+        integrand = mass * turning * sc * np.cosh(y)
+        # Node by node, not a matrix product: a BLAS routine may add a row's terms in an order
+        # that depends on where the row sits, and a source's mass must not depend on others.
+        weighted = np.zeros(integrand.shape[0], dtype=np.float64)
+        for node in range(glw.size):
+            weighted += integrand[:, node] * glw[node]
+        return np.asarray(0.5 * columns[1] * weighted, dtype=np.float64)
+
+    # How many panels an edge needs depends on the source, so panels go through in fixed blocks.
+    of_edge = [a.ravel()[edge_of] for a in (tau0, scale, cx, dx, ex, cy, dy, ey)]
+    per_panel_sum = in_fixed_blocks(panel_sum, centre, width, *of_edge, delta[source_of])
     total = np.bincount(source_of, weights=per_panel_sum, minlength=n_sources)
     return np.asarray(total / (2.0 * math.pi), dtype=np.float64)
