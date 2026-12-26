@@ -1,15 +1,18 @@
 # Handover, 2026-12-25
 
-Work paused here on purpose. Nothing is running, nothing is scheduled and no money is being spent.
+Work paused here on purpose, then drafts 24 and 27 were finished the same day. Nothing is running,
+nothing is scheduled and no money is being spent.
 [RELEASE_STATUS.md](../RELEASE_STATUS.md) remains the authority on what has run.
 
 ## In one minute
 
-- `main` holds everything finished: pull requests 11 to 21, and the one that added this page.
-- Six pieces are unfinished, each in a **draft** pull request that lists its open problems in order.
+- `main` holds everything finished: pull requests 11 to 21, 24, 27, and the one that added this page (28).
+- Four pieces are unfinished, each in a **draft** pull request that lists its open problems in order.
 - **No forecasting result has changed.** No model has beaten ETAS here, and this period produced no
   claim that one does.
-- The best next step is draft 27. It decides which significance tests may be used at all.
+- The significance tests stay suspended. Stage 1 of the calibration has run on synthetic catalogues,
+  and no interval method and no preference rule passed.
+- The next draft in order is 25.
 
 ## Set up
 
@@ -28,7 +31,7 @@ downloads the data.
 |---|---|---|
 | 11 | Scoring refuses to run without a pre-registration; ETAS-I can issue forecasts | |
 | 12 | A harness for how small a slow slip GNSS could see (ADR-0076) | |
-| 13, 15 | A design for testing forecasts when earthquakes cluster (ADR-0082) | Published intervals, p-values and power figures are suspended until calibration has run |
+| 13, 15 | A design for testing forecasts when earthquakes cluster (ADR-0082) | Published intervals, p-values and power figures are suspended until a method passes calibration |
 | 14 | A design for a catalogue forecaster against ETAS-I (track T5) | The possible gain is close to the smallest that would matter |
 | 16 | An audit of the regional completeness values (ADR-0080) | The published values are too low for 1976 to 1994 in Nepal and Türkiye |
 | 17 | A feasibility study for track T7, Cascadia slow slip | Not recommended as written: it needs 35 to 52 years of episodes |
@@ -36,6 +39,8 @@ downloads the data.
 | 19 | A map of where and when a catalogue is complete (ADR-0074) | It helps clearly only on California 2017 |
 | 20 | A reader for the EarthquakeNPP benchmark (ADR-0075) | Few independent windows separate ETAS-I from ETAS |
 | 21 | ComCat's past states since March 2013 (ADR-0072) | Both replays are inconclusive |
+| 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Nothing calls it yet. The audit of the published scores for simulation noise is still to do, and reads real test data |
+| 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted; stage 2 has not run |
 
 ## What is unfinished
 
@@ -43,8 +48,6 @@ In the order recommended. Each description says what was checked and what was no
 
 | Draft | What it is | First thing to do |
 |---|---|---|
-| [27](https://github.com/dizzy1900/rupture/pull/27) `feat/inference-calibration` | Which tests keep their error rate under clustering | Resume the run from its stored batches; it has no result yet |
-| [24](https://github.com/dizzy1900/rupture/pull/24) `feat/etas-expected-rate` | ETAS expected counts, calculated not simulated | Finish the review fixes, then audit the published scores for simulation noise |
 | [25](https://github.com/dizzy1900/rupture/pull/25) `feat/batched-etas-simulator` | A fast ETAS simulator | Run the two checks declared in `ff11bca` at full size |
 | [23](https://github.com/dizzy1900/rupture/pull/23) `feat/recorded-event-score` | A score for incomplete catalogues | Its CI is red: two leakage tests differ by rounding on Linux. Make them exact, then find why two of its own gates fail. Score nothing real before that |
 | [26](https://github.com/dizzy1900/rupture/pull/26) `feat/repaired-regional-baseline` | Repaired Nepal and Türkiye baselines | Check the answers to the review, then declare a second version |
@@ -68,22 +71,25 @@ merge when CI is green on that exact commit. Merge them one at a time.
 
 ## Waiting for the owner
 
-1. **T5's success criterion.** "5 of the 7 datasets" cannot be met honestly
+1. **Whether to run the simulation-noise audit** that draft 24 made possible. It reads real test data.
+2. **T5's success criterion.** "5 of the 7 datasets" cannot be met honestly
    ([ROADMAP](ROADMAP.md) § 5, T5).
-2. **Which design governs the word "beats"**: ADR-0082 or the forecaster design
+3. **Which design governs the word "beats"**: ADR-0082 or the forecaster design
    ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 15.1).
-3. **Whether plain ETAS joins the T5 comparators** ([FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13 item
+4. **Whether plain ETAS joins the T5 comparators** ([FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13 item
    11). In draft 23, ETAS-I scored below it on synthetic data.
-4. **T7**: accept the narrower audit proposed in [SLOW_SLIP_FEASIBILITY](SLOW_SLIP_FEASIBILITY.md), and
+5. **T7**: accept the narrower audit proposed in [SLOW_SLIP_FEASIBILITY](SLOW_SLIP_FEASIBILITY.md), and
    settle proposition 3's slow-slip clause.
-5. **T4**: the two conditions proposed in [ROADMAP](ROADMAP.md) § 5.
-6. **The ledger**: who would run it for about three years, and the questions in ADR-0081 (draft 22).
-7. **Three older California fixtures** were public before the sharing rule was settled. Keep or replace
+6. **T4**: the two conditions proposed in [ROADMAP](ROADMAP.md) § 5.
+7. **The ledger**: who would run it for about three years, and the questions in ADR-0081 (draft 22).
+8. **Three older California fixtures** were public before the sharing rule was settled. Keep or replace
    them? The same goes for other agencies' solutions repeated in ComCat rows (ADR-0072).
-8. **Where private catalogue snapshots should be stored** (ADR-0072).
-9. **Acceptance of the proposed ADRs**, 0072 to 0084. Several need a seismologist, a geodesist or a
+9. **Where private catalogue snapshots should be stored** (ADR-0072).
+10. **Acceptance of the proposed ADRs**, 0072 to 0084. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
+11. **The first two open questions of the inference design**, now that stage 1 has reported
+    ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 19).
 
 ## Loose ends
 

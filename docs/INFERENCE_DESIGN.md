@@ -1,8 +1,9 @@
 # Inference under clustering — design
 
 **Status: proposed with [ADR-0082](adr/0082-inference-under-clustering.md), which is not accepted.
-No procedure described here has been applied to a real score.** Stage 1 of the build (§ 16) has
-started ahead of acceptance and is part-way, in draft pull request 27; nothing is built on `main`.
+No procedure described here has been applied to a real score.** Stage 1 of the build (§ 16) ran
+ahead of acceptance and finished on 2026-12-25, on SYNTHETIC catalogues: no interval method and no
+preference rule passed ([RELEASE_STATUS](../RELEASE_STATUS.md) § Inference calibration).
 Written 2026-12-24 (UTC).
 
 **The problem.** Rupture judges a forecast with tests that treat earthquakes as independent.
@@ -23,9 +24,10 @@ been shown to cover what it claims to cover.
 **What it costs.** For now Rupture has no inferential way to say that one forecast beats another,
 and at 55 windows even a correct model is not expected to earn a verdict of support (§§ 4, 11).
 
-**What to do next.** Finish stage 1. Its beds, thresholds and candidates are frozen in
-`experiments/_inference-calibration/2026-12-24-stage-1.yaml` on that branch. Where the file and this
-page differ, the file governs stage 1. Then decide the first two items of § 19 with its results.
+**What to do next.** Decide the first two items of § 19 with the results of stage 1. Its beds,
+thresholds and candidates are frozen in
+`experiments/_inference-calibration/2026-12-24-stage-1.yaml`. Where the file and this page differ,
+the file governs stage 1. Stage 2 has not run.
 
 **What to read.** §§ 0, 11 and 19 give the choices, the limits and the open questions. §§ 3 to 7
 and 12 are reference for whoever builds or checks the tests. § 16 is the build plan.
@@ -917,6 +919,20 @@ rewrote `src/rupture/scoring/consistency_power.py` and changed `scoring/__init__
 `commands/evaluate.py` and `docs/EVALUATION_PROTOCOL.md` § 4, and added
 `pipelines/consistency_power.py`. To keep later merges simple, every
 new module below is a new file, and the edits to shared files are append-only and come last.
+
+**Deviation, 2026-12-24.** Stage 1 was started before either condition was met.
+`feat/connect-finished-components` is not on `main`: the work is cut instead from `d0acc9e`, the
+reviewed head of that branch (GitHub pull request 11, open), with this document merged in at
+`0265de9`. ADR-0082 is still proposed and stage 1 does not accept it. If the pull request changes a
+module the calibration imports before it merges, stage 1 is run again. Stages 2 onward still wait
+as written.
+
+The frozen calibration file is
+[`experiments/_inference-calibration/2026-12-24-stage-1.yaml`](../experiments/_inference-calibration/2026-12-24-stage-1.yaml).
+It was committed before any calibration code. Where §§ 3, 4, 5, 7 and 12 leave a choice open it
+settles it, and its `corrections` list says which figures here were checked and changed. The largest
+is not a rounding: on Bed I's law the mandatory power alternative `grouped_2` raises clustering by
+13 % (Türkiye) or 37 % (Nepal), not twofold as § 4 describes that alternative.
 
 **Stage 1 is the cheap, decisive one.** Bed I needs count laws and no simulator, so every
 question on which the design could still be wrong — the seed-free statistic, the interval, the

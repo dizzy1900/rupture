@@ -12,10 +12,12 @@ Maturity: `not started` · `scaffold` (structure, no behaviour) · `stub` (runs,
 "not implemented") · `working` (offline tests pass) · `validated` (ran on real data; the result is
 recorded, whatever it was).
 
-**Paused on 2026-12-25.** Six pieces of work are in draft pull requests 22 to 27 and are not on `main`:
-the prospective ledger, the recorded-event score, calculated ETAS counts, the batched simulator, the
-repaired Nepal and Türkiye baselines, and stage 1 of the inference calibration. None has produced a
-forecast result. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of each and what to do next.
+**Unfinished on 2026-12-25.** Four pieces of work are in draft pull requests 22, 23, 25 and 26 and are
+not on `main`: the prospective ledger, the recorded-event score, the batched simulator, and the repaired
+Nepal and Türkiye baselines. None has produced a forecast result. Two more have since landed:
+calculated ETAS counts (ADR-0077, proposed; nothing calls them, so no published number changes) and
+stage 1 of the inference calibration (below). [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
+each and what to do next.
 
 ## The re-aim (2026-09-04)
 
@@ -796,6 +798,37 @@ enters the history. That leaves at most 49 of 217 targets able to carry a differ
 sequence. In Nepal the raised events fall within one hour of the 2015 Gorkha mainshock (33 of 772).
 A real test needs catalogues complete to lower magnitudes; `docs/DENSE_BENCHMARK.md` audits the
 EarthquakeNPP ones, on which nothing has been fitted or scored.
+
+## Inference calibration, stage 1 (2026-12-25)
+
+**SYNTHETIC. Stage 1 of the calibration behind ADR-0082 (still proposed) has run to completion.
+Nothing is adopted by it, no published figure changes, and every suspended interval, p-value and power
+figure stays suspended.** The limits were frozen in `a108d0c` before any calibration code existed. It
+reads no real catalogue and no real score. Evidence:
+`experiments/_inference-calibration/2026-12-24-stage-1.result.json`.
+
+- **The rank-test components and the test of the baseline's law held their level in every cell**
+  (CAL-A, 4,000 schedules a cell). On this bed that is an implementation check. One dispersion cell
+  sits exactly at its limit, 90 of 90.
+- **None of the eight interval methods met the frozen miss-rate limits, at 55 or at 110 windows**
+  (CAL-B). Design § 5.1 stands: no interval. The nominal 95 % t-interval missed in 10.2 % of quiet
+  55-window schedules at the Türkiye exponents and 6.7 % at the Nepal ones.
+- **The preference candidate failed CAL-D, as the frozen file expected.** With the baseline's mean
+  right and its clustering wrong, it named the strictly worse forecast in more than 6.45 % of schedules
+  in 47 of 1,536 cells, at worst 34.7 %. **No preference rule is adopted, for any model.** It passed
+  where the clustering was right (CAL-C b, at worst 1.35 %), which does not rescue it.
+- **"Two of three regions", for the test of the baseline's law, held its level** (CAL-C e, at worst
+  5.75 % against a limit of 6.45 %).
+- **CAL-E passed only because `not_rejected` is almost never issued.** The true law also never earned
+  support, in any of 16 cells. This is not protection.
+- **The three old procedures were shown to fail on this bed**: the t-interval on uncapped clusters
+  (31.0 % missed), the withdrawn preference rule (23.8 % wrong) and the first revision's support
+  verdict (64.8 % of forecasts with three times the clustering).
+
+What it cannot show: Bed I has independent windows, one generation of offspring, no space and no fitted
+parameter, so a pass means "not ruled out by Bed I". Stage 2 (Bed T) has not run. CAL-G was not run, as
+the frozen file provides. An independent agent recomputed every judged count and status and re-ran
+20 of 6,880 batches exactly; no statistician has reviewed it.
 
 ## Prompt 1 — foundations
 
