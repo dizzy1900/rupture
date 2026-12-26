@@ -400,6 +400,71 @@
     {
       "assertions": [
         {
+          "n": 1384452,
+          "name": "delays of two offspring of a source",
+          "p": 0.768828014507891,
+          "passed": true,
+          "z": 0.29390824908037017
+        },
+        {
+          "n": 1384452,
+          "name": "distances of two offspring of a source",
+          "p": 0.6049381906817869,
+          "passed": true,
+          "z": -0.5173122691586209
+        },
+        {
+          "D": 0.0007409170725558578,
+          "n": 1384452,
+          "name": "azimuths between two offspring of a source",
+          "p": 0.43263760282189656,
+          "passed": true
+        },
+        {
+          "n": 1384452,
+          "name": "magnitudes of two offspring of a source",
+          "p": 0.10302262757158479,
+          "passed": true,
+          "z": -1.630373283810223
+        },
+        {
+          "n": 271883,
+          "name": "delays of two offspring of a simulated event",
+          "p": 0.6367124895176941,
+          "passed": true,
+          "z": 0.47230025340372833
+        },
+        {
+          "n": 271883,
+          "name": "distances of two offspring of a simulated event",
+          "p": 0.994028292035062,
+          "passed": true,
+          "z": 0.007484495893136916
+        },
+        {
+          "D": 0.0027522096552345943,
+          "n": 271883,
+          "name": "azimuths between two offspring of a simulated event",
+          "p": 0.032466809802827346,
+          "passed": true
+        },
+        {
+          "n": 271883,
+          "name": "magnitudes of two offspring of a simulated event",
+          "p": 0.9839276620057188,
+          "passed": true,
+          "z": 0.02014505089942579
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "siblings",
+      "passed": true,
+      "seconds": 15.8
+    },
+    {
+      "assertions": [
+        {
           "chi2": 964.9721999999999,
           "dof": 999,
           "name": "uniform, word 0",
@@ -449,6 +514,39 @@
       "name": "stream",
       "passed": true,
       "seconds": 1.0
+    },
+    {
+      "assertions": [
+        {
+          "chi2": 201.00015565368489,
+          "dof": 220,
+          "name": "offspring per stratum",
+          "p": 0.8162673882537622,
+          "passed": true
+        },
+        {
+          "effect": -0.0004228971635318324,
+          "effect_limit": 0.003355814845129903,
+          "expected": 1350620.1734403567,
+          "name": "all offspring",
+          "p": 0.6230905642090196,
+          "parents": 3003120,
+          "passed": true,
+          "z": -0.49147495135724695
+        },
+        {
+          "D": 0.0021551921240016148,
+          "n": 91452,
+          "name": "delays from simulated parents",
+          "p": 0.7884383178976944,
+          "passed": true
+        }
+      ],
+      "kind": "check",
+      "label": "SYNTHETIC",
+      "name": "taper",
+      "passed": true,
+      "seconds": 10.6
     },
     {
       "assertions": [
@@ -1027,6 +1125,103 @@
     {
       "assertions": [
         {
+          "chi2": 13.541432462825103,
+          "dof": 17,
+          "name": "count histogram",
+          "p": 0.6992542581239592,
+          "passed": true
+        },
+        {
+          "expected": 178.85999999999999,
+          "level": 22.0,
+          "name": "more than the 0.9 quantile",
+          "observed": 162,
+          "p": 0.19597218471541794,
+          "passed": true
+        },
+        {
+          "expected": 19.810000000000002,
+          "level": 66.0,
+          "name": "more than the 0.99 quantile",
+          "observed": 13,
+          "p": 0.1410353273180737,
+          "passed": true
+        },
+        {
+          "expected": 2.0,
+          "level": 190.0,
+          "name": "more than the 0.999 quantile",
+          "observed": 0,
+          "p": 0.27798615860417564,
+          "passed": true
+        },
+        {
+          "mean_reference": 13.255405,
+          "mean_sample": 12.5505,
+          "name": "mean of log(1 + N)",
+          "p": 0.02806804027442134,
+          "passed": true,
+          "z": -2.1963340780836407
+        },
+        {
+          "D": 0.021040989512448927,
+          "name": "first_time",
+          "p": 0.339925954850695,
+          "passed": true
+        },
+        {
+          "D": 0.02497105572916325,
+          "name": "shortest_gap",
+          "p": 0.16868557248729887,
+          "passed": true
+        },
+        {
+          "D": 0.02355881579481872,
+          "name": "median_gap",
+          "p": 0.22870392281731877,
+          "passed": true
+        },
+        {
+          "D": 0.021528940837402977,
+          "name": "largest_magnitude",
+          "p": 0.31332303195947653,
+          "passed": true
+        },
+        {
+          "D": 0.02595346571714019,
+          "name": "spread_km",
+          "p": 0.13846278707496795,
+          "passed": true
+        },
+        {
+          "D": 0.005281282523416857,
+          "name": "share_in_lattice",
+          "p": 0.9999999959220355,
+          "passed": true
+        },
+        {
+          "chi2": 4.159782769940481,
+          "dof": 11,
+          "name": "generation classes",
+          "p": 0.9650075741330187,
+          "passed": true
+        },
+        {
+          "name": "correlation of direct and later",
+          "p": 0.3188572685985036,
+          "passed": true,
+          "z": 0.9968089181982379
+        }
+      ],
+      "kind": "package",
+      "label": "SYNTHETIC",
+      "name": "short_taper",
+      "passed": true,
+      "seconds": 7.2
+    },
+    {
+      "assertions": [
+        {
           "chi2": 16.55093821255981,
           "dof": 24,
           "name": "count histogram",
@@ -1344,6 +1539,48 @@
       "seconds": 53.6,
       "seeds": 20,
       "share_of_full_sample": 0.1
+    },
+    {
+      "check": "taper",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "taper measured from the issue, not from the parent",
+      "mutant": "M17",
+      "name": "M17",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 51.0,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
+    },
+    {
+      "check": "siblings",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "offspring of one simulated event share a place",
+      "mutant": "M18",
+      "name": "M18",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 64.8,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
+    },
+    {
+      "check": "siblings",
+      "kind": "power",
+      "label": "SYNTHETIC",
+      "largest_p": 0.0,
+      "mistake": "offspring of one observed source share a place",
+      "mutant": "M19",
+      "name": "M19",
+      "passed": true,
+      "rejected": 20,
+      "seconds": 66.9,
+      "seeds": 20,
+      "share_of_full_sample": 0.2
     }
   ],
   "rules": {
@@ -2396,6 +2633,298 @@
         0.0494226660230197
       ],
       "wall_seconds_median": 0.047231792006641626
+    },
+    {
+      "csep_catalogs_seconds": [
+        0.052275875001214445,
+        0.05082712502917275,
+        0.04756908299168572
+      ],
+      "csep_catalogs_seconds_median": 0.05082712502917275,
+      "events": 74598,
+      "file_bytes": 7784177,
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 22.30029296875,
+      "name": "nepal-active, 10000 catalogues, 1 d, export",
+      "write_csep_ascii_seconds": [
+        0.12085937499068677,
+        0.1104674160014838,
+        0.10446062497794628
+      ],
+      "write_csep_ascii_seconds_median": 0.1104674160014838
+    },
+    {
+      "csep_catalogs_seconds": [
+        0.6077929160092026,
+        0.6080293339909986,
+        0.5921317909960635
+      ],
+      "csep_catalogs_seconds_median": 0.6077929160092026,
+      "events": 748007,
+      "file_bytes": 78802881,
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 20.75439453125,
+      "name": "nepal-active, 100000 catalogues, 1 d, export",
+      "write_csep_ascii_seconds": [
+        1.2578068749862723,
+        1.3631065000081435,
+        1.8506705000181682
+      ],
+      "write_csep_ascii_seconds_median": 1.3631065000081435
+    },
+    {
+      "csep_catalogs_seconds": [
+        0.3272255840129219,
+        0.2940057080122642,
+        0.2687278750236146
+      ],
+      "csep_catalogs_seconds_median": 0.2940057080122642,
+      "events": 277407,
+      "file_bytes": 28941125,
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 35.8701171875,
+      "name": "turkiye-active, 10000 catalogues, 1 d, export",
+      "write_csep_ascii_seconds": [
+        1.079540915961843,
+        0.8329806250403635,
+        0.8780976659618318
+      ],
+      "write_csep_ascii_seconds_median": 0.8780976659618318
+    },
+    {
+      "csep_catalogs_seconds": [
+        2.4322183749754913,
+        1.9981783329858445,
+        2.1253749590250663
+      ],
+      "csep_catalogs_seconds_median": 2.1253749590250663,
+      "events": 2771152,
+      "file_bytes": 291866124,
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 32.63427734375,
+      "name": "turkiye-active, 100000 catalogues, 1 d, export",
+      "write_csep_ascii_seconds": [
+        7.1361981249647215,
+        6.746507041971199,
+        6.210333624971099
+      ],
+      "write_csep_ascii_seconds_median": 6.746507041971199
+    },
+    {
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 39.58740234375,
+      "name": "nepal-active, before the simulation",
+      "sources": 849,
+      "wall_seconds": {
+        "build_lattice": [
+          0.04839570797048509,
+          0.08028975001070648,
+          0.04543674999149516,
+          0.03873816697159782,
+          0.03436341701308265
+        ],
+        "from_issuance": [
+          0.001504375017248094,
+          0.0009489579824730754,
+          0.0013158340007066727,
+          0.0009008750203065574,
+          0.0006245420081540942
+        ],
+        "issuance_state": [
+          5.976908208976965,
+          6.285603875003289,
+          6.856712625012733,
+          7.8070203750394285,
+          5.8338090410106815
+        ],
+        "load region, fit and catalogue": [
+          0.770454624958802,
+          0.46695620799437165,
+          0.9092546249739826,
+          0.7135945420013741,
+          0.8810422499664128
+        ],
+        "training_slice": [
+          0.012982125044800341,
+          0.011828250018879771,
+          0.010094332974404097,
+          0.01627558295149356,
+          0.010336417006328702
+        ]
+      },
+      "wall_seconds_median": {
+        "build_lattice": 0.04543674999149516,
+        "from_issuance": 0.0009489579824730754,
+        "issuance_state": 6.285603875003289,
+        "load region, fit and catalogue": 0.770454624958802,
+        "training_slice": 0.011828250018879771
+      }
+    },
+    {
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 40.9716796875,
+      "name": "nepal-quiet, before the simulation",
+      "sources": 772,
+      "wall_seconds": {
+        "build_lattice": [
+          0.05398179101757705,
+          0.03698608296690509,
+          0.04963020799914375,
+          0.03914237499702722,
+          0.05303029203787446
+        ],
+        "from_issuance": [
+          0.0007863749633543193,
+          0.0006624170346185565,
+          0.0009040830191224813,
+          0.0008794169989414513,
+          0.0007436659652739763
+        ],
+        "issuance_state": [
+          3.6136224169749767,
+          3.8125369590125047,
+          4.330539124959614,
+          4.175810708024073,
+          4.207654249970801
+        ],
+        "load region, fit and catalogue": [
+          0.8935919999494217,
+          0.3764391249860637,
+          0.410646167001687,
+          0.6204393340158276,
+          0.5822763750329614
+        ],
+        "training_slice": [
+          0.007467500050552189,
+          0.007614416012074798,
+          0.011632917041424662,
+          0.013339624973013997,
+          0.011065541999414563
+        ]
+      },
+      "wall_seconds_median": {
+        "build_lattice": 0.04963020799914375,
+        "from_issuance": 0.0007863749633543193,
+        "issuance_state": 4.175810708024073,
+        "load region, fit and catalogue": 0.5822763750329614,
+        "training_slice": 0.011065541999414563
+      }
+    },
+    {
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 54.40673828125,
+      "name": "turkiye-active, before the simulation",
+      "sources": 442,
+      "wall_seconds": {
+        "build_lattice": [
+          0.021280916989780962,
+          0.02649383305106312,
+          0.0213848749990575,
+          0.02845312497811392,
+          0.022710125020239502
+        ],
+        "from_issuance": [
+          0.0005287920357659459,
+          0.0005669999518431723,
+          0.000655542011372745,
+          0.0006366249872371554,
+          0.0006239159847609699
+        ],
+        "issuance_state": [
+          2.069825165963266,
+          1.8498142919852398,
+          1.9068786249845289,
+          2.070200416026637,
+          2.1968556249630637
+        ],
+        "load region, fit and catalogue": [
+          1.5785081250360236,
+          0.9844673330080695,
+          0.9902912910329178,
+          1.1328439160133712,
+          1.0605256669805385
+        ],
+        "training_slice": [
+          0.005821792001370341,
+          0.0077701249974779785,
+          0.0058115419815294445,
+          0.008250208979006857,
+          0.013965875026769936
+        ]
+      },
+      "wall_seconds_median": {
+        "build_lattice": 0.022710125020239502,
+        "from_issuance": 0.0006239159847609699,
+        "issuance_state": 2.069825165963266,
+        "load region, fit and catalogue": 1.0605256669805385,
+        "training_slice": 0.0077701249974779785
+      }
+    },
+    {
+      "kind": "surroundings",
+      "label": "SYNTHETIC",
+      "limits": null,
+      "load_average_at_start": 34.99951171875,
+      "name": "turkiye-quiet, before the simulation",
+      "sources": 405,
+      "wall_seconds": {
+        "build_lattice": [
+          0.021872958983294666,
+          0.022718833992257714,
+          0.02696475002449006,
+          0.022618999995756894,
+          0.029701665975153446
+        ],
+        "from_issuance": [
+          0.0005654579726979136,
+          0.000532791018486023,
+          0.0004757919814437628,
+          0.0005363330128602684,
+          0.0005039590178057551
+        ],
+        "issuance_state": [
+          2.506373500043992,
+          2.2017529159784317,
+          2.381808166974224,
+          2.508648582966998,
+          2.3847381669911556
+        ],
+        "load region, fit and catalogue": [
+          3.3658794999937527,
+          1.0285676670027897,
+          1.1690807080012746,
+          1.029999874997884,
+          0.963108750001993
+        ],
+        "training_slice": [
+          0.005577582982368767,
+          0.012871416984125972,
+          0.011207833013031632,
+          0.017378250020556152,
+          0.005379042006097734
+        ]
+      },
+      "wall_seconds_median": {
+        "build_lattice": 0.022718833992257714,
+        "from_issuance": 0.000532791018486023,
+        "issuance_state": 2.3847381669911556,
+        "load region, fit and catalogue": 1.029999874997884,
+        "training_slice": 0.011207833013031632
+      }
     }
   ]
 }

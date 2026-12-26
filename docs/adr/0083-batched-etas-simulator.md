@@ -6,7 +6,8 @@
   truth), [ADR-0018](0018-etas-issuance-without-refit.md) (how a forecast is issued today),
   [ADR-0073](0073-etas-i-issuance-and-likelihood.md) (per-source weights; its decision 4 is in tension
   with this one, see below)
-- **Leaves open:** the maximum magnitude of each region, which ADR-0080 is to decide
+- **Leaves open:** the magnitude tail. [ADR-0080](0080-magnitude-tail-declared-corner.md) (proposed)
+  declares a taper and no maximum, and this simulator can draw only a hard maximum (see Consequences)
 
 ## Context
 
@@ -38,7 +39,7 @@ draws every offspring of every past event for all time and then deletes those ou
    bitwise the same for any batch size, memory slice or starting catalogue on one platform. Catalogues
    0 to 9,999 of a 100,000 run are the 10,000 run.
 6. **The checks are declared in code** (`rupture.pipelines.etas_batch_check`), with seeds, limits and
-   sixteen deliberately wrong simulators each of which a named check must reject.
+   nineteen deliberately wrong simulators each of which a named check must reject.
 
 ## Why the law is the package's
 
@@ -103,18 +104,33 @@ Every count here is **SYNTHETIC**: simulated catalogues, with no observation sco
 wrong simulators were committed before the first run that counts (commit `17d4eeb`, with later fixes that change
 no limit), and the records are in `reports/protocol/synthetic/eval/etas-batch-check.json`.
 
-**Closed-form checks.** All twelve pass at full size, seed 2026122401, rejecting at p < 10⁻⁴: random
+**Closed-form checks.** All fourteen pass at full size, seed 2026122401, rejecting at p < 10⁻⁴: random
 stream, Poisson numbers, empty catalogues, attribution, offspring numbers with and without weights,
 delays, places, magnitudes, independence, background, and use in a count test. The tightest is on
 offspring: 5.09 million direct offspring of 15.0 million simulated parents, 0.023 % below expectation
 (z = −0.52).
 
-**Sixteen wrong simulators.** Each is rejected for 20 of 20 seeds (19 were required): no taper; degree
+**Two of the fourteen came later.** A reviewer planted two mistakes that the first twelve all passed: the
+taper of a later offspring measured from the issue, and all offspring of one parent at one place. The
+checks for them, three wrong simulators and one package comparison were declared in `ff11bca` and first run
+at full size on 2026-12-26.
+
+- *Taper.* With fitted tapers of thousands of days nothing above could see where the taper starts, so this
+  problem has one of five days in a window of thirty. Of 3.00 million simulated parents, 1.35 million direct
+  offspring are expected, and 0.042 % fewer are found (z = −0.49).
+- *Siblings.* 1.38 million disjoint pairs with an observed parent and 0.27 million with a simulated one show
+  no relation in delay, distance, azimuth or magnitude. The smallest of eight p-values is 0.032.
+
+The first twelve were rerun on the same day, after the fix that stops a censored catalogue at once, and
+reproduce every recorded number exactly.
+
+**Nineteen wrong simulators.** Each is rejected for 20 of 20 seeds (19 were required): no taper; degree
 conversion at the region's centre; productivity from the reference magnitude; magnitudes starting half a
 bin high; the maximum without its half bin; weights ignored; weights inherited; `a` for `α`; offspring
 drawn for the whole window; triggering stopped at the polygon; the last 2 % of source mass dropped;
 silent truncation at 200; one uniform used twice; background per km²; background over the bounding box;
-productivity from binned magnitudes.
+productivity from binned magnitudes; the taper measured from the issue; one place for all offspring of a
+simulated event; one place for all offspring of an observed source.
 
 **Against the installed package.** Up to 14 assertions per scenario on whole catalogues: count histogram
 and tail, first time, gaps, largest magnitude, spread, share in the lattice, generations, and correlation
@@ -128,6 +144,7 @@ of direct with later events.
 | small region, events in its lattice | 2,000 | 0.049 | yes |
 | background only | 2,000 | 0.0044 | yes |
 | rebuilt Nepal fit, 2022-01-01, 768 sources with weights | 1,600 | 0.095 | yes |
+| taper of five days, thirty-day window | 2,000 | 0.028 | yes |
 
 One generation of the package's own `generate_aftershocks` was also compared event by event: 1.35 million
 direct offspring over 100 runs, against the closed forms used here. Its expected numbers agree to the
@@ -151,7 +168,8 @@ rejects it 3.7 % of the time, below 5 % because counts are discrete.
 ### Time and memory
 
 Rebuilt Türkiye and Nepal fits (training cutoff 2022-01-01), **declared maximum magnitude 8.5, which is a
-placeholder until ADR-0080 decides**, no cap. Median wall time of five repeats and peak memory of the
+placeholder**, no cap. **The table covers `simulate_continuations` and nothing else**; the steps around it
+are timed below and cost more. Median wall time of five repeats and peak memory of the
 process, about 0.08 GB of which is there before the first simulation. One thread at the lowest priority on
 a shared laptop with a load average of 22 to 31, so wall times are pessimistic.
 
@@ -181,6 +199,27 @@ counts and 2 GB with events. Two synthetic loads also met theirs. With 90,000 so
 catalogues took 0.051 s (limit 0.25). A run of 11.3 million events took 0.64 µs per event (limit 2) and
 0.75 GB (limit 1.5).
 
+**Around the simulation.** Median of five repeats for the steps before it and of three for the exports,
+2026-12-26, load average 21 to 54. No limit was declared for any of these, so there is no verdict.
+
+| Case | Load region, fit and catalogue | `issuance_state` | Other steps to a problem |
+|---|---|---|---|
+| Türkiye, quiet | 1.03 s | 2.38 s | 0.03 s |
+| Türkiye, active | 1.06 s | 2.07 s | 0.03 s |
+| Nepal, quiet | 0.58 s | 4.18 s | 0.06 s |
+| Nepal, active | 0.77 s | 6.29 s | 0.06 s |
+
+| Case, one day, with events | Events | To pyCSEP in memory | To csep-ascii | File |
+|---|---|---|---|---|
+| Türkiye, active, 10,000 | 277,407 | 0.29 s | 0.88 s | 29 MB |
+| Türkiye, active, 100,000 | 2,771,152 | 2.13 s | 6.75 s | 292 MB |
+| Nepal, active, 10,000 | 74,598 | 0.05 s | 0.11 s | 8 MB |
+| Nepal, active, 100,000 | 748,007 | 0.61 s | 1.36 s | 79 MB |
+
+So the half second per issue day that the forecaster design allows is met by the simulation and not by
+the whole path. `issuance_state` alone takes 2 to 6 s. It is the adapter's existing code, and every
+forecast already pays for it.
+
 The first command for that last load used a size with no declared limit, and the script reported it as
 passed. The script now refuses to judge a load without a limit.
 
@@ -194,6 +233,10 @@ passed. The script now refuses to judge a load without a limit.
   counts the deterministic calculation is the better tool; this one is for distributions.
 - **Both rebuilt fits need a maximum magnitude.** `α/β` is 0.79 for Türkiye and 0.56 for Nepal: the mean
   exists without one, but the variance does not, and the simulator refuses by default.
+- **ADR-0080 does not supply that maximum.** It proposes a tapered law, a mixture of up to five classes in
+  which no magnitude is impossible, and rejects a hard maximum. This simulator draws from a truncated
+  exponential only. Until it can draw the tapered law, or ADR-0080 is changed, 8.5 stays a placeholder
+  that every count and timing here depends on, and nothing should call this simulator for a forecast.
 - **ADR-0073 decision 4 stands in the way of ETAS-I.** It refuses `m_max` where a source has a weight above
   1, and this simulator refuses these fits without it unless the caller acknowledges the infinite variance.
   The simulator itself accepts weights together with a maximum. Which rule gives way is a decision for the
@@ -205,8 +248,8 @@ passed. The script now refuses to judge a load without a limit.
 
 ## Not built
 
-A caller in `MizrahiETAS` or on the command line; a `make` gate; weights that vary between catalogues;
-time-varying completeness in the output; more than one process.
+The tapered magnitude law of ADR-0080; a caller in `MizrahiETAS` or on the command line; a `make` gate;
+weights that vary between catalogues; time-varying completeness in the output; more than one process.
 
 ## Alternatives considered
 
