@@ -86,6 +86,8 @@ is waiting for its branch.
 | [0075](0075-earthquakenpp-adapter-and-split-policy.md) | EarthquakeNPP is read at a pinned commit; its split dates are kept, its counts are not | proposed (item 10 accepted) |
 | [0076](0076-geodetic-detectability-harness.md) | A geodetic detectability harness: linear, held out, and calibrated on its own noise | proposed |
 | [0077](0077-etas-expected-counts.md) | The ETAS expected count is calculated, not simulated | proposed |
+| [0078](0078-recorded-event-log-score.md) | The recorded-event log score: what is scored where a catalogue is incomplete, and what it is not | proposed |
+| [0079](0079-magnitude-cap-and-source-weight.md) | Source weights come from a bounded magnitude law, and α ≥ β is admitted under one | proposed |
 | [0080](0080-magnitude-tail-declared-corner.md) | The magnitude tail: a declared, dated corner by plate-boundary class, tapered and not truncated | proposed |
 | [0081](0081-prospective-forecast-ledger.md) | A small ledger of forecasts sealed before the earthquakes | proposed |
 | [0082](0082-inference-under-clustering.md) | Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level | proposed |

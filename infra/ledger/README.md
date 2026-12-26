@@ -32,6 +32,7 @@ python3 src/rupture/prospective/verifier.py LEDGER \
 - `listing.jsonl`: every entry logged under the registered identity, from your own watch of the log
   since before the registration. One `{"digest": ..., "logged_at": ...}` per line, with the log's
   signed `integratedTime`, as Unix seconds or as an ISO time with its zone. Any digest in it that the ledger does not hold voids every verdict.
+  A page made with `--before N` can miss one (ADR-0081, § What is still weak), so read it only next to the full page.
 - `comcat.geojson`: your own query over every scored window. The page prints the box and the magnitude
   that it must cover; the box can be wider than the region's polygon. Repeat the option for more files.
 

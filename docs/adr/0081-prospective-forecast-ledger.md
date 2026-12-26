@@ -246,6 +246,20 @@ target data, and beating a deliberately broad smoothing proves little.
 
 ## What is still weak
 
+The first two must be settled before any launch.
+
+- **A shortened reading can hide a second version of a forecast.** The verifier counts every file in
+  `chain/` as disclosed, valid or not. An operator who logged two versions and hid one can drop the hidden
+  one in as a stray last file. The whole ledger is still void, but `--before N` then prints an ordinary
+  verdict without naming the second version. So read a `--before` page only next to the full one. The fix is
+  to count only entries that follow validly in the chain.
+- **A claim can be won on magnitude rounding alone,** and owe nothing to where earthquakes happen. The
+  score covers magnitude bins, and any bin width may be registered. A copy of the reference, identical in
+  space, that knew only how catalogue magnitudes are rounded and converted passed the test: just, at the
+  usual 0.1 bins, and by a wide margin at 0.02 and 0.01. That was a reviewer's single exploratory look at
+  real Türkiye events of 2013 to 2023. It was not registered and its script is not committed, so it shows
+  that the weakness exists and not its size. Either score space only, or fix the bin width and require a
+  control with the same magnitude distribution.
 - **The log may not be listable.** Sigstore keeps Rekor v1 as the default
   (<https://blog.sigstore.dev/rekor-evolution/>, June 2026), and v1 signs the time an entry was added
   (<https://raw.githubusercontent.com/sigstore/rekor/main/openapi.yaml>). The three log entries of one

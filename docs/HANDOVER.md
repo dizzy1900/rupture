@@ -1,18 +1,18 @@
 # Handover, 2026-12-26
 
-Work paused here on purpose, then drafts 22, 24, 25 and 27 were finished by 2026-12-26. Nothing is running,
+Work paused here on purpose, then drafts 22 to 25 and 27 were finished by 2026-12-26. Nothing is running,
 nothing is scheduled and no money is being spent.
 [RELEASE_STATUS.md](../RELEASE_STATUS.md) remains the authority on what has run.
 
 ## In one minute
 
-- `main` holds everything finished: pull requests 11 to 22, 24, 25, 27, and the one that added this page (28).
-- Two pieces are unfinished, each in a **draft** pull request that lists its open problems in order.
+- `main` holds everything finished: pull requests 11 to 25, 27, and the one that added this page (28).
+- One piece is unfinished, in a **draft** pull request that lists its open problems in order.
 - **No forecasting result has changed.** No model has beaten ETAS here, and this period produced no
   claim that one does.
 - The significance tests stay suspended. Stage 1 of the calibration has run on synthetic catalogues,
   and no interval method and no preference rule passed.
-- The next draft in order is 23.
+- The next draft in order is 26.
 
 ## Set up
 
@@ -40,23 +40,25 @@ downloads the data.
 | 20 | A reader for the EarthquakeNPP benchmark (ADR-0075) | Few independent windows separate ETAS-I from ETAS |
 | 21 | ComCat's past states since March 2013 (ADR-0072) | Both replays are inconclusive |
 | 22 | A sealed record of forecasts made in advance (ADR-0081) | Built and rehearsed on past data. **NOT operating. Do not switch it on**; see below |
+| 23 | A score for incomplete catalogues (ADR-0078, ADR-0079) | On synthetic catalogues ETAS-I scores below plain ETAS. One of its gates, S2(a), is not met and two were not run. No model fitted, nothing real scored |
 | 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Nothing calls it yet. The audit of the published scores for simulation noise is still to do, and reads real test data |
 | 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Nothing calls it. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
 | 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted; stage 2 has not run |
 
 ## What is unfinished
 
-In the order recommended. Each description says what was checked and what was not.
+The description says what was checked and what was not.
 
 | Draft | What it is | First thing to do |
 |---|---|---|
-| [23](https://github.com/dizzy1900/rupture/pull/23) `feat/recorded-event-score` | A score for incomplete catalogues | Its CI is red: two leakage tests differ by rounding on Linux. Make them exact, then find why two of its own gates fail. Score nothing real before that |
 | [26](https://github.com/dizzy1900/rupture/pull/26) `feat/repaired-regional-baseline` | Repaired Nepal and Türkiye baselines | Check the answers to the review, then declare a second version |
 
 The forecast ledger is off on purpose. A launch would need the owner's agreement, somebody to run it for
 about three years, an independent observer with a complete listing of the public log, models refitted on
 ComCat-only history, and a live trial: no real fetch or timestamp has ever been made
-([infra/ledger/README.md](../infra/ledger/README.md)).
+([infra/ledger/README.md](../infra/ledger/README.md)). It would also need two known weaknesses fixed, the
+first two in ADR-0081 § What is still weak: a shortened reading that can hide a second version of a
+forecast, and claims that can be won on magnitude rounding alone.
 
 To finish one: settle its list, have someone who did not write it check the fixes, merge `main` in, and
 merge when CI is green on that exact commit. Merge them one at a time.
@@ -82,7 +84,7 @@ merge when CI is green on that exact commit. Merge them one at a time.
 3. **Which design governs the word "beats"**: ADR-0082 or the forecaster design
    ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 15.1).
 4. **Whether plain ETAS joins the T5 comparators** ([FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13 item
-   11). In draft 23, ETAS-I scored below it on synthetic data.
+   11). ETAS-I scored below it on synthetic data (ADR-0078).
 5. **T7**: accept the narrower audit proposed in [SLOW_SLIP_FEASIBILITY](SLOW_SLIP_FEASIBILITY.md), and
    settle proposition 3's slow-slip clause.
 6. **T4**: the two conditions proposed in [ROADMAP](ROADMAP.md) § 5.
@@ -100,6 +102,9 @@ merge when CI is green on that exact commit. Merge them one at a time.
     the taper of ADR-0080, or declare a hard maximum. Until then it cannot serve a forecast.
 12. **The first two open questions of the inference design**, now that stage 1 has reported
     ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 19).
+13. **What gate S2(a) should ask for** ([ADR-0078](adr/0078-recorded-event-log-score.md)). Recovering half of
+    plain ETAS's loss is out of reach on its synthetic catalogues: at most about 34 % at true
+    parameters. ADR-0078 asks that fitted comparisons wait for this.
 
 ## Loose ends
 
