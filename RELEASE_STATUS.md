@@ -12,11 +12,17 @@ Maturity: `not started` · `scaffold` (structure, no behaviour) · `stub` (runs,
 "not implemented") · `working` (offline tests pass) · `validated` (ran on real data; the result is
 recorded, whatever it was).
 
-**Landed by 2026-12-26.** No draft pull request is left, and none of these changes a published forecast result:
+**Paused 2026-12-26: the simulation-noise audit** (ADR-0085, draft pull request 30, not on `main`). It asks how much of the published Türkiye and
+Nepal ETAS scores is simulation noise. Registered, reviewed, and 114 of 220 windows computed. **There is no
+result and no score has been read.** The finished windows and how to resume are in
+[reports/simulation-noise](https://github.com/dizzy1900/rupture/blob/feat/simulation-noise-audit/reports/simulation-noise/README.md). It can be finished only where the registered
+catalogues are.
+
+**Landed by 2026-12-26.** None of these changes a published forecast result:
 the prospective ledger (ADR-0081, proposed), built and **not operating** (below); the repaired Nepal and
 Türkiye baselines, not adopted (ADR-0084, below); calculated ETAS counts
-(ADR-0077) and a batched ETAS simulator (ADR-0083), both proposed and called by nothing, so no
-published number changes; the recorded-event score, checked on synthetic catalogues only (below); and
+(ADR-0077) and a batched ETAS simulator (ADR-0083), both proposed; only the audit above
+calls the first, in draft 30, and nothing calls the second; the recorded-event score, checked on synthetic catalogues only (below); and
 stage 1 of the inference calibration (below).
 The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
 each and what to do next.
