@@ -174,7 +174,8 @@ READS_OWN_FILES = {
     "completeness_curve_synthetic.py": {"read_text"},  # its own SYNTHETIC chunks
     "etas_pin_regression.py": {"read_text"},  # the result files it compares
     "synthetic_magnitude_cap.py": {"load"},  # its own .npy chunks
-    "checks.py": {"read_text"},  # its own SYNTHETIC chunks
+    "recorded_event_checks.py": {"read_text"},  # its own SYNTHETIC chunks
+    "recorded_event_gate_diagnosis.py": {"read_text"},  # its own SYNTHETIC chunks
     "score.py": {"read_bytes", "load"},  # its own source code, its checkpoints
 }
 """What each module may open. Every other way to read a file is refused in every module."""
