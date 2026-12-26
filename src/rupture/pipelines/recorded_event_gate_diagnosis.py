@@ -699,7 +699,7 @@ def summarise_upper(rows: list[dict[str, float]]) -> dict[str, Any]:
         "particles": UPPER_PARTICLES,
         "gain_per_target_over_E0": {**_ratio(won, n), "interval_95": _interval(won, n, rng)},
         "share_of_E0_loss_recovered": share,
-        "gate_out_of_reach_of_any_forecaster_on_recorded_rows": bool(share["interval_95"][1] < 0.5),
+        "gate_out_of_reach_of_any_forecaster_on_recorded_rows": bool(high < 0.5),
     }
 
 
