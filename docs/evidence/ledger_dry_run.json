@@ -1,0 +1,334 @@
+{
+  "california": {
+    "bytes_per_issue": [
+      57221,
+      132587,
+      136263,
+      141542,
+      145515
+    ],
+    "case": "california",
+    "claim": {
+      "evidence": {
+        "smoothed": -6.788642759262411,
+        "smoothed-tempered": -7.411846205044652
+      },
+      "id": "etas-beats-smoothed",
+      "units": [
+        [
+          0,
+          123,
+          true,
+          {
+            "smoothed": -2.0865731143472095,
+            "smoothed-tempered": -2.1941794564431407
+          }
+        ],
+        [
+          1,
+          2,
+          true,
+          {
+            "smoothed": 1.3681484194384632,
+            "smoothed-tempered": 1.555804258500617
+          }
+        ],
+        [
+          2,
+          1,
+          true,
+          {
+            "smoothed": -4.325112340615631,
+            "smoothed-tempered": -4.67406011859204
+          }
+        ],
+        [
+          3,
+          1,
+          false,
+          {
+            "smoothed": null,
+            "smoothed-tempered": null
+          }
+        ],
+        [
+          4,
+          1,
+          true,
+          {
+            "smoothed": -1.0523013007438489,
+            "smoothed-tempered": -1.3791796926296516
+          }
+        ],
+        [
+          5,
+          2,
+          true,
+          {
+            "smoothed": 1.3071955770058155,
+            "smoothed-tempered": 1.279768804119563
+          }
+        ]
+      ],
+      "verdict": "DRY RUN, not evidence: not supported",
+      "wins": {
+        "smoothed": 2,
+        "smoothed-tempered": 2
+      }
+    },
+    "gaps": [
+      3
+    ],
+    "label": "DRY RUN on past data; not a prospective result",
+    "ledger_bytes": 827826,
+    "problems": [],
+    "seconds_per_issue": [
+      8.63,
+      18.89,
+      18.26,
+      18.25,
+      11.26
+    ],
+    "seconds_score_and_reproduce_all": 49.3,
+    "simulations": 100
+  },
+  "made_by": {
+    "code_commit": "085ab15285d554dba6a2286ca3c4a6cdf2c891d9",
+    "command": "python -m rupture.prospective evidence",
+    "verifier_sha256": "b69034ccab1f7eb1a6cf9ab1000df1572229b4936cf1d5ce848c2f3911a734cf"
+  },
+  "turkiye": {
+    "bytes_per_issue": [
+      21744,
+      21962,
+      22407,
+      23400,
+      23875,
+      24122,
+      24468,
+      24441,
+      24651,
+      24796,
+      25178,
+      25553,
+      25580,
+      25575,
+      25647,
+      25856,
+      26118,
+      26348,
+      26474,
+      26459,
+      26726,
+      26744,
+      26813,
+      26964,
+      27031,
+      27260,
+      27321,
+      27337,
+      27455,
+      27685,
+      27663,
+      28008,
+      28230,
+      28213,
+      28585
+    ],
+    "case": "turkiye",
+    "claim": {
+      "evidence": {
+        "broad": 16.01480255731652,
+        "broad-tempered": 16.21748704823118
+      },
+      "id": "smoothed-beats-broad",
+      "units": [
+        [
+          0,
+          2,
+          true,
+          {
+            "broad": 2.002627380642472,
+            "broad-tempered": 2.0123478506510346
+          }
+        ],
+        [
+          1,
+          1,
+          true,
+          {
+            "broad": -0.5759374998682505,
+            "broad-tempered": -0.6249410295990279
+          }
+        ],
+        [
+          2,
+          2,
+          true,
+          {
+            "broad": 2.465113303612954,
+            "broad-tempered": 2.511637901894585
+          }
+        ],
+        [
+          3,
+          10,
+          false,
+          {
+            "broad": null,
+            "broad-tempered": null
+          }
+        ],
+        [
+          5,
+          2,
+          true,
+          {
+            "broad": 1.6123058756839028,
+            "broad-tempered": 1.6556858403671915
+          }
+        ],
+        [
+          6,
+          4,
+          true,
+          {
+            "broad": 1.4273600411287606,
+            "broad-tempered": 1.448124103223385
+          }
+        ],
+        [
+          9,
+          1,
+          true,
+          {
+            "broad": 1.7811743326031688,
+            "broad-tempered": 1.8252463684178657
+          }
+        ],
+        [
+          10,
+          3,
+          true,
+          {
+            "broad": 2.193710634821291,
+            "broad-tempered": 2.2399557006809316
+          }
+        ],
+        [
+          11,
+          1,
+          true,
+          {
+            "broad": 1.335927524404784,
+            "broad-tempered": 1.330334608453549
+          }
+        ],
+        [
+          15,
+          1,
+          true,
+          {
+            "broad": 1.3249813556108516,
+            "broad-tempered": 1.2848879962717858
+          }
+        ],
+        [
+          16,
+          1,
+          true,
+          {
+            "broad": 0.5870743790249442,
+            "broad-tempered": 0.6034328643033753
+          }
+        ],
+        [
+          17,
+          1,
+          true,
+          {
+            "broad": 0.5438451285395715,
+            "broad-tempered": 0.510872745009387
+          }
+        ],
+        [
+          20,
+          1,
+          true,
+          {
+            "broad": 1.9184826758799585,
+            "broad-tempered": 1.9621726345589974
+          }
+        ],
+        [
+          23,
+          2,
+          true,
+          {
+            "broad": 0.43925467475823804,
+            "broad-tempered": 0.4594359912184321
+          }
+        ],
+        [
+          24,
+          1,
+          true,
+          {
+            "broad": 0.9588827504738755,
+            "broad-tempered": 0.9982934727796873
+          }
+        ]
+      ],
+      "verdict": "DRY RUN, not evidence: supported",
+      "wins": {
+        "broad": 13,
+        "broad-tempered": 13
+      }
+    },
+    "gaps": [
+      3
+    ],
+    "label": "DRY RUN on past data; not a prospective result",
+    "ledger_bytes": 1076081,
+    "problems": [],
+    "seconds_per_issue": [
+      0.33,
+      0.19,
+      0.28,
+      0.34,
+      0.28,
+      0.17,
+      0.2,
+      0.13,
+      0.19,
+      0.24,
+      0.24,
+      0.4,
+      0.43,
+      0.24,
+      0.19,
+      0.22,
+      0.24,
+      0.26,
+      0.41,
+      0.44,
+      0.35,
+      0.24,
+      0.18,
+      0.19,
+      0.2,
+      0.39,
+      0.32,
+      0.4,
+      0.25,
+      0.22,
+      0.22,
+      0.26,
+      0.34,
+      0.26,
+      0.41
+    ],
+    "seconds_score_and_reproduce_all": 13.11,
+    "simulations": 0
+  }
+}

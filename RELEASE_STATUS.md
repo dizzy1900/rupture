@@ -12,8 +12,8 @@ Maturity: `not started` · `scaffold` (structure, no behaviour) · `stub` (runs,
 "not implemented") · `working` (offline tests pass) · `validated` (ran on real data; the result is
 recorded, whatever it was).
 
-**Unfinished on 2026-12-26.** One piece of work, the prospective ledger, is in draft pull request 22 and is
-not on `main`. It has produced no forecast result. Five more have since landed: the repaired Nepal and
+**Landed by 2026-12-26.** No draft pull request is left, and none of these changes a published forecast result:
+the prospective ledger (ADR-0081, proposed), built and **not operating** (below); the repaired Nepal and
 Türkiye baselines, not adopted (ADR-0084, below); calculated ETAS counts
 (ADR-0077) and a batched ETAS simulator (ADR-0083), both proposed and called by nothing, so no
 published number changes; the recorded-event score, checked on synthetic catalogues only (below); and
@@ -702,6 +702,42 @@ What it did not do:
 - **Nothing requires it.** No scoring path refuses a spatial claim that was not scored against
   it, and no gate checks for it. ADR-0059's requirement for spatial claims is available, not
   enforced.
+
+## Prospective forecast ledger (2026-12-24, revised 2026-12-26)
+
+**NOT operating (ADR-0081, proposed).** `src/rupture/prospective/` can issue, seal, verify and score
+30-day forecasts, and one standard-library file lets an outsider check a ledger. It has been built and
+rehearsed offline. No prospective forecast has been issued, no job is scheduled, no account exists,
+nothing was published, and nobody has agreed to operate it. The numbers behind each line are in the ADR.
+
+- **Rule file:** `src/rupture/prospective/verifier.py`, sha256
+  `b69034ccab1f7eb1a6cf9ab1000df1572229b4936cf1d5ce848c2f3911a734cf`. Checkers run this copy, never
+  the one inside a ledger. No release has been tagged with it yet.
+- **Rehearsed on past data only:** the California fixture box (6 slots, an ETAS test fit at 100
+  simulations) and Türkiye (36 slots, two smoothed models), on catalogues downloaded in 2026. Neither is
+  a result about a model. `docs/evidence/ledger_dry_run.json` names the commit and the rule that made it.
+- **Decision rule tested directly:** each condition for a supported claim has its own test, on SYNTHETIC
+  forecasts. The tests check the rule, not any model. Two independent
+  reviews then found ways to make the page say "supported" for a copy of the reference, or forge the
+  words. Every way they found is refused now and has its own test; others may exist.
+- **An operator can avoid a printed defeat** by stopping before the look or by spoiling the ledger. The
+  page says to read a spoiled ledger as failed, but nothing can prevent it.
+- **Never run:** the live ComCat fetch, a real timestamp request and the example scheduled job. ETAS at
+  1,000 simulations was not timed.
+- **Blocks any launch:** nobody has produced the independent, complete public-log listing that an on-time
+  slot requires; models are not refitted on ComCat-only history; an ETAS that refits on a registered date
+  is not built; there is no operator.
+- **Slow by nature:** a challenger without a California fit, which is all of them, has a 23 to 38 % chance
+  of a supported claim in a term of about three years if it registers 20 to 33 region-months (12 to
+  26 % at 36), with no missed slot and if the future resembles the
+  ensemble's committed months. Missed slots lower it sharply.
+- **Limit of the error budget:** it covers only a reference that is exactly right, or wins that come no
+  more often than half. In SYNTHETIC trials with a wrong reference, a challenger that was worse on average
+  was supported up to 30 % of the time. A sharpened reference as a control stopped that case; it is
+  recommended, not enforced.
+- **Disclosed:** applied afterwards to the committed pseudo-prospective months, the rule would pass the
+  log-linear ensemble against ETAS (34 of 51 won, 33 needed). It was settled with those numbers in view
+  and no control was applied. That is not a finding, and no challenger is promoted.
 
 ## The dense benchmark, read and audited (2026-12-24)
 
