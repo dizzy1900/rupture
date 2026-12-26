@@ -1,0 +1,86 @@
+{
+  "area_km2": 226112.99403003877,
+  "at_bound": [],
+  "auxiliary_start": "1976-05-10T18:43:53.913000+00:00",
+  "auxiliary_years": 2.0,
+  "b_value": 1.0325348542066806,
+  "beta_fixed": false,
+  "branching_ratio": 0.7115839542704563,
+  "branching_ratio_note": null,
+  "converged_reason": "tolerance 0.001 reached",
+  "coppersmith_multiplier": 100.0,
+  "delta_m": 0.1,
+  "em_tolerance": 0.001,
+  "etas_commit": "097f08b69a4f06f9c38d14799dedfbd4543144e3",
+  "iterations": 26,
+  "log_likelihood_note": "space-time ETAS log-likelihood of the primary window at the fitted theta, conditional on the auxiliary catalogue; magnitudes excluded (fixed beta); no spatial boundary correction, matching the package's own EM objective. See point_process_log_likelihood and ADR-0046.",
+  "log_likelihood_terms": {
+    "background_integral": 300.3572779091953,
+    "log_likelihood": -11596.163711291565,
+    "n_sources": 934,
+    "n_targets": 923,
+    "observed_term": -10673.16194931899,
+    "triggering_integral": 622.6444840633786
+  },
+  "max_iterations": 200,
+  "max_seconds": 1800.0,
+  "mc": 4.4,
+  "mc_source": "region.mc (maximum_curvature)",
+  "n_hat_background": 300.33941712472256,
+  "n_source_events": 934,
+  "n_target_events": 923,
+  "ranges": {
+    "a": [
+      0.01,
+      20
+    ],
+    "gamma": [
+      -1,
+      5.0
+    ],
+    "log10_c": [
+      -8,
+      0
+    ],
+    "log10_d": [
+      -4,
+      3
+    ],
+    "log10_k0": [
+      -20,
+      10
+    ],
+    "log10_mu": [
+      -10,
+      0
+    ],
+    "log10_tau": [
+      0.01,
+      12.26
+    ],
+    "omega": [
+      -0.99,
+      1
+    ],
+    "rho": [
+      0.01,
+      5.0
+    ]
+  },
+  "runtime_s": 108.032,
+  "theta_0": {
+    "a": 1.8,
+    "gamma": 1.2,
+    "log10_c": -2.5,
+    "log10_d": -0.5,
+    "log10_iota": null,
+    "log10_k0": -2.5,
+    "log10_mu": -6.0,
+    "log10_tau": 3.5,
+    "omega": -0.02,
+    "rho": 0.6
+  },
+  "timewindow_end": "2026-01-01T00:00:00+00:00",
+  "timewindow_start": "1978-05-11T06:43:53.913000+00:00",
+  "training_max_origin_time": "2025-12-14T07:09:44.968000+00:00"
+}

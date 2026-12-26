@@ -56,7 +56,7 @@ is the one thing an open repository can do that a closed lab cannot easily do. T
 `git merge-base --is-ancestor` check specified in ADR-0056 is **built** as `make validate-prereg`:
 it reads every `experiments/<id>/preregistration.yaml`, refuses in-place amendments and shallow
 clones, and labels a replay on data already in the tree as *weak*. The commands that
-score an experiment refuse to run unless that check passes. **Eight experiments are registered**, all
+score an experiment refuse to run unless that check passes. **Ten experiments are registered**, all
 weak; see [experiments/README.md](experiments/README.md).
 
 **No leakage, and latency is a leakage class.** All evaluation is time-forward with a hard cut, and
