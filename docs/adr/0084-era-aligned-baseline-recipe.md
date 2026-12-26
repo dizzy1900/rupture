@@ -1,9 +1,10 @@
 # ADR-0084 — A regional ETAS recipe that decides its own inputs before the cutoff
 
-- **Status:** proposed
+- **Status:** proposed; **not for adoption as designed** (Decision 4)
 - **Date:** 2026-12-24 (UTC)
 - **Relates to:** [ADR-0018](0018-etas-issuance-without-refit.md) (issuance), [ADR-0059](0059-reference-baseline-set.md) (baselines);
-  ADR-0080 (magnitude tail) and ADR-0082 (inference under clustering), both proposed on other branches
+  [ADR-0080](0080-magnitude-tail-declared-corner.md) (magnitude tail) and
+  [ADR-0082](0082-inference-under-clustering.md) (inference under clustering), both proposed
 - **Evidence:** [`docs/ETAS_BASELINE_REPAIRED.md`](../ETAS_BASELINE_REPAIRED.md), `reports/repaired-baseline/*.json`
 
 ## Context
@@ -46,25 +47,33 @@ new model ids. With all three repairs off they reproduce the published 2022 para
 no claim that the repaired baseline forecasts better. It says the old one is misconfigured.
 
 **4. The recipe is a diagnosis, not yet a replacement.** It should not become the default as it
-stands: its era test missed an incomplete era in one of four real cases (Türkiye 2015), and what it does
-to the background map is untested beyond one sequence.
+stands, and it needs a second version before anyone adopts it. Its era test missed an incomplete era
+in at least one of four real cases (Türkiye 2015; a later check also flags Nepal 2022). What it does to
+the background map is untested beyond one sequence. And with a completeness step in the last ten years
+before the cutoff it makes b worse than the published recipe does.
 
 ## Consequences
 
-- **It scores worse in Nepal on 2015-2021.** The difference is -94.5 nats on 135 events, exploratory,
-  with -91.3 in the six-window Gorkha block. The adapter builds its background map from target
+- **It scores worse in Nepal on 2015-2021.** The difference is -94.4 nats on 135 events, exploratory,
+  with -91.4 in the six-window Gorkha block. The adapter builds its background map from target
   events only, so moving T0 to 1994 also removed the early epicentres from the map. In the one window
   that decides the total, the map accounts for 56 of 81 nats. This is one sequence and says nothing
   about others. That early years should leave the rate and stay in the map is a hypothesis for a
   second version. It was suggested by the score, so it needs a new name and its own declaration.
+- **With a late step the repair makes b worse.** On SYNTHETIC catalogues with a step five years before the
+  cutoff the repaired mean b error is -0.179 (2015) and -0.176 (2022), against -0.104 and -0.105 for the
+  published recipe. Within 0.020 holds only with no step or a reachable one, and no burst.
 - **The repairs lower Türkiye's productivity; whether either fit is subcritical is not established.** At
   2022 direct offspring within ten years fall from 0.99 to 0.76 per event, or from 0.81 to 0.75 with a
   hard upper magnitude of 8.0. The branching ratio goes from 1.044 to 0.827 (0.853 to 0.816 with the
-  bound), but it counts offspring for ever, and its value is set by a taper time that the package's
-  optimisation step fixes and the events do not. Maximising the likelihood itself puts both fits
-  above 1. On SYNTHETIC catalogues with a true ratio of 0.850, a short taper and the same defects, the
-  published recipe gives a median of 1.021 and the repaired one 0.837. Statements that lean on the
-  1.044 need a note.
+  bound), but it counts offspring for ever, and its value is set by a taper time that comes from the
+  package's optimisation step. The events disfavour that value and set no upper limit: with tau held at
+  10^4.5 days the fits are 2.1 and 2.2 nats below their maximum (ratio 1.23 published, 0.94 repaired),
+  while the stored ones are 12.5 and 7.5 below. At the maximum both exceed 1, and so do all four Nepal
+  fits, so no fit here is shown to be subcritical. On SYNTHETIC catalogues with a true ratio of 0.850, a
+  short taper and the same defects, the published recipe gives a median of 1.021 and the repaired one
+  0.837. Statements that lean on the 1.044 need a note; `ETAS_BASELINE.md`, `CHALLENGER_NTPP.md` and
+  ADR-0029 carry one.
 - **The stored `log_likelihood` is not maximised by the stored parameters**, by 6 to 22 nats in the
   eight corner fits. This comes from the package, predates this record and applies to the published fits.
 - **Nepal's offspring per event hardly move** (0.68 within ten years at 2022, both recipes). Its b does:
@@ -73,9 +82,9 @@ to the background map is untested beyond one sequence.
   of 761, Türkiye 293 instead of 389. Early events still trigger. But of the events of M 5.95 and
   above, 3 of 5 (Nepal 2015), 3 of 11 (Nepal 2022) and 1 of 6 (Türkiye 2022) are now sources
   only, so their aftershocks no longer inform the fit. In the scored Nepal 2015 fit `a`, `log10_k0` and `rho`
-  are then not identified one by one: `a` = 4.68 and `log10_k0` = 5.13 lie far outside their bands and are
-  not reproducible beyond about 0.05. Only their combinations are (productivity exponent, offspring
-  within a fixed horizon).
+  are then not identified one by one: `a` = 4.68 and `log10_k0` = 5.13 lie far outside their bands. A
+  reviewer's separate optimiser is reported to have moved them by up to 0.05 and left the productivity
+  exponent alone; that run is not committed, so the reading cannot be checked here.
 - **For Türkiye at 2015 the rule failed to exclude an incomplete era.** It returned no T0 at Mc 4.6, while
   1976-1995 holds 16, 21, 25 and 21 events in bins 4.6 to 4.9. A complete catalogue thins out upwards.
   The peak sits inside the three bins the test pools, so the test cannot see it. The first of the
@@ -107,7 +116,8 @@ to the background map is untested beyond one sequence.
   (ADR-0066, ADR-0073) is the tool for that.
 - One T0 per region. On SYNTHETIC catalogues with a second, milder step the rule stopped at the
   first one in two thirds of cases. A step less than ten years before the cutoff cannot be
-  found: the rule then admits incomplete years in 86 % to 89 % of catalogues.
+  found: the rule then admits incomplete years in 86 % to 89 % of catalogues, and its b is further from
+  the truth than the published recipe's.
 - b estimated above a rising cut is not stable in either region.
 
 ## Could the constants have steered the answer?
@@ -125,14 +135,17 @@ Each constant was changed alone and the rule run again on the four real cases
 | low bins, 3 | **1** | never moves | Nepal 1993 and 1997, Türkiye 2022 1998, **Türkiye 2015 1991 instead of none** |
 | Mc correction, + 0.2 | + 0.1, + 0.3 | moves by 0.1 | up to one year; + 0.1 gives Türkiye 2015 Mc 4.5 from 1996 |
 
-So the likelihood-ratio limit, moved once from 9.0 to 7.0, could not have mattered. The width of the low
-band could: it alone decides whether Türkiye 2015 has a T0. The correction of 0.2 is the
-published estimator's own.
+So the likelihood-ratio limit, moved once from 9.0 to 7.0, could not have mattered. Two constants could:
+each of them decides whether Türkiye 2015 has a T0. A low band of one bin gives 1991 at Mc 4.6, and a
+correction of 0.1 gives 1996 at Mc 4.5. The correction of 0.2 is the published estimator's own; the
+width of the low band was this rule's choice.
 
 **For the next version**, commit the rule before its first real run, and add a check that a peak inside
 the low band cannot pass. Testing whether the early years' fullest bin lies above Mc - 0.2 will not do: on
 SYNTHETIC catalogues with no step it raises a false alarm in 64 % to 72 %. Repeating the era test on the
-lowest bin alone does so in 2.8 % to 4.8 %, and catches Türkiye 2015. It was picked knowing that case.
+lowest bin alone does so in 2.8 % to 4.8 %, and catches Türkiye 2015 (ratio 13.7, from 1991). It was
+picked knowing that case. It is also raised for Nepal 2022 (ratio 10.8, from 1997), whose era starts in
+1995, so either that era is incomplete too or this is one of its false alarms. Which is not known.
 
 ## Alternatives considered
 

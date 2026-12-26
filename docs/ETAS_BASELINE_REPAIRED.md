@@ -6,18 +6,26 @@ numbers and the defaults are unchanged. Rule and pass marks were committed in `8
 first refit in `c02c176`; the marks are an
 [unregistered draft](../experiments/_drafts/repaired-baseline-exploratory.md).
 
+> **Not for adoption as designed.** The recipe needs a second version before anyone adopts it, and none
+> is designed here. It removed the early years from the map of where earthquakes happen, its era test
+> missed an incomplete era (Türkiye 2015), and when a network improves within ten years of the cutoff it
+> makes b worse than the published recipe does. It scores worse in Nepal on 2015-2021.
+
 **In short**
 
 - At the 2022 cutoff the repairs lower Türkiye's direct offspring within ten years from 0.99 to 0.76
   per event, or from 0.81 to 0.75 with a maximum magnitude of 8.0. Nepal stays at 0.68, and its b goes
   from 1.02 to 1.29.
 - The branching ratio (Türkiye 1.044 to 0.827) counts offspring for ever. That part rests on a taper
-  time the events do not fix, so **whether either Türkiye fit is subcritical is not established**.
+  time far shorter than the events prefer, and they set no upper limit to it. At the maximum of the
+  likelihood all eight fits, Nepal's included, exceed 1. **That any of them is subcritical is not
+  established.**
 - On SYNTHETIC catalogues with the same defects and known parameters, the repaired recipe recovers b,
   the branching ratio and the background rate. The published recipe does not. Those catalogues have a
-  short taper, so they do not test the point above.
-- On 2015-2021 the repaired Nepal fit scores **worse**: -94.5 nats over 85 windows, -0.70 per target
-  event. The six-window Gorkha block accounts for -91.3 of it. Türkiye shows no difference that
+  short taper, so they do not test the point above. **With a late step, five years before the cutoff,
+  the repair makes b worse**: low by 0.18, against 0.10 for the published recipe.
+- On 2015-2021 the repaired Nepal fit scores **worse**: -94.4 nats over 85 windows, -0.70 per target
+  event. The six-window Gorkha block accounts for -91.4 of it. Türkiye shows no difference that
   stands out from simulation noise.
 - In the one window that decides the Nepal total, the background map accounts for 56 of 81 nats: the
   repair removed the early years from it. That is one sequence and says nothing about others.
@@ -76,7 +84,8 @@ Two checks for this were tried after the fits (`rule-sensitivity.json`). Neither
 | the era test again, on the lowest bin alone | Türkiye 2015 (ratio 13.7, from 1991), Nepal 2022 (10.8, from 1997) | 2.8 % to 4.8 % |
 
 The first cannot be a gate: the fullest bin of a few dozen events is close to a coin toss. The second is a
-candidate for a next version, but it was picked knowing the case it catches.
+candidate for a next version, but it was picked knowing the case it catches. Its alarm for Nepal 2022
+says the era kept there, from 1995, may also start too early; nothing here decides whether it does.
 
 ## What each repair did
 
@@ -118,7 +127,7 @@ Türkiye). The 2015 corners do not (4.4 and 4.5; 4.3 and 4.6), so their raw rati
 | Türkiye 2022 | published | 4.3 | 0.796 | 0.994 | 1.044 | 0.873 |
 | Türkiye 2022 | repaired | 4.3 | 0.599 | 0.759 | 0.827 | 0.522 |
 
-### The branching ratio rests on a taper the events do not fix
+### The branching ratio rests on a taper time with no upper limit
 
 The time kernel is a power law cut off at a taper time tau. The fitted power is close to zero or negative, so
 the integral to infinite time is set by tau. The stored parameters do not maximise the stored
@@ -137,9 +146,18 @@ itself sends tau far past any catalogue's length (`taper-profile.json`):
 | Türkiye 2022 | published | 3.74 / 10.36 | 12.5 | 0.994 / 0.981 | 1.04 / 5.0 |
 | Türkiye 2022 | repaired | 3.99 / 9.57 | 7.5 | 0.759 / 0.769 | 0.83 / 2.7 |
 
-The likelihood is almost flat beyond 10^6 days, so the last column is not an estimate of anything. The
-ten-year column moves by 0.16 at most: between tau of 10^4 and 10^12 days the repaired Türkiye 2022 fit stays at 0.77 and the
-published one at 0.98 to 0.99. This is a property of the package and applies to the published fits too.
+The events do speak about tau, in one direction only. They disfavour the stored values. For Türkiye 2022,
+holding tau at 10^4.5 days and maximising over the rest costs 2.1 nats (published, ratio 1.23) and 2.2
+nats (repaired, ratio 0.94); the stored fits lie 12.5 and 7.5 nats below the maximum. At 10^5 days the
+repaired ratio is already 1.05, for 0.7 nats. There is no upper limit: from 10^6 days on, every profile
+is within 0.12 nats of its maximum. Nepal is no different. All four of its fits exceed 1 at the maximum,
+though the 2022 repaired one is still at 0.97 at 10^6 days, 0.1 nats below it. The two published Türkiye
+fits exceed 1 at every tau tried, so for them the taper does not decide the side of 1. A ratio under 1
+is not established for any of the eight fits, and neither is a particular value above 1: the last column
+is not an estimate of anything.
+
+The ten-year column moves by 0.16 at most: between tau of 10^4 and 10^12 days the repaired Türkiye 2022
+fit stays at 0.77 and the published one at 0.98 to 0.99. This is a property of the package and applies to the published fits too.
 Nothing was refitted because of it.
 
 **b-value**
@@ -151,7 +169,7 @@ Nothing was refitted because of it.
 | Türkiye 2015 | 0.882 | +0.137 / 0 / +0.074 | +0.205 / +0.096 / +0.156 | +0.037 / +0.097 / +0.073 | 1.184 |
 | Türkiye 2022 | 0.907 | +0.109 / +0.131 / +0.120 | 0 / 0 / 0 | +0.038 / +0.060 / +0.049 | 1.076 |
 
-**Background, events a year above one common magnitude** (4.75 Nepal, 4.65 Türkiye): Nepal 2015 1.75 to
+**Background, events a year above one common magnitude** (4.75 Nepal, 4.65 Türkiye): Nepal 2015 1.74 to
 1.07; Nepal 2022 2.32 to 1.99; Türkiye 2015 1.45 to 1.66; Türkiye 2022 1.41 to 0.96.
 
 ### Mc raised by 0.1 and 0.2
@@ -200,9 +218,20 @@ tests the configuration and not ETAS. Their true tau is 10^3.5 days, which is al
 optimiser starts, so they say nothing about how the package treats a long taper.
 
 **The rule.** 400 catalogues in each of 34 settings, no ETAS. Without a step it reports one in at most
-4.8 %. With a strong step it finds it in at least 93 %. Mean b error is within 0.020 without a burst;
-the published recipe is low by 0.10 to 0.27. With a large aftershock burst and its hours of
-missing small events, the repaired b is still low, by up to 0.12.
+4.8 %. With a strong step it finds it in at least 93 %. Without a burst, and with no step or one at least
+ten years before the cutoff, mean b error is within 0.020; the published recipe is low by 0.09 to 0.27.
+With a large aftershock burst and its hours of missing small events, the repaired b is still low, by up
+to 0.12. That was tested at the 2022 cutoff only: the simulated burst falls after 2015.
+
+**With a late step the repair makes b worse.** The rule cannot place T0 less than ten years before the
+cutoff. In the two settings with a step five years before it, and no burst:
+
+| SYNTHETIC, step five years before the cutoff | Mean b error, repaired | Mean b error, published | T0 three or more years too early |
+|---|---|---|---|
+| cutoff 2015 | -0.179 | -0.104 | 345 of 400 |
+| cutoff 2022 | -0.176 | -0.105 | 354 of 400 |
+
+A real network that improved in the last ten years before a cutoff would be in this case.
 
 **Stability on the real data.** Share of 300 year resamples that give the adopted answer:
 
@@ -225,7 +254,7 @@ missing small events, the repaired b is still low, by up to 0.12.
 | C1 convergence, 40 fits | pass |
 | **C2** no parameter at a bound | **fail** for all six Türkiye 2015 fits at Mc 4.6 or above, the repaired one included; pass elsewhere |
 | **C3** plausibility bands | **fail** for all 20 Nepal fits and for seven Türkiye 2015 fits, published ones included; see below |
-| **C4** branching ratio below 1 | **fail** for the published recipe in Türkiye at both cutoffs, and for V alone (2022) and A alone (2015); pass for every repaired fit. Not evidence of stationarity: it holds at the stored taper only |
+| **C4** branching ratio below 1 | **fail** for the published recipe in Türkiye at both cutoffs, and for V alone (2022) and A alone (2015); pass for every repaired fit. Not evidence of stationarity: it holds at the stored taper only, and at the maximum of the likelihood every fit, Nepal included, is above 1 |
 | **C5** at least 60 % of resamples agree | **fail** for three of the four repaired fits |
 | D0 to D7 recovery (SYNTHETIC) | pass |
 | E1 windows end by 2022-01-01, no later event loaded | pass for the windows. The later rows are read from disk with the file and dropped before any computation |
@@ -236,11 +265,12 @@ missing small events, the repaired b is still low, by up to 0.12.
 **C3 in the scored Nepal 2015 fit.** Every Nepal fit has `log10_d` above 2. The repaired 2015 fit is
 further out: `a` = 4.68 (band 0.5 to 3.5) and `log10_k0` = 5.13 (band -6 to 2). So are both raised arms and
 the two other 2015 fits with E on and the published cut. With two large sequences left as targets, `a`,
-`log10_k0` and `rho` trade off against each other. A reviewer's separate optimiser, stopped at the
-same tolerance of 0.001, gave 4.66, 5.08 and 2.80 against the stored 4.68, 5.13 and 2.82. Read these three as
-good to about 0.05 at best. What is identified is the productivity exponent `a - rho gamma` (1.213 in
-both) and the offspring within a fixed horizon. For the six Türkiye 2015 fits at Mc 4.6 or above the
-failures are `a` at 0.01, `log10_k0` above 5, `log10_d` above 2 and a negative `gamma`.
+`log10_k0` and `rho` trade off against each other. A reviewer reported that a separate optimiser, stopped
+at the same tolerance of 0.001, gave 4.66, 5.08 and 2.80 against the stored 4.68, 5.13 and 2.82, with the
+same productivity exponent `a - rho gamma` of 1.213. **That run is not in this repository**: no code or
+output of it is committed, so those three values, and the reading that the parameters are good to about
+0.05 at best while the exponent is identified, cannot be checked here. For the six Türkiye 2015 fits at
+Mc 4.6 or above the failures are `a` at 0.01, `log10_k0` above 5, `log10_d` above 2 and a negative `gamma`.
 
 ## Exploratory comparison, 2015-2021
 
@@ -258,16 +288,19 @@ sequence block: the window of an M 6 or larger event and the five after it.
 | Repaired minus published | Nepal, bounded | Nepal, no bound | Türkiye, bounded | Türkiye, no bound |
 |---|---|---|---|---|
 | Target events | 135 | 135 | 29 | 29 |
-| Forecast events, published / repaired | 91.7 / 81.0 | 91.7 / 81.0 | 35.9 / 32.3 | 40.5 / 32.4 |
-| **Total difference** | **-94.5** | **-93.9** | **+0.7** | **+3.8** |
+| Forecast events, published / repaired | 91.7 / 81.0 | 91.7 / 81.0 | 35.9 / 32.3 | 40.4 / 32.4 |
+| **Total difference** | **-94.4** | **-93.9** | **+0.7** | **+3.8** |
 | Per target event | -0.70 | -0.70 | +0.03 | +0.13 |
 | Seed SD | 13.4 | 12.2 | 5.4 | 7.8 |
-| Resolved above simulation noise | yes | yes | no | no |
+| Total resolved above simulation noise | yes | yes | no | no |
 | count / space / magnitude part | -15.5 / -75.8 / -3.2 | -15.9 / -74.8 / -3.2 | +1.1 / +1.0 / -1.4 | +3.6 / +1.5 / -1.3 |
 | Largest single window | -81.1 | -80.0 | +1.6 | -2.2 |
-| Sequence block | -91.3 (103 events) | -90.8 | -2.9 (12 events) | -2.9 |
+| Sequence block | -91.4 (103 events) | -90.8 | -2.9 (12 events) | -2.9 |
 | Everything outside the block | -3.1 (32 events) | -3.1 | +3.6 (17 events) | +6.6 |
 | Same, scoring the average of the five forecasts | -79.1 | -76.7 | +1.8 | +4.3 |
+
+**Nepal's bounded count part is unresolved**: -15.5 with a seed SD of 7.9. Without the bound it is -15.9
+with 7.7, just over the line of two. The space part is resolved in both (seed SD 13.1 and 11.4).
 
 The blocks are Gorkha 2015 (M 7.9, 25 April) and the M 6.8 of 24 January 2020. The last row was added
 after the first scoring: averaging scores penalises a noisier forecast, and scoring the average does so
@@ -281,7 +314,7 @@ they fell. It still scores higher in 69 of the 85 windows, by tiny amounts, beca
 events reward a lower rate.
 
 **Most of it comes with the era repair.** One seed, bounded tail, averaged over the orders: E -103.0, V -10.6, A -2.0
-of a total -115.7 in Nepal, of which E's space part is -85.1.
+of a total -115.6 in Nepal, of which E's space part is -85.1.
 
 **In that window, most of the loss is the background map.** The adapter draws its long-term map of where
 earthquakes happen from target events only. Moving the first target year to 1994 took every earlier
@@ -295,8 +328,8 @@ space score rests on that map. For its 66 events, map alone:
 
 On the map alone the repaired fit is 56.3 nats behind the published one, of 81.1 in that window. Putting
 the early years back gains 60.7. Forecasting fewer events (0.27 against 0.34) costs another 14.7, whatever the
-map. This is one sequence of 66 events and says nothing about other sequences: outside the block the
-whole difference is -3.1 nats on 32 events.
+map; that is nearly all of the count part called unresolved above. This is one sequence of 66 events and
+says nothing about other sequences: outside the block the whole difference is -3.1 nats on 32 events.
 
 **Hypothesis for a second version, untested:** early years should leave the rate and stay in the map, because
 an event too early to count still shows where earthquakes occur. The idea came from reading this
@@ -315,7 +348,9 @@ seed.
 - Six constants are choices: ten reference years, three low bins, the ratio limit of 7.0, the 0.75 odds
   limit, and the 10 and 50 event minimums. The limit of 7.0 was set on SYNTHETIC catalogues. Changing
   them one at a time never moves Mc. It decides T0 in one case: with a low band of one bin instead of
-  three, Türkiye 2015 gets T0 = 1991. Elsewhere T0 moves by two years at most. ADR-0084 has the sweep.
+  three, Türkiye 2015 gets T0 = 1991. Elsewhere T0 moves by two years at most. The 0.2 added to maximum
+  curvature, the published estimator's own, decides it too: with 0.1, Türkiye 2015 gets Mc 4.5 and
+  T0 = 1996. ADR-0084 has the sweep.
 - The answer is not stable along the schedule. Run at each 1 January, the rule gives Türkiye Mc 4.8 for
   2008-2013, 4.6 for 2014-2020 and 4.3 from 1996 for 2021-2022. From 2014 to 2020 the fullest bin leads by
   one event or none. Nepal goes from 4.5 to 4.4 at 2021.

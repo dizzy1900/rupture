@@ -55,17 +55,29 @@ def test_the_committed_sweep_is_what_the_committed_slices_give(region_id, cutoff
     assert {a["mc"] for row in chosen for a in row.values()} == {rows["declared"]["mc"]}
 
 
-def test_only_the_width_of_the_low_band_decides_whether_turkiye_2015_has_an_era_start() -> None:
+def test_two_constants_decide_whether_turkiye_2015_has_an_era_start() -> None:
     rows = COMMITTED["one_constant_changed"]["turkiye-eaf/2015-01-01"]
     assert rows["declared"]["era_start"] is None
     found = {
         (name, value)
         for name, row in rows.items()
-        if name not in ("declared", "maxc_correction")
+        if name != "declared"
         for value, a in row.items()
         if a["era_start"] is not None
     }
-    assert found == {("low_bins", "1")}
+    assert found == {("low_bins", "1"), ("maxc_correction", "0.1")}
+    moved = rows["maxc_correction"]["0.1"]
+    assert (moved["mc"], moved["era_start"]) == (4.5, 1996)
+
+
+def test_the_lowest_bin_check_is_raised_for_nepal_2022_as_well() -> None:
+    raised = {k: v["lowest_bin"] for k, v in COMMITTED["early_checks"].items()}
+    assert {k for k, v in raised.items() if v["alarm"]} == {
+        "nepal-himalaya/2022-01-01",
+        "turkiye-eaf/2015-01-01",
+    }
+    nepal = raised["nepal-himalaya/2022-01-01"]
+    assert (round(nepal["likelihood_ratio"], 1), nepal["best_start"]) == (10.8, 1997.0)
 
 
 def test_the_era_kept_for_turkiye_2015_is_short_of_its_smallest_events() -> None:
