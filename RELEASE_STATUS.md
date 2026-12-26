@@ -12,11 +12,12 @@ Maturity: `not started` · `scaffold` (structure, no behaviour) · `stub` (runs,
 "not implemented") · `working` (offline tests pass) · `validated` (ran on real data; the result is
 recorded, whatever it was).
 
-**Unfinished on 2026-12-26.** Two pieces of work are in draft pull requests 22 and 23 and are not on
-`main`: the prospective ledger and the recorded-event score. Neither has produced a forecast result. Four
-more have since landed: the repaired Nepal and Türkiye baselines (ADR-0084, below); calculated ETAS counts
+**Unfinished on 2026-12-26.** One piece of work, the prospective ledger, is in draft pull request 22 and is
+not on `main`. It has produced no forecast result. Five more have since landed: the repaired Nepal and
+Türkiye baselines, not adopted (ADR-0084, below); calculated ETAS counts
 (ADR-0077) and a batched ETAS simulator (ADR-0083), both proposed and called by nothing, so no
-published number changes; and stage 1 of the inference calibration (below).
+published number changes; the recorded-event score, checked on synthetic catalogues only (below); and
+stage 1 of the inference calibration (below).
 The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
 each and what to do next.
 
@@ -843,6 +844,26 @@ What it cannot show: Bed I has independent windows, one generation of offspring,
 parameter, so a pass means "not ruled out by Bed I". Stage 2 (Bed T) has not run. CAL-G was not run, as
 the frozen file provides. An independent agent recomputed every judged count and status and re-ran
 20 of 6,880 batches exactly; no statistician has reviewed it.
+
+## The recorded-event score (2026-12-26)
+
+A score for catalogues that miss small events after large ones (ADR-0078 and ADR-0079, both proposed).
+**Checked on SYNTHETIC catalogues only. No forecasting model was fitted, and no real catalogue was scored.** It is not
+a likelihood, and nothing in the forecasting pipeline calls it.
+
+- At true parameters ETAS-I scores **0.0039 ± 0.0005 nats per target below plain ETAS** (200 catalogues made
+  from ETAS-I's own assumptions).
+- **Gate S2(a) is not met.** It asks ETAS-I to recover half of what plain ETAS loses by not seeing the missed
+  events. At true parameters no forecaster on recorded events could recover more than about 34 %
+  [31 %, 37 %] on average (60 catalogues). What the gate should ask is the owner's decision.
+- **Gates S1(c) and S1(f) were not run.**
+- Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
+  [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
+- The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit
+  up: 0.996 ± 0.018 on 20,000 fresh catalogues.
+- A completeness curve was fitted on ComCat_25 rows before 1998 and fails one of the design's criteria
+  ([COMPLETENESS_CURVE](docs/COMPLETENESS_CURVE.md)). The code refuses Californian rows from
+  1998-01-01 on.
 
 ## Prompt 1 — foundations
 
