@@ -1,7 +1,7 @@
 # RELEASE_STATUS
 
 This ledger says what actually ran, and under-claims by
-design. Last updated 2026-12-25; notes on suspended intervals, p-values and power figures added
+design. Last updated 2026-12-26; notes on suspended intervals, p-values and power figures added
 2026-12-24 (every one is listed in `reports/inference/ANNOTATIONS.md`).
 
 **Phase:** Prompt 1 (foundations) and Prompt 2 (challengers, loss, cascades) both complete. The
@@ -12,11 +12,12 @@ Maturity: `not started` · `scaffold` (structure, no behaviour) · `stub` (runs,
 "not implemented") · `working` (offline tests pass) · `validated` (ran on real data; the result is
 recorded, whatever it was).
 
-**Unfinished on 2026-12-25.** Four pieces of work are in draft pull requests 22, 23, 25 and 26 and are
-not on `main`: the prospective ledger, the recorded-event score, the batched simulator, and the repaired
-Nepal and Türkiye baselines. None has produced a forecast result. Two more have since landed:
-calculated ETAS counts (ADR-0077, proposed; nothing calls them, so no published number changes) and
-stage 1 of the inference calibration (below). [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
+**Unfinished on 2026-12-26.** Three pieces of work are in draft pull requests 22, 23 and 26 and are not
+on `main`: the prospective ledger, the recorded-event score, and the repaired Nepal and Türkiye
+baselines. None has produced a forecast result. Three more have since landed: calculated ETAS counts
+(ADR-0077) and a batched ETAS simulator (ADR-0083), both proposed and called by nothing, so no
+published number changes; and stage 1 of the inference calibration (below).
+The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
 each and what to do next.
 
 ## The re-aim (2026-09-04)
