@@ -35,13 +35,13 @@ from __future__ import annotations
 import csv
 import io
 import math
-import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 
+from rupture.adapters._files import require_untracked, write_whole
 from rupture.adapters._http import FetchError, fetch_bytes
 from rupture.adapters.catalogs._common import filter_events
 from rupture.adapters.fixtures import load_fixture_dir, write_fixture_provenance
@@ -423,25 +423,6 @@ def _fetch_pinned(
     return raw.content, raw.retrieved_at, _verified(spec, raw.content, spec.url)
 
 
-def _refuse_unignored(path: Path) -> None:
-    """Raise unless ``path`` is git-ignored or outside every git work tree.
-
-    A file already tracked counts as not ignored, and so does one git cannot answer for.
-    """
-    path = path.resolve()
-    repo = next((p for p in path.parents if (p / ".git").exists()), None)
-    if repo is None:
-        return
-    command = ["git", "-C", str(repo), "check-ignore", "-q", "--", str(path)]
-    try:
-        ignored = subprocess.run(command, check=False, capture_output=True).returncode == 0
-    except OSError:
-        ignored = False
-    if not ignored:
-        msg = f"refusing to download to {path}: git does not report it as ignored in {repo}"
-        raise EarthquakeNppError(msg)
-
-
 def download(spec: EarthquakeNppDataset, root: Path, *, say: Callable[[str], None]) -> Path:
     """Put the pinned file under ``root / LOCAL_DIR`` and return its path.
 
@@ -450,9 +431,7 @@ def download(spec: EarthquakeNppDataset, root: Path, *, say: Callable[[str], Non
     there is verified, not fetched again.
     """
     path = root / LOCAL_DIR / spec.path
-    partial = path.with_name(f"{path.name}.partial")
-    for target in (path, partial):
-        _refuse_unignored(target)
+    require_untracked(path)
     say(f"{spec.name}: {spec.url}")
     say(f"  download size: about {spec.size_bytes / 1e6:.1f} MB, {spec.n_rows} rows")
     say(f"  terms: {spec.licence}")
@@ -466,10 +445,7 @@ def download(spec: EarthquakeNppDataset, root: Path, *, say: Callable[[str], Non
         say("  already there, sha256 as pinned; nothing downloaded")
         return path
     content, _, _ = _fetch_pinned(spec)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    # Written under another name first, so an interrupted write never looks like the pinned file.
-    partial.write_bytes(content)
-    partial.replace(path)
+    write_whole(path, content)
     say(f"  downloaded, sha256 as pinned: {spec.sha256}")
     return path
 
@@ -555,7 +531,7 @@ class EarthquakeNppSource:
     ) -> None:
         self.spec = dataset(name)
         if cache_dir is not None:
-            _refuse_unignored(cache_dir / f"{sha256_hex(self.spec.url.encode())}.bin")
+            require_untracked(cache_dir / f"{sha256_hex(self.spec.url.encode())}.bin")
         self.local_root = local_root
         self.cache_dir = cache_dir
         self.offline_fixtures = offline_fixtures
