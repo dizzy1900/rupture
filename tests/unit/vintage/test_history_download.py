@@ -19,6 +19,7 @@ from urllib.parse import parse_qs, urlparse
 import pytest
 from typer.testing import CliRunner
 
+from rupture.adapters._files import TrackedDestinationError
 from rupture.adapters._http import FetchError, RawPayload
 from rupture.adapters.catalogs import comcat_history as ch
 from rupture.adapters.catalogs import history_download as hd
@@ -219,9 +220,9 @@ def test_a_repository_that_would_track_the_records_is_refused(
             "data/vintages/manifests/california/20261224T000000Z.json",
         ]
         return
-    with pytest.raises(hd.TrackedDestinationError, match="not ignored by git"):
+    with pytest.raises(TrackedDestinationError, match="not ignored by git"):
         hd.download(checkout, CALIFORNIA, fetch=comcat, say=lambda _line: None)
-    with pytest.raises(hd.TrackedDestinationError, match="not ignored by git"):
+    with pytest.raises(TrackedDestinationError, match="not ignored by git"):
         take_snapshot(region, store, at, fetch=comcat)
     assert comcat.requests == []
     for command in (

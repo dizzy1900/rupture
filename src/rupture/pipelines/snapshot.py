@@ -28,10 +28,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
 
-from rupture.adapters._files import write_whole
+from rupture.adapters._files import require_untracked, write_whole
 from rupture.adapters._http import FetchError, RawPayload, fetch_bytes
 from rupture.adapters.catalogs import comcat, gcmt, isc
-from rupture.adapters.catalogs.history_download import require_untracked
 from rupture.domain import Region
 
 SNAPSHOT_VERSION = "0.1.0"
