@@ -1,0 +1,85 @@
+{
+ "---": {
+  "every_year": {
+   "events_in_map": 396,
+   "space_score": -455.98235187198503
+  },
+  "targets_only": {
+   "events_in_map": 385,
+   "space_score": -462.9643296869083
+  }
+ },
+ "--A": {
+  "every_year": {
+   "events_in_map": 432,
+   "space_score": -456.7163587236292
+  },
+  "targets_only": {
+   "events_in_map": 421,
+   "space_score": -463.9212795435705
+  }
+ },
+ "-V-": {
+  "every_year": {
+   "events_in_map": 335,
+   "space_score": -453.34152643153584
+  },
+  "targets_only": {
+   "events_in_map": 324,
+   "space_score": -462.21816653832775
+  }
+ },
+ "-VA": {
+  "every_year": {
+   "events_in_map": 363,
+   "space_score": -457.0932217082673
+  },
+  "targets_only": {
+   "events_in_map": 352,
+   "space_score": -464.6200237769207
+  }
+ },
+ "E--": {
+  "every_year": {
+   "events_in_map": 396,
+   "space_score": -457.61626849833294
+  },
+  "targets_only": {
+   "events_in_map": 240,
+   "space_score": -522.5612763412313
+  }
+ },
+ "E-A": {
+  "every_year": {
+   "events_in_map": 432,
+   "space_score": -456.8006660619229
+  },
+  "targets_only": {
+   "events_in_map": 276,
+   "space_score": -524.3171627347839
+  }
+ },
+ "EV-": {
+  "every_year": {
+   "events_in_map": 335,
+   "space_score": -455.7743257414958
+  },
+  "targets_only": {
+   "events_in_map": 192,
+   "space_score": -520.5433157327709
+  }
+ },
+ "EVA": {
+  "every_year": {
+   "events_in_map": 363,
+   "space_score": -458.55964782312327
+  },
+  "targets_only": {
+   "events_in_map": 218,
+   "space_score": -519.2225955275363
+  }
+ },
+ "events": 66,
+ "issued": "2015-04-01T00:00:00+00:00",
+ "label": "EXPLORATORY and unregistered. Fits before 2015-01-01, scores on 2015-2021 only. The published corner's Mc was estimated on data to 2026-08-01, which includes these windows."
+}

@@ -1,0 +1,445 @@
+{
+ "beds": [
+  {
+   "at_cutoff_minus_ten": 0.035,
+   "at_first_step": null,
+   "bed": "17/yr, +0.6, hard cut",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "exact_year": 0.945,
+   "kind": "step",
+   "mean_b_error_published": -0.2549440227335612,
+   "mean_b_error_repaired": 0.005192751541634836,
+   "split_found": 0.9975,
+   "three_or_more_years_early": 0.0,
+   "three_or_more_years_late": 0.03
+  },
+  {
+   "bed": "17/yr, +0.6, hard cut",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "kind": "none",
+   "mean_b_error_published": -0.10025405250788222,
+   "mean_b_error_repaired": 0.007075259849259289,
+   "split_found": 0.0475
+  },
+  {
+   "at_cutoff_minus_ten": 0.0425,
+   "at_first_step": null,
+   "bed": "17/yr, +0.6",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "exact_year": 0.7625,
+   "kind": "step",
+   "mean_b_error_published": -0.22249779682880724,
+   "mean_b_error_repaired": -0.01184911002067527,
+   "split_found": 0.9875,
+   "three_or_more_years_early": 0.0175,
+   "three_or_more_years_late": 0.0275
+  },
+  {
+   "bed": "17/yr, +0.6",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "kind": "none",
+   "mean_b_error_published": -0.10651378687025724,
+   "mean_b_error_repaired": -0.0067480951622069345,
+   "split_found": 0.0225
+  },
+  {
+   "at_cutoff_minus_ten": 0.0425,
+   "at_first_step": null,
+   "bed": "17/yr, +0.6, burst",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "exact_year": 0.7625,
+   "kind": "step",
+   "mean_b_error_published": -0.22249779682880724,
+   "mean_b_error_repaired": -0.01184911002067527,
+   "split_found": 0.9875,
+   "three_or_more_years_early": 0.0175,
+   "three_or_more_years_late": 0.0275
+  },
+  {
+   "bed": "17/yr, +0.6, burst",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "kind": "none",
+   "mean_b_error_published": -0.10651378687025724,
+   "mean_b_error_repaired": -0.0067480951622069345,
+   "split_found": 0.0225
+  },
+  {
+   "at_cutoff_minus_ten": 0.0375,
+   "at_first_step": null,
+   "bed": "10/yr, +0.5",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "exact_year": 0.3975,
+   "kind": "step",
+   "mean_b_error_published": -0.1388754421781378,
+   "mean_b_error_repaired": -0.004837719724869126,
+   "split_found": 0.7975,
+   "three_or_more_years_early": 0.0775,
+   "three_or_more_years_late": 0.0575
+  },
+  {
+   "bed": "10/yr, +0.5",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "kind": "none",
+   "mean_b_error_published": -0.09171417828099228,
+   "mean_b_error_repaired": -0.005943080677829265,
+   "split_found": 0.0275
+  },
+  {
+   "at_cutoff_minus_ten": 0.0125,
+   "at_first_step": null,
+   "bed": "10/yr, +0.3",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "exact_year": 0.0475,
+   "kind": "step",
+   "mean_b_error_published": -0.09790208173419117,
+   "mean_b_error_repaired": -0.008989343632460772,
+   "split_found": 0.1975,
+   "three_or_more_years_early": 0.0375,
+   "three_or_more_years_late": 0.0475
+  },
+  {
+   "bed": "10/yr, +0.3",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "kind": "none",
+   "mean_b_error_published": -0.09171417828099228,
+   "mean_b_error_repaired": -0.005943080677829265,
+   "split_found": 0.0275
+  },
+  {
+   "at_cutoff_minus_ten": 0.0575,
+   "at_first_step": null,
+   "bed": "10/yr, +0.7",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "exact_year": 0.7525,
+   "kind": "step",
+   "mean_b_error_published": -0.21662407703821976,
+   "mean_b_error_repaired": -0.00014140741052649176,
+   "split_found": 0.9925,
+   "three_or_more_years_early": 0.035,
+   "three_or_more_years_late": 0.0375
+  },
+  {
+   "bed": "10/yr, +0.7",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "kind": "none",
+   "mean_b_error_published": -0.09171417828099228,
+   "mean_b_error_repaired": -0.005943080677829265,
+   "split_found": 0.0275
+  },
+  {
+   "at_cutoff_minus_ten": 0.0325,
+   "at_first_step": null,
+   "bed": "6/yr, +0.7",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "exact_year": 0.62,
+   "kind": "step",
+   "mean_b_error_published": -0.21025315593201946,
+   "mean_b_error_repaired": -0.006081787569618631,
+   "split_found": 0.9325,
+   "three_or_more_years_early": 0.04,
+   "three_or_more_years_late": 0.0325
+  },
+  {
+   "bed": "6/yr, +0.7",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "kind": "none",
+   "mean_b_error_published": -0.08659962572950405,
+   "mean_b_error_repaired": -0.002043576476425655,
+   "split_found": 0.02
+  },
+  {
+   "at_cutoff_minus_ten": 0.035,
+   "at_first_step": 0.6675,
+   "bed": "17/yr, two steps",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "exact_year": 0.055,
+   "kind": "step",
+   "mean_b_error_published": -0.2655191285656269,
+   "mean_b_error_repaired": -0.01448099978688203,
+   "split_found": 1.0,
+   "three_or_more_years_early": 0.835,
+   "three_or_more_years_late": 0.0325
+  },
+  {
+   "bed": "17/yr, two steps",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "kind": "none",
+   "mean_b_error_published": -0.10651378687025724,
+   "mean_b_error_repaired": -0.0067480951622069345,
+   "split_found": 0.0225
+  },
+  {
+   "at_cutoff_minus_ten": 0.6375,
+   "at_first_step": null,
+   "bed": "17/yr, +0.6",
+   "catalogues": 400,
+   "cutoff": 2015.0,
+   "exact_year": 0.0,
+   "kind": "late",
+   "mean_b_error_published": -0.10422312956006667,
+   "mean_b_error_repaired": -0.17938986885483463,
+   "split_found": 0.8625,
+   "three_or_more_years_early": 0.8625,
+   "three_or_more_years_late": 0.0
+  },
+  {
+   "at_cutoff_minus_ten": 0.035,
+   "at_first_step": null,
+   "bed": "17/yr, +0.6, hard cut",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "exact_year": 0.95,
+   "kind": "step",
+   "mean_b_error_published": -0.2579961077106998,
+   "mean_b_error_repaired": 0.008142762060171897,
+   "split_found": 0.995,
+   "three_or_more_years_early": 0.0,
+   "three_or_more_years_late": 0.015
+  },
+  {
+   "bed": "17/yr, +0.6, hard cut",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "kind": "none",
+   "mean_b_error_published": -0.0991942441064587,
+   "mean_b_error_repaired": 0.007654052240965563,
+   "split_found": 0.03
+  },
+  {
+   "at_cutoff_minus_ten": 0.0375,
+   "at_first_step": null,
+   "bed": "17/yr, +0.6",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "exact_year": 0.79,
+   "kind": "step",
+   "mean_b_error_published": -0.22564322134426734,
+   "mean_b_error_repaired": -0.0032079228175430716,
+   "split_found": 0.995,
+   "three_or_more_years_early": 0.0275,
+   "three_or_more_years_late": 0.035
+  },
+  {
+   "bed": "17/yr, +0.6",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "kind": "none",
+   "mean_b_error_published": -0.10292651019854696,
+   "mean_b_error_repaired": -0.0025989548383002882,
+   "split_found": 0.045
+  },
+  {
+   "at_cutoff_minus_ten": 0.035,
+   "at_first_step": null,
+   "bed": "17/yr, +0.6, burst",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "exact_year": 0.765,
+   "kind": "step",
+   "mean_b_error_published": -0.23251003004819892,
+   "mean_b_error_repaired": -0.11845722874242622,
+   "split_found": 0.9825,
+   "three_or_more_years_early": 0.0425,
+   "three_or_more_years_late": 0.0025
+  },
+  {
+   "bed": "17/yr, +0.6, burst",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "kind": "none",
+   "mean_b_error_published": -0.1623443918477072,
+   "mean_b_error_repaired": -0.08339936271109277,
+   "split_found": 0.0
+  },
+  {
+   "at_cutoff_minus_ten": 0.0325,
+   "at_first_step": null,
+   "bed": "10/yr, +0.5",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "exact_year": 0.3825,
+   "kind": "step",
+   "mean_b_error_published": -0.14384126674604805,
+   "mean_b_error_repaired": -0.010168737535994378,
+   "split_found": 0.8325,
+   "three_or_more_years_early": 0.09,
+   "three_or_more_years_late": 0.075
+  },
+  {
+   "bed": "10/yr, +0.5",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "kind": "none",
+   "mean_b_error_published": -0.08851812264526793,
+   "mean_b_error_repaired": -0.004481147777066696,
+   "split_found": 0.0275
+  },
+  {
+   "at_cutoff_minus_ten": 0.015,
+   "at_first_step": null,
+   "bed": "10/yr, +0.3",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "exact_year": 0.02,
+   "kind": "step",
+   "mean_b_error_published": -0.09830907904796532,
+   "mean_b_error_repaired": -0.006526240004301857,
+   "split_found": 0.215,
+   "three_or_more_years_early": 0.0775,
+   "three_or_more_years_late": 0.0575
+  },
+  {
+   "bed": "10/yr, +0.3",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "kind": "none",
+   "mean_b_error_published": -0.08851812264526793,
+   "mean_b_error_repaired": -0.004481147777066696,
+   "split_found": 0.0275
+  },
+  {
+   "at_cutoff_minus_ten": 0.04,
+   "at_first_step": null,
+   "bed": "10/yr, +0.7",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "exact_year": 0.7575,
+   "kind": "step",
+   "mean_b_error_published": -0.21652864374575745,
+   "mean_b_error_repaired": -0.001613779773828368,
+   "split_found": 0.99,
+   "three_or_more_years_early": 0.0275,
+   "three_or_more_years_late": 0.035
+  },
+  {
+   "bed": "10/yr, +0.7",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "kind": "none",
+   "mean_b_error_published": -0.08851812264526793,
+   "mean_b_error_repaired": -0.004481147777066696,
+   "split_found": 0.0275
+  },
+  {
+   "at_cutoff_minus_ten": 0.02,
+   "at_first_step": null,
+   "bed": "6/yr, +0.7",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "exact_year": 0.6475,
+   "kind": "step",
+   "mean_b_error_published": -0.21121023242777873,
+   "mean_b_error_repaired": 0.003604908509050139,
+   "split_found": 0.9525,
+   "three_or_more_years_early": 0.0625,
+   "three_or_more_years_late": 0.0375
+  },
+  {
+   "bed": "6/yr, +0.7",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "kind": "none",
+   "mean_b_error_published": -0.08667021952989491,
+   "mean_b_error_repaired": 0.0007653688854594629,
+   "split_found": 0.045
+  },
+  {
+   "at_cutoff_minus_ten": 0.035,
+   "at_first_step": 0.6825,
+   "bed": "17/yr, two steps",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "exact_year": 0.0675,
+   "kind": "step",
+   "mean_b_error_published": -0.25366345300748133,
+   "mean_b_error_repaired": -0.019913424792085993,
+   "split_found": 0.9925,
+   "three_or_more_years_early": 0.83,
+   "three_or_more_years_late": 0.0425
+  },
+  {
+   "bed": "17/yr, two steps",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "kind": "none",
+   "mean_b_error_published": -0.10292651019854696,
+   "mean_b_error_repaired": -0.0025989548383002882,
+   "split_found": 0.045
+  },
+  {
+   "at_cutoff_minus_ten": 0.6625,
+   "at_first_step": null,
+   "bed": "17/yr, +0.6",
+   "catalogues": 400,
+   "cutoff": 2022.0,
+   "exact_year": 0.0,
+   "kind": "late",
+   "mean_b_error_published": -0.10520225179177188,
+   "mean_b_error_repaired": -0.17559027908190436,
+   "split_found": 0.885,
+   "three_or_more_years_early": 0.885,
+   "three_or_more_years_late": 0.0
+  }
+ ],
+ "constants": {
+  "auxiliary_years_without_split": 2.0,
+  "bin_width": 0.1,
+  "likelihood_ratio_limit": 7.0,
+  "low_bins": 3,
+  "max_rounds": 6,
+  "maxc_correction": 0.2,
+  "min_after": 50,
+  "min_before": 10,
+  "min_events_b": 30,
+  "odds_ratio_limit": 0.75,
+  "reference_years": 10,
+  "stability_bins": 6,
+  "target_fallback": 0.3
+ },
+ "label": "SYNTHETIC: simulated catalogues with declared parameters; no observation enters",
+ "marks": {
+  "A1": {
+   "largest_share": 0.0475,
+   "passed": true
+  },
+  "A2": {
+   "largest_early": 0.0625,
+   "largest_late": 0.0375,
+   "passed": true,
+   "smallest_found": 0.9325
+  },
+  "A3": {
+   "passed": true,
+   "published": [
+    -0.2655191285656269,
+    -0.09790208173419117
+   ],
+   "repaired": [
+    -0.019913424792085993,
+    0.008142762060171897
+   ]
+  },
+  "A4": {
+   "late_step_placed_at_cutoff_minus_ten": 0.6375,
+   "passed": false,
+   "second_step_missed": 0.6675
+  }
+ },
+ "seed": 20261224
+}
