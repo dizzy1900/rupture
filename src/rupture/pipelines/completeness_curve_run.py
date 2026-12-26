@@ -52,6 +52,7 @@ from rupture.pipelines.recorded_event_data import (
     requires_cut,
     to_rows,
 )
+from rupture.scoring.recorded_event.geometry import haversine_km
 
 FloatArray = npt.NDArray[np.float64]
 
@@ -314,12 +315,7 @@ def sequences(rows: RecordedRows, start: float, end: float) -> list[dict[str, An
     for j in sorted(candidates.tolist(), key=lambda i: (-rows.magnitudes[i], rows.days[i])):
         if any(member[j] for _, member in taken):
             continue
-        lat, lon = np.radians(rows.latitudes), np.radians(rows.longitudes)
-        half = (
-            np.sin((lat - lat[j]) / 2.0) ** 2
-            + np.cos(lat) * np.cos(lat[j]) * np.sin((lon - lon[j]) / 2.0) ** 2
-        )
-        km = 2.0 * ccf.EARTH_RADIUS_KM * np.arcsin(np.sqrt(half))
+        km = haversine_km(rows.longitudes[j], rows.latitudes[j], rows.longitudes, rows.latitudes)
         since = np.abs(rows.days - rows.days[j])
         taken.append((j, (km <= SEQUENCE_KM) & (since <= SEQUENCE_DAYS)))
     for j, member in sorted(taken, key=lambda x: x[0]):

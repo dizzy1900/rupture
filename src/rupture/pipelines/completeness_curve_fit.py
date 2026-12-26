@@ -44,6 +44,7 @@ from rupture.domain.recorded_events import (
     snapped_levels,
 )
 from rupture.pipelines.recorded_event_data import RecordedRows, requires_cut
+from rupture.scoring.recorded_event.geometry import haversine_km
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
@@ -64,7 +65,6 @@ edge, so the range was widened to 2.0. The grid was therefore not chosen blind."
 
 RAW_STEP = 0.01
 RAW_TOP = 9.5
-EARTH_RADIUS_KM = 6378.1
 
 QUIET_RULES: tuple[tuple[float, float], ...] = ((4.0, 3.0), (5.5, 30.0))
 """Quiet time: no recorded M >= 4.0 in the 3 days before, and no M >= 5.5 in the 30 days before.
@@ -112,14 +112,10 @@ def raw_curve(
     out = np.full(t.size, floor)
     first = np.searchsorted(t, t, side="right")
     last = np.searchsorted(t, t + law.influence_days(m, floor), side="right")
-    lat, lon = np.radians(rows.latitudes), np.radians(rows.longitudes)
+    lat, lon = rows.latitudes, rows.longitudes
     for j in np.flatnonzero(last > first):
         s = slice(int(first[j]), int(last[j]))
-        half = (
-            np.sin((lat[s] - lat[j]) / 2.0) ** 2
-            + np.cos(lat[s]) * np.cos(lat[j]) * np.sin((lon[s] - lon[j]) / 2.0) ** 2
-        )
-        near = 2.0 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(half)) <= radius_km
+        near = haversine_km(lon[j], lat[j], lon[s], lat[s]) <= radius_km
         value = law.mc_after(m[j], t[s] - t[j])
         out[s] = np.where(near, np.maximum(out[s], value), out[s])
     return out
