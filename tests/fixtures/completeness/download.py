@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from rupture.adapters._files import require_untracked, write_whole
 from rupture.adapters._http import FetchError, fetch_bytes
 from rupture.domain import sha256_hex
 
@@ -110,6 +111,7 @@ def download(cut: Cut) -> Path:
     if cut.path.exists() and sha256_hex(cut.path.read_bytes()) == cut.sha256:
         _say(f"{cut.path} is the original cut, which cannot be downloaded again; left as it is")
         return cut.path
+    require_untracked(cut.path, cut.retrieval_path)
     _say(
         f"source:      {cut.source_url}\n"
         f"size:        about {cut.size_uncompressed_bytes / 1e6:.1f} MB to download, "
@@ -132,9 +134,8 @@ def download(cut: Cut) -> Path:
         "licence": RECORDED["licence"],
         "adapter_version": ADAPTER_VERSION,
     }
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
-    cut.path.write_bytes(packed)
-    cut.retrieval_path.write_text(json.dumps(retrieval, indent=2) + "\n", encoding="utf-8")
+    write_whole(cut.path, packed)
+    write_whole(cut.retrieval_path, (json.dumps(retrieval, indent=2) + "\n").encode("utf-8"))
     _say(comparison(cut, got.content))
     return cut.path
 

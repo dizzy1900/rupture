@@ -10,6 +10,7 @@ from typing import Annotated
 
 import typer
 
+from rupture.adapters._files import TrackedDestinationError
 from rupture.adapters.catalogs import SOURCE_IDS
 from rupture.adapters.sources.regions import (
     default_regions_root,
@@ -283,7 +284,7 @@ def download_history(
         raise typer.Exit(1)
     try:
         history_download.download(root, names[dataset], say=typer.echo)
-    except history_download.TrackedDestinationError as exc:
+    except TrackedDestinationError as exc:
         typer.echo(f"refused: {exc}", err=True)
         raise typer.Exit(1) from exc
     except FetchError as exc:
@@ -302,9 +303,6 @@ def snapshot(
     Exits 1 when any provider failed, after recording the failure in the manifest. Refuses a store
     that git would track: ComCat's responses hold regional networks' contributed solutions.
     """
-    from rupture.adapters.catalogs.history_download import (  # noqa: PLC0415
-        TrackedDestinationError,
-    )
     from rupture.pipelines.snapshot import take_snapshot  # noqa: PLC0415
 
     record = load_region(root / "data" / "regions", region)
@@ -336,7 +334,7 @@ def fetch_earthquakenpp(
     try:
         for name in enpp.DATASETS if datasets == ["all"] else datasets:
             enpp.download(enpp.dataset(name), REPO_ROOT, say=typer.echo)
-    except (enpp.EarthquakeNppError, ValueError) as exc:
+    except (enpp.EarthquakeNppError, TrackedDestinationError, ValueError) as exc:
         typer.echo(f"rupture catalog fetch-earthquakenpp: {exc}", err=True)
         raise typer.Exit(EXIT_FAIL) from exc
 

@@ -2,7 +2,7 @@
 
 **Status: proposed with [ADR-0082](adr/0082-inference-under-clustering.md), which is not accepted.
 No procedure described here has been applied to a real score.** Stage 1 of the build (§ 16) has
-started on `feat/inference-calibration`, ahead of acceptance; nothing is built on this branch.
+started ahead of acceptance and is part-way, in draft pull request 27; nothing is built on `main`.
 Written 2026-12-24 (UTC).
 
 **The problem.** Rupture judges a forecast with tests that treat earthquakes as independent.
@@ -70,8 +70,8 @@ the uncapped case are kept apart throughout, because they fail differently.
   in a quiet toy (mean 0.9 per window, variance 3.3 times the mean) it rejects the *true* model
   in 5.0 % of windows, which looks calibrated only because a discrete test at so low a count
   is conservative enough to hide the over-dispersion; in an active toy (mean 30, variance 8.5
-  times the mean) it rejects the true model in 42 %. The unmerged report
-  `reports/protocol/consistency-power.md` on `feat/connect-finished-components` gives its median
+  times the mean) it rejects the true model in 42 %. The report
+  `reports/protocol/consistency-power.md` gives its median
   power against a doubled rate as 0.106. A pass rate built from such a test carries little
   information either way.
 - **The T-test's reference distribution is not established.** Brehmer et al. find its variance
@@ -888,7 +888,7 @@ rests on a suspended interval. The successor has to deal with the following.
 
 ### 15.1 Track T5: this design and the forecaster design disagree
 
-`docs/FORECASTER_DESIGN.md` (branch `feat/forecaster-design`, not merged) plans a challenger to
+`docs/FORECASTER_DESIGN.md` plans a challenger to
 ETAS-I and drafts its registration. It does not cite ADR-0082, and the two cannot both be accepted
 as written.
 
@@ -912,12 +912,11 @@ registration is not committed before that bed has been run.
 
 ## 16. Build plan
 
-**Nothing starts until `feat/connect-finished-components` is merged to `main`.** That branch
-rewrites `src/rupture/scoring/consistency_power.py` and changes `scoring/__init__.py`,
-`commands/evaluate.py` and `docs/EVALUATION_PROTOCOL.md` § 4, and adds
-`pipelines/consistency_power.py`. This branch is then rebased on the merged `main`. To keep the
-rebase trivial, every new module below is a new file, and the edits to shared files are
-append-only and come last.
+**The merge this plan waited for is done (2026-12-25).** `feat/connect-finished-components`
+rewrote `src/rupture/scoring/consistency_power.py` and changed `scoring/__init__.py`,
+`commands/evaluate.py` and `docs/EVALUATION_PROTOCOL.md` § 4, and added
+`pipelines/consistency_power.py`. To keep later merges simple, every
+new module below is a new file, and the edits to shared files are append-only and come last.
 
 **Deviation, 2026-12-24.** Stage 1 was started before either condition was met.
 `feat/connect-finished-components` is not on `main`: the work is cut instead from `d0acc9e`, the
