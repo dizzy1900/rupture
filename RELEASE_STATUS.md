@@ -12,10 +12,12 @@ Maturity: `not started` · `scaffold` (structure, no behaviour) · `stub` (runs,
 "not implemented") · `working` (offline tests pass) · `validated` (ran on real data; the result is
 recorded, whatever it was).
 
-**Paused on 2026-12-25.** Six pieces of work are in draft pull requests 22 to 27 and are not on `main`:
-the prospective ledger, the recorded-event score, calculated ETAS counts, the batched simulator, the
-repaired Nepal and Türkiye baselines, and stage 1 of the inference calibration. None has produced a
-forecast result. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of each and what to do next.
+**Unfinished on 2026-12-25.** Four pieces of work are in draft pull requests 22, 23, 25 and 26 and are
+not on `main`: the prospective ledger, the recorded-event score, the batched simulator, and the repaired
+Nepal and Türkiye baselines. None has produced a forecast result. Two more have since landed:
+calculated ETAS counts (ADR-0077, proposed; nothing calls them, so no published number changes) and
+stage 1 of the inference calibration (below). [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
+each and what to do next.
 
 ## The re-aim (2026-09-04)
 

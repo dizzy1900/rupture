@@ -1,8 +1,9 @@
 # Inference under clustering — design
 
 **Status: proposed with [ADR-0082](adr/0082-inference-under-clustering.md), which is not accepted.
-No procedure described here has been applied to a real score.** Stage 1 of the build (§ 16) has
-started ahead of acceptance and is part-way, in draft pull request 27; nothing is built on `main`.
+No procedure described here has been applied to a real score.** Stage 1 of the build (§ 16) ran
+ahead of acceptance and finished on 2026-12-25, on SYNTHETIC catalogues: no interval method and no
+preference rule passed ([RELEASE_STATUS](../RELEASE_STATUS.md) § Inference calibration).
 Written 2026-12-24 (UTC).
 
 **The problem.** Rupture judges a forecast with tests that treat earthquakes as independent.
@@ -23,9 +24,10 @@ been shown to cover what it claims to cover.
 **What it costs.** For now Rupture has no inferential way to say that one forecast beats another,
 and at 55 windows even a correct model is not expected to earn a verdict of support (§§ 4, 11).
 
-**What to do next.** Finish stage 1. Its beds, thresholds and candidates are frozen in
-`experiments/_inference-calibration/2026-12-24-stage-1.yaml` on that branch. Where the file and this
-page differ, the file governs stage 1. Then decide the first two items of § 19 with its results.
+**What to do next.** Decide the first two items of § 19 with the results of stage 1. Its beds,
+thresholds and candidates are frozen in
+`experiments/_inference-calibration/2026-12-24-stage-1.yaml`. Where the file and this page differ,
+the file governs stage 1. Stage 2 has not run.
 
 **What to read.** §§ 0, 11 and 19 give the choices, the limits and the open questions. §§ 3 to 7
 and 12 are reference for whoever builds or checks the tests. § 16 is the build plan.
