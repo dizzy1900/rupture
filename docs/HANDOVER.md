@@ -58,11 +58,10 @@ published. Do not delete or rebuild them.
 
 None of the rest is started. Most wait for a decision in the owner's list below.
 
-- **Two sets of draft registrations** were only on the original machine and are now in
-  [experiments/_drafts](../experiments/_drafts): ETAS-I against ETAS (`etas-i-vs-etas/`, with an unfinished
-  runner) and the vintage replays after a mainshock (`vintage-replay-after-1d/`). Nothing in them is
-  registered or scored. Each lists what to fill in first. Both waited for the calculated counts, which now
-  exist. Registering one needs the owner's yes.
+- **Draft registrations that waited for calculated counts** (ETAS-I against ETAS, and vintage replays after
+  a mainshock) can now move: the counts are connected in draft 30. They are in
+  [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md).
+  Registering one needs the owner's yes.
 - **Recorded-event score (23):** settle what gate S2(a) should ask, run gates S1(c) and S1(f), then fit a
   model. Score nothing real before that.
 - **Repaired baselines (26):** design a second version of the recipe, with its own name and a declaration
