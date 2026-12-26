@@ -1,0 +1,335 @@
+{
+ "cases": {
+  "comcat-declared": {
+   "comparison": {
+    "difference_of_b": 0.0,
+    "largest_relative_difference_at_starting_parameters": 0.0,
+    "passes": true,
+    "relative_difference_of_fitted_parameters": {
+     "a": 1.2149886832180101e-06,
+     "beta": 0.0,
+     "gamma": 2.8455466227761406e-07,
+     "log10_c": 8.719260284784092e-06,
+     "log10_d": 7.5400866825781065e-06,
+     "log10_k0": 8.164741659544283e-06,
+     "log10_mu": 5.141578993672624e-07,
+     "log10_tau": 8.429981480873039e-06,
+     "omega": 8.102808557008956e-06,
+     "rho": 3.5990177226219444e-06
+    },
+    "same_counts": true
+   },
+   "pinned": {
+    "at_starting_parameters": {
+     "area": 959822.9591782552,
+     "background_events": 332.8456766507682,
+     "beta": 2.778199896108835,
+     "objective": 9016.848772187925,
+     "sum_of_rates": 186.35297360741293,
+     "sum_of_triggered": 935.389936788261,
+     "sum_xi_plus_1": 81441.08332764341,
+     "sum_zeta_plus_1": 1535.9606730329365
+    },
+    "case": "comcat-declared",
+    "counts": {
+     "largest_mc_current": 4.5,
+     "pairs": 62529,
+     "rows_at_or_above_mc_current": 1559,
+     "rows_under_raised_mc": 54,
+     "targets": 1134,
+     "training_rows": 1604
+    },
+    "curve": [
+     4.5,
+     0.75
+    ],
+    "etas_version": "3.0.0",
+    "fit": {
+     "branching_ratio": 0.7790126568197803,
+     "converged": true,
+     "iterations": 13,
+     "parameters": {
+      "a": 2.404225514785337,
+      "beta": 2.778199896108835,
+      "gamma": 1.0868398471547425,
+      "log10_c": -3.331985723780455,
+      "log10_d": -0.04313995681501812,
+      "log10_k0": -2.3814015016111116,
+      "log10_mu": -6.31794542980481,
+      "log10_tau": 2.846829889988925,
+      "omega": -0.06593310242785208,
+      "rho": 0.6290916297864335
+     }
+    },
+    "mc": 3.0
+   },
+   "released": {
+    "at_starting_parameters": {
+     "area": 959822.9591782552,
+     "background_events": 332.8456766507682,
+     "beta": 2.778199896108835,
+     "objective": 9016.848772187925,
+     "sum_of_rates": 186.35297360741293,
+     "sum_of_triggered": 935.389936788261,
+     "sum_xi_plus_1": 81441.08332764341,
+     "sum_zeta_plus_1": 1535.9606730329365
+    },
+    "case": "comcat-declared",
+    "counts": {
+     "largest_mc_current": 4.5,
+     "pairs": 62529,
+     "rows_at_or_above_mc_current": 1559,
+     "rows_under_raised_mc": 54,
+     "targets": 1134,
+     "training_rows": 1604
+    },
+    "curve": [
+     4.5,
+     0.75
+    ],
+    "etas_version": "4.1.0",
+    "fit": {
+     "branching_ratio": 0.779011832412025,
+     "converged": true,
+     "iterations": 13,
+     "parameters": {
+      "a": 2.4042225936785444,
+      "beta": 2.778199896108835,
+      "gamma": 1.0868401564200882,
+      "log10_c": -3.331989510523592,
+      "log10_d": -0.043143231445402976,
+      "log10_k0": -2.3814050475278363,
+      "log10_mu": -6.317945653100806,
+      "log10_tau": 2.8468262288790536,
+      "omega": -0.06593363667115862,
+      "rho": 0.6290893656745088
+     }
+    },
+    "mc": 3.0
+   }
+  },
+  "comcat-stress": {
+   "comparison": {
+    "difference_of_b": 0.0,
+    "largest_relative_difference_at_starting_parameters": 0.0,
+    "passes": true,
+    "relative_difference_of_fitted_parameters": {
+     "a": 6.469298935440904e-07,
+     "beta": 0.0,
+     "gamma": 2.3858714846003437e-06,
+     "log10_c": 6.331383252389244e-05,
+     "log10_d": 1.939367517045376e-05,
+     "log10_k0": 3.089601098205108e-05,
+     "log10_mu": 3.469546149825753e-06,
+     "log10_tau": 1.9204826638752337e-05,
+     "omega": 0.0010476276045248145,
+     "rho": 2.604869878908289e-06
+    },
+    "same_counts": true
+   },
+   "pinned": {
+    "at_starting_parameters": {
+     "area": 959822.9591782552,
+     "background_events": 330.04508336768924,
+     "beta": 2.815030213750653,
+     "objective": 11122.186640071337,
+     "sum_of_rates": 63.39727306048152,
+     "sum_of_triggered": 1036.7384429149358,
+     "sum_xi_plus_1": 63810.27316217939,
+     "sum_zeta_plus_1": 1513.881839539184
+    },
+    "case": "comcat-stress",
+    "counts": {
+     "largest_mc_current": 5.0,
+     "pairs": 45738,
+     "rows_at_or_above_mc_current": 1423,
+     "rows_under_raised_mc": 46,
+     "targets": 1016,
+     "training_rows": 1604
+    },
+    "curve": [
+     3.5,
+     1.0
+    ],
+    "etas_version": "3.0.0",
+    "fit": {
+     "branching_ratio": 0.7416780111515262,
+     "converged": true,
+     "iterations": 16,
+     "parameters": {
+      "a": 3.3481761110452313,
+      "beta": 2.815030213750653,
+      "gamma": 1.27237300901459,
+      "log10_c": -2.167856277491465,
+      "log10_d": 0.3960575546052311,
+      "log10_k0": -1.6516937793926287,
+      "log10_mu": -6.272284801235788,
+      "log10_tau": 2.8824826149916425,
+      "omega": 0.003080265691252651,
+      "rho": 1.1374019578367949
+     }
+    },
+    "mc": 3.0
+   },
+   "released": {
+    "at_starting_parameters": {
+     "area": 959822.9591782552,
+     "background_events": 330.04508336768924,
+     "beta": 2.815030213750653,
+     "objective": 11122.186640071337,
+     "sum_of_rates": 63.39727306048152,
+     "sum_of_triggered": 1036.7384429149358,
+     "sum_xi_plus_1": 63810.27316217939,
+     "sum_zeta_plus_1": 1513.881839539184
+    },
+    "case": "comcat-stress",
+    "counts": {
+     "largest_mc_current": 5.0,
+     "pairs": 45738,
+     "rows_at_or_above_mc_current": 1423,
+     "rows_under_raised_mc": 46,
+     "targets": 1016,
+     "training_rows": 1604
+    },
+    "curve": [
+     3.5,
+     1.0
+    ],
+    "etas_version": "4.1.0",
+    "fit": {
+     "branching_ratio": 0.7416830460876195,
+     "converged": true,
+     "iterations": 16,
+     "parameters": {
+      "a": 3.348173945010016,
+      "beta": 2.815030213750653,
+      "gamma": 1.27236997329611,
+      "log10_c": -2.1678837752100604,
+      "log10_d": 0.39606597708967023,
+      "log10_k0": -1.651680361632823,
+      "log10_mu": -6.2722863080431495,
+      "log10_tau": 2.882474274361317,
+      "omega": 0.003077038719885224,
+      "rho": 1.1374049206208952
+     }
+    },
+    "mc": 3.0
+   }
+  },
+  "synthetic": {
+   "comparison": {
+    "difference_of_b": 0.0,
+    "largest_relative_difference_at_starting_parameters": 0.0,
+    "passes": true,
+    "relative_difference_of_fitted_parameters": {
+     "a": 1.471891241111578e-06,
+     "beta": 0.0,
+     "gamma": 1.0678539275055243e-08,
+     "log10_c": 1.7127393442395444e-06,
+     "log10_d": 8.195618279582817e-07,
+     "log10_k0": 1.46958604363423e-06,
+     "log10_mu": 2.0615431362003278e-08,
+     "log10_tau": 5.494506046810343e-07,
+     "omega": 1.0449871177264924e-06,
+     "rho": 9.458749843371805e-07
+    },
+    "same_counts": true
+   },
+   "pinned": {
+    "at_starting_parameters": {
+     "area": 196643.14037858782,
+     "background_events": 625.8779345002039,
+     "beta": 2.2798443212451645,
+     "objective": 6343.386634498433,
+     "sum_of_rates": 134.35860185625768,
+     "sum_of_triggered": 848.53069566541,
+     "sum_xi_plus_1": 45959.08335403115,
+     "sum_zeta_plus_1": 1520.1529429555849
+    },
+    "case": "synthetic",
+    "counts": {
+     "largest_mc_current": 4.3,
+     "pairs": 43645,
+     "rows_at_or_above_mc_current": 1336,
+     "rows_under_raised_mc": 118,
+     "targets": 1277,
+     "training_rows": 1336
+    },
+    "curve": [
+     2.0,
+     0.75
+    ],
+    "etas_version": "3.0.0",
+    "fit": {
+     "branching_ratio": 0.5585385290817041,
+     "converged": true,
+     "iterations": 10,
+     "parameters": {
+      "a": 1.730262031379486,
+      "beta": 2.2798443212451645,
+      "gamma": 1.0611443246881465,
+      "log10_c": -1.8541172330260138,
+      "log10_d": -1.0541541830159444,
+      "log10_k0": -2.9229619697052334,
+      "log10_mu": -5.7068294108612205,
+      "log10_tau": 2.754279901386017,
+      "omega": 0.12343044935994175,
+      "rho": 0.9408956322757498
+     }
+    },
+    "mc": 3.0
+   },
+   "released": {
+    "at_starting_parameters": {
+     "area": 196643.14037858782,
+     "background_events": 625.8779345002039,
+     "beta": 2.2798443212451645,
+     "objective": 6343.386634498433,
+     "sum_of_rates": 134.35860185625768,
+     "sum_of_triggered": 848.53069566541,
+     "sum_xi_plus_1": 45959.08335403115,
+     "sum_zeta_plus_1": 1520.1529429555849
+    },
+    "case": "synthetic",
+    "counts": {
+     "largest_mc_current": 4.3,
+     "pairs": 43645,
+     "rows_at_or_above_mc_current": 1336,
+     "rows_under_raised_mc": 118,
+     "targets": 1277,
+     "training_rows": 1336
+    },
+    "curve": [
+     2.0,
+     0.75
+    ],
+    "etas_version": "4.1.0",
+    "fit": {
+     "branching_ratio": 0.5585387070323425,
+     "converged": true,
+     "iterations": 10,
+     "parameters": {
+      "a": 1.730264578137015,
+      "beta": 2.2798443212451645,
+      "gamma": 1.0611443133566751,
+      "log10_c": -1.854117976859897,
+      "log10_d": -1.054153827084911,
+      "log10_k0": -2.922962607938812,
+      "log10_mu": -5.7068294019080525,
+      "log10_tau": 2.7542796627625856,
+      "omega": 0.12343057834317127,
+      "rho": 0.9408965222453913
+     }
+    },
+    "mc": 3.0
+   }
+  }
+ },
+ "passes": true,
+ "pinned_commit": "097f08b69a4f06f9c38d14799dedfbd4543144e3",
+ "rule": {
+  "b": 0.01,
+  "relative": 0.01
+ },
+ "what": "Variable-completeness inversion under the pinned etas commit and a release"
+}

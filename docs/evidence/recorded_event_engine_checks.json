@@ -1,0 +1,694 @@
+{
+  "generator": "rupture.scoring.recorded_event.synthetic.default_setup",
+  "hard_thinning_true_parameters": {
+    "E0_compensator_over_count": {
+      "largest_replicate_share": 0.043515412107547564,
+      "standard_error": 0.003336320524995006,
+      "value": 0.963427965551419
+    },
+    "E1_compensator_over_count": {
+      "largest_replicate_share": 0.07302735307110003,
+      "standard_error": 0.0031752487053369797,
+      "value": 0.99664894723633
+    },
+    "E1_over_E0": {
+      "gain_per_event": {
+        "interval_95": [
+          -0.0048205193569647135,
+          -0.0029938862511814297
+        ],
+        "largest_replicate_share": 0.08110966138407194,
+        "standard_error": 0.0004715479220105342,
+        "value": -0.003895308183481139
+      },
+      "share_of_catalogues_ahead": 0.24,
+      "temporal_gain_per_event": {
+        "interval_95": [
+          -0.000637297105961185,
+          0.0005232883893697684
+        ],
+        "largest_replicate_share": 0.1748460628442911,
+        "standard_error": 0.0002923452292815673,
+        "value": -3.996035525121972e-05
+      }
+    },
+    "design_s2a_E1": {
+      "beats_E0_with_interval_excluding_zero": false,
+      "minimum": 0.5,
+      "passed": false,
+      "scope": "true parameters, SYNTHETIC; the design states this gate for fitted models, which this module does not fit",
+      "share_of_E0_loss_recovered": {
+        "interval_95": [
+          -0.05458968753138143,
+          -0.03161636722895494
+        ],
+        "largest_replicate_share": 0.08998398101000796,
+        "standard_error": 0.005847584922478928,
+        "value": -0.04247439961884817
+      }
+    },
+    "largest_weight": 18.432559072061228,
+    "pc_1_all_source_over_E0": {
+      "gain_per_event": {
+        "interval_95": [
+          0.08029535683943843,
+          0.10416862962161513
+        ],
+        "largest_replicate_share": 0.1459105377743522,
+        "standard_error": 0.006163401624702208,
+        "value": 0.0917095525407399
+      },
+      "minimum_gain": 0.03,
+      "passed": true,
+      "share_of_catalogues_ahead": 0.99,
+      "temporal_gain_per_event": {
+        "interval_95": [
+          0.006331149955609607,
+          0.008792468819461479
+        ],
+        "largest_replicate_share": 0.17401181561973933,
+        "standard_error": 0.0006258594719474715,
+        "value": 0.007482448042917619
+      }
+    },
+    "pc_2_known_size": {
+      "expected_gain_per_event": 0.020298663637527373,
+      "measured_gain_per_event": {
+        "largest_replicate_share": 0.07746850586484941,
+        "standard_error": 0.0011295345145483735,
+        "value": 0.01940272877945333
+      },
+      "passed": true,
+      "relative_difference": -0.04413762768193641,
+      "scale_in_raised_steps": 0.5,
+      "z": -0.7931894479844812
+    },
+    "share_of_events_missed": 0.15378999492127987,
+    "share_of_targets_in_raised_steps": 0.10380171799392325,
+    "stage_s1e_fitted_E1_held_out_compensator_over_count": {
+      "largest_replicate_share": 0.10460074936870276,
+      "passed": false,
+      "standard_error": 0.007515571084942344,
+      "tolerance": 0.005,
+      "value": 1.0119154396974066,
+      "z": 1.5854337032723327
+    },
+    "stage_s1e_fitted_E1_held_out_time_rescaling": {
+      "catalogues": 200,
+      "passed": true,
+      "range": [
+        0.02,
+        0.09
+      ],
+      "rejection_share": 0.035
+    },
+    "stage_s1e_fitted_values": {
+      "eta": {
+        "mean": 0.3151059099100956,
+        "standard_deviation": 0.34009933967789985
+      },
+      "k0_scale": {
+        "mean": 1.039944269379866,
+        "standard_deviation": 0.07856737009931633
+      },
+      "mu_scale": {
+        "mean": 1.0204486039020848,
+        "standard_deviation": 0.07291977137446386
+      }
+    },
+    "targets": 106636,
+    "test_17_all_source_compensator_over_count": {
+      "largest_replicate_share": 0.047223098593398766,
+      "passed": true,
+      "standard_error": 0.0030981709613814986,
+      "tolerance": 0.01,
+      "value": 1.0022145751267968,
+      "z": 0.7148008145455264
+    },
+    "test_17_all_source_time_rescaling": {
+      "catalogues": 200,
+      "passed": true,
+      "range": [
+        0.02,
+        0.09
+      ],
+      "rejection_share": 0.055
+    },
+    "weight_controls": {
+      "E1-eta-0.25": {
+        "over_E0": {
+          "gain_per_event": {
+            "interval_95": [
+              0.00067278142390603,
+              0.0011101642227588971
+            ],
+            "largest_replicate_share": 0.10500038201941782,
+            "standard_error": 0.00011277816218600989,
+            "value": 0.0008879651117767282
+          },
+          "share_of_catalogues_ahead": 0.725,
+          "temporal_gain_per_event": {
+            "interval_95": [
+              0.0005065888004543663,
+              0.0007877294814822468
+            ],
+            "largest_replicate_share": 0.11913856142745677,
+            "standard_error": 7.138569794608231e-05,
+            "value": 0.0006418399902878891
+          }
+        },
+        "over_E1": {
+          "gain_per_event": {
+            "interval_95": [
+              0.0039891703694389805,
+              0.005611285307425471
+            ],
+            "largest_replicate_share": 0.105586796741573,
+            "standard_error": 0.0004116737873057224,
+            "value": 0.004783273295257867
+          },
+          "share_of_catalogues_ahead": 0.85,
+          "temporal_gain_per_event": {
+            "interval_95": [
+              0.00023327577406476605,
+              0.0011513732571687796
+            ],
+            "largest_replicate_share": 0.22394912842386347,
+            "standard_error": 0.000238369648999465,
+            "value": 0.0006818003455391089
+          }
+        }
+      },
+      "E1-eta-0.5": {
+        "over_E0": {
+          "gain_per_event": {
+            "interval_95": [
+              0.000448574999286418,
+              0.001266679594564019
+            ],
+            "largest_replicate_share": 0.08439535382036797,
+            "standard_error": 0.00020966918667879498,
+            "value": 0.0008547764109303303
+          },
+          "share_of_catalogues_ahead": 0.585,
+          "temporal_gain_per_event": {
+            "interval_95": [
+              0.0007394011892436175,
+              0.0012875511194745328
+            ],
+            "largest_replicate_share": 0.10374257584283962,
+            "standard_error": 0.00013899331907628147,
+            "value": 0.001009731623750478
+          }
+        },
+        "over_E1": {
+          "gain_per_event": {
+            "interval_95": [
+              0.0041156014859450125,
+              0.005444603266211953
+            ],
+            "largest_replicate_share": 0.13442161313862558,
+            "standard_error": 0.0003415127918187754,
+            "value": 0.00475008459441147
+          },
+          "share_of_catalogues_ahead": 0.91,
+          "temporal_gain_per_event": {
+            "interval_95": [
+              0.0006964487440549338,
+              0.0014252600417332748
+            ],
+            "largest_replicate_share": 0.2797362065750504,
+            "standard_error": 0.00018451743699280564,
+            "value": 0.0010496919790016978
+          }
+        }
+      },
+      "E1-eta-0.75": {
+        "over_E0": {
+          "gain_per_event": {
+            "interval_95": [
+              -0.0011283347812266493,
+              7.965138456186612e-05
+            ],
+            "largest_replicate_share": 0.05268156269297274,
+            "standard_error": 0.0003080904107637318,
+            "value": -0.0005269942140994947
+          },
+          "share_of_catalogues_ahead": 0.43,
+          "temporal_gain_per_event": {
+            "interval_95": [
+              0.0004947969234380093,
+              0.0013074034508429673
+            ],
+            "largest_replicate_share": 0.07924736933081612,
+            "standard_error": 0.00020533776828714076,
+            "value": 0.0008985352366569038
+          }
+        },
+        "over_E1": {
+          "gain_per_event": {
+            "interval_95": [
+              0.0029456029363494817,
+              0.0038360399547596818
+            ],
+            "largest_replicate_share": 0.16866917944522833,
+            "standard_error": 0.00022408779318597755,
+            "value": 0.003368313969381644
+          },
+          "share_of_catalogues_ahead": 0.94,
+          "temporal_gain_per_event": {
+            "interval_95": [
+              0.0007312967470029394,
+              0.0011773215180744447
+            ],
+            "largest_replicate_share": 0.3346320206221966,
+            "standard_error": 0.00011690567885096023,
+            "value": 0.0009384955919081233
+          }
+        }
+      },
+      "E1-inverse": {
+        "over_E0": {
+          "gain_per_event": {
+            "interval_95": [
+              -0.009382736496790165,
+              -0.007072140222076784
+            ],
+            "largest_replicate_share": 0.1467887550237559,
+            "standard_error": 0.0005935419669179144,
+            "value": -0.008178275470204825
+          },
+          "share_of_catalogues_ahead": 0.085,
+          "temporal_gain_per_event": {
+            "interval_95": [
+              -0.004109841355652735,
+              -0.0029179862929895
+            ],
+            "largest_replicate_share": 0.14707937168732252,
+            "standard_error": 0.00029469850623866685,
+            "value": -0.0034775707303916293
+          }
+        },
+        "over_E1": {
+          "gain_per_event": {
+            "interval_95": [
+              -0.0060277632464531255,
+              -0.0025993511894844955
+            ],
+            "largest_replicate_share": 0.10834983514680373,
+            "standard_error": 0.0008757768961005685,
+            "value": -0.004282967286723688
+          },
+          "share_of_catalogues_ahead": 0.35,
+          "temporal_gain_per_event": {
+            "interval_95": [
+              -0.004523272562969747,
+              -0.0024243261087722617
+            ],
+            "largest_replicate_share": 0.10436730330505424,
+            "standard_error": 0.0005364869079419718,
+            "value": -0.0034376103751404103
+          }
+        }
+      },
+      "E1-shuffled": {
+        "over_E0": {
+          "gain_per_event": {
+            "interval_95": [
+              -0.007110704489736189,
+              -0.005376481775003697
+            ],
+            "largest_replicate_share": 0.08438399593159031,
+            "standard_error": 0.000436992984816162,
+            "value": -0.006210448220862767
+          },
+          "share_of_catalogues_ahead": 0.1,
+          "temporal_gain_per_event": {
+            "interval_95": [
+              -0.0026253981278888724,
+              -0.0017403820633427282
+            ],
+            "largest_replicate_share": 0.0678591151526723,
+            "standard_error": 0.0002280979052772236,
+            "value": -0.002176661292388633
+          }
+        },
+        "over_E1": {
+          "gain_per_event": {
+            "interval_95": [
+              -0.003426202321625268,
+              -0.001231804010414638
+            ],
+            "largest_replicate_share": 0.05237077470872966,
+            "standard_error": 0.000567709903850978,
+            "value": -0.0023151400373816276
+          },
+          "share_of_catalogues_ahead": 0.36,
+          "temporal_gain_per_event": {
+            "interval_95": [
+              -0.0029277859407052533,
+              -0.0013629813871230746
+            ],
+            "largest_replicate_share": 0.09343455166194646,
+            "standard_error": 0.000390723703282611,
+            "value": -0.0021367009371374133
+          }
+        }
+      }
+    }
+  },
+  "label": "SYNTHETIC",
+  "no_thinning_true_parameters": {
+    "E0_time_rescaling": {
+      "catalogues": 200,
+      "passed": true,
+      "range": [
+        0.02,
+        0.09
+      ],
+      "rejection_share": 0.09
+    },
+    "targets": 107837,
+    "test_18_E0_compensator_over_count": {
+      "largest_replicate_share": 0.05485183215905466,
+      "passed": true,
+      "standard_error": 0.003151442686617356,
+      "tolerance": 0.01,
+      "value": 1.0016607050155777,
+      "z": 0.5269665929924402
+    },
+    "test_18_E1_over_E0": {
+      "gain_per_event": {
+        "interval_95": [
+          -0.0946709418970734,
+          -0.07498193125353637
+        ],
+        "largest_replicate_share": 0.05883764442774073,
+        "standard_error": 0.004960876678527127,
+        "value": -0.08439621271404699
+      },
+      "passed": true,
+      "share_of_catalogues_ahead": 0.0,
+      "temporal_gain_per_event": {
+        "interval_95": [
+          -0.0069056386284085634,
+          -0.005091044343383467
+        ],
+        "largest_replicate_share": 0.08568170155655294,
+        "standard_error": 0.00046089600437022806,
+        "value": -0.0059668408045879095
+      }
+    }
+  },
+  "note": "Every number here comes from simulated catalogues with declared parameters, scored at those parameters unless a fit is named. Nothing is an observation.",
+  "numerical_checks": {
+    "kernel-mass": {
+      "absolute_error_threshold": 1e-06,
+      "doubling_threshold": 1e-08,
+      "label": "SYNTHETIC",
+      "largest_absolute_error": 1.988590081491992e-08,
+      "largest_absolute_error_near_boundary": 1.988590081491992e-08,
+      "n_sources": 200,
+      "n_within_5_km_of_the_boundary": 50,
+      "passed": true,
+      "relative_move_of_summed_offspring_on_doubling": 9.358624986077757e-12,
+      "smallest_boundary_distance_km": 0.3978536477286311,
+      "smallest_mass": 0.5946109762768425
+    },
+    "leakage": {
+      "catalogues": 4,
+      "compared_compensators": 66342,
+      "compared_levels": 29768,
+      "compared_rates": 66342,
+      "compensator": 0,
+      "generator_levels_equal_domain_levels": true,
+      "instants": 200,
+      "label": "SYNTHETIC",
+      "level": 0,
+      "models": [
+        "E0",
+        "E1",
+        "E1s"
+      ],
+      "passed": true,
+      "rate": 0,
+      "rows": 1029,
+      "temporal_rate": 0,
+      "thinning": 0
+    },
+    "refinement": {
+      "catalogues": 5,
+      "label": "SYNTHETIC",
+      "largest_move_nats_per_event": {
+        "E0": 0.0,
+        "E1": 1.8791212846548105e-15,
+        "E1s": 0.0
+      },
+      "passed": true,
+      "threshold": 1e-06
+    }
+  },
+  "replicates": {
+    "bias": 2000,
+    "hard": 200,
+    "none": 200,
+    "soft": 200
+  },
+  "seed": 20261227,
+  "soft_thinning_true_parameters": {
+    "E0_compensator_over_count": {
+      "largest_replicate_share": 0.04265761988351736,
+      "standard_error": 0.00287908891925145,
+      "value": 0.98047350536187
+    },
+    "E1_compensator_over_count": {
+      "largest_replicate_share": 0.05233406208297339,
+      "standard_error": 0.002802555820075073,
+      "value": 0.9926748333423865
+    },
+    "E1_over_E0": {
+      "gain_per_event": {
+        "interval_95": [
+          -0.07320360860772632,
+          -0.05387954574763387
+        ],
+        "largest_replicate_share": 0.1322912140751886,
+        "standard_error": 0.005007804602683053,
+        "value": -0.06316534670825698
+      },
+      "share_of_catalogues_ahead": 0.03,
+      "temporal_gain_per_event": {
+        "interval_95": [
+          -0.0059346718061554634,
+          -0.003930746040811383
+        ],
+        "largest_replicate_share": 0.12254802378497996,
+        "standard_error": 0.0005083213916418872,
+        "value": -0.004904643172566152
+      }
+    },
+    "E1_over_in-domain-unit": {
+      "gain_per_event": {
+        "interval_95": [
+          -0.006318569488920021,
+          -0.003745053875734634
+        ],
+        "largest_replicate_share": 0.2071822323051593,
+        "standard_error": 0.0006551410164809905,
+        "value": -0.00496559101631395
+      },
+      "share_of_catalogues_ahead": 0.27,
+      "temporal_gain_per_event": {
+        "interval_95": [
+          -0.0010023324323936943,
+          0.00035529747835556986
+        ],
+        "largest_replicate_share": 0.1608326721898236,
+        "standard_error": 0.00034599332772574065,
+        "value": -0.00031040861780342845
+      }
+    },
+    "E1s_compensator_over_count": {
+      "largest_replicate_share": 0.041555170433784754,
+      "standard_error": 0.002871343687370369,
+      "value": 0.9970106752547442
+    },
+    "E1s_over_E0": {
+      "gain_per_event": {
+        "interval_95": [
+          -0.00405923337501204,
+          -0.0018677545335565374
+        ],
+        "largest_replicate_share": 0.6795376930136302,
+        "standard_error": 0.0005669946251556458,
+        "value": -0.0028131956610714564
+      },
+      "share_of_catalogues_ahead": 0.295,
+      "temporal_gain_per_event": {
+        "interval_95": [
+          -0.000830164488104912,
+          -0.00010328227275758173
+        ],
+        "largest_replicate_share": 0.29542962659641475,
+        "standard_error": 0.00018696691441933333,
+        "value": -0.00044832357341909604
+      }
+    },
+    "E1s_over_E1": {
+      "gain_per_event": {
+        "interval_95": [
+          0.050938201895331846,
+          0.0705057115042186
+        ],
+        "largest_replicate_share": 0.13648861350176664,
+        "standard_error": 0.004976434527926281,
+        "value": 0.060352151047185526
+      },
+      "share_of_catalogues_ahead": 0.95,
+      "temporal_gain_per_event": {
+        "interval_95": [
+          0.0035697561243333963,
+          0.005438749021840493
+        ],
+        "largest_replicate_share": 0.12545248334893874,
+        "standard_error": 0.0004790362228042476,
+        "value": 0.004456319599147054
+      }
+    },
+    "E1s_weighted_recorded_productivity_over_complete": {
+      "largest_replicate_share": 0.5198782309336294,
+      "standard_error": 0.005714912762186443,
+      "value": 1.0073624412556874
+    },
+    "all-source_over_E0": {
+      "gain_per_event": {
+        "interval_95": [
+          0.021859489675274235,
+          0.02990660358604974
+        ],
+        "largest_replicate_share": 0.18799209644033035,
+        "standard_error": 0.002026332587457382,
+        "value": 0.02565485341819564
+      },
+      "share_of_catalogues_ahead": 0.92,
+      "temporal_gain_per_event": {
+        "interval_95": [
+          0.00120689499289492,
+          0.0021693182203315242
+        ],
+        "largest_replicate_share": 0.160554019972353,
+        "standard_error": 0.0002430471143884786,
+        "value": 0.001663851494815704
+      }
+    },
+    "all-source_over_E1s": {
+      "gain_per_event": {
+        "interval_95": [
+          0.024568083117628238,
+          0.03269835050285295
+        ],
+        "largest_replicate_share": 0.15280768304011857,
+        "standard_error": 0.0021139934443416843,
+        "value": 0.0284680490792671
+      },
+      "share_of_catalogues_ahead": 0.96,
+      "temporal_gain_per_event": {
+        "interval_95": [
+          0.0016218821772080324,
+          0.00263817152066177
+        ],
+        "largest_replicate_share": 0.17069738156148362,
+        "standard_error": 0.00026197143233877107,
+        "value": 0.0021121750682347997
+      }
+    },
+    "all_source_compensator_over_count": {
+      "largest_replicate_share": 0.0396424933661873,
+      "standard_error": 0.002831441874299159,
+      "value": 0.9973116153829972
+    },
+    "all_source_time_rescaling": {
+      "catalogues": 200,
+      "passed": true,
+      "range": [
+        0.02,
+        0.09
+      ],
+      "rejection_share": 0.045
+    },
+    "design_s2a_E1": {
+      "beats_E0_with_interval_excluding_zero": false,
+      "minimum": 0.5,
+      "passed": false,
+      "scope": "true parameters, SYNTHETIC; the design states this gate for fitted models, which this module does not fit",
+      "share_of_E0_loss_recovered": {
+        "interval_95": [
+          -2.835581199220676,
+          -2.1382970136784847
+        ],
+        "largest_replicate_share": 0.14791205865876814,
+        "standard_error": 0.17918077288140705,
+        "value": -2.4621207410001067
+      }
+    },
+    "design_s2a_E1s": {
+      "beats_E0_with_interval_excluding_zero": false,
+      "minimum": 0.5,
+      "passed": false,
+      "scope": "true parameters, SYNTHETIC; the design states this gate for fitted models, which this module does not fit",
+      "share_of_E0_loss_recovered": {
+        "interval_95": [
+          -0.16389419266295743,
+          -0.07125899512763836
+        ],
+        "largest_replicate_share": 0.5838864754154286,
+        "standard_error": 0.023591416123679952,
+        "value": -0.1096554954033066
+      }
+    },
+    "in-domain-unit_over_E0": {
+      "gain_per_event": {
+        "interval_95": [
+          -0.06826618067073408,
+          -0.0492340975806831
+        ],
+        "largest_replicate_share": 0.1511372278098956,
+        "standard_error": 0.0048640413465182815,
+        "value": -0.05819975569194302
+      },
+      "share_of_catalogues_ahead": 0.05,
+      "temporal_gain_per_event": {
+        "interval_95": [
+          -0.005555751632600943,
+          -0.0037270186831145206
+        ],
+        "largest_replicate_share": 0.19326854247718175,
+        "standard_error": 0.0004744693412159452,
+        "value": -0.004594234554762722
+      }
+    },
+    "recorded_rows_below_curve_per_target": 0.07879862878989789,
+    "share_of_events_missed": 0.07771422285777141,
+    "sigma": 0.2,
+    "targets": 108809
+  },
+  "test_19_plug_in_bias": {
+    "E1_compensator_over_all_source_compensator": {
+      "largest_replicate_share": 0.02017933308485498,
+      "standard_error": 0.00024008664068251518,
+      "value": 0.9938832596434647
+    },
+    "E1_compensator_over_count": {
+      "largest_replicate_share": 0.005519075284200941,
+      "standard_error": 0.0009602487345189988,
+      "value": 0.9955945342128794
+    },
+    "all_source_compensator_over_count": {
+      "largest_replicate_share": 0.005467326221947434,
+      "standard_error": 0.0009637517418859035,
+      "value": 1.0017218064121822
+    },
+    "passed": true,
+    "tolerance": 0.02
+  }
+}

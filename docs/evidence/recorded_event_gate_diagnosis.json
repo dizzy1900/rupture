@@ -1,0 +1,486 @@
+{
+  "adr_0079_beyond": {
+    "bands": {
+      "bins 0 to 9": {
+        "difference_over_truth": 4.9776246739468774e-05,
+        "exact_standard_error": 6.948603721774495e-05,
+        "expected_over_truth": -0.14434962987664118,
+        "observed_over_truth": -0.14429985362990172,
+        "sample_standard_error": 7.081127934708034e-05,
+        "z": 0.7029423447568474
+      },
+      "bins 10 to 19": {
+        "difference_over_truth": -0.0001928733875279629,
+        "exact_standard_error": 0.0003356204517984374,
+        "expected_over_truth": -0.1291563282106866,
+        "observed_over_truth": -0.12934920159821456,
+        "sample_standard_error": 0.00034239048885378913,
+        "z": -0.5633140925544972
+      },
+      "bins 20 to 29": {
+        "difference_over_truth": -0.003055723020021847,
+        "exact_standard_error": 0.001089835544668085,
+        "expected_over_truth": -0.013962148145631072,
+        "observed_over_truth": -0.01701787116565292,
+        "sample_standard_error": 0.0010989363808022576,
+        "z": -2.7806186722029116
+      },
+      "bins 30 to 44": {
+        "difference_over_truth": -0.028499672931510452,
+        "exact_standard_error": 0.01842793730090671,
+        "expected_over_truth": 0.2874681062329588,
+        "observed_over_truth": 0.2589684333014483,
+        "sample_standard_error": 0.01139712507753289,
+        "z": -1.5465470967338368
+      }
+    },
+    "biased": false,
+    "catalogues": 20000,
+    "ratio": 0.9683015069076791,
+    "standard_error": 0.018464573010229298,
+    "total": {
+      "difference_over_truth": -0.03169849309232086,
+      "exact_standard_error": 0.018464573010229298,
+      "sample_standard_error": 0.011383196705484254,
+      "z": -1.7167195295964885
+    },
+    "verdict": "unresolved"
+  },
+  "adr_0079_beyond_fresh": {
+    "bands": {
+      "bins 0 to 9": {
+        "difference_over_truth": 6.657767031409522e-05,
+        "exact_standard_error": 6.731381228155495e-05,
+        "expected_over_truth": -0.14117317466724175,
+        "observed_over_truth": -0.14110659699692762,
+        "sample_standard_error": 6.941827341475785e-05,
+        "z": 0.9590798940836414
+      },
+      "bins 10 to 19": {
+        "difference_over_truth": -0.00017675841457121406,
+        "exact_standard_error": 0.00032535702673143615,
+        "expected_over_truth": -0.12670734643773923,
+        "observed_over_truth": -0.12688410485231044,
+        "sample_standard_error": 0.0003162839596606344,
+        "z": -0.5432752332013353
+      },
+      "bins 20 to 29": {
+        "difference_over_truth": -0.0004405176486427319,
+        "exact_standard_error": 0.0010575329480309583,
+        "expected_over_truth": -0.014637163036827529,
+        "observed_over_truth": -0.015077680685470258,
+        "sample_standard_error": 0.001072328003232114,
+        "z": -0.4108049471010395
+      },
+      "bins 30 to 44": {
+        "difference_over_truth": -0.003062970791765817,
+        "exact_standard_error": 0.01769982733487332,
+        "expected_over_truth": 0.2825176841418084,
+        "observed_over_truth": 0.2794547133500426,
+        "sample_standard_error": 0.015624209930797687,
+        "z": -0.17305088540219585
+      }
+    },
+    "biased": false,
+    "catalogues": 20000,
+    "ratio": 0.9963863308153342,
+    "standard_error": 0.01773573406732209,
+    "total": {
+      "difference_over_truth": -0.0036136691846657405,
+      "exact_standard_error": 0.01773573406732209,
+      "sample_standard_error": 0.015619646648134358,
+      "z": -0.20375075375785487
+    },
+    "verdict": "unresolved"
+  },
+  "adr_0079_both_sets_pooled_not_declared": {
+    "bands": {
+      "bins 0 to 9": {
+        "difference_over_truth": 5.833866769593418e-05,
+        "exact_standard_error": 4.835154191196412e-05,
+        "expected_over_truth": -0.14273082974750748,
+        "observed_over_truth": -0.14267249107981153,
+        "sample_standard_error": 4.95707082803222e-05,
+        "z": 1.176877832086425
+      },
+      "bins 10 to 19": {
+        "difference_over_truth": -0.00018466079878244002,
+        "exact_standard_error": 0.00023362259773346966,
+        "expected_over_truth": -0.12790826653534415,
+        "observed_over_truth": -0.12809292733412658,
+        "sample_standard_error": 0.0002327444226660091,
+        "z": -0.7904235316872552
+      },
+      "bins 20 to 29": {
+        "difference_over_truth": -0.0017229496881730714,
+        "exact_standard_error": 0.0007589962884342525,
+        "expected_over_truth": -0.014306152427448914,
+        "observed_over_truth": -0.016029102115621988,
+        "sample_standard_error": 0.0007675124182921877,
+        "z": -2.244849265119192
+      },
+      "bins 30 to 44": {
+        "difference_over_truth": -0.015536500465955814,
+        "exact_standard_error": 0.01276814359936817,
+        "expected_over_truth": 0.28494524871030047,
+        "observed_over_truth": 0.26940874824434463,
+        "sample_standard_error": 0.009728210712370733,
+        "z": -1.2168174915204302
+      }
+    },
+    "biased": false,
+    "catalogues": 40000,
+    "ratio": 0.9826142277147846,
+    "standard_error": 0.01279378604307527,
+    "total": {
+      "difference_over_truth": -0.017385772285215463,
+      "exact_standard_error": 0.01279378604307527,
+      "sample_standard_error": 0.009722427662431294,
+      "z": -1.3589231699419921
+    },
+    "verdict": "unresolved"
+  },
+  "declared_before_the_runs": {
+    "beyond": "The 20,000 catalogues of ADR-0079's run (its seed) and 20,000 fresh ones (seed 20261231). The fresh ones alone are judged by ADR-0079's unchanged rule, and their standard error is the larger of the sample's and the exact one. A bias is reported if either set lies further than 3 of those standard errors from 1, in total or in any magnitude band.",
+    "ceiling": "Catalogues 0-59 of the check's own 'hard' arm (seed 20261227), so nothing is redrawn. Two others, 1000 and 1001, were used to debug the filter and are not counted. The gate cannot be met by any forecaster restricted to recorded rows, on this process, if the upper end of the 95 % interval of the best forecaster's recovered share is below 0.5, both with all the particles and after adding the difference that quadrupling them made. E1's shortfall is put down to its weights if mean-field scores above E1 with an interval excluding zero.",
+    "ceiling-upper": "ADDED AFTER the ceiling run was seen, and because of it: that run put the best forecaster below plain ETAS, which the best forecaster cannot be on average, so its estimate is biased low by more than the comparison with a quarter of the particles shows and its rule cannot decide. This run estimates the same quantity from above, on the same catalogues 0-59, with 800 particles of which one holds the events really missed. Debugged on catalogues 1000 to 1003, not counted, where it recovered between a fifth and two fifths. The gate is out of reach of every forecaster restricted to recorded rows, on this process, if the upper end of the 95 % interval of this share is below 0.5. Otherwise the question is reported as open. It is run once.",
+    "held-out": "4,000 fresh catalogues of the check's size (seed 20261231) decide S1(e) under its unchanged thresholds: within 0.005 of 1 and within 3 standard errors. Whatever it gives is reported, and no further catalogues are drawn. 500 fresh catalogues with 4 times the fitted span are the comparison. An excess is put down to fitting on few events if the all-source model shows one of more than 3 standard errors too and E1's falls by more than 3 standard errors of the difference when the fitted span is 4 times as long."
+  },
+  "label": "SYNTHETIC: simulated catalogues with declared parameters; no observation enters",
+  "s1e_held_out": {
+    "check_size": {
+      "catalogues": 4000,
+      "fitted_values": {
+        "E1-fitted-k0": {
+          "mean": 1.0439054049803262,
+          "standard_deviation": 0.07785918295581717
+        },
+        "E1-fitted-mu": {
+          "mean": 1.0164413005576718,
+          "standard_deviation": 0.0787858656280123
+        },
+        "all-source-fitted-k0": {
+          "mean": 0.9973483850794771,
+          "standard_deviation": 0.06790442090844404
+        },
+        "all-source-fitted-mu": {
+          "mean": 1.0007639579500778,
+          "standard_deviation": 0.07012774981575227
+        },
+        "eta": {
+          "mean": 0.34106794038237126,
+          "standard_deviation": 0.3357336186284675
+        }
+      },
+      "interval_95_of_E1_fitted": {
+        "over_count": [
+          0.994358833724113,
+          1.0013026693244662
+        ],
+        "over_true_compensator": [
+          0.9969076810483504,
+          1.000368734582417
+        ]
+      },
+      "mean_fitted_targets": 431.72375,
+      "over_count": {
+        "E1-fitted": {
+          "largest_replicate_share": 0.003254689125998465,
+          "standard_error": 0.0017452314011657559,
+          "value": 0.997832339837165
+        },
+        "E1-scales-only": {
+          "largest_replicate_share": 0.0036300162916504783,
+          "standard_error": 0.0017034442622839924,
+          "value": 0.9988209959700572
+        },
+        "E1-unfitted": {
+          "largest_replicate_share": 0.003448980980150056,
+          "standard_error": 0.001510099462957552,
+          "value": 0.9934467821646253
+        },
+        "all-source-fitted": {
+          "largest_replicate_share": 0.003824090034169752,
+          "standard_error": 0.0016928470748527426,
+          "value": 0.9985179821179881
+        },
+        "true": {
+          "largest_replicate_share": 0.0038752320501849683,
+          "standard_error": 0.001518174105981649,
+          "value": 0.9991894314557611
+        }
+      },
+      "over_true_compensator": {
+        "E1-fitted": {
+          "largest_replicate_share": 0.004537676309106627,
+          "standard_error": 0.0008760443115178182,
+          "value": 0.9986418074732647
+        },
+        "E1-scales-only": {
+          "largest_replicate_share": 0.006483392846112849,
+          "standard_error": 0.0008548360607961152,
+          "value": 0.9996312656298144
+        },
+        "E1-unfitted": {
+          "largest_replicate_share": 0.03491033312901598,
+          "standard_error": 0.000368799478896958,
+          "value": 0.9942526921218843
+        },
+        "all-source-fitted": {
+          "largest_replicate_share": 0.0043991529422238995,
+          "standard_error": 0.0007702896582013985,
+          "value": 0.9993280059650004
+        }
+      }
+    },
+    "excess_put_down_to_fitting_on_few_events": {
+      "all_source_excess": -0.0006719940349996234,
+      "all_source_standard_error": 0.0007702896582013985,
+      "established": false,
+      "fall_with_four_times_the_span": -0.0021645830372450936,
+      "standard_error": 0.0018405335777226162
+    },
+    "four_times_the_fitted_span": {
+      "catalogues": 500,
+      "fitted_values": {
+        "E1-fitted-k0": {
+          "mean": 1.0525617636040452,
+          "standard_deviation": 0.03691647905719613
+        },
+        "E1-fitted-mu": {
+          "mean": 1.016620164982421,
+          "standard_deviation": 0.036063692849982676
+        },
+        "all-source-fitted-k0": {
+          "mean": 1.0017357491361312,
+          "standard_deviation": 0.032150373915519274
+        },
+        "all-source-fitted-mu": {
+          "mean": 1.001052184951457,
+          "standard_deviation": 0.03410685132651353
+        },
+        "eta": {
+          "mean": 0.29669060915900825,
+          "standard_deviation": 0.1974549790233063
+        }
+      },
+      "interval_95_of_E1_fitted": {
+        "over_count": [
+          0.9914180230569857,
+          1.008566389770438
+        ],
+        "over_true_compensator": [
+          0.9976945112529523,
+          1.003925563380453
+        ]
+      },
+      "mean_fitted_targets": 1748.066,
+      "over_count": {
+        "E1-fitted": {
+          "largest_replicate_share": 0.033192441521139086,
+          "standard_error": 0.004455197059075525,
+          "value": 0.9997959422015326
+        },
+        "E1-scales-only": {
+          "largest_replicate_share": 0.026639672866356597,
+          "standard_error": 0.004357469660307685,
+          "value": 1.0004023939120141
+        },
+        "E1-unfitted": {
+          "largest_replicate_share": 0.027392351522839403,
+          "standard_error": 0.004157819747993817,
+          "value": 0.993057384018056
+        },
+        "all-source-fitted": {
+          "largest_replicate_share": 0.039940857225324776,
+          "standard_error": 0.004276323895462792,
+          "value": 1.0003909836577216
+        },
+        "true": {
+          "largest_replicate_share": 0.04204308022445803,
+          "standard_error": 0.004120984855588367,
+          "value": 0.99899036585042
+        }
+      },
+      "over_true_compensator": {
+        "E1-fitted": {
+          "largest_replicate_share": 0.028326827056240428,
+          "standard_error": 0.0016186754507873668,
+          "value": 1.0008063905105098
+        },
+        "E1-scales-only": {
+          "largest_replicate_share": 0.0821311131988277,
+          "standard_error": 0.0015200982964826686,
+          "value": 1.0014134551341665
+        },
+        "E1-unfitted": {
+          "largest_replicate_share": 0.18318966675652104,
+          "standard_error": 0.001106580055439945,
+          "value": 0.9940610219726058
+        },
+        "all-source-fitted": {
+          "largest_replicate_share": 0.017340402565908214,
+          "standard_error": 0.001040471359187271,
+          "value": 1.0014020333480487
+        }
+      }
+    },
+    "gate_s1e_repeated": {
+      "largest_replicate_share": 0.003254689125998465,
+      "passed": true,
+      "standard_error": 0.0017452314011657559,
+      "tolerance": 0.005,
+      "value": 0.997832339837165,
+      "z": -1.2420474221281255
+    }
+  },
+  "s2a_ceiling": {
+    "E1_shortfall_put_down_to_its_weights": false,
+    "best_forecaster_estimate_usable": false,
+    "catalogues": 60,
+    "gain_per_target": {
+      "E1_over_E0": {
+        "interval_95": [
+          -0.005980469512016799,
+          -0.0024292590698405726
+        ],
+        "largest_replicate_share": 0.10325816120119004,
+        "standard_error": 0.00090582490355429,
+        "value": -0.004160205550484771
+      },
+      "all-source_over_E0": {
+        "interval_95": [
+          0.08467811552994085,
+          0.14658740112792654
+        ],
+        "largest_replicate_share": 0.2524736961459206,
+        "standard_error": 0.015861793880507236,
+        "value": 0.11274640943541289
+      },
+      "best-quarter_over_E0": {
+        "interval_95": [
+          -0.01003054335127486,
+          -0.004800416706890917
+        ],
+        "largest_replicate_share": 0.2563700308527731,
+        "standard_error": 0.001327677045729745,
+        "value": -0.00712172960047723
+      },
+      "best_over_E0": {
+        "interval_95": [
+          -0.006798049640637798,
+          -0.002475954444228992
+        ],
+        "largest_replicate_share": 0.2956195042287331,
+        "standard_error": 0.0011028134938643704,
+        "value": -0.004402672831375179
+      },
+      "best_over_E1": {
+        "interval_95": [
+          -0.0029724956858173854,
+          0.001944319274699863
+        ],
+        "largest_replicate_share": 0.3122197536093578,
+        "standard_error": 0.0012354441285926756,
+        "value": -0.00024246728089040738
+      },
+      "best_over_best-quarter": {
+        "interval_95": [
+          0.001644672456192716,
+          0.004002113856261902
+        ],
+        "largest_replicate_share": 0.29849133501306224,
+        "standard_error": 0.0006028935819658461,
+        "value": 0.0027190567691020512
+      },
+      "mean-field_over_E0": {
+        "interval_95": [
+          -0.006554592766943207,
+          -0.002517600498426066
+        ],
+        "largest_replicate_share": 0.31759560384496033,
+        "standard_error": 0.0010262970677991131,
+        "value": -0.0043542195800671145
+      },
+      "mean-field_over_E1": {
+        "interval_95": [
+          -0.002543261560632557,
+          0.0019019766655214913
+        ],
+        "largest_replicate_share": 0.1787071288767323,
+        "standard_error": 0.001147221645255219,
+        "value": -0.00019401402958234366
+      }
+    },
+    "gate_out_of_reach_of_any_forecaster_on_recorded_rows": true,
+    "particles": 400,
+    "share_of_E0_loss_recovered": {
+      "E1": {
+        "interval_95": [
+          -0.0559421472585513,
+          -0.02064440435345908
+        ],
+        "largest_replicate_share": 0.24981931470365712,
+        "standard_error": 0.00896310824652577,
+        "value": -0.03689878525903707
+      },
+      "best": {
+        "interval_95": [
+          -0.05032140305841044,
+          -0.026184794063519774
+        ],
+        "largest_replicate_share": 0.2801980356593892,
+        "standard_error": 0.006074504520029631,
+        "value": -0.03904933960577488
+      },
+      "best-quarter": {
+        "interval_95": [
+          -0.0746701098187899,
+          -0.05092734601792541
+        ],
+        "largest_replicate_share": 0.18197482794147277,
+        "standard_error": 0.006003571494482464,
+        "value": -0.06316591043688122
+      },
+      "mean-field": {
+        "interval_95": [
+          -0.05091460644232525,
+          -0.025762954218039525
+        ],
+        "largest_replicate_share": 0.23297485267082668,
+        "standard_error": 0.00631952253393394,
+        "value": -0.03861958533199625
+      }
+    },
+    "targets": 31183
+  },
+  "s2a_ceiling_from_above": {
+    "catalogues": 60,
+    "catalogues_with_a_share_above_one_half": 3,
+    "gain_per_target_over_E0": {
+      "interval_95": [
+        0.027348135856472538,
+        0.05228282895362901
+      ],
+      "largest_replicate_share": 0.1790573689636714,
+      "standard_error": 0.006345564146179338,
+      "value": 0.03875771412967855
+    },
+    "gate_out_of_reach_of_any_forecaster_on_recorded_rows": true,
+    "particles": 800,
+    "share_of_E0_loss_recovered": {
+      "interval_95": [
+        0.3123281967831545,
+        0.371710167637397
+      ],
+      "largest_replicate_share": 0.31041988898048806,
+      "standard_error": 0.014965062710080693,
+      "value": 0.34376007470003755
+    }
+  },
+  "seeds": {
+    "check": 20261227,
+    "filter": 20261232,
+    "fresh": 20261231
+  }
+}
