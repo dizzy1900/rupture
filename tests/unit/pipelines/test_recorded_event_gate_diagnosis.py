@@ -62,6 +62,26 @@ def test_the_filter_given_the_missed_events_is_the_all_source_model(
     assert mine == pytest.approx(float(table.log_rate.sum() - table.compensator().sum()), abs=2e-3)
 
 
+def test_one_particle_that_keeps_the_truth_is_the_all_source_model(
+    catalogue: SyntheticCatalogue,
+) -> None:
+    """The estimate from above starts at the all-source score and can only be told less."""
+    cat, setup = catalogue, catalogue.setup
+    table = evaluate(
+        all_source_intensity(setup.parameters),
+        cat.complete(),
+        setup.law,
+        cat.steps(),
+        setup.geometry,
+        [setup.window],
+        options=checks.SMALL_BLOCKS,
+    )
+    alone = diagnosis.filtered_score(np.random.default_rng(1), cat, 1, keep_truth=True)
+    assert alone == pytest.approx(float(table.log_rate.sum() - table.compensator().sum()), abs=2e-3)
+    many = diagnosis.filtered_score(np.random.default_rng(1), cat, 50, keep_truth=True)
+    assert many != pytest.approx(alone, abs=1e-3)
+
+
 def test_the_filter_makes_as_many_missed_events_as_there_are() -> None:
     """Moved forward without reweighting, the expected number missed equals the number missed."""
     setup = dataclasses.replace(default_setup("hard"), auxiliary_days=20.0, end_days=120.0)
@@ -132,8 +152,8 @@ def test_the_bands_of_the_alpha_above_beta_check_add_up() -> None:
 def test_what_was_declared_before_the_runs() -> None:
     """The seeds and rules of the diagnosis. Moving one after a run must show up in review."""
     assert (checks.SEED, diagnosis.FRESH_SEED) == (20261227, 20261231)
-    assert diagnosis.PARTICLES == 400
+    assert (diagnosis.PARTICLES, diagnosis.UPPER_PARTICLES) == (400, 800)
     assert diagnosis.MAGNITUDE_BANDS == (0, 10, 20, 30, 45)
-    assert set(diagnosis.DECLARED) == {"ceiling", "held-out", "beyond"}
+    assert set(diagnosis.DECLARED) == {"ceiling", "ceiling-upper", "held-out", "beyond"}
     assert checks.HELD_OUT_TOLERANCE == 0.005
     assert checks.RECOVERY_MINIMUM == 0.5

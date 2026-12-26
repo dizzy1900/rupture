@@ -1,7 +1,7 @@
 """Why ADR-0078's gates S1(e) and S2(a) are not met, and ADR-0079's 3 % shortfall. **SYNTHETIC.**
 
 Nothing here is an observation: every catalogue is drawn by
-:mod:`rupture.scoring.recorded_event.synthetic` from a declared process. Three experiments.
+:mod:`rupture.scoring.recorded_event.synthetic` from a declared process. Four experiments.
 
 ``ceiling`` (S2(a))
     E1 is asked to recover half of what plain ETAS (E0) loses against a model that is given the
@@ -14,6 +14,9 @@ Nothing here is an observation: every catalogue is drawn by
     filter without the reweighting is the ``mean-field`` forecaster: it replaces the missed events
     by their expectation, where E1 replaces them by weights on the events that happened to be
     recorded. E1 against mean-field therefore isolates what the weighting itself costs.
+
+``ceiling-upper`` (S2(a), added after ``ceiling`` was seen)
+    The same forecaster estimated from the other side, biased *high*: see ``filtered_score``.
 
 ``held-out`` (S1(e))
     The fit of the check (``mu0``, ``k0`` and the weight exponent on the first part of the window,
@@ -84,6 +87,7 @@ FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
 
 PARTICLES = 400
+UPPER_PARTICLES = 800
 FRESH_SEED = 20261231
 """Seed of every catalogue no earlier check has used."""
 FILTER_SEED = 20261232
@@ -100,6 +104,17 @@ DECLARED: dict[str, str] = {
         "0.5, both with all the particles and after adding the difference that quadrupling them "
         "made. E1's shortfall is put down to its weights if mean-field scores above E1 with an "
         "interval excluding zero."
+    ),
+    "ceiling-upper": (
+        "ADDED AFTER the ceiling run was seen, and because of it: that run put the best forecaster "
+        "below plain ETAS, which the best forecaster cannot be on average, so its estimate is "
+        "biased low by more than the comparison with a quarter of the particles shows and its rule "
+        "cannot decide. This run estimates the same quantity from above, on the same catalogues "
+        "0-59, with 800 particles of which one holds the events really missed. Debugged on "
+        "catalogues 1000 to 1003, not counted, where it recovered between a fifth and two fifths. "
+        "The gate is out of reach of every forecaster restricted to recorded rows, on this "
+        "process, if the upper end of the 95 % interval of this share is below 0.5. Otherwise "
+        "the question is reported as open. It is run once."
     ),
     "held-out": (
         "4,000 fresh catalogues of the check's size (seed 20261231) decide S1(e) under its "
@@ -257,6 +272,9 @@ class _Hidden:
             )
         )
 
+    def where(self, rows: npt.NDArray[np.bool_]) -> _Hidden:
+        return _Hidden(*(getattr(self, f.name)[rows] for f in dataclasses.fields(self)))
+
     def picked(self, chosen: IntArray) -> _Hidden:
         """Particle ``i`` becomes a copy of particle ``chosen[i]``."""
         order = np.argsort(self.owner, kind="stable")
@@ -311,10 +329,24 @@ def _made(
 
 
 def filtered_score(  # noqa: PLR0915 - one recursion, in time order
-    rng: np.random.Generator, cat: SyntheticCatalogue, particles: int, *, reweight: bool = True
+    rng: np.random.Generator,
+    cat: SyntheticCatalogue,
+    particles: int,
+    *,
+    reweight: bool = True,
+    keep_truth: bool = False,
 ) -> float:
     """``sum ln(rate) - compensator`` over the scoring window, for the forecaster that averages
-    the true intensity over ``particles`` possible histories of missed events."""
+    the true intensity over ``particles`` possible histories of missed events.
+
+    The filter's estimate of a probability is unbiased, so its logarithm is on average too low.
+    With ``keep_truth`` the first particle always holds the events really missed and the others
+    are resampled independently. The true history is one exact draw from what is possible given the
+    recorded rows, so the reciprocal of this estimate is then the unbiased one and its logarithm is
+    on average too *high* (Grosse, Ghahramani & Adams 2015). That forecaster is also told every
+    event missed before the window, which can only help it. So the two values bracket, on average,
+    the best forecaster that sees recorded rows alone.
+    """
     setup, tables = cat.setup, _Tables.of(cat.setup)
     p, geometry = setup.parameters, setup.geometry
     keep = cat.recorded
@@ -334,6 +366,19 @@ def filtered_score(  # noqa: PLR0915 - one recursion, in time order
     log_w = np.zeros(particles)
     quiet = np.zeros(particles)
     score = 0.0
+    truth = _Hidden.none()
+    if keep_truth:
+        row = np.repeat(np.flatnonzero(~keep), particles)
+        inside = tables.mass_inside(cat.lon[row], cat.lat[row], cat.bin_index[row])
+        truth = _Hidden(
+            np.arange(row.size) % particles,
+            cat.days[row],
+            cat.lon[row],
+            cat.lat[row],
+            cat.bin_index[row],
+            tables.kappa[cat.bin_index[row]] * inside,
+            np.zeros(row.size),
+        )
 
     def average(log_increment: FloatArray) -> float:
         """The weighted mean of ``exp(log_increment)``, and its use as new weights."""
@@ -344,8 +389,14 @@ def filtered_score(  # noqa: PLR0915 - one recursion, in time order
             log_w = base + log_increment - value
             w = np.exp(log_w)
             if 1.0 / float(np.sum(w * w)) < 0.5 * particles:
-                at = (rng.random() + np.arange(particles)) / particles
+                if keep_truth:
+                    at = rng.random(particles)
+                    at[0] = 0.0
+                else:
+                    at = (rng.random() + np.arange(particles)) / particles
                 chosen = np.minimum(np.searchsorted(np.cumsum(w), at), particles - 1)
+                if keep_truth:
+                    chosen[0] = 0
                 hidden = hidden.picked(chosen.astype(np.int64))
                 log_w = np.zeros(particles)
         return value
@@ -357,17 +408,21 @@ def filtered_score(  # noqa: PLR0915 - one recursion, in time order
         q = float(tables.tail[level])
         from_rows = r_carried * (tables.share_by(e - r_t) - tables.share_by(s - r_t))
         if level > 0:
-            hidden = hidden.joined(
-                _missed_between(
-                    rng,
-                    tables,
-                    hidden,
-                    (r_t, r_lon, r_lat, r_bin),
-                    particles=particles,
-                    span=(float(s), float(e)),
-                    level=int(level),
-                )
+            new = _missed_between(
+                rng,
+                tables,
+                hidden,
+                (r_t, r_lon, r_lat, r_bin),
+                particles=particles,
+                span=(float(s), float(e)),
+                level=int(level),
             )
+            if keep_truth:
+                known_to = particles if e <= lo else 1
+                new = new.where(new.owner >= known_to).joined(
+                    truth.where((truth.days > s) & (truth.days <= e) & (truth.owner < known_to))
+                )
+            hidden = hidden.joined(new)
         by_now = tables.share_by(e - hidden.days)
         due = hidden.carried * (by_now - hidden.arrived)
         hidden.arrived = by_now
@@ -438,8 +493,9 @@ def _missed_between(
     return new
 
 
-def ceiling_replicate(index: int, particles: int = PARTICLES) -> dict[str, float]:
-    """Scores of one catalogue of the check's ``hard`` arm, without the terms all models share."""
+def _hard_catalogue(index: int) -> tuple[SyntheticCatalogue, dict[str, float]]:
+    """One catalogue of the check's ``hard`` arm and three models' scores on it, without the terms
+    all models share."""
     setup = default_setup("hard")
     cat = simulate(np.random.default_rng([SEED, 0, index]), setup)
     tables, p, law = _Tables.of(setup), setup.parameters, setup.law
@@ -466,10 +522,22 @@ def ceiling_replicate(index: int, particles: int = PARTICLES) -> dict[str, float
         for name, w in weights.items()
     }
     out["n_targets"] = float(target.size)
+    return cat, out
+
+
+def ceiling_replicate(index: int, particles: int = PARTICLES) -> dict[str, float]:
+    cat, out = _hard_catalogue(index)
     rngs = np.random.default_rng([FILTER_SEED, index]).spawn(3)
     out["best"] = filtered_score(rngs[0], cat, particles)
     out["best-quarter"] = filtered_score(rngs[1], cat, particles // 4)
     out["mean-field"] = filtered_score(rngs[2], cat, particles, reweight=False)
+    return out
+
+
+def upper_replicate(index: int, particles: int = UPPER_PARTICLES) -> dict[str, float]:
+    cat, out = _hard_catalogue(index)
+    rng = np.random.default_rng([FILTER_SEED, 1, index])
+    out["best-from-above"] = filtered_score(rng, cat, particles, keep_truth=True)
     return out
 
 
@@ -620,6 +688,21 @@ def summarise_ceiling(rows: list[dict[str, float]]) -> dict[str, Any]:
     return out
 
 
+def summarise_upper(rows: list[dict[str, float]]) -> dict[str, Any]:
+    rng = np.random.default_rng(FILTER_SEED)
+    won = _column(rows, "best-from-above") - _column(rows, "E0")
+    lost, n = _column(rows, "all-source") - _column(rows, "E0"), _column(rows, "n_targets")
+    low, high = _interval(won, lost, rng)
+    share = {**_ratio(won, lost), "interval_95": [low, high]}
+    return {
+        "catalogues": len(rows),
+        "particles": UPPER_PARTICLES,
+        "gain_per_target_over_E0": {**_ratio(won, n), "interval_95": _interval(won, n, rng)},
+        "share_of_E0_loss_recovered": share,
+        "gate_out_of_reach_of_any_forecaster_on_recorded_rows": bool(share["interval_95"][1] < 0.5),
+    }
+
+
 HELD_OUT_MODELS = ("E1-fitted", "E1-scales-only", "all-source-fitted", "E1-unfitted", "true")
 
 
@@ -707,7 +790,7 @@ def summarise_beyond(table: FloatArray) -> dict[str, Any]:
     return out
 
 
-EXPERIMENTS = ("ceiling", "held-out", "held-out-long", "beyond", "beyond-fresh")
+EXPERIMENTS = ("ceiling", "ceiling-upper", "held-out", "held-out-long", "beyond", "beyond-fresh")
 
 
 def run_chunk(experiment: str, first: int, count: int, work: Path) -> Path:
@@ -718,6 +801,8 @@ def run_chunk(experiment: str, first: int, count: int, work: Path) -> Path:
     rows: list[Any]
     if experiment == "ceiling":
         rows = [ceiling_replicate(i) for i in indices]
+    elif experiment == "ceiling-upper":
+        rows = [upper_replicate(i) for i in indices]
     elif experiment == "held-out":
         rows = [held_out_replicate(i) for i in indices]
     elif experiment == "held-out-long":
@@ -749,6 +834,12 @@ def summarise(work: Path) -> dict[str, Any]:
     }
     if rows["ceiling"]:
         out["s2a_ceiling"] = summarise_ceiling(rows["ceiling"])
+        # The best forecaster cannot score below plain ETAS on average. If its estimate does, the
+        # estimate is what failed, and the verdict drawn from it must not be used.
+        gain = out["s2a_ceiling"]["gain_per_target"]["best_over_E0"]
+        out["s2a_ceiling"]["best_forecaster_estimate_usable"] = bool(gain["interval_95"][1] > 0.0)
+    if rows["ceiling-upper"]:
+        out["s2a_ceiling_from_above"] = summarise_upper(rows["ceiling-upper"])
     if rows["held-out"] and rows["held-out-long"]:
         out["s1e_held_out"] = summarise_held_out(rows["held-out"], rows["held-out-long"])
     for key in ("beyond", "beyond-fresh"):
