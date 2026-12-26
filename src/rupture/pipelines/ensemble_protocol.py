@@ -77,7 +77,7 @@ from rupture.pipelines.evaluate import target_slice
 from rupture.pipelines.io import load_catalog, load_region
 from rupture.ports import RunRecord
 
-log = logging.getLogger("rupture.models.protocol_runner")
+log = logging.getLogger("rupture.pipelines.ensemble_protocol")
 
 CONSISTENCY: tuple[TestName, ...] = (TestName.N, TestName.M, TestName.S, TestName.L, TestName.CL)
 ONE_SIDED: tuple[TestName, ...] = (TestName.M, TestName.S, TestName.L, TestName.CL)

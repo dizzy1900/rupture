@@ -120,12 +120,3 @@ def asset_damage(asset: Asset, intensity: float, specs: tuple[ComponentSpec, ...
         components=damages,
         by_hazard_component=by_component,
     )
-
-
-def single_component_spec(
-    fragility: FragilityModel, consequence: ConsequenceModel, *, name: str = "whole"
-) -> tuple[ComponentSpec, ...]:
-    """An undecomposed asset class: one component holding all of the value."""
-    return (
-        ComponentSpec(name=name, value_share=1.0, fragility=fragility, consequence=consequence),
-    )

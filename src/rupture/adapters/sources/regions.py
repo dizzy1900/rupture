@@ -11,7 +11,7 @@ from pathlib import Path
 
 from shapely.geometry import Point, Polygon
 
-from rupture.domain import CompletenessEstimate, Region
+from rupture.domain import Region
 
 REGIONS_DIRNAME = "regions"
 REGION_FILE = "region.json"
@@ -63,10 +63,6 @@ def write_region(regions_root: Path, region: Region) -> tuple[Path, Path]:
         json.dumps(region.to_geojson(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     return json_path, geo_path
-
-
-def with_mc(region: Region, mc: CompletenessEstimate) -> Region:
-    return region.model_copy(update={"mc": mc})
 
 
 def region_polygon(region: Region) -> Polygon:

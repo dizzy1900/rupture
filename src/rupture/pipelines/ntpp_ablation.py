@@ -34,8 +34,8 @@ from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.domain import Catalog, FitResult, ForecastGrid, Region
 from rupture.models.challengers.ntpp.adapter import NeuralTPPForecaster
 from rupture.models.challengers.ntpp.model import NTPPConfig
-from rupture.models.challengers.ntpp.schedule import run_ntpp_schedule
 from rupture.models.challengers.ntpp.train import Trial, candidate_configs, score_config
+from rupture.pipelines.ntpp_schedule import run_ntpp_schedule
 from rupture.ports import Tracker
 
 LEAKY_MODEL_ID = "ntpp-LEAKY-ABLATION"
@@ -204,7 +204,7 @@ def run_ablations(
     """Run both leaky variants over the same schedule and quantify what the leaks bought.
 
     ``honest_report`` is the disciplined run's report, produced by
-    :func:`~rupture.models.challengers.ntpp.schedule.run_ntpp_schedule`. Every number returned is
+    :func:`~rupture.pipelines.ntpp_schedule.run_ntpp_schedule`. Every number returned is
     a *difference from* that run, which is the only form in which a leaky score should ever be
     written down.
 

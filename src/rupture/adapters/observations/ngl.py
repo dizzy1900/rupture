@@ -253,19 +253,6 @@ def parse_steps(payload: bytes | str, sites: Collection[str]) -> dict[str, list[
     return out
 
 
-def parse_data_holdings(payload: bytes | str) -> dict[str, str]:
-    """Index NGL DataHoldings.txt by station id -> raw line (no invented fields)."""
-    text = payload.decode("utf-8") if isinstance(payload, bytes) else payload
-    out: dict[str, str] = {}
-    for raw in text.splitlines():
-        line = raw.rstrip()
-        if not line or line.startswith("Sta"):
-            continue
-        station_id = line.split()[0]
-        out[station_id] = line
-    return out
-
-
 class NglGnssSource:
     """Loaded (or fetchable) NGL tenv3 series with ``available_as_of``.
 

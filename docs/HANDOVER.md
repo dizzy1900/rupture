@@ -114,7 +114,6 @@ on that exact commit. One at a time.
 
 - The four rebuilt Nepal and Türkiye fits are not recorded in `dvc.lock`. Run `dvc commit` for them only
   after confirming the fits are unchanged.
-- `McSteps.duration()` in `domain/completeness.py` has no caller.
 - `rupture.domain.geodesy` (a module) and `rupture.geodesy` (a package) have confusingly similar names.
 - Commits carry git's placeholder author, "Your Name". Set `user.name` before the next one.
 

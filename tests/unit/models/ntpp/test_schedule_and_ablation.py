@@ -17,7 +17,9 @@ from rupture.adapters.forecasting.leakage import LeakageError
 from rupture.domain import Catalog, Region
 from rupture.domain import TestName as CsepTest
 from rupture.models.challengers.ntpp import NeuralTPPForecaster
-from rupture.models.challengers.ntpp.ablation import (
+from rupture.models.challengers.ntpp.train import select_config
+from rupture.models.promotion import pooled_paired_test
+from rupture.pipelines.ntpp_ablation import (
     FIT_LEAK_MODEL_ID,
     LEAKY_BANNER,
     LEAKY_MODEL_ID,
@@ -25,15 +27,13 @@ from rupture.models.challengers.ntpp.ablation import (
     LeakyFitForecaster,
     LeakyTunedForecaster,
 )
-from rupture.models.challengers.ntpp.schedule import (
+from rupture.pipelines.ntpp_schedule import (
     MIN_PROMOTION_WINDOWS,
     ChallengerWindow,
     comparison_summary,
     pass_rates,
     promotion_verdict,
 )
-from rupture.models.challengers.ntpp.train import select_config
-from rupture.models.promotion import pooled_paired_test
 from tests.fixtures.models.loader import FIT_CUTOFF, MC, load_ntpp_fit, load_ntpp_weights
 
 HORIZON = timedelta(days=30)

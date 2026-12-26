@@ -1,7 +1,7 @@
 # rupture job manifest (schema: infra/jobs/schema.json, ADR-0016). Placeholder: <r> region id.
 # Every cutoff in this job is a module constant, not an argument: search and weight fitting end at
 # 2020-01-01T00:00:00Z, the test period opens at 2022-01-01T00:00:00Z and runs to 2026-08-01
-# (src/rupture/models/ensemble/protocol_runner.py). Nothing here takes a cutoff from the caller,
+# (src/rupture/pipelines/ensemble_protocol.py). Nothing here takes a cutoff from the caller,
 # which is deliberate — the protocol is fixed before it is run (ADR-0015).
 #
 # `command` uses the module form because the protocol runner has no `rupture` verb; it is an
@@ -19,7 +19,7 @@ image: ${RUPTURE_IMAGE}
 command:
   - python
   - -m
-  - rupture.models.ensemble.protocol_runner
+  - rupture.pipelines.ensemble_protocol
   - --region
   - <r>
   - --repo

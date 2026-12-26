@@ -35,7 +35,7 @@ from rupture.adapters.forecasting.grid import (
     region_polygon,
 )
 from rupture.adapters.forecasting.leakage import LeakageError, assert_all_before
-from rupture.domain import Catalog, Region, sha256_hex
+from rupture.domain import Catalog, Region
 from rupture.models.data.geo import Projection
 
 _F8 = npt.NDArray[np.float64]
@@ -161,11 +161,6 @@ class EventSequence:
         lo, hi = self.days_of(start), self.days_of(end)
         return self.take(np.flatnonzero((self.t >= lo) & (self.t < hi)))
 
-    def sequence_hash(self) -> str:
-        """Hash over ids and times: identifies the slice, like ``Catalog.event_hash``."""
-        keys = sorted(f"{i}|{tt!r}" for i, tt in zip(self.event_ids, self.t.tolist(), strict=True))
-        return sha256_hex("\n".join(keys))
-
 
 def build_sequence(
     catalog: Catalog,
@@ -244,10 +239,6 @@ class GridCounts:
     @property
     def n_time_bins(self) -> int:
         return len(self.time_edges) - 1
-
-    def totals_per_bin(self) -> _I8:
-        out: _I8 = self.counts.sum(axis=(1, 2))
-        return out
 
 
 def time_edges(start: datetime, end: datetime, step: timedelta) -> tuple[datetime, ...]:

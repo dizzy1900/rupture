@@ -671,10 +671,9 @@ only `domain`; `adapters/` implement ports. All three are import-linter contract
 `pyproject.toml` and fail CI. The adapter-independence contract lists every `adapters.*`
 package on disk, and `tests/unit/architecture/test_adapter_families.py` fails if a new family
 arrives unlisted; `rupture.reporting` may import only `domain` (ADR-0071). What a green
-`lint-imports` does **not** say, stated rather than implied: twelve pre-existing edges are
-grandfathered by name — six `models -> pipelines` imports, and six cross-family adapter imports
-(`groundmotion` into `hazard`'s OpenQuake runner, `cascade.chamoli` into `groundmotion`). A new
-edge fails the build; those twelve are allowed until someone inverts them.
+`lint-imports` does **not** say, stated rather than implied: six cross-family adapter
+imports are excepted by name (`groundmotion` into `hazard`'s OpenQuake runner, `cascade.chamoli` into
+`groundmotion`). A new edge fails the build; those six are allowed until someone inverts them.
 
 **Tests.** `tests/unit` is offline (sockets disabled), `tests/integration` is opt-in and marked
 `integration`, `tests/contract` covers JSON Schema round-trips and the fixtures shared with
