@@ -210,9 +210,9 @@ on purpose, and shows as a loss. `python -m rupture.prospective evidence` writes
 | | California box, 6 slots from 2019-07-01 | Türkiye, 36 slots from 2020-03-01 |
 |---|---|---|
 | Models | ETAS (test fit, 100 simulations) against smoothed | narrow against broad smoothing |
-| Whole ledger on disk | 0.81 MB | 1.06 MB |
+| Whole ledger on disk | 0.82 MB | 1.07 MB |
 | Added per issue | 57 to 146 KB | 22 to 29 KB |
-| Wall time per issue, on a busy laptop | 15 to 33 s | 0.2 to 0.5 s |
+| Wall time per issue, on a busy laptop | 19 to 35 s | 0.3 to 0.8 s |
 | Months with an earthquake used | 6 | 15, reached at slot 24 |
 | Outcome of the machinery | not supported (2 of 6 won) | supported (13 of 15 won) |
 
