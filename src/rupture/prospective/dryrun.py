@@ -142,6 +142,7 @@ def run(
         "problems": rep.problems,
         "seconds_per_issue": seconds,
         "seconds_score_and_reproduce_all": round(time.perf_counter() - began, 2),
+        "simulations": n_simulations if "etas" in plan.models else 0,
     }  # fmt: skip
 
 
