@@ -5,13 +5,14 @@ from __future__ import annotations
 import inspect
 import json
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from itertools import pairwise
 
 import numpy as np
 import pytest
 from scipy.stats import poisson
 
+from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.domain.magnitude_grid import bin_index
 from rupture.pipelines import repaired_compare, synthetic_etas
 from rupture.pipelines.repaired_baseline import LABELS, SPENT_FROM, attribution, cells
@@ -19,6 +20,7 @@ from rupture.pipelines.repaired_compare import (
     THRESHOLDS,
     Targets,
     concentration,
+    every_year_weights,
     forecast_sets,
     score,
     sequence_blocks,
@@ -29,6 +31,7 @@ from rupture.pipelines.repaired_recovery import (
     BEDS,
     KINDS,
     Bed,
+    bed_region,
     catalogues,
     low_band_ratio,
     recipe_for,
@@ -145,6 +148,51 @@ def test_targets_and_sequence_blocks_on_the_real_slices() -> None:
         assert len(t.window) + t.n_outside_cells == n
         assert t.bin.min() >= 0
         assert t.window.max() < 85
+
+
+def _synthetic_with_large_events(*days_after_2015: float):
+    """SYNTHETIC: a simulated catalogue without its large events, and M 6.5 at the given days."""
+    bed = BEDS["turkiye-2022-like"]
+    catalog = catalogues(bed, 0)[1]
+    small = [e for e in catalog.events if e.mw < 5.9]
+    start = datetime(2015, 1, 1, tzinfo=UTC)
+    large = [
+        small[0].model_copy(
+            update={"id": f"large-{i}", "origin_time": start + timedelta(days=d), "mw": 6.5}
+        )
+        for i, d in enumerate(days_after_2015)
+    ]
+    return catalog.model_copy(update={"events": (*small, *large)}), bed_region(bed)
+
+
+def test_synthetic_a_block_is_the_window_of_a_large_event_and_the_five_after_it() -> None:
+    # windows 3, 8 (inside the first block), 9 (the first one outside it) and 83, near the end
+    days = (3 * 30 + 1.0, 8 * 30 + 1.0, 9 * 30 + 1.0, 83 * 30 + 1.0)
+    blocks = sequence_blocks(*_synthetic_with_large_events(*days))
+    assert [b["windows"] for b in blocks] == [
+        [3, 4, 5, 6, 7, 8],
+        [9, 10, 11, 12, 13, 14],
+        [83, 84],
+    ]
+    assert [len(b["anchors"]) for b in blocks] == [2, 1, 1]
+
+
+def test_the_every_year_map_weighs_every_event_and_agrees_with_the_package(
+    committed_fit, region, fixture_catalog
+) -> None:
+    """On the committed California slice, whose auxiliary months stand in for the early years."""
+    model = MizrahiETAS(auxiliary_years=0.5)
+    model.load_fit(committed_fit, region)
+    history = fixture_catalog.earthquakes().before(committed_fit.fit_cutoff)
+    inside = model._inside_region(history.at_least(committed_fit.mc), region)
+    state = model.issuance_state(inside, committed_fit.fit_cutoff)
+    weights = every_year_weights(state.sources, state.calc.theta, committed_fit)
+    assert len(weights) == len(state.sources) == len(inside.events)
+    assert len(weights) > len(state.background_weights)  # some are not targets
+    assert ((weights > 0) & (weights <= 1)).all()
+    package = state.calc.target_events["P_background"]
+    ours = dict(zip(state.sources.index, weights, strict=True))
+    np.testing.assert_allclose([ours[i] for i in package.index], package, atol=1e-9)
 
 
 # ------------------------------------------------------------------ the SYNTHETIC bed

@@ -445,6 +445,17 @@ def compare(args: argparse.Namespace, region_id: str) -> dict[str, Any]:
     return out
 
 
+def every_year_weights(events: Any, theta: dict[str, Any], fit: FitResult) -> FloatArray:
+    """The background probability of every event in ``events``, early years included."""
+    return background_probabilities(
+        events,
+        np.ones(len(events), dtype=bool),
+        etas_inversion.parameter_dict2array(theta),
+        fit.mc - 0.05,
+        float(fit.diagnostics["coppersmith_multiplier"]),
+    )
+
+
 def background_maps(args: argparse.Namespace) -> dict[str, Any]:
     """Added after the scores: where each fit's *background map* put the first Gorkha window.
 
@@ -469,13 +480,7 @@ def background_maps(args: argparse.Namespace) -> dict[str, Any]:
         history = model.history_for(catalog, issue)
         state = model.issuance_state(model._inside_region(history, region), issue)
         events = state.sources
-        every = background_probabilities(
-            events,
-            np.ones(len(events), dtype=bool),
-            etas_inversion.parameter_dict2array(state.calc.theta),
-            fit.mc - 0.05,
-            float(fit.diagnostics["coppersmith_multiplier"]),
-        )
+        every = every_year_weights(events, state.calc.theta, fit)
         found: dict[str, Any] = {}
         for name, lats, lons, weights in (
             (
