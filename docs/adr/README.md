@@ -90,3 +90,4 @@ is waiting for its branch.
 | [0079](0079-magnitude-cap-and-source-weight.md) | Source weights come from a bounded magnitude law, and α ≥ β is admitted under one | proposed |
 | [0080](0080-magnitude-tail-declared-corner.md) | The magnitude tail: a declared, dated corner by plate-boundary class, tapered and not truncated | proposed |
 | [0082](0082-inference-under-clustering.md) | Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level | proposed |
+| [0083](0083-batched-etas-simulator.md) | Many ETAS continuations drawn together from the package's law | proposed |
