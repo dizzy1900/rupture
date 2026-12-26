@@ -8,8 +8,8 @@ first refit in `c02c176`; the marks are an
 
 > **Not for adoption as designed.** The recipe needs a second version before anyone adopts it, and none
 > is designed here. It removed the early years from the map of where earthquakes happen, its era test
-> missed an incomplete era (Türkiye 2015), and when a network improves within ten years of the cutoff it
-> makes b worse than the published recipe does. It scores worse in Nepal on 2015-2021.
+> missed an incomplete era (Türkiye 2015), and on synthetic catalogues where completeness improves five
+> years before the cutoff it makes b worse than the published recipe does. It scores worse in Nepal on 2015-2021.
 
 **In short**
 
@@ -223,15 +223,16 @@ ten years before the cutoff, mean b error is within 0.020; the published recipe 
 With a large aftershock burst and its hours of missing small events, the repaired b is still low, by up
 to 0.12. That was tested at the 2022 cutoff only: the simulated burst falls after 2015.
 
-**With a late step the repair makes b worse.** The rule cannot place T0 less than ten years before the
-cutoff. In the two settings with a step five years before it, and no burst:
+**With a step five years before the cutoff the repair makes b worse.** The rule cannot place T0 less than
+ten years before the cutoff. In the two settings with such a step, and no burst:
 
 | SYNTHETIC, step five years before the cutoff | Mean b error, repaired | Mean b error, published | T0 three or more years too early |
 |---|---|---|---|
 | cutoff 2015 | -0.179 | -0.104 | 345 of 400 |
 | cutoff 2022 | -0.176 | -0.105 | 354 of 400 |
 
-A real network that improved in the last ten years before a cutoff would be in this case.
+Other late steps are not in this evidence. A real network that improved a few years before a cutoff could
+be in this case.
 
 **Stability on the real data.** Share of 300 year resamples that give the adopted answer:
 

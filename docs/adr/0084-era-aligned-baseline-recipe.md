@@ -49,8 +49,8 @@ no claim that the repaired baseline forecasts better. It says the old one is mis
 **4. The recipe is a diagnosis, not yet a replacement.** It should not become the default as it
 stands, and it needs a second version before anyone adopts it. Its era test missed an incomplete era
 in at least one of four real cases (Türkiye 2015; a later check also flags Nepal 2022). What it does to
-the background map is untested beyond one sequence. And with a completeness step in the last ten years
-before the cutoff it makes b worse than the published recipe does.
+the background map is untested beyond one sequence. And with a completeness step five years
+before the cutoff it makes b worse than the published recipe does, on synthetic catalogues.
 
 ## Consequences
 
@@ -60,7 +60,7 @@ before the cutoff it makes b worse than the published recipe does.
   that decides the total, the map accounts for 56 of 81 nats. This is one sequence and says nothing
   about others. That early years should leave the rate and stay in the map is a hypothesis for a
   second version. It was suggested by the score, so it needs a new name and its own declaration.
-- **With a late step the repair makes b worse.** On SYNTHETIC catalogues with a step five years before the
+- **With a step five years before the cutoff the repair makes b worse.** On SYNTHETIC catalogues with a step five years before the
   cutoff the repaired mean b error is -0.179 (2015) and -0.176 (2022), against -0.104 and -0.105 for the
   published recipe. Within 0.020 holds only with no step or a reachable one, and no burst.
 - **The repairs lower Türkiye's productivity; whether either fit is subcritical is not established.** At
@@ -116,8 +116,8 @@ before the cutoff it makes b worse than the published recipe does.
   (ADR-0066, ADR-0073) is the tool for that.
 - One T0 per region. On SYNTHETIC catalogues with a second, milder step the rule stopped at the
   first one in two thirds of cases. A step less than ten years before the cutoff cannot be
-  found: the rule then admits incomplete years in 86 % to 89 % of catalogues, and its b is further from
-  the truth than the published recipe's.
+  found. With one five years before it, the rule admits incomplete years in 86 % to 89 % of catalogues,
+  and its b is further from the truth than the published recipe's. Other late steps are untested here.
 - b estimated above a rising cut is not stable in either region.
 
 ## Could the constants have steered the answer?

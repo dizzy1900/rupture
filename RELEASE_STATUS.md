@@ -12,9 +12,9 @@ Maturity: `not started` · `scaffold` (structure, no behaviour) · `stub` (runs,
 "not implemented") · `working` (offline tests pass) · `validated` (ran on real data; the result is
 recorded, whatever it was).
 
-**Unfinished on 2026-12-26.** Three pieces of work are in draft pull requests 22, 23 and 26 and are not
-on `main`: the prospective ledger, the recorded-event score, and the repaired Nepal and Türkiye
-baselines. None has produced a forecast result. Three more have since landed: calculated ETAS counts
+**Unfinished on 2026-12-26.** Two pieces of work are in draft pull requests 22 and 23 and are not on
+`main`: the prospective ledger and the recorded-event score. Neither has produced a forecast result. Four
+more have since landed: the repaired Nepal and Türkiye baselines (ADR-0084, below); calculated ETAS counts
 (ADR-0077) and a batched ETAS simulator (ADR-0083), both proposed and called by nothing, so no
 published number changes; and stage 1 of the inference calibration (below).
 The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
@@ -800,6 +800,19 @@ sequence. In Nepal the raised events fall within one hour of the 2015 Gorkha mai
 A real test needs catalogues complete to lower magnitudes; `docs/DENSE_BENCHMARK.md` audits the
 EarthquakeNPP ones, on which nothing has been fitted or scored.
 
+## The repaired regional baseline: not adopted (2026-12-26)
+
+`era-aligned-v1` (ADR-0084, **proposed, not for adoption as designed**) is a second, named configuration of
+the Nepal and Türkiye ETAS fits. **The published fits, their numbers and the defaults are unchanged.**
+
+- **What ran:** 40 refits on data before the 2015 and 2022 cutoffs, a check of the rule on synthetic
+  catalogues, and an exploratory, unregistered comparison on 2015 to 2021 (validated).
+- **Nepal scores worse:** -94.4 nats on 135 events, almost all in the windows around Gorkha. No interval is
+  valid for it. Türkiye is unresolved.
+- **The rule has known faults.** It missed an incomplete era in Türkiye at 2015, and on synthetic catalogues
+  with a completeness step five years before the cutoff it makes b worse than the published recipe does.
+- A second version has not been designed. Details: [ETAS_BASELINE_REPAIRED.md](docs/ETAS_BASELINE_REPAIRED.md).
+
 ## Inference calibration, stage 1 (2026-12-25)
 
 **SYNTHETIC. Stage 1 of the calibration behind ADR-0082 (still proposed) has run to completion.
@@ -976,7 +989,8 @@ The scientific gaps, unchanged by the re-aim:
   55,828-event history, leaving an estimated 35–60 core-hours. Resumable and idempotent.
 - **The `models/data` seam did not dissolve on merge** (ADR-0035). Two implementations of the same
   guarantees exist; every gridded fit records which produced it.
-- **Türkiye's fitted branching ratio is 1.04**, at criticality, on 405 training events.
+- **Türkiye's fitted branching ratio is 1.04**, at criticality, on 405 training events. Whether the region
+  is at or above criticality is not established (ADR-0084).
 - **California magnitudes are an approximation** (ADR-0019): 102,940 events take Mw from the
   network-preferred local or duration magnitude, following CSEP RELM practice.
 - **Nepal is sparse, and it is sparse because the catalogue runs out.** 33 of 55 windows held no

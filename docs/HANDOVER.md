@@ -1,13 +1,13 @@
 # Handover, 2026-12-26
 
-Work paused here on purpose, then drafts 24, 25 and 27 were finished by 2026-12-26. Nothing is running,
+Work paused here on purpose, then drafts 24 to 27 were finished by 2026-12-26. Nothing is running,
 nothing is scheduled and no money is being spent.
 [RELEASE_STATUS.md](../RELEASE_STATUS.md) remains the authority on what has run.
 
 ## In one minute
 
-- `main` holds everything finished: pull requests 11 to 21, 24, 25, 27, and the one that added this page (28).
-- Three pieces are unfinished, each in a **draft** pull request that lists its open problems in order.
+- `main` holds everything finished: pull requests 11 to 21, 24 to 27, and the one that added this page (28).
+- Two pieces are unfinished, each in a **draft** pull request that lists its open problems in order.
 - **No forecasting result has changed.** No model has beaten ETAS here, and this period produced no
   claim that one does.
 - The significance tests stay suspended. Stage 1 of the calibration has run on synthetic catalogues,
@@ -41,6 +41,7 @@ downloads the data.
 | 21 | ComCat's past states since March 2013 (ADR-0072) | Both replays are inconclusive |
 | 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Nothing calls it yet. The audit of the published scores for simulation noise is still to do, and reads real test data |
 | 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Nothing calls it. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
+| 26 | A repaired recipe for the Nepal and Türkiye baselines (ADR-0084) | Not for adoption as designed: worse in Nepal on 2015 to 2021, and it makes b worse when completeness improves five years before the cutoff. A second version needs its own name and declaration before its first real run |
 | 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted; stage 2 has not run |
 
 ## What is unfinished
@@ -50,7 +51,6 @@ In the order recommended. Each description says what was checked and what was no
 | Draft | What it is | First thing to do |
 |---|---|---|
 | [23](https://github.com/dizzy1900/rupture/pull/23) `feat/recorded-event-score` | A score for incomplete catalogues | Its CI is red: two leakage tests differ by rounding on Linux. Make them exact, then find why two of its own gates fail. Score nothing real before that |
-| [26](https://github.com/dizzy1900/rupture/pull/26) `feat/repaired-regional-baseline` | Repaired Nepal and Türkiye baselines | Check the answers to the review, then declare a second version |
 | [22](https://github.com/dizzy1900/rupture/pull/22) `feat/prospective-ledger` | A sealed record of forecasts made in advance | Add tests that pin its decision rule. **Do not switch it on** |
 
 To finish one: settle its list, have someone who did not write it check the fixes, merge `main` in, and
