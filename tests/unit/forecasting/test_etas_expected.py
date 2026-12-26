@@ -238,8 +238,14 @@ def test_branching_ratio_is_the_simulators_not_the_packages_formula() -> None:
     assert bounded.branching_ratio > package * 1.02
 
 
-def test_delay_density_and_its_transform_against_quadrature() -> None:
-    law = ee.TriggeringLaw.from_fit(synthetic_parameters(n=0.9), m_ref=M_REF, delta_m=DELTA_M)
+@pytest.mark.parametrize("omega", [-0.05, 0.0, 0.012, 0.1, 0.6])
+def test_delay_density_and_its_transform_against_quadrature(omega: float) -> None:
+    par = {**synthetic_parameters(n=0.9), "omega": omega}
+    law = ee.TriggeringLaw.from_fit(par, m_ref=M_REF, delta_m=DELTA_M)
+    upper = etas_inversion.upper_gamma_ext
+    delays = np.array([0.0, 1e-3, 1.0, 30.0, 3e3])
+    package = np.array([float(upper(-omega, (t + law.c) / law.tau)) for t in delays])
+    assert law.survival(delays) == pytest.approx(package / package[0], rel=1e-10)
     for lo, hi in ((0.0, 1e-3), (1e-3, 0.5), (0.5, 30.0), (30.0, 5000.0)):
         mass, _ = integrate.quad(lambda t: float(law.density(t)), lo, hi, epsabs=0, epsrel=1e-11)
         assert float(law.survival(lo) - law.survival(hi)) == pytest.approx(mass, rel=1e-8)
@@ -256,6 +262,11 @@ def test_delay_density_and_its_transform_against_quadrature() -> None:
             for a, b in itertools.pairwise(pieces)
         )
         assert law.delay_transform(rate) == pytest.approx(value, rel=1e-7)
+    tail = sum(
+        integrate.quad(lambda t: (t + law.c) * float(law.density(t)), a, b, epsrel=1e-11)[0]
+        for a, b in itertools.pairwise([1.0, 10.0, 100.0, 1e3, 1e4, 1e5])
+    )
+    assert float(law._first_moment_tail(np.array([1.0]))[0]) == pytest.approx(tail, rel=1e-7)
 
 
 # ------------------------------------------------------------------ time only
@@ -694,6 +705,24 @@ def test_agrees_with_the_simulator_where_its_variance_is_finite(
     assert float(np.mean(student(grids, truncated) ** 2)) > 20.0
 
 
+def test_a_positive_omega_agrees_with_the_simulator() -> None:
+    """SYNTHETIC. The package draws these delays through a numerical inverse of its own."""
+    unit = {**synthetic_parameters(n=0.9), "omega": 0.1}
+    law = ee.TriggeringLaw.from_fit(unit, m_ref=M_REF, delta_m=DELTA_M)
+    par = {**unit, "log10_k0": unit["log10_k0"] + math.log10(0.9 / law.branching_ratio)}
+    result, lattice, polygon_lat_lon, frame = six_source_problem(par, 7.0)
+    grids, plane = simulate_as_the_adapter_does(
+        par, frame, polygon_lat_lon, lattice, 7.0, m_max=None, copies=400, calls=12, seed=11
+    )
+    diag = result.diagnostics
+    assert diag.branching_ratio == pytest.approx(0.9)
+    plane_expected = diag.plane_total_history + diag.plane_total_background
+    assert abs(float(student(plane, plane_expected))) < 4.0
+    assert abs(float(student(grids.sum(axis=1), float(result.triggered.sum())))) < 4.0
+    truncated = float((result.first_generation + result.background_descendants).sum())
+    assert float(student(grids.sum(axis=1), truncated)) > 10.0
+
+
 def test_supercritical_bounded_magnitudes_agree_with_the_simulator() -> None:
     """SYNTHETIC. n = 3 with m_max: more than one direct offspring per event inside the window.
 
@@ -819,7 +848,7 @@ def test_share_of_branching_from_unobserved_magnitudes() -> None:
 
 def test_kernel_branches_that_were_not_derived_are_refused() -> None:
     par = synthetic_parameters(n=0.9)
-    for change in ({"omega": 0.1}, {"omega": 0.0}, {"log10_tau": math.inf}):
+    for change in ({"omega": 1.0}, {"omega": 1.4}, {"log10_tau": math.inf}):
         with pytest.raises(ee.UnsupportedKernelError):
             ee.TriggeringLaw.from_fit({**par, **change}, m_ref=M_REF, delta_m=DELTA_M)
 

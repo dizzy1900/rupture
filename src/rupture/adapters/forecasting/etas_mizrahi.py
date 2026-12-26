@@ -37,6 +37,11 @@ from etas import simulation as etas_sim
 from scipy.special import ndtr
 from shapely.geometry import Point, Polygon
 
+from rupture.adapters.forecasting.etas_expected import (
+    BackgroundParents,
+    SourceTable,
+    expected_triggered_counts,
+)
 from rupture.adapters.forecasting.grid import (
     Lattice,
     build_lattice,
@@ -393,6 +398,17 @@ def smoothed_background_mass(
 
 
 @dataclass(frozen=True)
+class CalculatedCounts:
+    """Ask :meth:`MizrahiETAS.forecast` for the calculated triggered mean (ADR-0077).
+
+    ``max_horizon_branching_ratio`` is the caller's declared ceiling on ``n * G(horizon)``; above
+    it the fit is refused as not forecastable. ``None`` declares that there is none.
+    """
+
+    max_horizon_branching_ratio: float | None
+
+
+@dataclass(frozen=True)
 class IssuanceState:
     """Everything the simulation needs at an issue time, with parameters fixed from the fit."""
 
@@ -715,6 +731,7 @@ class MizrahiETAS:
         n_simulations: int = 100,
         seed: int | None = None,
         superpose: int = 1,
+        calculated: CalculatedCounts | None = None,
     ) -> ForecastGrid:
         """Issue expected counts for ``[issue_time, issue_time + horizon)`` from the loaded fit.
 
@@ -733,6 +750,11 @@ class MizrahiETAS:
         runs is ever used; it is several times faster and gives different draws for one ``seed``.
         The default of 1 is the path every published number came from.
 
+        ``calculated`` replaces the simulated mean with the calculated one (ADR-0077): no draws,
+        so ``n_simulations``, ``seed`` and ``superpose`` do nothing and the grid records no
+        simulation count. The caller states the ceiling above which a fit is not forecastable. A
+        fit the calculation refuses raises; it never becomes a grid of zeros.
+
         Under ETAS-I (ADR-0073) the history is reduced to the events above their own Mc(t), and
         each carries its responsibility factor ``xi + 1`` for the unrecorded events around it. The
         continuation itself is simulated above the one scalar cut ``m_ref`` with a factor of 1,
@@ -748,6 +770,87 @@ class MizrahiETAS:
         spatial = self._inside_region(history, region)
 
         state = self.issuance_state(spatial, issue_time)
+        delta_m = region.magnitude_bin_width
+        mc_lower = float(state.calc.m_ref) - delta_m / 2.0
+        horizon_days = horizon.total_seconds() / 86400.0
+        if calculated is None:
+            triggered, how = self._simulated_triggered(
+                state,
+                issue_time,
+                horizon,
+                n_simulations=n_simulations,
+                seed=seed,
+                superpose=superpose,
+            )
+        else:
+            triggered, how = self._calculated_triggered(state, issue_time, horizon, calculated)
+
+        mu = 10.0 ** fit.parameters["log10_mu"]
+        background_total = mu * state.area_km2 * horizon_days
+        background = background_total * smoothed_background_mass(
+            lattice,
+            state.background_lats,
+            state.background_lons,
+            state.background_weights,
+            self.gaussian_scale,
+        )
+        edges = region.magnitude_bin_edges()
+        pmf = gr_bin_probabilities(
+            fit.parameters["beta"],
+            mc_lower,
+            edges,
+            (self.m_max + delta_m / 2.0) if self.m_max is not None else None,
+        )
+        expected = np.outer(triggered + background, pmf)
+        expected = np.where(np.isfinite(expected) & (expected > 0.0), expected, 0.0)
+
+        notes = (
+            f"triggered: {how}; "
+            f"background: {background_total:.4f} expected events (m >= {mc_lower:.2f}) placed by "
+            f"the smoothed law over {len(state.background_weights)} past background events; "
+            f"magnitudes: analytic GR with beta={fit.parameters['beta']:.4f}; "
+            f"history: {len(spatial)} events inside the region; "
+            f"seed={seed if calculated is None else None}"
+        )
+        # Appended only when it applies, so a plain-ETAS grid's notes stay what they were.
+        if self.incompleteness is not None:
+            notes += (
+                f"; ETAS-I: Mc(t) offset={self.incompleteness.offset} "
+                f"decay={self.incompleteness.decay}, {len(state.sources)} events at or above "
+                "their own Mc(t) used as sources"
+            )
+        return ForecastGrid(
+            id=ForecastGrid.make_id(self.model_id, region.id, issue_time, horizon),
+            region_id=region.id,
+            model_id=self.model_id,
+            model_version=self.model_version,
+            parameter_snapshot_hash=fit.parameter_snapshot_hash,
+            fit_cutoff=fit.fit_cutoff,
+            training_catalog_hash=fit.training_catalog_hash,
+            issue_time=issue_time,
+            horizon=horizon,
+            cell_size_deg=region.cell_size_deg,
+            cell_origins=lattice.origins,
+            magnitude_bin_edges=edges,
+            magnitude_bin_width=delta_m,
+            expected_counts=tuple(tuple(float(v) for v in row) for row in expected),
+            n_simulations=n_simulations if calculated is None else None,
+            created_at=utc_now(),
+            notes=notes,
+        )
+
+    def _simulated_triggered(
+        self,
+        state: IssuanceState,
+        issue_time: datetime,
+        horizon: timedelta,
+        *,
+        n_simulations: int,
+        seed: int | None,
+        superpose: int,
+    ) -> tuple[npt.NDArray[np.float64], str]:
+        """Triggered events per cell: the mean over simulated continuations, and its note."""
+        _, region, lattice = self._require_fit()
         sim = etas_sim
         # The package works in (lat, lon) order; its polygon must be built the same way.
         polygon_lat_lon = Polygon(shape_coords_lat_lon(region))
@@ -755,7 +858,6 @@ class MizrahiETAS:
         mc_lower = float(state.calc.m_ref) - delta_m / 2.0
         start_naive = _naive_utc(issue_time)
         end_naive = _naive_utc(issue_time + horizon)
-        horizon_days = horizon.total_seconds() / 86400.0
 
         triggered = np.zeros(lattice.n_cells, dtype=np.float64)
         n_simulated = 0
@@ -796,60 +898,40 @@ class MizrahiETAS:
             n_simulated += len(cont)
             np.add.at(triggered, cells[keep], 1.0)
         triggered /= float(n_simulations)
+        how = (
+            f"{n_simulated} simulated events (m >= {mc_lower:.2f}) over "
+            f"{n_simulations} continuations, {dropped_outside_cells} outside every cell dropped"
+        )
+        return triggered, how
 
-        mu = 10.0 ** fit.parameters["log10_mu"]
-        background_total = mu * state.area_km2 * horizon_days
-        background = background_total * smoothed_background_mass(
+    def _calculated_triggered(
+        self,
+        state: IssuanceState,
+        issue_time: datetime,
+        horizon: timedelta,
+        settings: CalculatedCounts,
+    ) -> tuple[npt.NDArray[np.float64], str]:
+        """Triggered events per cell: the calculated mean of the same procedure (ADR-0077)."""
+        fit, region, lattice = self._require_fit()
+        result = expected_triggered_counts(
+            fit.parameters,
+            SourceTable.from_frame(state.sources),
             lattice,
-            state.background_lats,
-            state.background_lons,
-            state.background_weights,
-            self.gaussian_scale,
+            issue_time,
+            horizon,
+            m_ref=float(state.calc.m_ref),
+            delta_m=region.magnitude_bin_width,
+            m_max=self.m_max,
+            background=BackgroundParents(region_polygon(region), state.area_km2),
+            max_horizon_branching_ratio=settings.max_horizon_branching_ratio,
         )
-        edges = region.magnitude_bin_edges()
-        pmf = gr_bin_probabilities(
-            fit.parameters["beta"],
-            mc_lower,
-            edges,
-            (self.m_max + delta_m / 2.0) if self.m_max is not None else None,
+        d = result.diagnostics
+        how = (
+            f"calculated mean (ADR-0077), n={d.branching_ratio:.4f}, "
+            f"n_H={d.horizon_branching_ratio:.4f}, M={d.mean_progeny:.4f}, "
+            f"beta/alpha={d.productivity_tail_index}"
         )
-        expected = np.outer(triggered + background, pmf)
-        expected = np.where(np.isfinite(expected) & (expected > 0.0), expected, 0.0)
-
-        notes = (
-            f"triggered: {n_simulated} simulated events (m >= {mc_lower:.2f}) over "
-            f"{n_simulations} continuations, {dropped_outside_cells} outside every cell dropped; "
-            f"background: {background_total:.4f} expected events (m >= {mc_lower:.2f}) placed by "
-            f"the smoothed law over {len(state.background_weights)} past background events; "
-            f"magnitudes: analytic GR with beta={fit.parameters['beta']:.4f}; "
-            f"history: {len(spatial)} events inside the region; seed={seed}"
-        )
-        # Appended only when it applies, so a plain-ETAS grid's notes stay what they were.
-        if self.incompleteness is not None:
-            notes += (
-                f"; ETAS-I: Mc(t) offset={self.incompleteness.offset} "
-                f"decay={self.incompleteness.decay}, {len(state.sources)} events at or above "
-                "their own Mc(t) used as sources"
-            )
-        return ForecastGrid(
-            id=ForecastGrid.make_id(self.model_id, region.id, issue_time, horizon),
-            region_id=region.id,
-            model_id=self.model_id,
-            model_version=self.model_version,
-            parameter_snapshot_hash=fit.parameter_snapshot_hash,
-            fit_cutoff=fit.fit_cutoff,
-            training_catalog_hash=fit.training_catalog_hash,
-            issue_time=issue_time,
-            horizon=horizon,
-            cell_size_deg=region.cell_size_deg,
-            cell_origins=lattice.origins,
-            magnitude_bin_edges=edges,
-            magnitude_bin_width=delta_m,
-            expected_counts=tuple(tuple(float(v) for v in row) for row in expected),
-            n_simulations=n_simulations,
-            created_at=utc_now(),
-            notes=notes,
-        )
+        return result.triggered, how
 
     # ------------------------------------------------------------------ log-likelihood
     def log_likelihood(self, catalog: Catalog) -> LogLikelihood:
