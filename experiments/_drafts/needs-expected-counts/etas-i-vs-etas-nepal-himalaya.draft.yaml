@@ -1,0 +1,63 @@
+# DRAFT. Not a registration: kept here unregistered, under a directory the gate ignores. Nothing has been
+# scored. Before it is committed: fill in the expected-rate engine and its commit, check every
+# figure under data_vintage against the catalogue in hand, and move the file to
+# experiments/<experiment_id>/preregistration.yaml. After that commit it can never be edited.
+experiment_id: etas-i-vs-etas-nepal-himalaya
+hypothesis: >
+  Where the two forecasts differ, ETAS-I with the Helmstetter et al. (2006) Mc(t) places target
+  events better in space than plain ETAS does on the nepal-himalaya protocol schedule, after the
+  difference in total rate is removed.
+arm: rate_forecast
+region_id: nepal-himalaya
+magnitude_min: 4.7
+magnitude_max: 9.0
+magnitude_scale: homogenised Mw (rupture catalogue; ComCat, ISC and GCMT merged)
+lead_time: 30d
+horizon: 30d
+scoring_rule: >
+  Both arms are evaluated on the same history, targets, grid and refit dates, over the 55 protocol
+  windows (30-day horizon, issued every 30 days from 2022-01-01 to the last window closing by
+  2026-08-01, refits yearly on 1 January). Expected counts come from a DETERMINISTIC calculation
+  [ENGINE AND COMMIT TO BE FILLED IN], not from simulation: the fitted parameters have
+  alpha >= beta/2 and no m_max, so simulated rates have infinite productivity variance.
+  PRIMARY estimand: the conditional gain per event, in which each window's ETAS-I grid is rescaled
+  to plain ETAS's total before scoring, pooled over windows whose two grids differ. It carries the
+  hypothesis because a uniform change in rate cannot produce it.
+  SECONDARY, reported separately and never as support: (a) the count term, being the ordinary
+  pooled information gain minus the conditional gain; (b) the ordinary pooled information gain per
+  event over all 55 windows. Interval for each: 95 % moving-block bootstrap over windows at block
+  lengths 1, 2, 3, 5 and 8, 20000 resamples, seed 0, with Kish's effective number of windows and the
+  block minimum detectable gain computed on the same set of windows as the estimand.
+  If simulation is used after all, the noise floor must be measured only on windows whose grids
+  differ, with several null seeds for ETAS against ETAS and for ETAS-I against ETAS-I, a seed
+  derived per window and shared by both arms, and a quantile of that spread declared here.
+  A target in a zero-rate bin makes the statistic undefined; no floor is added afterwards.
+reference_baseline: >
+  Plain ETAS (etas-mizrahi, etas 097f08b), same catalogue, Mc 4.4, auxiliary window, refit dates and
+  history. The fit at 2022-01-01 reproduces the published parameter snapshot exactly.
+as_of: "2026-12-24T00:00:00Z"
+data_vintage: >
+  Catalogue rebuilt 2026-12-24 with `rupture catalog build` (1976-01-01 to 2026-08-01), event hash
+  42fc371834eaadee45d06c15a26ef91aee3402b9cdbe208282f3625713aad5dc. Final-vintage data, so the
+  result is pseudo-prospective, not prospective. Known before registering, from events before
+  2022-01-01 only: 33 of 772 training events have Mc(t) above background, all within one hour of the
+  2015 Gorkha mainshock, and 4 fall below it. The published plain-ETAS schedule (committed,
+  2026-09-03) has 66 targets worth about 6.8 windows by Kish's measure.
+statistical_power:
+  alpha: 0.05
+  target_power: 0.8
+  effect: >
+    A conditional gain of 0.05 nats per event. The design is not expected to reach the target power
+    for it. The two models differ here only through one hour of 2015, so any difference is a small
+    shift in fitted parameters.
+failure_criterion: >
+  Supported only if the interval for the primary estimand lies above +0.05 nats per event at every
+  block length. Contradicted if it lies below -0.05 at every block length. Anything else is a null,
+  reported with its minimum detectable gain and not as evidence that the models are equivalent.
+  UNDEFINED, and published as undefined, if either arm fails to converge at any yearly boundary or
+  if alpha >= beta at any boundary: no window is dropped, no cap changed and no refit date moved.
+  The shift in fitted parameters that drives any difference here has not been validated: ETAS-I's
+  recovery of known parameters is untested (ADR-0073). The verdict cannot say how ETAS-I behaves
+  during a sequence.
+test_data_paths:
+  - reports/protocol/nepal-himalaya/eval/schedule-nepal-himalaya-etas-mizrahi.json

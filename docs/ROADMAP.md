@@ -706,8 +706,7 @@ pass rates at or above ETAS's, including during the El Mayor-Cucapah and Ridgecr
 sequences where the off-the-shelf models collapsed.
 
 > **Open decision for this roadmap's owner, 2026-12-24.** "5 of the 7" cannot be met honestly with
-> data the licence rule (ADR-0062) allows. The T5 design (`docs/FORECASTER_DESIGN.md` §§ 8.1 and 13,
-> pull request 14, not merged) finds no licence statement for the two QTM catalogues and excludes
+> data the licence rule (ADR-0062) allows. The T5 design (`docs/FORECASTER_DESIGN.md` §§ 8.1 and 13) finds no licence statement for the two QTM catalogues and excludes
 > them. Of the five left, `SCEDC_20`, `SCEDC_25` and `SCEDC_30` are one catalogue cut at three
 > magnitudes, and they hold largely the same earthquakes as `ComCat_25`. Five passes would count one
 > set of earthquakes several times.
