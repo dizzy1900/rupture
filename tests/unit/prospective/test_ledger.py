@@ -2,15 +2,18 @@ from __future__ import annotations
 
 import ast
 import dataclasses
+import json
 import shutil
 import subprocess
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import csep
 import numpy as np
 import pytest
+import typer
 
 from rupture.adapters.catalogs._common import normalise_magnitude_type
 from rupture.adapters.forecasting.grid import build_lattice, magnitude_bin_indices
@@ -608,6 +611,35 @@ def test_failed_model_is_recorded_and_does_not_stop_the_others(raw, tmp_path):
     led.score(0, scoring(raw, v.calendar(led.registration())[0]), LATE)
     unit = v.Verifier(tmp_path / "x").run().cohorts[0].claims[0].units[0]
     assert not unit.counted
+
+
+# --------------------------------------------------------------- the evidence file
+def test_the_evidence_names_the_rule_and_the_commit(tmp_path, monkeypatch):
+    monkeypatch.setattr(dryrun, "committed", lambda _: "c" * 40)
+    monkeypatch.setattr(dryrun, "run", lambda *_, case, n_simulations: [case, n_simulations])
+    out = tmp_path / "e.json"
+    cli.evidence(out, REPO)
+    assert json.loads(out.read_text()) == {
+        "california": ["california", 100],
+        "turkiye": ["turkiye", 100],
+        "made_by": {
+            "code_commit": "c" * 40,
+            "command": "python -m rupture.prospective evidence",
+            "verifier_sha256": v.sha256(Path(v.__file__).read_bytes()),
+        },
+    }
+
+
+def test_no_evidence_is_written_from_uncommitted_code(tmp_path, monkeypatch):
+    out = tmp_path / "e.json"
+    said = [" M src/rupture/prospective/verifier.py\n", "c" * 40]
+    answer = lambda *_, **__: SimpleNamespace(stdout=said.pop(0))  # noqa: E731
+    monkeypatch.setattr(dryrun.subprocess, "run", answer)
+    with pytest.raises(typer.Exit):
+        cli.evidence(out, REPO)
+    with pytest.raises(typer.Exit):  # the code that runs is not the code of that repository
+        cli.evidence(out, tmp_path)
+    assert not out.exists()
 
 
 # --------------------------------------------------------------- nothing is switched on

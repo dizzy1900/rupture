@@ -9,6 +9,7 @@ that a gap appears.
 from __future__ import annotations
 
 import json
+import subprocess
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
@@ -142,6 +143,41 @@ def run(
         "seconds_per_issue": seconds,
         "seconds_score_and_reproduce_all": round(time.perf_counter() - began, 2),
     }  # fmt: skip
+
+
+MADE_FROM = ("src", "data/regions", "tests/fixtures", "pyproject.toml", "uv.lock")
+
+
+def committed(repo: Path) -> str:
+    """The commit that holds the running code and its data; refuse when none does."""
+
+    def git(*args: str) -> str:
+        cmd = ["git", "-C", str(repo), *args]
+        return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.strip()
+
+    if not Path(v.__file__).resolve().is_relative_to(repo.resolve()):
+        msg = f"the running code is not the code in {repo}"
+        raise RuntimeError(msg)
+    if changed := git("status", "--porcelain", "--", *MADE_FROM):
+        msg = f"commit first, so that the evidence can name what made it:\n{changed}"
+        raise RuntimeError(msg)
+    return git("rev-parse", "HEAD")
+
+
+def evidence(repo: Path, work: Path) -> dict[str, Any]:
+    """Every case in full, and what made it: the whole of ``docs/evidence/ledger_dry_run.json``."""
+    commit = committed(repo)
+    rule = v.sha256(Path(v.__file__).read_bytes())
+    cases = {case: run(repo, work / case, case=case, n_simulations=100) for case in CASES}
+    if committed(repo) != commit:
+        msg = "the repository moved to another commit during the rehearsal"
+        raise RuntimeError(msg)
+    made_by = {
+        "code_commit": commit,
+        "command": "python -m rupture.prospective evidence",
+        "verifier_sha256": rule,
+    }
+    return {**cases, "made_by": made_by}
 
 
 def _stored(root: Path, e: v.Entry) -> int:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
@@ -47,6 +48,22 @@ def dry_run(
     """Replay on committed real catalogues, offline. A rehearsal, not a result."""
     got = dryrun.run(repo, out, case=case, n_simulations=simulations, max_slots=max_slots)
     typer.echo(dryrun.to_json(got))
+
+
+@app.command()
+def evidence(
+    out: Annotated[Path, typer.Argument()] = Path("docs/evidence/ledger_dry_run.json"),
+    repo: Annotated[Path, typer.Option()] = Path(),
+) -> None:
+    """Replay every dry-run case in full and write the evidence file. Offline; a few minutes."""
+    try:
+        with tempfile.TemporaryDirectory() as work:
+            got = dryrun.evidence(repo, Path(work))
+    except RuntimeError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(2) from exc
+    out.write_text(dryrun.to_json(got), encoding="utf-8")
+    typer.echo(f"wrote {out}")
 
 
 @app.command()

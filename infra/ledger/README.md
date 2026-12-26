@@ -13,7 +13,8 @@ uv run python -m rupture.prospective reproduce /tmp/ledger 0
 ```
 
 The dry run replays 2019 windows from a committed catalogue. It proves the machinery and nothing
-about foresight.
+about foresight. From a clean checkout, `uv run python -m rupture.prospective evidence` replays both
+cases and writes `docs/evidence/ledger_dry_run.json`, with the commit and the hash of the rule.
 
 ## Checking somebody's ledger
 
@@ -30,8 +31,11 @@ python3 src/rupture/prospective/verifier.py LEDGER \
 - `cacert.pem`: from the authority's own site. Compare its sha256 with the one published there.
 - `listing.jsonl`: every entry logged under the registered identity, from your own watch of the log
   since before the registration. One `{"digest": ..., "logged_at": ...}` per line, with the log's
-  signed `integratedTime`. Any digest in it that the ledger does not hold voids every verdict.
+  signed `integratedTime`, as Unix seconds or as an ISO time with its zone. Any digest in it that the ledger does not hold voids every verdict.
 - `comcat.geojson`: your own query over every scored window. Repeat the option for more files.
+
+The exit status is 0 when the files hold together, 1 when they do not, and 2 when something you brought
+cannot be used. The verdict is on the page, not in the status.
 
 On a Mac install OpenSSL and name it with `--openssl`; the system one is LibreSSL and refuses valid
 tokens.
@@ -60,6 +64,14 @@ tokens.
    container digest and every `PIN_A_COMMIT_SHA`.
 5. Run it once by hand. Check that entry 1 has a token, and that the observer's listing holds it with an
    `integratedTime` (not 0), both at least 14 days before the first window.
+
+## After a step that was cut short
+
+A step that fails or is interrupted removes the payloads it had stored, and can be repeated. A process
+that is killed outright cannot, and the verifier then reports "payload ... is in the directory but not
+in the chain". No entry names such a file, so nothing sealed depends on it: delete exactly the files
+the verifier lists, and run the step again if its slot is still open. Never delete a payload that the
+chain names, and never edit or delete a chain entry.
 
 ## Keeping it alive
 
