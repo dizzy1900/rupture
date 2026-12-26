@@ -710,20 +710,22 @@ rehearsed offline. No prospective forecast has been issued, no job is scheduled,
 nothing was published, and nobody has agreed to operate it. The numbers behind each line are in the ADR.
 
 - **Rule file:** `src/rupture/prospective/verifier.py`, sha256
-  `22a55a21d1263f974fd5a8aa5a49a733851f9980a56ec560fe3430a026cd109a`. Checkers run this copy, never
+  `f68d5d4ac7159f3783b0d71a91c908ea8a6ef9d3b8d70507a7401325a01bdffa`. Checkers run this copy, never
   the one inside a ledger. No release has been tagged with it yet.
 - **Rehearsed on past data only:** the California fixture box (6 slots, an ETAS test fit at 100
   simulations) and Türkiye (36 slots, two smoothed models), on catalogues downloaded in 2026. Neither is
   a result about a model. `docs/evidence/ledger_dry_run.json` names the commit and the rule that made it.
 - **Decision rule tested directly:** each condition for a supported claim has its own test, on SYNTHETIC
-  forecasts. The tests check the rule, not any model.
+  forecasts. The tests check the rule, not any model. An independent review then found ways to make the
+  page say "supported" with senseless grids or forged text; each is refused now and has its own test.
 - **Never run:** the live ComCat fetch, a real timestamp request and the example scheduled job. ETAS at
   1,000 simulations was not timed.
 - **Blocks any launch:** nobody has produced the independent, complete public-log listing that an on-time
   slot requires; models are not refitted on ComCat-only history; an ETAS that refits on a registered date
   is not built; there is no operator.
 - **Slow by nature:** a challenger without a California fit, which is all of them, has a 23 to 38 % chance
-  of a supported claim in a term of about three years with no missed slot, if the future resembles the
+  of a supported claim in a term of about three years if it registers 20 to 33 region-months (12 to
+  26 % at 36), with no missed slot and if the future resembles the
   ensemble's committed months. Missed slots lower it sharply.
 - **Limit of the error budget:** it covers only a reference that is exactly right, or wins that come no
   more often than half. In SYNTHETIC trials with a wrong reference, a challenger that was worse on average

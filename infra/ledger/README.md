@@ -65,6 +65,12 @@ tokens.
 5. Run it once by hand. Check that entry 1 has a token, and that the observer's listing holds it with an
    `integratedTime` (not 0), both at least 14 days before the first window.
 
+## One writer at a time
+
+Each step locks the ledger directory, and a second process is refused while the first one writes. The
+lock works on one machine only. Two clones can still each fill the same slot; the push of the second
+one then fails, and its entry, if already logged, voids the ledger. So run the steps in one place.
+
 ## After a step that was cut short
 
 A step that fails or is interrupted removes the payloads it had stored, and can be repeated. A process

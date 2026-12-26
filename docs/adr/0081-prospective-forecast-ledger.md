@@ -56,7 +56,7 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
    **An outsider runs the copy from the Rupture repository at the registered commit, never the copy
    in the ledger**, which is the operator's file. A cohort registered with any other rule gets no
    verdict. The rule at this commit has sha256
-   `22a55a21d1263f974fd5a8aa5a49a733851f9980a56ec560fe3430a026cd109a`.
+   `f68d5d4ac7159f3783b0d71a91c908ea8a6ef9d3b8d70507a7401325a01bdffa`.
 3. **The terms are constants of that file.** A registration repeats them and cannot change them.
 
    | Term | Value |
@@ -93,13 +93,18 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
     split over its claims, so restarting never refreshes it. A claim may not count one earthquake
     twice: its regions must not overlap.
 11. **Scoring vintage.** Scores, gaps and closures are timestamped and logged like forecasts. A score
-    that is late, or was sealed before its catalogue was read, forfeits the slot, so the operator
-    cannot wait for a revision that suits. The sealed query must cover the window, the region and
-    every magnitude that can become a target, for every registered region. Slots are scored in order,
-    the first score stands, and nothing after an unscored slot is looked at.
+    that is late, or was sealed before its catalogue was read, forfeits the slot. **This narrows the
+    choice of a ComCat revision and does not remove it:** within the 30 days of grace the operator may
+    pick the day, and could read the catalogue every day first. The sealed query must cover the window,
+    the region and every magnitude that can become a target, for every registered region, and may not
+    list an event twice. Slots are scored in order, the first score stands, and nothing after an
+    unscored slot is looked at.
 12. **Any model that returns a `ForecastGrid` can enter.** The even share exists because the simulated
     ETAS grids are exactly zero in some cells, where one earthquake would make the score infinite.
     Nothing here depends on the calculated ETAS counts of ADR-0077.
+    The grid must be the one the registered region defines: every cell whose centre is in the polygon,
+    once and nothing else, and magnitude bins of one width up to the region's maximum. On another grid a
+    copy of the reference could win, so the verifier gives no verdict.
 13. **Every entry, grid and status page says it is research and not an alert.** The verifier treats a
     missing notice as damage.
 
@@ -109,14 +114,18 @@ For models A and B on one grid, take the average over the target events of a reg
 where a and b are the two forecasts divided by their own totals. A wins the month if this is above
 zero. The *evidence* is the sum of these averages over the months.
 
+Two regions that share a slot are two region-months, taken in alphabetical order. "Whatever happened
+earlier" below therefore includes the result of the other region in the same slot. If good months for A
+come in both regions together, the condition can fail even though each region alone meets it.
+
 - **Wins.** If A wins a month with probability at most one half, whatever happened earlier, the exact
   binomial tail bounds the chance of a false claim.
-- **Evidence.** If B's allocation is right for each event, given their number and the past, the
-  expected average of a/b is 1. The exponential of an average log is never larger than the average,
-  so evidence above ln(1/alpha) has probability at most alpha. Events of one month need not be
+- **Evidence.** If B's allocation is right for each event, given their number and what happened
+  earlier, the expected average of a/b is 1. The exponential of an average log is never larger than the
+  average, so evidence above ln(1/alpha) has probability at most alpha. Events of one month need not be
   independent. This is why the evidence is averaged within a month: in SYNTHETIC trials with a rival
-  worse by construction, the win count with a threshold on the *summed* log ratio passed it up to
-  49 % of the time when aftershocks clustered, and with the average up to 0.4 %.
+  worse by construction, the win count with a threshold on the *summed* log ratio passed it up to 49 %
+  of the time when aftershocks clustered, and with the average up to 0.4 %.
 
 **What a supported claim means:** A placed probability better than B in more than half of the
 region-months with an earthquake, and by a margin that chance would rarely give. **It says nothing
@@ -178,12 +187,13 @@ with no missed slot. That is optimistic, and those months are not ComCat alone.
 | 53 | 34 | 0.69 | 0.66 |
 | 69 | 43 | 0.67 | 0.77 |
 
-The count may not be reached. Nepal and Türkiye together give about 33 in an average term and 27 to
-40 in nine terms out of ten, at their 2022 to 2026 rates; 33 is reached 58 % of the time, or 80 % if
-busy months cluster as they did. **Counting that, a challenger without a California fit has a 23 to
-38 % chance of a supported claim in a term**, depending on the count registered; about 30 was the best
-tried. The two larger counts need all three regions. Two claims lower the 33-month figure to 0.27. An
-undecided claim is not a null result.
+The count may not be reached. Nepal and Türkiye together give about 33 in an average term and 27 to 40
+in nine terms out of ten, at their 2022 to 2026 rates; 33 is reached 58 % of the time, or 80 % if busy
+months cluster as they did. **Counting that, a challenger without a California fit has a 23 to 38 %
+chance of a supported claim in a term** if it registers 20 to 33 region-months; about 30 was the best
+tried. Registering 36 gives 12 to 26 %, because the count is then often not reached. The two larger
+counts need all three regions. Two claims lower the 33-month figure to 0.27. An undecided claim is not
+a null result.
 
 **Disclosure.** Applied afterwards to the committed pseudo-prospective months, this rule would pass the
 ensemble against ETAS (34 of 51 won, 33 needed) and fail the gridded model (22 of 51; evidence -20.6).
@@ -261,7 +271,9 @@ target data, and beating a deliberately broad smoothing proves little.
 - **A second identity cannot be ruled out.** The most the ledger can claim is that this is the only
   forecast under this identity.
 - **Reproduction failures are found by the operator's own re-run**, unless a checker repeats it with
-  `reproduce` in the registered container.
+  `reproduce` in the registered container. The same holds for which model made a grid: if the operator
+  seals one model's grid under another's name, only a re-run shows it.
+- **One writer is assumed.** A lock stops two processes on one machine, not two copies of the ledger.
 
 ## Alternatives considered
 
