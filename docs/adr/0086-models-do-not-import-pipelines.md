@@ -20,7 +20,7 @@ b-value, from the module that estimates completeness.
 | `models/ensemble/protocol_runner.py` | `pipelines/ensemble_protocol.py` |
 | `models/challengers/ntpp/schedule.py` | `pipelines/ntpp_schedule.py` |
 | `models/challengers/ntpp/ablation.py` | `pipelines/ntpp_ablation.py` |
-| `b_value_aki`, `InsufficientDataError` in `pipelines/completeness.py` | `domain/b_value.py`; `pipelines.completeness` still exports both |
+| `b_value_aki`, `InsufficientDataError` in `pipelines/completeness.py` | `domain/b_value.py`; `pipelines.completeness` still exports both, and `LOG10_E` |
 
 `ntpp/ablation.py` broke no rule itself. It moves because it calls the schedule.
 

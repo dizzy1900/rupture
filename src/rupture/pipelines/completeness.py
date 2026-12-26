@@ -34,7 +34,24 @@ import numpy as np
 from numpy.typing import NDArray
 
 from rupture.domain import CompletenessEstimate, McMethod, utc_now
-from rupture.domain.b_value import InsufficientDataError, MagArray, b_value_aki
+from rupture.domain.b_value import LOG10_E, InsufficientDataError, MagArray, b_value_aki
+
+# Names from rupture.domain.b_value are exported here too, for callers that predate the move.
+__all__ = [
+    "LOG10_E",
+    "MAXC_CORRECTION",
+    "MIN_EVENTS_FOR_B",
+    "STABILITY_BINS",
+    "CompletenessReport",
+    "InsufficientDataError",
+    "MagArray",
+    "b_value_aki",
+    "b_value_stability",
+    "bin_magnitudes",
+    "estimate_completeness",
+    "estimate_completeness_report",
+    "maximum_curvature",
+]
 
 log = logging.getLogger(__name__)
 
