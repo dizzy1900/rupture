@@ -1,6 +1,6 @@
 # ADR-0015 — Pseudo-prospective evaluation with a hard 2022-01-01 cutoff
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-09-04)
 - **Date:** 2026-09-03
 
 ## Context

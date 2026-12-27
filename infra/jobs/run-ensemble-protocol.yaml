@@ -4,8 +4,8 @@
 # (src/rupture/pipelines/ensemble_protocol.py). Nothing here takes a cutoff from the caller,
 # which is deliberate — the protocol is fixed before it is run (ADR-0015).
 #
-# `command` uses the module form because the protocol runner has no `rupture` verb; it is an
-# argparse main(), not a typer sub-app. See infra/jobs/README.md.
+# `command` calls the protocol runner's own main(). `rupture challenger protocol run` runs the same
+# protocol. See infra/jobs/README.md.
 manifest_version: "0"
 name: run-ensemble-protocol
 description: >-

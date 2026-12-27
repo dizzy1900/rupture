@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from dotenv import load_dotenv
 
 from rupture import __version__
 from rupture.adapters.exposure import SeracExposureSource
@@ -51,8 +52,8 @@ EXIT_NOT_IMPLEMENTED = 2
 app = typer.Typer(
     name="rupture",
     help=(
-        "Probabilistic seismic forecasting and cascade-loss model. "
-        "Rupture research output, not an operational alert."
+        "Open research on earthquake predictability, with the forecasting, hazard and loss layers "
+        "it stands on. Research output, not an operational alert."
     ),
     no_args_is_help=True,
     add_completion=False,
@@ -97,6 +98,9 @@ def _root(
     ] = False,
 ) -> None:
     """rupture — open research on earthquake predictability."""
+    # Only the repository's own file, and never over a variable that is already set
+    # (docs/CREDENTIALS.md).
+    load_dotenv(REPO_ROOT / ".env", override=False)
 
 
 # ------------------------------------------------------------------ validate

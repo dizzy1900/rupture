@@ -1,0 +1,19 @@
+{
+  "fit_cutoff": "2024-01-01T00:00:00+00:00",
+  "model_id": "etas-mizrahi",
+  "model_version": "etas-3.0.0+097f08b",
+  "parameter_snapshot_hash": "2b537cbcb916ed0cff1acca1510a1eb971cde1316fb509aaa1c0aafa98defb60",
+  "parameters": {
+    "a": 2.650523056726132,
+    "beta": 2.2705745063534586,
+    "gamma": 1.3076665895035864,
+    "log10_c": -1.9860978320261309,
+    "log10_d": 1.0800901390294466,
+    "log10_k0": -1.0170140463665267,
+    "log10_mu": -7.064840477409714,
+    "log10_tau": 3.1288495205168383,
+    "omega": 0.09865181833430785,
+    "rho": 0.9577604610899361
+  },
+  "region_id": "turkiye-eaf"
+}

@@ -2,19 +2,30 @@
 
 SYNTHETIC throughout. One frozen file per stage; neither is edited once committed.
 
-## Stage 2: specified, not run
+## Stage 2: run
 
-`2026-12-26-stage-2.yaml` freezes stage 2: Bed I again, for two new one-sided bounds and a support gate,
-and Bed T, where windows depend on the ones before them. It must be committed before any code for it
-exists. There is no stage 2 result. It does not re-mark stage 1.
+`2026-12-26-stage-2.yaml` froze stage 2 before any code for it existed, and must not be edited.
+`2026-12-26-stage-2.result.json` is the result, judged against it on 2026-12-27. It asks what window counts can show
+at all, tries two new one-sided bounds and a support gate, and tests the rank tests on Bed T, where windows
+depend on the ones before them. [RELEASE_STATUS](../../RELEASE_STATUS.md) § Inference calibration, stage 2, says
+what it does and does not show. Nothing is adopted by it, and it does not re-mark stage 1.
+
+`stage-2-chunks.tar.gz` holds the counts of every batch. A result is written once, so to rebuild it use the
+commit just before it was added:
+
+    git worktree add ../stage-2-check 3680079 && cd ../stage-2-check && uv sync
+    mkdir -p data/interim
+    git show f932b8c:experiments/_inference-calibration/stage-2-chunks.tar.gz | tar -xz -C data/interim
+    uv run python -m rupture.pipelines.inference_stage2 assemble --chunks data/interim/stage-2-chunks
+
+To recompute the batches as well, run `run` with an empty folder first. It took 7.7 CPU-hours.
 
 ## Stage 1: run
 
 `2026-12-24-stage-1.yaml` froze the design and its pass marks before any
 calibration code existed, and must not be edited. `2026-12-24-stage-1.result.json` is the result,
 judged against those marks; [RELEASE_STATUS](../../RELEASE_STATUS.md) § Inference calibration says
-what it does and does not show. Nothing is adopted by it: every procedure still has to pass on Bed T
-(stage 2), which has not run.
+what it does and does not show. Nothing is adopted by it.
 
 The run was paused on 2026-12-25 and resumed the same day. `stage-1-chunks.tar.gz` holds the 182
 batch files finished before the pause; the 82 added after it are not in the repository. All 264 carry

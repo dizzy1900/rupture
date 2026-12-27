@@ -14,7 +14,7 @@
 Three pieces of work need thousands of simulated catalogues per forecast. A Poisson count test rejects
 a correct clustered model far too often, so a forecast has to be tested against its own simulated count
 distribution, at about 10,000 catalogues. The CSEP Italy short-term experiment asks for at least 100,000
-per one-day forecast. The forecaster design (`docs/FORECASTER_DESIGN.md` on `feat/forecaster-design`,
+per one-day forecast. The forecaster design (`docs/FORECASTER_DESIGN.md`,
 stage S5) needs 10,000 per issue day in half a second.
 
 `etas.simulation.simulate_catalog_continuation` simulates one catalogue per call through pandas. It
@@ -282,3 +282,7 @@ weights that vary between catalogues; time-varying completeness in the output; m
   The limits are met without either.
 - **One generator per batch.** Simpler, but results would then depend on batch size, and no catalogue could
   be re-created alone.
+
+> **Note, 2026-12-27 ([ADR-0085](0085-simulation-noise-audit.md)).** *"Nothing calls it yet"* in
+> the decision: the later check of the simulation-noise audit now does. No forecast is issued with
+> it.

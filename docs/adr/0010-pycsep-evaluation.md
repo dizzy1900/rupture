@@ -1,6 +1,6 @@
 # ADR-0010 — pycsep 0.8.0 for CSEP tests and containers
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-09-04)
 - **Date:** 2026-09-03
 
 ## Context

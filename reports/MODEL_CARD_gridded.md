@@ -84,6 +84,10 @@ regions and loses the likelihood test in both; the Türkiye information gain is 
 because of the single window containing the 2023 Kahramanmaraş doublet, and is **-1.19** per event
 without it.
 
+> **Note, 2026-12-27 ([ADR-0085](../docs/adr/0085-simulation-noise-audit.md)).** Against the
+> calculated ETAS forecast the Türkiye gain is −1.08, on the 207 target events in windows that
+> rebuild exactly. Against the published forecast it is +0.05 on the same events.
+
 > **Note, 2026-12-24 ([ADR-0082](../docs/adr/0082-inference-under-clustering.md), proposed).**
 >
 > - *Not promoted*: `stands`. This rests on the point estimates and on a missing region. It does not

@@ -120,6 +120,11 @@ Guidance:
 - when a cell's expected count matters (S-, L-tests on sparse regions), report the simulated
   event count from `ForecastGrid.notes` alongside.
 
+> **Note, 2026-12-27 ([ADR-0085](adr/0085-simulation-noise-audit.md)).** 1,000 continuations are
+> too few to score a window that holds a large sequence. In the Türkiye window issued 2023-01-26
+> the score was still 17 nats short, on average, at 64,000. Use the calculated count (ADR-0077),
+> or show how the score moves as continuations are added.
+
 > **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).** *The error
 > formula 1/√(nλ), and "known to a few per cent"*: `interval-suspended`. Interval and p-value
 > suspended: not shown to hold their nominal level on a schedule of this length and concentration.

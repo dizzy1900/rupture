@@ -41,8 +41,7 @@ under any tail, but it tests the whole law: it can reject a law whose mean is ex
 `docs/ROADMAP.md` § 10.1 has required catalogue-based, non-Poissonian tests on about 10,000
 simulated catalogues since it was written. No code for them exists. The main negative result — no
 challenger is promoted — does not lean on the current tests. Most of the confident or positive
-published statements do; `reports/inference/ANNOTATIONS.md`, on the branch
-`docs/annotate-published-claims`, lists them.
+published statements do; `reports/inference/ANNOTATIONS.md` lists them.
 
 Nothing in this record or in the design has been applied to a real score.
 
@@ -106,8 +105,9 @@ Nothing in this record or in the design has been applied to a real score.
    **Revised 2026-12-26 (owner).** An interval may be too wide: a method with a low miss rate is
    acceptable if it is labelled conservative. Only a fresh run, with new seeds and a new frozen file, can
    admit one. Stage 1 is not re-marked, and this would not have changed it: all eight of its methods
-   failed by missing too often. Stage 2 judges two new one-sided bounds, which are untested and apply only
-   where the challenger's rate is one factor times the baseline's in each window. The rule for when a
+   failed by missing too often. Stage 2 judged two new one-sided bounds, which apply only where the
+   challenger's rate is one factor times the baseline's in each window. One failed. The other is not ruled
+   out: it missed in at most 0.28 % of schedules, and would seldom show a factor of two on quiet ones. The rule for when a
    bound is called conservative is ours (design § 5.1).
 
 5. **Units.** The window is the unit of the test, the sequence block (an anchor event's window
@@ -190,10 +190,12 @@ Nothing in this record or in the design has been applied to a real score.
   Their compute cost is not yet measured and the build measures it before spending it.
 - The work waited for `feat/connect-finished-components`, which rewrote the module this one
   extends and merged on 2026-12-25. It still waits for ADR-0077 and
-  ADR-0080 before any reference set is drawn. The first build stage needs neither. It has started on
-  `feat/inference-calibration`, with its calibration file frozen, before both the merge and the
+  ADR-0080 before any reference set is drawn. The first build stage needs neither. It was started
+  (it is now on `main`), with its calibration file frozen, before both the merge and the
   acceptance of this record. It accepts nothing.
-- Stage 2 is specified in `experiments/_inference-calibration/2026-12-26-stage-2.yaml` and has not run.
+- Stage 2 (`experiments/_inference-calibration/2026-12-26-stage-2.yaml`) finished on 2026-12-27. The rank tests of
+  decision 1 held their level on dependent windows. They reject a true law far more often than nominal on schedules
+  that hold a very large earthquake. Support is not available at 110 windows, even at 30 events a window.
   It is SYNTHETIC and adopts nothing. No row in it measures what fitting a model does to these tests.
 - `docs/ROADMAP.md` (Layer 1's bootstrap intervals, the T5 criterion, the 60-month scorecard) and
   `docs/EVALUATION_PROTOCOL.md` §§ 4 and 10 describe the suspended objects. Their owners revise

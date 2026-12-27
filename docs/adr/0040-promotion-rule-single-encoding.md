@@ -1,6 +1,6 @@
 # ADR-0040: Condition 2 of the promotion rule is the schedule-pooled paired T-test, and the rule is encoded once
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-09-04)
 - **Date:** 2026-09-03 (UTC)
 - **Amends:** [ADR-0022](0022-leakage-engineering-for-learned-models.md) (leakage engineering) by
   fixing the reading of `docs/EVALUATION_PROTOCOL.md` § 10 condition 2. It does not change any

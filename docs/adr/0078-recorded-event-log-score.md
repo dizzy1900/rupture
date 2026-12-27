@@ -3,7 +3,7 @@
 - **Status:** proposed
 - **Date:** 2026-12-25 (UTC)
 - **Keeps:** [ADR-0073](0073-etas-i-issuance-and-likelihood.md) decision 2 (an ETAS-I log-likelihood is refused). Nothing here lifts it.
-- **Implements:** stage S1 of `docs/FORECASTER_DESIGN.md` (branch `feat/forecaster-design`, commit `2ad30ff`), as amended by the two calendar decisions recorded below
+- **Implements:** stage S1 of `docs/FORECASTER_DESIGN.md` (commit `2ad30ff`), as amended by the two calendar decisions recorded below
 - **Uses:** [ADR-0065](0065-block-bootstrap-intervals.md) (block-bootstrap intervals), [ADR-0075](0075-earthquakenpp-adapter-and-split-policy.md) (the dense benchmark and its splits)
 - **Evidence:** `docs/evidence/recorded_event_engine_checks.json` and, for § Why two gates were not met, `docs/evidence/recorded_event_gate_diagnosis.json`. **Every number in this ADR is SYNTHETIC unless it says otherwise**
 

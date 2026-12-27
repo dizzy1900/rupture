@@ -332,6 +332,19 @@ the pair says the challenger placed a minority of events much better than ETAS a
 worse. A summary quoting only "+0.39 nats information gain over ETAS" would be true and
 thoroughly misleading; it is the number this document exists to not let stand alone.
 
+> **Note, 2026-12-27 ([ADR-0085](adr/0085-simulation-noise-audit.md)).** The ETAS side of these
+> comparisons was the mean of a limited number of simulations, which usually makes ETAS score too
+> low. Against the calculated forecast of the same fitted model, on the 207 Türkiye target events
+> in windows that rebuild exactly, the pooled gains are −1.35 nats per event for the neural point
+> process, −0.79 for the ensemble and −1.08 for the gridded model. Against the published forecast,
+> on the same events, they are +0.18, +0.33 and +0.05. **One window, issued 2023-01-26, decides
+> the sign for the first two:** without it they are +0.49 and +0.30 (post hoc). The gridded model
+> is negative either way. The ensemble also contains a simulated ETAS; with both sides calculated
+> its gain is about +0.05 (post hoc). The published numbers stay and no challenger was promoted.
+> Nothing here shows that ETAS has skill or that a challenger is refuted. The ETAS arm on this
+> page used 100 simulations a window, so it was hit hardest. In Nepal the pooled gain goes from
+> −0.10 to −0.92 on 26 events.
+
 ### The busiest windows
 
 `turkiye-eaf` (expected counts are for the whole grid over 30 days):

@@ -3,9 +3,8 @@
 # protocol's first issue time, 2022-01-01T00:00:00Z (ADR-0015, docs/CHALLENGER_NTPP.md § 10):
 # `ntpp select` refuses a validation end after the cutoff, which is the leakage guard.
 #
-# `command` uses the module form because src/rupture/cli.py has not mounted the challenger
-# sub-app; it becomes `rupture challenger ntpp select ...` on the day it does. See
-# infra/jobs/README.md and the note at the top of src/rupture/commands/challenger.py.
+# `command` uses the module form, which is the same command as `rupture challenger ntpp select ...`.
+# See infra/jobs/README.md.
 manifest_version: "0"
 name: select-ntpp
 description: >-

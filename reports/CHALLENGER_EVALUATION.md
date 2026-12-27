@@ -61,6 +61,10 @@ so the comparison is symmetric. They differ from the published baseline of recor
 Paired comparison: Türkiye mean information gain **+0.394 nats per event**, but **1 T-test win in
 10 windows** and **0 W-test wins in 29**. Nepal **−0.346 nats per event**, 1 win in 9, 0 in 22.
 
+> **Note, 2026-12-27 ([ADR-0085](../docs/adr/0085-simulation-noise-audit.md)).** The ETAS arm here
+> averaged 100 simulations, which usually scores too low. See [§ Against the calculated ETAS
+> forecast](#against-the-calculated-etas-forecast).
+
 > **Note, 2026-12-24 (ADR-0082).**
 >
 > - *Pass rates, in this table and the others in this document*: `stands-as-description`,
@@ -152,6 +156,12 @@ target events was used as well:
 | `turkiye-eaf` | gridded | 217 | +0.059 | [−0.301, +0.419] | [−2.01, +0.53] | no |
 | | ensemble | 217 | **+0.335** | [+0.267, +0.404] | **[+0.27, +0.83]** | **yes** (W-test agrees) |
 
+> **Note, 2026-12-27 ([ADR-0085](../docs/adr/0085-simulation-noise-audit.md)).** These gains were
+> measured against a simulated ETAS forecast. The same comparison against the calculated one is in
+> [§ Against the calculated ETAS forecast](#against-the-calculated-etas-forecast), and there the
+> Türkiye ensemble's gain is −0.79. The ensemble's own ETAS part is still simulated there; with
+> both sides calculated its gain is about +0.05 (post hoc, approximate).
+
 **The fifth column was added on 2026-09-10 and it is the one to read.** The 95 % intervals in the
 fourth are Student-t on per-event log-likelihood differences, which counts an aftershock sequence
 as that many independent observations — and **160 of Türkiye's 217 target events are one
@@ -206,6 +216,40 @@ and Nepal is a loss.
 >   region. It does not depend on any suspended interval. ADR-0082 proposes that no new promotion
 >   verdict be issued under these statistics until a successor to ADR-0040 is accepted (decision
 >   12).
+
+### Against the calculated ETAS forecast
+
+*Added 2026-12-27 from the registered audit in [ADR-0085](../docs/adr/0085-simulation-noise-audit.md). The published numbers above stay.*
+
+Every gain above compares a challenger with the mean of 100 or 1,000 simulated ETAS catalogues. That mean
+is noisy, and too few simulations usually make ETAS score too low. The audit calculated the forecast the
+same fitted model implies and scored it on the same events. It covers only the windows that could be rebuilt
+exactly, so its "published" column differs from the full-schedule figures above.
+
+Gain over ETAS, in nats per target event:
+
+| Region, model | Target events | Published ETAS | Calculated ETAS | Without the busiest window: events | published | calculated |
+|---|---|---|---|---|---|---|
+| Türkiye, NTPP | 207 | +0.176 | −1.347 | 47 | +0.951 | +0.492 |
+| Türkiye, ensemble | 207 | +0.332 | −0.792 | 47 | +0.555 | +0.296 |
+| Türkiye, gridded | 207 | +0.048 | −1.076 | 47 | −1.502 | −1.761 |
+| Nepal, NTPP | 26 | −0.104 | −0.921 | 19 | −0.134 | −0.890 |
+| Nepal, ensemble | 26 | +0.196 | +0.136 | 19 | +0.230 | +0.287 |
+| Nepal, gridded | 26 | +0.009 | −0.052 | 19 | +0.048 | +0.105 |
+
+The busiest windows are 2023-01-26 in Türkiye (160 events) and 2023-09-23 in Nepal (7). Leaving out the
+Türkiye window was registered for ETAS alone, so the last three columns are post hoc.
+
+- **The Türkiye gains depend on the benchmark and on one window.** Against the calculated forecast all three
+  are negative. Without the 2023-01-26 window the NTPP and the ensemble stay positive.
+- **The ensemble comparison is lopsided.** The ensemble multiplies ETAS by the gridded model, and its own ETAS
+  part is still simulated. With both sides calculated and the published weights kept, its gain is about +0.05 in
+  Türkiye (an approximation) and +0.08 in Nepal. Post hoc, and not the score of a refitted ensemble.
+- **Nepal has 26 events here.** No sign in its rows is established. Over all 66 events, as published, the
+  ensemble loses.
+- These are point values. No interval or test is attached.
+- **No promotion decision moves.** Nothing was promoted, and this shows neither that ETAS has skill nor that a
+  challenger is refuted.
 
 ## The schedule, window by window
 
@@ -267,6 +311,13 @@ where or when earthquakes occur. That is worth having and it is not a discovery.
 >   sign is not relied on as an inference either: the sign describes this schedule.
 > - *+0.528 with the Kahramanmaraş window removed*: `stands-as-description`. It is a sensitivity
 >   description, not a test.
+
+> **Note, 2026-12-27 ([ADR-0085](../docs/adr/0085-simulation-noise-audit.md)).** The four checks
+> missed one thing: the ETAS forecast was simulated too few times. Against the calculated forecast
+> the pooled gain is −0.79, and +0.30 with the Kahramanmaraş window removed (post hoc). The
+> ensemble's own ETAS part is still simulated there; with both sides calculated its gain is about
+> +0.05 (post hoc, approximate). So "Is it one window? No" does not hold for the calculated
+> benchmark: there, that window decides the sign.
 
 **No leaky variant of the ensemble was run.** The leak figure that sits next to this schedule —
 **+2.16 nats per event** in Türkiye, about 6.4 times the largest honest gain anywhere in this
@@ -358,3 +409,9 @@ to a neural network.
   removed 9 %, 63 %, 97 % and 181 % of the apparent skill in the four cases where a leaked model had
   any to lose, and on Nepal that is the difference between a challenger that loses and one that
   appears to win.
+
+> **Note, 2026-12-27 ([ADR-0085](../docs/adr/0085-simulation-noise-audit.md)).** "The one metric
+> that was beaten" was beaten against a simulated ETAS forecast. Against the calculated one the
+> pooled gain is −0.79 on the windows that rebuild exactly. The ensemble's own ETAS part is still
+> simulated there; with both sides calculated its gain is about +0.05 (post hoc, approximate). See
+> [§ Against the calculated ETAS forecast](#against-the-calculated-etas-forecast).

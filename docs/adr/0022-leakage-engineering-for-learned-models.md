@@ -1,6 +1,6 @@
 # ADR-0022: Leakage engineering for learned models
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-09-04)
 - **Date:** 2026-09-03 (UTC)
 
 ## Context

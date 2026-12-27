@@ -8,10 +8,8 @@ Consequences / Alternatives considered. All dates UTC.
 the amending ADRs are named in a dated Amendment section at the foot of the file. ADR-0053 to
 ADR-0062 record the 2026-09-04 re-aim at earthquake prediction. Numbering runs from 0053 because
 0051 and 0052 were already taken; 0036–0038 were never issued (the numbers were consumed by a
-parallel-branch renumbering) and the gap is left rather than back-filled. 0067–0070 are reserved
-for parallel worktrees; ADR-0071 is issued from this one and the gap is left the same way. 0072
-to 0084 were issued together on branches that merge in any order, so a missing number in that range
-is waiting for its branch. 0085 is taken by the simulation-noise audit, on its own branch.
+parallel-branch renumbering) and the gap is left rather than back-filled. 0068–0070 were
+reserved for parallel worktrees and never issued; that gap is left the same way.
 
 | ADR | Title | Status |
 |---|---|---|
@@ -79,7 +77,7 @@ is waiting for its branch. 0085 is taken by the simulation-noise audit, on its o
 | [0065](0065-block-bootstrap-intervals.md) | Intervals resample blocks of windows, because earthquakes are not independent | accepted |
 | [0066](0066-etas-i.md) | ETAS-I: a declared Mc(t), an opt-in inversion, and a fit that is not a forecast | accepted (amended 2026-12-24) |
 | [0067](0067-ngl-gnss-observation-source.md) | NGL GNSS as the first continuous ObservationSource | accepted (amended 2026-12-24) |
-| [0071](0071-reporting-and-adapter-family-contracts.md) | Import-linter contracts for reporting and the remaining adapter families | accepted |
+| [0071](0071-reporting-and-adapter-family-contracts.md) | Import-linter contracts for reporting and the remaining adapter families | accepted (amended 2026-09-27) |
 | [0072](0072-comcat-stored-history-as-a-vintage.md) | ComCat's stored product history is a past vintage, from March 2013 | accepted |
 | [0073](0073-etas-i-issuance-and-likelihood.md) | ETAS-I can be issued; its likelihood is still refused, and why | proposed |
 | [0074](0074-catalogue-derived-completeness-field.md) | A completeness field estimated from the catalogue, and what it could not show | accepted |
@@ -93,4 +91,5 @@ is waiting for its branch. 0085 is taken by the simulation-noise audit, on its o
 | [0082](0082-inference-under-clustering.md) | Inference under clustering: ranks in a simulated reference set, no preference rule, and no interval until one is shown to hold its level | proposed |
 | [0083](0083-batched-etas-simulator.md) | Many ETAS continuations drawn together from the package's law | proposed |
 | [0084](0084-era-aligned-baseline-recipe.md) | A regional ETAS recipe that decides its own inputs before the cutoff | proposed (not for adoption as designed) |
+| [0085](0085-simulation-noise-audit.md) | The published ETAS scores are audited for simulation noise, and are not replaced | proposed |
 | [0086](0086-models-do-not-import-pipelines.md) | Models do not import pipelines, without exceptions | proposed |

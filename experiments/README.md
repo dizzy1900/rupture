@@ -21,6 +21,9 @@ region, horizon, minimum magnitude and `as_of` (the first issue time) to be the 
 `reports/replay/<id>.json` with the plan it ran, and the gate fails a report there that does not name
 its registration.
 
+`rupture evaluate simulation-noise --region <r>` makes the same check for `simulation-noise-<r>`, refuses a
+catalogue other than the registered one, and never overwrites a result.
+
 What this does not check:
 
 - A replay's fit cutoff, number of windows, Mc, auxiliary years, simulation count and seeds. The
@@ -33,9 +36,13 @@ What this does not check:
 
 ## What is registered
 
-Eight experiments, all **weak**, because the sequences happened years before they were registered.
+Ten experiments, all **weak**, because the sequences happened years before they were registered.
 Two are the one-neuron comparator (`one-neuron-gorkha-2015`, `one-neuron-kahramanmaras-2023`), each
 scored once and null (`docs/COMPARATOR_ONE_NEURON.md`).
+
+Two audit the published ETAS scores for simulation noise (`simulation-noise-turkiye-eaf`,
+`simulation-noise-nepal-himalaya`, [ADR-0085](../docs/adr/0085-simulation-noise-audit.md)). Both have run
+and both came out *material*. They compare one model with itself, so neither outcome is evidence of skill.
 
 The other six are ETAS vintage replays (ADR-0072), all **superseded** (ADR-0056 decision 4):
 
@@ -49,8 +56,8 @@ The other six are ETAS vintage replays (ADR-0072), all **superseded** (ADR-0056 
 A review found that their failure criterion treated "interval contains zero" as "no effect", and
 that the 30-day schedules put most targets in a window where both arms have the same inputs. The
 files stay as written, because a registration is never edited. Replacements named
-`vintage-replay-etas-*-after-1d` are drafted and not registered. They wait for ETAS expected rates
-that do not depend on simulation.
+`vintage-replay-etas-*-after-1d` are drafted in `_drafts/needs-expected-counts/` and not registered. The calculated
+ETAS counts they waited for are connected since pull request 30. Registering one needs the owner's yes.
 
 Names starting with `_` are ignored (templates, notes). `README.md` is not an experiment.
 Do not put a fake experiment here to "have an example" — the YAML below is a template

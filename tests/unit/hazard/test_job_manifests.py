@@ -34,7 +34,7 @@ EXPECTED = {
     "snapshot-catalogs",
 }
 # The verbs the manifests must invoke. A `rupture ...` prefix is a mounted CLI verb; a
-# `python -m rupture....` prefix is an entry point src/rupture/cli.py has not mounted yet.
+# `python -m rupture....` prefix calls a module's own entry point.
 VERB_PREFIX = {
     "snapshot-catalogs": ["rupture", "catalog", "snapshot", "--region"],
     "build-catalog": ["rupture", "catalog", "build", "--region"],

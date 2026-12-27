@@ -692,6 +692,17 @@ CONTRIBUTING Path A.
 >   interval. Whether any interval holds its level on a schedule in which one window carries most of
 >   the targets is not yet tested.
 
+> **Note, 2026-12-27 ([ADR-0085](adr/0085-simulation-noise-audit.md)).** The ETAS side of these
+> comparisons was the mean of a limited number of simulations, which usually makes ETAS score too
+> low. Against the calculated forecast of the same fitted model, on the 207 Türkiye target events
+> in windows that rebuild exactly, the pooled gains are −1.35 nats per event for the neural point
+> process, −0.79 for the ensemble and −1.08 for the gridded model. Against the published forecast,
+> on the same events, they are +0.18, +0.33 and +0.05. **One window, issued 2023-01-26, decides
+> the sign for the first two:** without it they are +0.49 and +0.30 (post hoc). The gridded model
+> is negative either way. The ensemble also contains a simulated ETAS; with both sides calculated
+> its gain is about +0.05 (post hoc). The published numbers stay and no challenger was promoted.
+> Nothing here shows that ETAS has skill or that a challenger is refuted.
+
 **What Rupture builds.** A magnitude-marked, long-memory spatio-temporal model — summed-kernel or
 full-history attention — with a neural non-stationary background and an explicit Mc(x, t) input from
 T2, scored by paired information gain against **both** ETAS and ETAS-I with block-bootstrap
@@ -1311,7 +1322,9 @@ documentation. **Today they are refused by review.** One of the seven has a mech
 assertions in `src/rupture/adapters/forecasting/leakage.py` enforce the time cut with four injected
 violations that must each be refused. The other six are enforced by a reviewer reading a pull
 request, and the first task in CONTRIBUTING Path A — a unit test that fails if any scoring path
-reports accuracy or AUC over grid cells — converts one more of them. Listing them here while the
+reports accuracy or AUC over grid cells — converts one more of them. (2026-12-27: partly
+done. `rupture.scoring.refusals` raises when either metric is asked for; the test does not yet cover every
+scoring path.) Listing them here while the
 tooling is a proposal is the point of the list; it is not a description of a gate that runs.
 
 ---
@@ -1425,6 +1438,12 @@ it in the four cases where a leaked model had anything to lose — on Nepal, a �
 +0.429 apparent win, which is the sign as well as the magnitude. The pessimistic reading of that is
 not that the models were bad; it is that this is what the honest version of the result looks like,
 every time, and the roadmap is a plan to obtain more of them at greater cost.
+
+> **Note, 2026-12-27 ([ADR-0085](adr/0085-simulation-noise-audit.md)).** The +0.335 was also
+> measured against an ETAS forecast that had been simulated too few times. Against the calculated
+> one the pooled gain is −0.79 on the windows that rebuild exactly, and one window decides the
+> sign. The ensemble's own ETAS part is still simulated there; with both sides calculated its gain
+> is about +0.05 (post hoc, approximate).
 
 > **Note, 2026-12-24 (ADR-0082).**
 >

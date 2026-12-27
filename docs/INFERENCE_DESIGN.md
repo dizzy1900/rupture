@@ -3,7 +3,9 @@
 **Status: proposed with [ADR-0082](adr/0082-inference-under-clustering.md), which is not accepted.
 No procedure described here has been applied to a real score.** Stage 1 of the build (§ 16) ran
 ahead of acceptance and finished on 2026-12-25, on SYNTHETIC catalogues: no interval method and no
-preference rule passed ([RELEASE_STATUS](../RELEASE_STATUS.md) § Inference calibration).
+preference rule passed ([RELEASE_STATUS](../RELEASE_STATUS.md) § Inference calibration). Stage 2 finished on
+2026-12-27, also SYNTHETIC: the rank tests held their level on dependent windows, one bound of two was not ruled out,
+and support is out of reach at 110 windows too.
 Written 2026-12-24 (UTC).
 
 **The problem.** Rupture judges a forecast with tests that treat earthquakes as independent.
@@ -24,14 +26,14 @@ been shown to cover what it claims to cover.
 **What it costs.** For now Rupture has no inferential way to say that one forecast beats another,
 and at 55 windows even a correct model is not expected to earn a verdict of support (§§ 4, 11).
 
-**What to do next.** Run stage 2. On 2026-12-26 the owner decided the first two items of § 19 with
-stage 1's results in hand: the support gate is tested against doubled clustering, a 55-window schedule
-cannot earn support, and an interval may be too wide if it is labelled conservative. Stage 2's beds, limits and candidates are in
-`experiments/_inference-calibration/2026-12-26-stage-2.yaml`, which has to be committed before
-any code for it exists. Stage 1 was judged by
-`experiments/_inference-calibration/2026-12-24-stage-1.yaml` and is not judged again. Where a file and
-this page differ, the file governs its stage. **Stage 2 has not run, and the procedures it adds are
-untested.**
+**What to do next.** Design stage 3 (§ 16): build the reference sets with the real simulator and check them. It
+needs the owner's answer to § 19, item 1 (what doubled clustering means for a full ETAS law), and ADR-0077 and ADR-0080
+accepted. Two results of stage 2 shape it. A quiet 55-window schedule cannot show which of two totals is
+better from window counts alone, so no such method is to be proposed for one. And a rejection on a
+schedule known to hold a very large earthquake is not evidence at its nominal rate.
+
+Each stage is judged by its own frozen file, `experiments/_inference-calibration/2026-12-24-stage-1.yaml` and
+`2026-12-26-stage-2.yaml`. Neither is judged again. Where a file and this page differ, the file governs its stage.
 
 **What to read.** §§ 0, 11 and 19 give the choices, the limits and the open questions. §§ 3 to 7
 and 12 are reference for whoever builds or checks the tests. § 16 is the build plan.
@@ -337,8 +339,9 @@ gate was harder to pass than was meant. The owner replaced it by doubled cluster
 support within reach: in stage 1 (SYNTHETIC, `J₀`) a true law had power 0.13 to 0.36 against doubled
 yield and 0.07 to 0.27 against `half_clustered` at 55 windows, 0.20 to 0.57 and 0.12 to 0.57 at 110, and
 0.8 is needed against both. Those figures are for means of 0.9 and 6 events a window; 30 was not run.
-Hence the rule above. Whether 110 windows are enough at 30 events a window is what row GATE-110 of
-stage 2 asks, on Bed I only, so it cannot license the verdict by itself. Longer schedules cannot be tested yet: `scoring/rank.py`
+Hence the rule above. **110 windows are not enough either, even at 30 events a window** (stage 2, row GATE-110,
+SYNTHETIC): against `half_clustered` the power is 0.73 at the Türkiye exponents and 0.26 at the Nepal ones, and
+the true law earned the verdict in none of 2 000 schedules at either. Longer schedules cannot be tested yet: `scoring/rank.py`
 overflows, with an error, from about 130 windows at their `J₀` (by arithmetic).
 
 **Magnitude and space.** Secondary, reported per window and pooled by the location statistic
@@ -375,7 +378,7 @@ wide interval is acceptable if labelled *conservative* rescues none of them, and
 
 The failures had a direction. When the challenger forecasts more than the baseline, one unseen large
 cluster would raise the gain, so an upper limit is unsafe and a lower limit is not. Stage 2 therefore
-judges two **one-sided** bounds. Both are **untested**.
+judged two **one-sided** bounds. **`INT-TS` failed and is not adopted. `INT-BET` is not ruled out.**
 
 - `INT-TS`: the t bound, printed only on the side an unseen cluster cannot reach. The other end is open
   and is printed as open. Its method and its side were chosen after reading stage 1, so only the fresh
@@ -392,7 +395,11 @@ is read. The factor may differ between windows. A challenger that moves rate fro
 neither, and no bound here can favour a challenger that forecasts less than the baseline. `INT-TS` is
 judged by whether it covers the true `θ`, for the tied pair and for five others in which `θ` varies
 between windows, because a pair tied in every window hides the case where a large count makes the
-standard error *smaller*. Six pairs are examples, not a proof.
+standard error *smaller*. Six pairs are examples, not a proof. That is where it failed: with a ratio that
+varies, on the concentrated bed, it missed in up to 4.84 % of schedules against a limit of 3.1 %.
+
+`INT-BET` missed in at most 0.28 % of schedules and is called *conservative*. On quiet, concentrated and Bed T
+schedules it would show a factor of two in only 5 to 21 % of cases, so there it is *uninformative*.
 
 A bound that holds its level is printed with its lowest and highest measured miss rate and an upper
 bound for its worst cell. It is called *conservative* only if every judged cell is clearly below nominal,
@@ -401,7 +408,9 @@ as a bound: it is not a preference rule (§ 5.3).
 
 Stage 2 first asks whether the task is possible (row `CEIL-I`): how often the best conceivable test,
 told both laws exactly, could show from window counts alone that the better forecast is better. Where that
-row does not close the question, it is no evidence that a valid method exists.
+row does not close the question, it is no evidence that a valid method exists. **On the quiet bed it closed
+it**, at both exponent sets and in both directions: 38 to 62 % at best, where 80 % was asked, with the clustering
+known exactly. So no later file proposes a method that reads window counts alone for such schedules.
 
 ### 5.2 The score-difference rank test
 
@@ -733,7 +742,8 @@ yet" and "no answer possible" are different and are marked.
 1. **A confidence interval for the mean information gain** in Türkiye or Nepal. *Not shown, not
    impossible.* No interval has been shown to hold its level at 55 windows with one window
    holding most of the targets; with a cap the obstacle is slow convergence, and CAL-B can
-   admit a method. Stage 1 admitted none of eight. Stage 2 tries two one-sided bounds (§ 5.1).
+   admit a method. Stage 1 admitted none of eight. Of stage 2's two one-sided bounds one failed; the other
+   is not ruled out, and says little on schedules this quiet (§ 5.1).
 2. **Which of two forecasts is better in expectation.** *No rule yet* (§ 5.3). A rule tied to a
    declared family is specified and has not passed (§ 5.4). A rule valid over all laws cannot
    exist (§ 1).
@@ -1014,7 +1024,8 @@ new module below is a new file, and the edits to shared files are append-only an
 **Deviation, 2026-12-24.** Stage 1 was started before either condition was met.
 `feat/connect-finished-components` is not on `main`: the work is cut instead from `d0acc9e`, the
 reviewed head of that branch (GitHub pull request 11, open), with this document merged in at
-`0265de9`. ADR-0082 is still proposed and stage 1 does not accept it. If the pull request changes a
+`0265de9`. (Correction, 2026-12-27: `d0acc9e` is on `main`; pull request 11 merged on 2026-12-25.)
+ADR-0082 is still proposed and stage 1 does not accept it. If the pull request changes a
 module the calibration imports before it merges, stage 1 is run again. Stages 2 onward still wait
 as written.
 
@@ -1067,7 +1078,7 @@ is launched. Nothing in this plan needs a download.
 schedules at `J₀`, 8.8 × 10⁹ simulated windows. The whole of stage 2 is estimated at 10 CPU-hours on one
 thread, plausibly 6 to 15, and near 23 at worst if the dearest configuration has to be re-run. This comes
 from timings on inputs that belong to no bed. Its file ends the run at 30 CPU-hours, whatever has been
-seen by then.
+seen by then. It took 7.7.
 
 Out of scope for the first build, with the reason: the alarm arm (its reference distribution
 needs the alarm *rule* re-run on every reference catalogue, because a rule that reacts inside
@@ -1187,11 +1198,13 @@ the record of what stage 1 was judged by; the decision follows it.
    no exact counterpart in a law with a branching ratio near one. Productivity-rescaled members
    need their own reference sets and an exact-rate calculation to hold the mean.
 7. **The reference distribution of the seed-free statistics under real sequential dependence.**
-   Measured in one toy only. CAL-A on Bed T decides; it is row `RANK-T` of stage 2.
+   Measured on Bed T, where every component held its level over schedules fixed in advance (stage 2, row
+   `RANK-T`). On schedules that hold a very large earthquake a true law is rejected far more often than
+   nominal (row `DOM-T`): 23 % for the total. The real simulator is still to be checked (design stage 3).
 8. **A shape dimension for the comparison.** Everything in § 5.4 is about totals. A challenger
    whose advantage is spatial has no calibrated comparison beyond the test of B's law.
-9. **Compute.** The cost of `J₀` and of an extension on real histories is unmeasured. Stage 2's is
-   estimated from timings (§ 16).
+9. **Compute.** The cost of `J₀` and of an extension on real histories is unmeasured. Stage 2 took
+   7.7 CPU-hours (§ 16).
 10. **The tolerance when a row is a maximum over many cells.** The single re-run rule of § 12 is a
     convention. Stage 2 keeps it for implementation checks only.
 11. **What fitting does to the level.** Every bed tests a law whose parameters are known. A correct model

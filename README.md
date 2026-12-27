@@ -56,7 +56,7 @@ is the one thing an open repository can do that a closed lab cannot easily do. T
 `git merge-base --is-ancestor` check specified in ADR-0056 is **built** as `make validate-prereg`:
 it reads every `experiments/<id>/preregistration.yaml`, refuses in-place amendments and shallow
 clones, and labels a replay on data already in the tree as *weak*. The commands that
-score an experiment refuse to run unless that check passes. **Eight experiments are registered**, all
+score an experiment refuse to run unless that check passes. **Ten experiments are registered**, all
 weak; see [experiments/README.md](experiments/README.md).
 
 **No leakage, and latency is a leakage class.** All evaluation is time-forward with a hard cut, and
@@ -171,7 +171,8 @@ The evidence, in numbers:
   offline job on every push, `validate-hazard` in the Docker job on `main`, and a CI step fails the
   build if a registered gate has no step.
   `make validate-rupture` completed offline in 1 min 38 s to 2 min 51 s on an arm64 laptop when
-  there were ten gates (not re-timed since), with `validate-hazard` skipped for a printed reason
+  there were ten gates (not re-timed since; the CI job with the twelve offline gates took 11 to 19
+  minutes in nine runs on 2026-12-27), with `validate-hazard` skipped for a printed reason
   (the pinned OpenQuake image is amd64-only). A skip without a printed reason is a bug, not a pass.
 
 > **Note, 2026-12-24 (ADR-0082).** How to read the list above.
@@ -192,6 +193,17 @@ The evidence, in numbers:
 > - *What the leakage controls were worth, here and in the leakage rule above*:
 >   `stands-as-description`. Specific to this schedule. The size of the leakage effect on another
 >   schedule is not estimated.
+
+> **Note, 2026-12-27 ([ADR-0085](docs/adr/0085-simulation-noise-audit.md)).** The ETAS side of
+> these comparisons was the mean of a limited number of simulations, which usually makes ETAS
+> score too low. Against the calculated forecast of the same fitted model, on the 207 Türkiye
+> target events in windows that rebuild exactly, the pooled gains are −1.35 nats per event for the
+> neural point process, −0.79 for the ensemble and −1.08 for the gridded model. Against the
+> published forecast, on the same events, they are +0.18, +0.33 and +0.05. **One window, issued
+> 2023-01-26, decides the sign for the first two:** without it they are +0.49 and +0.30 (post
+> hoc). The gridded model is negative either way. The ensemble also contains a simulated ETAS;
+> with both sides calculated its gain is about +0.05 (post hoc). The published numbers stay and no
+> challenger was promoted. Nothing here shows that ETAS has skill or that a challenger is refuted.
 
 [RELEASE_STATUS.md](RELEASE_STATUS.md) is the ledger and it under-claims by design; its "Known
 gaps" section is the honest list of what this repository cannot do, and its re-aim section says
@@ -253,7 +265,7 @@ no single contributor needs all of it. [CONTRIBUTING.md](CONTRIBUTING.md) has th
 full; this is the shape.
 
 **A — ML and computational research, no seismology required.** Get a green tree, redraw the
-committed figures, read the 50 lines of `src/rupture/adapters/forecasting/leakage.py`, then look at
+committed figures, read `src/rupture/adapters/forecasting/leakage.py` (under a hundred lines), then look at
 what the leaky ablation bought. The open work is more aftershock sequences for the
 one-neuron comparator (scored on two; ranking cells by distance to earlier M ≥ 6 epicentres beat
 ETAS on neither), power for the S, L and CL
@@ -305,11 +317,18 @@ src/rupture/
   geodesy/          how small a slow slip a GNSS network could have detected (docs/DETECTABILITY.md)
   models/           challenger forecast models and the ensemble
   services/         operational products (the aftershock forecast service)
+  scoring/          the alarm scorer, power, block bootstrap and calibration beds
+  preregistration/  the git-ancestry check on registrations (ADR-0056)
+  prospective/      the forecast ledger (ADR-0081, proposed; not operating)
   validation/       the make validate-* gates (thirteen, listed in validation/registry.py)
   reporting/        figures for reports/*.md, drawn only from committed evidence
   commands/         one typer sub-application per CLI noun
   cli.py            `rupture ...`
-infra/              docker/ (the deployment unit) · jobs/ (portable manifests, AWS-annotated)
+experiments/        pre-registrations and their results, one folder each; unregistered drafts in _drafts/
+tests/              unit (offline) · contract · integration (network or Docker, opt-in)
+mk/                 one Makefile fragment per gate
+infra/              docker/ (the deployment unit) · jobs/ (portable manifests, AWS-annotated) ·
+                    ledger/ (a disabled workflow for the forecast ledger)
 baselines/          ETAS and gridded fits per region (DVC-tracked); the NTPP weights (git-tracked)
 reports/            the published evidence: model cards, protocol and challenger schedules, figures
 ```

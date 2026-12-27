@@ -44,8 +44,7 @@ magnitude bins, and a component whose fit cutoff is after its issue time is refu
 is an error, never something the ensemble reconciles quietly.
 
 **In this run the components are ETAS and the gridded challenger (C1b), and only those.** The NTPP
-challenger (C1a) is built on a sibling branch and does not exist in this worktree, so it is not in
-the pool. Adding it is a one-line change to the component mapping; no other code changes.
+challenger (C1a) was built on a sibling branch that this run did not have, so it is not in the pool. Adding it is a one-line change to the component mapping; no other code changes.
 
 ## 3. Weight fitting
 
@@ -136,6 +135,19 @@ decide the test at all: `nepal-himalaya` 1 win and 8 losses over the 9 decidable
 `turkiye-eaf` 2 wins and 8 losses over 10, with the W-test winning no individual window in either
 region. The pooled test is the one the promotion rule's wording asks for; the per-window counts are
 here so the reader can see how thin each window is.
+
+> **Note, 2026-12-27 ([ADR-0085](adr/0085-simulation-noise-audit.md)).** The ETAS side of these
+> comparisons was the mean of a limited number of simulations, which usually makes ETAS score too
+> low. Against the calculated forecast of the same fitted model, on the 207 Türkiye target events
+> in windows that rebuild exactly, the pooled gains are −1.35 nats per event for the neural point
+> process, −0.79 for the ensemble and −1.08 for the gridded model. Against the published forecast,
+> on the same events, they are +0.18, +0.33 and +0.05. **One window, issued 2023-01-26, decides
+> the sign for the first two:** without it they are +0.49 and +0.30 (post hoc). The gridded model
+> is negative either way. The ensemble also contains a simulated ETAS; with both sides calculated
+> its gain is about +0.05 (post hoc). The published numbers stay and no challenger was promoted.
+> Nothing here shows that ETAS has skill or that a challenger is refuted. In Nepal the ensemble's
+> gain goes from +0.20 to +0.14 on 26 events. Over all 66 Nepal events, as published, it is a
+> loss.
 
 > **Note, 2026-12-24 (ADR-0082).**
 >
