@@ -135,6 +135,12 @@ thing that will decide whether your model is real.
   alongside the existing paired T-test rather than replacing it, would either firm that number up
   or dissolve it. Either outcome is a result.
 
+  > **Note, 2026-12-27 ([ADR-0085](docs/adr/0085-simulation-noise-audit.md)).** Much of that
+  > number is the ETAS forecast's own simulation noise. Against the calculated forecast the pooled
+  > Türkiye gain is −0.79 on the windows that rebuild exactly, and about +0.05 when the ETAS
+  > inside the ensemble is calculated too. One window decides the sign. Read the ADR before
+  > building on it.
+
   > **Note, 2026-12-24 (ADR-0082).**
   >
   > - *This task*: `wording-correction`. It was done on 2026-09-10 (ADR-0065) and did not
@@ -455,6 +461,11 @@ pseudo-prospective schedule in two regions, and **no challenger promoted**. The 
 beaten — Türkiye ensemble information gain, +0.335 nats/event — held in one
 region of three and rests on an interval that assumes independent events. That is the published
 result, and it is in the ledger in exactly those words.
+
+> **Note, 2026-12-27 ([ADR-0085](docs/adr/0085-simulation-noise-audit.md)).** That gain was
+> measured against a simulated ETAS forecast. Against the calculated one it is −0.79 pooled, or
+> about +0.05 when the ETAS inside the ensemble is calculated too, and one window decides the
+> sign.
 
 > **Note, 2026-12-24 (ADR-0082).**
 >

@@ -41,8 +41,8 @@ Two are the one-neuron comparator (`one-neuron-gorkha-2015`, `one-neuron-kahrama
 scored once and null (`docs/COMPARATOR_ONE_NEURON.md`).
 
 Two audit the published ETAS scores for simulation noise (`simulation-noise-turkiye-eaf`,
-`simulation-noise-nepal-himalaya`, [ADR-0085](../docs/adr/0085-simulation-noise-audit.md)). They compare
-one model with itself, so neither outcome is evidence of skill.
+`simulation-noise-nepal-himalaya`, [ADR-0085](../docs/adr/0085-simulation-noise-audit.md)). Both have run
+and both came out *material*. They compare one model with itself, so neither outcome is evidence of skill.
 
 The other six are ETAS vintage replays (ADR-0072), all **superseded** (ADR-0056 decision 4):
 

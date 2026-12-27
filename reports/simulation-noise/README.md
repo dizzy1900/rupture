@@ -1,51 +1,41 @@
-# Simulation-noise audit: paused, not finished
+# Simulation-noise audit
 
-Paused on 2026-12-26 at the owner's request. **There is no result, and nobody has looked at the scores in
-these files.** Do not summarise them: the registered figures are computed once, by the run, when all
-windows are done. Method: [ADR-0085](../../docs/adr/0085-simulation-noise-audit.md).
+**Finished 2026-12-26.** The published ETAS forecasts for Türkiye and Nepal are averages of 1,000 simulated
+catalogues. This asks how much of their score is noise from that averaging. The registered answer is that it
+matters in both regions: +1.12 nats per target event in Türkiye, nearly all from one window, and +0.06 in Nepal,
+just over the 0.05 threshold. Results, limits and what may be concluded:
+[ADR-0085](../../docs/adr/0085-simulation-noise-audit.md).
 
-| Region | Folder in `work/` | Main schedule | Matched schedule (100 continuations) |
-|---|---|---|---|
-| `turkiye-eaf` | `913dfdf1a508` | 55 of 55 | 9 of 55 |
-| `nepal-himalaya` | `68bf746faaee` | 50 of 55 | 0 of 55 |
+| File | What it is |
+|---|---|
+| `../../experiments/simulation-noise-<region>/preregistration.yaml` | What was declared first |
+| `../../experiments/simulation-noise-<region>/result.json` | The registered result, written once |
+| `work/<hash>/` | One file per window and the refits. The folder is named after the registration's sha256: `913dfdf1a508` is Türkiye, `68bf746faaee` Nepal |
+| `check_result.py` | Recomputes the main figures and shares no code with the audit |
+| `convergence-check.py`, `.json` | A later, **unregistered** check that the gap is noise |
 
-114 of 220 windows are done; 106 remain. A folder is named after the first 12 characters of its
-registration's sha256. It holds one JSON file per finished window (forecast totals, scores, pass or fail, and
-the commit that computed it) and the five refits. There are no earthquake rows.
+There are no earthquake rows in any of them.
 
-## Resume
+## Check it
 
-It needs the registered catalogues, which may not be published and are not in git. They are in
-`data/catalogs/` of the main checkout on the original machine. The run refuses any other catalogue, and
-rebuilding one is unlikely to match, because providers keep revising their records. So this can be finished
-only where those files are. **Do not delete or rebuild them.**
-
-From a clean checkout of this branch, one command per region. They can run at the same time.
+This needs no data beyond the repository. It must end with `DISAGREEMENTS 0`.
 
 ```bash
-rupture evaluate simulation-noise --region turkiye-eaf --work-dir reports/simulation-noise/work --catalogs <main checkout>/data/catalogs --workers 3
+uv run python reports/simulation-noise/check_result.py .
 ```
+
+## Run it again
+
+The run needs the registered catalogues, which may not be published and are not in git. They are in
+`data/catalogs/` on the original machine: **do not delete or rebuild them.** Any other catalogue is refused, and a
+rebuilt one is unlikely to match, because providers keep revising their records.
 
 ```bash
-rupture evaluate simulation-noise --region nepal-himalaya --work-dir reports/simulation-noise/work --catalogs <main checkout>/data/catalogs --workers 2
+uv run rupture evaluate simulation-noise --region turkiye-eaf --work-dir reports/simulation-noise/work --catalogs <main checkout>/data/catalogs --workers 3
 ```
 
-- Finished windows are read, not recomputed. Stopping loses only the windows in progress.
-- Set `OMP_NUM_THREADS=1`. With five workers on a busy laptop, the last 65 windows took two hours. The
-  remaining ones are mostly the shorter kind.
+- Finished windows are read, not recomputed, and an existing `result.json` is never overwritten. To repeat the
+  computation, use an empty work folder in a separate checkout.
 - `src`, `data/regions`, `reports/protocol` and `reports/challenger` must have no uncommitted changes.
-- It writes `experiments/simulation-noise-<region>/result.json` once, and never overwrites it.
-
-## Then
-
-1. Run `python reports/simulation-noise/check_result.py .`. It recomputes the main figures from the windows
-   and the published schedules, and shares no code with the audit. It must end with `DISAGREEMENTS 0`. It has
-   not yet been run on a result.
-2. Read `windows_not_reproduced` first. The Türkiye registration says the figure is mostly the 2023-01-26
-   window, which holds only if that window was reproduced. A null score means a target fell where the
-   forecast had no rate; explain any.
-3. If a mistake that affects the numbers turns up, record it openly. Do not quietly run again.
-4. Fill in "Results" and "Consequences" in ADR-0085. Print the new figures beside the published ones in
-   `docs/BASELINE_RESULTS.md` and `reports/CHALLENGER_EVALUATION.md`, and leave the published ones as they are.
-   Update `RELEASE_STATUS.md` and `docs/HANDOVER.md`, which call this draft and paused.
-5. Have someone who did not write it check it. Merge with a merge commit when CI is green on that commit.
+- The windows were computed at three commits, listed in `result.json`, because the run was paused once.
+- The later check takes several hours on one core. Its header says how to run it.

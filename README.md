@@ -193,6 +193,17 @@ The evidence, in numbers:
 >   `stands-as-description`. Specific to this schedule. The size of the leakage effect on another
 >   schedule is not estimated.
 
+> **Note, 2026-12-27 ([ADR-0085](docs/adr/0085-simulation-noise-audit.md)).** The ETAS side of
+> these comparisons was the mean of a limited number of simulations, which usually makes ETAS
+> score too low. Against the calculated forecast of the same fitted model, on the 207 Türkiye
+> target events in windows that rebuild exactly, the pooled gains are −1.35 nats per event for the
+> neural point process, −0.79 for the ensemble and −1.08 for the gridded model. Against the
+> published forecast, on the same events, they are +0.18, +0.33 and +0.05. **One window, issued
+> 2023-01-26, decides the sign:** without it the first two are +0.49 and +0.30. The ensemble also
+> contains a simulated ETAS; with both sides calculated its gain is about +0.05 (post hoc). The
+> published numbers stay and no challenger was promoted. Nothing here shows that ETAS has skill or
+> that a challenger is refuted.
+
 [RELEASE_STATUS.md](RELEASE_STATUS.md) is the ledger and it under-claims by design; its "Known
 gaps" section is the honest list of what this repository cannot do, and its re-aim section says
 what the new architecture means for what is and is not built.

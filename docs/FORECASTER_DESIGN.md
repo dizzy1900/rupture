@@ -98,6 +98,7 @@ verdict rests on until that interval is shown to hold its level.
 |---|---|---|
 | Three challengers (neural point process, gridded ConvLSTM, log-linear ensemble) were scored against plain ETAS; none was promoted. The neural point process gained +0.394 nats/event in Türkiye with 1 paired-T win in 10 windows and lost 0.346 in Nepal | `reports/CHALLENGER_EVALUATION.md` | [repo] |
 | The only positive result (Türkiye ensemble, +0.335) came from the smoothed-seismicity spatial field: flattening that field collapses the gain to +0.032 | same | [repo] |
+| All three gains were measured against ETAS simulated 100 or 1,000 times, which usually scores too low. Against the calculated forecast the pooled Türkiye gains are negative on the windows that rebuild exactly, and one window decides the sign for the neural point process and the ensemble. The comparator here should be calculated, or its simulation error shown to be small | ADR-0085 | [repo] |
 | Türkiye's 55 windows carry 1.8 effective windows (Kish); 160 of 217 target events are one sequence | ADR-0065 | [repo] |
 | A fit across the cutoff manufactures +0.31 to +2.16 nats/event of apparent skill | `CLAUDE.md`, challenger report | [repo] |
 | ETAS-I here is a declared Mc(t) curve (Helmstetter et al. 2006 coefficients) passed to the pinned package's variable-completeness inversion. It is **not** the rate-dependent detection model of Mizrahi et al. (2021) | ADR-0066 | [repo] |

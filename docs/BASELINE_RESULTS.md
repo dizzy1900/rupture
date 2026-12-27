@@ -42,6 +42,32 @@ rather than by mapped faults.
 >   opposite holds (ADR-0082). The stated cause is a hypothesis. The Poisson spatial test does not
 >   separate a spatial misfit from clustering.
 
+## How much of these scores is simulation noise
+
+*Added 2026-12-27 from the registered audit in [ADR-0085](adr/0085-simulation-noise-audit.md). The published
+figures on this page stay.*
+
+Each forecast here is the mean of 1,000 simulated continuations. The audit calculated the forecast the same
+fitted model implies and scored it on the same events, in the windows that could be rebuilt exactly.
+
+| Region | Windows | Target events | Calculated minus published, nats per event | Without the busiest window |
+|---|---|---|---|---|
+| `turkiye-eaf` | 35 | 207 | **+1.124** | +0.259 |
+| `nepal-himalaya` | 32 | 26 | **+0.060** | −0.057 |
+
+| Region | N | M | S | L | CL |
+|---|---|---|---|---|---|
+| `turkiye-eaf`, published → calculated | 30 → 30 of 35 | 21 → 21 of 22 | 15 → 19 of 22 | 20 → 21 of 22 | 19 → 20 of 22 |
+| `nepal-himalaya`, published → calculated | 29 → 29 of 32 | 12 → 12 of 12 | 10 → 12 of 12 | 9 → 9 of 12 | 11 → 12 of 12 |
+
+- Too few simulations leave cells with only a background rate. When an event falls in one, the score drops. In
+  the 2023-01-26 window that happened to 120 of 160 events.
+- Nepal's published run was a favourable draw. Fresh runs of the same size score 0.31 lower than the calculated
+  forecast on average (post hoc).
+- This is one model scored twice. It does not show that ETAS has skill. The calculated forecast still fails every
+  test in the 2023-01-26 window, with 0.54 events expected and 160 observed.
+- The spatial test's low pass rate is therefore partly noise, not only the uniform background suggested above.
+
 ## `nepal-himalaya` — M ≥ 4.7
 
 66 target events over 55 windows; 33 windows held none. The five busiest windows:
