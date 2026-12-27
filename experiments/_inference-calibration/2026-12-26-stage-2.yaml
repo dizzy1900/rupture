@@ -1,0 +1,833 @@
+# SYNTHETIC. Frozen calibration file, stage 2 (Bed I again, and Bed T) of docs/INFERENCE_DESIGN.md § 12.
+#
+# To be committed before any code for it exists and before any of its beds is simulated. After the
+# commit that adds it, it is never edited: git ancestry is the timestamp (ADR-0056). A different bed,
+# threshold or method is a NEW dated file beside this one, and both results are kept.
+#
+# Stage 1 (2026-12-24-stage-1.yaml and its result) stands exactly as it was judged. Nothing here
+# re-marks it, and its files and engine modules are not edited.
+#
+# Code reads its constants from here. `decision` entries settle a point that was open and say why.
+
+file_id: inference-calibration-stage-2-2026-12-26
+label: SYNTHETIC
+design: docs/INFERENCE_DESIGN.md, sections 3, 4, 5.1, 5.2, 7, 12, 16 and 19 as edited on 2026-12-26
+adr: docs/adr/0082-inference-under-clustering.md (status proposed; nothing here accepts it)
+questions:
+  - Do the rank tests keep their level when each window depends on the ones before it?
+  - Is there any interval on the expected score difference that may be printed for 55 windows?
+  - Could any method that reads window counts tell a better forecast from a worse one at 55 windows?
+  - Is a verdict of support reachable at 110 windows, the longest schedule the present code can test?
+result_file: experiments/_inference-calibration/2026-12-26-stage-2.result.json
+
+# ------------------------------------------------------------------------------------------------
+provenance_and_scope:
+  reads: >
+    No target catalogue, no published per-event score, no real window and no output of the
+    simulation-noise audit. The inputs from outside this file are published fitted parameters, copied
+    below as constants, and one published fact about a real schedule: one window holds 160 of the 217
+    Türkiye targets (ADR-0065). DOM-T uses that fact for a rule it only reports.
+
+  owner_decisions_2026_12_26:
+    support_gate: >
+      The support gate is tested against doubled clustering (doubled yield), not grouped_2, and the
+      documents say plainly that a 55-window schedule cannot earn "supported".
+    wide_intervals: >
+      An interval may be too wide. A method whose miss rate is low is acceptable if it is labelled
+      conservative. This is judged on a fresh run, with fresh seeds and a new frozen file: this one.
+    ours_not_the_owners: >
+      How the two are carried out: withholding support by a rule rather than by computed power, and at
+      fewer than 55 windows as well; what any other length has to show first; and when a bound earns the
+      word "conservative".
+
+  known_when_written: >
+    ALL of stage 1's results, by cell and by side. In particular: all eight intervals broke the UPPER
+    miss limits in quiet cells, and none failed for being too wide (lowest judged count 81 of 2 000,
+    against a lower limit of 71). The failures were one-sided: with the challenger above the baseline
+    the t-interval's upper end failed in up to 197 of 2 000 schedules, its lower end in at most 56 in
+    any cell. In all 47 failing CAL-D cells the challenger forecast LESS than the baseline. The true
+    law's power against doubled yield was 0.13 to 0.36 at 55 windows and 0.20 to 0.57 at 110 (J0), at
+    0.9 and 6 events a window; 30 was not run. One dispersion cell of CAL-A sat exactly at its limit, 90
+    of 90. Also known: the toys of the design's Appendix A; closed-form properties of the published ETAS
+    constants (branching ratios, mean counts, variances), listed under bed_T; and a normal-approximation
+    guess that the oracle of CEIL-I has power of about 0.4 to 0.6 on the quiet bed at a factor of two.
+
+  choices_influenced_by_stage_1:
+    - "INT-TS: both the method (t) and the side it prints were chosen from stage 1's per-side counts."
+    - "The eight stage 1 intervals are not run again, because the new rule would not have passed any."
+    - "The preference candidate is not carried forward, as the stage 1 file requires after CAL-D."
+    - "GATE-110 uses the mean-30 bed because support looked unreachable on the quieter ones."
+    - "Bed T keeps J0 = 10 000, not 999."
+    - >
+      The interval level mark is looser than the design's three standard errors. It was set for the
+      number of cells, but knowing that on the side INT-TS prints stage 1's t interval missed 6 to 35
+      times in 2 000 at 55 windows.
+  what_that_means: >
+    Fresh seeds remove luck, not selection. The defences here are: at most two interval candidates; no
+    constant tuned to stage 1's rates; level judged at heavier and lighter clustering than stage 1
+    used, for forecasts of the wrong shape, and on a bed stage 1 never had; and no second chance in any
+    row that admits a procedure.
+
+  not_run_before_freezing: >
+    No bed, cell or candidate, and no error rate or power. Only closed-form arithmetic on the published
+    constants, and runs of the batched simulator, of rank.py and of array operations on round-number or
+    arbitrary inputs that belong to no bed, printing times, sizes and whether the call did what this file
+    says it does.
+
+  predictions:   # written down so that the result can contradict them; they decide nothing
+    - "CEIL-I: the factor-two rung is closed on the quiet bed at 55 windows."
+    - "GATE-110: the true law earns support in fewer than half of the schedules."
+    - "RANK-T: every component holds its level."
+    - "INT-TS and INT-BET hold their level, and are uninformative at a factor of two on quiet beds."
+    - "DOM-T: on Türkiye schedules that hold a very large earthquake, the single-window component rejects a true law more often than its nominal rate. Too few Nepal schedules qualify to say."
+
+  cannot_show:
+    - "Anything about real data, any region, any model or any published result."
+    - "Anything about a spatial advantage. Bed I and Bed T have no space."
+    - >
+      What fitting does. Every forecast here knows the true parameters. A correct model fitted to a few
+      hundred events may be rejected more often, and no row measures how much. This is the largest
+      known gap; it needs its own file before a rejection on real data is read as more than "of the
+      forecast as issued".
+    - "The effect of small events missed after a large one, of magnitude error or of catalogue revision."
+    - "Behaviour under ADR-0080's tapered magnitude law. The simulator can draw only a hard maximum."
+    - "Whether the Earth's clustering lies within the range tried here."
+    - "Anything about the next sequence, or about schedules of other lengths than those run."
+  a_pass_means: >
+    "Not ruled out on these beds". Nothing is adopted by stage 2. ADR-0082 is still proposed, the
+    real-simulator checks of design stage 3 are still to come, and a pre-registration comes after them.
+
+not_in_this_file:   # rows design § 12 planned for Bed T, and what holds until they are run
+  CAL-C (b), CAL-D: >
+    There is no preference candidate to judge. The stage 1 candidate failed CAL-D and is not carried
+    forward. No preference rule is available, for any model.
+  CAL-E on Bed T: >
+    At 55 windows support is withheld by rule (see support_rule), so the row could only pass empty.
+  CAL-F: >
+    No gate that uses a power figure is available at 55 windows, so its answer would decide nothing
+    now. Until it is run, its failure consequence applies: every power figure is printed as
+    "conditional; not calibrated against full-schedule power", and no gate uses one on real data.
+  IMP-7: >
+    Checks code that builds alternatives from stored catalogues. That code belongs to design stage 3
+    and does not exist. It moves to stage 3 and still blocks any power figure made that way.
+  pooling at J = 999: >
+    Not calibrated under dependence, so not licensed. At J0 a quiet window costs about 16 ms against 6
+    at J = 999 (timed), so the saving does not justify a second set of cells.
+  W = 110 on Bed T: >
+    No region has 110 windows. A longer schedule needs its own file. No interval and no rank test is
+    calibrated under dependence at any length but 55.
+  an aftershock variant 15 days before the first issue: replaced; see bed_T.variants
+  a fitted law, and the full-record oracle on Bed T: left out for size; neither blocks a row here
+
+# ------------------------------------------------------------------------------------------------
+# Same keys and values as the stage 1 file, so that its count-law code can be reused unedited.
+exponents:
+  source: >
+    docs/ETAS_BASELINE.md, published parameter table (fits at training cutoff 2022-01-01, plain
+    ETAS). alpha = a - rho * gamma. Copied as constants; no fit is read.
+  turkiye: {a: 2.2663, rho: 1.3948, gamma: 0.4475, alpha: 1.642127, beta: 2.0895, snapshot: f0b0865d9603}
+  nepal: {a: 2.4577, rho: 1.5855, gamma: 0.7240, alpha: 1.309798, beta: 2.3549, snapshot: bcd6f66f8bb3}
+  rule: >
+    Every row runs at both sets, and "every cell" includes both. A procedure is never adopted for one
+    set only: the two differ by about as much as fitting error could move either.
+
+count_law:
+  definition: >
+    As in the stage 1 file: CP(nu, y, alpha, beta, cap). A window's count is the sum of the yields of
+    R ~ Poisson(nu) roots; each root draws a magnitude excess x with density proportional to
+    exp(-beta x) on [0, cap] and a yield ~ Poisson(K exp(alpha x)), K = y / E[exp(alpha x)]. Roots are
+    not counted. The window mean is nu * y.
+  base: {y: 0.3, cap: 3.4}
+  computation: >
+    As in the stage 1 file: 400-node Gauss-Legendre yields, Panjer recursion, tables cut where the
+    upper tail falls below 1e-12 with the remainder on the last value. In this file a law IS its table.
+  must_reproduce:   # copied from the stage 1 file; only the laws used here. Those after `uncapped` are for GATE-110 alone
+    turkiye:
+      base:         {alpha: 1.642127, cap: 3.4, K: 0.0821203339, var_over_mean: 3.2467}
+      yield_x0.5:   {alpha: 1.642127, cap: 3.4, K: 0.0410601670, var_over_mean: 2.1233}
+      yield_x2:     {alpha: 1.642127, cap: 3.4, K: 0.1642406679, var_over_mean: 5.4933}
+      cap_plus_1.5: {alpha: 1.642127, cap: 4.9, K: 0.0723041337, var_over_mean: 11.5980}
+      uncapped:     {alpha: 1.642127, cap: null, K: 0.0642315865, var_over_mean: null}
+      yield_x3:     {alpha: 1.642127, cap: 3.4, K: 0.2463610018, var_over_mean: 7.7400}
+      yield_x5:     {alpha: 1.642127, cap: 3.4, K: 0.4106016696, var_over_mean: 12.2333}
+      alpha_plus_0.3: {alpha: 1.942127, cap: 3.4, K: 0.0536432162, var_over_mean: 5.9827}
+      alpha_minus_0.3: {alpha: 1.342127, cap: 3.4, K: 0.1163850010, var_over_mean: 2.0406}
+      cap_minus_1.0: {alpha: 1.642127, cap: 2.4, K: 0.0969305174, var_over_mean: 1.9148}
+    nepal:
+      base:         {alpha: 1.309798, cap: 3.4, K: 0.1370179400, var_over_mean: 1.8129}
+      yield_x0.5:   {alpha: 1.309798, cap: 3.4, K: 0.0685089700, var_over_mean: 1.4064}
+      yield_x2:     {alpha: 1.309798, cap: 3.4, K: 0.2740358800, var_over_mean: 2.6257}
+      cap_plus_1.5: {alpha: 1.309798, cap: 4.9, K: 0.1339379857, var_over_mean: 2.4143}
+      uncapped:     {alpha: 1.309798, cap: null, K: 0.1331396662, var_over_mean: null}
+      yield_x3:     {alpha: 1.309798, cap: 3.4, K: 0.4110538199, var_over_mean: 3.4386}
+      yield_x5:     {alpha: 1.309798, cap: 3.4, K: 0.6850896999, var_over_mean: 5.0643}
+      alpha_plus_0.3: {alpha: 1.609798, cap: 3.4, K: 0.1030731219, var_over_mean: 2.7284}
+
+clusterings:   # same expected count as the base law in every window; the ones used as truths
+  yield_x0.5: "nu / 0.5, y = 0.15; alpha and cap as base"
+  yield_x2: "nu / 2, y = 0.6. This is 'doubled clustering': the excess of variance/mean over 1 doubles exactly"
+  cap_plus_1.5: "cap 4.9, K rescaled so y = 0.3; nu as base"
+  gate_110_forecasts_only: >
+    yield_x3, yield_x5, alpha_plus_0.3, alpha_minus_0.3 and cap_minus_1.0 are defined as in the stage 1
+    file: yield 0.9 or 1.5 with nu divided by 3 or 5; the exponent moved, or the cap 2.4, with K rescaled
+    so y = 0.3 and nu as base.
+  why_these: >
+    Half and twice the yield are the design's measure of a materially different clustering, and the
+    second is the owner's. The cap is the least known constant in the design. The exponent changes of
+    stage 1 are left out as truths: their effect on the excess, 0.46 to 0.59 and 2.13 to 2.22 times,
+    lies close to that of half and twice the yield.
+
+derived_laws:
+  scaled_k: "CP(k nu, y): immigrant intensity times k, clusters intact"
+  half_clustered: "CP(nu/2, y) convolved with Poisson(m/2)"
+  doubled_yield: "CP(nu/2, 2y), applied to the law under test"
+  grouped_2: "CP with nu/2 groups whose yield is the sum of two of the law's yields; reported in GATE-110, gates nothing"
+
+beds:
+  bed_I:
+    windows: independent; each window's count is an exact draw (inverse cdf) from its law
+    homogeneous_means: {quiet: 0.9, mean6: 6.0, active: 30.0}
+    concentrated:
+      W: 55
+      means: "0.9 in 49 windows; 60, 20, 10, 6, 4, 3 in windows 26 to 31 (1-based), in that order"
+      expected_total: 147.1
+  bed_IU:
+    law: "bed_I base law with the cap removed (K as `uncapped` above), simulated root by root"
+    use: >
+      INT-BET's level, because its proof needs no variance and must survive this bed. INT-TS is
+      reported there and not judged, because the production setting has a maximum magnitude.
+
+  bed_T:
+    what: >
+      Temporal ETAS with every generation, simulated by the existing batched simulator (ADR-0083,
+      src/rupture/adapters/forecasting/etas_batch.py), unchanged. Space is not used: events count
+      wherever they fall. An event of magnitude m has direct offspring at age t (days) at rate
+      A exp(alpha (m - m0)) (t + c)^(-1 - omega) exp(-t / tau). Magnitudes have density proportional
+      to exp(-beta (m - m0)) on [m0, m_max]. Background events arrive at a constant rate mu.
+    constants:
+      turkiye: {A: 0.014549, alpha: 1.642127, beta: 2.0895, log10_c: -2.3516, omega: -0.0687, log10_tau: 3.7436, mu_per_day: 0.008879, m0: 4.25, target_edge: 4.55, planted_magnitude: 7.8}
+      nepal: {A: 0.022784, alpha: 1.309798, beta: 2.3549, log10_c: -2.4902, omega: -0.0029, log10_tau: 3.5733, mu_per_day: 0.016275, m0: 4.35, target_edge: 4.65, planted_magnitude: 7.9}
+    m_max: 8.46
+    provenance_of_constants: >
+      docs/ETAS_BASELINE.md, the same table. A = k0 pi d^(-rho) / rho with log10_k0 = 0.2515 and
+      1.5137 and log10_d = 1.7503 and 2.1779 (Türkiye, Nepal). mu = published background integral /
+      days of the primary window: 142.64 / 16 065 and 259.45 / 15 942, the windows being 1978-01-07
+      and 1978-05-10 to 2022-01-01 (training start plus two auxiliary years). m0 is the fit's Mc less
+      half a bin; target_edge is the protocol's target threshold (4.6, 4.7) less half a bin. These
+      fits have known defects; that does not matter here, because the parameters ARE the truth.
+    m_max_decision: >
+      Design § 12 used the protocol's top bin edge "until ADR-0080 is merged". It is merged, still
+      proposed. Its only law with a hard maximum, truncated-at-largest-corner, puts it at 8.46 for
+      both regions, and the simulator can draw only a hard maximum. It is a stand-in, passed directly
+      as the simulator's upper bound with no half bin added. If ADR-0080's taper is accepted, Bed T is
+      run again under a new file.
+    must_reproduce:   # closed form, to one unit in the last digit
+      turkiye: {branching_ratio: 0.8848, offspring_within_30_days: 0.4810, uncapped_branching_ratio: 1.0433}
+      nepal: {branching_ratio: 0.6799, offspring_within_30_days: 0.4607, uncapped_branching_ratio: 0.6892}
+    known_properties:   # closed form or renewal equation, computed before freezing; not error rates
+      variance_over_mean_of_a_window_with_background_only: {turkiye: 6.55, nepal: 2.82}
+      mean_targets_in_a_window_at_the_first_issue: {turkiye: 0.950, nepal: 0.743}
+      share_of_the_stationary_rate_reached_at_first_and_last_issue: {turkiye: [0.77, 0.81], nepal: [0.99, 0.99]}
+      note: >
+        Clustering is stronger than on Bed I. The Türkiye process has not reached its stationary rate
+        after 20 years and is not called stationary. The start is empty in the model itself, so every
+        conditional law is still exact.
+    clock: >
+      Day 0 is an empty start. Burn-in 7 305 days, then W = 55 half-open windows
+      [7305 + 30(w-1), 7305 + 30w), w = 1..55. One schedule is ONE continuation of 8 955 days with no
+      observed source, so history crosses windows as it would in nature.
+    variants:
+      quiet: as simulated
+      aftershock_1h: >
+        An event of the planted magnitude (target threshold + 3.2) at day 7305 - 0.05. It is history
+        and never a target. Its descendants are simulated as a second continuation from that one
+        source, starting 1e-9 days after it, and merged. ETAS sequences add, so this is exact but for
+        about 1e-6 expected events in that gap.
+      decision: >
+        The design planted the event 15 days before the first issue. On average that leaves the first
+        window about 12 (Türkiye) and 4 (Nepal) of the sequence's targets; at 0.05 days it is about 35
+        and 16, which tests what the variant is for. No variant plants an event inside a window: that
+        would make the null false.
+    count: "a window's count is the number of its events with magnitude >= target_edge"
+    history_of_window_w: >
+      Every simulated event (all magnitudes from m0, the planted one included) with time strictly
+      before 7305 + 30(w-1), each with weight 1 and its age at that instant. No auxiliary cut.
+    forecast: >
+      The true conditional law of the window: a 30-day continuation of that history by the same
+      simulator with the same constants.
+    simulator_call:   # plumbing checked before freezing on round-number inputs that belong to no bed
+      law: >
+        EtasLaw built directly, not with from_parameters: rho = 1, d = 1, gamma = 0, a = alpha and
+        k0 = A / pi, so that its `amplitude` is A as listed (rounded as it is; mu_w uses the same A);
+        c = 10^log10_c, tau = 10^log10_tau, m_upper = m_max; omega, beta and m0 as listed. The spatial
+        parameters only place events. They touch neither times nor magnitudes.
+      background: "area_km2 = 1 and mu = mu_per_day; any polygon, mode uniform_degrees"
+      counting: >
+        One lattice cell 1e12 degrees wide centred on the origin, magnitude_edges = (target_edge,), width
+        0.1, so that events_scored is the window's count. The run aborts if an event lies outside the
+        cell, if non_finite_coordinates > 0 (such an event would get no offspring) or if a catalogue is
+        censored.
+      history: "no observed source, horizon 8 955 days, keep_events"
+      planted: >
+        One source of the planted magnitude, age 1e-9 days, weight 1; mu = 0, or the background would be
+        counted twice; horizon 1 650.05 - 1e-9 days, keep_events. Add 7304.95 + 1e-9 to its event times.
+      reference_set: "sources = history_of_window_w, horizon 30 days, mu as in the history"
+    no_event_is_dropped: "max_events_per_catalog is None everywhere; a run aborts rather than censor"
+    conditional_mean: >
+      mu_w, the exact expected target count of window w given its history. With q = P(m >= target_edge)
+      and n0 = A E[exp(alpha (m - m0))], let M(r) be the expected number of targets in the cascade of
+      one new event with r days left, itself included: M(r) = q + n0 * integral over u in (0, r) of
+      (u + c)^(-1-omega) exp(-u/tau) M(r - u) du. Then mu_w = integral over s in (0, 30) of
+      [mu + summed direct rate of the history at s] M(30 - s) ds. Any quadrature may be used; halving
+      its steps must change no mu_w of the first 50 schedules of any configuration by more than 1e-4
+      of itself.
+
+# ------------------------------------------------------------------------------------------------
+reference_sets:
+  J_levels:
+    J0: {W55: 10000, W110: 13200}      # max(10 000, ceil(6 W / 0.05)), as in stage 1
+  extension:
+    rule: >
+      As in stage 1. tau = 0.05/(3W). A window with base p_two <= 10 tau has further catalogues added
+      up to J1, and is named if p_two <= tau in the enlarged set. No other window can be named. On
+      Bed T only those windows are extended. Pooled components keep the base set.
+    how_on_bed_T: >
+      CountReference.named_windows needs every row to grow by the same number. Give each window that is
+      not near the threshold J1 - J0 dummy catalogues of count 0: it is masked and cannot be named
+      (checked on arbitrary arrays). Do not call it on one window alone: that uses the threshold for
+      W = 1. A unit test compares it with rank.p_values on the enlarged row at
+      single_window_threshold(55).
+    J1: {W55: 100000, W110: 132000}
+  bed_I_batches: >
+    GATE-110 only, as in stage 1: 50 consecutive schedules share one group of reference sets and one
+    power estimate.
+  bed_T_sets: >
+    J0 catalogues simulated for every window of every schedule. Nothing is shared between schedules,
+    because every schedule has its own history.
+
+statistics:
+  definition: >
+    Exactly those of the stage 1 file (p-values, rank intervals, seed-free scores, exact sums,
+    reference-value scoring, law-product reference with B_ref = 100 000 and its single escalation to
+    1 000 000, the three-component test at alpha = 0.05, the randomised form, the test of B's law, the
+    power estimate), through src/rupture/scoring/rank.py UNEDITED. Editing that file, or the five
+    engine modules of stage 1, voids stage 1's evidence. New code goes in new modules. What reads only
+    counts goes under scoring/calibration/. What calls the simulator goes under pipelines/ and hands
+    count arrays over, because an import contract forbids `scoring` to import `adapters`.
+  length_limit: >
+    By arithmetic rank.py's packed sums hold 110 windows at J0 = 13 200 and overflow, with an error,
+    from about 130 at the J0 of that length. So support at longer schedules cannot be tested here.
+
+support_rule:
+  owner: The gate is tested against doubled clustering, and a 55-window schedule cannot earn "supported".
+  applied_here_as: >
+    Our reading, applied and not tested. `not_rejected`, the only verdict that counts as support, is not
+    issued for a schedule of 55 windows or fewer, whatever the estimated powers. It reads
+    `not_rejected_low_power`, with the powers printed. "Cannot" has to hold for every schedule, so it
+    must be a rule, not an expectation.
+  at_any_other_length: >
+    Also ours. It is issued only if calibration rows on Bed I AND on Bed T, at that length and a
+    comparable expected count per window, have shown that a true law usually earns it and a wrong one
+    does not. None has. GATE-110 is on Bed I only, so passing it does not license the verdict.
+
+theta_and_lattice: >
+  Rate factors are 10^(j/20), j an integer; "a factor of two" is j = 6 or -6 (1.9953, 0.5012). Take
+  forecasts at a and b times a common shape. If the truth is k times that shape, the expected score
+  difference of A over B is proportional to k log(a/b) - (a - b), zero at k* = (a - b) / log(a/b).
+
+judging_rules:
+  counts_decide: "Limits are integers applied to counts. A row fails if any judged cell fails."
+  limits:
+    three_standard_errors: >
+      Implementation checks and RANK-T: nominal rate plus (or minus) three binomial standard errors,
+      the design's rule. RANK-T keeps it although it has 36 judged counts and no re-run: a component
+      exactly at its nominal rate then fails somewhere at most about 7 % of the time (the sum over the 36;
+      they move together, so less). That errs towards refusing.
+    interval_level: >
+      Smallest count that a method missing at exactly the nominal one-sided 0.025 exceeds with
+      probability at most 0.0001 in one cell: 310 of 10 000 (0.0310), 139 of 4 000 (0.03475). INT-TS
+      faces 96 judged cells and gets no re-run. Three standard errors would bar an exact method by luck
+      about one time in six if the cells were independent; this bars it at most one time in a hundred. A
+      method whose true rate is 0.028, 0.030, 0.032 or 0.035 passes one cell of 10 000 with probability
+      0.97, 0.73, 0.30 and 0.015, and one of 4 000 with 0.995, 0.96, 0.85 and 0.49. So a pass means "not
+      shown to miss too often", not "shown to hold 97.5 %"; Bed T alone is weak evidence against a rate
+      near 0.035. That is why the worst cell's upper bound is always printed (see INT).
+    detection: >
+      "At least 0.8" means that the one-sided 99.9 % Clopper-Pearson lower bound reaches 0.8: 8 124 of
+      10 000, 3 278 of 4 000, 16 175 of 20 000. "Below 0.8" means that the upper bound does not: at
+      most 15 823 of 20 000. The burden is on the claim. 0.8 is the design's power floor throughout.
+  rerun: >
+    Only IMP-RANK. If exactly one of its four configurations fails, that one is run again at 10 000
+    schedules from the seed row "S2-BED-T:rerun", and those counts decide IMP-RANK. No other row reads
+    them. A re-run is defensible where a failure means a bug, not where it means that a method is not
+    good enough.
+  bugs: >
+    As in stage 1. Code changes after a run only for a defect shown by something other than a merit
+    result: IMP-MEAN, IMP-RANK, a unit test or a disagreement with this file. A level failure in INT,
+    INT-BET's included, is a merit result and never by itself a reason to change code. The fix comes with
+    a test that fails without it; every affected row is run again in full from the same seeds; the
+    superseded counts stay in the result file with the reason. This file is not edited.
+  not_run: >
+    A cell not finished at its frozen count is `not_run`: neither passed nor failed, no partial rate
+    is quoted, and no count is reduced. A procedure with a judged cell `not_run` or blocked is itself
+    `not_run`, unless a judged cell has already failed it.
+  bed_T_blocking: >
+    INT, RANK-T, DOM-T and PC-1 read a Bed T configuration only if IMP-MEAN and IMP-RANK are complete and
+    passed for it, the re-run included. If either is only unfinished, that configuration alone is blocked.
+    If either has failed for any configuration, there is a bug, and all four wait until it is found. INT
+    and PC-1 are computed first; their Bed T counts wait.
+
+# ------------------------------------------------------------------------------------------------
+rows:
+  CEIL-I:
+    kind: limit of the data, not a method. No candidate is judged
+    question: >
+      Given the window counts and BOTH laws exactly, how often could anyone show that the better
+      forecast is better?
+    set_up: >
+      A is exactly right. B is f = 10^(j/20) times A in every window. World 1 (A is better): base law at
+      the bed's means m_w. World 0 (the two tie, so the claim is false): means k* m_w with k* = (f - 1)
+      / log f, under one clustering, that is CP(k* m_w / y, y) with y = 0.3 (base), 0.15 (yield_x0.5) or
+      0.6 (yield_x2), alpha and cap as base. A procedure that claims "A is better" in at most 2.5 % of
+      world 0's schedules cannot claim it in world 1 more often than the likelihood-ratio test between
+      the two worlds does (Neyman-Pearson).
+    statistic: >
+      l = sum over windows of log p1(n_w) - log p0(n_w), from the exact tables. Each window's term is
+      rounded to a multiple of 2^-30 and the terms are summed as integers, so that tied schedules tie
+      exactly; the rounding moves the bound by less than 1e-6. A count with p0 = 0 makes l = +inf, one
+      with p1 = 0 makes it -inf; the two cannot meet, because a schedule comes from one of the worlds.
+    draws: >
+      200 000 schedules of each world 0 give two critical values: c_high, the 5 209th largest l, and
+      c_low, the 4 791st largest (5 000 is 2.5 %; three standard errors either way). 20 000 schedules
+      of world 1 give the upper count, l >= c_high, and the lower count, l > c_low.
+    cells: "2 exponents x {quiet, mean6, active, concentrated at W 55; quiet, mean6, active at W 110}"
+    effects: "j = -10, -6, -3, -2, 2, 3, 6, 10"
+    world_0_clusterings: [base, yield_x0.5, yield_x2]
+    reading: >
+      A rung (exponents, bed, W and j) is CLOSED under a clustering if the upper count is at most
+      15 823, and NOT CLOSED otherwise. "Clustering known" uses world 0 = base. "Clustering known only
+      within a factor of two" is CLOSED if any of the three is. Both counts are published, so a reader can
+      see how near a rung was. NOT CLOSED is no evidence that a valid method with that power exists: it
+      means only that this argument does not exclude one.
+    decisive: "j = 6 and -6 at W = 55, all four beds, both exponents. The rest is reported."
+    why_a_factor_of_two: >
+      A doubled and a halved rate are the design's mandatory alternatives (§ 7), older than any
+      stage 1 result.
+    if_closed: >
+      Published for that exponent set, bed and direction (j = 6 too high, -6 too low), in these words: "On
+      a 55-window schedule like this one, no procedure that reads only the window counts can show, with
+      97.5 % confidence, that a forecast with the right total beats one whose total is wrong by a factor
+      of two, as often as four times in five". Add "even if the clustering were known exactly" if the
+      rung is closed with clustering known; otherwise "unless the clustering is known more closely than a
+      factor of two".
+    what_it_bars: >
+      Only a rung closed at BOTH exponent sets bars anything. For that bed and direction, a later file
+      then proposes no interval or preference method, for forecasts that differ in total, that reads
+      window counts alone: none at all if both are closed with clustering known; otherwise none that
+      claims to hold its level when the clustering is half or twice what was assumed. If the two sets
+      differ, both are published and nothing is barred.
+    if_not_closed: "Nothing follows, except that a method is not ruled out in advance."
+    limits_of_the_argument: >
+      It covers window counts only, which is all that a score difference between proportional forecasts
+      depends on. A method that reads times, magnitudes or places inside a window is not covered. The
+      concentrated bed treats its six busy windows as many small independent clusters, so it is easier
+      than one real sequence: closed there is strong, open there is weak.
+    also_reported_REP-WIN: >
+      With B exactly right and A at 10^(j/20) times it, j = -6, -2, 2, 6: the exact probability that
+      the worse forecast has the higher observed score T, at W = 55 on all four beds, both exponents
+      and the base clustering. Computed by convolution of the window laws, no random draw. Whatever it
+      is, the phrase "scores higher on this schedule" is printed with this table's range beside it.
+
+  GATE-110:
+    kind: merit test of the support gate with doubled clustering, in the most favourable cell in reach
+    cells: "2 exponents x {bed_I active, W 110}, J0"
+    replicates: 2000
+    replicates_are_blocks: >
+      40 batches of 50 that share a reference set and one power estimate, so whole batches move together
+      and the binomial error of a count is too small. The batch error is printed beside it. No limit is
+      widened.
+    truth: base law
+    gate: >
+      Verdict `not_rejected`: the consistency test does not reject, and its power, estimated once per
+      batch from 2 000 pseudo-schedules, is at least 0.8 against each of scaled_k = 2, scaled_k = 0.5,
+      half_clustered and doubled_yield.
+    step_1_can_a_true_law_earn_it: >
+      Forecast = base law. REACHABLE if, at BOTH exponent sets, all four powers are at least 0.8 in at
+      least 28 of the 40 batches and `not_rejected` is issued in at least 1 000 of the 2 000 schedules.
+      NOT REACHABLE if at either set the powers are all at least 0.8 in at most 12 batches. Otherwise
+      UNDECIDED. A verdict that a correct law does not usually earn cannot be a condition.
+    step_1_reason: >
+      The gate is decided once per batch. If it opened in half of all batches in the long run, 28 or more
+      of 40 would open with probability 0.008, and 12 or fewer with the same.
+    step_2_only_if_reachable: >
+      Is the verdict also given to laws with the wrong clustering at the truth's mean? Limit 453 of 2 000
+      (0.2268: one minus the power floor, plus three standard errors), every judged cell. This is stage
+      1's CAL-E limit, and the judged forecasts are those of CAL-E but for the two below.
+    step_2_judged_forecasts:   # clustering at least twice or at most half the truth's, by stage 1's rule
+      turkiye: [yield_x3, yield_x5, alpha_plus_0.3, alpha_minus_0.3, cap_plus_1.5, cap_minus_1.0]
+      nepal: [yield_x3, yield_x5, alpha_plus_0.3]
+    step_2_reported_forecasts: [yield_x0.5, yield_x2]
+    why_those_two_are_not_judged: >
+      They pass by construction. Doubling the clustering of yield_x0.5 gives the truth itself, and halving
+      that of yield_x2 gives a law with the truth's mean and variance. So the gate opens for them only
+      where it also rejects them in about four schedules of five. Passing would show nothing.
+    published: >
+      All powers and every count, whichever way it goes, with grouped_2's power beside them for history.
+    if_not_reachable: >
+      "Support is not available at 110 windows either, even at 30 events a window." Any promotion rule
+      that needs support then has no procedure at any length calibrated so far.
+    if_undecided: >
+      Powers and counts are published, step 2 is not run, neither sentence is used, and `not_rejected`
+      stays unavailable at 110 windows.
+    if_step_2_fails: "`not_rejected` is withdrawn as a verdict at 110 windows."
+    if_both_pass: >
+      `not_rejected` is not ruled out on Bed I at 110 windows and 30 events a window. It is still not
+      issued anywhere: see support_rule, which asks for the same on Bed T.
+
+  INT:
+    kind: merit test. The fresh run of the owner's second decision
+    estimand: >
+      theta, the mean over the schedule's windows of the expected score difference D_w = S_A - S_B
+      given each window's history.
+    applies_only_if: >
+      All three hold. (a) In each window the challenger's rate is one factor f_w times the baseline's in
+      every cell; f_w may differ between windows. (b) f_w is never below 1, or never above 1. (c) Both are
+      true by construction of the two models and declared before any target is read: a condition found to
+      hold afterwards is a selection. Otherwise the output is `not_available`. (a) is there because the
+      beds have no space, so a ratio that changes from cell to cell is untested. Whether any published
+      challenger qualifies was not checked; one that moves rate from place to place does not.
+    one_candidate_is_named: >
+      If both pass, a pre-registration names the one it will print before any target is read. Printing the
+      better of two valid 97.5 % bounds could miss up to 5 % of the time.
+    candidates:
+      INT-TS: >
+        One-sided t bound, on the side an unseen cluster cannot reach. If A >= B: the interval is
+        [L, +infinity), L = mean(D) - t(0.975, W-1) s / sqrt(W), s with divisor W-1. If A <= B: it is
+        (-infinity, U], U = mean(D) + the same half-width. The open end is printed as open, with the
+        words "the data set no limit on this side, because a larger sequence than any seen would move
+        it". If s = 0 the bound is mean(D).
+      why_INT-TS_might_hold: >
+        If A >= B, D_w falls only with an empty window, by a known amount, and rises with every event.
+        A large cluster raises the mean and the standard error together, so one window cannot carry a
+        bound away from zero by itself (its t is about 1), unless that window's own expected difference
+        lies far below the rest (see why_these_pairs). The other danger is the cluster NOT seen, and that
+        makes the bound too low, which is safe. An argument, not a proof.
+      INT-BET: >
+        One-sided betting bound on the baseline's scale. E(k) is the average over g in {0.2, 0.5, 0.8}
+        of the product over windows of (1 - g + g n_w / (k Lambda_w)), Lambda_w the baseline's
+        expected count. If the true expected count is at most k Lambda_w in every window given its
+        history, E(k) is a non-negative supermartingale starting at 1, so it reaches 40 with
+        probability at most 0.025, whatever the clustering, the tail or the dependence. k_L is the
+        largest k with E(k) >= 40, or 0. So what it bounds is the LARGEST ratio of true to baseline
+        expected count over the windows, and that is all it bounds. It becomes a bound on theta, namely
+        theta(k_L) = mean over w of k_L Lambda_w log(A_w / Lambda_w) - (A_w - Lambda_w), only if the
+        truth is the baseline's forecast at one common scale. If the baseline misses one sequence, a
+        single window can lift k_L and theta(k_L) can lie above theta by any amount. The largest single
+        factor is printed with it. For A <= B it gives nothing, because no such product exists for the
+        other side.
+      constants_decision: >
+        No constant is tuned. 0.025 is one side of a 95 % interval. The three values of g are evenly
+        spaced, and the level holds for any of them. The derivation is ours; no source was opened.
+    why_not_the_eight_of_stage_1: >
+      None failed for being too wide, so the owner's decision passes none of them. Their failure was
+      final for each procedure as frozen; new seeds would only be a second attempt.
+    why_no_two_sided_candidate: >
+      A two-sided interval needs a declared limit on clustering. The one such method on the table
+      (test inversion over a wider family) is a wider version of the candidate that failed CAL-D, its
+      toys had power of at most 0.25 in quiet schedules, and CEIL-I bounds it from above at almost no
+      cost. Where CEIL-I does not close the task, a later file may propose one.
+    level:
+      expected_counts: >
+        mu_w is the true expected count of window w given its history: the bed's mean on Bed I, and
+        `conditional_mean` on Bed T. A_w and B_w are the two forecasts' expected counts, D_w = n_w
+        log(A_w / B_w) - (A_w - B_w), and theta = mean over w of mu_w log(A_w / B_w) - (A_w - B_w), for
+        the schedule's own histories. C = 147.1 / 55 on the concentrated bed; on Bed T it is the C of
+        RANK-T.
+      pairs:   # all have A >= B, which is enough: exchanging A and B changes the sign of D and of theta
+        tie: "B_w = 0.5 mu_w, A_w = 1.75643120862617 mu_w; theta = 0 in every window"
+        challenger_right: "A_w = mu_w, B_w = 10^(-6/20) mu_w"
+        baseline_right: "B_w = mu_w, A_w = 10^(6/20) mu_w"
+        flat: "B_w = 0.5 C, A_w = 1.75643120862617 C"
+        baseline_too_high_when_busy: "B_w = 2 mu_w where mu_w >= C, else mu_w; A_w = 10^(6/20) B_w"
+        ratio_varies: "B_w = mu_w; A_w = 10^(6/20) mu_w where mu_w >= C, else 10^(1/20) mu_w"
+      why_these_pairs: >
+        Where mu_w is the same in every window the t statistic for theta is the same for every pair with a
+        constant ratio, so the tie pair stands for all of them there. Where mu_w varies it is not: the
+        standard error then also holds the spread of the windows' own expected differences, and a large
+        count in a window whose expected difference is far below the rest pulls it back among them. That
+        raises the mean and LOWERS the standard error. The tie pair is the one case without that spread.
+        The other five cover a right and a wrong baseline, a wrong shape in each direction and a ratio
+        that varies. They are examples; other shapes are not covered.
+      miss: >
+        INT-TS: L > theta. INT-BET, tie pair only: E(k) >= 40 at k = 2 with Lambda = B, where its largest
+        ratio is exactly 2 in every window and the inequality is tightest.
+      judged_cells_bed_I: "tie pair, both candidates: 2 exponents x {quiet, mean6, active, concentrated} x W 55 x truths {base, yield_x0.5, yield_x2, cap_plus_1.5} = 32"
+      judged_cells_bed_I_shapes: "INT-TS only: the other 5 pairs x 2 exponents x concentrated x W 55 x the same 4 truths = 40"
+      judged_cell_bed_IU: "INT-BET only, tie pair: 2 exponents x quiet x W 55 = 2"
+      judged_cells_bed_T: "2 exponents x {quiet, aftershock_1h} x W 55: tie pair for both candidates = 4; the other 5 pairs for INT-TS = 20"
+      replicates: {bed_I: 10000, bed_IU: 10000, bed_T: 4000}
+      pass_if: {bed_I: {max_count: 310}, bed_IU: {max_count: 310}, bed_T: {max_count: 139}}
+      no_lower_limit: "the owner's second decision"
+      INT-BET_is_judged_like_INT-TS: >
+        A correct program passes by the argument above, so a failure means that the program or the
+        argument is wrong. It is final for this file all the same: INT-BET is then not adopted, and the
+        failure alone does not justify a code change or a second run. The program is checked before the
+        run by a unit test: over the exact table of a short schedule with mean k Lambda_w, E(k) has
+        expectation 1 to within 1e-9.
+    detection:
+      set_up: >
+        Base clustering, the pair `challenger_right`, on the same schedules. Detected if INT-TS has L >
+        0, or INT-BET has E(k) >= 40 at the tie point (k Lambda_w = 0.7221 times the true expected
+        count, unrounded: (1 - f) / log(1/f) with f = 10^(-6/20)). j = -10 and -3 are reported.
+      informative_if: {bed_I: {min_count: 8124}, bed_T: {min_count: 3278}}
+      crosscheck: >
+        On Bed I a detection rate above CEIL-I's upper rate at j = -6 with clustering known, beyond Monte
+        Carlo error, means a bug or a level that fails at the means of CEIL-I's world 0 (k* times the
+        bed's), which no cell judges. It is published as such.
+    outcomes:
+      level_fails_in_any_judged_cell: >
+        The candidate is not adopted at 55 windows. If both fail, design § 5.1 stands: no interval.
+      level_holds: >
+        The candidate is "not ruled out at 55 windows", for forecasts that meet applies_only_if. Its
+        lowest and highest measured miss rate, and the one-sided 99.9 % Clopper-Pearson upper bound of
+        the cell where that bound is highest, are printed wherever it is. At the limits that bound is
+        0.037 on Bed I and 0.045 on Bed T.
+      label_conservative: >
+        Only if EVERY judged cell is at or below 203 of 10 000 and 70 of 4 000 (nominal less three
+        standard errors). Otherwise the bound is called "nominal 97.5 %" with no adjective. One low cell
+        does not earn the word: a bound that is wide in quiet schedules and near or above nominal in
+        active ones is not conservative where it matters.
+      label_uninformative: >
+        Per bed and exponent set, wherever detection is below its mark: "uninformative at a factor of
+        two". The bound may still be printed. If it does not exclude zero, the report says "this
+        schedule could not have shown a difference of a factor of two", never "no difference".
+      decision: >
+        Two proposals would have refused such an interval outright. The owner accepts a wide interval
+        if it is labelled, and a valid bound that excludes zero is valid whatever its power. So the
+        detection mark decides the label, not the admission. It also stops an infinitely wide interval
+        from passing unnoticed.
+      wording_if_adopted_later:
+        INT-TS: >
+          "The expected gain per window on these histories is at least L", or for A <= B "at most U",
+          followed by "(one-sided, nominal 97.5 %; measured miss rate x to y on synthetic beds)" and by
+          "conservative" only if that label was earned.
+        INT-BET: >
+          "The true expected count exceeded k_L times the baseline's in at least one window (one-sided
+          97.5 %)". theta(k_L) is printed only with the words "if the truth is the baseline's forecast at
+          one common scale".
+        neither: '"preferred", "better" or "beats": no preference rule is adopted by this'
+      what_it_can_never_do: >
+        Support a claim for a challenger that forecasts less than the baseline.
+    reported_only:
+      - "INT-TS on bed_IU, tie pair"
+      - "misses of both candidates among the schedules that DOM-T selects"
+      - "INT-BET on the pairs flat and baseline_too_high_when_busy, concentrated bed and Bed T: how often theta(k_L) lies above the true theta"
+
+  IMP-MEAN:
+    kind: implementation check, blocking for the Bed T rows
+    checks: "mu_w against the simulator's own reference sets, two codes that share no solver"
+    cells: "the four Bed T configurations, first 40 schedules, all 55 windows, J0 sets"
+    pass_if: >
+      For each configuration, |sum of set means - sum of mu_w| <= 4 times the square root of the
+      summed (set variance / J); and |set mean - mu_w| <= 4 standard errors in at least 99 % of the
+      2 200 windows. The second is loose because these means converge slowly.
+    if_it_fails: a bug in one of the two; no Bed T row is interpreted until it is found
+
+  IMP-RANK:
+    kind: implementation check, blocking for the Bed T rows. IMP-2 and IMP-4 (totals) of the design
+    checks: the randomised form, with the forecast being the true conditional law
+    cells: "the four Bed T configurations at J0, on RANK-T's schedules, sets and challengers"
+    replicates: 4000
+    pass_if:
+      total: {min_count: 80, max_count: 241}            # 0.020 is the design's floor; 0.0603
+      location: {min_count: 43, max_count: 90}
+      dispersion: {min_count: 43, max_count: 90}
+      single_window: {max_count: 90}   # 1/60 plus three standard errors
+      test_of_B_law: {min_count: 159, max_count: 241}   # each challenger
+      lag_one_autocorrelation: {max_abs: 0.00645}       # mean of z_w z_{w+1} over 4 000 x 54 pairs
+    rerun_limits: {total: [200, 565], location: [129, 205], dispersion: [129, 205], single_window: [0, 205], test_of_B_law: [435, 565], lag_one_autocorrelation: 0.00408}
+    chance_a_correct_program_fails_a_configuration: "about 2 %, hence the single re-run"
+    single_window_decision: >
+      Judged here and not in RANK-T because it needs no randomisation and no approximation: under the true
+      conditional law it names a window with probability at most 0.05/3, by exchangeability. It has no
+      lower limit, because it is conservative. Bed T is the first place where the extension runs on
+      simulated catalogues, so a bug there would show here.
+    also_asserted: "every extended window is ranked in its full J1 set; no event at or after an issue time is in its history; no catalogue censored"
+    if_it_fails: >
+      A bug: in history slicing, window edges or random streams, which is where leakage enters. No
+      Bed T row is interpreted until it is found.
+
+  RANK-T:
+    kind: merit test. CAL-A on Bed T
+    checks: >
+      The SEED-FREE components against the law-product reference, and the seed-free test of B's law,
+      when each window's law depends on the windows before it. The law-product reference is only
+      approximate then (design § 3), so a correct program can fail.
+    cells: "2 exponents x {quiet, aftershock_1h} x W 55 x J0 = 4"
+    replicates: 4000
+    replicates_decision: >
+      The design had 2 000 at J = 999 and 200 at J0. Timings now allow 4 000 at J0, which replaces
+      both. With 200 the single-window component could have been three times its nominal rate and
+      still passed one time in three.
+    challengers_for_test_of_B_law: >
+      A_w = mu_w x 10^(-6/20); A_w = mu_w x 10^(6/20); and A_w = sqrt(mu_w x C), a total pooled toward a
+      constant, C = 0.950 (Türkiye) and 0.743 (Nepal), for which the sign of A - B changes between
+      windows. C is fixed here and not taken from the schedule, because the mean of a schedule uses
+      windows that lie in the future.
+    pass_if:
+      total: {max_count: 241}          # 0.0603
+      location: {max_count: 90}        # 0.0227
+      dispersion: {max_count: 90}
+      test_of_B_law: {max_count: 241}  # each challenger, at 0.05
+      test_of_B_law_at_0.025: {max_count: 129}   # each challenger; the level "two of three" uses
+    reported: "single-window component (the same numbers as in IMP-RANK, which judges it); each side; windows extended; Kish's effective number of windows"
+    if_it_passes: >
+      That component may go on to design stage 3 in its seed-free form, at 55 windows and J0.
+    if_it_fails: >
+      The failing component reverts to its randomised form, which IMP-RANK has checked. That form
+      depends on a seed, so it is a description until CAL-G (seed stability, not in this file) is run.
+      If `total` fails while location and dispersion pass, both of them revert, and the seed-free
+      three-component test is not carried forward at 55 windows; the single-window component has no
+      randomised form and stays as IMP-RANK judged it. If a test of B's law fails for any challenger,
+      that test reverts. If only the 0.025 line fails, no "two of three regions" claim is made.
+
+  DOM-T:
+    kind: merit measurement; no extra simulation
+    question: >
+      How often is a TRUE law rejected on schedules that hold a very large earthquake? A schedule laid out
+      after its large earthquake was in effect picked for that. Whether any real one was is not examined
+      here.
+    which: >
+      The schedules of RANK-T, quiet variant, with at least one event of the planted magnitude or more
+      (7.8 Türkiye, 7.9 Nepal: target threshold + 3.2) inside the 55 windows.
+    why_by_magnitude: >
+      No test here reads a magnitude above the target edge, and real schedules are noticed for a
+      magnitude. Selecting on the counts themselves would select on the test statistics, and any exact
+      test then rejects more often than its level.
+    expected_number: >
+      Closed form: 0.045 (Türkiye) and 0.014 (Nepal) such events per schedule, so at most about 180 and 57
+      of the 4 000 schedules. Nepal will probably fall below the minimum.
+    published: >
+      For each exponent set: how many of the 4 000 qualify; and among them the rejections, seed-free form,
+      by total, by each of the three components and by each of the three tests of B's law at 0.05, with
+      exact 99.8 % intervals.
+    also_published_without_consequence: >
+      The same for two other rules: an event of target threshold + 2.7 or more (closed form: at most 625
+      and 231 schedules), and one window that holds at least half of all target events and at least 20.
+      The second is a rule on counts, is printed as such, and overstates the effect. Half is a round
+      figure below the one published share known to us (160 of 217, Türkiye); twenty keeps out schedules
+      that are merely empty.
+    minimum: "Fewer than 100 qualify in an exponent set: that count is published, no rate is quoted, and the set is 'not measured'."
+    consequence: >
+      Taken separately for each of the seven rejections, each against its own nominal rate (0.05 for total
+      and for a test of B's law, 0.05/3 for a component). If its lower limit is above that rate at an
+      exponent set that was measured, then on any real schedule with an event that large, a rejection of
+      that kind is printed with the measured rate (the higher of the two sets if both were measured) and
+      the words "this law, at these constants, is rejected this often when it is true, on schedules that
+      hold an earthquake this large". It is then no condition in any comparison or promotion rule unless
+      the schedule was fixed before its period began. A rejection whose lower limit is not above its
+      nominal rate keeps its standing, and the rate is printed. If neither set was measured, "not
+      measured" is printed and nothing else changes. None of this fails RANK-T, which concerns schedules
+      fixed in advance.
+
+positive_controls:
+  rule: >
+    No control decides a candidate. Both read schedules that also judge one, which the design avoided;
+    it is harmless because nothing here depends on whether a control fires, and it saves simulation. One
+    that does not fire is recorded as "the old procedure was not shown to fail on this bed"; the bed is
+    not altered.
+  PC-1: {bed: bed_T turkiye aftershock_1h, windows: "mu_w >= 5", procedure: "Poisson N-test on the true model: rejects if P(N <= n) or P(N >= n) is at most 0.025 under Poisson(mu_w)", fires_if: "at least 10 % of those windows, over all 4 000 schedules", note: "the design's PC-1; Nepal and quiet reported with their number of windows"}
+  PC-5: {bed: "bed_I turkiye quiet W 55, base law", schedules: "INT's own, stream S2-INT-I observe:base", procedure: "the t bound on the UNSAFE side of the tie pair: mean(D) + t(0.975, 54) s / sqrt(55) < 0", replicates: 10000, fires_if_count_at_least: 500, note: "twice nominal; stage 1 saw 197 of 2 000"}
+
+# ------------------------------------------------------------------------------------------------
+seeds:
+  rule: >
+    The stage 1 rule: SHA-256 of the UTF-8 string "<blob>|<row>|<config>|<batch>|<purpose>", <blob> the
+    40-character git blob hash of THIS file as committed. For numpy the digest is one big-endian
+    integer given to Generator(PCG64(SeedSequence(seed))). For the batched simulator the seed is the
+    digest's first 8 bytes, big-endian.
+  fresh: >
+    The blob hash differs from stage 1's and every row name starts with "S2-", so no stage 1 stream
+    recurs. No seed can be computed before this file is final.
+  reproducibility: >
+    Two correct programs that consume a stream in a different order agree statistically, not digit for
+    digit. The committed program must reproduce its own counts exactly.
+  rows: [S2-CEIL-I, S2-GATE-110, S2-INT-I, S2-BED-T, "S2-BED-T:rerun"]
+  config: >
+    "<exponents>/<bed>/W<W>/<J level>", J level "J0" or "Jnone": for example "nepal/active/W110/J0",
+    "turkiye/quiet/W55/Jnone". Bed IU is "uncapped-quiet". Bed T beds are "bedT-quiet" and
+    "bedT-aftershock_1h".
+  batch: >
+    0-based. CEIL-I: 10 000 schedules (20 batches of each world 0, 2 of world 1). GATE-110 and Bed T:
+    50 schedules. INT on Bed I and IU: 1 000 schedules.
+  names: >
+    Literal strings. <truth>, <law> and <clustering> are names from this file ("base", "yield_x0.5",
+    "cap_plus_1.5"). <j> is "6" or "-6", never "+6". <alternative> is one of "scaled_k=2",
+    "scaled_k=0.5", "half_clustered", "doubled_yield", "grouped_2". Bed IU's observations are
+    "observe:base", the cap being in the bed's name. <s> and <w> are plain integers, without zeros in
+    front.
+  purposes:
+    S2-CEIL-I: ["world1", "world0:<clustering>@<j>"]
+    S2-GATE-110: ["observe:base", "reference:<law>", "extension:<law>", "pool:<law>", "pool-extended:<law>", "power:<law>:<alternative>"]
+    S2-INT-I: ["observe:<truth>"]
+    S2-BED-T: ["history", "planted", "reference:<s>:<w>", "extension:<s>:<w>", "pool:<s>", "pool-extended:<s>", "pit:<s>"]
+  bed_T_numbering: >
+    s = 0..49 is the schedule within its batch and w = 1..55 the window. In `history` and `planted` s
+    is also the simulator's catalogue number. Reference sets are catalogues 0 to 9 999 of their seed;
+    extensions are catalogues 0 to 89 999 of another.
+  sharing: >
+    INT, RANK-T, IMP-RANK, DOM-T and PC-1 read the same Bed T schedules; all pairs and the detection of
+    INT, and PC-5, read the same Bed I schedules; all forecasts of GATE-110 meet the same observations;
+    and all effects in a CEIL-I cell read the same world 1. Each cell is judged on its own rate, so this
+    affects only how cells move together.
+
+execution:
+  order: >
+    Cheap and decisive first: (1) CEIL-I with REP-WIN; (2) GATE-110; (3) INT on Bed I and Bed IU, with
+    PC-5; (4) Bed T histories and mu_w, then INT on Bed T and PC-1; (5) reference sets in the order
+    turkiye quiet, nepal quiet, turkiye aftershock_1h, nepal aftershock_1h, giving IMP-MEAN, IMP-RANK,
+    RANK-T and DOM-T.
+  branches_that_read_a_result: >
+    Three, and no others. GATE-110 step 2 runs only if step 1 is REACHABLE. IMP-RANK has one re-run.
+    A failed implementation check stops the interpretation of the rows it blocks. In particular INT
+    runs whatever CEIL-I says, because the owner asked for it and it costs minutes.
+  chunks: >
+    Resumable, a chunk being whole batches of one configuration, about one minute (longer for Bed T
+    batches). A chunk writes its counts atomically outside the repository and is skipped if present
+    with the same blob hash and code version. While running, the program prints times and sizes only.
+    Counts are assembled and judged only when every chunk of that configuration exists.
+  stopping_early: >
+    The run may be paused at any moment for the machine's sake: chunks make that harmless. It ENDS early
+    only when 30 CPU-hours have been used, about three times the estimate, whatever has been seen; a
+    re-run of IMP-RANK counts towards them. Whatever is unfinished then is `not_run`. Apart from a bug
+    (see judging_rules), nobody may end it for another reason, lengthen it or change a replicate number
+    after a count has been read. If it ends early, the Bed T configurations finished in the order above
+    are published; an interval or component needs all four to be "not ruled out".
+  before_launch: >
+    After this file is committed and the code reviewed, one batch of 50 schedules of each Bed T
+    configuration is timed, printing times and sizes only. It is kept, because its seeds are fixed. If
+    the projected total exceeds 30 CPU-hours the owner is asked before launch. The choice is then to
+    raise the budget or to publish the last configurations as not_run; no replicate count is cut.
+  compute_estimate: >
+    About 10 CPU-hours on one thread, plausibly 6 to 15, without a re-run. CEIL-I 0.2 to 0.5; GATE-110 and
+    INT on Bed I about 0.2; Bed T histories and mu_w 0.6; reference sets about 8 (one quiet window at
+    J = 10 000 took 16 to 25 ms of CPU, plus about 5 to 6 ms per expected event per catalogue; Türkiye
+    aftershock_1h is the dearest configuration at about 3); pools, extensions and escalations about 1
+    (70 ms a pool of 100 000, 0.7 s one of 1 000 000). The re-run of IMP-RANK costs 2.5 times its
+    configuration, up to about 8, so the worst case foreseen is near 23. Timed on round-number inputs on a
+    loaded machine; no bed was timed. Time on the clock is unknown and will be much longer while the
+    machine is shared. No download. Files outside git: event times and magnitudes of 16 000 histories,
+    about 6 kB each and more for the largest.
+
+result_file_must_hold: >
+  As in stage 1: "SYNTHETIC" at the top and on every row; this file's path, blob hash and adding commit;
+  code commit and hashes of every module used, rank.py and the simulator included; package versions
+  recorded by each chunk; every cell with its factors, replicates, counts, limit, binomial standard
+  error, standard error computed from batch totals, and status; re-runs and superseded counts; CPU time
+  used; each prediction above beside what happened; and the consequence applied for every row, in the
+  words used here.
+
+rerun_when: >
+  J, any alpha, any statistic, B_ref, m_max, the simulator's stream version or a candidate changes, or a
+  merge changes a module this code imports. Same file and seeds if the experiment is unchanged; a new
+  dated file if anything defined here is changed.

@@ -67,7 +67,9 @@ None of the rest is started. Most wait for a decision in the owner's list below.
 - **Repaired baselines (26):** design a second version of the recipe, with its own name and a declaration
   before its first real run.
 - **Batched simulator (25):** settle its magnitude tail, then connect it to a forecast.
-- **Inference calibration (27):** stage 2, once the open design questions are answered.
+- **Inference calibration (27):** stage 2 is specified and has not run. Its frozen file is
+  `experiments/_inference-calibration/2026-12-26-stage-2.yaml`; commit it before writing any code for it.
+  About 10 CPU-hours, near 23 at worst, all synthetic.
 - **The forecast ledger (22) is off on purpose. Do not switch it on.** A launch would need the owner's
   agreement, somebody to run it for about three years, an independent observer with a complete listing of
   the public log, models refitted on ComCat-only history, and a live trial: no real fetch or timestamp has
@@ -118,8 +120,11 @@ on that exact commit. One at a time.
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it
     the taper of ADR-0080, or declare a hard maximum. Until then it cannot serve a forecast.
-12. **The first two open questions of the inference design**, now that stage 1 has reported
-    ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 19).
+12. Decided 2026-12-26: the first two open questions of the inference design. The support gate is tested
+    against doubled clustering and 55 windows cannot earn support; an interval may be too wide if it is
+    labelled conservative. **Still open:** what doubled clustering means for a full ETAS law
+    ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) §§ 7 and 19, item 1). Stage 2 does not need the answer;
+    design stage 3 does.
 13. **What gate S2(a) should ask for** ([ADR-0078](adr/0078-recorded-event-log-score.md)). Recovering half of
     plain ETAS's loss is out of reach on its synthetic catalogues: at most about 34 % at true
     parameters. ADR-0078 asks that fitted comparisons wait for this.

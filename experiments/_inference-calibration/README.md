@@ -1,6 +1,16 @@
-# Stage 1 of the inference calibration
+# The inference calibration
 
-SYNTHETIC throughout. `2026-12-24-stage-1.yaml` froze the design and its pass marks before any
+SYNTHETIC throughout. One frozen file per stage; neither is edited once committed.
+
+## Stage 2: specified, not run
+
+`2026-12-26-stage-2.yaml` freezes stage 2: Bed I again, for two new one-sided bounds and a support gate,
+and Bed T, where windows depend on the ones before them. It must be committed before any code for it
+exists. There is no stage 2 result. It does not re-mark stage 1.
+
+## Stage 1: run
+
+`2026-12-24-stage-1.yaml` froze the design and its pass marks before any
 calibration code existed, and must not be edited. `2026-12-24-stage-1.result.json` is the result,
 judged against those marks; [RELEASE_STATUS](../../RELEASE_STATUS.md) § Inference calibration says
 what it does and does not show. Nothing is adopted by it: every procedure still has to pass on Bed T
