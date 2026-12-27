@@ -104,6 +104,9 @@ def time_one_pass(
         for (_, _, name), (_, _, _, cumulative, _) in pstats.Stats(profile).stats.items()  # type: ignore[attr-defined]
         if name in PARTS
     }
+    if set(spent) != set(PARTS):
+        msg = f"the engine no longer calls {sorted(set(PARTS) - set(spent))}; update PARTS"
+        raise RuntimeError(msg)
     edges = given.steps.edges  # from the first row on; only the pieces inside the window are scored
     source = given.catalogue.bin_index >= given.catalogue.level
     days = given.catalogue.days
@@ -119,7 +122,7 @@ def time_one_pass(
         "level_pieces": int(np.sum((edges[1:] > window[0]) & (edges[:-1] < window[1]))),
         "processor_seconds": round(processor, 2),
         "wall_seconds": round(wall, 2),
-        "processor_seconds_by_part": {n: round(spent.get(n, 0.0), 2) for n in PARTS},
+        "processor_seconds_by_part": {n: round(spent[n], 2) for n in PARTS},
         "peak_memory_gb": round(peak / (1e9 if sys.platform == "darwin" else 1e6), 3),
     }
 

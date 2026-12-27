@@ -38,6 +38,7 @@ from typing import Any
 
 import numpy as np
 
+from rupture.adapters.catalogs.earthquakenpp import LOCAL_DIR
 from rupture.adapters.forecasting.etas_mizrahi import ETAS_COMMIT, MizrahiETAS
 from rupture.domain import (
     HELMSTETTER_2006,
@@ -177,7 +178,7 @@ def invert(catalog: Catalog, region: Region, end: datetime, model: MizrahiETAS) 
     }
 
 
-def run(case: str, benchmark: Path | None) -> dict[str, Any]:
+def run(case: str, benchmark: Path = LOCAL_DIR) -> dict[str, Any]:
     if case == "synthetic":
         catalog, region, end = _synthetic()
         curve, auxiliary = synthetic_etas.SYNTHETIC_STAI, 100.0 / 365.25
@@ -240,7 +241,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", 1)[0])
     parser.add_argument("stage", choices=("fit", "compare"))
     parser.add_argument("--case", choices=CASES, default="synthetic")
-    parser.add_argument("--benchmark", type=Path)
+    parser.add_argument("--benchmark", type=Path, default=LOCAL_DIR)
     parser.add_argument("--pinned", type=Path, help="directory of the pinned version's results")
     parser.add_argument("--released", type=Path, help="directory of the release's results")
     parser.add_argument("--out", type=Path, required=True)

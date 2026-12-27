@@ -55,7 +55,7 @@ that the published figures and the registrations used.
 | 20 | A reader for the EarthquakeNPP benchmark (ADR-0075) | Few independent windows separate ETAS-I from ETAS |
 | 21 | ComCat's past states since March 2013 (ADR-0072) | Both replays are inconclusive |
 | 22 | A sealed record of forecasts made in advance (ADR-0081) | Built and rehearsed on past data. **NOT operating. Do not switch it on**; see below |
-| 23 | A score for incomplete catalogues (ADR-0078, ADR-0079) | On synthetic catalogues ETAS-I scores below plain ETAS. One of its gates, S2(a), is not met and two were not run. No model fitted, nothing real scored |
+| 23 | A score for incomplete catalogues (ADR-0078, ADR-0079) | On synthetic catalogues ETAS-I scores below plain ETAS. Three of its gates are open: S2(a) and S1(f) are not met, S1(c) was not run. No model fitted, nothing real scored |
 | 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Only the audit (30) calls it. 30 also extended it to fits with 0 ≤ ω < 1 |
 | 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Only the audit's later check calls it. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
 | 26 | A repaired recipe for the Nepal and Türkiye baselines (ADR-0084) | Not for adoption as designed: worse in Nepal on 2015 to 2021, and it makes b worse when completeness improves five years before the cutoff. A second version needs its own name and declaration before its first real run |
@@ -72,7 +72,7 @@ None of these is started.
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
 1. **Best first task: make the recorded-event score (23) fast, and check the fast version.** Track T5 can fit
-   nothing until this is done. The gates are S1(f) and S1(c) in [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 10;
+   nothing until this is done. The gates are S1(f), S1(c) and S1(b) in [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 10;
    [ADR-0078](adr/0078-recorded-event-log-score.md) § Cost and its gate table say where each stands. The code is
    `src/rupture/scoring/recorded_event/score.py`.
    - Get the rows with `uv run rupture catalog fetch-earthquakenpp SCEDC_20` (12 MB). Never commit them.
@@ -84,9 +84,11 @@ None of these is started.
    - **Read rows only through `rupture.pipelines.recorded_event_data.load_before_cut`, which stops at 1998-01-01.**
      The years 1998 to 2006 are the validation period, read once and later. Compare no models.
    - *Done* means: one pass under 120 s and 8 GB; `ln Λ` within 1e-3 of the exact pass on 1,000 random targets; the
+     compensator, at each level and in total, within 1e-4 nats per target of the exact pass (the first check cannot see an error
+     there; the design sets no limit for it, and 1e-4 is S1(b)'s); S1(b) run again on the fast version, with the spacing of every table halved; the
      no-future-events test still bit-identical on the fast version; the cost per pair written down, and
-     FORECASTER_DESIGN §§ 9 and 11 re-costed from it. The design does not say processor or wall time, or how many
-     threads: report both, say which machine, and compare like with like. A "retained pair" is a target and an
+     FORECASTER_DESIGN §§ 9 and 11 re-costed from it. The gate does not say processor or wall time, or how many
+     threads (§ 9 budgets one thread): report both, say which machine, and compare like with like. A "retained pair" is a target and an
      earlier source that the pass evaluates; the exact pass evaluates all of them. The design worded S1(f) for rows
      before 2007, so report yours as "before 1998"; reading further needs an ADR of its own. If the limit cannot be
      met, the design allows SCEDC_25 instead.
