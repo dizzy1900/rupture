@@ -751,7 +751,7 @@ any maximum magnitude or taper.
 
 ## Sources opened
 
-- ADR-0074 and its test, branch `feat/completeness-field-estimator`: the defect.
+- ADR-0074 and its test: the defect.
 - Wang, Li, Feng and Sornette (2025), <https://arxiv.org/abs/2502.17838>: definitions of the
   goodness-of-fit and stability methods, and their comparison.
 - Lippiello and Petrillo, <https://arxiv.org/abs/2306.09574>: b-positive, equations 15 and 20.

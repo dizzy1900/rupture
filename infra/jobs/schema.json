@@ -27,7 +27,7 @@
       "type": "array",
       "minItems": 2,
       "items": { "type": "string" },
-      "description": "argv run as the container command (the image defines no ENTRYPOINT, only a default CMD). Either the exact `rupture ...` invocation, starting with the token `rupture`, or — for a training entry point that src/rupture/cli.py has not mounted as a verb yet — the module form `python -m rupture.<module> ...` that is runnable today. The module form is a statement that the verb is missing, not a licence to skip it.",
+      "description": "argv run as the container command (the image defines no ENTRYPOINT, only a default CMD). Either the exact `rupture ...` invocation, starting with the token `rupture`, or the module form `python -m rupture.<module> ...` that is runnable today.",
       "oneOf": [
         {
           "prefixItems": [{ "const": "rupture" }]

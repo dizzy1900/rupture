@@ -44,8 +44,7 @@ magnitude bins, and a component whose fit cutoff is after its issue time is refu
 is an error, never something the ensemble reconciles quietly.
 
 **In this run the components are ETAS and the gridded challenger (C1b), and only those.** The NTPP
-challenger (C1a) is built on a sibling branch and does not exist in this worktree, so it is not in
-the pool. Adding it is a one-line change to the component mapping; no other code changes.
+challenger (C1a) was built on a sibling branch that this run did not have, so it is not in the pool. Adding it is a one-line change to the component mapping; no other code changes.
 
 ## 3. Weight fitting
 

@@ -1,10 +1,5 @@
 """``rupture risk`` — price a portfolio against a scenario and report what an intervention avoids.
 
-**Registration.** ``src/rupture/cli.py`` belongs to the architect and this sub-application is not
-wired into it yet, so until one line (``app.add_typer(risk.app, name="risk")``) is added, the same
-commands are reachable as ``uv run python -m rupture.commands.risk <command>``. ``mk/risk.mk``
-uses that form, so the gate runs today; the risk report asks the architect for the one-line change.
-
 Every figure printed here carries its interval, its provenance tier and the assumptions it rests
 on. A run that could not model part of the portfolio says which part and why.
 """
@@ -189,7 +184,7 @@ def run(  # noqa: PLR0917 - typer needs each option as a parameter
 def validate(
     root: Annotated[Path, typer.Option(help="Repository root.")] = REPO_ROOT,
 ) -> None:
-    """Run the ``risk`` gate (what ``make validate-risk`` calls until the gate is registered)."""
+    """Run the ``risk`` gate (same as ``rupture validate risk``)."""
     from rupture.validation import risk as gate  # noqa: PLC0415 - avoids a CLI import cycle
 
     result = gate.run(root)

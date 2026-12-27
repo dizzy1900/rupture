@@ -32,8 +32,8 @@ inside `run-ensemble-protocol.yaml`, which also runs the protocol that scores th
   registry of your choice (the tag is the git sha; see `docs/DEPLOYMENT.md`).
 - `command`: argv run as the container command, one token per list item (the image has no
   `ENTRYPOINT`, only a default `CMD`). Either a mounted CLI verb, starting with the token
-  `rupture`, or the module form `python -m rupture.<module> …` for a training entry point that
-  `src/rupture/cli.py` has not mounted yet. Angle-bracket tokens (`<r>`, `<from>`, `<t>`,
+  `rupture`, or the module form `python -m rupture.<module> …`, which three training manifests
+  use (see below). Angle-bracket tokens (`<r>`, `<from>`, `<t>`,
   `<path>`) are placeholders the submitter fills in.
 - `inputs` / `outputs`: repository-relative paths with the DVC remote URI they are pulled from or
   pushed to (`${RUPTURE_DVC_REMOTE_URL}/<path>`). `kind` is `dvc` (tracked by `dvc.yaml`),
@@ -99,14 +99,12 @@ run. Those files belong to other slices; see `docs/DEPLOYMENT.md`.
 
 `test_status_matches_whether_the_entry_point_exists` resolves each `rupture …` command against the
 typer application and each `python -m` command against the module path, and fails if the status
-disagrees. So the day someone adds `rupture forecast simulate`, or mounts the challenger sub-app,
+disagrees. So the day someone adds `rupture forecast simulate`,
 the suite says the manifests need updating rather than letting them drift.
 
-**Why two manifests use the module form.** `src/rupture/cli.py` does not mount
-`rupture.commands.challenger` (`app.add_typer(challenger.app, name="challenger")` is the one line
-missing; see the note at the top of that module), and the ensemble protocol runner is an argparse
-`main()` with no verb at all. Both are runnable today as written. The module form is a statement
-that the verb is missing, not a substitute for adding it.
+**Some manifests use the module form (`python -m ...`).** They were written before the verbs existed.
+`rupture challenger ntpp ...` and `rupture challenger protocol run` now run the same code, and both
+forms work.
 
 ## Translating to a platform
 

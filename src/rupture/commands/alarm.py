@@ -29,7 +29,7 @@ from rupture.pipelines.one_neuron import run_one_neuron
 from rupture.preregistration.check import RegistrationRefusedError, require_passing
 from rupture.scoring import power as power_mod
 from rupture.scoring import reference as refmod
-from rupture.scoring.evidence import read_all, read_all_with_blocks
+from rupture.scoring.evidence import STANDING, read_all, read_all_with_blocks
 from rupture.scoring.registry import registry_table
 
 INDEPENDENCE = "  (assuming independent targets; not a bound for a clustered catalogue)"
@@ -192,6 +192,7 @@ def evidence_power(
     if not results:
         typer.echo(f"no decided comparison found under {reports}", err=True)
         raise typer.Exit(1)
+    typer.echo(f"{STANDING}\n")
     for result in results:
         typer.echo(result.render())
         typer.echo("")
@@ -220,6 +221,7 @@ def clustering(
     if not checks:
         typer.echo(f"no decided comparison found under {reports}", err=True)
         raise typer.Exit(1)
+    typer.echo(f"{STANDING}\n")
     for check in checks:
         typer.echo(check.render())
         typer.echo("")
@@ -234,4 +236,4 @@ def clustering(
             "that decided it."
         )
     else:
-        typer.echo("Every published verdict survives at every block length.")
+        typer.echo("Every published verdict stands at every block length (suspended, see above).")

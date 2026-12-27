@@ -6,7 +6,14 @@ from datetime import UTC, datetime
 
 import pytest
 
+from rupture import cli
 from rupture.domain import Catalog, Event, EventType, MagnitudeRecord, MagnitudeType, Provenance
+
+
+@pytest.fixture(autouse=True)
+def _no_developer_env_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test may depend on the ``.env`` of whoever runs it (docs/CREDENTIALS.md)."""
+    monkeypatch.setattr(cli, "load_dotenv", lambda *_args, **_kwargs: False)
 
 
 @pytest.fixture

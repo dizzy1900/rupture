@@ -1,6 +1,6 @@
 # ADR-0067 — NGL GNSS as the first continuous ObservationSource
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-12-24)
 - **Date:** 2026-09-13 (UTC)
 - **Implements (partly):** [ADR-0054](0054-latency-aware-observation-sources.md) (`available_as_of`
   on a loaded series), [ADR-0064](0064-data-vintage-and-the-second-clock.md) (the port that

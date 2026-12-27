@@ -83,9 +83,9 @@ stages:
       nfiles: 3
     - path: src/rupture/adapters/forecasting
       hash: md5
-      md5: 4515482c087f7d873c852fe5e12a2576.dir
-      size: 64468
-      nfiles: 4
+      md5: 48ed2d8929db6894b012f60508e0415b.dir
+      size: 226729
+      nfiles: 11
     - path: src/rupture/pipelines/fit_etas.py
       hash: md5
       md5: ff435d990c630e51910f1dde261735c0
@@ -107,9 +107,9 @@ stages:
       nfiles: 3
     - path: src/rupture/adapters/forecasting
       hash: md5
-      md5: 4515482c087f7d873c852fe5e12a2576.dir
-      size: 64468
-      nfiles: 4
+      md5: 48ed2d8929db6894b012f60508e0415b.dir
+      size: 226729
+      nfiles: 11
     - path: src/rupture/pipelines/fit_etas.py
       hash: md5
       md5: ff435d990c630e51910f1dde261735c0

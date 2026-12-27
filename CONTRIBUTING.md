@@ -42,7 +42,7 @@ If you are a seismologist or geodesist, the two things that will look like paran
   touched, so that anyone can verify from the public history that the hypothesis preceded the
   result.
 
-## Fifteen minutes to a green tree
+## Getting to a green tree
 
 Rupture is not on PyPI. There is no `pip install rupture`; the review that shaped this document
 recommended one, and it does not exist yet.
@@ -53,9 +53,12 @@ make setup                # uv sync — the locked environment, dev group includ
 make validate-rupture     # everything, offline: lint, mypy --strict, tests, and every gate
 ```
 
-`make validate-rupture` runs `lint typecheck test` plus `$(VALIDATE_GATES)`. On an arm64 laptop
-`RELEASE_STATUS.md` records it completing in 1 min 38 s to 2 min 51 s, with `validate-hazard`
-**skipped for a printed reason** — the pinned OpenQuake image is amd64-only — and the rest passing.
+`make validate-rupture` runs `lint typecheck test` plus `$(VALIDATE_GATES)`. Allow about
+20 minutes, plus the first install: the CI job that runs the same checks except `validate-hazard` took
+11 to 19 minutes in nine runs on 2026-12-27. (`RELEASE_STATUS.md` records 1 min 38 s to 2 min 51 s on
+an arm64 laptop, when there were ten gates and fewer tests; it has not been re-timed.) On an arm64
+machine `validate-hazard` is **skipped for a printed reason** — the pinned OpenQuake image is
+amd64-only.
 A skip without a printed reason is a bug, not a pass.
 
 Everything under `make validate-*` runs offline from a fresh clone on committed fixtures cut from
@@ -109,9 +112,11 @@ thing that will decide whether your model is real.
    > Describes this schedule. No inferential reading is attached (ADR-0082). Specific to this
    > schedule. The size of the leakage effect on another schedule is not estimated.
 
-4. Read `src/rupture/adapters/forecasting/leakage.py`. It is fifty lines and three assertions:
-   `assert_all_before`, `assert_within_window`, `assert_issue_after_fit`. Everything Rupture
-   claims about leakage rests on them being called in the right places.
+4. Read `src/rupture/adapters/forecasting/leakage.py`. It is under a hundred lines and four
+   assertions: `assert_all_before`, `assert_within_window`, `assert_issue_after_fit` and
+   `assert_available_before`. Everything Rupture claims about leakage rests on them being called in
+   the right places. The fourth is about revised data, and only the vintage replay and the `asof` gate
+   call it.
 
 **First tasks, each a weekend and each genuinely wanted.**
 
@@ -126,9 +131,10 @@ thing that will decide whether your model is real.
   `rupture.models.comparators`, documented in `docs/COMPARATOR_ONE_NEURON.md` — with log distance
   in place of their stress metric. On two sequences it has been scored on the AlarmSet arm as a
   nearest-epicentre ranking, which does not depend on the fitted coefficients, and that ranking beat
-  ETAS on neither. Adding sequences, and making the harness refuse a spatial claim that
+  ETAS on neither. Adding sequences (each needs a registration and the owner's yes), and making the harness refuse a spatial claim that
   skipped it, is the weekend task that remains.
-- **Replace the Student-t interval with a block bootstrap.** `RELEASE_STATUS.md` records that the
+- **Replace the Student-t interval with a block bootstrap — done, not open.** Kept for its notes,
+  which say what is still open. `RELEASE_STATUS.md` records that the
   one metric a Rupture challenger ever beat — the Türkiye log-linear ensemble, +0.335 nats/event
   information gain over ETAS — "rests on an interval that assumes independent events". Aftershocks
   are the opposite of independent. A bootstrap over contiguous blocks of windows, reported
@@ -152,10 +158,13 @@ thing that will decide whether your model is real.
 
 - **Make the harness refuse a bad metric.** Jover-Alfaro et al. (2026) replicated a 97.97 %-accuracy
   random forest and watched it fall to 21–24 % under walk-forward validation against a 27.69 %
-  baseline, and to 16 % across regions. *Evidence status: negative result.* A unit test that fails
-  if any scoring path in `src/rupture/` reports accuracy or AUC over grid cells costs an afternoon
-  and closes that failure mode permanently.
-- **Report statistical power with every test outcome.** Khawaja et al. (2023) show the CSEP S-test
+  baseline, and to 16 % across regions. *Evidence status: negative result.* Partly
+  done: `rupture.scoring.refusals` raises, with the citation, when either is asked for, and a test keeps
+  `roc_auc`, `accuracy_score` and scikit-learn out of `rupture.models.comparators`. What remains is a
+  test that covers every scoring path in `src/rupture/`.
+- **Report statistical power with every test outcome — S, L and CL remain.** The N- and M-tests are
+  done (`rupture evaluate power`, `reports/protocol/consistency-power.md`). The other three need the
+  forecast grids, which are not in git and have to be issued again first. Khawaja et al. (2023) show the CSEP S-test
   cannot reject a uniform global forecast on a 0.1° grid without roughly 32,000 events, where a
   data-driven quadtree grid needs about 8. Rupture's protocol horizon runs on 0.1° grids and its
   regions have far fewer than 32,000 target events, so some of its published "passes" may be
@@ -242,7 +251,10 @@ model whose null was written by the same person who wrote the model has not been
 **What you can own over months.** Two lines, both ranked in the review's top three.
 
 **Completeness as a field.** No Rupture catalogue currently ships Mc as a spatially and temporally
-resolved field with uncertainty; it ships point estimates per region. Four independent research
+resolved field with uncertainty; it ships point estimates per region. An estimator now exists
+(`rupture.pipelines.completeness_field`, ADR-0074), but no catalogue carries its output and no forecast
+reads it. Against one regional Mc it did better in California in 2017 and showed no gain in Nepal or
+Türkiye. It works from the catalogue itself; a form based on the stations is unbuilt. Four independent research
 lines each stalled on the absence of Mc(x,t), and shipping it converts dense ML catalogues from a
 liability into an asset. The success criterion is stated in advance and is falsifiable: ETAS and
 ETAS-I fits on Mc-corrected dense catalogues should recover stable b-values and productivity
@@ -302,13 +314,16 @@ the entire review sits.
   aftershock incompleteness as roughly a 162 s blind time, meaning the real-time catalogue in the
   window that matters is a *different object* from the archive.
 
-  The prototype is small: a daily snapshot of one catalogue source with a revision diff.
+  The prototype is small: a daily snapshot of one catalogue source with a revision diff. The snapshot
+  command is written (`rupture catalog snapshot`) but not scheduled, and where a private store would
+  live is undecided (`docs/SCHEDULER.md`). The revision diff between two snapshots is not written. For
+  ComCat alone, past versions since March 2013 can already be restored and replayed (ADR-0072).
   `Catalog.as_of(t)` exists (ADR-0064), but it filters the one vintage held, so it can drop a record
   revised after `t` and cannot say what that record read at `t`.
 
 - **Make the pipelines refuse late data.** `Event.available_time` and `assert_available_before` exist,
   and `validate-asof` measures how much of a fit and of a scored window was revised after the cut.
-  No fit, forecast or evaluation calls the assertion, so a model can still read the future through
+  Only the vintage replay calls the assertion. No fit, forecast or schedule does, so a model can still read the future through
   data vintage with every leakage check green.
 
 - **Containerise the ETAS baseline for floatCSEP.** floatCSEP (JOSS, February 2026) runs whole
@@ -398,9 +413,7 @@ the frozen record; nothing later runs without it. `fit` trains on `origin_time <
 frozen configuration. `schedule` runs the whole pseudo-prospective sequence. `ablate` runs the
 deliberately leaky variants, **which are never results**. (The sub-application *is* mounted on the
 `rupture` CLI — `src/rupture/cli.py` does `app.add_typer(challenger.app, name="challenger")` — so
-`uv run rupture challenger ntpp select` and the `python -m` form above are the same command. Any
-document in this tree still saying the noun is reachable only through `python -m` is stale;
-CLAUDE.md § CLI verbs is the one that says it, and `RELEASE_STATUS.md` § Known gaps records it.)
+`uv run rupture challenger ntpp select` and the `python -m` form above are the same command.)
 
 The ancestry check is built (ADR-0056). Put the registration at
 `experiments/<id>/preregistration.yaml` — the format and a template are in
@@ -408,7 +421,7 @@ The ancestry check is built (ADR-0056). Put the registration at
 `git merge-base --is-ancestor <pre-registration commit> <commit introducing the test data>`.
 Registration first is **strong**; data already in the tree is labelled **weak (data predates
 registration)**; an in-place edit after the add-commit fails, because amendments are new files.
-The runners for the alarm arm and for the vintage replays refuse an experiment whose registration does
+The runners for the alarm arm, the vintage replays and the simulation-noise audit refuse an experiment whose registration does
 not pass that check, and the gate fails a result that does not name its registration. The other
 rate-forecast schedules and the challenger runs are not covered.
 
@@ -450,7 +463,9 @@ published there, which is why that work is listed above as wanted rather than as
   recomputed rule disagree (ADR-0040).
 - **Per-window information gain**, CSEP pass rates and the paired-test outcome, in
   `reports/protocol/<region>/eval/`, redrawable from committed evidence by
-  `python -m rupture.reporting.challenger_plots`.
+  `python -m rupture.reporting.challenger_plots`. Git ignores everything under `reports/` that is not
+  listed in `.gitignore`, and `git status` will not show it: a report at a new path needs its own `!`
+  line there.
 - A **verdict** computed by the rule, not by the author.
 - A row in `RELEASE_STATUS.md`, which under-claims by design.
 
@@ -727,18 +742,18 @@ or that it could not verify:
   schema in `contracts/` and no standing review board — the sign-off described above is a norm this
   document is establishing, not a mechanism the tooling enforces. The alarm scorer is built
   (ADR-0063); no external claim has been scored with it.
-- **Pre-registration is required for the alarm arm and the vintage replays only.**
+- **Pre-registration is required for the alarm arm, the vintage replays and the simulation-noise audit only.**
   `make validate-prereg` enforces ADR-0056 on every `experiments/<id>/preregistration.yaml`, and
-  `rupture alarm score`, `rupture alarm one-neuron` and `rupture evaluate replay` refuse to run without
-  a passing one. The other rate-forecast schedules, the challenger runs and a direct call to `rupture.scoring` do not.
+  `rupture alarm score`, `rupture alarm one-neuron`, `rupture evaluate replay` and
+  `rupture evaluate simulation-noise` refuse to run without a passing one. The other rate-forecast schedules, the challenger runs and a direct call to `rupture.scoring` do not.
 - **ETAS-I is not a scored baseline here.** `--model etas-i` fits and issues a form with a declared
   `Mc(t)` (ADR-0073), but its parameters are not validated, it has no log-likelihood, and nothing has
   been scored with it. Any claim in this file that a submission "must beat ETAS-I" is a
   standard being set, not a comparator you can currently run.
 - **The as-of layer is a measurement, not a guard.** `available_time`, `Catalog.as_of` and
   `validate-asof` exist (ADR-0064), and ComCat's own past versions can be restored from March 2013
-  (ADR-0072). Nothing keeps snapshots of any provider yet, and no pipeline refuses data revised after
-  its cut.
+  (ADR-0072). Nothing keeps snapshots of any provider yet, and only the vintage replay refuses data revised
+  after its cut.
 - **Parts of the tree still carry the old positioning.** `README.md`, `CLAUDE.md` and the documents
   under `docs/` were rewritten in the re-aim, but the creed sentence survives where it is a *data
   value* rather than prose: `reports/PROMPT2_SUMMARY.md`, `reports/MODEL_CARD_ntpp.md`,

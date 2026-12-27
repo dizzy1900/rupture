@@ -23,8 +23,8 @@ published contract surface, and `RELEASE_STATUS.md` on what has actually run.
 Decisions are recorded in `docs/adr/`. Most of Part I now has one: ADR-0054 (latency-aware
 observation sources), ADR-0055 (the hypothesis sum type and the scorer registry), ADR-0056
 (pre-registration by git ancestry), ADR-0059 (the reference baseline set) and ADR-0060
-(completeness as a field). **An accepted ADR is a decision, not an implementation** — none of that
-code exists, and § 11 lists the pieces of Part I that no ADR yet covers.
+(completeness as a field). **An accepted ADR is a decision, not an implementation**: § 7.2 says which
+parts are built, and § 11 lists the pieces of Part I that no ADR yet covers.
 
 ---
 
@@ -215,8 +215,9 @@ current control fires on them.
 > inferential reading is attached (ADR-0082). Specific to this schedule. The size of the leakage
 > effect on another schedule is not estimated.
 
-**State of this claim: hypothesis, untested.** Nobody has measured the size of the latency effect,
-including us. The review's opening #1 states the hypothesis as "at least one published result will
+**State of this claim: hypothesis, not settled.** Rupture has measured the effect twice, for plain ETAS
+on ComCat's stored history in Türkiye and Nepal, and both replays are inconclusive: neither could have
+seen an effect of 0.10 nats per event (ADR-0072). No other model or source has been replayed. The review's opening #1 states the hypothesis as "at least one published result will
 lose significance when replayed on the data that was actually available" and gives it a failure
 criterion: if the as-of-minus-final delta is within bootstrap noise for every model and sequence
 tested, latency is not a practical leakage class and the layer is demoted from an evaluation
@@ -965,10 +966,10 @@ and the reconciliation is ADR-0057 plus ADR-0061, so state it here in full rathe
 half that is easier to defend. **Rupture does not restate an arm CSEP already scores.** The
 `RateForecast` and `SimulatedCatalogues` arms are packaged as floatCSEP containers and submitted to
 the live CSEP Italy 2024 experiment, because third-party adjudication is the credential and a board
-Rupture operates and scores is not third-party. **Rupture does operate a forward-in-real-time board
-for the arms no testing centre scores** — `AlarmSet`, `HazardFunction`, `StateEstimate` — because
-that is the only place a submitted precursor claim can be adjudicated at all, and ADR-0057 carries
-that decision with a twelve-month failure criterion: no external submission and no external
+Rupture operates and scores is not third-party. **ADR-0057 proposes that Rupture operate a
+forward-in-real-time board for the arms no testing centre scores** — `AlarmSet`, `HazardFunction`, `StateEstimate` — because
+that is the only place a submitted precursor claim can be adjudicated at all. The ADR has
+been `proposed` since 2026-09-05, because nobody is assigned to run it. It carries a twelve-month failure criterion: no external submission and no external
 adoption of the as-of API means the board is a private scoreboard and is folded into CSEP. None of
 that machinery exists yet. The tools it would be built from do:
 pyCSEP (BSD-3, now at `cseptesting/pycsep` after a repository transfer —
@@ -1109,8 +1110,9 @@ flowchart LR
     GEM["GEM Global Active Faults<br/>GeoJSON"]
     EFEHR["EFEHR / ESHM20<br/>OpenQuake source model"]
   end
+  NGL["NGL GNSS, daily final<br/>adapter built (ADR-0067)<br/>no forecast reads it"]
   subgraph planned["Planned observation providers (Part I, none ingested)"]
-    NGL["NGL GNSS<br/>5-min rapid / daily rapid / IGS20 final"]
+    NGLR["NGL GNSS<br/>5-min rapid / daily rapid"]
     SAR["Sentinel-1 GUNW · NISAR"]
     SSE["Gualandi Cascadia SSE stream"]
   end
@@ -1122,6 +1124,7 @@ flowchart LR
   S["serac (sibling repo)<br/>file contracts only"]
 
   providers --> R
+  NGL --> R
   planned -. "Part I; not built" .-> R
   R <--> OQ
   R <--> DVC
@@ -1146,10 +1149,10 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  CLI["rupture CLI (typer)<br/>catalog · region · forecast · evaluate · hazard<br/>cascade · risk · aftershock · schema · validate<br/>promote · underwriting-check"]
+  CLI["rupture CLI (typer)<br/>catalog · region · forecast · evaluate · hazard<br/>cascade · risk · aftershock · alarm · challenger · observe<br/>schema · validate · promote · underwriting-check"]
   P["pipelines/<br/>build_catalog · fit_etas · run_forecast · evaluate<br/>completeness · magnitudes · schedule · hazard · io"]
   L["risk/ · cascade/ · models/ · services/"]
-  A["adapters/<br/>catalogs · sources · forecasting · evaluation · hazard<br/>groundmotion · exposure · vulnerability · cascade · storage"]
+  A["adapters/<br/>catalogs · sources · forecasting · evaluation · hazard<br/>groundmotion · exposure · vulnerability · cascade · storage<br/>observations"]
   D["domain/ + ports/<br/>pure pydantic models · Protocols"]
   ST["storage<br/>GeoParquet · zarr · STAC · JSONL run log · DVC"]
   OQC["OpenQuake container"]
@@ -1159,7 +1162,7 @@ flowchart TB
   VS["vintage store<br/>daily snapshots + revision diffs<br/>(Part I; not built)"]
   RE["replay harness<br/>as_of clock · FeatureBuilder cache<br/>(partly built: ETAS on ComCat history)"]
   SR["scorer registry<br/>rate · simulated · alarm · hazard fn · state<br/>(partly built: alarm arm only)"]
-  PR["pre-registration runner<br/>git ancestry check<br/>(partly built: alarm arm and vintage replays)"]
+  PR["pre-registration runner<br/>git ancestry check<br/>(partly built: alarm arm, vintage replays<br/>and simulation-noise audit)"]
 
   CLI --> P --> A
   CLI --> L --> A
@@ -1194,7 +1197,7 @@ flowchart TB
 | **Vintage store** | daily snapshots per source with derived revision diffs | **not built** (§ 3.1) |
 | **Replay harness** | the `as_of` clock, the causal feature cache, the replay-delta report | **partly built** (§ 3): a paired replay of plain ETAS on ComCat's stored history, with its delta report (`pipelines/replay.py`, ADR-0072); no feature cache |
 | **Scorer registry** | one scorer per hypothesis arm, with mandatory baselines and power | **partly built** (§ 4): the alarm arm only (`scoring/registry.py`, ADR-0063) |
-| **Pre-registration runner** | the git-ancestry gate on scoring | **partly built** (§ 5): enforced for the alarm arm and the vintage replays (`preregistration/`, ADR-0056) |
+| **Pre-registration runner** | the git-ancestry gate on scoring | **partly built** (§ 5): enforced for the alarm arm, the vintage replays and the simulation-noise audit (`preregistration/`, ADR-0056) |
 
 ### 7.3 Components: ports and adapters
 
@@ -1214,6 +1217,8 @@ Every row here exists in the tree today.
 | `VulnerabilityModel` | `fragility_for(...) \| None`; `consequence_for(...)`; `portfolio_loss(...)`. Returning `None` is the honest answer where no published function exists | `vulnerability/{hazus,hydropower,library}.py` |
 | `CascadeModel` | `evaluate(field, *, scenario_id) -> GroundFailureField` | `cascade/{product,reproduction,shakemap,gorkha}.py` |
 | `SlopeUnitSource` | `units_for(aoi_id)`; `exposure(...) -> CascadeExposure` | `cascade/serac.py` |
+| `ObservationSource` | `available_as_of(instant, *, policy) -> Catalog`; `vintage(reference_time)`. Only `comcat_history` restores past values; the other two filter the current ones | `catalogs/{usgs_feed,fdsn_events,comcat_history}.py` |
+| (no port) GNSS positions | daily positions with an `available_as_of` of the same shape, which returns positions and not a `Catalog` | `observations/ngl.py` |
 
 Rules enforced by import-linter: `domain` imports nothing from `adapters`, `pipelines`, `cli`,
 `validation`, `commands`, `risk`, `cascade`, `models` or `services`; `ports` imports only `domain`;
@@ -1336,16 +1341,16 @@ Under-claiming, as the ledger does.
   survives the ground-truth problem.
 - **Every latency figure in § 3.2 is documented, not measured.** None has been checked against a
   snapshot series Rupture holds, because Rupture holds none.
-- **The central latency claim is a hypothesis with a failure criterion**, not a result. No
-  as-of-minus-final delta has been computed for any model.
+- **The central latency claim is a hypothesis with a failure criterion**, not a result. The
+  as-of-minus-final delta has been computed for plain ETAS only, in two replays, both inconclusive
+  (ADR-0072).
 - **`docs/ROADMAP.md` and `docs/RESEARCH_LANDSCAPE.md` now exist** and this document defers to them
   where they overlap: the landscape owns the evidence and the status register (ADR-0058), the
   roadmap owns the programme and its failure criteria, and this document owns the ports. Where a
   number appears in two of the three, the landscape is authoritative for external numbers and
   `RELEASE_STATUS.md` for numbers about this repository.
 - **This document describes a benchmark it does not own.** § 4.4 argues "do not fork", which is
-  ADR-0061; the decision to *operate* a prospective board for the arms CSEP does not score is
-  ADR-0057, and § 4.4 states only half of it. The two are compatible — add arms, do not restate
-  CSEP's — but a reader of § 4.4 alone would not know the board is an accepted decision.
+  ADR-0061; the proposal to *operate* a prospective board for the arms CSEP does not score is
+  ADR-0057, which is not accepted. The two are compatible: add arms, do not restate CSEP's.
 - **No `StateEstimate` scorer design survives contact with the ground-truth problem** (§ 6.4). It is
   the weakest arm of the five and is listed as a research question rather than an engineering task.

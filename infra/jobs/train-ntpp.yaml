@@ -3,8 +3,7 @@
 # with origin_time < 2022-01-01T00:00:00Z, which is the leakage guard this job exists to respect.
 # Run select-ntpp.yaml first — this job reads the frozen configuration and refuses without it.
 #
-# `command` uses the module form because src/rupture/cli.py has not mounted the challenger
-# sub-app; it becomes `rupture challenger ntpp fit ...` on the day it does.
+# `command` uses the module form, which is the same command as `rupture challenger ntpp fit ...`.
 manifest_version: "0"
 name: train-ntpp
 description: >-
