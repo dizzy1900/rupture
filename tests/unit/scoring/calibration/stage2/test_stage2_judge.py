@@ -596,6 +596,14 @@ def test_pc_1_has_the_error_of_clustered_windows(stage2: Stage2) -> None:
     assert "rate" not in none
 
 
+def test_pc_1_may_reject_more_windows_than_there_are_schedules(stage2: Stage2) -> None:
+    """A schedule holds up to 55 windows, so the count is a share of windows, never of schedules."""
+    counts = {(plan.PATHS, TA, "PC-1|windows"): 12000, (plan.PATHS, TA, "PC-1|rejected"): 6000}
+    cell = next(c for c in judge(stage2, counts).controls["PC-1"]["cells"] if c["decides"])
+    assert (cell["windows"], cell["rejected"], cell["rate"]) == (12000, 6000, 0.5)
+    assert cell["status"] == "fired"
+
+
 def test_predictions_stand_beside_what_happened(stage2: Stage2) -> None:
     changed = (
         _closed(

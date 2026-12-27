@@ -802,11 +802,13 @@ class Judge:
         cells, decided = [], NOT_RUN
         for work in plan.bed_t(self.frozen, plan.PATHS):
             decides = work.config == self.frozen.bed_t_config(exponents, variant)
-            found = self.cell(work, "PC-1|rejected")
-            units = self.units(work)
             head = {**factors(work.config), "decides": decides}
-            if units is None or found["status"] == BLOCKED:
-                cells.append({**head, "status": found["status"]})
+            if self.blocks[work.config] is not None:
+                cells.append({**head, "status": BLOCKED})
+                continue
+            units = self.units(work)
+            if units is None:
+                cells.append({**head, "status": NOT_RUN})
                 continue
             # windows of one schedule move together, so the batch error is the one to read
             rate = ratio_cell(_series(units, "PC-1|rejected"), _series(units, "PC-1|windows"))
