@@ -63,7 +63,7 @@ that the published figures and the registrations used.
 | 29 | Models no longer import pipelines, and eleven unused functions are gone (ADR-0086) | No behaviour changed |
 | 30 | The simulation-noise audit of the published ETAS scores (ADR-0085) | Material in both regions: +1.12 nats per event in Türkiye, mostly one window, and +0.06 in Nepal, where the published run was a favourable draw (fresh runs average +0.31, post hoc) |
 | 32 | Stage 2 of the inference calibration, on synthetic catalogues | The rank tests hold where windows depend on each other, but not on schedules known to hold a very large earthquake. One bound fails and one is not ruled out. On quiet 55-window schedules window counts alone cannot reliably show a factor of two between totals. No support at 110 windows either. Nothing is adopted |
-| 33 | Fixes from a read of the repository by someone new to it | `make help` works, `.env` is read, suspended figures are labelled when printed |
+| 33, 36 | Fixes from two reads of the repository by someone new to it | 36 timed the exact recorded-event score: 515 s on SCEDC_20 before 1998, against a limit of 120 s |
 
 ## What to do next
 
@@ -71,34 +71,53 @@ None of these is started.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
-1. **Best first task: the two open engineering gates of the recorded-event score (23).** Track T5 can fit nothing
-   until its score is fast enough and checked.
-   - S1(f) asks for one pass over SCEDC_20 in under 120 s and 8 GB, with the cost per retained pair written down.
-     Today the smaller ComCat_25 takes 277 s.
-   - S1(c) checks the shortcut for distant events that such a speed-up would need. That shortcut does not exist yet.
-   - Start with [ADR-0078](adr/0078-recorded-event-log-score.md) § Cost and its gate table, then
-     `src/rupture/scoring/recorded_event/`. Get the rows with `rupture catalog fetch-earthquakenpp SCEDC_20` and
-     never commit them.
-   - **Read them only through `rupture.pipelines.recorded_event_data.load_before_cut`, which stops at 1998-01-01.**
-     The years 1998 to 2006 are the validation period, read once and later. The design words this gate for rows before
-     2007; running it on those needs an ADR of its own, so report the timing as "before 1998". Compare no models.
+1. **Best first task: make the recorded-event score (23) fast, and check the fast version.** Track T5 can fit
+   nothing until this is done. The gates are S1(f) and S1(c) in [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 10;
+   [ADR-0078](adr/0078-recorded-event-log-score.md) § Cost and its gate table say where each stands. The code is
+   `src/rupture/scoring/recorded_event/score.py`.
+   - Get the rows with `uv run rupture catalog fetch-earthquakenpp SCEDC_20` (12 MB). Never commit them.
+   - Time a pass with `uv run python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20`. It splits the
+     cost by part of the engine and shows no score.
+   - **The exact pass takes 515 s of processor time on the rows before 1998**, so a fast version has to be at least four times
+     faster. Only 118 s of that is the pair sum, which is all a shortcut for distant events can speed up. 339 s is the
+     compensator over raised levels (`_mass_pass`) and 58 s the kernel mass. Start with `_mass_pass`.
+   - **Read rows only through `rupture.pipelines.recorded_event_data.load_before_cut`, which stops at 1998-01-01.**
+     The years 1998 to 2006 are the validation period, read once and later. Compare no models.
+   - *Done* means: one pass under 120 s and 8 GB; `ln Λ` within 1e-3 of the exact pass on 1,000 random targets; the
+     no-future-events test still bit-identical on the fast version; the cost per pair written down, and
+     FORECASTER_DESIGN §§ 9 and 11 re-costed from it. The design does not say processor or wall time, or how many
+     threads: report both, say which machine, and compare like with like. A "retained pair" is a target and an
+     earlier source that the pass evaluates; the exact pass evaluates all of them. The design worded S1(f) for rows
+     before 2007, so report yours as "before 1998"; reading further needs an ADR of its own. If the limit cannot be
+     met, the design allows SCEDC_25 instead.
+   - The engine may import only `rupture.domain`, numpy, scipy and pydantic; a test checks it. Another dependency is a decision
+     for an ADR.
 2. **A second version of the repaired baselines (26)**, on paper: its own name, and a declaration before its first
-   real run ([ADR-0084](adr/0084-era-aligned-baseline-recipe.md) says what was wrong with the first).
-3. **The smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**: the test that refuses bad
-   metrics, a written null result, the rebuttal ledger, building the Docker image. Adding sequences to the one-neuron
-   comparator, scheduling snapshots and registering with CSEP need the owner's yes.
+   real run. Start from [ADR-0084](adr/0084-era-aligned-baseline-recipe.md) ("For the next version"), the hypothesis
+   at the end of the background-map section of [ETAS_BASELINE_REPAIRED](ETAS_BASELINE_REPAIRED.md), and
+   `experiments/_drafts/repaired-baseline-exploratory.md` as a model for the declaration. The code is
+   `src/rupture/pipelines/baseline_recipe.py`. Design and synthetic checks need nothing private; a real run needs the private
+   catalogues and the owner's yes.
+3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Make the
+   harness refuse a bad metric", "Write a null, not an opinion" (a null *model* for a published claim), and "Build
+   the Docker image" (needs Docker; it has never been built). Adding sequences to the
+   one-neuron comparator, scheduling snapshots and registering with CSEP need the owner's yes.
 
 **Needs the owner's yes first:**
 
-4. **Best experiment on real data: ETAS-I against ETAS**, and the vintage replays after a mainshock. Drafts are in
-   [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md). The
-   calculated counts they waited for are connected (30), so what is left is to fill in the open fields and register.
-   All five drafts still name a bootstrap interval that is suspended; replace it before registering. The ETAS-I ones
-   need the private catalogues, and the draft script there must not be used as it is.
+4. **Best experiment on real data: ETAS-I against ETAS**, and the vintage replays after a mainshock. Drafts and the
+   two ETAS-I fits are in [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md).
+   Before one can be registered:
+   - the runner has to use the calculated counts. They are built (30), but `src/rupture/pipelines/replay.py` still simulates, and
+     the ETAS-I comparison has only a draft script that must not be used as it is;
+   - the owner has to choose how the result is judged (item 14 below). All five drafts name a bootstrap interval
+     that is suspended, and **nothing has been adopted to replace it**. Until then a result can only be described;
+   - the ETAS-I ones need the private catalogues.
 5. **Issue forecasts from the calculated count** (item 1 of the owner's list).
 6. **Connect the batched simulator (25) to a forecast**, once its magnitude tail is settled (item 11).
 7. **Design stage 3 of the inference work (32)**: check the rank tests with the real simulator. It waits for item 12
-   ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 16).
+   ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 16). Its first step is to settle whether the simulator and the issued grid place
+   background events by the same density.
 
 - **The forecast ledger (22) is off on purpose. Do not switch it on.** A launch would need the owner's
   agreement, somebody to run it for about three years, an independent observer with a complete listing of
@@ -107,8 +126,22 @@ None of these is started.
   weaknesses fixed (ADR-0081 § What is still weak): a shortened reading that can hide a
   second version of a forecast, and claims that can be won on magnitude rounding alone.
 
-For any new branch: have someone who did not write it check it, merge `main` in, and merge when CI is green
-on that exact commit. One at a time. Delete the branch on GitHub afterwards.
+## How work gets onto `main`
+
+1. Branch from `main` and open a pull request. One at a time.
+2. Have a person or agent who did not write it try to break it. Give them the diff and the claim, not your reasons
+   for believing it. A new result is recounted without the code that judged it. Fix or answer every finding.
+3. Merge `main` into the branch and wait for CI on that exact commit. The offline job takes 11 to 19 minutes. A branch
+   with an open pull request gets two runs of it.
+4. Merge with a merge commit, only as the owner or with the owner's yes. Then delete the branch on GitHub.
+5. Look at CI on `main` too: it adds the OpenQuake job, which pull requests skip, and takes up to about 27 minutes.
+   It serves as the full check after each merge that [CLAUDE.md](../CLAUDE.md) and
+   [CONTRIBUTING](../CONTRIBUTING.md) ask for.
+
+**Long calculations.** Commit the plan and its pass marks before the code that will be judged by them. Time one batch
+first and set a ceiling on processor time. Work in batches that can be resumed, each recording its code and plan.
+Commit the batches with the result when they hold no restricted rows.
+[experiments/_inference-calibration](../experiments/_inference-calibration/README.md) is the example to copy.
 
 ## Rules that are easy to break
 
@@ -159,6 +192,10 @@ on that exact commit. One at a time. Delete the branch on GitHub afterwards.
 13. **What gate S2(a) should ask for** ([ADR-0078](adr/0078-recorded-event-log-score.md)). Recovering half of
     plain ETAS's loss is out of reach on its synthetic catalogues: at most about 34 % at true
     parameters. ADR-0078 asks that fitted comparisons wait for this.
+14. **How an experiment on real data is judged while every interval is suspended** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md)
+    §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
+    cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
+    choice is to report the experiment as a description only, or to wait for a method that passes.
 
 ## Loose ends
 
@@ -172,8 +209,9 @@ on that exact commit. One at a time. Delete the branch on GitHub afterwards.
 **Data that cannot be recovered if it is lost.** In the main checkout, `data/catalogs/` holds the exact Türkiye and
 Nepal catalogues, and `baselines/etas/` and `baselines/etas-i/` the fits. They are not in git and have no backup.
 **Do not delete or rebuild them**: the simulation-noise audit accepts only these catalogues. The raw provider
-files they were built from are in `data/interim/kept-2026-12-27/`, with all 264 batch files of calibration stage 1
-(82 of them are not in git). None of this may be published.
+files they were built from are in `data/interim/kept-2026-12-27/`. None of the earthquake rows may be published. Everything
+else of use there is in git: the fits (plain ETAS under `reports/simulation-noise/work/`, ETAS-I under
+`experiments/_drafts/needs-expected-counts/etas-i-fits/`) and all 264 batch files of calibration stage 1.
 
 **Branches.** These branches hold rows that may not be published, or early copies of work that has since been cleaned.
 **Never push them, and never use `git push --all` or `--mirror` there:** `integrate/2026-12-local`,

@@ -1,0 +1,145 @@
+"""Time one exact pass of the recorded-event score. Prints counts and costs, never a score.
+
+Gate S1(f) of docs/FORECASTER_DESIGN.md asks what one pass costs. The figure in ADR-0078 § Cost came
+from a script that was not kept; this is its recipe, with the same declared settings::
+
+    rupture catalog fetch-earthquakenpp SCEDC_20
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \\
+        python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20
+
+The parameters, the magnitude law and the curve below are declared for timing. None is a fit, so a
+score under them would mean nothing and is not computed into the output. Rows come through
+:func:`~rupture.pipelines.recorded_event_data.load_before_cut` and stop at 1998-01-01.
+"""
+
+from __future__ import annotations
+
+import argparse
+import cProfile
+import json
+import pstats
+import resource
+import sys
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from rupture.adapters.catalogs.earthquakenpp import DATASETS, LOCAL_DIR
+from rupture.domain import HELMSTETTER_2006, Region
+from rupture.domain.recorded_events import (
+    WORKFLOW_READ_END,
+    BinnedMagnitudeLaw,
+    CompletenessCurve,
+)
+from rupture.pipelines.recorded_event_data import (
+    RecordedRows,
+    benchmark_region,
+    load_before_cut,
+    requires_cut,
+    to_rows,
+)
+from rupture.pipelines.recorded_event_inputs import scoring_inputs
+from rupture.scoring.recorded_event.kernels import EtasParameters
+from rupture.scoring.recorded_event.model import (
+    IntensityModel,
+    plain_etas,
+    recorded_event_etas_i,
+)
+from rupture.scoring.recorded_event.score import evaluate
+
+PARAMETERS = EtasParameters(
+    log10_mu=-6.9,
+    log10_k0=-2.6,
+    a=1.8,
+    log10_c=-2.5,
+    omega=-0.05,
+    log10_tau=3.6,
+    log10_d=-0.5,
+    gamma=1.2,
+    rho=0.6,
+)
+BETA = 2.2
+M_TOP = 8.95
+FIRST_BIN_FRACTION = 0.5
+CURVE = CompletenessCurve(coefficients=HELMSTETTER_2006, sigma=0.0)
+MODELS: dict[str, Callable[[EtasParameters], IntensityModel]] = {
+    "E0": plain_etas,
+    "E1": recorded_event_etas_i,
+}
+PARTS = ("_pair_pass", "_mass_pass", "source_kernel_mass")
+"""The engine functions that hold nearly all of the work, by their names in ``score.py``."""
+
+
+@requires_cut
+def time_one_pass(
+    rows: RecordedRows, region: Region, *, model: str, window: tuple[float, float]
+) -> dict[str, Any]:
+    """Processor and wall seconds of one pass over ``window``, split by engine function."""
+    law = BinnedMagnitudeLaw.gutenberg_richter(
+        beta=BETA,
+        m_ref=region.target_min_magnitude,
+        delta_m=region.magnitude_bin_width,
+        m_top=M_TOP,
+        first_bin_fraction=FIRST_BIN_FRACTION,
+    )
+    given = scoring_inputs(rows, region, law=law, curve=CURVE, window=window)
+    profile = cProfile.Profile(time.process_time)
+    wall, processor = time.perf_counter(), time.process_time()
+    table = profile.runcall(
+        evaluate,
+        MODELS[model](PARAMETERS),
+        given.catalogue,
+        law,
+        given.steps,
+        given.geometry,
+        [window],
+        detection=given.detection,
+    )
+    processor, wall = time.process_time() - processor, time.perf_counter() - wall
+    spent = {
+        name: cumulative
+        for (_, _, name), (_, _, _, cumulative, _) in pstats.Stats(profile).stats.items()  # type: ignore[attr-defined]
+        if name in PARTS
+    }
+    edges = given.steps.edges  # from the first row on; only the pieces inside the window are scored
+    source = given.catalogue.bin_index >= given.catalogue.level
+    days = given.catalogue.days
+    target = source & (days >= window[0]) & (days < window[1])
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return {
+        "dataset": rows.dataset,
+        "model": model,
+        "rows": len(rows),
+        "sources": table.n_sources,
+        "targets": table.n_targets,
+        "pairs": int(np.searchsorted(days[source], days[target], side="left").sum()),
+        "level_pieces": int(np.sum((edges[1:] > window[0]) & (edges[:-1] < window[1]))),
+        "processor_seconds": round(processor, 2),
+        "wall_seconds": round(wall, 2),
+        "processor_seconds_by_part": {n: round(spent.get(n, 0.0), 2) for n in PARTS},
+        "peak_memory_gb": round(peak / (1e9 if sys.platform == "darwin" else 1e6), 3),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="recorded_event_timing", description=__doc__)
+    parser.add_argument("--dataset", required=True, choices=("ComCat_25", "SCEDC_20", "SCEDC_25"))
+    parser.add_argument("--model", default="E1", choices=tuple(MODELS))
+    parser.add_argument(
+        "--benchmark", type=Path, default=LOCAL_DIR, help="where fetch-earthquakenpp put the file"
+    )
+    options = parser.parse_args(argv)
+    spec, region = DATASETS[options.dataset], benchmark_region(options.dataset)
+    catalog = load_before_cut(options.dataset, local_root=options.benchmark)
+    rows = to_rows(catalog, region, options.dataset, spec.auxiliary_start)
+    window = (rows.day_of(spec.training_start), rows.day_of(WORKFLOW_READ_END))
+    result = time_one_pass(rows, region, model=options.model, window=window)
+    sys.stdout.write(json.dumps(result, indent=1) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

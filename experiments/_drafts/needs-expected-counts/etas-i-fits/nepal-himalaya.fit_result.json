@@ -1,0 +1,120 @@
+{
+  "converged": true,
+  "diagnostics": {
+    "area_km2": 226112.99403003877,
+    "at_bound": [],
+    "auxiliary_start": "1976-05-10T18:43:53.913000+00:00",
+    "auxiliary_years": 2.0,
+    "b_value": 1.0563717191430766,
+    "beta_fixed": false,
+    "branching_ratio": 0.6422526445746307,
+    "branching_ratio_note": null,
+    "converged_reason": "tolerance 0.001 reached",
+    "coppersmith_multiplier": 100.0,
+    "delta_m": 0.1,
+    "em_tolerance": 0.001,
+    "etas_commit": "097f08b69a4f06f9c38d14799dedfbd4543144e3",
+    "incompleteness": {
+      "background_mc": 4.4,
+      "coefficients": {
+        "citation": "Helmstetter, A., Kagan, Y. Y. & Jackson, D. D. (2006). Comparison of short-term and time-independent earthquake forecast models for southern California. BSSA 96(1), 90-106.",
+        "decay": 0.75,
+        "notes": "Mc(t) = Mm - 4.5 - 0.75*log10(t), t in days. Fitted to southern Californian sequences; applying it to another network is an assumption, not a measurement, and should be said out loud wherever it is done.",
+        "offset": 4.5
+      },
+      "m_ref": 4.4,
+      "max_mc_current": 5.4,
+      "n_events_above_background_mc": 33,
+      "n_events_below_their_mc_current": 5,
+      "note": "mc_current is the Helmstetter-style STAI curve of the events in this training slice only; a trigger outside the region polygon or below the cut leaves no trace here. See ADR-0066."
+    },
+    "iterations": 27,
+    "log_likelihood_note": "no log-likelihood under ETAS-I: standing recorded events in for the ones the network missed makes the expected number of recorded events come out too low, because a recorded event raises Mc(t) for its own aftershocks and a missed one does not (ADR-0073)",
+    "log_likelihood_terms": null,
+    "max_iterations": 200,
+    "max_seconds": 21600.0,
+    "mc": 4.4,
+    "mc_source": "region.mc (maximum_curvature)",
+    "n_hat_background": 276.556438498382,
+    "n_source_events": 768,
+    "n_target_events": 757,
+    "ranges": {
+      "a": [
+        0.01,
+        20
+      ],
+      "gamma": [
+        -1,
+        5.0
+      ],
+      "log10_c": [
+        -8,
+        0
+      ],
+      "log10_d": [
+        -4,
+        3
+      ],
+      "log10_k0": [
+        -20,
+        10
+      ],
+      "log10_mu": [
+        -10,
+        0
+      ],
+      "log10_tau": [
+        0.01,
+        12.26
+      ],
+      "omega": [
+        -0.99,
+        1
+      ],
+      "rho": [
+        0.01,
+        5.0
+      ]
+    },
+    "runtime_s": 150.142,
+    "theta_0": {
+      "a": 1.8,
+      "gamma": 1.2,
+      "log10_c": -2.5,
+      "log10_d": -0.5,
+      "log10_iota": null,
+      "log10_k0": -2.5,
+      "log10_mu": -6.0,
+      "log10_tau": 3.5,
+      "omega": -0.02,
+      "rho": 0.6
+    },
+    "timewindow_end": "2022-01-01T00:00:00+00:00",
+    "timewindow_start": "1978-05-11T06:43:53.913000+00:00",
+    "training_max_origin_time": "2021-10-18T10:32:13.708000+00:00"
+  },
+  "fit_cutoff": "2022-01-01T00:00:00Z",
+  "fitted_at": "2026-12-24T20:07:08.402034Z",
+  "log_likelihood": null,
+  "mc": 4.4,
+  "model_id": "etas-i-mizrahi",
+  "model_version": "etas-3.0.0+097f08b",
+  "n_events": 772,
+  "notes": null,
+  "parameter_snapshot_hash": "8aa68b6c38077830c322baa8f2ab87f7c936dae4d89585b7a372579ad17355a8",
+  "parameters": {
+    "a": 3.5278945498872356,
+    "beta": 2.432385773159341,
+    "gamma": 0.9994291702879173,
+    "log10_c": -2.734866119738466,
+    "log10_d": 2.1808497379596687,
+    "log10_k0": 2.3438783050130043,
+    "log10_mu": -7.115031550510269,
+    "log10_tau": 3.5906547216610414,
+    "omega": 0.01265397280340911,
+    "rho": 1.9802284268678432
+  },
+  "region_id": "nepal-himalaya",
+  "training_catalog_hash": "ee624a98462e165c9d31e726f3db401124e116897f628aacddbcda5b94126e0f",
+  "training_start": "1976-05-10T18:43:53.913000Z"
+}

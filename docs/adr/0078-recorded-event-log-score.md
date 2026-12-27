@@ -13,7 +13,7 @@
   catalogues. No model was fitted to real rows and no real catalogue was scored.
 - **ETAS-I scores below plain ETAS on this score**, at true parameters, on SYNTHETIC catalogues made
   from ETAS-I's own assumptions: −0.0039 nats per target [−0.0048, −0.0030].
-- **Three of the design's gates are open**: S1(c) and S1(f) were not run, and S2(a) is not met. The
+- **Three of the design's gates are open**: S1(c) was not run, S1(f) is not met by the exact pass, and S2(a) is not met. The
   two halves of S1(e) come from two runs: the ratio half is met on 4,000 fresh catalogues declared
   beforehand, not on the 200 the gate names, where it was not met; the time-rescaling half is met on
   the original 200. Thresholds are unchanged. § The design's gates lists all of them.
@@ -399,7 +399,7 @@ Stages S1 and S2(a) of `docs/FORECASTER_DESIGN.md` at `2ad30ff`, § 10.
 | S1(c) | far-field lumping error below 1e-3 in `ln Λ` on 1,000 random targets | **open: not run.** There is no far-field path to check |
 | S1(d) | changing any event at or after `t` leaves `Λ(t)` bit-identical | met on macOS arm64 and in CI on Linux x86-64, SYNTHETIC. It failed in CI on 2026-12-25; the cause is fixed (§ What is approximate), and both CI runs at `216373c` pass |
 | S1(e) | fitted E1's held-out compensator within 0.005 of 1 and 3 standard errors; time-rescaling rejections in 2–9 % | ratio half met on 4,000 fresh SYNTHETIC catalogues (0.9978 ± 0.0017 [0.9944, 1.0013]), not on the 200 the gate names, where it was 1.0119 ± 0.0075; time-rescaling half met on the original 200 (3.5 %) |
-| S1(f) | one pass on SCEDC_20's rows before the cut in under 120 s and 8 GB, with the cost per retained pair written down | **open: not run.** § Cost times ComCat_25 instead, at 277 s of processor time |
+| S1(f) | one pass on SCEDC_20's rows before the cut in under 120 s and 8 GB, with the cost per retained pair written down | **open: not met by the exact pass.** 515 s and 0.44 GB on rows before 1998 (§ Cost, 2026-12-27). There is no fast pass to time |
 | S2(a) | fitted E1 beats E0 and recovers at least half of E0's loss | **open: not met** at true parameters, not run on fitted models. At true parameters the half it asks for cannot be recovered on average on these catalogues (§ Why two gates were not met) |
 
 ## What is approximate
@@ -428,7 +428,7 @@ Stages S1 and S2(a) of `docs/FORECASTER_DESIGN.md` at `2ad30ff`, § 10.
 ## Cost
 
 One exact pass of E1 over ComCat_25 rows before 1998-01-01, single thread, on a shared laptop. These
-are the only real rows the engine has read. Parameters and curve were declared for timing (the
+were the only real rows the engine had read until 2026-12-27 (below). Parameters and curve were declared for timing (the
 Helmstetter curve, no fit), and no score, rate or compensator was printed or kept as a result.
 
 | | |
@@ -445,6 +445,25 @@ a 200 s budget for the sums, took 397 s of wall time under load for 202 s of pro
 resumed pass returns the same bits is asserted on SYNTHETIC catalogues, not on this one. A polish of
 300 such passes would take about 23 processor hours per model, so fitting needs the fast path and
 gradients that are not built.
+
+**Added 2026-12-27.** The script behind that table was not kept in the repository, so the figure could not be
+repeated. `python -m rupture.pipelines.recorded_event_timing` now does it, with the same declared parameters, law
+and curve. One exact E1 pass each, single thread, one call, rows before 1998-01-01, on a heavily loaded laptop (Apple M4, Mac16,13);
+no score was printed:
+
+| | ComCat_25 | SCEDC_20 |
+|---|---|---|
+| Rows; sources; targets; level pieces | 55,633; 54,333; 39,511; 197,319 | 73,776; 71,371; 59,035; 279,924 |
+| Processor time of `evaluate` (wall time) | 334 s (470 s) | 515 s (633 s) |
+| of which the pair sum | 71 s | 118 s |
+| of which the compensator over raised levels | 200 s | 339 s |
+| of which the kernel mass | 63 s | 58 s |
+| Target-source pairs, all evaluated; cost of each in the pair sum | 1.37 billion; 52 ns | 2.47 billion; 48 ns |
+| Peak memory | 0.31 GB | 0.44 GB |
+
+The counts for ComCat_25 repeat the first table exactly; the processor time is 20 % higher, and the cause was not
+looked for. **A shortcut for distant events can speed up only the pair sum, 21 to 23 % of the pass.** Gate S1(f)
+is out of reach without a faster compensator.
 
 The kernel mass was also checked at 200 of these source positions, 50 of them within 5 km of the
 boundary of the benchmark's own polygon: largest error against brute force 8.5e-8 (limit 1e-6),

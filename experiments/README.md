@@ -57,7 +57,8 @@ A review found that their failure criterion treated "interval contains zero" as 
 that the 30-day schedules put most targets in a window where both arms have the same inputs. The
 files stay as written, because a registration is never edited. Replacements named
 `vintage-replay-etas-*-after-1d` are drafted in `_drafts/needs-expected-counts/` and not registered. The calculated
-ETAS counts they waited for are connected since pull request 30. Registering one needs the owner's yes.
+ETAS counts they waited for exist since pull request 30, but `pipelines/replay.py` does not use them yet, and the
+interval the drafts name is suspended. Registering one needs the owner's yes.
 
 Names starting with `_` are ignored (templates, notes). `README.md` is not an experiment.
 Do not put a fake experiment here to "have an example" — the YAML below is a template
