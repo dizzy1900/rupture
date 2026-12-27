@@ -108,12 +108,13 @@ None of these is started.
   second version of a forecast, and claims that can be won on magnitude rounding alone.
 
 For any new branch: have someone who did not write it check it, merge `main` in, and merge when CI is green
-on that exact commit. One at a time.
+on that exact commit. One at a time. Delete the branch on GitHub afterwards.
 
 ## Rules that are easy to break
 
 - **Merge commits only.** Never squash, rebase or force-push. Registrations and tests rely on commit
-  ids and their order (ADR-0056).
+  ids and their order (ADR-0056). Since 2026-12-27 GitHub offers merge commits only, and refuses a force push to
+  `main` or its deletion, for administrators too. It does **not** require green checks or a review: that is still on you.
 - **Never edit a registration or a frozen file** after it is committed. Write a new dated one.
 - **No California earthquake from 2007-01-01 on** may be read for T5 before its one registered test. Nothing
   from 1998-01-01 on may be read before that without a new ADR (ADR-0078 decision 6).
@@ -163,8 +164,6 @@ on that exact commit. One at a time.
 
 - `dvc status` lists the Nepal and Türkiye catalogues and ETAS-I fits as changed, because code they depend on has
   moved. `dvc.yaml` says why they are left so. Do not refit to make it quiet.
-- GitHub still allows squash and rebase merges, and `main` is not protected. Either merge type would break the
-  registrations' history (ADR-0056). Only the owner can change those settings.
 - `rupture.domain.geodesy` (a module) and `rupture.geodesy` (a package) have confusingly similar names.
 - Commits carry git's placeholder author, "Your Name". Set `user.name` before the next one.
 
