@@ -3,7 +3,9 @@
 **Status: proposed with [ADR-0082](adr/0082-inference-under-clustering.md), which is not accepted.
 No procedure described here has been applied to a real score.** Stage 1 of the build (§ 16) ran
 ahead of acceptance and finished on 2026-12-25, on SYNTHETIC catalogues: no interval method and no
-preference rule passed ([RELEASE_STATUS](../RELEASE_STATUS.md) § Inference calibration).
+preference rule passed ([RELEASE_STATUS](../RELEASE_STATUS.md) § Inference calibration). Stage 2 finished on
+2026-12-27, also SYNTHETIC: the rank tests held their level on dependent windows, one bound of two was not ruled out,
+and support is out of reach at 110 windows too.
 Written 2026-12-24 (UTC).
 
 **The problem.** Rupture judges a forecast with tests that treat earthquakes as independent.
@@ -24,10 +26,14 @@ been shown to cover what it claims to cover.
 **What it costs.** For now Rupture has no inferential way to say that one forecast beats another,
 and at 55 windows even a correct model is not expected to earn a verdict of support (§§ 4, 11).
 
-**What to do next.** Decide the first two items of § 19 with the results of stage 1. Its beds,
-thresholds and candidates are frozen in
-`experiments/_inference-calibration/2026-12-24-stage-1.yaml`. Where the file and this page differ,
-the file governs stage 1. Stage 2 has not run.
+**What to do next.** Design stage 3 (§ 16): build the reference sets with the real simulator and check them. It
+needs the owner's answer to § 19, item 1 (what doubled clustering means for a full ETAS law), and ADR-0077 and ADR-0080
+accepted. Two results of stage 2 shape it. On a quiet 55-window schedule window counts
+alone cannot reliably show a factor of two between totals, so no such method is to be proposed for one. And a rejection on a
+schedule known to hold a very large earthquake is not evidence at its nominal rate.
+
+Each stage is judged by its own frozen file, `experiments/_inference-calibration/2026-12-24-stage-1.yaml` and
+`2026-12-26-stage-2.yaml`. Neither is judged again. Where a file and this page differ, the file governs its stage.
 
 **What to read.** §§ 0, 11 and 19 give the choices, the limits and the open questions. §§ 3 to 7
 and 12 are reference for whoever builds or checks the tests. § 16 is the build plan.
@@ -302,7 +308,11 @@ which form was used.
 - `rejected`.
 - `not_rejected` — and power of at least 0.8 against **every** mandatory alternative of § 7: the
   immigrant rate doubled and halved, *and* the same mean with clustering halved and with
-  clustering doubled. Only this verdict counts as support anywhere.
+  clustering doubled. Only this verdict counts as support anywhere. **A schedule of 55 windows
+  cannot earn it** (owner's decision, 2026-12-26). How that is applied is our reading: at 55 windows or
+  fewer it is withheld by rule, whatever the powers. At any other length it is issued only once rows on
+  Bed I *and* on Bed T, at that length and a comparable expected count per window, have shown that a true
+  law usually earns it and a wrong one does not. None has.
 - `not_rejected_low_power` — not rejected, with one or more of those powers below 0.8, each
   listed.
 - `not_decidable` — no count law, fewer than 12 windows, or an inadmissible grid.
@@ -320,9 +330,20 @@ and 0.38 against a doubled yield per root, but 0.14 against `half_clustered` and
 and 0.05 against either of those two. **At 55 windows, at every mean tried from 0.9 to 30 events,
 the expected verdict for a correct law is `not_rejected_low_power`** (Appendix A, table 4). That is
 intended. Fifty-five such windows do not distinguish a law from one with half or twice its
-clustering, and the vocabulary now says so instead of rounding it up to support. But `grouped_2` is
-a much smaller change than doubled clustering, so the gate is harder to pass than was meant (§ 19,
-item 1). § 15 states what this does to the promotion rule.
+clustering, and the vocabulary now says so instead of rounding it up to support. § 15 states what this
+does to the promotion rule.
+
+**What changed on 2026-12-26.** The paragraph above describes the gate stage 1 was judged by, whose
+fourth alternative was `grouped_2`. That is a much smaller change than doubled clustering (§ 7), so the
+gate was harder to pass than was meant. The owner replaced it by doubled clustering. This does not put
+support within reach: in stage 1 (SYNTHETIC, `J₀`) a true law had power 0.13 to 0.36 against doubled
+yield and 0.07 to 0.27 against `half_clustered` at 55 windows, 0.20 to 0.57 and 0.12 to 0.57 at 110, and
+0.8 is needed against both. Those figures are for means of 0.9 and 6 events a window; 30 was not run.
+Hence the rule above. **110 windows are not enough either, even at 30 events a window** (stage 2, row GATE-110,
+SYNTHETIC). The true law earned the verdict in none of 2 000 schedules at either exponent set. Against
+`half_clustered` the power is 0.73 (Türkiye) and 0.26 (Nepal). Against doubled clustering, the owner's choice, it is
+0.84 and 0.63, so that alternative alone would let Türkiye through and not Nepal. Longer schedules cannot be tested yet: `scoring/rank.py`
+overflows, with an error, from about 130 windows at their `J₀` (by arithmetic).
 
 **Magnitude and space.** Secondary, reported per window and pooled by the location statistic
 only. Magnitude: pyCSEP's `resampled_magnitude_test` or `MLL_magnitude_test` (§ 13), not
@@ -351,6 +372,48 @@ coverage:
 - Kish's effective number of windows, as `scoring/blocks.py` computes it;
 - the leave-one-sequence-out range of `T / W` (§ 6);
 - the moving-block figures of ADR-0065, relabelled a **resampling range**, not an interval.
+
+**After stage 1.** All eight candidates failed CAL-B (SYNTHETIC), so the paragraph above stands. All
+eight missed too often in quiet cells. None failed for being too wide, so the owner's decision that a
+wide interval is acceptable if labelled *conservative* rescues none of them, and none is run again.
+
+The failures had a direction. When the challenger forecasts more than the baseline, one unseen large
+cluster would raise the gain, so an upper limit is unsafe and a lower limit is not. Stage 2 therefore
+judged two **one-sided** bounds. **`INT-TS` failed and is not adopted. `INT-BET` is not ruled out.**
+
+- `INT-TS`: the t bound, printed only on the side an unseen cluster cannot reach. The other end is open
+  and is printed as open. Its method and its side were chosen after reading stage 1, so only the fresh
+  run can count for it.
+- `INT-BET`: a betting bound on the baseline's scale. What it bounds is the *largest* ratio, over the
+  windows, of the true expected count to the baseline's. For that, its level follows from Markov's
+  inequality under any clustering, tail or dependence. It bounds `θ` only if the truth is the baseline's
+  forecast at one common scale; if the baseline misses one sequence it can overstate `θ` by any amount.
+  The derivation is ours.
+
+A bound on `θ` needs a challenger whose rate is one factor times the baseline's in every cell of a
+window, never below 1 (or, for `INT-TS`, never above 1), by construction and declared before any target
+is read. The factor may differ between windows. A challenger that moves rate from place to place gets
+neither, and no bound here can favour a challenger that forecasts less than the baseline. `INT-TS` is
+judged by whether it covers the true `θ`, for the tied pair and for five others in which `θ` varies
+between windows, because a pair tied in every window hides the case where a large count makes the
+standard error *smaller*. Six pairs are examples, not a proof. That is where it failed: with a ratio that
+varies, on the concentrated bed, it missed in up to 4.84 % of schedules against a limit of 3.1 %.
+
+`INT-BET` missed in at most 0.28 % of schedules and is called *conservative*. On quiet, concentrated and Bed T
+schedules it would show a factor of two in only 5 to 21 % of cases, so there it is *uninformative*. Read as a
+bound on `θ` it was wrong in up to 32 % of schedules when the baseline was too high in busy windows.
+
+A bound that holds its level is printed with its lowest and highest measured miss rate and an upper
+bound for its worst cell. It is called *conservative* only if every judged cell is clearly below nominal,
+and *uninformative at a factor of two* where it would seldom detect one. Even adopted, a bound is worded
+as a bound: it is not a preference rule (§ 5.3).
+
+Stage 2 first asks whether the task is possible (row `CEIL-I`): how often the best conceivable test,
+told both laws exactly, could show from window counts alone that the better forecast is better. Where that
+row does not close the question, it is no evidence that a valid method exists. **On the quiet bed it closed
+it**, at both exponent sets and in both directions: 38 to 62 % at best, where 80 % was asked, with the clustering
+known exactly. So no later file proposes a method that reads window counts alone, for forecasts that differ
+in total on such schedules. An error of about 3.2 times too high is not excluded.
 
 ### 5.2 The score-difference rank test
 
@@ -476,6 +539,10 @@ added and costs power, steeply in quiet schedules. **On these runs the candidate
 CAL-D as CAL-D is written.** That is the expected outcome of stage 1 and the design is built to
 survive it: § 5.2 and § 5.3 need no preference rule.
 
+**Outcome.** It passed CAL-C (b) and failed CAL-D in stage 1, at worst naming the worse forecast in
+34.7 % of schedules (SYNTHETIC). It is not adopted and is not carried to Bed T. Stage 2 has no
+preference candidate.
+
 ### 5.5 A companion, not a decision
 
 Where both laws give a closed-form predictive probability for the window's catalogue — a
@@ -546,6 +613,7 @@ the exact expected count `Λ` (ADR-0077):
 |---|---|---|
 | `poisson_same_mean` | a Poisson count with mean `Λ` (count statistic only) | clusters absent |
 | `half_clustered` | a reference catalogue thinned by cluster with probability ½, plus an independent Poisson count with mean `Λ/2` (count statistic only) | clustering halved |
+| `doubled_clustering` | not built from stored catalogues; see below | clustering doubled (in the gate since 2026-12-26) |
 | `grouped_c`, `c` = 2, 3 | immigrants arrive in groups: draw `c × Poisson(M/c)` whole root clusters without replacement from the pooled clusters of a disjoint block of reference catalogues, `M` the exact expected number of immigrants | clustering raised |
 
 `M` is the mean of a Poisson count, so it is light-tailed; it is taken from ADR-0077 where that
@@ -556,8 +624,19 @@ design permits.
 variance-to-mean ratio `F = E[Y²]/E[Y]`, and grouping in `c`s raises it only to `F + (c - 1)·E[Y]`.
 In the toy that is 3.25 to 3.55, where doubling the yield gives 5.5. As a rise in clustering, the
 excess over 1, that is 13 % at the Türkiye exponents and 37 % at Nepal's. After a mainshock, when
-thousands of immigrants are direct aftershocks, the change is weaker still. What this does to the
-gate of § 4 is the first open question of § 19.
+thousands of immigrants are direct aftershocks, the change is weaker still. It was the gate's fourth
+alternative in stage 1. Since 2026-12-26 it is reported and gates nothing.
+
+**`doubled_clustering`** is the owner's replacement. "Clustering" here means the excess of the
+variance-to-mean ratio over 1. On Bed I it is half the roots with twice the yield, which doubles the
+excess exactly. A full ETAS law has no such exact counterpart, because offspring have offspring:
+doubling every event's productivity multiplies the excess of a window with background only by about 22
+at the published Türkiye constants and 16 at Nepal's (closed form, maximum magnitude 8.46). The proposed
+definition there is by effect: multiply the productivity of every event inside the window by one factor
+per fit, chosen so that the excess of a window with background only doubles (1.2387 and 1.2853 at those
+constants), and rescale the immigrants of each window to keep its expected count exact. This is
+**proposed and untested**, no row of stage 2 uses it, and the owner has not confirmed it (§ 19, item 1).
+It needs its own simulated reference sets.
 
 **History-conditional power.** For an alternative law `P1`, draw for each window one catalogue
 from `P1` given the *realised* `H_w`, rank it in the tested law's reference set (excluding the
@@ -568,8 +647,10 @@ over histories that did not occur, and every figure carries the label.
 
 **Mandatory figures.**
 
-- Consistency (§ 4): power at `k = 2` and `k = 0.5`; against `half_clustered` and `grouped_2`;
-  and, reported without a gate, against `poisson_same_mean` and `grouped_3`. Also the smallest
+- Consistency (§ 4): power at `k = 2` and `k = 0.5`; against `half_clustered` and
+  `doubled_clustering` (`grouped_2` until 2026-12-26, and in stage 1); and, reported without a gate,
+  against `poisson_same_mean`, `grouped_2` and `grouped_3`. Until CAL-F has been run, every power
+  figure is printed as "conditional; not calibrated against full-schedule power". Also the smallest
   `k > 1` and largest `k < 1` on the grid with power ≥ 0.8.
 - Comparison (§ 5.2): the geometric path `k_w(ε) = (Λ_A,w / Λ_B,w)^ε`, which is positive for
   every ε. At `ε = 0` the truth is B; at `ε = 1` the truth has A's total in every window with
@@ -664,15 +745,16 @@ yet" and "no answer possible" are different and are marked.
 1. **A confidence interval for the mean information gain** in Türkiye or Nepal. *Not shown, not
    impossible.* No interval has been shown to hold its level at 55 windows with one window
    holding most of the targets; with a cap the obstacle is slow convergence, and CAL-B can
-   admit a method.
+   admit a method. Stage 1 admitted none of eight. Of stage 2's two one-sided bounds one failed; the other
+   is not ruled out, and says little on schedules this quiet (§ 5.1).
 2. **Which of two forecasts is better in expectation.** *No rule yet* (§ 5.3). A rule tied to a
    declared family is specified and has not passed (§ 5.4). A rule valid over all laws cannot
    exist (§ 1).
 3. **Whether a challenger will beat ETAS on the next large sequence.** `K_seq` is too small in
    every region. The design can reject a law. It cannot generalise from one sequence.
-4. **Support for any law on a 55-window schedule.** *Expected not attainable at this length*, on
-   the SYNTHETIC evidence of § 4: at means of 0.9 to 30 events per window a correct law reads
-   `not_rejected_low_power`.
+4. **Support for any law on a 55-window schedule.** *Cannot be earned at this length*, by rule since
+   2026-12-26 (§ 4). The SYNTHETIC evidence behind the rule: at means of 0.9 to 30 events per window a
+   correct law reads `not_rejected_low_power`.
 5. **A spatial consistency verdict for a grid-only model under clustering.** There is no
    clustered spatial law to test it against.
 6. **Consistency of a model with no declared count law.** Undecidable by construction.
@@ -692,6 +774,26 @@ yet" and "no answer possible" are different and are marked.
 All of it is SYNTHETIC and labelled so in every output. None of it reads a target catalogue.
 The procedures of §§ 4, 5 and 7 are not run on real windows until every blocking row below
 passes and the result file is committed.
+
+**This section is the plan stage 1 was cut from.** For stage 2, `experiments/_inference-calibration/2026-12-26-stage-2.yaml`
+governs. It changes the following, and its reasons are in the file.
+
+| Subject | Below, and in stage 1 | Stage 2 |
+|---|---|---|
+| Intervals (CAL-B) | miss rate in [0.0354, 0.0646], neither side above 0.040; eight methods | no lower limit; two new one-sided bounds, nominal 0.025, at most 310 misses in 10 000 schedules (Bed I) and 139 in 4 000 (Bed T), a looser mark than three standard errors because there are 96 cells and no re-run; clustering halved, doubled and with a higher cap as well as right; `INT-TS` also on five pairs that do not tie, where expected counts vary |
+| Before any interval | — | `CEIL-I`: the best power any method that reads window counts could have |
+| Support gate (CAL-E) | `grouped_2`; passed only because the verdict was never issued | `doubled_yield`; run only on Bed I at 110 windows and 30 events a window. A true law must first earn the verdict in half of the schedules, with an undecided band. Laws with half and twice the yield are reported and not judged, because they pass that gate by construction |
+| Single-window component (IMP-2) | ≤ 0.044 in the production run of 200 | at most 90 of 4 000 (0.0225), judged in `IMP-RANK` |
+| Bed T reference sets | `J = 999`, plus 200 schedules at `J₀` | `J₀` throughout, 4 000 schedules, 55 windows only |
+| Bed T maximum magnitude | the protocol's top bin edge until ADR-0080 is merged | 8.46, the one hard maximum ADR-0080 lists; a stand-in |
+| Bed T `aftershock` variant | large event 15 days before the first issue | 0.05 days before it, so that the first window is busy |
+| Schedules one sequence dominates | not measured | `DOM-T`: how often a true law is rejected on schedules that hold an event 3.2 units above the target threshold. Chosen by magnitude, because choosing by counts would choose on the test statistics |
+| Positive controls | a control's bed judges no candidate | `PC-1` and the new `PC-5` read schedules that also judge one; no decision depends on whether a control fires |
+| CAL-C, CAL-D, CAL-E and CAL-F on Bed T; IMP-7 | planned | not run: no preference candidate, no gate at 55 windows; IMP-7 moves to stage 3 |
+
+Bed T's altered-parameter truths are not used either. As written below, one of them does not exist: at
+the published Türkiye constants a branching ratio raised by 0.15 passes 1, and there is then no
+stationary rate to hold.
 
 **Frozen first.** The beds, their cells, the seed rule, every replicate count and every
 threshold below are written to one committed file before any calibration code is run, and the
@@ -877,7 +979,9 @@ rests on a suspended interval. The successor has to deal with the following.
   present schedules, whatever it is. ADR-0065 names more independent sequences as the remedy. With
   the gate as § 7 defines it that is not enough: SYNTHETIC, power against `grouped_2` is still only
   0.14 to 0.29 at 400 windows, which is 33 years (Appendix A, table 4). The successor should not
-  adopt the strict form until § 19 item 1 is settled. The alternative, accepting
+  adopt the strict form until § 19 item 1 is settled. (Settled on 2026-12-26: the gate is now doubled
+  clustering, and at 55 windows support is withheld by rule. So the strict form cannot be met on the
+  present schedules.) The alternative, accepting
   `not_rejected_low_power`, admits wrong laws at a rate the successor should print: SYNTHETIC, mean
   6, 55 windows, a law with twice the yield at the right mean was retained in 92 % of schedules and
   one with three times the yield in 77 %.
@@ -944,7 +1048,7 @@ before any reference set is drawn.
 |---|---|---|---|
 | 0 | — | This document and ADR-0082 | committed |
 | 1 | connect merged; ADR-0082 accepted | The frozen calibration file. `scoring/rank.py` (ranks, rank intervals, seed-free and randomised scores, the three components, the law-product reference, the score-difference test; arrays in, records out). `scoring/sequence_blocks.py`. `scoring/calibration/bed_i.py` (exact compound-Poisson laws; Beds I and I-U). The candidate of § 5.4 as a calibration-only function. Unit tests | the thresholds below are met or their stated consequences are applied; the result file is committed; the `delta_1`/`delta_2` identities pass against pyCSEP fixtures |
-| 2 | stage 1 | Bed T under `scoring/calibration/`, with its committed configuration; the offline job manifest; a timed pilot before the production-`J` run | IMP-2, IMP-4 (T), IMP-7, CAL-A, CAL-B, CAL-C, CAL-D, CAL-E, CAL-F on Bed T; PC-1 |
+| 2 | stage 1; the stage 2 file committed | `CEIL-I`, `GATE-110` and the two bounds on Bed I; then Bed T; a timed batch before launch. New modules: what reads only counts goes under `scoring/calibration/`; what calls the simulator goes under `pipelines/`, because `scoring` may not import `adapters`. `scoring/rank.py` and stage 1's engine modules are not edited, because that would void stage 1's evidence. (Planned until 2026-12-26: IMP-2, IMP-4 (T), IMP-7, CAL-A to CAL-F and PC-1, all on Bed T) | every row of the stage 2 file is judged or marked `not_run`, its stated consequence is applied, and the result file is committed |
 | 3 | ADR-0077 and ADR-0080 merged | `pipelines/reference_sets.py`: full continuations with lineage, the extension rule, Parquet with provenance, pyCSEP export; `scoring/cluster_alternatives.py`. Resolve first that the simulator places background events by the same spatial density the issued grid uses — as the adapter reads on this branch, the continuation call passes no background density and the grid uses a smoothed one — or the law and the grid are two different models for every statistic that reads location | IMP-0, IMP-3, IMP-4 (S), CAL-C (S) pass; a timed pilot of 100 continuations in each region's quietest and most active window gives the cost of `J₀` and of an extension |
 | 4 | stages 2 and 3 | The gate `validate-inference` (`validation/inference.py`, `mk/inference.mk`, a CI step, its name in `GATES` and in `covered`); the contracts `rank-consistency.v0` and `rank-comparison.v0`; registration of the `SIMULATED_CATALOGUES` arm | `make validate-rupture` green with the new gate |
 | 5 | stage 4 | The pre-registration, committed before any target is ranked: statistics and their form (seed-free or randomised, as calibration decided), α values, `J₀` and `J₁`, seed rule, anchor thresholds, block length, each model's count law, families and their levels, `W` per region | ADR-0056 ancestry check passes |
@@ -972,6 +1076,12 @@ reach. The published Türkiye fit has a branching ratio above one, so the run ti
 entirely on the ADR-0080 cap. Bed T's two runs are each about 1.1 × 10⁸ window simulations (2 000
 schedules × 55 windows × 999, and 200 × 55 × 10 000); the pilot measures the time before either
 is launched. Nothing in this plan needs a download.
+
+**Stage 2's cost, 2026-12-26.** The batched simulator of ADR-0083 has made those two runs one: 16 000
+schedules at `J₀`, 8.8 × 10⁹ simulated windows. The whole of stage 2 is estimated at 10 CPU-hours on one
+thread, plausibly 6 to 15, and near 23 at worst if the dearest configuration has to be re-run. This comes
+from timings on inputs that belong to no bed. Its file ends the run at 30 CPU-hours, whatever has been
+seen by then. It took 7.7.
 
 Out of scope for the first build, with the reason: the alarm arm (its reference distribution
 needs the alarm *rule* re-run on every reference catalogue, because a rule that reacts inside
@@ -1042,9 +1152,9 @@ are written out and are ours.
 
 ## 19. Open questions
 
-Items 1 to 3 are points where this page is ambiguous or wrong. The frozen calibration file (see the
-top of this page) picks one reading of each for stage 1. The design still has to be corrected to
-match, once stage 1 has reported.
+Items 1 to 3 are points where this page was ambiguous or wrong. The stage 1 file picked one reading of
+each. **The owner decided items 1 and 2 on 2026-12-26**, knowing stage 1's results. Their text is kept as
+the record of what stage 1 was judged by; the decision follows it.
 
 1. **What "clustering doubled" means in the gate of § 4.** The gate needs power of 0.8 against
    `grouped_2`, which raises the toy's variance-to-mean ratio from 3.25 to 3.55, not to about 5.5
@@ -1057,6 +1167,11 @@ match, once stage 1 has reported.
    under an honest name and state that support is out of reach. In the same table a doubled-yield
    gate passes at 400 windows for means of 3 and above, and still not at 110. Outside Bed I it
    needs its own simulated reference sets.
+
+   **Decided 2026-12-26.** The gate is tested against doubled clustering (doubled yield), and a
+   55-window schedule cannot earn "supported" (§ 4, which also says what in the rule is ours). **Still open:** what doubled clustering means for a
+   full ETAS law. § 7 proposes a definition by effect, because a literal doubling of productivity is a
+   change of about 16 to 22 times. It has to be confirmed before design stage 3 builds the alternative.
 2. **How CAL-B groups its beds, and what its lower limit is for.** § 12 adopts an interval for "a
    given length and concentration" but judges it on "every judging bed of that length". The file
    takes the second reading: a method must pass quiet, active and concentrated beds of a length
@@ -1064,6 +1179,13 @@ match, once stage 1 has reported.
    everywhere at 55 windows, although it held its level on active ones. **Still to decide:** whether
    an interval may be too wide. A miss rate below 0.0354 fails the band, so an interval that is
    safe but conservative is refused.
+
+   **Decided 2026-12-26.** An interval may be too wide: a method with a low miss rate is acceptable if it
+   is labelled conservative. This is judged on a fresh run with new seeds and a new frozen file, and
+   stage 1 is not re-marked. It would not have changed stage 1, where no method failed for being too
+   wide. The decision did not cover the grouping, which stays as it was: a method must hold its level on
+   every judged bed of a length, and is not adopted for one set of exponents or for busy schedules only.
+   When the word "conservative" is earned was not decided by the owner either: § 5.1 states our rule.
 3. **The candidate's scale grid.** A grid stepped from 0.2 by `10^(1/20)`, as § 5.4 words it, does
    not contain 1, the baseline's own scale, and so its guarantee would not cover the baseline being
    right. The file centres it on 1: `10^(j/20)` for `j` = -14 to 14.
@@ -1079,12 +1201,19 @@ match, once stage 1 has reported.
    no exact counterpart in a law with a branching ratio near one. Productivity-rescaled members
    need their own reference sets and an exact-rate calculation to hold the mean.
 7. **The reference distribution of the seed-free statistics under real sequential dependence.**
-   Measured in one toy only. CAL-A on Bed T decides.
+   Measured on Bed T, where every component held its level over schedules fixed in advance (stage 2, row
+   `RANK-T`). On schedules that hold a very large earthquake a true law is rejected far more often than
+   nominal (row `DOM-T`, Türkiye exponents): 23 % for the total against 5 %. The real simulator is still to be checked (design stage 3).
 8. **A shape dimension for the comparison.** Everything in § 5.4 is about totals. A challenger
    whose advantage is spatial has no calibrated comparison beyond the test of B's law.
-9. **Compute.** The cost of `J₀`, of an extension, and of Bed T's production run is unmeasured.
+9. **Compute.** The cost of `J₀` and of an extension on real histories is unmeasured. Stage 2 took
+   7.7 CPU-hours (§ 16).
 10. **The tolerance when a row is a maximum over many cells.** The single re-run rule of § 12 is a
-    convention.
+    convention. Stage 2 keeps it for implementation checks only.
+11. **What fitting does to the level.** Every bed tests a law whose parameters are known. A correct model
+    fitted to a few hundred events may be rejected more often than 5 %, and no row measures it. It needs
+    its own frozen file, and an answer before a rejection on real data is read as more than "of the
+    forecast as issued" (§ 3).
 
 ## Appendix A — the SYNTHETIC toys
 

@@ -16,6 +16,8 @@
 - **Design:** [`docs/INFERENCE_DESIGN.md`](../INFERENCE_DESIGN.md) holds the definitions, the
   thresholds, the build plan and, in its § 19, what is still open. This record holds the
   decisions. An earlier draft proposed a preference rule and was revised after review (`77d2336`).
+- **Revised:** 2026-12-26, after stage 1 of the calibration, by two decisions of the owner. They change
+  decisions 2 and 4 below. The status is unchanged.
 
 ## Context
 
@@ -68,7 +70,15 @@ Nothing in this record or in the design has been applied to a real score.
    `not_rejected_low_power` (SYNTHETIC toys). That is accepted. The design's construction for
    "clustering doubled" is much weaker than its name, and support may be out of reach at any
    realistic length. The frozen calibration file keeps it for stage 1 and publishes a doubled-yield
-   gate beside it; which one to adopt is open (design § 19, item 1).
+   gate beside it.
+
+   **Revised 2026-12-26 (owner).** The gate is tested against doubled clustering (doubled yield), which
+   replaces the weaker construction stage 1 was judged by. **A schedule of 55 windows cannot earn
+   support.** Applied here as follows, which is our reading and not the owner's words: `not_rejected` is
+   not issued at 55 windows or fewer, whatever the powers; at any other length it waits for calibration
+   rows on Bed I and on Bed T, at that length and a comparable expected count per window, in which a true
+   law usually earns it and a wrong one does not. None has shown that. What doubled clustering means for a full ETAS law is proposed in
+   the design's § 7 and not yet confirmed.
 
 3. **Comparison reports a ranking score and two law-level tests. No preference rule is adopted.**
    The observed score difference is ranked in the distribution each forecast's own law gives it,
@@ -91,6 +101,14 @@ Nothing in this record or in the design has been applied to a real score.
    schedule length if it holds its level on every judging bed of that length. Until then the slot
    holds `null` and the reason, and the report carries concentration figures and a
    leave-one-sequence-out range.
+
+   **Revised 2026-12-26 (owner).** An interval may be too wide: a method with a low miss rate is
+   acceptable if it is labelled conservative. Only a fresh run, with new seeds and a new frozen file, can
+   admit one. Stage 1 is not re-marked, and this would not have changed it: all eight of its methods
+   failed by missing too often. Stage 2 judged two new one-sided bounds, which apply only where the
+   challenger's rate is one factor times the baseline's in each window. One failed. The other is not ruled
+   out: it missed in at most 0.28 % of schedules, and would seldom show a factor of two on quiet ones. The rule for when a
+   bound is called conservative is ours (design § 5.1).
 
 5. **Units.** The window is the unit of the test, the sequence block (an anchor event's window
    and the five after it) the unit of replication, the region the unit of external replication.
@@ -157,6 +175,8 @@ Nothing in this record or in the design has been applied to a real score.
   SYNTHETIC, power against the design's raised-clustering alternative is still only 0.14 to 0.29 at
   400 thirty-day windows. The successor must either wait for a gate that a correct law can pass
   (design § 19, item 1) or accept a weaker condition in plain words. This record does not decide.
+  Since 2026-12-26 support is withheld at 55 windows by rule, so waiting means waiting for a longer
+  schedule and for a calibration at its length.
 - Some questions get the answer "no answer on this data yet", in those words: an interval for
   the mean gain in Türkiye or Nepal, which of two forecasts is better in expectation, anything
   about the next large sequence, anything in California at six windows. The design's § 11 lists
@@ -173,6 +193,10 @@ Nothing in this record or in the design has been applied to a real score.
   ADR-0080 before any reference set is drawn. The first build stage needs neither. It was started
   (it is now on `main`), with its calibration file frozen, before both the merge and the
   acceptance of this record. It accepts nothing.
+- Stage 2 (`experiments/_inference-calibration/2026-12-26-stage-2.yaml`) finished on 2026-12-27. The rank tests of
+  decision 1 held their level on dependent windows. At the Türkiye exponents they reject a true law far more
+  often than nominal on schedules that hold a very large earthquake. Support is not available at 110 windows, even at 30 events a window.
+  It is SYNTHETIC and adopts nothing. No row in it measures what fitting a model does to these tests.
 - `docs/ROADMAP.md` (Layer 1's bootstrap intervals, the T5 criterion, the 60-month scorecard) and
   `docs/EVALUATION_PROTOCOL.md` §§ 4 and 10 describe the suspended objects. Their owners revise
   them when this record is accepted; this record edits neither.

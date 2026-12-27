@@ -897,9 +897,53 @@ reads no real catalogue and no real score. Evidence:
   verdict (64.8 % of forecasts with three times the clustering).
 
 What it cannot show: Bed I has independent windows, one generation of offspring, no space and no fitted
-parameter, so a pass means "not ruled out by Bed I". Stage 2 (Bed T) has not run. CAL-G was not run, as
+parameter, so a pass means "not ruled out by Bed I". Stage 2 (Bed T) ran later: next section. CAL-G was not run, as
 the frozen file provides. An independent agent recomputed every judged count and status and re-ran
 20 of 6,880 batches exactly; no statistician has reviewed it.
+
+## Inference calibration, stage 2 (2026-12-27, SYNTHETIC)
+
+**Nothing is adopted, and no real score was read.** The plan was frozen before any code for it existed
+(`experiments/_inference-calibration/2026-12-26-stage-2.yaml`); the result is beside it. It took 7.7 CPU-hours.
+
+- **On a quiet 55-window schedule a factor of two is out of reach** (`CEIL-I`; 0.9 expected events a window). No
+  procedure that reads only window counts can show, at 97.5 % confidence, that a right total beats one wrong by a
+  factor of two as often as four times in five, even with the clustering known. The best possible is 38 to 62 %, by
+  exponent set and direction. By the frozen rule a later file proposes no interval or preference method that
+  reads window counts alone, for forecasts that differ in total on such schedules. A larger error can be seen: one about
+  3.2 times too high is not excluded. Nor is a factor of two at six events a window or more, which is no evidence that a
+  valid method exists.
+- **Support is not available at 110 windows either, even at 30 events a window** (`GATE-110`, independent windows). The true
+  law never earned it: the gate opened in 0 of 40 batches, 2,000 schedules, at each exponent set. The law is seldom rejected;
+  the verdict is withheld for low power. The gate asks for 0.8. Against halved clustering the test has 0.73 (Türkiye
+  exponents) and 0.26 (Nepal). Against doubled clustering it has 0.84 and 0.63.
+- **The one-sided t bound fails** (`INT-TS`). It missed in up to 4.84 % of schedules, against a nominal 2.5 % and a limit of
+  3.1 %. Four of 96 cells fail, all on the concentrated bed, where the ratio between the forecasts varies. It is not adopted.
+- **The betting bound is not ruled out** (`INT-BET`). It missed in at most 0.28 % of schedules, so it is called
+  conservative. It is *uninformative at a factor of two* in 9 of 12 settings: every quiet, concentrated and Bed T one,
+  where it would show such a difference in 5 to 21 % of cases, and Türkiye at six events a window. It bounds the largest
+  ratio of true to baseline counts in any window. Read as a bound on the gain it was wrong in up to 32 % of schedules
+  when the baseline was too high in busy windows. It applies only where the challenger is one factor times the
+  baseline in each window, declared in advance, and it can never support a challenger that forecasts less.
+- **The rank tests held their level where windows depend on each other** (`RANK-T`, Bed T, 4,000 schedules a cell, 55
+  windows). They may go on to design stage 3. This is for schedules fixed in advance.
+- **A true law is rejected far too often on a schedule that holds a very large earthquake** (`DOM-T`: Türkiye exponents
+  only, the 178 of 4,000 schedules with an event 3.2 units above the target threshold). The total rejects in 23 %
+  against a nominal 5 % (99.8 % interval 14 to 34 %); the single-window component in 17 % and dispersion in 8 %, against 1.7 %;
+  the test of the baseline's law in 17 % for a higher challenger and 13 % pooled, against 5 %. By the frozen rule those five are
+  no condition in any comparison or promotion rule, unless the schedule was fixed before its period began. Location, and
+  the test against a lower challenger, keep their standing. Too few Nepal schedules (56) qualified to measure.
+- **Both positive controls fired.** The Poisson N-test rejected the true model in 19 % of busy windows.
+
+What it cannot show: parameters are known, not fitted, which is the largest known gap. No bed has space, missed small
+events or magnitude error. The maximum magnitude, 8.46, is a stand-in taken from ADR-0080.
+
+How it was checked: an error in the judging code stopped the first assembly before any result was written; the fix
+(`3680079`) changed no limit and no count. An independent agent then rebuilt the file byte for byte, recounted and
+re-judged every row without the judging code, and simulated seven of its Bed I cells with its own program. It did not write its
+own Bed T simulator. One INT-TS cell, 321 against 310, was partly unlucky; the other three fail clearly. The comparison of
+detection rates with `CEIL-I`'s ceiling uses three standard errors, our choice, because the file names none; no rate was
+above its ceiling. No statistician has reviewed any of it.
 
 ## The recorded-event score (2026-12-26)
 

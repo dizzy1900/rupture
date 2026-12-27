@@ -14,8 +14,9 @@ a dated ledger, so an older paragraph in it describes the day it was written.
   Published numbers were kept, with dated notes.
 - What each other piece still needs is under "What to do next".
 - No model has been shown to beat ETAS here.
-- The significance tests stay suspended. Stage 1 of the calibration has run on synthetic catalogues,
-  and no interval method and no preference rule passed.
+- The significance tests stay suspended. Both calibration stages have run, on synthetic catalogues. No preference
+  rule passed. One cautious bound is not ruled out. The new rank tests hold for schedules fixed in advance, but they reject a
+  correct model far too often on a schedule known to hold a very large earthquake.
 
 ## Set up
 
@@ -58,9 +59,11 @@ that the published figures and the registrations used.
 | 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Only the audit (30) calls it. 30 also extended it to fits with 0 ≤ ω < 1 |
 | 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Only the audit's later check calls it. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
 | 26 | A repaired recipe for the Nepal and Türkiye baselines (ADR-0084) | Not for adoption as designed: worse in Nepal on 2015 to 2021, and it makes b worse when completeness improves five years before the cutoff. A second version needs its own name and declaration before its first real run |
-| 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted; stage 2 has not run |
+| 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted |
 | 29 | Models no longer import pipelines, and eleven unused functions are gone (ADR-0086) | No behaviour changed |
 | 30 | The simulation-noise audit of the published ETAS scores (ADR-0085) | Material in both regions: +1.12 nats per event in Türkiye, mostly one window, and +0.06 in Nepal, where the published run was a favourable draw (fresh runs average +0.31, post hoc) |
+| 32 | Stage 2 of the inference calibration, on synthetic catalogues | The rank tests hold where windows depend on each other, but not on schedules known to hold a very large earthquake. One bound fails and one is not ruled out. On quiet 55-window schedules window counts alone cannot reliably show a factor of two between totals. No support at 110 windows either. Nothing is adopted |
+| 33 | Fixes from a read of the repository by someone new to it | `make help` works, `.env` is read, suspended figures are labelled when printed |
 
 ## What to do next
 
@@ -94,6 +97,8 @@ None of these is started.
    need the private catalogues, and the draft script there must not be used as it is.
 5. **Issue forecasts from the calculated count** (item 1 of the owner's list).
 6. **Connect the batched simulator (25) to a forecast**, once its magnitude tail is settled (item 11).
+7. **Design stage 3 of the inference work (32)**: check the rank tests with the real simulator. It waits for item 12
+   ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 16).
 
 - **The forecast ledger (22) is off on purpose. Do not switch it on.** A launch would need the owner's
   agreement, somebody to run it for about three years, an independent observer with a complete listing of
@@ -147,8 +152,9 @@ on that exact commit. One at a time.
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it
     the taper of ADR-0080, or declare a hard maximum. Until then it cannot serve a forecast.
-12. **The first two open questions of the inference design**, now that stage 1 has reported
-    ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 19).
+12. **What doubled clustering means for a full ETAS law** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) §§ 7 and 19,
+    item 1, which proposes an answer). It also needs ADR-0077 and ADR-0080 accepted. The other questions of that
+    list were decided on 2026-12-26 and stage 2 has run on them.
 13. **What gate S2(a) should ask for** ([ADR-0078](adr/0078-recorded-event-log-score.md)). Recovering half of
     plain ETAS's loss is out of reach on its synthetic catalogues: at most about 34 % at true
     parameters. ADR-0078 asks that fitted comparisons wait for this.
@@ -167,7 +173,8 @@ on that exact commit. One at a time.
 **Data that cannot be recovered if it is lost.** In the main checkout, `data/catalogs/` holds the exact Türkiye and
 Nepal catalogues, and `baselines/etas/` and `baselines/etas-i/` the fits. They are not in git and have no backup.
 **Do not delete or rebuild them**: the simulation-noise audit accepts only these catalogues. The raw provider
-files they were built from are in `data/interim/kept-2026-12-27/`. None of this may be published.
+files they were built from are in `data/interim/kept-2026-12-27/`, with all 264 batch files of calibration stage 1
+(82 of them are not in git). None of this may be published.
 
 **Branches.** These branches hold rows that may not be published, or early copies of work that has since been cleaned.
 **Never push them, and never use `git push --all` or `--mirror` there:** `integrate/2026-12-local`,
