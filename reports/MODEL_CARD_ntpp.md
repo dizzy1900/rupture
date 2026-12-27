@@ -154,6 +154,12 @@ apparently winning one. **Ablation figures are never results** and are labelled
   > failed the rule in both. In Türkiye its mean gain was positive (+0.394) and it fell below ETAS
   > on the likelihood pass rate.
 
+  > **Note, 2026-12-27 ([ADR-0085](../docs/adr/0085-simulation-noise-audit.md)).** The +0.394 was
+  > measured against an ETAS forecast of 100 simulations, which scores too low. On the 207 target
+  > events in windows that rebuild exactly the gain is +0.18 against that forecast and −1.35
+  > against the calculated one. One window decides the sign: without it the two are +0.95 and
+  > +0.49 (post hoc).
+
 - **No number in this card is comparable to a published EarthquakeNPP figure.** The benchmark's
   conventions were followed where they apply (`docs/CHALLENGER_NTPP.md` § 2), but its seven
   datasets are all Californian, its horizon is rolling 24 hours against this protocol's 30 days,

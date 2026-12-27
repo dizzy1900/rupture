@@ -53,7 +53,7 @@ import numpy.typing as npt
 import pandas as pd
 import shapely
 from scipy.optimize import brentq
-from scipy.special import gammaincc, gammaln, kve, ndtr
+from scipy.special import exp1, gammaincc, gammaln, kve, ndtr
 from shapely.geometry import Polygon
 
 from rupture.adapters.forecasting.grid import Lattice
@@ -125,6 +125,21 @@ class NonFiniteResultError(ExpectedRateError):
 
 
 # ---------------------------------------------------------------------------- the fitted law
+def _upper_gamma(shape: float, x: npt.ArrayLike) -> FloatArray:
+    """Unnormalised upper incomplete gamma ``Gamma(shape, x)`` for ``-1 < shape <= 0``, ``x > 0``.
+
+    A fit with ``omega >= 0`` needs it: ``gammaincc`` stops at positive shapes. One step of
+    ``Gamma(a + 1, x) = a Gamma(a, x) + x**a exp(-x)``, and ``E1`` at zero. The subtraction loses
+    about ``log10(1 / |shape|)`` digits near zero shape and ``log10(x)`` for large ``x``.
+    """
+    at = np.asarray(x, dtype=np.float64)
+    if shape == 0.0:
+        return np.asarray(exp1(at), dtype=np.float64)
+    above = gammaincc(shape + 1.0, at) * math.exp(float(gammaln(shape + 1.0)))
+    out: FloatArray = (above - np.power(at, shape) * np.exp(-at)) / shape
+    return out
+
+
 @dataclass(frozen=True)
 class TriggeringLaw:
     """The simulator's law in physical units (days, km), with the package's conventions applied.
@@ -148,11 +163,11 @@ class TriggeringLaw:
     x_max: float | None
 
     def __post_init__(self) -> None:
-        if not math.isfinite(self.tau) or self.omega >= 0.0:
+        if not math.isfinite(self.tau) or self.omega >= 1.0:
             msg = (
-                "only the tapered Omori kernel with omega < 0 is derived and tested here "
-                f"(got omega={self.omega}, tau={self.tau}); the package uses other code paths for "
-                "omega >= 0 and for tau = inf"
+                "only the tapered Omori kernel with omega < 1 is derived and tested here "
+                f"(got omega={self.omega}, tau={self.tau}); the package uses another code path for "
+                "tau = inf"
             )
             raise UnsupportedKernelError(msg)
         unknown = [k for k, v in self.__dict__.items() if v is not None and not math.isfinite(v)]
@@ -236,7 +251,18 @@ class TriggeringLaw:
 
     @property
     def _gamma_at_c(self) -> float:
-        return float(gammaincc(self._shape, self.c / self.tau))
+        """``Gamma(-omega, c / tau)``, divided by ``Gamma(-omega)`` where that is finite."""
+        return float(self._upper(self.c / self.tau))
+
+    def _upper(self, x: npt.ArrayLike) -> FloatArray:
+        if self.omega < 0.0:
+            return np.asarray(gammaincc(self._shape, x), dtype=np.float64)
+        return _upper_gamma(self._shape, x)
+
+    @property
+    def _log_scale(self) -> float:
+        """Log of what :meth:`_upper` is divided by: ``Gamma(-omega)``, or 1 for omega >= 0."""
+        return float(gammaln(self._shape)) if self.omega < 0.0 else 0.0
 
     @property
     def kappa0(self) -> float:
@@ -244,7 +270,7 @@ class TriggeringLaw:
         log_time = (
             self.c / self.tau
             - self.omega * math.log(self.tau)
-            + float(gammaln(self._shape))
+            + self._log_scale
             + math.log(self._gamma_at_c)
         )
         return self.k0 * math.pi / self.rho * math.exp(log_time - self.rho * math.log(self.d))
@@ -291,14 +317,16 @@ class TriggeringLaw:
     def survival(self, delay: npt.ArrayLike) -> FloatArray:
         """P(delay of a direct offspring > ``delay``)."""
         t = np.asarray(delay, dtype=np.float64)
-        out: FloatArray = gammaincc(self._shape, (t + self.c) / self.tau) / self._gamma_at_c
+        out: FloatArray = self._upper((t + self.c) / self.tau) / self._gamma_at_c
         return out
 
     def _first_moment_tail(self, delay: FloatArray) -> FloatArray:
         """``int_delay^inf (t + c) g(t) dt``."""
         shape = self._shape
         upper = gammaincc(shape + 1.0, (delay + self.c) / self.tau)
-        out: FloatArray = self.tau * shape * upper / self._gamma_at_c
+        # Gamma(shape + 1) in the units of _gamma_at_c; Gamma(shape + 1) / Gamma(shape) = shape
+        scale = shape if self.omega < 0.0 else math.exp(float(gammaln(shape + 1.0)))
+        out: FloatArray = self.tau * scale * upper / self._gamma_at_c
         return out
 
     def density(self, delay: npt.ArrayLike) -> FloatArray:
@@ -307,7 +335,7 @@ class TriggeringLaw:
         log_norm = (
             self.c / self.tau
             - self.omega * math.log(self.tau)
-            + float(gammaln(self._shape))
+            + self._log_scale
             + math.log(self._gamma_at_c)
         )
         out: FloatArray = np.exp(-t / self.tau - (1.0 + self.omega) * np.log(t + self.c) - log_norm)
@@ -316,7 +344,7 @@ class TriggeringLaw:
     def delay_transform(self, rate: float) -> float:
         """Laplace transform of ``g`` at a real ``rate`` >= 0 (closed form)."""
         shifted = rate + 1.0 / self.tau
-        upper = float(gammaincc(self._shape, self.c * shifted))
+        upper = float(self._upper(self.c * shifted))
         log_power = self.omega * math.log(shifted * self.tau)
         return math.exp(self.c * rate + log_power) * upper / self._gamma_at_c
 

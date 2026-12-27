@@ -20,6 +20,7 @@ from rupture.adapters.storage.run_log import JsonlTracker
 from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.commands._stub import EXIT_NOT_IMPLEMENTED
 from rupture.commands.replay import replay
+from rupture.commands.simulation_noise import simulation_noise
 from rupture.domain import Region, TestName, parse_horizon
 from rupture.pipelines import consistency_power, io
 from rupture.pipelines.evaluate import DEFAULT_TESTS, evaluate_forecast
@@ -27,6 +28,7 @@ from rupture.pipelines.schedule import run_schedule
 
 app = typer.Typer(help="Evaluate forecasts with CSEP-style tests.", no_args_is_help=True)
 app.command("replay")(replay)
+app.command("simulation-noise")(simulation_noise)
 
 
 def _tests(text: str) -> list[TestName]:

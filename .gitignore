@@ -32,6 +32,8 @@ htmlcov/
 !/reports/repaired-baseline/*.json
 !/reports/protocol/synthetic/eval/etas-batch-check.json
 
+# ...and the simulation-noise audit's finished windows (ADR-0085), so a paused run can resume.
+!/reports/simulation-noise/
 # ...and the vintage replays (ADR-0072), for the same reason.
 !/reports/replay/
 # ...and the model cards, which are documentation rather than generated output.

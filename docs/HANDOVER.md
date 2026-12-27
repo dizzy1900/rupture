@@ -6,13 +6,14 @@ is being spent.
 
 ## In one minute
 
-- `main` holds everything finished: pull requests 11 to 29. Its checks passed after 29, OpenQuake included.
-- **One thing is half done: the simulation-noise audit** (draft 30, branch `feat/simulation-noise-audit`).
-  It is paused with 114 of 220 windows saved and no score read. Start there:
-  [reports/simulation-noise](https://github.com/dizzy1900/rupture/blob/feat/simulation-noise-audit/reports/simulation-noise/README.md) has the commands and the steps after them.
+- `main` holds everything finished, up to pull request 31.
+- **The simulation-noise audit is finished** ([ADR-0085](adr/0085-simulation-noise-audit.md)). The published ETAS
+  forecasts averaged too few simulations, so ETAS usually scored too low. Measured against the calculated
+  forecast, the challengers' Türkiye gains turn negative, and one window decides that sign for two of them. The
+  ensemble's own ETAS part is still simulated there; with both sides calculated its gain is about +0.05 (post hoc).
+  Published numbers were kept, with dated notes.
 - What each other piece still needs is under "What to do next".
-- **No forecasting result has changed.** No model has beaten ETAS here, and this period produced no
-  claim that one does.
+- No model has been shown to beat ETAS here.
 - The significance tests stay suspended. Stage 1 of the calibration has run on synthetic catalogues,
   and no interval method and no preference rule passed.
 
@@ -43,23 +44,19 @@ downloads the data.
 | 21 | ComCat's past states since March 2013 (ADR-0072) | Both replays are inconclusive |
 | 22 | A sealed record of forecasts made in advance (ADR-0081) | Built and rehearsed on past data. **NOT operating. Do not switch it on**; see below |
 | 23 | A score for incomplete catalogues (ADR-0078, ADR-0079) | On synthetic catalogues ETAS-I scores below plain ETAS. One of its gates, S2(a), is not met and two were not run. No model fitted, nothing real scored |
-| 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Only the audit calls it, in draft 30, which also extends it to fits with 0 ≤ ω < 1 |
-| 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Nothing calls it. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
+| 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Only the audit (30) calls it. 30 also extended it to fits with 0 ≤ ω < 1 |
+| 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Only the audit's later check calls it. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
 | 26 | A repaired recipe for the Nepal and Türkiye baselines (ADR-0084) | Not for adoption as designed: worse in Nepal on 2015 to 2021, and it makes b worse when completeness improves five years before the cutoff. A second version needs its own name and declaration before its first real run |
 | 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted; stage 2 has not run |
 | 29 | Models no longer import pipelines, and eleven unused functions are gone (ADR-0086) | No behaviour changed |
-| 30 (draft) | The simulation-noise audit of the published ETAS scores (ADR-0085) | **Paused, no result** |
+| 30 | The simulation-noise audit of the published ETAS scores (ADR-0085) | Material in both regions: +1.12 nats per event in Türkiye, mostly one window, and +0.06 in Nepal, where the published run was a favourable draw (fresh runs average +0.31, post hoc) |
 
 ## What to do next
 
-**First, finish the audit (30).** The owner approved it, so it needs no new decision. It must run on the
-original machine: it needs the exact catalogues in `data/catalogs/`, which are not in git and may not be
-published. Do not delete or rebuild them.
-
-None of the rest is started. Most wait for a decision in the owner's list below.
+None of these is started. Most wait for a decision in the owner's list below.
 
 - **Draft registrations that waited for calculated counts** (ETAS-I against ETAS, and vintage replays after
-  a mainshock) can now move: draft 30 connects the counts, so merge it first. They are in
+  a mainshock) can now move: pull request 30 connected the counts. They are in
   [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md).
   Registering one needs the owner's yes.
 - **Recorded-event score (23):** settle what gate S2(a) should ask, run gates S1(c) and S1(f), then fit a
@@ -93,8 +90,9 @@ on that exact commit. One at a time.
 
 ## Waiting for the owner
 
-1. Decided 2026-12-26: the simulation-noise audit may run. It is paused (draft 30). Any other experiment on
-   real test data still needs a yes.
+1. **Whether issued forecasts should use the calculated count** instead of simulations (ADR-0077, ADR-0085).
+   Until then, no gain over a simulated forecast should be believed without a check of its simulation error.
+   Any new experiment on real test data still needs a yes.
 2. **T5's success criterion.** "5 of the 7 datasets" cannot be met honestly
    ([ROADMAP](ROADMAP.md) § 5, T5).
 3. **Which design governs the word "beats"**: ADR-0082 or the forecaster design

@@ -56,7 +56,7 @@ is the one thing an open repository can do that a closed lab cannot easily do. T
 `git merge-base --is-ancestor` check specified in ADR-0056 is **built** as `make validate-prereg`:
 it reads every `experiments/<id>/preregistration.yaml`, refuses in-place amendments and shallow
 clones, and labels a replay on data already in the tree as *weak*. The commands that
-score an experiment refuse to run unless that check passes. **Eight experiments are registered**, all
+score an experiment refuse to run unless that check passes. **Ten experiments are registered**, all
 weak; see [experiments/README.md](experiments/README.md).
 
 **No leakage, and latency is a leakage class.** All evaluation is time-forward with a hard cut, and
@@ -192,6 +192,17 @@ The evidence, in numbers:
 > - *What the leakage controls were worth, here and in the leakage rule above*:
 >   `stands-as-description`. Specific to this schedule. The size of the leakage effect on another
 >   schedule is not estimated.
+
+> **Note, 2026-12-27 ([ADR-0085](docs/adr/0085-simulation-noise-audit.md)).** The ETAS side of
+> these comparisons was the mean of a limited number of simulations, which usually makes ETAS
+> score too low. Against the calculated forecast of the same fitted model, on the 207 Türkiye
+> target events in windows that rebuild exactly, the pooled gains are −1.35 nats per event for the
+> neural point process, −0.79 for the ensemble and −1.08 for the gridded model. Against the
+> published forecast, on the same events, they are +0.18, +0.33 and +0.05. **One window, issued
+> 2023-01-26, decides the sign for the first two:** without it they are +0.49 and +0.30 (post
+> hoc). The gridded model is negative either way. The ensemble also contains a simulated ETAS;
+> with both sides calculated its gain is about +0.05 (post hoc). The published numbers stay and no
+> challenger was promoted. Nothing here shows that ETAS has skill or that a challenger is refuted.
 
 [RELEASE_STATUS.md](RELEASE_STATUS.md) is the ledger and it under-claims by design; its "Known
 gaps" section is the honest list of what this repository cannot do, and its re-aim section says

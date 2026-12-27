@@ -1,0 +1,60 @@
+experiment_id: simulation-noise-nepal-himalaya
+hypothesis: >
+  Replacing the simulated triggered rate of the published nepal-himalaya ETAS baseline with the calculated
+  mean it estimates (ADR-0077) moves its pooled joint log-likelihood by at least 0.05 nats per target
+  event, in either direction.
+arm: rate_forecast
+region_id: nepal-himalaya
+magnitude_min: 4.7
+magnitude_max: 9.0
+magnitude_scale: homogenised Mw (rupture catalogue; ComCat, ISC and GCMT merged)
+# The window opens at the issue time. The schema needs a positive lead, so this repeats the horizon.
+lead_time: 30d
+horizon: 30d
+scoring_rule: >
+  Run once by `rupture evaluate simulation-noise --region nepal-himalaya`. Each of the 55 published windows
+  is refitted at its published cutoff, reissued with the published seed and 1000 continuations, and
+  rescored. It counts as REPRODUCED only if the parameter hash, forecast total, target count and
+  joint log-likelihood equal the published ones (relative 1e-9). It is then reissued with the
+  calculated mean, ceiling max_horizon_branching_ratio 1, no m_max, everything else unchanged.
+  PRIMARY: D = calculated minus simulated joint Poisson log-likelihood (the L-test statistic; minus
+  the forecast total in a window without targets), summed over the reproduced windows and divided
+  by their target events. MATERIAL if |D| >= 0.05; NOT MATERIAL if smaller; UNDEFINED if a
+  reproduced window's score is not finite. If the calculation refuses any window the run stops, no
+  result is written, and that is reported.
+  SECONDARY, never decisive: D without the window holding most targets; the same figures on the
+  windows that were not reproduced, scored on today's catalogue in both arms; forecast totals; the
+  spread of the pooled score over 20 further seeds (1 to 20, the same seed in every window, as
+  published); which N, M, S, L and CL verdicts change; the same for the ETAS arm of the NTPP
+  comparison (first fit throughout, 100 continuations); and the pooled information gain of each
+  published challenger against the calculated benchmark in place of the simulated one, on
+  reproduced windows, from the challengers' published window likelihoods. The ensemble contains a
+  simulated ETAS component that is not rebuilt, so its figure replaces the benchmark side only.
+reference_baseline: >
+  The published plain ETAS schedule (etas-mizrahi, etas 097f08b), against itself with the
+  simulation noise removed. No other model is fitted or issued.
+as_of: "2026-12-24T00:00:00Z"
+data_vintage: >
+  Catalogue built 2026-12-24 (1976-01-01 to 2026-08-01), event hash 42fc371834eaadee45d06c15a26ef91aee3402b9cdbe208282f3625713aad5dc.
+  The published schedule used an earlier build (98ed19af). Mc 4.4, as published.
+  Known before registering, from input checks that scored nothing: refits at 2022-01-01, 2023-01-01
+  and 2024-01-01 reproduce the published parameter hashes and those at 2025-01-01 and 2026-01-01
+  do not, because records have been revised; the first window's total is reproduced to the last
+  digit; every fit is below the ceiling. In the 13 windows of 2022 the published total was below the calculated one in 7, mean ratio 1.007 (ADR-0077). A vintage replay on this region found that a change of seed alone, at 200 continuations, moved a pooled 2015 score difference by more than 0.10 nats per event.
+  All published scores were known.
+statistical_power:
+  alpha: 0.05
+  target_power: 0.8
+  effect: >
+    0.05 nats per target event, half the smallest effect the vintage replays took as being of note.
+    This is not a hypothesis test: given the schedule D is a number with no sampling error beyond
+    the calculation's own (1e-4 of the total) and the frozen east-west scale (ADR-0077). Alpha and
+    power are required by the format and are not used. No interval or p-value is reported.
+failure_criterion: >
+  |D| < 0.05 on the reproduced windows: the published pooled score is not materially affected by
+  simulation noise. Whatever the outcome, both arms are the same model, so nothing here is evidence
+  of skill, and a higher score for the calculated arm does not show that ETAS is a better model.
+test_data_paths:
+  - reports/protocol/nepal-himalaya/eval/schedule-nepal-himalaya-etas-mizrahi.json
+  - reports/protocol/nepal-himalaya/eval/schedule-nepal-himalaya-ntpp.json
+  - reports/challenger/nepal-himalaya/schedule-nepal-himalaya-challengers.json

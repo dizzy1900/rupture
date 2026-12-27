@@ -10,8 +10,8 @@
   [ADR-0065](0065-block-bootstrap-intervals.md) (intervals),
   [ADR-0046](0046-etas-log-likelihood.md), [ADR-0066](0066-etas-i.md)
 - **Code:** `src/rupture/adapters/forecasting/etas_expected.py`,
-  `tests/unit/forecasting/test_etas_expected.py`. Nothing calls the module yet; no published
-  number changes with this ADR.
+  `tests/unit/forecasting/test_etas_expected.py`. No published number changes with
+  this ADR. Amended 2026-12-26, at the foot.
 
 ## Context
 
@@ -214,7 +214,7 @@ refined the boxes. The strips replaced it.
    that baseline will move (see "Consequences").
 
 3. **Infinite means are refused, not returned.** α ≥ β with no `m_max` raises
-   `InfiniteMeanError`. So do the kernel branches that were not derived (`ω ≥ 0`, `τ = ∞`),
+   `InfiniteMeanError`. So do the kernel branches that were not derived (`ω ≥ 0`, narrowed to `ω ≥ 1` by the amendment; `τ = ∞`),
    a source at or after the issue time (`LeakageError`), and growth beyond `exp(30)` over the
    horizon.
 
@@ -405,12 +405,6 @@ cost. No real California issue was run because California's fit and catalogue ar
 
 ## Not done
 
-- **No switch in `MizrahiETAS.forecast`.** `etas_mizrahi.py` is a shared file; the change is
-  described in the integration notes of this work and is about fifteen lines. Two conditions bind it.
-  It takes `max_horizon_branching_ratio` from its caller, with no default that hides the choice
-  (decision 4). And it raises on a non-finite count: `forecast` today replaces non-finite cells
-  with zero just before it builds the grid, which would issue "no earthquakes" where the
-  calculation had failed.
 - **The frozen east-west scale was measured but not removed.** It can be: convolve later
   generations by FFT in longitude and a dense matrix in latitude, since the kernel depends on the parent's latitude only. California
   spans 11° of latitude and should be checked this way before its numbers are published.
@@ -418,7 +412,7 @@ cost. No real California issue was run because California's fit and catalogue ar
   generating function of the whole-plane count (a fixed-point solve on the same time mesh,
   inverted by FFT), which gives quantiles with no random draws and needs no moments. It is not
   in the module and was not checked here.
-- **`ω ≥ 0` and `τ = ∞`** use other package code paths and are refused.
+- **`ω ≥ 1` and `τ = ∞`** use other package code paths and are refused.
 - **A 365-day horizon, latitudes above 45°, and a real issue with `m_max` set** were not run end
   to end against anything independent (the real Türkiye and Nepal windows were run with
   `m_max` 8.95, with nothing to compare them to).
@@ -427,3 +421,13 @@ cost. No real California issue was run because California's fit and catalogue ar
   exponential cut at `m_max`. A taper changes `n`, `Z(p)` and the magnitude bins together, so a
   forecast that declares one must not use this calculation until all three are derived for it.
 - The smoothed background law for the parents of background descendants (a model change).
+
+## Amendment, 2026-12-26 (ADR-0085)
+
+- **`MizrahiETAS.forecast` now takes `calculated=CalculatedCounts(max_horizon_branching_ratio=…)`.** It is
+  off by default, the ceiling has no default, and a non-finite count raises. With it off, a forecast is
+  bit for bit what it was.
+- **Fits with 0 ≤ ω < 1 are now covered.** This ADR refused them. Four of the audit's ten refits
+  for Türkiye and Nepal have ω > 0.
+- The simulation-noise audit is the first caller ([ADR-0085](0085-simulation-noise-audit.md)). Issuing
+  still simulates.

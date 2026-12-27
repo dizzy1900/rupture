@@ -1,0 +1,19 @@
+{
+  "fit_cutoff": "2022-01-01T00:00:00+00:00",
+  "model_id": "etas-mizrahi",
+  "model_version": "etas-3.0.0+097f08b",
+  "parameter_snapshot_hash": "bcd6f66f8bb373913b1886da0bcb0ecab7e58d16e0ed1a2b5ad645b2aa36de49",
+  "parameters": {
+    "a": 2.45765749140333,
+    "beta": 2.354885308947852,
+    "gamma": 0.7239879815103456,
+    "log10_c": -2.490181650293819,
+    "log10_d": 2.177929518809012,
+    "log10_k0": 1.5136571689920608,
+    "log10_mu": -7.142774047675064,
+    "log10_tau": 3.57327280184893,
+    "omega": -0.0028770896880452343,
+    "rho": 1.585489881864048
+  },
+  "region_id": "nepal-himalaya"
+}

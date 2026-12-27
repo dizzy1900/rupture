@@ -29,8 +29,8 @@ far enough for an engineer and a seismologist to start work and to know when to 
 | Mc(t) curve for ComCat_25 | on `main` | fitted on D-fit, checked on D-score; fails the criterion of § 4.3 as far as that can be evaluated (§ 13 item 10) |
 | S1 recorded-event score for E0 and E1 | proposed ADR-0078, on `main` | built. S1(e), SYNTHETIC: ratio half met on 4,000 catalogues (not the 200 the gate names, which gave 1.0119 ± 0.0075): 0.9978 ± 0.0017, 95 % interval [0.9944, 1.0013], tolerance 0.005; time-rescaling half met on the original 200. S1(c) and S1(f) were not run |
 | S2(a) positive control | proposed ADR-0078, on `main` | **not met** on SYNTHETIC catalogues at true parameters: E1 scores below E0 (§ 13 item 11). Untested on fitted models, which is how the gate is stated. On these catalogues the half it asks for is out of reach of any forecaster restricted to recorded events: at most 34 % [31 %, 37 %] at true parameters, an average over 60 catalogues, 3 of which exceed one half |
-| Deterministic expected counts (§ 7.4) | proposed ADR-0077, on `main` | built for ETAS and ETAS-I; nothing calls it |
-| Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude; nothing calls it |
+| Deterministic expected counts (§ 7.4) | proposed ADR-0077, on `main` | built for ETAS and ETAS-I; only the audit of ADR-0085 calls it |
+| Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude; only that audit's later check calls it |
 | Completeness field Mc(x, t) | proposed ADR-0074, on `main` | estimated from data after the cut, so not usable here (§ 16.3) |
 | E2, C1, C2, C3, P, RP-ETAS-I | — | not built |
 
@@ -98,6 +98,7 @@ verdict rests on until that interval is shown to hold its level.
 |---|---|---|
 | Three challengers (neural point process, gridded ConvLSTM, log-linear ensemble) were scored against plain ETAS; none was promoted. The neural point process gained +0.394 nats/event in Türkiye with 1 paired-T win in 10 windows and lost 0.346 in Nepal | `reports/CHALLENGER_EVALUATION.md` | [repo] |
 | The only positive result (Türkiye ensemble, +0.335) came from the smoothed-seismicity spatial field: flattening that field collapses the gain to +0.032 | same | [repo] |
+| All three gains were measured against ETAS simulated 100 or 1,000 times, which usually scores too low. Against the calculated forecast the pooled Türkiye gains are negative on the windows that rebuild exactly, and one window decides the sign for the neural point process and the ensemble (whose own ETAS part is still simulated there; about +0.05 with both sides calculated, post hoc). The comparator here should be calculated, or its simulation error shown to be small | ADR-0085 | [repo] |
 | Türkiye's 55 windows carry 1.8 effective windows (Kish); 160 of 217 target events are one sequence | ADR-0065 | [repo] |
 | A fit across the cutoff manufactures +0.31 to +2.16 nats/event of apparent skill | `CLAUDE.md`, challenger report | [repo] |
 | ETAS-I here is a declared Mc(t) curve (Helmstetter et al. 2006 coefficients) passed to the pinned package's variable-completeness inversion. It is **not** the rate-dependent detection model of Mizrahi et al. (2021) | ADR-0066 | [repo] |

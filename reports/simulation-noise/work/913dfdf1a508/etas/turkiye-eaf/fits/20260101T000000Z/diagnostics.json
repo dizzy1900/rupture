@@ -1,0 +1,86 @@
+{
+  "area_km2": 137763.7771793055,
+  "at_bound": [],
+  "auxiliary_start": "1976-01-07T13:58:59.307000+00:00",
+  "auxiliary_years": 2.0,
+  "b_value": 0.9895696643724299,
+  "beta_fixed": false,
+  "branching_ratio": 0.8077877891197743,
+  "branching_ratio_note": null,
+  "converged_reason": "tolerance 0.001 reached",
+  "coppersmith_multiplier": 100.0,
+  "delta_m": 0.1,
+  "em_tolerance": 0.001,
+  "etas_commit": "097f08b69a4f06f9c38d14799dedfbd4543144e3",
+  "iterations": 20,
+  "log_likelihood_note": "space-time ETAS log-likelihood of the primary window at the fitted theta, conditional on the auxiliary catalogue; magnitudes excluded (fixed beta); no spatial boundary correction, matching the package's own EM objective. See point_process_log_likelihood and ADR-0046.",
+  "log_likelihood_terms": {
+    "background_integral": 193.3767513508309,
+    "log_likelihood": -9242.948936315002,
+    "n_sources": 861,
+    "n_targets": 845,
+    "observed_term": -8397.949089026723,
+    "triggering_integral": 651.6230959374502
+  },
+  "max_iterations": 200,
+  "max_seconds": 1800.0,
+  "mc": 4.3,
+  "mc_source": "region.mc (maximum_curvature)",
+  "n_hat_background": 193.3574508498391,
+  "n_source_events": 861,
+  "n_target_events": 845,
+  "ranges": {
+    "a": [
+      0.01,
+      20
+    ],
+    "gamma": [
+      -1,
+      5.0
+    ],
+    "log10_c": [
+      -8,
+      0
+    ],
+    "log10_d": [
+      -4,
+      3
+    ],
+    "log10_k0": [
+      -20,
+      10
+    ],
+    "log10_mu": [
+      -10,
+      0
+    ],
+    "log10_tau": [
+      0.01,
+      12.26
+    ],
+    "omega": [
+      -0.99,
+      1
+    ],
+    "rho": [
+      0.01,
+      5.0
+    ]
+  },
+  "runtime_s": 112.376,
+  "theta_0": {
+    "a": 1.8,
+    "gamma": 1.2,
+    "log10_c": -2.5,
+    "log10_d": -0.5,
+    "log10_iota": null,
+    "log10_k0": -2.5,
+    "log10_mu": -6.0,
+    "log10_tau": 3.5,
+    "omega": -0.02,
+    "rho": 0.6
+  },
+  "timewindow_end": "2026-01-01T00:00:00+00:00",
+  "timewindow_start": "1978-01-07T01:58:59.307000+00:00",
+  "training_max_origin_time": "2025-11-20T09:09:08+00:00"
+}
