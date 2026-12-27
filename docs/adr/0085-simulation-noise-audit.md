@@ -37,7 +37,7 @@ Before any score was read, and none of it reaches D:
   draws give the same delays to within the solver's tolerance. The exact rebuild still uses the package's own.
 - A repeat that gives no rate to a cell holding a target scores minus infinity. Such seeds are counted and
   left out of the mean, not averaged.
-- The code version is recorded for each window.
+- The code version is recorded for each window. The 49 windows finished before that change were labelled afterwards.
 
 Known when registering, beyond what the registrations say: for the windows of 2022 without target events,
 ADR-0077's published totals already fixed the difference (6 windows in Türkiye, 7 in Nepal). The extra seeds
@@ -71,8 +71,11 @@ also all from fail to pass.
 
 **The challengers.** Their gains against both forecasts are in
 [CHALLENGER_EVALUATION](../../reports/CHALLENGER_EVALUATION.md#against-the-calculated-etas-forecast). In
-Türkiye all three go from positive to negative, and that sign rests on the 2023-01-26 window: without it the NTPP
-and the ensemble stay positive.
+Türkiye all three go from positive to negative. For the NTPP and the ensemble that sign rests on the 2023-01-26
+window: without it (post hoc) they stay positive, while the gridded model is negative either way. Only the benchmark
+side was replaced; the ensemble's own ETAS part is still simulated.
+
+The remaining registered secondary figures are in each `result.json`.
 
 ### Is the gap really simulation noise? (post hoc, not registered)
 
@@ -86,9 +89,11 @@ Checked afterwards by a reviewer who had not written the audit
   the two Nepal windows examined close too.
 - **Why it happens.** In the 2023-01-26 window 120 of the 160 events fell in cells that no simulated event had
   reached, so the forecast there was only its background rate.
-- **Nepal's published run was a lucky one.** Over 1,000 fresh runs of the same size, the mean D is +0.31 (90 % of
-  them between +0.05 and +0.54), and 95 % are at or above +0.05. So +0.060 understates the usual cost, and the
-  −0.057 is luck. The same check puts Türkiye's mean at +1.02 (+0.63 to +1.24), so +1.124 is ordinary.
+- **Nepal's published run was a lucky one.** Over 1,000 fresh runs of the same size on these windows, the mean D is
+  +0.31 (90 % of them between +0.05 and +0.54), and 95 % are at or above +0.05. So +0.060 is below that average, and
+  the −0.057 is luck. The same check puts Türkiye's mean at +1.02 (+0.63 to +1.24), so +1.124 is ordinary. These
+  ranges are the spread between simulation runs, not confidence intervals. The fresh runs use a separate random
+  stream per window, where the published run used one seed throughout.
 - **With the ensemble's own ETAS calculated too**, and its published weights kept, its gain is about +0.05 in
   Türkiye, an approximation, and +0.08 in Nepal.
 
@@ -103,7 +108,8 @@ Checked afterwards by a reviewer who had not written the audit
 
 ## Consequences
 
-- The published ETAS scores, and every gain measured against them, carry a dated note and stay as they were.
+- The published ETAS scores and the gains measured against them stay as they were. The documents that report them
+  carry a dated note.
 - **A gain over a simulated forecast is not evidence until the simulation error is shown to be small.** In the
   2023-01-26 window that would take several hundred thousand continuations, not a thousand. A new comparison
   should use the calculated count, or report how the score moves with more simulations.

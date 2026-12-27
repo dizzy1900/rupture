@@ -3,7 +3,8 @@
 **Finished 2026-12-26.** The published ETAS forecasts for Türkiye and Nepal are averages of 1,000 simulated
 catalogues. This asks how much of their score is noise from that averaging. The registered answer is that it
 matters in both regions: +1.12 nats per target event in Türkiye, nearly all from one window, and +0.06 in Nepal,
-just over the 0.05 threshold. Results, limits and what may be concluded:
+just over the 0.05 threshold. Nepal's published run was a favourable draw: fresh runs of the same size average
++0.31 on these windows (post hoc). Results, limits and what may be concluded:
 [ADR-0085](../../docs/adr/0085-simulation-noise-audit.md).
 
 | File | What it is |
@@ -37,5 +38,6 @@ uv run rupture evaluate simulation-noise --region turkiye-eaf --work-dir reports
 - Finished windows are read, not recomputed, and an existing `result.json` is never overwritten. To repeat the
   computation, use an empty work folder in a separate checkout.
 - `src`, `data/regions`, `reports/protocol` and `reports/challenger` must have no uncommitted changes.
-- The windows were computed at three commits, listed in `result.json`, because the run was paused once.
+- The windows were computed at three commits, listed in `result.json`: the code changed once (faster repeats) and the run was
+  paused once.
 - The later check takes several hours on one core. Its header says how to run it.

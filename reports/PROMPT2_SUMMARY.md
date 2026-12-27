@@ -90,6 +90,12 @@ promotion rule — two of three regions — it is not a promotion.
 > - *Not a promotion*: `stands`. This rests on the point estimates and on a missing region. It does
 >   not depend on any suspended interval.
 
+> **Note, 2026-12-27 ([ADR-0085](../docs/adr/0085-simulation-noise-audit.md)).** That gain was
+> measured against a simulated ETAS forecast. Against the calculated one the pooled gain is −0.79
+> on the windows that rebuild exactly, and one window decides the sign. The ensemble's own ETAS
+> part is still simulated there; with both sides calculated its gain is about +0.05 (post hoc,
+> approximate).
+
 **The most useful number in Prompt 2 is from the leaky ablation, and it is a fraction.** Leaked
 variants were run for two of the three models — the neural point process and the gridded ConvLSTM;
 none for the ensemble. Where a leaked model showed any apparent advantage over ETAS at all, the

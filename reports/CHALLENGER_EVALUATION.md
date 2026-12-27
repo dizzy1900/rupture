@@ -159,7 +159,8 @@ target events was used as well:
 > **Note, 2026-12-27 ([ADR-0085](../docs/adr/0085-simulation-noise-audit.md)).** These gains were
 > measured against a simulated ETAS forecast. The same comparison against the calculated one is in
 > [§ Against the calculated ETAS forecast](#against-the-calculated-etas-forecast), and there the
-> Türkiye ensemble's gain is not positive.
+> Türkiye ensemble's gain is −0.79. The ensemble's own ETAS part is still simulated there; with
+> both sides calculated its gain is about +0.05 (post hoc, approximate).
 
 **The fifth column was added on 2026-09-10 and it is the one to read.** The 95 % intervals in the
 fourth are Student-t on per-event log-likelihood differences, which counts an aftershock sequence
@@ -313,8 +314,10 @@ where or when earthquakes occur. That is worth having and it is not a discovery.
 
 > **Note, 2026-12-27 ([ADR-0085](../docs/adr/0085-simulation-noise-audit.md)).** The four checks
 > missed one thing: the ETAS forecast was simulated too few times. Against the calculated forecast
-> the pooled gain is −0.79, and +0.30 with the Kahramanmaraş window removed. So "Is it one window?
-> No" does not hold for the calculated benchmark: there, that window decides the sign.
+> the pooled gain is −0.79, and +0.30 with the Kahramanmaraş window removed (post hoc). The
+> ensemble's own ETAS part is still simulated there; with both sides calculated its gain is about
+> +0.05 (post hoc, approximate). So "Is it one window? No" does not hold for the calculated
+> benchmark: there, that window decides the sign.
 
 **No leaky variant of the ensemble was run.** The leak figure that sits next to this schedule —
 **+2.16 nats per event** in Türkiye, about 6.4 times the largest honest gain anywhere in this
@@ -408,6 +411,7 @@ to a neural network.
   appears to win.
 
 > **Note, 2026-12-27 ([ADR-0085](../docs/adr/0085-simulation-noise-audit.md)).** "The one metric
-> that was beaten" was beaten against a simulated ETAS forecast. Against the calculated one it is
-> not beaten on the pooled windows that rebuild exactly. See [§ Against the calculated ETAS
-> forecast](#against-the-calculated-etas-forecast).
+> that was beaten" was beaten against a simulated ETAS forecast. Against the calculated one the
+> pooled gain is −0.79 on the windows that rebuild exactly. The ensemble's own ETAS part is still
+> simulated there; with both sides calculated its gain is about +0.05 (post hoc, approximate). See
+> [§ Against the calculated ETAS forecast](#against-the-calculated-etas-forecast).

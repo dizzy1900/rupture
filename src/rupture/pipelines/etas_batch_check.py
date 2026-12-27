@@ -1036,8 +1036,8 @@ def calculated_counts(problem: sim.ContinuationProblem) -> tuple[FloatArray, Flo
 
 # (problem, catalogues at full size). Chosen after pilot runs at a tenth of these sizes with seeds 1
 # and 2, for run time and standard error, and committed before any run with a declared seed. The
-# calculation covers omega < 0 only, which rules out _short_taper. From the second generation on it
-# freezes the east-west scale (ADR-0077), so a small excess in single blocks would not by itself
+# calculation covered omega < 0 only at the time (ADR-0085 extended it), which ruled out
+# _short_taper. From the second generation on it freezes the east-west scale (ADR-0077), so a small excess in single blocks would not by itself
 # convict the simulator.
 EXPECTED_CASES: dict[str, tuple[Callable[[], sim.ContinuationProblem], int]] = {
     "sequence": (_sequence, 300_000),

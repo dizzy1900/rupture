@@ -216,8 +216,8 @@ follow, where ETAS is doing the thing ETAS is for, the challenger loses heavily.
 > **Note, 2026-12-27 ([ADR-0085](adr/0085-simulation-noise-audit.md)).** Against the calculated
 > ETAS forecast, on the 207 Türkiye target events in windows that rebuild exactly, the gain is
 > −1.08 per event where the published forecast gives +0.05. Without the 2023 window it is −1.76
-> where the published forecast gives −1.50. In Nepal it goes from +0.01 to −0.05 on 26 events,
-> which settles nothing.
+> where the published forecast gives −1.50 (post hoc). In Nepal it goes from +0.01 to −0.05 on 26
+> events, which settles nothing.
 
 > **Note, 2026-12-24 (ADR-0082).**
 >

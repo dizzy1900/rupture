@@ -1,7 +1,8 @@
 # Drafts that wait for calculated expected counts
 
 Nothing here is registered and nothing here has been scored. Each needs ETAS expected counts that are
-calculated, not simulated (ADR-0077), to be reviewed and connected first.
+calculated, not simulated (ADR-0077). Those are connected since pull request 30: `MizrahiETAS.forecast` takes
+`calculated=CalculatedCounts(...)`.
 
 | Draft | Question |
 |---|---|

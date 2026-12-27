@@ -158,7 +158,7 @@ apparently winning one. **Ablation figures are never results** and are labelled
   > measured against an ETAS forecast of 100 simulations, which scores too low. On the 207 target
   > events in windows that rebuild exactly the gain is +0.18 against that forecast and −1.35
   > against the calculated one. One window decides the sign: without it the two are +0.95 and
-  > +0.49.
+  > +0.49 (post hoc).
 
 - **No number in this card is comparable to a published EarthquakeNPP figure.** The benchmark's
   conventions were followed where they apply (`docs/CHALLENGER_NTPP.md` § 2), but its seven

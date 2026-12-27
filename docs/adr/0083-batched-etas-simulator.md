@@ -282,3 +282,7 @@ weights that vary between catalogues; time-varying completeness in the output; m
   The limits are met without either.
 - **One generator per batch.** Simpler, but results would then depend on batch size, and no catalogue could
   be re-created alone.
+
+> **Note, 2026-12-27 ([ADR-0085](0085-simulation-noise-audit.md)).** *"Nothing calls it yet"* in
+> the decision: the later check of the simulation-noise audit now does. No forecast is issued with
+> it.

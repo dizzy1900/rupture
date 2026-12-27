@@ -1271,10 +1271,10 @@ authority; this is the orientation.
 > in windows that rebuild exactly, the pooled gains are −1.35 nats per event for the neural point
 > process, −0.79 for the ensemble and −1.08 for the gridded model. Against the published forecast,
 > on the same events, they are +0.18, +0.33 and +0.05. **One window, issued 2023-01-26, decides
-> the sign:** without it the first two are +0.49 and +0.30. The ensemble also contains a simulated
-> ETAS; with both sides calculated its gain is about +0.05 (post hoc). The published numbers stay
-> and no challenger was promoted. Nothing here shows that ETAS has skill or that a challenger is
-> refuted.
+> the sign for the first two:** without it they are +0.49 and +0.30 (post hoc). The gridded model
+> is negative either way. The ensemble also contains a simulated ETAS; with both sides calculated
+> its gain is about +0.05 (post hoc). The published numbers stay and no challenger was promoted.
+> Nothing here shows that ETAS has skill or that a challenger is refuted.
 
 > **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
 >

@@ -16,9 +16,11 @@ recorded, whatever it was).
 forecasts average 1,000 simulated catalogues. Replacing that average with the calculated forecast of the same
 fitted model raises the score by **+1.124 nats per target event in Türkiye** (35 windows that rebuild exactly, 207
 events; +0.259 without the window issued 2023-01-26) and **+0.060 in Nepal** (32 windows, 26 events; −0.057 without
-the busiest). Both exceed the registered 0.05. The registrations are **weak**: the scores were public first. Against
+the busiest). Both exceed the registered 0.05. Nepal's published run was a favourable draw: fresh runs of the same size
+average +0.31 on these windows (post hoc). The registrations are **weak**: the scores were public first. Against
 the calculated forecast the three challengers' pooled Türkiye gains turn negative, and one window decides that sign
-for two of them. No published number was replaced, nothing was promoted, and this is not evidence that ETAS has
+for two of them. The ensemble's own ETAS part is still simulated there; with both sides calculated its gain is about
++0.05 (post hoc, approximate). No published number was replaced, nothing was promoted, and this is not evidence that ETAS has
 skill. A later, unregistered check found the gap to be simulation noise.
 
 **Landed by 2026-12-26.** None of these changes a published forecast result:
@@ -393,7 +395,9 @@ Nepal's 66 events are worth 6.8.
 > **Note, 2026-12-27 ([ADR-0085](docs/adr/0085-simulation-noise-audit.md)).** The published gains
 > in this table are against a simulated ETAS forecast. On the windows that rebuild exactly, the
 > Türkiye ensemble gains +0.332 against it and −0.792 against the calculated one, or +0.555 and
-> +0.296 without the window issued 2023-01-26. "Survives" says nothing about that.
+> +0.296 without the window issued 2023-01-26 (post hoc). The ensemble's own ETAS part is still
+> simulated there; with both sides calculated its gain is about +0.05 (post hoc, approximate).
+> "Survives" says nothing about that.
 
 - **The only positive result in this repository survives.** The Türkiye ensemble's interval widens
   2.5–4x and stays clear of zero. It is strongly right-skewed (≈ +2.0), which the symmetric
@@ -945,7 +949,7 @@ A pass means a test did not reject at α = 0.05. It is not a skill claim.
 |---|---|---|
 | C1a neural temporal point process | validated | full 55-window schedule, both regions. **Not promotable** |
 | C1b gridded ConvLSTM | validated | same schedule, same targets. **Not promotable** |
-| Log-linear ensemble | validated | beats ETAS on information gain in Türkiye only (+0.335/event, against a simulated ETAS forecast; not against the calculated one, ADR-0085); the rule needs 2 of 3 regions. **Not promoted** |
+| Log-linear ensemble | validated | beats ETAS on information gain in Türkiye only (+0.335/event, against a simulated ETAS forecast; −0.79 against the calculated one with the ensemble's own ETAS still simulated, about +0.05 with both calculated, post hoc: ADR-0085); the rule needs 2 of 3 regions. **Not promoted** |
 | Leaky ablation | validated | Leaked variants were run for two of the three models (NTPP and gridded; **none for the ensemble**). The fit leak is worth +0.31 to +2.16 nats/event. **As a fraction of apparent skill: the leakage controls removed 9 %, 63 %, 97 % and 181 % in the four cases where a leaked model had any advantage over ETAS to lose.** On Nepal the NTPP leak (+0.77 nats/event, 181 %) flips the sign of the result. `reports/CHALLENGER_EVALUATION.md` § "What fraction of the apparent skill was leakage" has the table and its sources |
 | C2 ground motion (native GSIMs) | validated | BC Hydro reproduces OpenQuake's 22,400 reference values to 5e-7 %, stddev exact; BSSA14 to 0.00067 % at tabulated periods. **These are measured, not ratcheted**: the tests assert the looser registry tolerances (0.01 % / 2 %), so a regression to 0.009 % would pass silently |
 | C2 exposure, vulnerability, loss, avoided loss | validated | the serac Trishuli corridor priced end to end; `make underwriting-check` prints USD 675.2M [361.6–996.5M] expected, retrofit avoiding USD 45.0M [32.2–54.5M] |
@@ -1011,8 +1015,9 @@ each of these belongs to a file another owner is editing:
   reads as skill.
 
   > **Note, 2026-12-27 ([ADR-0085](docs/adr/0085-simulation-noise-audit.md)).** "The one metric
-  > ever beaten here" was beaten against a simulated ETAS forecast, not against the calculated
-  > one.
+  > ever beaten here" was beaten against a simulated ETAS forecast. Against the calculated one the
+  > gain is −0.79. The ensemble's own ETAS part is still simulated there; with both sides
+  > calculated its gain is about +0.05 (post hoc, approximate).
 
   **Partly closed for the consistency tests (2026-12-24):** N and M have power figures on the 116
   windows, and they are low (median 0.11 against a doubled rate, 0.13 against b lower by 0.3).

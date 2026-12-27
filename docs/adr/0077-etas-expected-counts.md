@@ -427,7 +427,7 @@ cost. No real California issue was run because California's fit and catalogue ar
 - **`MizrahiETAS.forecast` now takes `calculated=CalculatedCounts(max_horizon_branching_ratio=…)`.** It is
   off by default, the ceiling has no default, and a non-finite count raises. With it off, a forecast is
   bit for bit what it was.
-- **Fits with 0 ≤ ω < 1 are now covered.** This ADR refused them. Four of the ten published fits for
-  Türkiye and Nepal have ω > 0.
+- **Fits with 0 ≤ ω < 1 are now covered.** This ADR refused them. Four of the audit's ten refits
+  for Türkiye and Nepal have ω > 0.
 - The simulation-noise audit is the first caller ([ADR-0085](0085-simulation-noise-audit.md)). Issuing
   still simulates.

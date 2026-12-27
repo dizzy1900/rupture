@@ -698,10 +698,10 @@ CONTRIBUTING Path A.
 > in windows that rebuild exactly, the pooled gains are −1.35 nats per event for the neural point
 > process, −0.79 for the ensemble and −1.08 for the gridded model. Against the published forecast,
 > on the same events, they are +0.18, +0.33 and +0.05. **One window, issued 2023-01-26, decides
-> the sign:** without it the first two are +0.49 and +0.30. The ensemble also contains a simulated
-> ETAS; with both sides calculated its gain is about +0.05 (post hoc). The published numbers stay
-> and no challenger was promoted. Nothing here shows that ETAS has skill or that a challenger is
-> refuted.
+> the sign for the first two:** without it they are +0.49 and +0.30 (post hoc). The gridded model
+> is negative either way. The ensemble also contains a simulated ETAS; with both sides calculated
+> its gain is about +0.05 (post hoc). The published numbers stay and no challenger was promoted.
+> Nothing here shows that ETAS has skill or that a challenger is refuted.
 
 **What Rupture builds.** A magnitude-marked, long-memory spatio-temporal model — summed-kernel or
 full-history attention — with a neural non-stationary background and an explicit Mc(x, t) input from
@@ -1440,7 +1440,8 @@ every time, and the roadmap is a plan to obtain more of them at greater cost.
 > **Note, 2026-12-27 ([ADR-0085](adr/0085-simulation-noise-audit.md)).** The +0.335 was also
 > measured against an ETAS forecast that had been simulated too few times. Against the calculated
 > one the pooled gain is −0.79 on the windows that rebuild exactly, and one window decides the
-> sign.
+> sign. The ensemble's own ETAS part is still simulated there; with both sides calculated its gain
+> is about +0.05 (post hoc, approximate).
 
 > **Note, 2026-12-24 (ADR-0082).**
 >
