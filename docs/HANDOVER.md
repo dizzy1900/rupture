@@ -14,8 +14,9 @@ a dated ledger, so an older paragraph in it describes the day it was written.
   Published numbers were kept, with dated notes.
 - What each other piece still needs is under "What to do next".
 - No model has been shown to beat ETAS here.
-- The significance tests stay suspended. Stage 1 of the calibration has run on synthetic catalogues,
-  and no interval method and no preference rule passed.
+- The significance tests stay suspended. Both calibration stages have run, on synthetic catalogues. No preference
+  rule passed. One cautious bound is not ruled out. The new rank tests hold for schedules fixed in advance, but they reject a
+  correct model far too often on a schedule known to hold a very large earthquake.
 
 ## Set up
 
@@ -172,7 +173,8 @@ on that exact commit. One at a time.
 **Data that cannot be recovered if it is lost.** In the main checkout, `data/catalogs/` holds the exact Türkiye and
 Nepal catalogues, and `baselines/etas/` and `baselines/etas-i/` the fits. They are not in git and have no backup.
 **Do not delete or rebuild them**: the simulation-noise audit accepts only these catalogues. The raw provider
-files they were built from are in `data/interim/kept-2026-12-27/`. None of this may be published.
+files they were built from are in `data/interim/kept-2026-12-27/`, with all 264 batch files of calibration stage 1
+(82 of them are not in git). None of this may be published.
 
 **Branches.** These branches hold rows that may not be published, or early copies of work that has since been cleaned.
 **Never push them, and never use `git push --all` or `--mirror` there:** `integrate/2026-12-local`,
