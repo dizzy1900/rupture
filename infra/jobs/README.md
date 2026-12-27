@@ -32,8 +32,8 @@ inside `run-ensemble-protocol.yaml`, which also runs the protocol that scores th
   registry of your choice (the tag is the git sha; see `docs/DEPLOYMENT.md`).
 - `command`: argv run as the container command, one token per list item (the image has no
   `ENTRYPOINT`, only a default `CMD`). Either a mounted CLI verb, starting with the token
-  `rupture`, or the module form `python -m rupture.<module> …` for a training entry point that
-  `src/rupture/cli.py` has not mounted yet. Angle-bracket tokens (`<r>`, `<from>`, `<t>`,
+  `rupture`, or the module form `python -m rupture.<module> …`, which three training manifests
+  use (see below). Angle-bracket tokens (`<r>`, `<from>`, `<t>`,
   `<path>`) are placeholders the submitter fills in.
 - `inputs` / `outputs`: repository-relative paths with the DVC remote URI they are pulled from or
   pushed to (`${RUPTURE_DVC_REMOTE_URL}/<path>`). `kind` is `dvc` (tracked by `dvc.yaml`),

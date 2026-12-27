@@ -55,7 +55,7 @@ make validate-rupture     # everything, offline: lint, mypy --strict, tests, and
 
 `make validate-rupture` runs `lint typecheck test` plus `$(VALIDATE_GATES)`. Allow about
 20 minutes, plus the first install: the CI job that runs the same checks except `validate-hazard` took
-11 to 19 minutes in eight runs on 2026-12-27. (`RELEASE_STATUS.md` records 1 min 38 s to 2 min 51 s on
+11 to 19 minutes in nine runs on 2026-12-27. (`RELEASE_STATUS.md` records 1 min 38 s to 2 min 51 s on
 an arm64 laptop, when there were ten gates and fewer tests; it has not been re-timed.) On an arm64
 machine `validate-hazard` is **skipped for a printed reason** — the pinned OpenQuake image is
 amd64-only.
@@ -131,7 +131,7 @@ thing that will decide whether your model is real.
   `rupture.models.comparators`, documented in `docs/COMPARATOR_ONE_NEURON.md` — with log distance
   in place of their stress metric. On two sequences it has been scored on the AlarmSet arm as a
   nearest-epicentre ranking, which does not depend on the fitted coefficients, and that ranking beat
-  ETAS on neither. Adding sequences, and making the harness refuse a spatial claim that
+  ETAS on neither. Adding sequences (each needs a registration and the owner's yes), and making the harness refuse a spatial claim that
   skipped it, is the weekend task that remains.
 - **Replace the Student-t interval with a block bootstrap — done, not open.** Kept for its notes,
   which say what is still open. `RELEASE_STATUS.md` records that the

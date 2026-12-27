@@ -344,7 +344,7 @@ def _check_scenario_route(
         )
         ok = False
 
-    source = SeracSlopeUnitSource(repo_root=repo_root)
+    source = SeracSlopeUnitSource.committed(repo_root)
     exposure = source.exposure(
         pga_field,
         aoi_id=chamoli.AOI_ID,
@@ -530,7 +530,7 @@ def run(repo_root: Path) -> GateResult:  # noqa: PLR0912, PLR0915
     )
 
     # ---------------------------------------------------------------- exposure + contracts
-    source = SeracSlopeUnitSource(repo_root=repo_root)
+    source = SeracSlopeUnitSource.committed(repo_root)
     inventory = source.inventory(EXPOSURE_AOI)
     shakemap = gorkha.load_shakemap(repo_root)
     points = [_representative_point(u["geometry"]) for u in inventory.units]

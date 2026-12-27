@@ -35,11 +35,11 @@ not listed in `.env.example`.
 | Variable | Required? | Purpose |
 |---|---|---|
 | `RUPTURE_DVC_REMOTE_URL` | no | DVC remote (S3 URL or local path). Used by the job manifests in `infra/jobs/`; no Python code reads it. Leave empty to use the local placeholder remote `.dvc/local-remote` configured in `.dvc/config`. Production: `dvc remote modify local url s3://<bucket>/rupture`. |
-| `AWS_PROFILE` | no | AWS named profile used by DVC for an S3 remote and by the `aws:` annotations in `infra/jobs/*.yaml`. Credentials themselves live in the AWS CLI's own store (`~/.aws/credentials`), not in `.env`. |
+| `AWS_PROFILE` | no | AWS named profile used by DVC for an S3 remote (export it: `dvc` does not read `.env`) and by the `aws:` annotations in `infra/jobs/*.yaml`. Credentials themselves live in the AWS CLI's own store (`~/.aws/credentials`), not in `.env`. |
 | `AWS_REGION` | no | Region for the S3 remote and job manifests. |
 | `RUPTURE_CONTACT_EMAIL` | no | Contact e-mail placed in the `User-Agent` header of FDSN/ComCat requests. Polite identification requested by the services; it is not authentication and grants nothing. |
 | `RUPTURE_ISC_GEM_CSV` | no | Path to a manually downloaded ISC-GEM catalogue CSV. The ISC-GEM download page is form-gated, so the adapter reads a local file rather than fetching; see `docs/DATA_SOURCES.md` and ADR-0005. |
-| `RUPTURE_OPENQUAKE_IMAGE` | no | Override for the OpenQuake engine Docker image. Default is the pinned tag in the adapter (`openquake/engine:3.26.2`, ADR-0011). Use only to test an upgrade; the pin changes via ADR. |
+| `RUPTURE_OPENQUAKE_IMAGE` | no | Override for the OpenQuake engine Docker image. Default is the pinned tag in the adapter (`openquake/engine:3.26.2`, ADR-0011). Use only to test an upgrade; the pin changes via ADR. `validate-hazard` runs, and prints, the image named here. |
 
 ## DVC remote credentials
 
@@ -48,7 +48,7 @@ To use S3:
 
 ```bash
 dvc remote modify local url s3://<bucket>/rupture
-export AWS_PROFILE=<profile>   # or set it in .env
+export AWS_PROFILE=<profile>
 dvc push
 ```
 

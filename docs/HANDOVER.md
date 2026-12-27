@@ -69,24 +69,29 @@ None of these is started.
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
 1. **Best first task: the two open engineering gates of the recorded-event score (23).** Track T5 can fit nothing
-   until its score is fast enough and checked. S1(f) asks for one pass over SCEDC_20's rows before the cut in under
-   120 s and 8 GB. Today the smaller ComCat_25 takes 277 s. S1(c) checks the shortcut for distant events that such
-   a speed-up would need, and that shortcut does not exist yet. Start with
-   [ADR-0078](adr/0078-recorded-event-log-score.md) § Cost and its gate table, then
-   `src/rupture/scoring/recorded_event/`. The rows come from
-   `rupture catalog fetch-earthquakenpp SCEDC_20`: never commit them. Read only the years before the cut, and
-   compare no models.
+   until its score is fast enough and checked.
+   - S1(f) asks for one pass over SCEDC_20 in under 120 s and 8 GB, with the cost per retained pair written down.
+     Today the smaller ComCat_25 takes 277 s.
+   - S1(c) checks the shortcut for distant events that such a speed-up would need. That shortcut does not exist yet.
+   - Start with [ADR-0078](adr/0078-recorded-event-log-score.md) § Cost and its gate table, then
+     `src/rupture/scoring/recorded_event/`. Get the rows with `rupture catalog fetch-earthquakenpp SCEDC_20` and
+     never commit them.
+   - **Read them only through `rupture.pipelines.recorded_event_data.load_before_cut`, which stops at 1998-01-01.**
+     The years 1998 to 2006 are the validation period, read once and later. The design words this gate for rows before
+     2007; running it on those needs an ADR of its own, so report the timing as "before 1998". Compare no models.
 2. **A second version of the repaired baselines (26)**, on paper: its own name, and a declaration before its first
    real run ([ADR-0084](adr/0084-era-aligned-baseline-recipe.md) says what was wrong with the first).
-3. **The smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md)**.
+3. **The smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**: the test that refuses bad
+   metrics, a written null result, the rebuttal ledger, building the Docker image. Adding sequences to the one-neuron
+   comparator, scheduling snapshots and registering with CSEP need the owner's yes.
 
 **Needs the owner's yes first:**
 
 4. **Best experiment on real data: ETAS-I against ETAS**, and the vintage replays after a mainshock. Drafts are in
    [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md). The
    calculated counts they waited for are connected (30), so what is left is to fill in the open fields and register.
-   The ETAS-I drafts still name a bootstrap interval that is suspended; replace it before registering. They need the
-   private catalogues. The draft script there must not be used as it is.
+   All five drafts still name a bootstrap interval that is suspended; replace it before registering. The ETAS-I ones
+   need the private catalogues, and the draft script there must not be used as it is.
 5. **Issue forecasts from the calculated count** (item 1 of the owner's list).
 6. **Connect the batched simulator (25) to a forecast**, once its magnitude tail is settled (item 11).
 
@@ -105,7 +110,8 @@ on that exact commit. One at a time.
 - **Merge commits only.** Never squash, rebase or force-push. Registrations and tests rely on commit
   ids and their order (ADR-0056).
 - **Never edit a registration or a frozen file** after it is committed. Write a new dated one.
-- **No California earthquake from 2007-01-01 on** may be read for T5 before its one registered test.
+- **No California earthquake from 2007-01-01 on** may be read for T5 before its one registered test. Nothing
+  from 1998-01-01 on may be read before that without a new ADR (ADR-0078 decision 6).
 - **Rows without a clear sharing grant stay out of git, history included.** That covers regional
   network records in ComCat (ids starting `ci`, `nc`, `nn`, `uu`, `uw`, `ak`), all EarthquakeNPP files but
   WHITE, and bulk ISC rows. Counts, fitted values and scores from them may be published (ADR-0075 item

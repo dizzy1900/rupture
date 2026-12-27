@@ -184,7 +184,7 @@ def run(  # noqa: PLR0917 - typer needs each option as a parameter
 def validate(
     root: Annotated[Path, typer.Option(help="Repository root.")] = REPO_ROOT,
 ) -> None:
-    """Run the ``risk`` gate (what ``make validate-risk`` calls until the gate is registered)."""
+    """Run the ``risk`` gate (same as ``rupture validate risk``)."""
     from rupture.validation import risk as gate  # noqa: PLC0415 - avoids a CLI import cycle
 
     result = gate.run(root)

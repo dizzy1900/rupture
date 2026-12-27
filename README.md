@@ -172,7 +172,7 @@ The evidence, in numbers:
   build if a registered gate has no step.
   `make validate-rupture` completed offline in 1 min 38 s to 2 min 51 s on an arm64 laptop when
   there were ten gates (not re-timed since; the CI job with the twelve offline gates took 11 to 19
-  minutes in eight runs on 2026-12-27), with `validate-hazard` skipped for a printed reason
+  minutes in nine runs on 2026-12-27), with `validate-hazard` skipped for a printed reason
   (the pinned OpenQuake image is amd64-only). A skip without a printed reason is a bug, not a pass.
 
 > **Note, 2026-12-24 (ADR-0082).** How to read the list above.

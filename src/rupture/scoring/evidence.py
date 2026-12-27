@@ -49,7 +49,8 @@ STANDING = (
     "SUSPENDED (ADR-0082): every interval, verdict, 'significant' and detectable effect below is "
     "kept as a record and not relied on. The gains are against an ETAS forecast simulated too few "
     "times; against the calculated one the Türkiye gains are negative on the windows that rebuild "
-    "exactly (ADR-0085)."
+    "exactly (ADR-0085; the ensemble's own ETAS part is still simulated there, and with both "
+    "calculated its gain is about +0.05, post hoc)."
 )
 
 

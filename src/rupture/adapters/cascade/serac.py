@@ -157,6 +157,13 @@ class SeracSlopeUnitSource:
         self.repo_root = repo_root or Path.cwd()
         self.source_id = "serac-slope-unit-v0"
 
+    @classmethod
+    def committed(cls, repo_root: Path) -> SeracSlopeUnitSource:
+        """Only the committed fixture, whatever ``SERAC_EXPORT_DIR`` says: what a gate must read."""
+        source = cls(repo_root=repo_root)
+        source.export_dir = None
+        return source
+
     # -- discovery ----------------------------------------------------------------------
     def _export_candidates(self, aoi_id: str) -> list[Path]:
         if self.export_dir is None:
