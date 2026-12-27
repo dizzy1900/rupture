@@ -171,7 +171,8 @@ The evidence, in numbers:
   offline job on every push, `validate-hazard` in the Docker job on `main`, and a CI step fails the
   build if a registered gate has no step.
   `make validate-rupture` completed offline in 1 min 38 s to 2 min 51 s on an arm64 laptop when
-  there were ten gates (not re-timed since), with `validate-hazard` skipped for a printed reason
+  there were ten gates (not re-timed since; the CI job with the twelve offline gates took 11 to 19
+  minutes in eight runs on 2026-12-27), with `validate-hazard` skipped for a printed reason
   (the pinned OpenQuake image is amd64-only). A skip without a printed reason is a bug, not a pass.
 
 > **Note, 2026-12-24 (ADR-0082).** How to read the list above.
@@ -264,7 +265,7 @@ no single contributor needs all of it. [CONTRIBUTING.md](CONTRIBUTING.md) has th
 full; this is the shape.
 
 **A — ML and computational research, no seismology required.** Get a green tree, redraw the
-committed figures, read the 50 lines of `src/rupture/adapters/forecasting/leakage.py`, then look at
+committed figures, read `src/rupture/adapters/forecasting/leakage.py` (under a hundred lines), then look at
 what the leaky ablation bought. The open work is more aftershock sequences for the
 one-neuron comparator (scored on two; ranking cells by distance to earlier M ≥ 6 epicentres beat
 ETAS on neither), power for the S, L and CL
@@ -316,11 +317,18 @@ src/rupture/
   geodesy/          how small a slow slip a GNSS network could have detected (docs/DETECTABILITY.md)
   models/           challenger forecast models and the ensemble
   services/         operational products (the aftershock forecast service)
+  scoring/          the alarm scorer, power, block bootstrap and calibration beds
+  preregistration/  the git-ancestry check on registrations (ADR-0056)
+  prospective/      the forecast ledger (ADR-0081, proposed; not operating)
   validation/       the make validate-* gates (thirteen, listed in validation/registry.py)
   reporting/        figures for reports/*.md, drawn only from committed evidence
   commands/         one typer sub-application per CLI noun
   cli.py            `rupture ...`
-infra/              docker/ (the deployment unit) · jobs/ (portable manifests, AWS-annotated)
+experiments/        pre-registrations and their results, one folder each; unregistered drafts in _drafts/
+tests/              unit (offline) · contract · integration (network or Docker, opt-in)
+mk/                 one Makefile fragment per gate
+infra/              docker/ (the deployment unit) · jobs/ (portable manifests, AWS-annotated) ·
+                    ledger/ (a disabled workflow for the forecast ledger)
 baselines/          ETAS and gridded fits per region (DVC-tracked); the NTPP weights (git-tracked)
 reports/            the published evidence: model cards, protocol and challenger schedules, figures
 ```

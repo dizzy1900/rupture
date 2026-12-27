@@ -39,8 +39,7 @@ under any tail, but it tests the whole law: it can reject a law whose mean is ex
 `docs/ROADMAP.md` § 10.1 has required catalogue-based, non-Poissonian tests on about 10,000
 simulated catalogues since it was written. No code for them exists. The main negative result — no
 challenger is promoted — does not lean on the current tests. Most of the confident or positive
-published statements do; `reports/inference/ANNOTATIONS.md`, on the branch
-`docs/annotate-published-claims`, lists them.
+published statements do; `reports/inference/ANNOTATIONS.md` lists them.
 
 Nothing in this record or in the design has been applied to a real score.
 
@@ -171,8 +170,8 @@ Nothing in this record or in the design has been applied to a real score.
   Their compute cost is not yet measured and the build measures it before spending it.
 - The work waited for `feat/connect-finished-components`, which rewrote the module this one
   extends and merged on 2026-12-25. It still waits for ADR-0077 and
-  ADR-0080 before any reference set is drawn. The first build stage needs neither. It has started on
-  `feat/inference-calibration`, with its calibration file frozen, before both the merge and the
+  ADR-0080 before any reference set is drawn. The first build stage needs neither. It was started
+  (it is now on `main`), with its calibration file frozen, before both the merge and the
   acceptance of this record. It accepts nothing.
 - `docs/ROADMAP.md` (Layer 1's bootstrap intervals, the T5 criterion, the 60-month scorecard) and
   `docs/EVALUATION_PROTOCOL.md` §§ 4 and 10 describe the suspended objects. Their owners revise

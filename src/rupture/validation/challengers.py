@@ -61,7 +61,7 @@ from rupture.models.promotion import (
     pass_rate_table,
     region_verdict,
 )
-from rupture.scoring.evidence import read_all, read_all_with_blocks
+from rupture.scoring.evidence import STANDING, read_all, read_all_with_blocks
 from rupture.validation.result import GateResult, GateStatus
 
 GATE = "validate-challengers"
@@ -642,6 +642,7 @@ def _power_of_the_published_results(repo_root: Path) -> tuple[list[str], list[st
         return [], [f"{GATE}: the committed challenger evidence could not be powered ({exc})"]
     if not results:
         return ["no decided challenger comparison is committed, so none can be powered"], []
+    lines.append(STANDING)
     for result in results:
         lines.append(f"power: {result.render()}")
         if result.minimum_detectable_gain <= 0.0:

@@ -9,9 +9,9 @@ prove that a filter was applied.
 reaches into its own future. An event that happened in 2018 and whose magnitude was revised in
 2026 passes :func:`assert_all_before` at a 2019 cutoff, and on the committed California fixture
 that describes 69 of the 217 events such a fit would train on.
-:func:`assert_available_before` is the second clock. It is not wired into the existing pipelines,
-because doing that silently would change every number in the ledger; it is what the ``asof`` gate
-uses to measure the exposure first.
+:func:`assert_available_before` is the second clock. No fit, issue or schedule calls it, because
+doing that silently would change every number in the ledger. The ``asof`` gate uses it to measure
+the exposure, and the vintage replay (ADR-0072) calls it on the catalogue it restores.
 """
 
 from __future__ import annotations

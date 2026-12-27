@@ -31,7 +31,7 @@ far enough for an engineer and a seismologist to start work and to know when to 
 | S2(a) positive control | proposed ADR-0078, on `main` | **not met** on SYNTHETIC catalogues at true parameters: E1 scores below E0 (§ 13 item 11). Untested on fitted models, which is how the gate is stated. On these catalogues the half it asks for is out of reach of any forecaster restricted to recorded events: at most 34 % [31 %, 37 %] at true parameters, an average over 60 catalogues, 3 of which exceed one half |
 | Deterministic expected counts (§ 7.4) | proposed ADR-0077, on `main` | built for ETAS and ETAS-I; only the audit of ADR-0085 calls it |
 | Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude; only that audit's later check calls it |
-| Completeness field Mc(x, t) | proposed ADR-0074, on `main` | estimated from data after the cut, so not usable here (§ 16.3) |
+| Completeness field Mc(x, t) | accepted ADR-0074, on `main` | estimated from data after the cut, so not usable here (§ 16.3) |
 | E2, C1, C2, C3, P, RP-ETAS-I | — | not built |
 
 ## 0. The decision in one page
@@ -1457,8 +1457,9 @@ conflict is stated here until the owner settles it.
    (§ 5.2). Proposed ADR-0078 defines it, builds it and states the plug-in's measured bias; it
    awaits acceptance.
 2. **A capped source weight, and `α ≥ β` permitted under it** (§ 4.3). Proposed ADR-0073 decisions
-   3 and 4 refuse both. Draft ADR-0079 proposes the capped form of § 4.3 for the recorded-event
-   score only; its synthetic check is not written up. If `α ≥ β` is permitted and
+   3 and 4 refuse both. Proposed ADR-0079 takes the capped form of § 4.3 for the recorded-event
+   score only. Its synthetic check is written up there: the weight passes up to one unit above the
+   reference magnitude and is confirmed in no arm beyond that. If `α ≥ β` is permitted and
    a fit lands there, the uncapped package ETAS-I (E1p) cannot be scored and contrast 2 of § 8.2
    has no reference; the ADR has to say what replaces it.
 3. **Thinning simulated catalogues to recorded events for consistency tests** (§ 7.1 step 5).

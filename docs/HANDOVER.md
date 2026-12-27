@@ -1,12 +1,12 @@
-# Handover, 2026-12-26
+# Handover, 2026-12-27
 
-Work paused here on purpose, at the owner's request. Nothing is running, nothing is scheduled and no money
-is being spent.
-[RELEASE_STATUS.md](../RELEASE_STATUS.md) remains the authority on what has run.
+Start here. This page says where the project is, what to do next and what not to break. Nothing is scheduled
+and no money is being spent. [RELEASE_STATUS.md](../RELEASE_STATUS.md) is the authority on what has run; it is
+a dated ledger, so an older paragraph in it describes the day it was written.
 
 ## In one minute
 
-- `main` holds everything finished, up to pull request 31.
+- `main` holds everything finished.
 - **The simulation-noise audit is finished** ([ADR-0085](adr/0085-simulation-noise-audit.md)). The published ETAS
   forecasts averaged too few simulations, so ETAS usually scored too low. Measured against the calculated
   forecast, the challengers' Türkiye gains turn negative, and one window decides that sign for two of them. The
@@ -19,14 +19,25 @@ is being spent.
 
 ## Set up
 
-```
+```bash
 git clone https://github.com/dizzy1900/rupture && cd rupture
+```
+
+```bash
 uv sync
+```
+
+```bash
 make validate-rupture
 ```
 
-Some checks need earthquake rows this repository may not publish. They skip and name the command that
-downloads the data.
+`make help` lists the targets. The last command took 11 to 19 minutes in recent CI runs. Some checks need
+earthquake rows this repository may not publish. They skip and name the command that downloads the data.
+
+**A clone has no catalogues and no fitted ETAS models**, and `dvc pull` fails, because no shared store has been
+set up (`dvc.yaml`, top). The checks do not need them. New scoring does: build them with the `build_catalog` and
+`fit_etas` commands in `dvc.yaml`. Providers revise their records, so the result may differ from the catalogues
+that the published figures and the registrations used.
 
 ## What landed
 
@@ -53,18 +64,32 @@ downloads the data.
 
 ## What to do next
 
-None of these is started. Most wait for a decision in the owner's list below.
+None of these is started.
 
-- **Draft registrations that waited for calculated counts** (ETAS-I against ETAS, and vintage replays after
-  a mainshock) can now move: pull request 30 connected the counts. They are in
-  [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md).
-  Registering one needs the owner's yes.
-- **Recorded-event score (23):** settle what gate S2(a) should ask, run gates S1(c) and S1(f), then fit a
-  model. Score nothing real before that.
-- **Repaired baselines (26):** design a second version of the recipe, with its own name and a declaration
-  before its first real run.
-- **Batched simulator (25):** settle its magnitude tail, then connect it to a forecast.
-- **Inference calibration (27):** stage 2, once the open design questions are answered.
+**Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
+
+1. **Best first task: the two open engineering gates of the recorded-event score (23).** Track T5 can fit nothing
+   until its score is fast enough and checked. S1(f) asks for one pass over SCEDC_20's rows before the cut in under
+   120 s and 8 GB. Today the smaller ComCat_25 takes 277 s. S1(c) checks the shortcut for distant events that such
+   a speed-up would need, and that shortcut does not exist yet. Start with
+   [ADR-0078](adr/0078-recorded-event-log-score.md) § Cost and its gate table, then
+   `src/rupture/scoring/recorded_event/`. The rows come from
+   `rupture catalog fetch-earthquakenpp SCEDC_20`: never commit them. Read only the years before the cut, and
+   compare no models.
+2. **A second version of the repaired baselines (26)**, on paper: its own name, and a declaration before its first
+   real run ([ADR-0084](adr/0084-era-aligned-baseline-recipe.md) says what was wrong with the first).
+3. **The smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md)**.
+
+**Needs the owner's yes first:**
+
+4. **Best experiment on real data: ETAS-I against ETAS**, and the vintage replays after a mainshock. Drafts are in
+   [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md). The
+   calculated counts they waited for are connected (30), so what is left is to fill in the open fields and register.
+   The ETAS-I drafts still name a bootstrap interval that is suspended; replace it before registering. They need the
+   private catalogues. The draft script there must not be used as it is.
+5. **Issue forecasts from the calculated count** (item 1 of the owner's list).
+6. **Connect the batched simulator (25) to a forecast**, once its magnitude tail is settled (item 11).
+
 - **The forecast ledger (22) is off on purpose. Do not switch it on.** A launch would need the owner's
   agreement, somebody to run it for about three years, an independent observer with a complete listing of
   the public log, models refitted on ComCat-only history, and a live trial: no real fetch or timestamp has
@@ -111,7 +136,7 @@ on that exact commit. One at a time.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**, 0072 to 0086. Several need a seismologist, a geodesist or a
+10. **Acceptance of the proposed ADRs**, 0073 and 0075 to 0086. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it
@@ -124,14 +149,21 @@ on that exact commit. One at a time.
 
 ## Loose ends
 
-- The four rebuilt Nepal and Türkiye fits are not recorded in `dvc.lock`. Run `dvc commit` for them only
-  after confirming the fits are unchanged.
+- `dvc status` lists the Nepal and Türkiye catalogues and ETAS-I fits as changed, because code they depend on has
+  moved. `dvc.yaml` says why they are left so. Do not refit to make it quiet.
+- GitHub still allows squash and rebase merges, and `main` is not protected. Either merge type would break the
+  registrations' history (ADR-0056). Only the owner can change those settings.
 - `rupture.domain.geodesy` (a module) and `rupture.geodesy` (a package) have confusingly similar names.
 - Commits carry git's placeholder author, "Your Name". Set `user.name` before the next one.
 
 ## Only on the original machine
 
-These branches hold rows that may not be published, or early copies of work that has since been cleaned.
+**Data that cannot be recovered if it is lost.** In the main checkout, `data/catalogs/` holds the exact Türkiye and
+Nepal catalogues, and `baselines/etas/` and `baselines/etas-i/` the fits. They are not in git and have no backup.
+**Do not delete or rebuild them**: the simulation-noise audit accepts only these catalogues. The raw provider
+files they were built from are in `data/interim/kept-2026-12-27/`. None of this may be published.
+
+**Branches.** These branches hold rows that may not be published, or early copies of work that has since been cleaned.
 **Never push them, and never use `git push --all` or `--mirror` there:** `integrate/2026-12-local`,
 `feat/completeness-field-estimator`, `feat/dense-catalogue-benchmark`, `feat/comcat-vintage`,
 `feat/recorded-event-scoring`, `feat/gnss-precursor-protocol`, `feat/slow-slip-feasibility`, everything under

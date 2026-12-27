@@ -18,7 +18,9 @@ numbers rather than a new experiment.
 **The assumption travels with the number.** The intervals in those files assume independent
 events, which a clustered catalogue violates; RELEASE_STATUS says so about the intervals and it is
 equally true of everything derived from them. The real detectable effect is larger than the
-figures here. A block bootstrap would fix both at once and is not built.
+figures here. ADR-0065 added a block bootstrap over scored windows; whether any of these intervals
+holds its level is not established, and all of them are suspended (ADR-0082). Print
+:data:`STANDING` with them.
 """
 
 from __future__ import annotations
@@ -41,6 +43,14 @@ from rupture.scoring.power import minimum_detectable_information_gain
 
 EVIDENCE_VERSION = "1.0.0"
 DEFAULT_INTERVAL_LEVEL = 0.95
+
+#: Printed above every figure from this module: what the project no longer relies on in them.
+STANDING = (
+    "SUSPENDED (ADR-0082): every interval, verdict, 'significant' and detectable effect below is "
+    "kept as a record and not relied on. The gains are against an ETAS forecast simulated too few "
+    "times; against the calculated one the Türkiye gains are negative on the windows that rebuild "
+    "exactly (ADR-0085)."
+)
 
 
 @dataclass(frozen=True, slots=True)

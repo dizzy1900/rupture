@@ -99,14 +99,12 @@ run. Those files belong to other slices; see `docs/DEPLOYMENT.md`.
 
 `test_status_matches_whether_the_entry_point_exists` resolves each `rupture …` command against the
 typer application and each `python -m` command against the module path, and fails if the status
-disagrees. So the day someone adds `rupture forecast simulate`, or mounts the challenger sub-app,
+disagrees. So the day someone adds `rupture forecast simulate`,
 the suite says the manifests need updating rather than letting them drift.
 
-**Why two manifests use the module form.** `src/rupture/cli.py` does not mount
-`rupture.commands.challenger` (`app.add_typer(challenger.app, name="challenger")` is the one line
-missing; see the note at the top of that module), and the ensemble protocol runner is an argparse
-`main()` with no verb at all. Both are runnable today as written. The module form is a statement
-that the verb is missing, not a substitute for adding it.
+**Some manifests use the module form (`python -m ...`).** They were written before the verbs existed.
+`rupture challenger ntpp ...` and `rupture challenger protocol run` now run the same code, and both
+forms work.
 
 ## Translating to a platform
 

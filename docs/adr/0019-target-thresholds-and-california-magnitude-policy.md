@@ -1,6 +1,6 @@
 # ADR-0019: Target thresholds follow the published Mc; California magnitude policy
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-09-04)
 - **Date:** 2026-09-03 (UTC)
 
 ## Context

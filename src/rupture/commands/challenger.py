@@ -2,19 +2,11 @@
 
 Every verb here produces expected counts per cell and
 magnitude bin, on the same grid and bins as the ETAS baseline, scored under
-``docs/EVALUATION_PROTOCOL.md``.
+``docs/EVALUATION_PROTOCOL.md``. ``python -m rupture.commands.challenger`` runs the same verbs.
 
 This module is **append-only across agents**: each challenger owns its own ``typer`` sub-app and
 registers it below. ``ntpp`` (this file's owner) is registered first; a second challenger adds its
 own ``app.add_typer(...)`` line and its own module, and touches nothing else here.
-
-Wiring note for the architect: ``src/rupture/cli.py`` is not this agent's file, so the line
-
-    from rupture.commands import challenger
-    app.add_typer(challenger.app, name="challenger")
-
-still has to be added there. Until it is, the sub-app runs as
-``uv run python -m rupture.commands.challenger ntpp ...``.
 
 The order of the verbs is the order they must be run in, and each refuses to skip a step:
 

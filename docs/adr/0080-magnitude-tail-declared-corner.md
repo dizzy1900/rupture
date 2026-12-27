@@ -167,7 +167,7 @@ plain-ETAS objective takes no β.
 
 ## What the rule does to the stored fits
 
-Arithmetic only, on the rebuilt baselines (branch `feat/etas-i-baseline`, snapshots `f0b0865d9603` and
+Arithmetic only, on the rebuilt baselines (`baselines/etas/`, not in git; snapshots `f0b0865d9603` and
 `bcd6f66f8bb3`, cutoff 2022-01-01). No California fit is stored, so California has a law and no row.
 
 The branching ratio is a kernel constant times `E[exp(α (M − m0))]`, with α = a − ρ γ. Relative to the

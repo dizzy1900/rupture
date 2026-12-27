@@ -1,6 +1,6 @@
 # ADR-0009 — ETAS baseline is the `etas` package (Mizrahi et al.) at a pinned commit
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-09-04)
 - **Date:** 2026-09-03
 
 ## Context

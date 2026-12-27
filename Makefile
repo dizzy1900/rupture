@@ -12,7 +12,7 @@ PYTEST_ARGS ?= -n auto
         validate-rupture promote underwriting-check schema-export schema-check clean
 
 help: ## list targets
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-22s %s\n", $$1, $$2}'
+	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-22s %s\n", $$1, $$2}'
 
 setup: ## install the locked environment (dev group included)
 	$(UV) sync
@@ -69,7 +69,7 @@ promote: ## refuse unless every gate is green AND a human approver is named
 	@$(MAKE) --no-print-directory validate-rupture || { echo "promote: REFUSED (validate-rupture not green)"; exit 1; }
 	$(RUN) rupture promote --approved-by "$(PROMOTE_APPROVED_BY)"
 
-underwriting-check: ## AvoidedLossRequest round-trip; exits non-zero: not implemented (Prompt 2)
+underwriting-check: ## price the serac Nepal corridor and print loss and avoided loss, each with an interval
 	$(RUN) rupture underwriting-check
 
 clean: ## remove caches (never tracked files: reports/ holds committed model cards and evidence)

@@ -1,10 +1,5 @@
 """``rupture risk`` — price a portfolio against a scenario and report what an intervention avoids.
 
-**Registration.** ``src/rupture/cli.py`` belongs to the architect and this sub-application is not
-wired into it yet, so until one line (``app.add_typer(risk.app, name="risk")``) is added, the same
-commands are reachable as ``uv run python -m rupture.commands.risk <command>``. ``mk/risk.mk``
-uses that form, so the gate runs today; the risk report asks the architect for the one-line change.
-
 Every figure printed here carries its interval, its provenance tier and the assumptions it rests
 on. A run that could not model part of the portfolio says which part and why.
 """

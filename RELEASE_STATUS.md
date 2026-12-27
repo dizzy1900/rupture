@@ -82,7 +82,7 @@ hypothesis sum type and a scorer registry. **None of it exists.** Checked agains
 | `Scorer` registry with mandatory baselines, power and minimum detectable effect | **partly, 2026-09-10.** `rupture.scoring.registry` exists, keyed by arm, and refuses an unregistered arm by name. One arm of five is registered. Exact power and minimum detectable gain are computed for every alarm score; **the pyCSEP N/M/S/L/CL path is not in the registry.** Power for the published N- and M-tests is reported separately (2026-12-24, `reports/protocol/consistency-power.md`); S, L and CL have none |
 | Alarm scoring (Molchan, area skill score, probability gain against a clustering-aware reference) | **yes, 2026-09-10** (ADR-0063). `rupture.scoring.molchan` / `.alarm` / `.schedule` / `.power`, gated by `validate-alarm`, 83 unit tests. Not upstreamed to pyCSEP |
 | ETAS-I as a fitted baseline | **fits and issues, not scored, 2026-12-24** (ADR-0066, ADR-0073 proposed). It has its own `baselines/etas-i/` layout, CLI choice and DVC stage. It has no log-likelihood, its fitted parameters are not validated, and it has not been compared with plain ETAS. Its `Mc(t)` is declared from outside; it is not Mizrahi et al.'s (2021) detection model |
-| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path, and the catalogue the experiment is scored on, as strong or weak (or the experiment as unverified, when that catalogue is not in git), and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold, alarm fraction, model, issue time or reference model is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. The catalogue, simulation count and seed are read from the registration, and an existing `result.json` is never overwritten. **Not covered:** the alarm's model id is its own label, so an alarm built from the targets and labelled with the registered model would be scored; test data edited after registration does not fail the registration; the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration. The vintage replays (`rupture evaluate replay`) do, through the same check, and the gate holds `reports/replay/` to it. **Eight experiments are registered, all weak:** two one-neuron (scored, both null) and six vintage replays (two scored and inconclusive, four withdrawn unscored) |
+| Pre-registration enforced by `git merge-base --is-ancestor` (ADR-0056) | **the gate, yes, 2026-09-27; the scoring link for experiments, yes, 2026-12-24.** `make validate-prereg` (`src/rupture/validation/prereg.py`, `rupture.preregistration`) validates every `experiments/<id>/preregistration.yaml` against the ADR-0056 schema, requires exactly one add-commit, fails an in-place amendment, classifies each declared test-data path, and the catalogue the experiment is scored on, as strong or weak (or the experiment as unverified, when that catalogue is not in git), and **fails** rather than skips on a shallow clone; CI now checks out with `fetch-depth: 0` so it can run. The gate now also refuses an uncommitted edit to a registration, and an `experiments/<id>/result.json` that does not name the registration beside it. `rupture.pipelines.experiment` runs the same check before it scores and refuses an alarm whose region, horizon, magnitude threshold, alarm fraction, model, issue time or reference model is not the registered one; `rupture alarm score` and `rupture alarm one-neuron` go through it. The catalogue, simulation count and seed are read from the registration, and an existing `result.json` is never overwritten. **Not covered:** the alarm's model id is its own label, so an alarm built from the targets and labelled with the registered model would be scored; test data edited after registration does not fail the registration; the scorers in `rupture.scoring` can still be called directly (`validate-alarm` does, to check machinery), and the rate-forecast schedules and challenger runs do not require a registration. The vintage replays (`rupture evaluate replay`) and the simulation-noise audit (`rupture evaluate simulation-noise`) do, through the same check, and the gate holds `reports/replay/` to it. **Ten experiments are registered, all weak:** two one-neuron (scored, both null), six vintage replays (two scored and inconclusive, four withdrawn unscored) and two simulation-noise audits (both run, ADR-0085) |
 | floatCSEP containerisation / registration in a live CSEP experiment | no |
 | The `asof`, `prereg` and evidence/licence gates named in ADRs 0054, 0056, 0058 and 0062 | **`asof` and `prereg` yes; evidence/licence no.** `validate-asof` (ADR-0064) and `validate-prereg` (ADR-0056) each have a module, an `mk/<name>.mk`, a CI step and an entry in `covered`. The evidence-status and licence gates of ADRs 0058 and 0062 have none of those |
 
@@ -272,7 +272,8 @@ rule, not this fixture's results.
 - **100 % target exposure is partly an artefact of fetch date** — a 2026 fetch of 2019 events,
   and ComCat re-touches records for reasons unrelated to magnitude. It bounds what is *provable*,
   not what *changed*.
-- **`assert_available_before` is not wired into any pipeline.** Turning it on would move every
+- **`assert_available_before` is not wired into any pipeline.** (Since 2026-12-24 the vintage replay
+  calls it on the catalogue it restores; no fit, issue or schedule does.) Turning it on would move every
   number in the ledger in a single commit with cause and effect entangled. Measure, decide,
   enforce — in that order, and only the first is done.
 - **There is no vintaged store and `ObservationSource` has no adapter.** (Since then three
@@ -335,7 +336,9 @@ any result. All six files stay in the tree unedited; `experiments/README.md` lis
 
 Replacements are drafted and **not registered**. They pool only windows issued after the first
 mainshock, distinguish "no effect" from "could not tell", and need ETAS expected rates computed
-without simulation, which does not exist in this tree yet.
+without simulation, which does not exist in this tree yet. (Correction, 2026-12-27: it does now.
+ADR-0077 calculates them and `MizrahiETAS.forecast` takes `calculated=CalculatedCounts(...)`. The
+replacements are still not registered.)
 
 The command compares a registration's arm, region, horizon, minimum magnitude and first issue time
 with what it runs. **It does not compare the fit cutoff, the number of windows, Mc, the auxiliary
@@ -594,18 +597,11 @@ callers, not two; the dependency-graph figures were stale).
 
 ### What was tried and thrown away
 
-Four further changes were implemented in the same batch and **reverted rather than shipped**,
-because review found them unsound. Recorded because a discarded attempt is evidence too:
+One further change was implemented in the same batch and **reverted rather than shipped**,
+because review found it unsound. Recorded because a discarded attempt is evidence too. (Corrected
+2026-12-27: three more entries stood here. They named code and data that have never been in this
+repository, so they were removed.)
 
-- **A `SourceRef` de-duplication** turned `validate-ingest` — a suite `promote` requires — red on
-  the committed tree, by rewriting a data file whose bytes are hashed in the ledger. It also opened
-  a Liskov hole letting `claims_supported=[]` into a `list[SourceRef]`.
-- **Mounting the real CAP generator in the replay and stream lanes** emitted messages asserting a
-  modelled hazard forecast, a fabricated `source_refs` provenance slug, and `transects_reached = 0`
-  when no model had run. `status=Test` mitigates that; it does not excuse fabricated model output.
-- **An M3 measurability sweep** had a dead guard that let an all-zero sweep be committed as a
-  measurement, wrote partial artefacts on failure despite a docstring promising it would not, and
-  served stale results with no freshness check.
 - **A prescriptive refactor of the `models -> pipelines` edges** wrote a repair instruction into
   `pyproject.toml` that would have created a fresh violating edge.
 
@@ -849,6 +845,11 @@ with no maximum magnitude, so the productivity of simulated events has infinite 
 seed can move a simulated rate. **How much this affects the published schedules has not been
 measured.**
 
+> **Correction, 2026-12-27.** Both drafts are now committed, still unregistered, in
+> `experiments/_drafts/needs-expected-counts/`. The effect on the published 30-day schedules has been
+> measured (ADR-0085): on the windows that rebuild exactly, the calculated forecast scores +1.12 nats
+> per target event above the published one in Türkiye (35 windows) and +0.06 in Nepal (32 windows).
+
 **What a comparison here could show is limited in advance.** No Türkiye training event before 2022
 was recorded under a raised `Mc(t)`, so the two models should be identical until February 2023
 enters the history. That leaves at most 49 of 217 targets able to carry a difference, all from one
@@ -981,14 +982,14 @@ each of these belongs to a file another owner is editing:
   them leaves a registered gate out.
 - ~~**CLAUDE.md § CLI verbs is wrong about the challenger pipeline.**~~ **Closed 2026-12-24.** It
   said the noun was not mounted on `rupture`; it is.
-- **ADR-0057 accepts operating a prospective board and `docs/ROADMAP.md` has no track for it.**
-  The ADR is `accepted` and carries a twelve-month failure criterion; the roadmap's § 8 explains
+- **ADR-0057 proposes operating a prospective board and `docs/ROADMAP.md` has no track for it.**
+  The ADR has been `proposed` since 2026-09-05 (this entry said `accepted` until 2026-12-27) and
+  carries a twelve-month failure criterion; the roadmap's § 8 explains
   the decision and its § 13 item 11 records that nothing schedules, staffs or costs it. Until a
   track exists, ADR-0053's third falsification condition and ADR-0057's own failure criterion are
   stated against something nobody plans to switch on, so neither can fire in either direction.
-- **`mk/risk.mk` invokes `python -m rupture.validation.risk` directly**, with a comment saying the
-  gate is not registered. It is: `risk` is in `GATES` and `rupture validate risk` runs it. The
-  fragment and its comment are stale, though the gate does run.
+- ~~**`mk/risk.mk` invokes `python -m rupture.validation.risk` directly**, with a comment saying the
+  gate is not registered.~~ **Closed 2026-12-27.** The fragment runs `rupture validate risk`.
 - **The citation rules are enforced by prose, not by CI.** ADR-0058 fixes an evidence-status
   vocabulary and forbids citing a `rebutted` or `contested` work without its rebuttal in the same
   sentence; nothing checks it. A machine-readable bibliography with status tags would make that
@@ -1085,7 +1086,8 @@ The scientific gaps, unchanged by the re-aim:
   The gate's own fixture build reports Mc 4.60 / 4.50 — a smaller slice, a different estimate;
   neither is the published value. See `docs/CATALOG_BUILD.md`.
 - **ISC-GEM absent** from every build; **the DVC remote is a local placeholder**; **`log_likelihood`
-  is null** on every ETAS fit because upstream does not expose it.
+  is null** on every ETAS-I fit, with the reason stored beside it (ADR-0073). Plain ETAS fits carry one
+  since ADR-0046; no refit of California has been made since, so any stored copy of its fit is still null.
 - **`baselines/ntpp/` is committed while `baselines/etas/` and `baselines/gridded/` are not.** The
   neural weights are the only reproducible evidence for a negative result and are small; the
   asymmetry is deliberate and noted here rather than tidied away. **The gridded and ensemble

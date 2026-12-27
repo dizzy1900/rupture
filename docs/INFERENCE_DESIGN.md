@@ -923,7 +923,8 @@ new module below is a new file, and the edits to shared files are append-only an
 **Deviation, 2026-12-24.** Stage 1 was started before either condition was met.
 `feat/connect-finished-components` is not on `main`: the work is cut instead from `d0acc9e`, the
 reviewed head of that branch (GitHub pull request 11, open), with this document merged in at
-`0265de9`. ADR-0082 is still proposed and stage 1 does not accept it. If the pull request changes a
+`0265de9`. (Correction, 2026-12-27: `d0acc9e` is on `main`; pull request 11 merged on 2026-12-25.)
+ADR-0082 is still proposed and stage 1 does not accept it. If the pull request changes a
 module the calibration imports before it merges, stage 1 is run again. Stages 2 onward still wait
 as written.
 

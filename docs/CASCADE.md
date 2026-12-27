@@ -19,8 +19,7 @@ threshold basis), [ADR-0050](adr/0050-learned-ground-failure-hook.md) (the learn
 [ADR-0051](adr/0051-chamoli-ronti-scenario.md) (the Chamoli / Ronti scenario case),
 [ADR-0052](adr/0052-cascade-exposure-geoparquet.md) (CascadeExposure as GeoParquet).
 Model card: [`reports/MODEL_CARD_cascade.md`](../reports/MODEL_CARD_cascade.md)
-— tracked with `git add -f`, because `.gitignore` excludes `/reports/`; note that `make clean`
-does `rm -rf reports` and will delete it from a working tree (`git checkout reports/` restores it).
+— tracked, through the `!/reports/MODEL_CARD_*.md` line in `.gitignore`.
 
 ---
 

@@ -37,9 +37,7 @@ htmlcov/
 # ...and the vintage replays (ADR-0072), for the same reason.
 !/reports/replay/
 # ...and the model cards, which are documentation rather than generated output.
-# NOTE for the architect: `make clean` does `rm -rf reports`, which deletes these tracked
-# files. The hazard predates the risk layer (it already applied to reports/protocol/) but
-# now costs a committed document; see docs/RISK.md.
+# `make clean` removes only ignored files under reports/, so it leaves them alone.
 !/reports/MODEL_CARD_*.md
 # ...and the regional Mc audit: evidence that cannot be rebuilt from a clone, and its report.
 !/reports/regional-mc-audit.*
