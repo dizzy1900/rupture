@@ -28,8 +28,8 @@ and at 55 windows even a correct model is not expected to earn a verdict of supp
 
 **What to do next.** Design stage 3 (§ 16): build the reference sets with the real simulator and check them. It
 needs the owner's answer to § 19, item 1 (what doubled clustering means for a full ETAS law), and ADR-0077 and ADR-0080
-accepted. Two results of stage 2 shape it. A quiet 55-window schedule cannot show which of two totals is
-better from window counts alone, so no such method is to be proposed for one. And a rejection on a
+accepted. Two results of stage 2 shape it. On a quiet 55-window schedule window counts
+alone cannot reliably show a factor of two between totals, so no such method is to be proposed for one. And a rejection on a
 schedule known to hold a very large earthquake is not evidence at its nominal rate.
 
 Each stage is judged by its own frozen file, `experiments/_inference-calibration/2026-12-24-stage-1.yaml` and
@@ -340,8 +340,9 @@ support within reach: in stage 1 (SYNTHETIC, `J₀`) a true law had power 0.13 t
 yield and 0.07 to 0.27 against `half_clustered` at 55 windows, 0.20 to 0.57 and 0.12 to 0.57 at 110, and
 0.8 is needed against both. Those figures are for means of 0.9 and 6 events a window; 30 was not run.
 Hence the rule above. **110 windows are not enough either, even at 30 events a window** (stage 2, row GATE-110,
-SYNTHETIC): against `half_clustered` the power is 0.73 at the Türkiye exponents and 0.26 at the Nepal ones, and
-the true law earned the verdict in none of 2 000 schedules at either. Longer schedules cannot be tested yet: `scoring/rank.py`
+SYNTHETIC). The true law earned the verdict in none of 2 000 schedules at either exponent set. Against
+`half_clustered` the power is 0.73 (Türkiye) and 0.26 (Nepal). Against doubled clustering, the owner's choice, it is
+0.84 and 0.63, so that alternative alone would let Türkiye through and not Nepal. Longer schedules cannot be tested yet: `scoring/rank.py`
 overflows, with an error, from about 130 windows at their `J₀` (by arithmetic).
 
 **Magnitude and space.** Secondary, reported per window and pooled by the location statistic
@@ -399,7 +400,8 @@ standard error *smaller*. Six pairs are examples, not a proof. That is where it 
 varies, on the concentrated bed, it missed in up to 4.84 % of schedules against a limit of 3.1 %.
 
 `INT-BET` missed in at most 0.28 % of schedules and is called *conservative*. On quiet, concentrated and Bed T
-schedules it would show a factor of two in only 5 to 21 % of cases, so there it is *uninformative*.
+schedules it would show a factor of two in only 5 to 21 % of cases, so there it is *uninformative*. Read as a
+bound on `θ` it was wrong in up to 32 % of schedules when the baseline was too high in busy windows.
 
 A bound that holds its level is printed with its lowest and highest measured miss rate and an upper
 bound for its worst cell. It is called *conservative* only if every judged cell is clearly below nominal,
@@ -410,7 +412,8 @@ Stage 2 first asks whether the task is possible (row `CEIL-I`): how often the be
 told both laws exactly, could show from window counts alone that the better forecast is better. Where that
 row does not close the question, it is no evidence that a valid method exists. **On the quiet bed it closed
 it**, at both exponent sets and in both directions: 38 to 62 % at best, where 80 % was asked, with the clustering
-known exactly. So no later file proposes a method that reads window counts alone for such schedules.
+known exactly. So no later file proposes a method that reads window counts alone, for forecasts that differ
+in total on such schedules. An error of about 3.2 times too high is not excluded.
 
 ### 5.2 The score-difference rank test
 
@@ -1200,7 +1203,7 @@ the record of what stage 1 was judged by; the decision follows it.
 7. **The reference distribution of the seed-free statistics under real sequential dependence.**
    Measured on Bed T, where every component held its level over schedules fixed in advance (stage 2, row
    `RANK-T`). On schedules that hold a very large earthquake a true law is rejected far more often than
-   nominal (row `DOM-T`): 23 % for the total. The real simulator is still to be checked (design stage 3).
+   nominal (row `DOM-T`, Türkiye exponents): 23 % for the total against 5 %. The real simulator is still to be checked (design stage 3).
 8. **A shape dimension for the comparison.** Everything in § 5.4 is about totals. A challenger
    whose advantage is spatial has no calibrated comparison beyond the test of B's law.
 9. **Compute.** The cost of `J₀` and of an extension on real histories is unmeasured. Stage 2 took

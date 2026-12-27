@@ -194,8 +194,8 @@ Nothing in this record or in the design has been applied to a real score.
   (it is now on `main`), with its calibration file frozen, before both the merge and the
   acceptance of this record. It accepts nothing.
 - Stage 2 (`experiments/_inference-calibration/2026-12-26-stage-2.yaml`) finished on 2026-12-27. The rank tests of
-  decision 1 held their level on dependent windows. They reject a true law far more often than nominal on schedules
-  that hold a very large earthquake. Support is not available at 110 windows, even at 30 events a window.
+  decision 1 held their level on dependent windows. At the Türkiye exponents they reject a true law far more
+  often than nominal on schedules that hold a very large earthquake. Support is not available at 110 windows, even at 30 events a window.
   It is SYNTHETIC and adopts nothing. No row in it measures what fitting a model does to these tests.
 - `docs/ROADMAP.md` (Layer 1's bootstrap intervals, the T5 criterion, the 60-month scorecard) and
   `docs/EVALUATION_PROTOCOL.md` §§ 4 and 10 describe the suspended objects. Their owners revise

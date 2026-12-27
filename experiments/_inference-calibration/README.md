@@ -11,12 +11,13 @@ depend on the ones before them. [RELEASE_STATUS](../../RELEASE_STATUS.md) § Inf
 what it does and does not show. Nothing is adopted by it, and it does not re-mark stage 1.
 
 `stage-2-chunks.tar.gz` holds the counts of every batch. A result is written once, so to rebuild it use the
-commit just before it was added:
+commit just before it was added, and keep the counts outside any repository:
 
     git worktree add ../stage-2-check 3680079 && cd ../stage-2-check && uv sync
-    mkdir -p data/interim
-    git show f932b8c:experiments/_inference-calibration/stage-2-chunks.tar.gz | tar -xz -C data/interim
-    uv run python -m rupture.pipelines.inference_stage2 assemble --chunks data/interim/stage-2-chunks
+    git show f932b8c:experiments/_inference-calibration/stage-2-chunks.tar.gz | tar -xz -C ..
+    uv run python -m rupture.pipelines.inference_stage2 assemble --chunks ../stage-2-chunks
+    git show f932b8c:experiments/_inference-calibration/2026-12-26-stage-2.result.json | \
+      diff - experiments/_inference-calibration/2026-12-26-stage-2.result.json
 
 To recompute the batches as well, run `run` with an empty folder first. It took 7.7 CPU-hours.
 
