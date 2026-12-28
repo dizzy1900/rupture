@@ -10,7 +10,8 @@ them, so a fitted curve reaches the engine by one call::
     evaluate(model, given.catalogue, law, given.steps, given.geometry, [(start, end)],
              detection=given.detection)
 
-It scores nothing and has been run on SYNTHETIC rows only.
+It scores nothing. The only real rows it has been run on are the training rows that
+:mod:`rupture.pipelines.recorded_event_timing` times, before 1998-01-01.
 """
 
 from __future__ import annotations

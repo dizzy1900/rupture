@@ -38,6 +38,7 @@ import numpy.typing as npt
 
 from rupture.adapters.catalogs.earthquakenpp import (
     DATASETS,
+    LOCAL_DIR,
     PINNED_COMMIT,
     EarthquakeNppSource,
 )
@@ -332,11 +333,13 @@ def load_before_cut(
     dataset: str,
     *,
     before: datetime = WORKFLOW_READ_END,
-    local_root: Path | None = None,
+    local_root: Path = LOCAL_DIR,
     offline_fixtures: Path | None = None,
 ) -> Catalog:
     """One Californian dataset, strictly before ``before``, inside its polygon, with ``mw`` set.
 
+    Reads the file ``rupture catalog fetch-earthquakenpp`` put under ``local_root`` (relative to the
+    repository root) and never the network: a missing file is an error that names that command.
     Raises for an unknown dataset, a simulated or non-Californian one, one whose file starts
     after the cut, and any ``before`` past :data:`WORKFLOW_READ_END`.
     """

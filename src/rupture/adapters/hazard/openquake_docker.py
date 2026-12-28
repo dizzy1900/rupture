@@ -38,6 +38,8 @@ from rupture.ports.hazard_engine import ClassicalPSHAJob, ScenarioGroundMotionJo
 ENGINE_ID = "openquake.engine"
 ENGINE_VERSION = "3.26.2"
 DEFAULT_IMAGE = f"openquake/engine:{ENGINE_VERSION}"
+DEFAULT_IMAGE_ARCH = "amd64"
+"""The pinned image's only architecture (ADR-0011 addendum), known without downloading it."""
 IMAGE_ENV = "RUPTURE_OPENQUAKE_IMAGE"
 DEMOS_DIR_ENV = "RUPTURE_OPENQUAKE_DEMOS_DIR"
 ALLOW_EMULATION_ENV = "RUPTURE_OPENQUAKE_ALLOW_EMULATION"
@@ -147,13 +149,16 @@ class OpenQuakeDocker:
     def _platform_ok(self) -> tuple[bool, str]:
         """Refuse an emulated run: the image is amd64-only and the demo cannot finish under QEMU.
 
-        Only decides when both architectures are known and the image is already present locally;
-        an unknown architecture never blocks, so the run proceeds and reports its own outcome.
+        Decided before anything is downloaded: when the pinned image is not here yet, its published
+        architecture is used, so an arm64 host does not fetch about 1 GB to start a run that cannot
+        finish. Another image that is absent has an unknown architecture, which never blocks.
         """
         if os.environ.get(ALLOW_EMULATION_ENV, "").strip().lower() in {"1", "true", "yes"}:
             return True, ""
         host = self._docker_arch(["version", "--format", "{{.Server.Arch}}"])
         image = self._docker_arch(["image", "inspect", "--format", "{{.Architecture}}", self.image])
+        if image is None and self.image == DEFAULT_IMAGE:
+            image = DEFAULT_IMAGE_ARCH
         if host is None or image is None or host == image:
             return True, ""
         return False, (

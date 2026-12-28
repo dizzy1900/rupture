@@ -956,7 +956,8 @@ a likelihood, and nothing in the forecasting pipeline calls it.
 - **Gate S2(a) is not met.** It asks ETAS-I to recover half of what plain ETAS loses by not seeing the missed
   events. At true parameters no forecaster on recorded events could recover more than about 34 %
   [31 %, 37 %] on average (60 catalogues). What the gate should ask is the owner's decision.
-- **Gates S1(c) and S1(f) were not run.**
+- **Gate S1(c) was not run. Gate S1(f) is not met**: timed on 2026-12-27, one exact pass over SCEDC_20 rows before 1998
+  takes 515 s of processor time against a limit of 120 s (ADR-0078 § Cost). No score was printed.
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
 - The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit

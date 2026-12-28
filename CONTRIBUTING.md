@@ -236,7 +236,8 @@ model whose null was written by the same person who wrote the model has not been
   Poisson. Nakatani's (2020) review puts every non-triggering phenomenon at probability gain
   G < 20 and mostly around 2, which is the effect size any such experiment must be powered to
   detect. A null written this way is a merged contribution whether or not code follows it.
-- **Seed the rebuttal ledger.** The closed cases should be recorded once, with their evidence
+- **Extend the rebuttal ledger.** These six are recorded, in `docs/RESEARCH_LANDSCAPE.md`; what is
+  open is the next one you can document. The closed cases should be recorded once, with their evidence
   status, so that nobody re-litigates them without new data: Corralitos ULF (a sensor
   malfunction), acceleration of moment release (a fitting artefact reproducible in synthetic
   catalogues), VAN (failed the 1996 tests), Heki-type TEC enhancement (comparable enhancements
@@ -298,8 +299,9 @@ the entire review sits.
    fragment; nobody edits the `Makefile`. This is the mechanism that lets several worktrees add
    gates without merge conflicts, and it is the pattern any new gate follows.
 4. Build the Docker image. `RELEASE_STATUS.md` says of it: "**the image has never been built or
-   run anywhere**". Building it and running `make validate-rupture` inside it closes a known gap
-   in a single afternoon.
+   run anywhere**". Build it, then run `rupture --help`, `rupture region list` and the `api` target's
+   `/health`, as [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) shows. It holds no `make`, development tools or
+   test suite, so `make validate-rupture` cannot run inside it.
 
 **First tasks.**
 
@@ -719,7 +721,8 @@ subtrees plus their own tests, docs and `mk/<name>.mk` gate file. Shared files (
 `src/rupture/commands/challenger.py` is the clearest example: each challenger registers its own
 typer sub-app and touches nothing else in the file. Merges are real merges, never `format-patch`,
 performed serially by the maintainer, and `make validate-rupture` runs after **each** merge before
-the next one starts. A `qa-reviewer` finding is fixed before the next merge.
+the next one starts (CI on `main` does this; the steps are in
+[docs/HANDOVER.md](docs/HANDOVER.md), "How work gets onto `main`"). A `qa-reviewer` finding is fixed before the next merge.
 
 **Data, credentials and money.** Ask before downloads greater than 5 GB or any paid API call.
 Credentials go in `.env`, never committed, loaded with python-dotenv; nothing is required for the

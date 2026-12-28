@@ -24,6 +24,7 @@ from rupture.pipelines import completeness_curve_run as ccr
 from rupture.pipelines import etas_pin_regression as pin
 from rupture.pipelines import recorded_event_data as red
 from rupture.pipelines import recorded_event_inputs as inputs
+from rupture.pipelines import recorded_event_timing as timing
 from tests.unit.catalogs.conftest import FIXTURES, REPO_ROOT
 from tests.unit.pipelines.conftest import N_INSIDE, ORIGIN, synthetic_lines, write_benchmark
 
@@ -71,6 +72,20 @@ def test_the_loader_checks_what_the_adapter_returned(
     monkeypatch.setattr(enpp.EarthquakeNppSource, "fetch", lambda *_: late)
     with pytest.raises(red.CalendarCutError, match="load ComCat_25"):
         red.load_before_cut("ComCat_25")
+
+
+def test_the_loader_reads_the_downloaded_file_and_never_the_network(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def no_network(*_: object) -> None:
+        pytest.fail("went to the network")
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(enpp, "_fetch_pinned", no_network)
+    with pytest.raises(enpp.EarthquakeNppError, match="fetch-earthquakenpp"):
+        red.load_before_cut("ComCat_25")
+    write_benchmark("ComCat_25", synthetic_lines(), tmp_path / enpp.LOCAL_DIR, monkeypatch)
+    assert len(red.load_before_cut("ComCat_25")) == N_INSIDE
 
 
 @pytest.mark.parametrize("name", LOADABLE)
@@ -132,10 +147,11 @@ def test_every_entry_point_refuses_one_row_at_the_cut(catalog: Catalog, instant:
             curve=CompletenessCurve(coefficients=point.coefficients(), sigma=0.25),
             window=(0.0, 1.0),
         ),
+        "time_one_pass": lambda: timing.time_one_pass(late, region, model="E1", window=(0.0, 1.0)),
     }
     guarded = {
         f.__name__
-        for module in (ccf, ccr, pin, inputs)
+        for module in (ccf, ccr, pin, inputs, timing)
         for f in vars(module).values()
         if getattr(f, "__requires_cut__", False)
     }

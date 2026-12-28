@@ -47,6 +47,37 @@ def test_available_is_true_when_info_answers(fake_docker: FakeDocker) -> None:
     assert engine.image_digest() is not None
 
 
+@pytest.mark.parametrize(
+    ("host", "image", "runs"),
+    [
+        ("arm64", DEFAULT_IMAGE, False),
+        ("amd64", DEFAULT_IMAGE, True),
+        ("arm64", "openquake/engine:nightly", True),
+    ],
+)
+def test_an_image_not_downloaded_yet_is_judged_by_its_published_architecture(
+    host: str, image: str, runs: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A fresh arm64 machine used to download about 1 GB, run for an hour and fail."""
+    monkeypatch.delenv(oqd.ALLOW_EMULATION_ENV, raising=False)
+    monkeypatch.delenv(gate.REQUIRE_ENV, raising=False)
+    calls: list[str] = []
+
+    def runner(argv: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        calls.append(argv[1])
+        if argv[1] == "image":
+            return subprocess.CompletedProcess(argv, 1, "", "Error: No such image\n")
+        return subprocess.CompletedProcess(argv, 0, f"{host}\n", "")
+
+    engine = OpenQuakeDocker(image=image, runner=runner, which=lambda _: "/usr/bin/docker")
+    ok, reason = engine.available()
+    assert ok is runs
+    assert ("emulation" in reason) is not runs
+    if not runs:
+        assert gate.run(REPO_ROOT, engine=engine).status == GateStatus.SKIPPED
+    assert not {"pull", "run"} & set(calls)
+
+
 def test_image_override_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv(oqd.IMAGE_ENV, "openquake/engine:nightly")
     assert OpenQuakeDocker().image == "openquake/engine:nightly"
