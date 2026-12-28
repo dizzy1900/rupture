@@ -150,7 +150,7 @@ class OpenQuakeDocker:
         """Refuse an emulated run: the image is amd64-only and the demo cannot finish under QEMU.
 
         Decided before anything is downloaded: when the pinned image is not here yet, its published
-        architecture is used, so an arm64 host does not fetch 3.8 GB to start a run that cannot
+        architecture is used, so an arm64 host does not fetch about 1 GB to start a run that cannot
         finish. Another image that is absent has an unknown architecture, which never blocks.
         """
         if os.environ.get(ALLOW_EMULATION_ENV, "").strip().lower() in {"1", "true", "yes"}:

@@ -56,9 +56,11 @@ def test_available_is_true_when_info_answers(fake_docker: FakeDocker) -> None:
     ],
 )
 def test_an_image_not_downloaded_yet_is_judged_by_its_published_architecture(
-    host: str, image: str, runs: bool
+    host: str, image: str, runs: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """A fresh arm64 machine used to download 3.8 GB, run for an hour and fail."""
+    """A fresh arm64 machine used to download about 1 GB, run for an hour and fail."""
+    monkeypatch.delenv(oqd.ALLOW_EMULATION_ENV, raising=False)
+    monkeypatch.delenv(gate.REQUIRE_ENV, raising=False)
     calls: list[str] = []
 
     def runner(argv: list[str], **_: object) -> subprocess.CompletedProcess[str]:
@@ -71,6 +73,8 @@ def test_an_image_not_downloaded_yet_is_judged_by_its_published_architecture(
     ok, reason = engine.available()
     assert ok is runs
     assert ("emulation" in reason) is not runs
+    if not runs:
+        assert gate.run(REPO_ROOT, engine=engine).status == GateStatus.SKIPPED
     assert not {"pull", "run"} & set(calls)
 
 

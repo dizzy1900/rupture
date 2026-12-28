@@ -44,7 +44,8 @@ ClassicalPSHAJob ──job_builder──▶ work_dir/job.ini + copied inputs
   `docker://openquake/engine@sha256:<digest>` (the local image's repo digest);
   `provenance.licence` = `AGPL-3.0 (engine); inputs per source model`; `engine_version` is what
   the CSV header's `generated_by` reports (so a fixture produced by 3.20 says 3.20).
-- `available()` → `(False, reason)` when `docker` is not on `PATH` or `docker info` fails. Every
+- `available()` → `(False, reason)` when `docker` is not on `PATH`, `docker info` fails, or the
+  image's architecture is not the host's. Every
   entry point prints that reason and does not pretend to run:
   `make validate-hazard` → `SKIPPED` (non-blocking), `rupture hazard demo|classical|check` →
   exit 3, the integration test → `pytest.skip`. With `RUPTURE_HAZARD_REQUIRE=1` (set only in the
@@ -126,8 +127,9 @@ That is an accurate report of what happened, but blaming the adapter for the hos
 is not useful, so `OpenQuakeDocker.available()` now compares the image architecture with the
 daemon's and returns `(False, reason)` when they differ. The gate then reports **SKIPPED with the
 reason printed**, exactly as it does when Docker is absent — never a silent pass. The decision is
-made only when both architectures are known and the image is already local; an unknown
-architecture never blocks a run.
+made before anything is downloaded: if the pinned image is not local yet, its published
+architecture (amd64) is used. An unknown host architecture, or another image that is not local,
+never blocks a run.
 
 What exactly is slow under emulation is now known: the engine reaches `Reading the source
 model(s) in parallel` and does not come back. Its process pool, not the hazard arithmetic, is what
