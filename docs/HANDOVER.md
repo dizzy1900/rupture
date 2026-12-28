@@ -34,6 +34,7 @@ make validate-rupture
 
 `make help` lists the targets. The last command took 11 to 19 minutes in recent CI runs. Some checks need
 earthquake rows this repository may not publish. They skip and name the command that downloads the data.
+The OpenQuake check skips where Docker is absent, and on Apple Silicon.
 
 **A clone has no catalogues and no fitted ETAS models**, and `dvc pull` fails, because no shared store has been
 set up (`dvc.yaml`, top). The checks do not need them. New scoring does: build them with the `build_catalog` and
