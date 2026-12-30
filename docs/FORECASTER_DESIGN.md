@@ -1161,7 +1161,7 @@ takes 22 s on ComCat_25's D-fit, 32 s on its D-score and 42 s on its training pe
 E0, E1 and E2 need no incomplete gamma function per pair. A filter needs one: a table look-up costs 7.6 ns more
 [repo, a micro-benchmark]; the closed form costs 438 ns, so it must be tabulated.
 
-The table takes 22 ns per pair and those costs per source [arith]. To 2007 the pairs are bounded by half the square of
+The table uses these measured passes, and 22 ns per pair plus those costs per source where none was run [arith]. To 2007 the pairs are bounded by half the square of
 the development events above, which gives 71 s and 170 s a pass. One pass over each of the six fitting periods then
 sums to 384 s, or 492 s with the look-up.
 
