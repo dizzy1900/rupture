@@ -20,6 +20,8 @@ from __future__ import annotations
 import argparse
 import cProfile
 import json
+import os
+import platform
 import pstats
 import resource
 import sys
@@ -100,6 +102,7 @@ def time_one_pass(
     parts, pair_part = (FAST_PARTS, "pair_rates") if method == "fast" else (PARTS, "_pair_pass")
     given = scoring_inputs(rows, region, law=law, curve=CURVE, window=window)
     profile = cProfile.Profile(time.process_time)
+    load_before = os.getloadavg()[0]
     wall, processor = time.perf_counter(), time.process_time()
     table = profile.runcall(
         evaluate,
@@ -142,6 +145,9 @@ def time_one_pass(
         "wall_seconds": round(wall, 2),
         "processor_seconds_by_part": {n: round(spent[n], 2) for n in parts},
         "nanoseconds_per_pair": round(1e9 * spent[pair_part] / max(pairs, 1), 2),
+        "machine": f"{platform.system()} {platform.machine()}, {os.cpu_count()} cores",
+        "load_average": [round(load_before, 1), round(os.getloadavg()[0], 1)],
+        "threads_per_library_call": os.environ.get("OMP_NUM_THREADS"),
         "peak_memory_gb": round(peak / (1e9 if sys.platform == "darwin" else 1e6), 3),
     }
 
@@ -160,6 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--benchmark", type=Path, default=LOCAL_DIR, help="where fetch-earthquakenpp put the file"
     )
+    parser.add_argument("--out", type=Path, help="write the result here as well")
     options = parser.parse_args(argv)
     spec, region = DATASETS[options.dataset], benchmark_region(options.dataset)
     start = FIT_END if options.fold == "score" else spec.training_start
@@ -169,7 +176,11 @@ def main(argv: list[str] | None = None) -> int:
     window = (rows.day_of(start), rows.day_of(end))
     result = time_one_pass(rows, region, model=options.model, window=window, method=options.method)
     result["fold"] = options.fold
-    sys.stdout.write(json.dumps(result, indent=1) + "\n")
+    result["read_before"] = end.isoformat()
+    text = json.dumps(result, indent=1) + "\n"
+    if options.out is not None:
+        options.out.write_text(text)
+    sys.stdout.write(text)
     return 0
 
 

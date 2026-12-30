@@ -45,6 +45,10 @@ def test_a_pass_is_timed_and_no_score_is_shown(
         "processor_seconds_by_part",
         "peak_memory_gb",
         "nanoseconds_per_pair",
+        "machine",
+        "load_average",
+        "threads_per_library_call",
+        "read_before",
     }
     assert shown["rows"] == N_INSIDE
     assert 0 < shown["targets"] <= N_INSIDE

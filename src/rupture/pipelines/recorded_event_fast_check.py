@@ -247,19 +247,37 @@ def _real(part: str, model: str, root: Path) -> dict[str, Any]:
     }
 
 
+def combine(paths: list[Path]) -> dict[str, Any]:
+    """One evidence file out of several. A part given twice is an error, not an overwrite."""
+    result: dict[str, Any] = {}
+    timings: list[dict[str, Any]] = []
+    for path in paths:
+        given = json.loads(path.read_text())
+        if "processor_seconds" in given:
+            timings.append(given)
+            continue
+        twice = sorted(set(given) & set(result))
+        if twice:
+            msg = f"{path}: {twice} already given"
+            raise ValueError(msg)
+        result |= given
+    return result | ({"timings": timings} if timings else {})
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="recorded_event_fast_check", description=__doc__)
     what = parser.add_mutually_exclusive_group(required=True)
     what.add_argument("--part", choices=PARTS)
-    what.add_argument("--combine", type=Path, nargs="+", help="files this command wrote")
+    what.add_argument(
+        "--combine", type=Path, nargs="+", help="files this command or the timing command wrote"
+    )
     parser.add_argument("--model", default="E1", choices=tuple(timing.MODELS))
     parser.add_argument("--benchmark", type=Path, default=LOCAL_DIR)
     parser.add_argument("--out", type=Path)
     options = parser.parse_args(argv)
     result: dict[str, Any] = {}
     if options.combine:
-        for path in options.combine:
-            result |= json.loads(path.read_text())
+        result = combine(options.combine)
     elif options.part == "leakage":
         small = dataclasses.replace(SMALL_BLOCKS, method="fast")
         result = {"leakage": leakage_check(options=small)}
@@ -273,7 +291,8 @@ def main(argv: list[str] | None = None) -> int:
     if options.out is not None:
         options.out.write_text(text)
     sys.stdout.write(text)
-    return 0 if all(v.get("passed", True) for v in result.values()) else 1
+    checks = [v for v in result.values() if isinstance(v, dict)]
+    return 0 if all(v.get("passed", True) for v in checks) else 1
 
 
 if __name__ == "__main__":

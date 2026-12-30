@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import replace
 from pathlib import Path
@@ -231,3 +232,25 @@ def test_unit_costs_are_positive_and_the_table_is_close() -> None:
     assert costs["table_nanoseconds"] > 0.0
     assert math.isfinite(costs["table_largest_error"])
     assert costs["table_largest_error"] < 1e-5
+
+
+def test_combining_keeps_every_part_and_timing_and_refuses_a_part_given_twice(
+    tmp_path: Path,
+) -> None:
+    files = []
+    for name, body in (
+        ("a", {"leakage": {"passed": True}}),
+        ("b", {"processor_seconds": 1.0, "model": "E0"}),
+        ("c", {"processor_seconds": 2.0, "model": "E0"}),
+        ("d", {"refinement-E1": {"passed": False}}),
+    ):
+        files.append(tmp_path / f"{name}.json")
+        files[-1].write_text(json.dumps(body))
+    out = tmp_path / "all.json"
+    assert check.main(["--combine", *map(str, files[:3]), "--out", str(out)]) == 0
+    whole = json.loads(out.read_text())
+    assert [t["processor_seconds"] for t in whole["timings"]] == [1.0, 2.0]
+    assert whole["leakage"] == {"passed": True}
+    assert check.main(["--combine", *map(str, files)]) == 1, "a failed part fails the whole"
+    with pytest.raises(ValueError, match="already given"):
+        check.combine([files[0], files[0]])
