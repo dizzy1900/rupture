@@ -709,6 +709,7 @@ def leakage_check(
                 CompletenessCurve(coefficients=setup.curve, sigma=setup.sigma)
             ),
             options=options,
+            slopes=slopes,
         )
         for key, value in counts.items():
             total[key] = total.get(key, 0) + value

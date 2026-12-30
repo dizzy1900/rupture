@@ -255,6 +255,16 @@ def test_the_transforms_undo_each_other() -> None:
         gradient.from_unconstrained(np.zeros(9))
 
 
+def test_omega_next_to_zero_is_zero() -> None:
+    """The normaliser's recurrence loses its digits there; the mixture's slopes notice."""
+    p, _ = gradient.from_unconstrained(check.edge_point("omega", 0.0))
+    assert p.omega == 0.0
+    gradient.omori_slopes(p, fast.omori_modes(p))
+    near = p.replaced(omega=2e-16)
+    with pytest.raises(fast.ModeError, match="derivatives are off"):
+        gradient.omori_slopes(near, fast.omori_modes(near))
+
+
 def test_what_is_not_covered_is_refused(small: SyntheticCatalogue) -> None:
     given = _given(small)
     e1 = recorded_event_etas_i(check.BASE)
@@ -287,6 +297,14 @@ def test_rows_at_or_after_t_move_no_bit_of_a_derivative_before_t(
     assert counts["compared_rates"] > 500
     for key in ("rate", "compensator", "rate_slopes", "compensator_slopes", "kernel_mass_slopes"):
         assert counts[key] == 0, f"{key}: {counts}"
+
+
+def test_the_leakage_command_compares_derivatives() -> None:
+    small = replace(checks.SMALL_BLOCKS, method="fast")
+    found = checks.leakage_check(catalogues=1, instants=2, options=small, slopes=True)
+    assert found["passed"] is True
+    assert found["models"] == ["E0", "E1"]
+    assert found["rate_slopes"] == found["kernel_mass_slopes"] == 0
 
 
 def test_the_look_ahead_check_sees_a_slope_that_looks_ahead(

@@ -93,6 +93,10 @@ SLOPES: tuple[str, ...] = (
 MU, KAPPA0, ALPHA, C, OMEGA, TAU, D, GAMMA, RHO, ETA = range(10)
 OMEGA_RANGE = (-0.9, 0.99)
 """``omega`` in a fit is a logistic function of ``x`` onto this interval."""
+OMEGA_IS_ZERO = 1e-9
+"""Closer to zero than this ``omega`` is taken as exactly 0 in a fit. For a tiny positive ``omega``
+:func:`~.kernels.omori_normaliser` divides a rounding error by it: off by 2e-8 at 1e-9 and by a
+tenth at 1e-16. At 0 it has its own branch and is right. The scores are not touched by this."""
 
 
 # --------------------------------------------------------------------------- the transforms
@@ -136,12 +140,13 @@ def from_unconstrained(x: npt.ArrayLike) -> tuple[EtasParameters, float]:
         raise ValueError(msg)
     ln10, (low, high) = math.log(10.0), OMEGA_RANGE
     rho = math.exp(v[RHO])
+    omega = low + (high - low) / (1.0 + math.exp(-v[OMEGA]))
     p = EtasParameters(
         log10_mu=float(v[MU]) / ln10,
         log10_k0=0.0,
         a=float(v[ALPHA]) + rho * float(v[GAMMA]),
         log10_c=float(v[C]) / ln10,
-        omega=low + (high - low) / (1.0 + math.exp(-v[OMEGA])),
+        omega=0.0 if abs(omega) < OMEGA_IS_ZERO else omega,
         log10_tau=float(v[TAU]) / ln10,
         log10_d=float(v[D]) / ln10,
         gamma=float(v[GAMMA]),
