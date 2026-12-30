@@ -72,10 +72,10 @@ from rupture.scoring.recorded_event.background import (
 from rupture.scoring.recorded_event.geometry import RegionGeometry, haversine_km
 from rupture.scoring.recorded_event.gradient import (
     MAP_SLOPES,
-    MU,
     SHARE,
     SIGMA,
     SLOPES,
+    TAU,
     map_to_unconstrained,
     model_at,
     score_with_slopes,
@@ -140,10 +140,13 @@ CENTRES, CENTRE_SPREAD = 12, 10.0
 MAP_BOX: tuple[tuple[float, float], ...] = (*BOX, (-12.0, 12.0), (math.log(0.1), math.log(1e4)))
 MAP_DISPLACEMENT = np.array([1.0, 0.7])
 START_SHARE, START_SIGMA = 0.5, 15.0
+RESET_TAU_DAYS = 365.0
+"""Added after two catalogues were seen and before the run (ADR-0092 § Added before the run)."""
 SHARE_BIAS, LOG_SIGMA_BIAS = 0.1, 0.25
 SUCCESS_SHARE, BIAS_LIMIT, SAME_MAXIMUM = 0.9, 4.0, 0.01
 SEED = 20261231
 
+FAST_LARGE = EngineOptions(method="fast")
 NO_ROW = -1
 """A target row that is in no map."""
 
@@ -707,6 +710,30 @@ def oracle(held: BackgroundMap, truth: BackgroundMap, geometry: RegionGeometry) 
     return {"w_b": best_share(float(at.x))[0], "ln_sigma": float(at.x)}
 
 
+def known_catalogue(
+    rng: np.random.Generator, e1: IntensityModel, place: Placement
+) -> tuple[SyntheticCatalogue, BackgroundMap]:
+    """A clustered catalogue to the cutoff, its map, and the same process on from there with its
+    background drawn from that map."""
+    setup = _setup(KNOWN_END)
+    law, geometry = setup.law, setup.geometry
+    first = simulate_recorded_event_etas_i(
+        rng, _setup(KNOWN_CUTOFF), weight_exponent=ETA, place=place
+    )
+    window = (AUXILIARY_END, KNOWN_CUTOFF)
+    given = (first.as_recorded(), law, first.steps(), geometry)
+    held = training_map(e1, *given, window, options=FAST_LARGE)
+
+    def by_map(gen: np.random.Generator, n: int) -> tuple[FloatArray, FloatArray]:
+        where = (held.lon, held.lat, held.weight)
+        return smoothed_places(gen, geometry, n, *where, sigma=TRUE_SIGMA, share=TRUE_SHARE)
+
+    cat = simulate_recorded_event_etas_i(
+        rng, setup, weight_exponent=ETA, place=by_map, history=first
+    )
+    return cat, held
+
+
 def fit_catalogue(arm: str, index: int) -> dict[str, Any]:
     """Every start on one catalogue."""
     rng = np.random.default_rng([SEED, 2, ARMS.index(arm), index])
@@ -719,21 +746,7 @@ def fit_catalogue(arm: str, index: int) -> dict[str, Any]:
     out: dict[str, Any] = {"arm": arm, "index": index}
 
     if arm == "known":
-        first = simulate_recorded_event_etas_i(
-            rng, _setup(KNOWN_CUTOFF), weight_exponent=ETA, place=place
-        )
-        window = (AUXILIARY_END, KNOWN_CUTOFF)
-        held = training_map(
-            e1, first.as_recorded(), law, first.steps(), geometry, window, options=FAST_LARGE
-        )
-
-        def by_map(gen: np.random.Generator, n: int) -> tuple[FloatArray, FloatArray]:
-            given = (held.lon, held.lat, held.weight)
-            return smoothed_places(gen, geometry, n, *given, sigma=TRUE_SIGMA, share=TRUE_SHARE)
-
-        cat = simulate_recorded_event_etas_i(
-            rng, setup, weight_exponent=ETA, place=by_map, history=first
-        )
+        cat, held = known_catalogue(rng, e1, place)
         truth = np.concatenate((truth, map_to_unconstrained(TRUE_SHARE, TRUE_SIGMA)))
         fitted = (KNOWN_CUTOFF, KNOWN_END)
         middle, reach = truth, np.concatenate((DISPLACEMENT, MAP_DISPLACEMENT))
@@ -743,7 +756,9 @@ def fit_catalogue(arm: str, index: int) -> dict[str, Any]:
         fitted = (AUXILIARY_END, FIT_END)
         before = fit(e1, truth, cat, range(len(SLOPES)), window=fitted, limits=MAP_BOX)
         out["e1"] = before
-        if before["failure"] is not None:
+        # On a clustered background E1 is the wrong model and may end on its box, with tau without
+        # limit. That is still E1's best fit, and the recipe goes on from it; it is reported.
+        if "x" not in before:
             return out | {"fits": []}
         given = (cat.as_recorded(), law, cat.steps(), geometry)
         held = training_map(model_at(e1, before["x"]), *given, fitted, options=FAST_LARGE)
@@ -763,6 +778,11 @@ def fit_catalogue(arm: str, index: int) -> dict[str, Any]:
         fit(e2, middle + shift, cat, range(middle.size), window=fitted, limits=MAP_BOX)
         for shift in shifts
     ]
+    if arm != "known" and middle[TAU] > math.log(fitted[1] - fitted[0]):
+        # E1 has no use for the taper here, and from there E2 cannot find it again.
+        again = middle + shifts[0]
+        again[TAU] = math.log(RESET_TAU_DAYS)
+        out["reset"] = fit(e2, again, cat, range(middle.size), window=fitted, limits=MAP_BOX)
     out |= {
         "rows": len(rec),
         "targets": total(e1, fitted)[1],
@@ -775,19 +795,15 @@ def fit_catalogue(arm: str, index: int) -> dict[str, Any]:
         return out | {"score_at_truth": total(model_at(e2, truth), fitted)[0]}
     if arm == "own":
         out["oracle"] = oracle(held, centres, geometry)
-    done = [f for f in fits if "x" in f]
-    if done:
-        best = max(done, key=lambda f: float(f["score"]))
-        later = (FIT_END, HELD_OUT_END)
-        plain, n = total(model_at(e1, out["e1"]["x"]), later)
-        out["held_out"] = {
-            "targets": n,
-            "gain_of_e2_over_e1": total(model_at(e2, best["x"]), later)[0] - plain,
-        }
+    later = (FIT_END, HELD_OUT_END)
+    plain, n = total(model_at(e1, out["e1"]["x"]), later)
+    out["held_out"] = {"targets": n}
+    for name, pool in (("gain", fits), ("gain_with_reset", [*fits, out.get("reset", {})])):
+        done = [f for f in pool if "score" in f]
+        if done:
+            best = max(done, key=lambda f: float(f["score"]))
+            out["held_out"][name] = total(model_at(e2, best["x"]), later)[0] - plain
     return out
-
-
-FAST_LARGE = EngineOptions(method="fast")
 
 
 def _failures(arm: str, mine: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -812,8 +828,9 @@ def _failures(arm: str, mine: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
-def _best(c: dict[str, Any]) -> dict[str, Any]:
-    done = [f for f in c["fits"] if "score" in f]
+def _best(c: dict[str, Any], *, reset: bool = False) -> dict[str, Any]:
+    pool = [*c["fits"], c["reset"]] if reset and "reset" in c else c["fits"]
+    done = [f for f in pool if "score" in f]
     return max(done, key=lambda f: float(f["score"]))
 
 
@@ -834,8 +851,65 @@ def _share_of(x: Sequence[float]) -> float:
     return 1.0 / (1.0 + math.exp(-x[SHARE]))
 
 
+def _recipe_numbers(
+    mine: Sequence[dict[str, Any]], best: Sequence[dict[str, Any]], gain_key: str
+) -> dict[str, Any]:
+    """What the design's recipe found, for the ``own`` and ``uniform`` arms."""
+    pairs = list(zip(best, mine, strict=True))
+    out: dict[str, Any] = {
+        "w_b": _spread([_share_of(b["x"]) for b in best]),
+        "ln_sigma": _spread([b["x"][SIGMA] for b in best]),
+        "gain_over_e1_in_the_fit_nats": _spread([b["score"] - c["e1"]["score"] for b, c in pairs]),
+        "gain_over_e1_held_out_per_target": _spread(
+            [c["held_out"][gain_key] / c["held_out"]["targets"] for c in mine]
+        ),
+        "error_of": {
+            name: _spread([b["x"][k] - c["truth"][k] for b, c in pairs])
+            for k, name in enumerate(SLOPES)
+        },
+    }
+    if "oracle" in mine[0]:
+        out |= {
+            "oracle_w_b": _spread([c["oracle"]["w_b"] for c in mine]),
+            "oracle_ln_sigma": _spread([c["oracle"]["ln_sigma"] for c in mine]),
+            "w_b_minus_oracle": _spread([_share_of(b["x"]) - c["oracle"]["w_b"] for b, c in pairs]),
+            "ln_sigma_minus_oracle": _spread(
+                [b["x"][SIGMA] - c["oracle"]["ln_sigma"] for b, c in pairs]
+            ),
+        }
+    return out
+
+
+def _known_numbers(
+    mine: Sequence[dict[str, Any]], best: Sequence[dict[str, Any]]
+) -> tuple[dict[str, Any], bool]:
+    error = np.asarray([b["x"] for b in best]) - np.asarray([c["truth"] for c in mine])
+    scatter = error.std(axis=0, ddof=1)
+    in_errors = error.mean(axis=0) / (scatter / math.sqrt(len(error)))
+    above = sum(b["score"] >= c["score_at_truth"] for b, c in zip(best, mine, strict=True))
+    names = (
+        *("logit_omega" if name == "omega" else name for name in SLOPES),
+        "logit_w_b",
+        "ln_sigma",
+    )
+    numbers = {
+        "best_score_at_least_the_truths": above,
+        "parameters": {
+            name: {
+                "truth": mine[0]["truth"][k],
+                "bias": float(error[:, k].mean()),
+                "scatter": float(scatter[k]),
+                "bias_in_standard_errors": float(in_errors[k]),
+            }
+            for k, name in enumerate(names)
+        },
+    }
+    return numbers, bool(above == len(mine) and np.all(np.abs(in_errors) <= BIAS_LIMIT))
+
+
 def summarise(catalogues: Sequence[dict[str, Any]]) -> dict[str, Any]:
-    """The declared marks, per arm."""
+    """The declared marks, per arm, on the declared starts. What the added start finds is beside
+    them, under ``with_reset``, and is judged by nothing."""
     out: dict[str, Any] = {"label": "SYNTHETIC"}
     for arm in ARMS:
         mine = sorted((c for c in catalogues if c["arm"] == arm), key=lambda c: int(c["index"]))
@@ -844,62 +918,48 @@ def summarise(catalogues: Sequence[dict[str, Any]]) -> dict[str, Any]:
             raise ValueError(msg)
         failures = _failures(arm, mine)
         starts = CATALOGUES * STARTS[arm]
-        fitted = [c for c in mine if any("score" in f for f in c["fits"])]
-        best = [_best(c) for c in fitted]
+        if not all(any("score" in f for f in c["fits"]) for c in mine):
+            out[arm] = {"failures": failures, "passed": False}
+            continue
+        best = [_best(c) for c in mine]
+        share = 1.0 - len(failures) / starts
         part: dict[str, Any] = {
             "starts": starts,
             "failures": failures,
-            "share_of_starts_that_succeed": 1.0 - len(failures) / starts,
+            "share_of_starts_that_succeed": share,
+            "targets": [c["targets"] for c in mine],
+            "map_events": [c["map_events"] for c in mine],
             "median_evaluations": float(
-                np.median([f["evaluations"] for c in fitted for f in c["fits"]])
+                np.median([f["evaluations"] for c in mine for f in c["fits"]])
             ),
-            "w_b": _spread([_share_of(b["x"]) for b in best]),
-            "ln_sigma": _spread([b["x"][SIGMA] for b in best]),
         }
-        enough = part["share_of_starts_that_succeed"] >= SUCCESS_SHARE and len(fitted) == CATALOGUES
         if arm == "known":
-            error = np.asarray([b["x"] for b in best]) - np.asarray([c["truth"] for c in fitted])
-            scatter = error.std(axis=0, ddof=1)
-            in_errors = error.mean(axis=0) / (scatter / math.sqrt(len(error)))
-            above = sum(
-                b["score"] >= c["score_at_truth"] for b, c in zip(best, fitted, strict=True)
-            )
-            part["best_score_at_least_the_truths"] = above
-            part["parameters"] = {
-                name: {
-                    "truth": mine[0]["truth"][k],
-                    "bias": float(error[:, k].mean()),
-                    "scatter": float(scatter[k]),
-                    "bias_in_standard_errors": float(in_errors[k]),
-                }
-                for k, name in enumerate((*SLOPES, "logit_w_b", "ln_sigma"))
-            }
-            passed = enough and above == CATALOGUES and np.all(np.abs(in_errors) <= BIAS_LIMIT)
+            numbers, passed = _known_numbers(mine, best)
+            out[arm] = part | numbers | {"passed": bool(passed and share >= SUCCESS_SHARE)}
+            continue
+        numbers = _recipe_numbers(mine, best, "gain")
+        better = [_best(c, reset=True) for c in mine]
+        part |= numbers | {
+            "e1_ended_on_the_box": sum(c["e1"]["failure"] is not None for c in mine),
+            "with_reset": _recipe_numbers(mine, better, "gain_with_reset")
+            | {
+                "catalogues_with_a_reset_start": sum("reset" in c for c in mine),
+                "catalogues_where_it_ends_higher": sum(
+                    b["score"] > a["score"] + SAME_MAXIMUM
+                    for a, b in zip(best, better, strict=True)
+                ),
+                "nats_it_adds": _spread(
+                    [b["score"] - a["score"] for a, b in zip(best, better, strict=True)]
+                ),
+            },
+        }
+        if arm == "uniform":
+            passed = numbers["gain_over_e1_in_the_fit_nats"]["smallest"] >= -SAME_MAXIMUM
         else:
-            gain = [b["score"] - c["e1"]["score"] for b, c in zip(best, fitted, strict=True)]
-            part["gain_over_e1_in_the_fit_nats"] = _spread(gain)
-            part["gain_over_e1_held_out_per_target"] = _spread(
-                [c["held_out"]["gain_of_e2_over_e1"] / c["held_out"]["targets"] for c in fitted]
-            )
-            part["change_of_ln_mu_from_e1"] = _spread(
-                [b["x"][MU] - c["e1"]["x"][MU] for b, c in zip(best, fitted, strict=True)]
-            )
-            passed = min(gain) >= -SAME_MAXIMUM if arm == "uniform" else enough
-        if arm == "own":
-            share = _spread(
-                [_share_of(b["x"]) - c["oracle"]["w_b"] for b, c in zip(best, fitted, strict=True)]
-            )
-            width = _spread(
-                [b["x"][SIGMA] - c["oracle"]["ln_sigma"] for b, c in zip(best, fitted, strict=True)]
-            )
-            part |= {
-                "oracle_w_b": _spread([c["oracle"]["w_b"] for c in fitted]),
-                "oracle_ln_sigma": _spread([c["oracle"]["ln_sigma"] for c in fitted]),
-                "w_b_minus_oracle": share,
-                "ln_sigma_minus_oracle": width,
-            }
             passed = (
-                passed and abs(share["mean"]) <= SHARE_BIAS and abs(width["mean"]) <= LOG_SIGMA_BIAS
+                share >= SUCCESS_SHARE
+                and abs(numbers["w_b_minus_oracle"]["mean"]) <= SHARE_BIAS
+                and abs(numbers["ln_sigma_minus_oracle"]["mean"]) <= LOG_SIGMA_BIAS
             )
         out[arm] = part | {"passed": bool(passed)}
     return out | {"passed": all(out[arm]["passed"] for arm in ARMS)}

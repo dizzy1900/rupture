@@ -73,3 +73,13 @@ intensity with `η` = 0.7. The clustered background is 60 % Gaussian of 10 km ab
 
 **Cost**, SCEDC_20 before 1998-01-01, E2 at declared parameters, `w_b` 0.5 and `σ` 20 km, fast: **under 120 s** of processor time and 8 GB for a pass, and
 **at most twice that pass** with all twelve derivatives. No score or derivative of real rows is printed.
+
+### Added before the run, after three trial fits
+
+Seen on `own` catalogues 0 and 100 (the second is outside the study) and `known` catalogue 0. No mark above changed.
+
+- On a clustered background E1 is the wrong model: its `τ` ran to the edge of the box, 1e8 days. That is still E1's maximum, so the recipe goes on from
+  it. How often it happens is reported.
+- E2 started from there keeps that `τ` and ends below its best score, by 11 and 4 nats. The declared starts agree with each other, so the
+  declared rule does not see it. One start more is made wherever E1's `τ` exceeds the length of the fitting window: the first declared start with `τ` set to 365 days. It
+  is reported beside the declared starts and judged by nothing.
