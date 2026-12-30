@@ -7,6 +7,7 @@ from a script that was not kept; this is its recipe, with the same declared sett
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \\
         python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20 --method fast
 
+``--gradients`` times the fast pass with every derivative of ADR-0091, and prints none of them.
 ``--method exact``, the default, times the reference; ``fast`` times the path of ADR-0088. Compare
 the two on one machine in one sitting: the exact pass has taken 196 s and 515 s on two Apple M4s.
 
@@ -48,6 +49,7 @@ from rupture.pipelines.recorded_event_data import (
     to_rows,
 )
 from rupture.pipelines.recorded_event_inputs import scoring_inputs
+from rupture.scoring.recorded_event.gradient import score_with_slopes
 from rupture.scoring.recorded_event.kernels import EtasParameters
 from rupture.scoring.recorded_event.model import (
     IntensityModel,
@@ -80,6 +82,8 @@ PARTS = ("_pair_pass", "_mass_pass", "source_kernel_mass")
 """The exact pass's functions that hold nearly all of the work, by their names in ``score.py``."""
 FAST_PARTS = ("pair_rates", "swept_rates", "swept_masses", "source_kernel_mass")
 """The fast pass's."""
+GRADIENT_PARTS = ("pair_sums", "swept_rates", "swept_masses", "_swept_slopes", "kernel_masses")
+"""Those of a pass with derivatives."""
 
 
 @requires_cut
@@ -90,8 +94,12 @@ def time_one_pass(
     model: str,
     window: tuple[float, float],
     method: Method = "exact",
+    gradients: bool = False,
 ) -> dict[str, Any]:
     """Processor and wall seconds of one pass over ``window``, split by engine function."""
+    if gradients and method != "fast":
+        msg = "derivatives are computed by the fast method only"
+        raise ValueError(msg)
     law = BinnedMagnitudeLaw.gutenberg_richter(
         beta=BETA,
         m_ref=region.target_min_magnitude,
@@ -99,22 +107,20 @@ def time_one_pass(
         m_top=M_TOP,
         first_bin_fraction=FIRST_BIN_FRACTION,
     )
+    parts: tuple[str, ...]
     parts, pair_part = (FAST_PARTS, "pair_rates") if method == "fast" else (PARTS, "_pair_pass")
+    if gradients:
+        parts, pair_part = GRADIENT_PARTS, "pair_sums"
     given = scoring_inputs(rows, region, law=law, curve=CURVE, window=window)
     profile = cProfile.Profile(time.process_time)
     load_before = os.getloadavg()[0]
     wall, processor = time.perf_counter(), time.process_time()
-    table = profile.runcall(
-        evaluate,
-        MODELS[model](PARAMETERS),
-        given.catalogue,
-        law,
-        given.steps,
-        given.geometry,
-        [window],
-        detection=given.detection,
-        options=EngineOptions(method=method),
-    )
+    scored = (MODELS[model](PARAMETERS), given.catalogue, law, given.steps, given.geometry)
+    how = EngineOptions(method=method)
+    if gradients:
+        table, _ = profile.runcall(score_with_slopes, *scored, [window], options=how)
+    else:
+        table = profile.runcall(evaluate, *scored, [window], detection=given.detection, options=how)
     processor, wall = time.process_time() - processor, time.perf_counter() - wall
     spent = {
         name: cumulative
@@ -136,6 +142,7 @@ def time_one_pass(
         "dataset": rows.dataset,
         "model": model,
         "method": method,
+        "gradients": gradients,
         "rows": len(rows),
         "sources": table.n_sources,
         "targets": table.n_targets,
@@ -157,6 +164,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dataset", required=True, choices=("ComCat_25", "SCEDC_20", "SCEDC_25"))
     parser.add_argument("--model", default="E1", choices=tuple(MODELS))
     parser.add_argument("--method", default="exact", choices=("exact", "fast"))
+    parser.add_argument("--gradients", action="store_true", help="with derivatives; fast only")
     parser.add_argument(
         "--fold",
         default="training",
@@ -174,7 +182,14 @@ def main(argv: list[str] | None = None) -> int:
     catalog = load_before_cut(options.dataset, before=end, local_root=options.benchmark)
     rows = to_rows(catalog, region, options.dataset, spec.auxiliary_start)
     window = (rows.day_of(start), rows.day_of(end))
-    result = time_one_pass(rows, region, model=options.model, window=window, method=options.method)
+    result = time_one_pass(
+        rows,
+        region,
+        model=options.model,
+        window=window,
+        method=options.method,
+        gradients=options.gradients,
+    )
     result["fold"] = options.fold
     result["read_before"] = end.isoformat()
     text = json.dumps(result, indent=1) + "\n"

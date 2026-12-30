@@ -27,7 +27,7 @@ far enough for an engineer and a seismologist to start work and to know when to 
 | S0(b) capped source weight | proposed ADR-0079, on `main` | derived, with its synthetic results |
 | S0(c) calendar-cut loader | on `main` | built; it also refuses everything from 1998-01-01, so that validation cannot be read by accident |
 | Mc(t) curve for ComCat_25 | on `main` | fitted on D-fit, checked on D-score; fails the criterion of § 4.3 as far as that can be evaluated (§ 13 item 10) |
-| S1 recorded-event score for E0 and E1 | proposed ADR-0078, on `main` | built. S1(e), SYNTHETIC: ratio half met on 4,000 catalogues (not the 200 the gate names, which gave 1.0119 ± 0.0075): 0.9978 ± 0.0017, 95 % interval [0.9944, 1.0013], tolerance 0.005; time-rescaling half met on the original 200. The fast pass of proposed ADR-0088 meets S1(b), (c) and (f) on rows before 1998 (62 to 72 s, 20 to 24 ns per pair) and S1(d) on SYNTHETIC rows. §§ 9 and 11 are re-costed from it |
+| S1 recorded-event score for E0 and E1 | proposed ADR-0078, on `main` | built. S1(e), SYNTHETIC: ratio half met on 4,000 catalogues (not the 200 the gate names, which gave 1.0119 ± 0.0075): 0.9978 ± 0.0017, 95 % interval [0.9944, 1.0013], tolerance 0.005; time-rescaling half met on the original 200. The fast pass of proposed ADR-0088 meets S1(b), (c) and (f) on rows before 1998 (62 to 72 s, 20 to 24 ns per pair) and S1(d) on SYNTHETIC rows. §§ 9 and 11 are re-costed from it. Proposed ADR-0091 adds derivatives in the nine parameters and `η` at 1.4 to 1.7 times a pass, checked on SYNTHETIC catalogues; no real row has been fitted |
 | S2(a) positive control | proposed ADR-0078, on `main` | **not met** on SYNTHETIC catalogues at true parameters: E1 scores below E0 (§ 13 item 11). Untested on fitted models, which is how the gate is stated. On these catalogues the half it asks for is out of reach of any forecaster restricted to recorded events: at most 34 % [31 %, 37 %] at true parameters, an average over 60 catalogues, 3 of which exceed one half |
 | Deterministic expected counts (§ 7.4) | proposed ADR-0077, on `main` | built for ETAS and ETAS-I; only the audit of ADR-0085 calls it |
 | Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude; only that audit's later check calls it |
@@ -1172,8 +1172,12 @@ sums to 384 s, or 492 s with the look-up.
 | RP-ETAS-I and its controls | 20 fits × (300 sequential + 100 parallel), at the mean of the 6 | 50–200 | at least 172 |
 | § 11's experiment | see § 11 | 50–100 | at least 136 |
 
-- *These count evaluations of the score, not gradients.* No gradient is built. Finite differences in nine
-  parameters need ten passes for each gradient, which would multiply the first row by up to ten.
+- *These count evaluations of the score, without derivatives.* With them a pass costs 1.43 times as much for E1 and 1.70 for E0
+  ([ADR-0091](adr/0091-recorded-event-gradients.md)) [repo: `evidence/recorded_event_gradients.json`]. At 1.43 for every parallel pass, the first
+  row becomes 46, the third at least 187 and the fourth at least 160 [arith]. The parallel passes of RP-ETAS-I hold a weight per pair, which the
+  derivatives do not cover; the ratio is assumed there. E2's `w_b` and `σ` have none either.
+- *300 passes a fit may be far too many.* On SYNTHETIC catalogues of about 1,500 targets a fit took 28 to 31 passes at the median and 39 at most.
+  Real rows are untested, so the counts above stand.
 - *The filter rows are floors.* They add the look-up to a pair and nothing for the filter's own state. No filter is
   built or timed.
 
@@ -1210,7 +1214,8 @@ sums and quantiles only — a few gigabytes.
 
 **Total.** Re-costed: at least 434 core-hours over the stages if every stage runs, plus the package fits [arith]. That is
 358 for the four rows above, 30 for simulation and 46 for the published model. If the S2 gate stops level 1: at least 50, or
-96 with the published model. Both leave out gradients. The first plan said 200–450, 15–60 and 60–110.
+96 with the published model. With derivatives at 1.43 times a parallel pass: at least 487,
+and 64 or 110. The first plan said 200–450, 15–60 and 60–110.
 
 **Paid compute.** None is proposed. Three contingencies would need the owner's approval first, and
 no figure is a quote:
@@ -1275,8 +1280,9 @@ filter: one to two engineering weeks beyond S2, and about **136 core-hours or mo
 [arith, re-costed 2026-12-30 from § 9's timed passes; it was 50–100. Part A is about 77, Part B 30 and Part C 29.
 A fit is taken as 300 passes, or 300 sequential and 100 parallel for level 1 or 2, and 130 sequential for C2 and C3
 together. Part A is 48 catalogues of 16,000 fitted events at ComCat_25's cost per source, each with E2, C2, C3 and level 1. Part B is E2, C2, C3 and five
-filter configurations on two D-fits. Part C is E2 and two filter configurations on two D-scores. Gradients and the
-filter's own state are left out]. On four performance cores that is about
+filter configurations on two D-fits. Part C is E2 and two filter configurations on two D-scores. The
+filter's own state is left out, and so are derivatives: with them at 1.43 times a parallel pass the total is about 160, of which Part A 92, Part B 33 and Part C 35
+(ADR-0091)]. On four performance cores that is about
 a day and a half if every core is kept busy, and longer where a sequential fit is the last to finish. No forecasting simulator is involved. **No event at or after 2007-01-01 is involved, and
 no event of the validation period.**
 
