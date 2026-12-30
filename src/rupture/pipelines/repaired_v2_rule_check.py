@@ -27,7 +27,7 @@ from rupture.domain.magnitude_grid import bin_index
 from rupture.pipelines.baseline_recipe import EraTest, decide_arrays, era_start
 from rupture.pipelines.repaired_baseline import run_pending, say, write_json
 from rupture.pipelines.repaired_rule_check import Bed, _published_b, _tinti, draw
-from rupture.pipelines.repaired_v2 import LOWEST_BIN, RECENT, RECENT_QUIET, EraRule
+from rupture.pipelines.repaired_v2 import LOWEST_BIN, RECENT, RECENT_QUIET, EraRule, alarms
 
 FloatArray = npt.NDArray[np.float64]
 
@@ -107,6 +107,7 @@ def run_case(case: Case, cutoff: float, seed: int, catalogues: int) -> dict[str,
     rng = np.random.default_rng([seed, CASES.index(case), int(cutoff)])
     rows: dict[str, list[list[float]]] = {name: [] for name in RULES}
     published = []
+    raised = []  # added after the marks were judged: how often version 2's two alarms are raised
     complete_after = 6.0 if case.bed.middle is not None else 0.0
     for _ in range(catalogues):
         t, m, step = one_catalogue(rng, case, cutoff)
@@ -114,6 +115,10 @@ def run_case(case: Case, cutoff: float, seed: int, catalogues: int) -> dict[str,
         published.append(_published_b(m) - case.bed.b)
         for name, test in RULES.items():
             d = decide_arrays(t, m, lambda k: cutoff - k, refuse_query_floor=False, era_test=test)
+            if name == "v1":
+                raised.append(
+                    [a is not None for a in alarms(t, bins, d.cut, lambda k: cutoff - k, d.start)]
+                )
             begins = 1976.0 if d.start is None else d.start
             kept = bins[(t >= begins) & (bins >= d.cut)]
             true_rate = case.bed.rate * 10 ** (-case.bed.b * (d.cut * 0.1 - case.bed.late))
@@ -154,6 +159,9 @@ def run_case(case: Case, cutoff: float, seed: int, catalogues: int) -> dict[str,
         "catalogues": catalogues,
         "seed": seed,
         "rules": out,
+        "alarms": dict(
+            zip(("lowest_bin", "recent_step"), np.mean(raised, axis=0).tolist(), strict=True)
+        ),
     }
 
 
