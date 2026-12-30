@@ -169,8 +169,8 @@ def compare(
 ) -> dict[str, Any]:
     """Batch means against a calculated field: the total, blocks of cells, and single cells.
 
-    Which cells are dense is decided by the right calculation's order of magnitude in the caller's
-    ``blocks`` (-1 marks a sparse cell), so the wrong calculations are judged on the same cells.
+    ``blocks`` comes from the right calculation (-1 marks a sparse cell), so the wrong ones are
+    judged on the same cells.
     """
 
     def student(values: FloatArray, want: FloatArray | float) -> FloatArray:
@@ -309,8 +309,8 @@ def laws_apart(
     return out
 
 
-def synthetic_quiet_month() -> dict[str, Any]:
-    """SYNTHETIC history, Türkiye's published parameters: a month with no recent large event."""
+def synthetic_month() -> dict[str, Any]:
+    """SYNTHETIC history, Türkiye's published parameters: 30 days after 300 invented events."""
     law = _law(4.3, 8.5, **STRIKE_SLIP)
     src = _history(law, 300, (0.5, 15_000.0), (36, 39, 36, 40))
     problem = _problem(law, src, 30.0, FIVE_SIDED)
@@ -367,7 +367,7 @@ def main() -> None:
     args = parser.parse_args()
     parts: dict[str, Callable[[], dict[str, Any]]] = {
         **{f"simulator: {n}": partial(against_simulator, n, args.scale) for n in CASES},
-        "laws: synthetic quiet month": synthetic_quiet_month,
+        "laws: synthetic month": synthetic_month,
         "laws: california fixture": partial(fixture_month, args.repo),
     }
     out: dict[str, Any] = {

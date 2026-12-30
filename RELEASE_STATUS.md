@@ -29,7 +29,11 @@ Türkiye baselines, not adopted (ADR-0084, below); calculated ETAS counts
 (ADR-0077) and a batched ETAS simulator (ADR-0083), both proposed; only the audit above
 calls the first, and only its later check calls the second; the recorded-event score, checked on synthetic catalogues only (below); and
 stage 1 of the inference calibration (below).
-The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
+The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies.
+**2026-12-30: one background law, as an opt-in** (ADR-0087, proposed). The calculated ETAS forecast can place the
+parents of background aftershocks by the same smoothed law as the background itself. It is off by default, the
+default is unchanged, and it agrees with the batched simulator on SYNTHETIC catalogues. **No forecast beyond the
+committed test fixture was made with it and nothing was scored**, so whether it forecasts better is untested. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
 each and what to do next.
 
 ## The re-aim (2026-09-04)

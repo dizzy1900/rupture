@@ -255,7 +255,10 @@ class ObservedSources:
 
 @dataclass(frozen=True)
 class SmoothedBackground:
-    """Past background events whose Gaussian mixture places new ones (not the package's call)."""
+    """Past background events whose Gaussian mixture places new ones (not the package's call).
+
+    The same law as ``etas_expected.SmoothedParents``, which says it in full (ADR-0087).
+    """
 
     latitude: FloatArray
     longitude: FloatArray
