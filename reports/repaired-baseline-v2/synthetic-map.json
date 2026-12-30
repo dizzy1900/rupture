@@ -1,0 +1,224 @@
+{
+ "beds": [
+  {
+   "catalogues": 100,
+   "floor_0.01": {
+    "mean_gain": 0.22510113130660042,
+    "share_positive": 1.0,
+    "standard_error": 0.014401036492999378,
+    "worst": 0.04183592295624053
+   },
+   "floor_0.40": {
+    "mean_gain": 0.0577873355593543,
+    "share_positive": 0.99,
+    "standard_error": 0.004028568260226535,
+    "worst": -0.00014359299996331495
+   },
+   "median_events_added": 75.5,
+   "median_targets": 214.0,
+   "process": "nepal-2015-like",
+   "seed": 20261230,
+   "variant": "fault"
+  },
+  {
+   "catalogues": 100,
+   "floor_0.01": {
+    "mean_gain": 0.06025717228154966,
+    "share_positive": 0.97,
+    "standard_error": 0.013501617175345463,
+    "worst": -0.010289461058228654
+   },
+   "floor_0.40": {
+    "mean_gain": 0.014823528805202317,
+    "share_positive": 0.83,
+    "standard_error": 0.0032737640366654252,
+    "worst": -0.011893672493774442
+   },
+   "median_events_added": 21.0,
+   "median_targets": 388.0,
+   "process": "nepal-2015-like",
+   "seed": 20261230,
+   "variant": "clean"
+  },
+  {
+   "catalogues": 100,
+   "floor_0.01": {
+    "mean_gain": 0.21655223312406194,
+    "share_positive": 1.0,
+    "standard_error": 0.011493588785742203,
+    "worst": 0.012039365563831742
+   },
+   "floor_0.40": {
+    "mean_gain": 0.025577534091081492,
+    "share_positive": 0.74,
+    "standard_error": 0.0035997905129887533,
+    "worst": -0.03570849739870783
+   },
+   "median_events_added": 70.0,
+   "median_targets": 211.0,
+   "process": "nepal-2015-like",
+   "seed": 20261230,
+   "variant": "location"
+  },
+  {
+   "catalogues": 100,
+   "floor_0.01": {
+    "mean_gain": 0.11441718316333381,
+    "share_positive": 0.98,
+    "standard_error": 0.00760860719252226,
+    "worst": -0.00990218518257769
+   },
+   "floor_0.40": {
+    "mean_gain": 0.029478938446553974,
+    "share_positive": 0.91,
+    "standard_error": 0.0025537826555348552,
+    "worst": -0.01819839240910369
+   },
+   "median_events_added": 40.0,
+   "median_targets": 223.5,
+   "process": "nepal-2015-like",
+   "seed": 20261230,
+   "variant": "coverage"
+  },
+  {
+   "catalogues": 100,
+   "floor_0.01": {
+    "mean_gain": 0.04088993315395364,
+    "share_positive": 0.61,
+    "standard_error": 0.00905784463978598,
+    "worst": -0.08522104498021599
+   },
+   "floor_0.40": {
+    "mean_gain": -0.06622193819710474,
+    "share_positive": 0.01,
+    "standard_error": 0.003155975135984275,
+    "worst": -0.14511593768990588
+   },
+   "median_events_added": 77.0,
+   "median_targets": 216.0,
+   "process": "nepal-2015-like",
+   "seed": 20261230,
+   "variant": "moved"
+  },
+  {
+   "catalogues": 100,
+   "floor_0.01": {
+    "mean_gain": 0.3309124311949569,
+    "share_positive": 0.99,
+    "standard_error": 0.02660782316110103,
+    "worst": -0.021021778077303998
+   },
+   "floor_0.40": {
+    "mean_gain": 0.08081128185763765,
+    "share_positive": 0.97,
+    "standard_error": 0.0060506877202603174,
+    "worst": -0.027465809439581292
+   },
+   "median_events_added": 92.0,
+   "median_targets": 270.0,
+   "process": "turkiye-2022-like",
+   "seed": 20261230,
+   "variant": "fault"
+  },
+  {
+   "catalogues": 100,
+   "floor_0.01": {
+    "mean_gain": 0.03027795043299891,
+    "share_positive": 0.87,
+    "standard_error": 0.003281788679128392,
+    "worst": -0.01778237787625623
+   },
+   "floor_0.40": {
+    "mean_gain": 0.008692809579779602,
+    "share_positive": 0.78,
+    "standard_error": 0.0011711473048028997,
+    "worst": -0.011502263443341446
+   },
+   "median_events_added": 16.0,
+   "median_targets": 506.0,
+   "process": "turkiye-2022-like",
+   "seed": 20261230,
+   "variant": "clean"
+  },
+  {
+   "catalogues": 100,
+   "floor_0.01": {
+    "mean_gain": 0.29842823046471717,
+    "share_positive": 0.99,
+    "standard_error": 0.01813423238784711,
+    "worst": -0.0021484023892673863
+   },
+   "floor_0.40": {
+    "mean_gain": 0.043637838056128773,
+    "share_positive": 0.84,
+    "standard_error": 0.004756743971437248,
+    "worst": -0.028148307986678025
+   },
+   "median_events_added": 82.0,
+   "median_targets": 267.0,
+   "process": "turkiye-2022-like",
+   "seed": 20261230,
+   "variant": "location"
+  },
+  {
+   "catalogues": 100,
+   "floor_0.01": {
+    "mean_gain": 0.1512424329838807,
+    "share_positive": 0.96,
+    "standard_error": 0.015822615546042026,
+    "worst": -0.008960558772469714
+   },
+   "floor_0.40": {
+    "mean_gain": 0.03526433052272824,
+    "share_positive": 0.85,
+    "standard_error": 0.00388796651005573,
+    "worst": -0.018650340101490942
+   },
+   "median_events_added": 44.5,
+   "median_targets": 275.5,
+   "process": "turkiye-2022-like",
+   "seed": 20261230,
+   "variant": "coverage"
+  },
+  {
+   "catalogues": 100,
+   "floor_0.01": {
+    "mean_gain": 0.08596409594023698,
+    "share_positive": 0.77,
+    "standard_error": 0.010908249491607559,
+    "worst": -0.1067647634171936
+   },
+   "floor_0.40": {
+    "mean_gain": -0.054229665090824976,
+    "share_positive": 0.1,
+    "standard_error": 0.004528168034365175,
+    "worst": -0.1768330824755323
+   },
+   "median_events_added": 95.0,
+   "median_targets": 265.5,
+   "process": "turkiye-2022-like",
+   "seed": 20261230,
+   "variant": "moved"
+  }
+ ],
+ "label": "SYNTHETIC: simulated catalogues with declared parameters; no observation enters",
+ "marks": {
+  "M1": {
+   "passed": true,
+   "smallest_mean_gain": {
+    "0.01": 0.22510113130660042,
+    "0.40": 0.0577873355593543
+   },
+   "smallest_share_positive": 0.97
+  },
+  "M2": {
+   "passed": true,
+   "smallest_mean_gain": 0.008692809579779602
+  },
+  "M3": {
+   "passed": true,
+   "smallest_mean_gain": 0.025577534091081492
+  }
+ },
+ "seed": 20261230
+}

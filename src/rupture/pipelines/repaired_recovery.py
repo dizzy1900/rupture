@@ -186,10 +186,21 @@ class Realisation:
     latitudes: FloatArray
 
 
+Placement = Callable[[np.random.Generator, FloatArray], tuple[FloatArray, FloatArray]]
+
+
 def simulate(
-    rng: np.random.Generator, bed: Bed, length_days: float, cap: float | None = MAGNITUDE_CAP
+    rng: np.random.Generator,
+    bed: Bed,
+    length_days: float,
+    cap: float | None = MAGNITUDE_CAP,
+    place: Placement | None = None,
 ) -> Realisation:
-    """Every event at or above ``bed.floor`` of one realisation inside the square."""
+    """Every event at or above ``bed.floor`` of one realisation inside the square.
+
+    ``place`` returns the longitude and latitude of background events at the given days. Without it
+    they are spread evenly, which is what marks D0 to D7 were judged on.
+    """
     if bed.branching_ratio >= 1.0:
         msg = "the declared parameters are supercritical; a realisation need not end"
         raise ValueError(msg)
@@ -200,8 +211,11 @@ def simulate(
 
     n = int(rng.poisson(10.0**bed.log10_mu * area_km2() * length_days))
     time = rng.random(n) * length_days
-    lon = WEST + rng.random(n) * (EAST - WEST)
-    lat = SOUTH + rng.random(n) * (NORTH - SOUTH)
+    if place is None:
+        lon = WEST + rng.random(n) * (EAST - WEST)
+        lat = SOUTH + rng.random(n) * (NORTH - SOUTH)
+    else:
+        lon, lat = place(rng, time)
     generations: list[tuple[FloatArray, ...]] = []
     while time.size:
         above = rng.exponential(1.0 / bed.beta, time.size)

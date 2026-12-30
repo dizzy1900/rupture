@@ -879,7 +879,9 @@ the Nepal and Türkiye ETAS fits. **The published fits, their numbers and the de
   valid for it. Türkiye is unresolved.
 - **The rule has known faults.** It missed an incomplete era in Türkiye at 2015, and on synthetic catalogues
   with a completeness step five years before the cutoff it makes b worse than the published recipe does.
-- A second version has not been designed. Details: [ETAS_BASELINE_REPAIRED.md](docs/ETAS_BASELINE_REPAIRED.md).
+- **A second version is designed and has not run on real data** (2026-12-30, ADR-0090, proposed). It keeps the early years in the
+  background map and changes nothing else. That passed its marks on SYNTHETIC catalogues; two other repairs failed theirs and
+  were dropped, so both faults above remain. Details of version 1: [ETAS_BASELINE_REPAIRED.md](docs/ETAS_BASELINE_REPAIRED.md).
 
 ## Inference calibration, stage 1 (2026-12-25)
 

@@ -7,7 +7,7 @@ bytes, which is what lets a test assert that nothing at or after the cutoff can 
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Literal, Self
 
 from pydantic import Field, model_validator
 
@@ -75,10 +75,9 @@ class RecipeRound(RuptureModel):
     era_start: UTCDatetime | None
 
 
-class BaselineRecipe(RuptureModel):
+class DecidedInputs(RuptureModel):
     """The decided inputs of one baseline fit, from events strictly before ``design_cutoff``."""
 
-    name: Literal["era-aligned-v1"] = "era-aligned-v1"
     region_id: str
     design_cutoff: UTCDatetime
     switches: RecipeSwitches
@@ -117,7 +116,7 @@ class BaselineRecipe(RuptureModel):
     )
 
     @model_validator(mode="after")
-    def _reads_nothing_at_or_after_its_cutoff(self) -> BaselineRecipe:
+    def _reads_nothing_at_or_after_its_cutoff(self) -> Self:
         if self.input_max_origin_time >= self.design_cutoff:
             msg = (
                 f"leakage: the recipe read an event at {self.input_max_origin_time.isoformat()}, "
@@ -133,5 +132,40 @@ class BaselineRecipe(RuptureModel):
                 f"cut edge {self.cut_edge} and law edge {self.law_edge} contradict "
                 f"aligned={self.switches.aligned}"
             )
+            raise ValueError(msg)
+        return self
+
+
+class BaselineRecipe(DecidedInputs):
+    """Version 1 (ADR-0084)."""
+
+    name: Literal["era-aligned-v1"] = "era-aligned-v1"
+
+
+class BaselineRecipeV2(DecidedInputs):
+    """Version 1's decisions, with the long-term map drawn from every recorded year (ADR-0090).
+
+    A type and a name of its own, so neither version's recipe can be read as the other's. The two
+    alarms repair nothing and change no number: they name what the rule is known to miss.
+    """
+
+    name: Literal["era-aligned-v2"] = "era-aligned-v2"
+    map_events: Literal["every event at or above mc before the issue time"] = (
+        "every event at or above mc before the issue time"
+    )
+    lowest_bin_alarm: UTCDatetime | None = Field(
+        description="A later start the era test accepts on the lowest bin alone. Set: the era may "
+        "still hold incomplete years."
+    )
+    recent_step_alarm: UTCDatetime | None = Field(
+        description="A start three to nine years before the cutoff that the era test accepts with "
+        "the 30 days after large events left out. Set: b may be worse than the published "
+        "recipe's."
+    )
+
+    @model_validator(mode="after")
+    def _is_the_full_repair(self) -> Self:
+        if self.switches.label != "EVA":
+            msg = f"version 2 has no switches; got {self.switches.label}"
             raise ValueError(msg)
         return self
