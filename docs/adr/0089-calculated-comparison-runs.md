@@ -50,7 +50,8 @@ ETAS-I gives each observed source a weight for the smaller events that were miss
 that weight as a factor on the source, so an unbounded ETAS-I fit is supported as it stands. The weight is
 `exp((β − α)Δ)`, with Δ the height of Mc(t) above the reference magnitude. That is a ratio of two integrals up to infinity. If the
 law stops at X above the reference, it becomes `(1 − e^{−(β−α)X}) / (e^{−(β−α)Δ} − e^{−(β−α)X})`, which is
-larger. The parameters were fitted with the unbounded weight too, so changing the forecast alone would not be
+larger. *(2026-12-30: [ADR-0093](0093-etas-i-declared-maximum.md), proposed, confirms this formula, finds two more places where the fit
+needs the maximum, and lifts the refusal of decision 8 for models of its own.)* The parameters were fitted with the unbounded weight too, so changing the forecast alone would not be
 enough. It needs the adapter's weight changed and both regions refitted. Bounding plain ETAS alone would make the two
 arms differ in more than ETAS-I.
 

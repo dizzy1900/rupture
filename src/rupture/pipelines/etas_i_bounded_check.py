@@ -6,15 +6,18 @@ committed before this file existed, in
 Catalogues come from :mod:`rupture.scoring.recorded_event.synthetic`, which shares no code with the
 ``etas`` package.
 
-Run the parts in any order, one process at a time; ``fits``, ``wrong`` and ``limits`` keep one file
-per fit in ``--work`` and go on where they stopped::
+Run the parts in any order, one process at a time. ``shards``, ``fits``, ``wrong`` and ``limits``
+keep one file per step in ``--work`` and go on where they stopped::
 
     python -m rupture.pipelines.etas_i_bounded_check weights --work DIR
+    python -m rupture.pipelines.etas_i_bounded_check weights-more --work DIR
     python -m rupture.pipelines.etas_i_bounded_check process --work DIR
     python -m rupture.pipelines.etas_i_bounded_check issue --work DIR
+    python -m rupture.pipelines.etas_i_bounded_check shards --work DIR --bed below --count 4
     python -m rupture.pipelines.etas_i_bounded_check limits --work DIR
     python -m rupture.pipelines.etas_i_bounded_check fits --work DIR --bed below --count 24
     python -m rupture.pipelines.etas_i_bounded_check wrong --work DIR --bed below
+    (issue, shards, fits and wrong also with --bed above)
     python -m rupture.pipelines.etas_i_bounded_check summarise --work DIR --out FILE
 """
 
@@ -82,6 +85,7 @@ BEDS: dict[str, tuple[float, float]] = {"below": (0.79, 6.5), "above": (1.10, 6.
 DRAWS, DRAW_CHUNK = 4_000_000, 500_000
 PROCESS_CATALOGUES = 2000
 RECOVERY_CATALOGUES, WRONG_CATALOGUES = 24, 6
+ISSUE_SHARDS = 4
 WRONG_BY = (-0.5, 0.5, 1.0, 2.0)
 LIMIT_MAXIMA = (7.0, 8.0, 10.0, 12.0, 16.0, 25.0)
 BATCHES, SUPERPOSE = 60, 100
@@ -182,18 +186,22 @@ def ratio_verdict(row: dict[str, float]) -> str:
 
 
 # ---------------------------------------------------------------------------- W1 and W2
-def weights() -> dict[str, Any]:
-    """W1: the weight against magnitudes drawn from the law itself."""
+def weights(draws: int = DRAWS, stream: int = 10) -> dict[str, Any]:
+    """W1: the weight against magnitudes drawn from the law itself.
+
+    As declared it fails: four million draws leave a standard error above 0.005 in some cases.
+    ``weights-more`` was added after that was seen: a fresh stream and four times the draws.
+    """
     rows = []
     cases = [
         (a, x, d) for a in (0.0, 0.43, 0.79, 1.0, 1.1) for x in (2.55, 3.75) for d in (0.3, 1, 2)
     ]
     for number, (share, span, above) in enumerate(cases):
-        rng = np.random.default_rng([SEED, 10, number])
+        rng = np.random.default_rng([SEED, stream, number])
         alpha = share * BETA
         factor = float(completeness_factor(BETA - alpha, above, span))
         sums = np.zeros(5)  # of y, yr, y^2, (yr)^2 = y * yr, where r marks a recorded event
-        for _ in range(DRAWS // DRAW_CHUNK):
+        for _ in range(draws // DRAW_CHUNK):
             x = -np.log1p(rng.random(DRAW_CHUNK) * math.expm1(-BETA * span)) / BETA
             y = np.exp(alpha * x)
             seen = factor * np.where(x >= above, y, 0.0)
@@ -213,8 +221,15 @@ def weights() -> dict[str, Any]:
                 "z": (value - 1.0) / error,
             }
         )
-    passed = all(abs(r["z"]) <= 3.5 and r["standard_error"] <= 0.005 for r in rows)
-    return {"draws": DRAWS, "cases": rows, "verdict": "pass" if passed else "fail"}
+    off = [abs(r["z"]) > 3.5 for r in rows]
+    wide = [r["standard_error"] > 0.005 for r in rows]
+    return {
+        "draws": draws,
+        "cases": rows,
+        "cases_too_far_from_1": int(sum(off)),
+        "cases_with_too_large_an_error": int(sum(wide)),
+        "verdict": "fail" if any(off) or any(wide) else "pass",
+    }
 
 
 def process() -> dict[str, Any]:
@@ -384,7 +399,7 @@ def wrong_maximum(bed: str, index: int) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------- C1 to C3
-def issue(bed: str) -> dict[str, Any]:
+def _issue_case(bed: str) -> tuple[Any, ...]:
     drawn, maximum = draw(bed, 0), BEDS[bed][1]
     inside = drawn.recorded & (drawn.days > 300.0) & (drawn.days < 1400.0)
     first = np.flatnonzero(inside)[np.argmax(drawn.bin_index[inside])]
@@ -396,6 +411,12 @@ def issue(bed: str) -> dict[str, Any]:
     state = model.issuance_state(as_catalog(drawn, complete=False).before(at), at)
     settings = CalculatedCounts(max_horizon_branching_ratio=None)
     calculated, how = model._calculated_triggered(state, at, HORIZON, settings)
+    magnitude = MC + WIDTH * int(drawn.bin_index[first])
+    return model, state, at, settings, calculated, how, magnitude
+
+
+def issue(bed: str) -> dict[str, Any]:
+    model, state, at, settings, calculated, how, magnitude = _issue_case(bed)
     batches = np.asarray(
         [
             model._simulated_triggered(
@@ -414,7 +435,7 @@ def issue(bed: str) -> dict[str, Any]:
     state.sources["xi_plus_1"] = np.exp((BETA - alpha) * above)
     control = float(model._calculated_triggered(state, at, HORIZON, settings)[0].sum())
     return {
-        "trigger_magnitude": MC + WIDTH * int(drawn.bin_index[first]),
+        "trigger_magnitude": magnitude,
         "sources": len(state.sources),
         "sources_with_a_raised_threshold": int((above > 1e-6).sum()),
         "calculation": how,
@@ -428,6 +449,73 @@ def issue(bed: str) -> dict[str, Any]:
         "control_unbounded_weights": control,
         "control_z": (mean - control) / error,
     }
+
+
+def issue_shard(bed: str, shard: int) -> dict[str, Any]:
+    """More continuations of the same case, on seeds ``issue`` did not use."""
+    model, state, at, _, calculated, _, _ = _issue_case(bed)
+    first = SEED + BATCHES * (shard + 1)
+    batches = np.asarray(
+        [
+            model._simulated_triggered(
+                state, at, HORIZON, n_simulations=SUPERPOSE, seed=first + k, superpose=SUPERPOSE
+            )[0]
+            for k in range(BATCHES)
+        ]
+    )
+    return {
+        "batch_totals": batches.sum(axis=1).tolist(),
+        "cell_mean": batches.mean(axis=0).ravel().tolist(),
+        "cell_mean_square": (batches**2).mean(axis=0).ravel().tolist(),
+        "calculated": calculated.ravel().tolist(),
+    }
+
+
+def pooled_shards(shards: list[dict[str, Any]]) -> dict[str, Any]:
+    """C1 and C2 again on the fresh shards, added after C2 failed and C1 was unresolved in `above`.
+
+    An error in the calculation makes the mean squared t grow with the number of continuations;
+    chance does not. ``cross_product`` says the same without the noise: the product of the
+    deviations of two independent halves, in standard errors of the whole, has mean zero if the
+    calculation is exact.
+    """
+    calculated = np.asarray(shards[0]["calculated"])
+    means = np.asarray([r["cell_mean"] for r in shards])
+    squares = np.asarray([r["cell_mean_square"] for r in shards])
+    totals = np.concatenate([r["batch_totals"] for r in shards])
+    n = totals.size
+    mean = means.mean(axis=0)
+    error = np.sqrt((squares.mean(axis=0) - mean**2) / (n - 1))
+    enough = mean * n * SUPERPOSE >= 20
+    t = (mean[enough] - calculated[enough]) / error[enough]
+    half = len(shards) // 2
+    a, b = means[:half].mean(axis=0) - calculated, means[half:].mean(axis=0) - calculated
+    total, total_error = float(totals.mean()), float(totals.std(ddof=1) / math.sqrt(n))
+    z = (total - float(calculated.sum())) / total_error
+    return {
+        "added": "after C2 failed and C1 was unresolved in `above`; fresh seeds, both beds",
+        "continuations": n * SUPERPOSE,
+        "calculated": float(calculated.sum()),
+        "simulated": total,
+        "standard_error": total_error,
+        "z": z,
+        "cells_judged": int(enough.sum()),
+        "mean_squared_t": float(np.mean(t**2)),
+        "mean_squared_t_by_shard": [_shard_t(r, calculated) for r in shards],
+        "largest_t": float(np.abs(t).max()),
+        "cross_product": float(np.mean(a[enough] * b[enough] / error[enough] ** 2)),
+        "C1": ("pass" if abs(z) <= 3.0 else "fail")
+        if total_error <= 0.015 * total
+        else "unresolved",
+        "C2": "pass" if float(np.mean(t**2)) <= 1.8 else "fail",
+    }
+
+
+def _shard_t(shard: dict[str, Any], calculated: FloatArray) -> float:
+    mean, square = np.asarray(shard["cell_mean"]), np.asarray(shard["cell_mean_square"])
+    enough = mean * BATCHES * SUPERPOSE >= 20
+    error = np.sqrt((square - mean**2)[enough] / (BATCHES - 1))
+    return float(np.mean(((mean[enough] - calculated[enough]) / error) ** 2))
 
 
 # ---------------------------------------------------------------------------- L1 and L2
@@ -644,9 +732,16 @@ def summarise(work: Path) -> dict[str, Any]:
             for bed in BEDS
         },
         "W1": read("weights.json"),
+        "W1_with_more_draws": {
+            "added": "after W1 failed on its standard error; a fresh stream, 16,000,000 draws",
+            **read("weights-more.json"),
+        },
         "W2": read("process.json"),
         "recovery": {b: summarise_bed(rows("fits", b, RECOVERY_CATALOGUES), b) for b in BEDS},
         "issue": issued,
+        "issue_with_more_continuations": {
+            b: pooled_shards(rows("shards", b, ISSUE_SHARDS)) for b in BEDS
+        },
         "limits": {**_limit_marks(found), **found},
         "wrong_maximum": {b: _wrong_table(rows("wrong", b, WRONG_CATALOGUES)) for b in BEDS},
     }
@@ -654,7 +749,17 @@ def summarise(work: Path) -> dict[str, Any]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0] if __doc__ else None)
-    parts = ("weights", "process", "issue", "limits", "fits", "wrong", "summarise")
+    parts = (
+        "weights",
+        "weights-more",
+        "process",
+        "issue",
+        "limits",
+        "shards",
+        "fits",
+        "wrong",
+        "summarise",
+    )
     parser.add_argument("part", choices=parts)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--bed", choices=tuple(BEDS), default="below")
@@ -668,8 +773,8 @@ def main() -> None:
     if args.part == "summarise":
         text = json.dumps(summarise(work), indent=1, sort_keys=True, allow_nan=False) + "\n"
         (args.out or work / "summary.json").write_text(text, encoding="utf-8")
-    elif args.part in ("fits", "wrong"):
-        make = recovery if args.part == "fits" else wrong_maximum
+    elif args.part in ("fits", "wrong", "shards"):
+        make = {"fits": recovery, "wrong": wrong_maximum, "shards": issue_shard}[args.part]
         for i in chosen:
             kept(work / args.part / f"{bed}-{i:02d}.json", lambda i=i: make(bed, i))  # type: ignore[misc]
             sys.stdout.write(f"{args.part} {bed} {i}\n")
@@ -677,7 +782,12 @@ def main() -> None:
     elif args.part == "issue":
         kept(work / f"issue-{bed}.json", lambda: issue(bed))
     else:
-        whole = {"weights": weights, "process": process, "limits": lambda: limits(work)}
+        whole: dict[str, Callable[[], dict[str, Any]]] = {
+            "weights": weights,
+            "weights-more": lambda: weights(4 * DRAWS, stream=11),
+            "process": process,
+            "limits": lambda: limits(work),
+        }
         kept(work / f"{args.part}.json", whole[args.part])
 
 

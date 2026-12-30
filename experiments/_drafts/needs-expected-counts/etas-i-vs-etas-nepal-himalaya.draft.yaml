@@ -31,8 +31,8 @@ rate_run:
   mc_t_decay: 0.75
   count_method: calculated
   background_parents: "<<OWNER: uniform or smoothed>>"
-  # The only value the runner accepts here: ETAS-I has no correct source weight under a maximum
-  # magnitude (ADR-0073 decision 4).
+  # A number is accepted too (ADR-0093, proposed), with model_id etas-i-mizrahi-bounded and
+  # reference_model_id etas-mizrahi-bounded. Which it is, is the owner's choice.
   maximum_magnitude: unbounded
   # Nepal: the fits at 2022-01-01 have branching ratios 0.689 (ETAS) and 0.642 (ETAS-I).
   max_branching_ratio: "<<OWNER: 1.0 refuses every supercritical law>>"

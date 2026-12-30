@@ -97,3 +97,4 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0088](0088-fast-recorded-event-score.md) | A fast pass for the recorded-event score, held to the exact one | proposed |
 | [0089](0089-calculated-comparison-runs.md) | Comparisons of ETAS forecasts can run on calculated counts, declared field by field, and are described and not judged | proposed |
 | [0090](0090-era-aligned-v2.md) | `era-aligned-v2`: the early years leave the rate and stay in the map, and nothing else changes | proposed |
+| [0093](0093-etas-i-declared-maximum.md) | ETAS and ETAS-I under one declared maximum magnitude, in the fit and in the forecast | proposed |

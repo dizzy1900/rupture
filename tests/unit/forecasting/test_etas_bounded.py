@@ -390,7 +390,7 @@ def test_the_unbounded_models_are_bit_for_bit_what_they_were(
         where, at, mc, law, years = (
             region,
             datetime(2019, 7, 8, tzinfo=UTC),
-            3.5,
+            4.0,
             HELMSTETTER_2006,
             0.5,
         )

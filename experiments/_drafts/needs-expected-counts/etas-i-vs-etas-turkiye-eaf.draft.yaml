@@ -31,8 +31,8 @@ rate_run:
   mc_t_decay: 0.75
   count_method: calculated
   background_parents: "<<OWNER: uniform or smoothed>>"
-  # The only value the runner accepts here: ETAS-I has no correct source weight under a maximum
-  # magnitude (ADR-0073 decision 4).
+  # A number is accepted too (ADR-0093, proposed), with model_id etas-i-mizrahi-bounded and
+  # reference_model_id etas-mizrahi-bounded. Which it is, is the owner's choice.
   maximum_magnitude: unbounded
   # Türkiye: the ETAS fits at 2022-01-01 and 2023-01-01 have branching ratios 1.044 and 1.016, and the
   # ETAS-I fit at 2022-01-01 has 1.044, so a ceiling of 1.0 refuses the whole experiment.
