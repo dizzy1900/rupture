@@ -30,6 +30,8 @@ htmlcov/
 # Evidence for ADR-0084 (small JSON; docs/ETAS_BASELINE_REPAIRED.md quotes it).
 !/reports/repaired-baseline/
 !/reports/repaired-baseline/*.json
+!/reports/repaired-baseline-v2/
+!/reports/repaired-baseline-v2/*.json
 !/reports/protocol/synthetic/eval/etas-batch-check.json
 
 # ...and the simulation-noise audit's finished windows (ADR-0085), so a paused run can resume.
