@@ -1,6 +1,6 @@
-"""The recorded-event score with its derivatives in every parameter of a fit (ADR-0091).
+"""The recorded-event score with its derivatives in every parameter of a fit (ADR-0091, ADR-0092).
 
-The score is the fast pass's, bit for bit. The derivatives are analytic: each is a sum over the
+The score is the chosen method's, bit for bit. The derivatives are analytic: each is a sum over the
 same (target, earlier source) pairs or the same modes, with one more factor per term. With ``v`` a
 source's contribution to the rate at a target, ``u`` its age and ``r`` its distance::
 
@@ -19,14 +19,20 @@ and with ``I`` the Omori normaliser::
 
 The compensator's derivatives need the derivative of the kernel mass ``P_j`` in ``ln delta`` and
 ``rho``, which is the same boundary integral of another radial function, and time integrals of the
-derivatives of ``h``, which come from the same mixture of exponentials.
+derivatives of ``h``. The fast method takes those from its mixture of exponentials. The exact one
+integrates them directly, interval by interval and source by source, and is there to check it.
 
-**Covered**: E0 and E1 in the nine parameters, and the exponent ``eta`` E2 puts on E1's weight.
-**Refused**: detection weights (E1s), a clipped weight, the exact method, package equivalence.
-**Not here at all**: the rest of E2 (its background map and the curve's coefficients, which this
-engine has no form of), C1 to C3 and RP-ETAS-I, and derivatives of the space-integrated rate.
+With a smoothed background ``mu`` is multiplied by ``B(x) = 1 - w_b + w_b |A| K(x)``, and there are
+two more derivatives, in ``w_b`` and ``ln sigma`` (:mod:`.background`). They enter the rates only:
+the map integrates to one over the region whatever they are.
 
-A row at or after ``t`` changes no bit of a derivative at ``t``, for :mod:`.fast`'s reasons.
+**Covered**: E0, E1 and E2, in the nine parameters, ``eta``, ``w_b`` and ``sigma``.
+**Refused**: detection weights (E1s), a clipped weight, package equivalence.
+**Not here at all**: the coefficients of E2's curve, which the score is not fitted by; C1 to C3 and
+RP-ETAS-I; and derivatives of the space-integrated rate.
+
+A row at or after ``t`` changes no bit of a derivative at ``t``, for :mod:`.fast`'s reasons, except
+through a background map whose cutoff lies beyond ``t``, which only a fit may use.
 """
 
 from __future__ import annotations
@@ -38,11 +44,12 @@ from dataclasses import dataclass
 
 import numpy as np
 import numpy.typing as npt
-from scipy.special import digamma
+from scipy.special import digamma, expit
 
 from rupture.domain.fixed_blocks import in_fixed_blocks
 from rupture.domain.recorded_events import BinnedMagnitudeLaw, LevelSteps
 from rupture.scoring.recorded_event.fast import (
+    MASS_AND_SLOPES,
     MODE_TOLERANCE,
     SMALLEST_DENSITY,
     ModeError,
@@ -53,11 +60,12 @@ from rupture.scoring.recorded_event.fast import (
     pair_sums,
     swept_rates,
 )
-from rupture.scoring.recorded_event.geometry import RegionGeometry
+from rupture.scoring.recorded_event.geometry import RegionGeometry, exact_kernel_masses
 from rupture.scoring.recorded_event.kernels import (
     EtasParameters,
     kappa,
     omori_density,
+    omori_log_density,
     omori_normaliser,
     spatial_scale,
     upper_gamma,
@@ -67,6 +75,7 @@ from rupture.scoring.recorded_event.score import (
     EngineOptions,
     RecordedCatalogue,
     ScoreTable,
+    _background_at,
     _build_sources,
     _by_bin,
     _pieces,
@@ -90,7 +99,9 @@ SLOPES: tuple[str, ...] = (
     "eta",
 )
 """What the derivatives are taken in. ``x`` of a fit is the same but for ``omega``'s logistic."""
-MU, KAPPA0, ALPHA, C, OMEGA, TAU, D, GAMMA, RHO, ETA = range(10)
+MAP_SLOPES: tuple[str, ...] = ("w_b", "ln_sigma")
+"""Two more for a model with a smoothed background. ``x`` has ``w_b``'s logit."""
+MU, KAPPA0, ALPHA, C, OMEGA, TAU, D, GAMMA, RHO, ETA, SHARE, SIGMA = range(12)
 OMEGA_RANGE = (-0.9, 0.99)
 """``omega`` in a fit is a logistic function of ``x`` onto this interval."""
 OMEGA_IS_ZERO = 1e-9
@@ -155,15 +166,51 @@ def from_unconstrained(x: npt.ArrayLike) -> tuple[EtasParameters, float]:
     return p.replaced(log10_k0=(float(v[KAPPA0]) - log_kappa0(p)) / ln10), float(v[ETA])
 
 
-def slopes_in_x(slopes: FloatArray, p: EtasParameters) -> FloatArray:
-    """Derivatives in :data:`SLOPES`, last axis, turned into derivatives in ``x``."""
+def map_to_unconstrained(share: float, sigma: float) -> FloatArray:
+    """The two numbers more that a fit of E2 moves: ``logit w_b`` and ``ln sigma``."""
+    if not 0.0 < share < 1.0:
+        msg = f"w_b={share} has no logit"
+        raise ValueError(msg)
+    return np.array([math.log(share / (1.0 - share)), math.log(sigma)])
+
+
+def model_at(model: IntensityModel, x: npt.ArrayLike) -> IntensityModel:
+    """``model`` with the parameters at ``x``: ten entries, or twelve if it has a smoothed map."""
+    v = np.asarray(x, dtype=np.float64)
+    background = model.background
+    if background is not None:
+        if v.shape != (len(SLOPES) + len(MAP_SLOPES),):
+            msg = f"x has {len(SLOPES) + len(MAP_SLOPES)} entries: {SLOPES + MAP_SLOPES}"
+            raise ValueError(msg)
+        background = dataclasses.replace(
+            background, share=float(expit(v[SHARE])), sigma=math.exp(v[SIGMA])
+        )
+        v = v[: len(SLOPES)]
+    p, eta = from_unconstrained(v)
+    return dataclasses.replace(model, parameters=p, weight_exponent=eta, background=background)
+
+
+def slopes_in_x(slopes: FloatArray, p: EtasParameters, share: float | None = None) -> FloatArray:
+    """Derivatives in :data:`SLOPES` (and :data:`MAP_SLOPES`, given ``share``), last axis, turned
+    into derivatives in ``x``."""
     low, high = OMEGA_RANGE
     out = slopes.copy()
     out[..., OMEGA] *= (p.omega - low) * (high - p.omega) / (high - low)
+    if share is not None:
+        out[..., SHARE] *= share * (1.0 - share)
     return out
 
 
 # --------------------------------------------------------------------------- the Omori kernel
+@dataclass(frozen=True, slots=True)
+class NormaliserSlopes:
+    """``d ln I`` in ``ln c``, ``omega`` and ``ln tau``."""
+
+    ln_i_c: float
+    ln_i_omega: float
+    ln_i_tau: float
+
+
 @dataclass(frozen=True, slots=True)
 class OmoriSlopes:
     """``d ln I`` in ``ln c``, ``omega`` and ``ln tau``, and the mixture's derivatives.
@@ -180,16 +227,21 @@ class OmoriSlopes:
     in_omega: FloatArray
 
 
-def omori_slopes(p: EtasParameters, modes: OmoriModes) -> OmoriSlopes:
-    """The derivatives, with the mixture's checked against the density's own at 256 delays."""
+def _normaliser_in_c_and_tau(p: EtasParameters) -> tuple[float, float]:
     whole, c, tau = omori_normaliser(p), p.c, p.tau
-    share = modes.weight / modes.rate  # each mode's part of the integral of h, which is 1
-    centred = modes.log_s - float(digamma(1.0 + p.omega))
-    ln_i_omega = float(np.sum(share * centred))
     ln_i_c = c / tau - c ** (-p.omega) / whole
     # The mean delay under h, over tau.
     first = math.exp(c / tau) * tau ** (1.0 - p.omega) * float(upper_gamma(1.0 - p.omega, c / tau))
-    ln_i_tau = (first / whole - c) / tau
+    return ln_i_c, (first / whole - c) / tau
+
+
+def omori_slopes(p: EtasParameters, modes: OmoriModes) -> OmoriSlopes:
+    """The derivatives, with the mixture's checked against the density's own at 256 delays."""
+    c = p.c
+    share = modes.weight / modes.rate  # each mode's part of the integral of h, which is 1
+    centred = modes.log_s - float(digamma(1.0 + p.omega))
+    ln_i_omega = float(np.sum(share * centred))
+    ln_i_c, ln_i_tau = _normaliser_in_c_and_tau(p)
     in_omega = modes.weight * (centred - ln_i_omega)
     in_c = modes.weight * (-np.exp(modes.log_s) * c - ln_i_c)
 
@@ -268,15 +320,86 @@ def _swept_slopes(  # noqa: PLR0917 - the arguments of swept_masses, then two mo
     return out
 
 
+# --------------------------------------------------------------------------- the same, directly
+PANEL = 0.5
+"""Width in ``ln(u + c)`` of a panel of the direct quadrature, twelve Gauss-Legendre nodes each."""
+TAPERED_AWAY = 745.0
+"""Delays, in ``tau``, beyond which ``exp(-u / tau)`` is zero in double precision."""
+
+
+def omori_integrals(p: EtasParameters, a: FloatArray, b: FloatArray) -> FloatArray:
+    """``integral_a^b h(u) f(u) du`` for ``f`` of 1, ``c / (u + c)``, ``ln(u + c)`` and ``u / tau``,
+    one row each, for ``0 <= a <= b``. No mixture, no incomplete gamma function."""
+    x, w = np.polynomial.legendre.leggauss(12)
+    log_i, c, tau = math.log(omori_normaliser(p)), p.c, p.tau
+
+    def panels(lo: FloatArray, hi: FloatArray) -> FloatArray:
+        hi = np.maximum(np.minimum(hi, TAPERED_AWAY * tau), lo)
+        begin, length = np.log(lo + c), np.log1p((hi - lo) / (lo + c))
+        count = max(1, math.ceil(float(length.max()) / PANEL))
+        half = 0.5 * length / count
+        out = np.zeros((4, lo.size), dtype=np.float64)
+        for panel in range(count):
+            for node, share in zip(x, w, strict=True):
+                past = (2 * panel + 1 + node) * half  # y - ln(a + c), y = ln(u + c)
+                y = begin + past
+                reach = np.exp(y)
+                u = np.maximum(lo + (lo + c) * np.expm1(past), 0.0)
+                part = share * half * reach * np.exp(omori_log_density(p, u, log_i))
+                out[0] += part
+                for row, factor in enumerate((c / reach, y, u / tau), start=1):
+                    out[row] += part * factor
+        return out
+
+    return in_fixed_blocks(panels, a, b, width=4)
+
+
+def normaliser_slopes(p: EtasParameters) -> NormaliserSlopes:
+    """``d ln I`` without the mixture."""
+    ln_i_c, ln_i_tau = _normaliser_in_c_and_tau(p)
+    mean_log = omori_integrals(p, np.zeros(1), np.full(1, math.inf))[2, 0]
+    return NormaliserSlopes(ln_i_c=ln_i_c, ln_i_omega=-float(mean_log), ln_i_tau=ln_i_tau)
+
+
+def _direct_slopes(  # noqa: PLR0917 - the arguments of _swept_slopes
+    start: FloatArray,
+    end: FloatArray,
+    source_days: FloatArray,
+    amplitudes: FloatArray,
+    omori: NormaliserSlopes,
+    p: EtasParameters,
+) -> FloatArray:
+    """:func:`_swept_slopes` by one integral per interval and earlier source. For small catalogues:
+    it costs intervals times sources. An interval's arrays hold its own earlier sources only."""
+    n = amplitudes.shape[0]
+    out = np.zeros((n + 3, start.size), dtype=np.float64)
+    for i in range(start.size):
+        many = int(np.searchsorted(source_days, end[i], side="left"))
+        if not many:
+            continue
+        days = source_days[:many]
+        whole, near, log_age, age = omori_integrals(
+            p, np.maximum(start[i] - days, 0.0), end[i] - days
+        )
+        for row in range(n):
+            out[row, i] = np.sum(amplitudes[row, :many] * whole)
+        first = amplitudes[0, :many]
+        out[n, i] = np.sum(first * (-(1.0 + p.omega) * near - omori.ln_i_c * whole))
+        out[n + 1, i] = np.sum(first * (-log_age - omori.ln_i_omega * whole))
+        out[n + 2, i] = np.sum(first * (age - omori.ln_i_tau * whole))
+    return out
+
+
 # --------------------------------------------------------------------------- the score
 @dataclass(frozen=True)
 class ScoreSlopes:
-    """The derivatives of a :class:`~.score.ScoreTable`, in :data:`SLOPES` along the last axis."""
+    """The derivatives of a :class:`~.score.ScoreTable`, in :data:`SLOPES` along the last axis,
+    followed by :data:`MAP_SLOPES` for a model with a smoothed background: ``k`` is 10 or 12."""
 
     log_rate: FloatArray
-    """``d ln Lambda`` at each target, shape ``(targets, 10)``."""
+    """``d ln Lambda`` at each target, shape ``(targets, k)``."""
     exposure_by_level: FloatArray
-    """``(windows, levels, 10)``; the compensator's is this times the thinning."""
+    """``(windows, levels, k)``; the compensator's is this times the thinning."""
     kernel_mass: FloatArray
     """``dP`` in ``ln delta`` and in ``rho``, ``(rows, 2)``."""
     thinning: FloatArray
@@ -302,10 +425,7 @@ def _weight_slopes(law: BinnedMagnitudeLaw, alpha: float) -> tuple[FloatArray, F
     return log_weight, np.where(reached, mean[0] - mean, 0.0)
 
 
-def _check_covered(model: IntensityModel, options: EngineOptions) -> None:
-    if options.method != "fast":
-        msg = "derivatives are computed by the fast method only"
-        raise ValueError(msg)
+def _check_covered(model: IntensityModel) -> None:
     if model.weights is WeightRule.DETECTION:
         msg = f"{model.name}: no derivatives for detection weights"
         raise ValueError(msg)
@@ -323,14 +443,18 @@ def score_with_slopes(  # noqa: PLR0917 - mirrors :func:`~.score.evaluate`
     windows: Sequence[tuple[float, float]],
     *,
     options: EngineOptions | None = None,
+    in_sample: bool = False,
 ) -> tuple[ScoreTable, ScoreSlopes]:
-    """:func:`~.score.evaluate` by the fast method, and the derivatives of all it returns but the
-    space-integrated rate. There is no checkpoint: a pass is done in one call."""
+    """:func:`~.score.evaluate`, by the fast method unless ``options`` says otherwise, and the
+    derivatives of all it returns but the space-integrated rate. There is no checkpoint: a pass is
+    done in one call. The exact method is for small catalogues; its rates' derivatives use the fast
+    one's pair sum, which leaves no pair out, and its compensator's share nothing with the sweep."""
     opt = options or EngineOptions(method="fast")
-    _check_covered(model, opt)
+    fast = opt.method == "fast"
+    _check_covered(model)
     p, eta = model.parameters, model.weight_exponent
     delta = _by_bin(lambda k: spatial_scale(p, k, law.delta_m), law)
-    masses = kernel_masses(
+    masses = (kernel_masses if fast else exact_kernel_masses)(
         catalogue.lon,
         catalogue.lat,
         delta[catalogue.bin_index],
@@ -338,6 +462,7 @@ def score_with_slopes(  # noqa: PLR0917 - mirrors :func:`~.score.evaluate`
         geometry,
         nodes=opt.mass_nodes,
         max_edge=opt.max_edge,
+        radial=MASS_AND_SLOPES,
     )
     table = evaluate(
         model,
@@ -347,8 +472,9 @@ def score_with_slopes(  # noqa: PLR0917 - mirrors :func:`~.score.evaluate`
         geometry,
         windows,
         kernel_mass=masses[0],
-        compensator_only=True,
+        compensator_only=fast,
         options=opt,
+        in_sample=in_sample,
     )
     w = table.windows
     chosen, omega_j = _source_weights(model, catalogue, law, None, None)
@@ -363,9 +489,6 @@ def score_with_slopes(  # noqa: PLR0917 - mirrors :func:`~.score.evaluate`
         mass=masses[0],
         cut_multiplier=None,
     )
-    modes = omori_modes(p, step=opt.omori_step)
-    omori = omori_slopes(p, modes)
-
     bins, level = catalogue.bin_index[rows], catalogue.level[rows]
     height = (bins + 0.5) * law.delta_m
     in_alpha, in_eta = np.zeros(rows.size), np.zeros(rows.size)
@@ -390,13 +513,9 @@ def score_with_slopes(  # noqa: PLR0917 - mirrors :func:`~.score.evaluate`
         blocks=range(math.ceil(targets.size / opt.target_block)),
         src_slopes=np.stack((height, in_alpha, in_eta)),
     )
-    rate = p.mu + sums[0]
-    in_time = swept_rates(tgt_ns, src.ns, src.temporal_amplitude * omori_normaliser(p), modes)
-    table = dataclasses.replace(
-        table,
-        log_rate=in_fixed_blocks(np.log, rate),
-        log_temporal_rate=in_fixed_blocks(np.log, p.mu * geometry.area_km2() + in_time),
-    )
+    smoothed = _background_at(model, catalogue, targets, geometry, opt)
+    background = np.full(targets.size, p.mu) if smoothed is None else p.mu * smoothed[0]
+    rate = background + sums[0]
 
     # ---- the compensator
     start, end, piece_level, window = _pieces(steps, w)
@@ -405,8 +524,23 @@ def score_with_slopes(  # noqa: PLR0917 - mirrors :func:`~.score.evaluate`
     amplitudes = np.stack(
         (whole, whole * (height + in_alpha), whole * in_eta, by_delta, by_delta * height, by_rho)
     )
-    swept = _swept_slopes(start, end, src.days, amplitudes, omori, p.tau)
-    exposure = np.zeros((*table.exposure_by_level.shape, len(SLOPES)), dtype=np.float64)
+    omori: OmoriSlopes | NormaliserSlopes
+    if fast:
+        modes = omori_modes(p, step=opt.omori_step)
+        omori = omori_slopes(p, modes)
+        swept = _swept_slopes(start, end, src.days, amplitudes, omori, p.tau)
+        in_time = swept_rates(tgt_ns, src.ns, src.temporal_amplitude * omori_normaliser(p), modes)
+        table = dataclasses.replace(
+            table,
+            log_rate=in_fixed_blocks(np.log, rate),
+            log_temporal_rate=in_fixed_blocks(np.log, p.mu * geometry.area_km2() + in_time),
+        )
+    else:
+        omori = normaliser_slopes(p)
+        swept = _direct_slopes(start, end, src.days, amplitudes, omori, p)
+    # The columns of a smoothed background stay zero: its map integrates to one.
+    width = len(SLOPES) + (0 if smoothed is None else len(MAP_SLOPES))
+    exposure = np.zeros((*table.exposure_by_level.shape, width), dtype=np.float64)
     exposure[:, :, MU] = table.background_exposure_by_level
     for column, values in zip(
         (KAPPA0, ALPHA, ETA, D, GAMMA, RHO, C, OMEGA, TAU), swept, strict=True
@@ -415,15 +549,21 @@ def score_with_slopes(  # noqa: PLR0917 - mirrors :func:`~.score.evaluate`
         np.add.at(by_level, (window, piece_level), values)
         exposure[:, :, column] = by_level * (p.rho if column == RHO else 1.0)
 
+    in_rate = _rate_slopes(p, omori, sums)
+    if smoothed is not None:
+        in_rate[:, MU] = background
+        in_rate = np.concatenate((in_rate, p.mu * smoothed[1].T), axis=1)
     return table, ScoreSlopes(
-        log_rate=_rate_slopes(p, omori, sums) / rate[:, None],
+        log_rate=in_rate / rate[:, None],
         exposure_by_level=exposure,
         kernel_mass=masses[1:].T,
         thinning=table.thinning,
     )
 
 
-def _rate_slopes(p: EtasParameters, omori: OmoriSlopes, sums: FloatArray) -> FloatArray:
+def _rate_slopes(
+    p: EtasParameters, omori: OmoriSlopes | NormaliserSlopes, sums: FloatArray
+) -> FloatArray:
     """``d Lambda`` at each target from the sums of :func:`~.fast.pair_sums`."""
     total, height, by_age, log_age, age, near, near_height, log_reach, in_alpha, in_eta = sums
     out = np.empty((total.size, len(SLOPES)), dtype=np.float64)
@@ -453,22 +593,26 @@ def negative_score_per_target(  # noqa: PLR0917 - x, then what the score is take
     options: EngineOptions | None = None,
 ) -> tuple[float, FloatArray]:
     """What a minimiser is given: minus the score at ``x`` over the number of targets, and its
-    derivative in ``x``. ``model`` says which sources and weights; its parameters are not used."""
-    p, eta = from_unconstrained(x)
-    at_x = dataclasses.replace(model, parameters=p, weight_exponent=eta)
+    derivative in ``x``. ``model`` says which sources and weights, and which map; its parameters are
+    not used. A minimiser is fitting, so the map may cover the windows: leave-one-out then."""
+    at_x = model_at(model, x)
     table, slopes = score_with_slopes(
-        at_x, catalogue, law, steps, geometry, windows, options=options
+        at_x, catalogue, law, steps, geometry, windows, options=options, in_sample=True
     )
     n = max(table.n_targets, 1)
-    return -table.total() / n, -slopes_in_x(slopes.total(), p) / n
+    share = None if at_x.background is None else at_x.background.share
+    return -table.total() / n, -slopes_in_x(slopes.total(), at_x.parameters, share) / n
 
 
 __all__ = [
+    "MAP_SLOPES",
     "OMEGA_RANGE",
     "SLOPES",
     "ScoreSlopes",
     "from_unconstrained",
     "log_kappa0",
+    "map_to_unconstrained",
+    "model_at",
     "negative_score_per_target",
     "score_with_slopes",
     "slopes_in_x",
