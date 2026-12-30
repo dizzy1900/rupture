@@ -41,7 +41,11 @@ ADR-0084 already calls untrustworthy.
 | published | `---` | the committed `published-recipe` fits |
 | v1 | `era-aligned-v1` | the committed fits |
 | **v2** | `era-aligned-v2` | made again by `EraAlignedV2ETAS`; must equal v1's parameters |
-| v2 with Mc + 0.1 | an arm, not a competitor | made new. Required beside both 2022 fits (P1), whose Mc is adopted in only 47 % and 51 % of resampled years (mark C5) |
+| v1 with Mc + 0.1 (P1 only) | an arm, not a competitor | the committed `EVA+0.1` fits |
+| v2 with Mc + 0.1 (P1 only) | an arm, not a competitor | made again; must equal the committed `EVA+0.1` parameters |
+
+The raised arms are required because both 2022 fits adopt their Mc in only 47 % and 51 % of resampled years (mark C5). They are shown beside the result and
+change no word below. If v2 minus v1 has the other sign at the raised Mc, the result is reported as *dependent on Mc*.
 
 v2 minus v1 is the effect of the map alone. v2 minus published is the effect of the whole recipe.
 
@@ -55,12 +59,14 @@ Every setting not listed is version 1's.
 | Constants of the rule | version 1's, unchanged (`RuleConstants`) |
 | Map | every event at or above Mc from the start of the record to the issue time, weighted by its background probability under the fit; jitter 0.1° |
 | Expected counts | calculated (ADR-0077), `CalculatedCounts(1.0)`. No simulation, so no seeds and no simulation noise |
-| Parents of background descendants | uniform, today's law, is primary. If ADR-0087 has been accepted by then, the accepted law is primary and the other is shown beside it |
+| Parents of background descendants | **uniform**, today's law. If the owner adopts another law before approving this, the draft is changed, committed and approved again *before* the run. The executor does not choose |
 | Largest magnitude | 8.5 Nepal, 8.0 Türkiye is primary; no bound is shown beside it |
 | Targets | M 4.75 and above (Nepal), 4.65 and above (Türkiye), as bin edges, for every arm |
 | Score | joint Poisson log-likelihood on the cell-by-magnitude grid, in nats, with its count, space and magnitude parts |
 | Events outside every cell | counted and reported, not scored |
-| Sequence block | the window of an M 6 or larger event and the five after it |
+| Sequence block | the window of an M 6 or larger event and the five after it, as `repaired_compare.sequence_blocks` builds it: an event inside a block adds no new one, so blocks do not overlap. The function is extended to these windows and otherwise unchanged |
+| Largest window, largest block | the one with the largest **absolute** difference between the two arms compared. A region without a block uses the window only |
+| Storage | one folder for each arm, tail and region. Grid ids do not tell tails or raised arms apart |
 
 Reported for each part, region, tail and pair of arms: total; per target event; every window; the largest window and the largest block, and
 what is left without each; forecast and observed totals; both alarms.
@@ -70,9 +76,9 @@ what is left without each; forecast and observed totals; both alarms.
 | Mark | Threshold |
 |---|---|
 | G1 | the catalogue hashes are the ones above |
-| G2 | v2 decides v1's Mc and T0, and its fit equals v1's committed parameters to 1e-6 |
+| G2 | v2 decides v1's Mc and T0, and its fits equal the committed v1 and `EVA+0.1` parameters to 1e-6 |
 | G3 | the published-recipe and v1 fits load, and their training slices hash to the stored values |
-| G4 | every forecast has the same background total and the same triggered counts in v1 and v2, to 1e-9 (under even parents; under the smoothed law, the same totals over the whole plane) |
+| G4 | every forecast has the same background total and the same triggered counts in v1 and v2, to 1e-9 |
 | G5 | the latest event in each history precedes its issue time |
 | G6 | no calculated count is refused |
 
@@ -85,19 +91,32 @@ Fixed now. "Material" is 0.05 nats per target event, the size ADR-0085 used. The
 | Word | P1, one region, primary tail and law |
 |---|---|
 | **better** | the difference is at least +0.05, and is above 0 without its largest sequence block and without its largest window |
-| **worse** | the mirror image |
-| **decided by one sequence** | material in total, but it changes sign or vanishes without that block or window |
-| **no material difference** | anything else |
+| **worse** | the difference is at most -0.05, and is below 0 without its largest sequence block and without its largest window |
+| **gain from one sequence** | at least +0.05 in total, but not *better* |
+| **loss from one sequence** | at most -0.05 in total, but not *worse* |
+| **no material difference** | between -0.05 and +0.05 |
 
-- **The map does what it is meant to do** if v2 minus v1 is *better* in at least one region and *worse* in neither.
-- **Version 2 is a candidate for the default** only if, in addition, v2 minus published is not *worse* in either region. It would then need a
-  registered test on windows nobody has seen. This run cannot make it the default.
-- P2 changes neither statement. It is reported beside them.
+What follows, from the two regions together. Nothing else follows from any other figure.
+
+| v2 minus v1 (the map) | Consequence |
+|---|---|
+| *worse* or *loss from one sequence* in either region | version 2 is **not** a candidate; if *worse*, it is abandoned |
+| otherwise *better* in at least one region | the map does what it is meant to do on these windows |
+| otherwise | **undecided**: the map is kept as a design, and nothing is adopted |
+
+| v2 minus published (the whole recipe) | Consequence |
+|---|---|
+| *worse* or *loss from one sequence* in either region | version 2 is **not** a candidate for the default |
+| otherwise, and the map does what it is meant to do | a **candidate** for a registered test on windows nobody has seen |
+| otherwise | **undecided** |
+
+- This run cannot make version 2 the default, whatever it shows.
+- P2 changes no consequence. It is reported beside them.
 
 ## What would make version 2 be abandoned
 
 1. v2 minus v1 is *worse* in either region. The early years then mislead the map there, as in the "moved" bed.
-2. v2 minus published is *worse* in both regions, or its total is -0.05 or lower in both with the largest block left out.
+2. v2 minus published is *worse* in both regions.
 3. G2 or G4 fails for a reason that is not a bug: the two versions would then differ in more than the map.
 
 In case 2 the fault is in the shared part, the era rule and the cut, and another map will not repair it. **A third version must not be built from
@@ -110,7 +129,8 @@ every number. It is scored all the same.
 
 - **P2's answer is mostly known.** On these 85 windows v1 scored -94.4 nats against the published recipe on 135 events (bounded, simulated counts), -91.4 of it in the
   Gorkha block. In the window that decides it, the map with every year scores -458.6 against -519.2 for targets only, a gain of 60.7. That is version 2's map.
-  So v2 should come out about 60 nats above v1. Seeing it would confirm arithmetic, not a hypothesis.
+  **Those scores are for the map alone, without any floor or triggered events.** The issued forecast has both, so v2 should gain there, by an amount that is unknown and
+  probably smaller. The sign of P2 is close to known, and seeing it would confirm little.
 - Türkiye on 2015-2021: +0.7 nats on 29 events, unresolved.
 - **P1's windows have been scored** with the published ETAS fits, refitted yearly, by simulation and by the calculated count (ADR-0085), and with three challengers. It is
   known that one Türkiye window (issued 2023-01-26, 160 events) dominates, and that about 140 nats of its score come from the descendants of uniformly placed parents.
@@ -121,8 +141,8 @@ every number. It is scored all the same.
 
 ## Cost, and what is not built
 
-One forecast takes 1.5 to 4 s of calculation with one invented source on the development machine. P1 needs 880 of them (2 regions, 55 windows, 4 arms, 2 tails) and P2 510
-(85 windows, 3 arms, 2 tails), so about 0.6 to 1.5 hours, more with real histories. Ceiling: 6 hours of processor time, in resumable batches.
+One forecast takes 1.5 to 4 s of calculation with one invented source on the development machine. P1 needs 1,100 of them (2 regions, 55 windows, 5 arms, 2 tails) and P2 510
+(85 windows, 3 arms, 2 tails), so about 0.7 to 1.8 hours, more with real histories. Ceiling: 6 hours of processor time, in resumable batches.
 
 **The runner is not written.** Version 1's (`repaired_compare`) simulates, and drops everything from 2022 on. The new one must be committed with these marks as code, tested on SYNTHETIC
 catalogues, before the catalogues are opened. A calculated-comparison runner is being built on another branch and should be reused if it has landed.

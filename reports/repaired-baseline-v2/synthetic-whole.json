@@ -94,7 +94,7 @@
    "group": "fault L",
    "incomplete_era_admitted": 0.39,
    "lowest_bin": 0.075,
-   "recent_step": 0.0125
+   "recent_step": 0.005
   },
   {
    "case": "10/yr, +0.2",
@@ -102,7 +102,7 @@
    "group": "fault L",
    "incomplete_era_admitted": 0.425,
    "lowest_bin": 0.05,
-   "recent_step": 0.0075
+   "recent_step": 0.005
   },
   {
    "case": "10/yr, +0.3",
@@ -110,7 +110,7 @@
    "group": "fault L",
    "incomplete_era_admitted": 0.585,
    "lowest_bin": 0.0975,
-   "recent_step": 0.0125
+   "recent_step": 0.0025
   },
   {
    "case": "10/yr, +0.3",
@@ -118,7 +118,7 @@
    "group": "fault L",
    "incomplete_era_admitted": 0.575,
    "lowest_bin": 0.09,
-   "recent_step": 0.01
+   "recent_step": 0.0025
   },
   {
    "case": "6/yr, +0.3",
@@ -126,7 +126,7 @@
    "group": "fault L",
    "incomplete_era_admitted": 0.5875,
    "lowest_bin": 0.08,
-   "recent_step": 0.005
+   "recent_step": 0.0
   },
   {
    "case": "6/yr, +0.3",
@@ -134,7 +134,7 @@
    "group": "fault L",
    "incomplete_era_admitted": 0.5875,
    "lowest_bin": 0.095,
-   "recent_step": 0.005
+   "recent_step": 0.0
   },
   {
    "case": "17/yr, +0.6, step 5 years back",
@@ -142,7 +142,7 @@
    "group": "fault R",
    "incomplete_era_admitted": 0.895,
    "lowest_bin": 0.025,
-   "recent_step": 0.7825
+   "recent_step": 0.78
   },
   {
    "case": "17/yr, +0.6, step 5 years back",
@@ -174,7 +174,7 @@
    "group": "clean",
    "incomplete_era_admitted": 0.0,
    "lowest_bin": 0.0375,
-   "recent_step": 0.02
+   "recent_step": 0.0125
   },
   {
    "case": "17/yr",
@@ -182,7 +182,7 @@
    "group": "clean",
    "incomplete_era_admitted": 0.0,
    "lowest_bin": 0.045,
-   "recent_step": 0.0325
+   "recent_step": 0.0125
   },
   {
    "case": "10/yr",
@@ -190,7 +190,7 @@
    "group": "clean",
    "incomplete_era_admitted": 0.0,
    "lowest_bin": 0.0475,
-   "recent_step": 0.005
+   "recent_step": 0.0
   },
   {
    "case": "10/yr",
@@ -198,7 +198,7 @@
    "group": "clean",
    "incomplete_era_admitted": 0.0,
    "lowest_bin": 0.0325,
-   "recent_step": 0.0075
+   "recent_step": 0.0025
   },
   {
    "case": "6/yr",
@@ -206,7 +206,7 @@
    "group": "clean",
    "incomplete_era_admitted": 0.0,
    "lowest_bin": 0.0225,
-   "recent_step": 0.0075
+   "recent_step": 0.0025
   },
   {
    "case": "6/yr",
@@ -214,7 +214,7 @@
    "group": "clean",
    "incomplete_era_admitted": 0.0,
    "lowest_bin": 0.045,
-   "recent_step": 0.01
+   "recent_step": 0.0025
   },
   {
    "case": "17/yr, sequence 6.7 years back",
@@ -222,7 +222,7 @@
    "group": "sequence",
    "incomplete_era_admitted": 0.0,
    "lowest_bin": 0.0025,
-   "recent_step": 0.04
+   "recent_step": 0.01
   },
   {
    "case": "17/yr, sequence 6.7 years back",
@@ -230,7 +230,7 @@
    "group": "sequence",
    "incomplete_era_admitted": 0.0,
    "lowest_bin": 0.005,
-   "recent_step": 0.035
+   "recent_step": 0.01
   },
   {
    "case": "17/yr, sequence 4.0 years back",
@@ -238,7 +238,7 @@
    "group": "sequence",
    "incomplete_era_admitted": 0.0,
    "lowest_bin": 0.005,
-   "recent_step": 0.0175
+   "recent_step": 0.005
   },
   {
    "case": "17/yr, sequence 4.0 years back",
@@ -246,7 +246,7 @@
    "group": "sequence",
    "incomplete_era_admitted": 0.0,
    "lowest_bin": 0.005,
-   "recent_step": 0.0425
+   "recent_step": 0.01
   },
   {
    "case": "17/yr, +0.6",
@@ -254,7 +254,7 @@
    "group": "old fault",
    "incomplete_era_admitted": 0.0425,
    "lowest_bin": 0.0525,
-   "recent_step": 0.015
+   "recent_step": 0.0125
   },
   {
    "case": "17/yr, +0.6",
@@ -262,7 +262,7 @@
    "group": "old fault",
    "incomplete_era_admitted": 0.0275,
    "lowest_bin": 0.045,
-   "recent_step": 0.025
+   "recent_step": 0.01
   },
   {
    "case": "10/yr, +0.7",
@@ -278,7 +278,7 @@
    "group": "old fault",
    "incomplete_era_admitted": 0.05,
    "lowest_bin": 0.0475,
-   "recent_step": 0.005
+   "recent_step": 0.0
   },
   {
    "case": "17/yr, two steps",
@@ -286,7 +286,7 @@
    "group": "report",
    "incomplete_era_admitted": 0.82,
    "lowest_bin": 0.1475,
-   "recent_step": 0.03
+   "recent_step": 0.02
   },
   {
    "case": "17/yr, two steps",
@@ -294,7 +294,7 @@
    "group": "report",
    "incomplete_era_admitted": 0.8175,
    "lowest_bin": 0.1325,
-   "recent_step": 0.0375
+   "recent_step": 0.0275
   },
   {
    "case": "10/yr, +0.7, step 5 years back",
@@ -372,6 +372,7 @@
    "median_events_added": 80.0,
    "median_targets": 217.0,
    "process": "nepal-2015-like",
+   "refused_and_redrawn": 0,
    "seed": 20261231,
    "variant": "fault"
   },
@@ -392,6 +393,7 @@
    "median_events_added": 20.0,
    "median_targets": 374.5,
    "process": "nepal-2015-like",
+   "refused_and_redrawn": 0,
    "seed": 20261231,
    "variant": "clean"
   },
@@ -412,6 +414,7 @@
    "median_events_added": 73.5,
    "median_targets": 214.5,
    "process": "nepal-2015-like",
+   "refused_and_redrawn": 0,
    "seed": 20261231,
    "variant": "location"
   },
@@ -432,6 +435,7 @@
    "median_events_added": 39.0,
    "median_targets": 201.0,
    "process": "nepal-2015-like",
+   "refused_and_redrawn": 0,
    "seed": 20261231,
    "variant": "coverage"
   },
@@ -452,6 +456,7 @@
    "median_events_added": 76.5,
    "median_targets": 215.5,
    "process": "nepal-2015-like",
+   "refused_and_redrawn": 0,
    "seed": 20261231,
    "variant": "moved"
   },
@@ -472,6 +477,7 @@
    "median_events_added": 83.0,
    "median_targets": 264.0,
    "process": "turkiye-2022-like",
+   "refused_and_redrawn": 0,
    "seed": 20261231,
    "variant": "fault"
   },
@@ -492,6 +498,7 @@
    "median_events_added": 14.0,
    "median_targets": 461.5,
    "process": "turkiye-2022-like",
+   "refused_and_redrawn": 0,
    "seed": 20261231,
    "variant": "clean"
   },
@@ -512,6 +519,7 @@
    "median_events_added": 83.0,
    "median_targets": 271.5,
    "process": "turkiye-2022-like",
+   "refused_and_redrawn": 0,
    "seed": 20261231,
    "variant": "location"
   },
@@ -532,6 +540,7 @@
    "median_events_added": 43.5,
    "median_targets": 254.5,
    "process": "turkiye-2022-like",
+   "refused_and_redrawn": 0,
    "seed": 20261231,
    "variant": "coverage"
   },
@@ -561,7 +570,7 @@
   {
    "alarms": {
     "lowest_bin": 0.075,
-    "recent_step": 0.0125
+    "recent_step": 0.005
    },
    "case": "10/yr, +0.2",
    "catalogues": 400,
@@ -644,7 +653,7 @@
   {
    "alarms": {
     "lowest_bin": 0.05,
-    "recent_step": 0.0075
+    "recent_step": 0.005
    },
    "case": "10/yr, +0.2",
    "catalogues": 400,
@@ -727,7 +736,7 @@
   {
    "alarms": {
     "lowest_bin": 0.0975,
-    "recent_step": 0.0125
+    "recent_step": 0.0025
    },
    "case": "10/yr, +0.3",
    "catalogues": 400,
@@ -810,7 +819,7 @@
   {
    "alarms": {
     "lowest_bin": 0.09,
-    "recent_step": 0.01
+    "recent_step": 0.0025
    },
    "case": "10/yr, +0.3",
    "catalogues": 400,
@@ -893,7 +902,7 @@
   {
    "alarms": {
     "lowest_bin": 0.08,
-    "recent_step": 0.005
+    "recent_step": 0.0
    },
    "case": "6/yr, +0.3",
    "catalogues": 400,
@@ -976,7 +985,7 @@
   {
    "alarms": {
     "lowest_bin": 0.095,
-    "recent_step": 0.005
+    "recent_step": 0.0
    },
    "case": "6/yr, +0.3",
    "catalogues": 400,
@@ -1059,7 +1068,7 @@
   {
    "alarms": {
     "lowest_bin": 0.025,
-    "recent_step": 0.7825
+    "recent_step": 0.78
    },
    "case": "17/yr, +0.6, step 5 years back",
    "catalogues": 400,
@@ -1391,7 +1400,7 @@
   {
    "alarms": {
     "lowest_bin": 0.0375,
-    "recent_step": 0.02
+    "recent_step": 0.0125
    },
    "case": "17/yr",
    "catalogues": 400,
@@ -1474,7 +1483,7 @@
   {
    "alarms": {
     "lowest_bin": 0.045,
-    "recent_step": 0.0325
+    "recent_step": 0.0125
    },
    "case": "17/yr",
    "catalogues": 400,
@@ -1557,7 +1566,7 @@
   {
    "alarms": {
     "lowest_bin": 0.0475,
-    "recent_step": 0.005
+    "recent_step": 0.0
    },
    "case": "10/yr",
    "catalogues": 400,
@@ -1640,7 +1649,7 @@
   {
    "alarms": {
     "lowest_bin": 0.0325,
-    "recent_step": 0.0075
+    "recent_step": 0.0025
    },
    "case": "10/yr",
    "catalogues": 400,
@@ -1723,7 +1732,7 @@
   {
    "alarms": {
     "lowest_bin": 0.0225,
-    "recent_step": 0.0075
+    "recent_step": 0.0025
    },
    "case": "6/yr",
    "catalogues": 400,
@@ -1806,7 +1815,7 @@
   {
    "alarms": {
     "lowest_bin": 0.045,
-    "recent_step": 0.01
+    "recent_step": 0.0025
    },
    "case": "6/yr",
    "catalogues": 400,
@@ -1889,7 +1898,7 @@
   {
    "alarms": {
     "lowest_bin": 0.0025,
-    "recent_step": 0.04
+    "recent_step": 0.01
    },
    "case": "17/yr, sequence 6.7 years back",
    "catalogues": 400,
@@ -1972,7 +1981,7 @@
   {
    "alarms": {
     "lowest_bin": 0.005,
-    "recent_step": 0.035
+    "recent_step": 0.01
    },
    "case": "17/yr, sequence 6.7 years back",
    "catalogues": 400,
@@ -2055,7 +2064,7 @@
   {
    "alarms": {
     "lowest_bin": 0.005,
-    "recent_step": 0.0175
+    "recent_step": 0.005
    },
    "case": "17/yr, sequence 4.0 years back",
    "catalogues": 400,
@@ -2138,7 +2147,7 @@
   {
    "alarms": {
     "lowest_bin": 0.005,
-    "recent_step": 0.0425
+    "recent_step": 0.01
    },
    "case": "17/yr, sequence 4.0 years back",
    "catalogues": 400,
@@ -2221,7 +2230,7 @@
   {
    "alarms": {
     "lowest_bin": 0.0525,
-    "recent_step": 0.015
+    "recent_step": 0.0125
    },
    "case": "17/yr, +0.6",
    "catalogues": 400,
@@ -2304,7 +2313,7 @@
   {
    "alarms": {
     "lowest_bin": 0.045,
-    "recent_step": 0.025
+    "recent_step": 0.01
    },
    "case": "17/yr, +0.6",
    "catalogues": 400,
@@ -2470,7 +2479,7 @@
   {
    "alarms": {
     "lowest_bin": 0.0475,
-    "recent_step": 0.005
+    "recent_step": 0.0
    },
    "case": "10/yr, +0.7",
    "catalogues": 400,
@@ -2553,7 +2562,7 @@
   {
    "alarms": {
     "lowest_bin": 0.1475,
-    "recent_step": 0.03
+    "recent_step": 0.02
    },
    "case": "17/yr, two steps",
    "catalogues": 400,
@@ -2636,7 +2645,7 @@
   {
    "alarms": {
     "lowest_bin": 0.1325,
-    "recent_step": 0.0375
+    "recent_step": 0.0275
    },
    "case": "17/yr, two steps",
    "catalogues": 400,

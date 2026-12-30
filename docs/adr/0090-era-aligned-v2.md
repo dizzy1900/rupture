@@ -7,7 +7,7 @@
   [ADR-0080](0080-magnitude-tail-declared-corner.md) (magnitude tail), [ADR-0082](0082-inference-under-clustering.md) (no intervals),
   [ADR-0085](0085-simulation-noise-audit.md) (simulation noise), and ADR-0087 (the background law, proposed in pull request 38)
 - **Code:** `src/rupture/pipelines/repaired_v2.py`; the checks are `repaired_v2_rule_check.py`, `repaired_v2_map_check.py` and `repaired_v2_whole_check.py` beside it
-- **Evidence:** `reports/repaired-baseline-v2/*.json`, **all SYNTHETIC**. Marks: [the plan](../../experiments/_drafts/era-aligned-v2-synthetic-plan.md), committed in `d077711` before any
+- **Evidence:** `reports/repaired-baseline-v2/*.json`, **all SYNTHETIC**. They were added to git after this record: `.gitignore` had hidden them, so the history shows that the marks came before the code, but not when each result was known. Marks: [the plan](../../experiments/_drafts/era-aligned-v2-synthetic-plan.md), committed in `d077711` before any
   of the code
 - **Draft of a first real run:** [era-aligned-v2-exploratory](../../experiments/_drafts/era-aligned-v2-exploratory.md)
 
@@ -32,9 +32,10 @@ Nothing real was fitted or scored for this record. No published number, default 
    Each is weighted, as before, by its background probability under the fit. Mc, T0, the cut, b, the target floor, the fitted parameters, the
    expected number of background events and every triggered count are version 1's.
 2. **Two alarms are written into the recipe and change no number.** `lowest_bin_alarm` is a later T0 the era test accepts on the lowest bin alone. `recent_step_alarm` is a T0
-   three to ten years before the cutoff that it accepts when the 30 days after large events are left out. A fit with an alarm set has to be shown with it.
-3. **It cannot be confused with version 1 or the published fits.** It has its own recipe type, recipe name, recipe hash and model id (`etas-mizrahi-era-aligned-v2`, which is also in every grid's id).
-   Neither version loads the other's fit or reads the other's recipe. The parameter hash *is* the same, because the parameters are.
+   three to nine years before the cutoff, where version 1 cannot place one, that it accepts when the 30 days after large events are left out. A fit with an alarm set has to be shown with it.
+3. **It has a name of its own everywhere, with one gap.** It has its own recipe type, recipe name, recipe hash and model id (`etas-mizrahi-era-aligned-v2`, which is also in every grid's id).
+   Neither version loads the other's fit or reads the other's recipe. The parameter hash *is* the same, because the parameters are. The gap: version 1's
+   `model_for`, handed a version 2 recipe at run time, would build a version 1 model and issue version 1's map under version 1's id (see Consequences).
 4. **Version 1 stays as it was.** Its module gained optional arguments. A test runs the module as it stood at `beb1eab` beside the present one on 12 SYNTHETIC catalogues under all eight switch settings, and
    requires equal bytes and hashes. Its four committed real recipes still give their stored hashes.
 5. **It is opt-in.** No command or schedule uses it. Adoption needs the owner and a registered test on unseen windows.
@@ -55,10 +56,11 @@ today's law for descendants; the small one for a law that leaves almost no floor
 | 90 % of early events missing in one half | +0.029 / +0.114 | +0.035 / +0.151 | at least -0.02: **pass** |
 | early background somewhere else entirely | **-0.066** / +0.041 | **-0.054** / +0.086 | none; a stated limit |
 
-In the fault beds the gain is positive in at least 97 of 100 catalogues. A second seed gives +0.053 and +0.072 at the larger floor, so the Nepal-like bed passes its first mark narrowly.
+The standard error of a mean is at most 0.006 at the larger floor and 0.027 at the smaller. In the fault beds the gain is positive in at least 97 of 100 catalogues. In the clean ones it is positive in at least 78 of 100 at the larger floor, and the worst loses 0.018 at either. A second seed gives +0.053 and +0.072 at the larger floor, so the Nepal-like bed passes its first mark narrowly.
 **If activity really moved between the eras, version 2 is worse than version 1 today.** A map of the past always assumes that it did not.
 
-The gain on the real Gorkha window was 60.7 nats on 66 events, about 0.9 an event. Those are aftershocks of one sequence, and the case the idea came from. It should not be expected elsewhere.
+On the real Gorkha window the gain was 60.7 nats on 66 events, about 0.9 an event, **for the map alone, with no floor and no triggered events**. An issued
+forecast has both, so its gain is unknown and probably smaller. Those are aftershocks of one sequence, and the case the idea came from. It should not be expected elsewhere.
 
 ### The era tests that were dropped
 
@@ -69,6 +71,9 @@ The gain on the real Gorkha window was 60.7 nats on 66 events, about 0.9 an even
 | **L** lowest bin alone | barely: incomplete eras admitted in 47 % instead of 51 % (at most 38 % asked); b and rate errors a little larger | false splits in 10.25 % of one clean bed (limit 10 %) | fails L1, L2, N1 | fails L1, L2 |
 | **R1** T0 up to 3 years before the cutoff | yes: mean b error from -0.139 to -0.004 | loses a large sequence in up to 10 % of catalogues; RMS b error up to 1.46 times on clean beds and 1.53 on old faults | fails N1 to N4 | fails N1 to N3 |
 | **R2** the same, 30 days after large events left out | yes: -0.139 to -0.003 | RMS b error up to 1.51 times on a clean bed and 1.48 on an old fault (limit 1.10) | fails N2, N4 | **passes** all its rule marks |
+
+The pairs of L with R1 and with R2 were computed too, though the plan asked for a pair only if both parts passed. On the first seed they fail N1 to N4, and N1, N2 and N4. Mark N1 was applied to the beds with a
+sequence as well as to the plain ones; that decides only R1's N1, and no verdict.
 
 **R2 is a close call and not a clear failure.** Its harm comes from the rare catalogue where chance picks an era of about 50 events, and b is then far off. Such catalogues turned up on the first seed and hardly on the second. Over
 both seeds together the worst ratios are 1.32 and 1.29, still over the limit. It stays dropped, because the plan judged on the first seed and taking the kinder one would be choosing the result. The fit marks the plan set for it (F1 to F3) were not run.
@@ -82,8 +87,8 @@ Added after those results, so no mark applies. Measured on the second seed, rais
 
 | Bed | Lowest-bin alarm | Recent-step alarm |
 |---|---|---|
-| no step, with or without a sequence (false alarms) | 0.3 % to 4.8 % | 0.5 % to 4.3 % |
-| step 0.2 to 0.3 above, more than ten years back | 5 % to 10 % | 0.5 % to 1.3 % |
+| no step, with or without a sequence (false alarms) | 0.3 % to 4.8 % | 0 % to 1.3 % |
+| step 0.2 to 0.3 above, more than ten years back | 5 % to 10 % | 0 % to 0.5 % |
 | step 5 to 7 years back | 0.5 % to 2.5 % | 55 % to 78 % |
 
 So the recent-step alarm sees most late steps. **The lowest-bin alarm misses nine small steps in ten**: silence from it means nothing. It is kept because it is
@@ -97,7 +102,8 @@ version 1's recovery of b, branching ratio and background rate (D1 to D4, D7) st
 ### What changed after the marks were set
 
 - A catalogue that the rule refuses is counted and redrawn in the map check. The first run had none and the second had one; before the change the run stopped there. The first run's numbers do not depend on it.
-- The alarms, as above. The map marks were also run on the second seed, which the plan did not ask for.
+- The alarms, as above. The recent-step alarm first searched older years too, so it could name a start that is no recent step. A reviewer found this. It was corrected and the second-seed check run again from the start; every other number in it came out the same.
+- The map marks were also run on the second seed, which the plan did not ask for.
 
 ## How it depends on the background law
 
@@ -114,7 +120,7 @@ places parents by the same weights that version 2 widens. The dependence is this
 
 | Option | For | Against |
 |---|---|---|
-| **A. Approve one exploratory run of version 2** (recommended) | one change, whose effect is isolated; every mark passed; the fit is known | faults 2 to 7 stay; the windows are old, so it can stop version 2 but not adopt it |
+| **A. Approve one exploratory run of version 2** (recommended) | one change, whose effect is isolated; the map passed every mark; the fit is known | faults 2 to 7 stay; the windows are old, so it can stop version 2 but not adopt it |
 | B. Accept the design and wait for unseen windows | the only route to a claim | 30-day windows are few and quiet, so it takes years |
 | C. Also take R2 | repairs the late step | it failed its marks |
 | D. Stop, and keep the published baselines | no cost | their three faults are established (ADR-0084), and every model here is judged against them |
@@ -146,5 +152,6 @@ places parents by the same weights that version 2 widens. The dependence is this
 ## Consequences
 
 - The model class sits in `pipelines` and not beside version 1's in `adapters/forecasting`, because that package was being changed on another branch. It can move later without changing a result.
-- mypy refuses a version 2 recipe in version 1's classes. At run time `model_for` would still accept one and label the fit as version 1; the fit's recipe hash would then betray it. Closing that needs an edit to the adapter.
+- mypy refuses a version 2 recipe in version 1's classes. At run time `model_for` would still accept one and label the fit as version 1; the recipe name and hash stored in the fit would then give it away. Closing that needs an edit to the adapter, which was off limits here.
+- A grid's id holds the model, region, time and horizon only. Forecasts of one model with different largest magnitudes, or with Mc raised by different amounts, share an id and have to be stored apart. This was so before.
 - `repaired_rule_check.run_bed` and `repaired_recovery.simulate` gained an optional argument each. Their defaults are what version 1 used.
