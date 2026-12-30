@@ -49,6 +49,7 @@ from rupture.pipelines.recorded_event_inputs import scoring_inputs
 from rupture.scoring.recorded_event.kernels import EtasParameters
 from rupture.scoring.recorded_event.model import (
     IntensityModel,
+    SourceRule,
     plain_etas,
     recorded_event_etas_i,
 )
@@ -121,9 +122,11 @@ def time_one_pass(
         msg = f"the engine no longer calls {sorted(set(parts) - set(spent))}; update the list"
         raise RuntimeError(msg)
     edges = given.steps.edges  # from the first row on; only the pieces inside the window are scored
-    source = given.catalogue.bin_index >= given.catalogue.level
+    in_domain = given.catalogue.in_domain()
+    only_in_domain = MODELS[model](PARAMETERS).sources is SourceRule.IN_DOMAIN
+    source = in_domain if only_in_domain else given.catalogue.recorded_rows()
     days = given.catalogue.days
-    target = source & (days >= window[0]) & (days < window[1])
+    target = in_domain & (days >= window[0]) & (days < window[1])
     pairs = int(np.searchsorted(days[source], days[target], side="left").sum())
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return {

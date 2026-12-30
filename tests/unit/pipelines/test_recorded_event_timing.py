@@ -54,8 +54,9 @@ def test_a_pass_is_timed_and_no_score_is_shown(
     assert sum(parts.values()) <= shown["processor_seconds"] + 0.05
 
 
+@pytest.mark.parametrize("model", ["E0", "E1"])
 def test_the_counts_are_the_engines_own_and_no_value_is_a_score(
-    rows: RecordedRows, monkeypatch: pytest.MonkeyPatch
+    model: str, rows: RecordedRows, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The window opens part-way through, so warm-up rows and pieces must not be counted."""
     seen: dict[str, Any] = {}
@@ -66,7 +67,7 @@ def test_the_counts_are_the_engines_own_and_no_value_is_a_score(
 
     monkeypatch.setattr(timing, "evaluate", spy)
     window = (float(rows.days[len(rows) // 2]), float(rows.days[-1]) + 1.0)
-    shown = timing.time_one_pass(rows, benchmark_region("ComCat_25"), model="E1", window=window)
+    shown = timing.time_one_pass(rows, benchmark_region("ComCat_25"), model=model, window=window)
     _, catalogue, _, steps, _, windows = seen["args"]
     start, *_ = score._pieces(steps, np.asarray(windows, dtype=np.float64))
     assert shown["level_pieces"] == start.size < len(steps)
@@ -76,8 +77,11 @@ def test_the_counts_are_the_engines_own_and_no_value_is_a_score(
         if b >= level
     ]
     targets = [t for t in kept if window[0] <= t < window[1]]
-    assert shown["targets"] == len(targets) < len(kept) == shown["sources"]
-    assert shown["pairs"] == sum(d < t for t in targets for d in kept)
+    assert shown["targets"] == len(targets) < len(kept)
+    sources = kept if model == "E1" else catalogue.days.tolist()
+    assert shown["sources"] == len(sources)
+    assert len(kept) < len(catalogue)
+    assert shown["pairs"] == sum(d < t for t in targets for d in sources)
     table = seen["table"]
     scores = [table.total(), table.ground(), table.temporal(), float(table.compensator().sum())]
     values = [v for v in shown.values() if isinstance(v, float)]
