@@ -23,6 +23,7 @@ from rupture.pipelines import completeness_curve_fit as ccf
 from rupture.pipelines import completeness_curve_run as ccr
 from rupture.pipelines import etas_pin_regression as pin
 from rupture.pipelines import recorded_event_data as red
+from rupture.pipelines import recorded_event_fast_check as fast_check
 from rupture.pipelines import recorded_event_inputs as inputs
 from rupture.pipelines import recorded_event_timing as timing
 from tests.unit.catalogs.conftest import FIXTURES, REPO_ROOT
@@ -147,11 +148,17 @@ def test_every_entry_point_refuses_one_row_at_the_cut(catalog: Catalog, instant:
             curve=CompletenessCurve(coefficients=point.coefficients(), sigma=0.25),
             window=(0.0, 1.0),
         ),
+        "reference_errors": lambda: fast_check.reference_errors(
+            late, region, model="E1", window=(0.0, 1.0)
+        ),
+        "refinement_move": lambda: fast_check.refinement_move(
+            late, region, model="E1", window=(0.0, 1.0)
+        ),
         "time_one_pass": lambda: timing.time_one_pass(late, region, model="E1", window=(0.0, 1.0)),
     }
     guarded = {
         f.__name__
-        for module in (ccf, ccr, pin, inputs, timing)
+        for module in (ccf, ccr, pin, inputs, timing, fast_check)
         for f in vars(module).values()
         if getattr(f, "__requires_cut__", False)
     }
@@ -191,6 +198,7 @@ READS_OWN_FILES = {
     "etas_pin_regression.py": {"read_text"},  # the result files it compares
     "synthetic_magnitude_cap.py": {"load"},  # its own .npy chunks
     "recorded_event_checks.py": {"read_text"},  # its own SYNTHETIC chunks
+    "recorded_event_fast_check.py": {"read_text"},  # the result files it combines
     "recorded_event_gate_diagnosis.py": {"read_text"},  # its own SYNTHETIC chunks
     "score.py": {"read_bytes", "load"},  # its own source code, its checkpoints
 }

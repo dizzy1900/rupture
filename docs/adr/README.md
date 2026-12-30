@@ -94,3 +94,4 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0085](0085-simulation-noise-audit.md) | The published ETAS scores are audited for simulation noise, and are not replaced | proposed |
 | [0086](0086-models-do-not-import-pipelines.md) | Models do not import pipelines, without exceptions | proposed |
 | [0087](0087-one-background-law.md) | One background law for the background and for the parents of its descendants, as an opt-in | proposed |
+| [0088](0088-fast-recorded-event-score.md) | A fast pass for the recorded-event score, held to the exact one | proposed |

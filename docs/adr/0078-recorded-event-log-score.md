@@ -17,6 +17,8 @@
   two halves of S1(e) come from two runs: the ratio half is met on 4,000 fresh catalogues declared
   beforehand, not on the 200 the gate names, where it was not met; the time-rescaling half is met on
   the original 200. Thresholds are unchanged. § The design's gates lists all of them.
+  **Since 2026-12-30 only S2(a) is open:** a fast pass meets S1(c) and S1(f) on rows before 1998
+  ([ADR-0088](0088-fast-recorded-event-score.md), proposed).
 - **On these catalogues half of plain ETAS's loss, which S2(a) asks for, is not there to be recovered**
   from recorded events. At the true parameters, an estimate that errs high puts the most any forecaster
   could recover at 34 % [31 %, 37 %], averaged over 60 catalogues.
@@ -396,10 +398,10 @@ Stages S1 and S2(a) of `docs/FORECASTER_DESIGN.md` at `2ad30ff`, § 10.
 |---|---|---|
 | S1(a) | per-event log rates equal to the pinned package's to 1e-8 where no level is raised, on the ADR-0066 fixture | met on a SYNTHETIC catalogue in place of the fixture, which lies past the read limit |
 | S1(b) | doubling every quadrature order moves the score by less than 1e-4 nats per event | met: 1.9e-15 |
-| S1(c) | far-field lumping error below 1e-3 in `ln Λ` on 1,000 random targets | **open: not run.** There is no far-field path to check |
+| S1(c) | far-field lumping error below 1e-3 in `ln Λ` on 1,000 random targets | met 2026-12-30 on rows before 1998 by the fast pass of [ADR-0088](0088-fast-recorded-event-score.md), which lumps nothing: 1.7e-12 |
 | S1(d) | changing any event at or after `t` leaves `Λ(t)` bit-identical | met on macOS arm64 and in CI on Linux x86-64, SYNTHETIC. It failed in CI on 2026-12-25; the cause is fixed (§ What is approximate), and both CI runs at `216373c` pass |
 | S1(e) | fitted E1's held-out compensator within 0.005 of 1 and 3 standard errors; time-rescaling rejections in 2–9 % | ratio half met on 4,000 fresh SYNTHETIC catalogues (0.9978 ± 0.0017 [0.9944, 1.0013]), not on the 200 the gate names, where it was 1.0119 ± 0.0075; time-rescaling half met on the original 200 (3.5 %) |
-| S1(f) | one pass on SCEDC_20's rows before the cut in under 120 s and 8 GB, with the cost per retained pair written down | **open: not met by the exact pass.** 515 s and 0.44 GB on rows before 1998 (§ Cost, 2026-12-27). There is no fast pass to time |
+| S1(f) | one pass on SCEDC_20's rows before the cut in under 120 s and 8 GB, with the cost per retained pair written down | **open: not met by the exact pass.** 515 s and 0.44 GB on rows before 1998 (§ Cost, 2026-12-27). **Met 2026-12-30 by the fast pass** of [ADR-0088](0088-fast-recorded-event-score.md), rows before 1998: 62 to 72 s, 0.40 GB, 20 to 24 ns per pair |
 | S2(a) | fitted E1 beats E0 and recovers at least half of E0's loss | **open: not met** at true parameters, not run on fitted models. At true parameters the half it asks for cannot be recovered on average on these catalogues (§ Why two gates were not met) |
 
 ## What is approximate
@@ -464,6 +466,12 @@ no score was printed:
 The counts for ComCat_25 repeat the first table exactly; the processor time is 20 % higher, and the cause was not
 looked for. **A shortcut for distant events can speed up only the pair sum, 21 to 23 % of the pass.** Gate S1(f)
 is out of reach without a faster compensator.
+
+**Added 2026-12-30.** [ADR-0088](0088-fast-recorded-event-score.md) (proposed) adds one, as `EngineOptions(method="fast")`.
+On a Mac mini M4 the SCEDC_20 pass takes 62 to 72 s of processor time where the exact pass takes 196 to 318 s,
+depending on load. Both gates it bears on, S1(c) and S1(f), are met on rows before 1998. The exact pass stays the default
+and the reference. The statements in this ADR that there is no fast path, and that S1(c) and S1(f) are open, describe the
+state before that date.
 
 The kernel mass was also checked at 200 of these source positions, 50 of them within 5 km of the
 boundary of the benchmark's own polygon: largest error against brute force 8.5e-8 (limit 1e-6),
