@@ -58,7 +58,17 @@ laws to trust, not a limit of the arithmetic.
 
 1. The two ETAS-I comparisons need the catalogues whose event hashes are in their drafts. They are not public and are
    not in the repository. `catalog_event_hash` covers event ids and times only, so the content hash, which also
-   covers places, magnitudes and types, has to be computed there and filled in:
+   covers places, magnitudes and types, has to be computed there and filled in. **Check first that the catalogue is
+   the one behind the published fits**, because nothing in the runner can: make the plain ETAS fit at 2022-01-01 in a
+   scratch folder and compare its `parameter_snapshot_hash` with the published one, Nepal `bcd6f66f8bb3...`, Türkiye
+   `f0b0865d9603...` (first window of `reports/protocol/<region>/eval/schedule-<region>-etas-mizrahi.json`). If they
+   differ, do not register.
+
+   ```bash
+   uv run rupture forecast fit --region <region> --cutoff 2022-01-01T00:00:00Z --catalog data/catalogs/<region> --max-seconds 21600 --baselines <scratch>
+   ```
+
+   Then the hash:
 
    ```bash
    uv run python -c "import sys; from pathlib import Path; from rupture.pipelines.io import load_catalog; from rupture.pipelines.calculated_comparison import catalogue_content_hash as h; print(h(load_catalog(Path(sys.argv[1]))))" data/catalogs/<region>

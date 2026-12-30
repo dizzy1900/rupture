@@ -20,7 +20,9 @@ events and settings, a catalogue that is not the registered one or ends before t
 and an experiment without a committed registration. No result is written when a run is refused.
 
 **What the registration check does not cover.** ``as_of`` is only required not to precede the end of
-the schedule. The prose fields are for a reader. Everything else the run fixes is compared.
+the schedule. The prose fields are for a reader. The EM's starting point and its limits (200
+iterations, ``max_seconds``) are fixed in this code, not registered; the time limit can decide
+whether a fit converges, and a fit that does not is refused.
 
 The result holds totals, log rates, scores, counts and fitted values. It holds no catalogue row.
 """
@@ -200,9 +202,8 @@ def fit_arm(
         if path.exists():
             _refuse_stale_fit(inputs_file, inputs)
             fit = FitResult.model_validate_json(path.read_text(encoding="utf-8"))
-            if (fit.model_id, fit.fit_cutoff) != (model.model_id, cutoff):
-                msg = f"{path} is a fit of {fit.model_id} at {fit.fit_cutoff.isoformat()}"
-                raise ComparisonRefusedError(msg)
+            trained = MizrahiETAS.training_slice(catalog, region, cutoff, plan.mc).event_hash()
+            _refuse_swapped_fit(path, fit, inputs, trained)
             model.load_fit(fit, region)
         else:
             # written first, so that an interrupted fit leaves no fit without its inputs
@@ -246,6 +247,35 @@ def _fit_inputs(
     }
     out: dict[str, Any] = json.loads(json.dumps(inputs))
     return out
+
+
+def _refuse_swapped_fit(
+    path: Path, fit: FitResult, inputs: Mapping[str, Any], trained: str
+) -> None:
+    """The fit's own record must agree with the inputs beside it: either file can be replaced."""
+    said = fit.diagnostics
+    pairs = {
+        "model_id": (fit.model_id, inputs["model_id"]),
+        "model_version": (fit.model_version, inputs["model_version"]),
+        "fit_cutoff": (fit.fit_cutoff.isoformat(), inputs["fit_cutoff"]),
+        "mc": (fit.mc, inputs["mc"]),
+        "training events": (fit.training_catalog_hash, trained),
+        "auxiliary_years": (said.get("auxiliary_years"), inputs["auxiliary_years"]),
+        "coppersmith_multiplier": (
+            said.get("coppersmith_multiplier"),
+            inputs["coppersmith_multiplier"],
+        ),
+        "fixed_beta": (said.get("beta_fixed"), inputs["fixed_beta"] is not None),
+        "theta_0": (said.get("theta_0"), inputs["theta_0"]),
+        "incompleteness": (
+            (said.get("incompleteness") or {}).get("coefficients"),
+            inputs["incompleteness"],
+        ),
+    }
+    wrong = [name for name, (held, needed) in pairs.items() if held != needed]
+    if wrong:
+        msg = f"{path} was not made from the inputs beside it: different {', '.join(wrong)}"
+        raise ComparisonRefusedError(msg)
 
 
 def _refuse_stale_fit(inputs_file: Path, needed: Mapping[str, Any]) -> None:

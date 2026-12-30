@@ -110,7 +110,9 @@ def _rate_run_problem(payload: dict[str, Any], check: RegistrationCheck) -> str 
         return "was not scored with the registered rate_run"
     if declared is None:
         return None
-    parts = payload["clocks"].values() if "clocks" in payload else (payload,)
+    parts = list(payload["clocks"].values()) if "clocks" in payload else [payload]
+    if not parts:
+        return "holds no scored clock"
     for part in parts:
         counts = part.get("counts", {})
         for name, value in (

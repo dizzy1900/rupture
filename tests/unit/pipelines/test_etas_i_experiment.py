@@ -186,12 +186,18 @@ def test_from_registration_to_a_result_the_gate_accepts(
     assert again.exit_code == 1
     assert "never overwritten" in again.output
 
+    _check_the_fits_left_behind(repo, tmp_path, catalog, reference["parameter_snapshot_hash"])
+
+
+def _check_the_fits_left_behind(
+    repo: Path, tmp_path: Path, catalog: Catalog, snapshot: str
+) -> None:
     # the fits it left behind are used again, and refused under any other setting
     region = io.load_region(repo / "data" / "regions" / REGION.id)
     kept = pair.fit_arm(catalog, region, PLAN, tmp_path / "work", incomplete=False)
     fit = kept[CUTOFF].fit_result
     assert fit is not None
-    assert fit.parameter_snapshot_hash == reference["parameter_snapshot_hash"]
+    assert fit.parameter_snapshot_hash == snapshot
     other = replace(PLAN, auxiliary_years=0.2)
     with pytest.raises(ComparisonRefusedError, match="auxiliary_years"):
         pair.fit_arm(catalog, region, other, tmp_path / "work", incomplete=False)
@@ -199,6 +205,20 @@ def test_from_registration_to_a_result_the_gate_accepts(
     revised = catalog.model_copy(update={"events": louder})
     with pytest.raises(ComparisonRefusedError, match="catalog_content_hash"):
         pair.fit_arm(revised, region, PLAN, tmp_path / "work", incomplete=False)
+    fit_file = next(
+        p
+        for p in (tmp_path / "work").rglob(pair.FIT_RESULT_FILE)
+        if (p.with_name(pair.FIT_INPUTS_FILE)).exists()
+        and json.loads(p.read_text(encoding="utf-8"))["model_id"] == "etas-mizrahi"
+    )
+    kept_text = fit_file.read_text(encoding="utf-8")
+    swapped = json.loads(kept_text)
+    swapped["training_catalog_hash"] = "from-another-catalogue"
+    swapped["diagnostics"]["auxiliary_years"] = 9.0
+    fit_file.write_text(json.dumps(swapped), encoding="utf-8")
+    with pytest.raises(ComparisonRefusedError, match="training events, auxiliary_years"):
+        pair.fit_arm(catalog, region, PLAN, tmp_path / "work", incomplete=False)
+    fit_file.write_text(kept_text, encoding="utf-8")
     for inputs in (tmp_path / "work").rglob(pair.FIT_INPUTS_FILE):
         inputs.unlink()
     with pytest.raises(ComparisonRefusedError, match="does not say what it was made from"):
