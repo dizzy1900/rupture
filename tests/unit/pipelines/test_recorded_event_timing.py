@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,7 @@ def test_a_pass_is_timed_and_no_score_is_shown(
         "dataset",
         "model",
         "method",
+        "fold",
         "rows",
         "sources",
         "targets",
@@ -90,3 +92,26 @@ def test_a_part_the_engine_no_longer_calls_is_an_error_not_a_zero(
     window = (float(rows.days[-9]), float(rows.days[-1]) + 1.0)
     with pytest.raises(RuntimeError, match="_gone"):
         timing.time_one_pass(rows, benchmark_region("ComCat_25"), model="E1", window=window)
+
+
+def test_the_folds_split_training_and_read_nothing_later(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write_benchmark("ComCat_25", synthetic_lines(), tmp_path / LOCAL_DIR, monkeypatch)
+    monkeypatch.chdir(tmp_path)
+    # The SYNTHETIC rows are all of 1992, so the boundary between the folds is moved among them.
+    monkeypatch.setattr(timing, "FIT_END", datetime(1992, 7, 5, tzinfo=UTC))
+    read_before = []
+    load = timing.load_before_cut
+
+    def spy(*args: Any, **kwargs: Any) -> Any:
+        read_before.append(kwargs["before"])
+        return load(*args, **kwargs)
+
+    monkeypatch.setattr(timing, "load_before_cut", spy)
+    targets = {}
+    for fold in ("training", "fit", "score"):
+        assert timing.main(["--dataset", "ComCat_25", "--method", "fast", "--fold", fold]) == 0
+        targets[fold] = json.loads(capsys.readouterr().out)["targets"]
+    assert targets["training"] == targets["fit"] + targets["score"]
+    assert read_before == [timing.WORKFLOW_READ_END, timing.FIT_END, timing.WORKFLOW_READ_END]

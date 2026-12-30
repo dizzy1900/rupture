@@ -38,6 +38,7 @@ from rupture.domain.recorded_events import (
     CompletenessCurve,
 )
 from rupture.pipelines.recorded_event_data import (
+    FIT_END,
     RecordedRows,
     benchmark_region,
     load_before_cut,
@@ -148,14 +149,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--model", default="E1", choices=tuple(MODELS))
     parser.add_argument("--method", default="exact", choices=("exact", "fast"))
     parser.add_argument(
+        "--fold",
+        default="training",
+        choices=("training", "fit", "score"),
+        help="all of training, or its part before or from 1990-01-01 (design section 8.1)",
+    )
+    parser.add_argument(
         "--benchmark", type=Path, default=LOCAL_DIR, help="where fetch-earthquakenpp put the file"
     )
     options = parser.parse_args(argv)
     spec, region = DATASETS[options.dataset], benchmark_region(options.dataset)
-    catalog = load_before_cut(options.dataset, local_root=options.benchmark)
+    start = FIT_END if options.fold == "score" else spec.training_start
+    end = FIT_END if options.fold == "fit" else WORKFLOW_READ_END
+    catalog = load_before_cut(options.dataset, before=end, local_root=options.benchmark)
     rows = to_rows(catalog, region, options.dataset, spec.auxiliary_start)
-    window = (rows.day_of(spec.training_start), rows.day_of(WORKFLOW_READ_END))
+    window = (rows.day_of(start), rows.day_of(end))
     result = time_one_pass(rows, region, model=options.model, window=window, method=options.method)
+    result["fold"] = options.fold
     sys.stdout.write(json.dumps(result, indent=1) + "\n")
     return 0
 
