@@ -106,7 +106,8 @@ None of these is started.
 6. **Connect the batched simulator (25) to a forecast**, once its magnitude tail is settled (item 11).
 7. **Design stage 3 of the inference work (32)**: check the rank tests with the real simulator. It waits for item 12
    ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 16). Its first step is to settle whether the simulator and the issued grid place
-   background events by the same density.
+   background events by the same density. They do not by default; [ADR-0087](adr/0087-one-background-law.md) built the
+   choice that makes them, and it waits for item 15.
 
 - **The forecast ledger (22) is off on purpose. Do not switch it on.** A launch would need the owner's
   agreement, somebody to run it for about three years, an independent observer with a complete listing of
@@ -170,7 +171,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**, 0073, 0075 to 0086 and 0088. Several need a seismologist, a geodesist or a
+10. **Acceptance of the proposed ADRs**, 0073 and 0075 to 0088. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it
@@ -185,6 +186,9 @@ Commit the batches with the result when they hold no restricted rows.
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
     choice is to report the experiment as a description only, or to wait for a method that passes.
+15. **Which background law ETAS uses** ([ADR-0087](adr/0087-one-background-law.md)). Today the background follows a map of
+    past events and the parents of its aftershocks are spread evenly. The recommendation is the map for both, for new
+    forecasts only, decided together with item 1. It is built, off, and has scored nothing.
 
 ## Loose ends
 

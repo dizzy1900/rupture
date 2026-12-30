@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, get_args
 
 import numpy as np
 import numpy.typing as npt
@@ -39,6 +39,7 @@ from shapely.geometry import Point, Polygon
 
 from rupture.adapters.forecasting.etas_expected import (
     BackgroundParents,
+    SmoothedParents,
     SourceTable,
     expected_triggered_counts,
 )
@@ -397,15 +398,37 @@ def smoothed_background_mass(
     return mass / total
 
 
+BackgroundPlacement = Literal["uniform", "smoothed"]
+# Added to ``ForecastGrid.id`` and ``model_version`` when the parents are smoothed, so that such a
+# grid can neither overwrite nor pass for one made the default way (stores key grids by ``id``).
+SMOOTHED_PARENTS_TAG = "smoothed-parents"
+
+
 @dataclass(frozen=True)
 class CalculatedCounts:
     """Ask :meth:`MizrahiETAS.forecast` for the calculated triggered mean (ADR-0077).
 
     ``max_horizon_branching_ratio`` is the caller's declared ceiling on ``n * G(horizon)``; above
     it the fit is refused as not forecastable. ``None`` declares that there is none.
+
+    ``background_parents`` says where the parents of background descendants are (ADR-0087,
+    proposed). ``"uniform"`` is uniform in degrees over the polygon, the mean of what the simulated
+    path does. ``"smoothed"`` is the law the grid gives the background events themselves
+    (:func:`smoothed_background_mass`), so one law places both; the grid's ``id``,
+    ``model_version`` and ``notes`` then say so. The simulated path has no such choice: the
+    package's smoothed sampler reseeds from the operating system and is a slightly different law.
     """
 
     max_horizon_branching_ratio: float | None
+    background_parents: BackgroundPlacement = "uniform"
+
+    def __post_init__(self) -> None:
+        if self.background_parents not in get_args(BackgroundPlacement):
+            msg = (
+                f"background_parents must be one of {get_args(BackgroundPlacement)}, "
+                f"got {self.background_parents!r}"
+            )
+            raise ValueError(msg)
 
 
 @dataclass(frozen=True)
@@ -753,7 +776,8 @@ class MizrahiETAS:
         ``calculated`` replaces the simulated mean with the calculated one (ADR-0077): no draws,
         so ``n_simulations``, ``seed`` and ``superpose`` do nothing and the grid records no
         simulation count. The caller states the ceiling above which a fit is not forecastable. A
-        fit the calculation refuses raises; it never becomes a grid of zeros.
+        fit the calculation refuses raises; it never becomes a grid of zeros. It also carries the
+        opt-in choice of where the parents of background descendants are (ADR-0087).
 
         Under ETAS-I (ADR-0073) the history is reduced to the events above their own Mc(t), and
         each carries its responsibility factor ``xi + 1`` for the unrecorded events around it. The
@@ -819,11 +843,20 @@ class MizrahiETAS:
                 f"decay={self.incompleteness.decay}, {len(state.sources)} events at or above "
                 "their own Mc(t) used as sources"
             )
+        grid_id = ForecastGrid.make_id(self.model_id, region.id, issue_time, horizon)
+        model_version = self.model_version
+        if calculated is not None and calculated.background_parents == "smoothed":
+            grid_id += f"-{SMOOTHED_PARENTS_TAG}"
+            model_version += f"+{SMOOTHED_PARENTS_TAG}"
+            notes += (
+                "; background descendants: parents placed by the same smoothed law as the "
+                "background, not uniformly (ADR-0087, proposed)"
+            )
         return ForecastGrid(
-            id=ForecastGrid.make_id(self.model_id, region.id, issue_time, horizon),
+            id=grid_id,
             region_id=region.id,
             model_id=self.model_id,
-            model_version=self.model_version,
+            model_version=model_version,
             parameter_snapshot_hash=fit.parameter_snapshot_hash,
             fit_cutoff=fit.fit_cutoff,
             training_catalog_hash=fit.training_catalog_hash,
@@ -913,6 +946,17 @@ class MizrahiETAS:
     ) -> tuple[npt.NDArray[np.float64], str]:
         """Triggered events per cell: the calculated mean of the same procedure (ADR-0077)."""
         fit, region, lattice = self._require_fit()
+        parents: BackgroundParents | SmoothedParents
+        if settings.background_parents == "smoothed":
+            parents = SmoothedParents(
+                state.background_lats,
+                state.background_lons,
+                state.background_weights,
+                self.gaussian_scale,
+                state.area_km2,
+            )
+        else:
+            parents = BackgroundParents(region_polygon(region), state.area_km2)
         result = expected_triggered_counts(
             fit.parameters,
             SourceTable.from_frame(state.sources),
@@ -922,7 +966,7 @@ class MizrahiETAS:
             m_ref=float(state.calc.m_ref),
             delta_m=region.magnitude_bin_width,
             m_max=self.m_max,
-            background=BackgroundParents(region_polygon(region), state.area_km2),
+            background=parents,
             max_horizon_branching_ratio=settings.max_horizon_branching_ratio,
         )
         d = result.diagnostics
