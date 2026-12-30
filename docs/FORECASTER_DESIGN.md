@@ -1172,9 +1172,9 @@ sums to 384 s, or 492 s with the look-up.
 | RP-ETAS-I and its controls | 20 fits × (300 sequential + 100 parallel), at the mean of the 6 | 50–200 | at least 172 |
 | § 11's experiment | see § 11 | 50–100 | at least 136 |
 
-- *These count evaluations of the score, without derivatives.* With them a pass costs 1.42 times as much for E1 and 1.70 for E0
-  ([ADR-0091](adr/0091-recorded-event-gradients.md)) [repo: `evidence/recorded_event_gradients.json`]. At 1.42 for every parallel pass, the first
-  row becomes 45, the third at least 187 and the fourth at least 159 [arith]. The parallel passes of RP-ETAS-I hold a weight per pair, which the
+- *These count evaluations of the score, without derivatives.* With them a pass costs 1.43 times as much for E1 and 1.70 for E0
+  ([ADR-0091](adr/0091-recorded-event-gradients.md)) [repo: `evidence/recorded_event_gradients.json`]. At 1.43 for every parallel pass, the first
+  row becomes 46, the third at least 187 and the fourth at least 160 [arith]. The parallel passes of RP-ETAS-I hold a weight per pair, which the
   derivatives do not cover; the ratio is assumed there. E2's `w_b` and `σ` have none either.
 - *300 passes a fit may be far too many.* On SYNTHETIC catalogues of about 1,500 targets a fit took 28 to 31 passes at the median and 39 at most.
   Real rows are untested, so the counts above stand.
@@ -1214,8 +1214,8 @@ sums and quantiles only — a few gigabytes.
 
 **Total.** Re-costed: at least 434 core-hours over the stages if every stage runs, plus the package fits [arith]. That is
 358 for the four rows above, 30 for simulation and 46 for the published model. If the S2 gate stops level 1: at least 50, or
-96 with the published model. With derivatives at 1.42 times a parallel pass: at least 486,
-and 63 or 109. The first plan said 200–450, 15–60 and 60–110.
+96 with the published model. With derivatives at 1.43 times a parallel pass: at least 487,
+and 64 or 110. The first plan said 200–450, 15–60 and 60–110.
 
 **Paid compute.** None is proposed. Three contingencies would need the owner's approval first, and
 no figure is a quote:
@@ -1281,7 +1281,7 @@ filter: one to two engineering weeks beyond S2, and about **136 core-hours or mo
 A fit is taken as 300 passes, or 300 sequential and 100 parallel for level 1 or 2, and 130 sequential for C2 and C3
 together. Part A is 48 catalogues of 16,000 fitted events at ComCat_25's cost per source, each with E2, C2, C3 and level 1. Part B is E2, C2, C3 and five
 filter configurations on two D-fits. Part C is E2 and two filter configurations on two D-scores. The
-filter's own state is left out, and so are derivatives: with them at 1.42 times a parallel pass the total is about 159, of which Part A 92, Part B 33 and Part C 34
+filter's own state is left out, and so are derivatives: with them at 1.43 times a parallel pass the total is about 160, of which Part A 92, Part B 33 and Part C 35
 (ADR-0091)]. On four performance cores that is about
 a day and a half if every core is kept busy, and longer where a sequential fit is the last to finish. No forecasting simulator is involved. **No event at or after 2007-01-01 is involved, and
 no event of the validation period.**

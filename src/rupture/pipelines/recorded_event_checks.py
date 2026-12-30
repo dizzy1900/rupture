@@ -724,7 +724,12 @@ def leakage_check(
         "models": [m.name for m in models],
         "generator_levels_equal_domain_levels": same_levels,
         **total,
-        "passed": bool(differing == 0 and total["instants"] == catalogues * instants),
+        # Two equal NaNs do not differ in bits; ``largest_ulp`` is huge for them.
+        "passed": bool(
+            differing == 0
+            and total["largest_ulp"] == 0
+            and total["instants"] == catalogues * instants
+        ),
     }
 
 
@@ -760,7 +765,7 @@ def refinement_check(catalogues: int = 5, seed: int = SEED) -> dict[str, Any]:
         "catalogues": catalogues,
         "largest_move_nats_per_event": worst,
         "threshold": 1e-6,
-        "passed": all(move < 1e-6 for move in worst.values()),
+        "passed": bool(worst) and all(move < 1e-6 for move in worst.values()),
     }
 
 

@@ -73,7 +73,7 @@ None of these is started.
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
 1. **E2's background map in the recorded-event score (23).** The fast pass ([ADR-0088](adr/0088-fast-recorded-event-score.md)) and its derivatives
-   ([ADR-0091](adr/0091-recorded-event-gradients.md)) are done for E0 and E1: 1.4 to 1.7 times a pass, checked on synthetic catalogues, 72 of 72
+   ([ADR-0091](adr/0091-recorded-event-gradients.md), proposed, to be accepted or not with those of item 10) are done for E0 and E1: 1.4 to 1.7 times a pass, checked on synthetic catalogues, 72 of 72
    synthetic fits converged. The engine has a uniform background only, so E2's `w_b` and `σ` (design § 4.3) are the next piece: the map, its derivatives
    and the same checks on synthetic catalogues. A first fit to real rows is a separate step, with its own declaration. Time a pass with
    `uv run python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20 --method fast --gradients`.
@@ -171,7 +171,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**, 0073, 0075 to 0086, 0088 and 0091. Several need a seismologist, a geodesist or a
+10. **Acceptance of the proposed ADRs**, 0073 and 0075 to 0088. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it

@@ -962,7 +962,8 @@ a likelihood, and nothing in the forecasting pipeline calls it.
   declared parameters, not fitted ones. No score was printed. It had no derivatives; the next point adds them.
 - **Derivatives of the score exist since 2026-12-30** (ADR-0091, proposed), for E0 and E1 in their nine parameters and the weight's exponent. A pass
   with them costs 1.41 to 1.44 times one without for E1 on SCEDC_20 before 1998, and 1.70 for E0. On SYNTHETIC catalogues they match
-  finite differences to 1e-8, and 72 of 72 fits recovered the declared parameters within the declared limits. **No model has been fitted to real
+  finite differences to 1e-8, 72 of 72 fits converged, each to its catalogue's best score, and over 12 catalogues an arm no parameter's mean error passed
+  the declared 4 standard errors (3.1 at worst). **No model has been fitted to real
   rows with them.** E2's background map and the adaptive models have none.
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.

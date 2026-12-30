@@ -112,7 +112,7 @@ Finite differences would cost 11 passes one-sided and 20 central.
 
 The SYNTHETIC checks and the timings ran at `ffee62f`.
 
-**Finite differences**, one SYNTHETIC catalogue of 146 targets, 17 of them at raised completeness. Largest error over the parameters, each at its best step; limit 1e-6:
+**Finite differences**, at the generator's parameters with `ρ` = 0.7, `a` = 1.7 (so `α` = 1) and `η` = 0.7, a base point the declaration did not name; one SYNTHETIC catalogue of 146 targets, 17 of them at raised completeness. Largest error over the parameters, each at its best step; limit 1e-6:
 
 | Point | `ln Λ`, worst target | Compensator, summed over levels, per target | Total, per target | Kernel mass, worst source |
 |---|---|---|---|---|
@@ -144,7 +144,7 @@ a compensator or a derivative differs. A unit test repeats it with numpy's funct
 
 - **Failures: none of 72 starts.** Every catalogue's three starts ended within 1e-7 nats of each other in total, and above the score at the truth.
 - *Two of the 19 biases exceed 2 standard errors*: E0's `ln_mu` at −3.1 and `alpha` at +2.5. With 12 catalogues, chance gives one beyond 3.1 among 19 roughly one time in six; a
-  small-sample bias of the estimator is as likely an explanation and was not separated from it. The bias in `μ` is 3 %.
+  small-sample bias of the estimator would look the same, and the two were not separated. The bias in `μ` is 3 %.
 - The E1 arm is drawn from E1's own intensity, by a sampler written for this. It shows that the fit works. It does not show that E1 recovers the
   parameters of an ETAS process some of whose events were missed; that is a question about E1 and was not asked.
 
@@ -164,10 +164,11 @@ The load rose during the E0 pair, which may be why its ratio is higher. In the E
 
 ## Limits
 
-- Derivatives of real rows were computed for timing only and not checked there. Accuracy rests on SYNTHETIC catalogues of a few hundred to 1,600 targets.
+- Derivatives of real rows were computed for timing only and not checked there. Their accuracy rests on finite differences on **one SYNTHETIC catalogue of 146 targets**;
+  the catalogues of about 1,500 targets tested the fits. A reviewer's separate check, with its own kernels and 76 random planar cases, found errors up to 1.2e-10; it is not in the evidence file.
 - How many passes a fit of real rows needs is unmeasured. The SYNTHETIC starts lay within the declared displacement of the truth.
 - **An older flaw in the engine, not repaired here.** For a positive `ω` below about 1e-9, `kernels.omori_normaliser` divides a rounding error by `ω`: it is off by
-  2e-8 at 1e-9 and by 9 to 22 % near 1e-16. At `ω` = 0 and below it is right. Both scores call it. Repairing it would change their bits there, which this work was
+  2e-8 at 1e-9 and by up to about 20 % near 1e-16. At `ω` = 0 and below it is right. Both scores call it. Repairing it would change their bits there, which this work was
   not to do; no fit or evidence here is near it.
 
 ## Alternatives considered

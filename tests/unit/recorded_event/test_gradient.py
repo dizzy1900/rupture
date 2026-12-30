@@ -154,7 +154,35 @@ def test_the_declared_protocol() -> None:
     assert (check.MAX_EVALUATIONS, check.SAME_MAXIMUM) == (300, 0.01)
     assert (check.SUCCESS_SHARE, check.BIAS_LIMIT, check.ETA) == (0.9, 4.0, 0.7)
     assert check.DISPLACEMENT.tolist() == [1.0, 0.7, 0.5, 1.5, 0.5, 1.0, 1.0, 0.5, 0.5, 0.5]
-    assert len(check.EDGES) == 18
+    edges: dict[str, list[float]] = {}
+    for name, value in check.EDGES:
+        edges.setdefault(name, []).append(value)
+    assert edges == {
+        "omega": [-0.85, 0.0, 0.95],
+        "c": [1e-5, 1.0],
+        "tau": [10.0, 1e6],
+        "d": [1e-3, 100.0],
+        "rho": [0.1, 1.0, 2.5],
+        "gamma": [0.0, 2.0],
+        "alpha": [0.0, 1.2 * math.log(10.0)],
+        "eta": [0.0, 1.5],
+    }
+    box = dict(zip(gradient.SLOPES, check.BOX, strict=True))
+    assert [box[k] for k in ("alpha", "omega", "gamma", "eta")] == [
+        (-3.0, 8.0),
+        (-12.0, 12.0),
+        (-3.0, 5.0),
+        (-3.0, 4.0),
+    ]
+    for name, low, high in (
+        ("ln_mu", 1e-12, 1e3),
+        ("ln_kappa0", 1e-12, 1e3),
+        ("ln_c", 1e-8, 1e2),
+        ("ln_tau", 1.0, 1e8),
+        ("ln_d", 1e-6, 1e4),
+        ("ln_rho", 0.02, 20.0),
+    ):
+        assert box[name] == (math.log(low), math.log(high))
     assert gradient.OMEGA_RANGE == (-0.9, 0.99)
 
 
@@ -307,6 +335,30 @@ def test_the_leakage_command_compares_derivatives() -> None:
     assert found["rate_slopes"] == found["kernel_mass_slopes"] == 0
 
 
+def test_derivatives_that_are_not_a_number_pass_neither_check(
+    small: SyntheticCatalogue, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = checks.score_with_slopes
+
+    def broken(*args: Any, **kwargs: Any) -> Any:
+        table, slopes = real(*args, **kwargs)
+        return table, replace(slopes, log_rate=slopes.log_rate * math.nan)
+
+    monkeypatch.setattr(checks, "score_with_slopes", broken)
+    options = replace(checks.SMALL_BLOCKS, method="fast")
+    found = checks.leakage_check(catalogues=1, instants=2, options=options, slopes=True)
+    assert found["passed"] is False
+
+    good = {"ln_delta": [1e-7] * 4, "rho": [math.nan, 1e-9, 1e-9, 1e-9]}
+    monkeypatch.setattr(check, "mass_errors", lambda *_: good)
+    monkeypatch.setattr(check, "SLOPES", ("ln_mu",))
+    point = check.check_point(plain_etas(check.BASE), gradient.to_unconstrained(check.BASE), small)
+    assert point["passed"] is False
+    good["rho"][0] = 1e-9
+    again = check.check_point(plain_etas(check.BASE), gradient.to_unconstrained(check.BASE), small)
+    assert again["passed"] is True
+
+
 def test_the_look_ahead_check_sees_a_slope_that_looks_ahead(
     soft_catalogue: SyntheticCatalogue, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -344,6 +396,12 @@ def test_e1s_own_process_is_calibrated_under_e1() -> None:
         raised += int(np.sum(table.target_level > 0))
     assert raised > 50
     assert abs(expected - seen) < 4.0 * math.sqrt(expected)
+
+
+def test_e1s_own_process_may_record_nothing() -> None:
+    quiet = small_setup("hard")
+    quiet = replace(quiet, parameters=quiet.parameters.replaced(log10_mu=-15.0))
+    assert len(simulate_recorded_event_etas_i(np.random.default_rng(1), quiet)) == 0
 
 
 def test_a_fit_climbs_and_a_real_catalogue_is_refused(small: SyntheticCatalogue) -> None:
@@ -415,6 +473,7 @@ def test_the_refinement_check_does_not_let_a_nan_pass(monkeypatch: pytest.Monkey
     small = replace(checks.default_setup("soft", sigma=0.2), auxiliary_days=20.0, end_days=60.0)
     monkeypatch.setattr(checks, "default_setup", lambda *a, **kw: small)
     assert checks.refinement_check(catalogues=2)["passed"] is True
+    assert checks.refinement_check(catalogues=0)["passed"] is False
     monkeypatch.setattr(checks, "evaluate", broken)
     result = checks.refinement_check(catalogues=2)
     assert result["passed"] is False

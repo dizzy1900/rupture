@@ -220,12 +220,18 @@ def errors(found: list[Slopes], claimed: Slopes, parameter: int) -> dict[str, li
     return out
 
 
+def _close(error: dict[str, list[float]]) -> bool:
+    """Every term within the tolerance at its best step, and finite at every step."""
+    return all(
+        any(e <= TOLERANCE for e in steps) and all(math.isfinite(e) for e in steps)
+        for steps in error.values()
+    )
+
+
 def judge(error: dict[str, list[float]]) -> bool:
     """The declared rule for one parameter. A NaN fails it."""
-    close = all(any(e <= TOLERANCE for e in steps) for steps in error.values())
-    finite = all(math.isfinite(e) for steps in error.values() for e in steps)
     coarse, finer = error["total"][:2]
-    return close and finite and (coarse < ALREADY_SMALL or finer * FALL <= coarse)
+    return _close(error) and (coarse < ALREADY_SMALL or finer * FALL <= coarse)
 
 
 def mass_errors(x: FloatArray, cat: SyntheticCatalogue) -> dict[str, list[float]]:
@@ -259,9 +265,7 @@ def check_point(model: IntensityModel, x: FloatArray, cat: SyntheticCatalogue) -
             continue
         per[name] = errors(differences(model, x, cat, k), claimed, k)
     mass = mass_errors(x, cat)
-    passed = all(judge(e) for e in per.values()) and all(
-        any(e <= TOLERANCE for e in steps) for steps in mass.values()
-    )
+    passed = all(judge(e) for e in per.values()) and _close(mass)
     best = {t: float(np.max([np.min(e[t]) for e in per.values()])) for t in TERMS}
     best["kernel_mass"] = float(np.max([np.min(steps) for steps in mass.values()]))
     return {"largest_best_step_error": best, "passed": passed, "errors_by_step": per | {"P": mass}}

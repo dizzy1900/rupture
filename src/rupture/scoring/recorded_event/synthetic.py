@@ -397,7 +397,7 @@ def simulate_recorded_event_etas_i(
             strict=True,
         ):
             heapq.heappush(waiting, child)
-    columns = list(zip(*rows, strict=True))
+    columns = list(zip(*rows, strict=True)) or [()] * 6
     return SyntheticCatalogue(
         setup=setup,
         days=days,
