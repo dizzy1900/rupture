@@ -93,7 +93,7 @@ requires equal bits, and pins two totals printed by the old commit to 1e-10.
 
 **Against the batched simulator (SYNTHETIC).** Invented past events in two clusters, one along an edge of the region; 20
 background events per catalogue, no history, 30 days, maximum magnitude 7.0, 400,000 catalogues. The seed and the limits were
-committed (`fdf2df3`) before this run, after a pilot at a tenth of the size with another seed. Record:
+committed (`fdf2df3`) before this run, after a pilot at a tenth of the size with another seed, which was not kept. Record:
 `reports/protocol/synthetic/eval/background-law-check.json`.
 
 | Kernel | Calculated, in the lattice | Simulated | t | Largest of 6 groups of cells, abs(t) | Dense cells | Mean t² | Largest abs(t) |
@@ -138,7 +138,7 @@ event at or after the issue time is refused, and every past event that places pa
 Counts are for every magnitude in the model over 30 days. The fixture is a small real slice, not the published
 California baseline. **On it, half the cells keep less than a quarter of their expected count under the smoothed law**, and the
 emptiest falls from 3.9e-4 to 8.5e-6. An earthquake in such a cell would cost the forecast 1.4 nats or more
-beyond today's cost, and 3.9 in the emptiest. One near past background events would cost less.
+beyond today's cost, and up to 3.9. One near past background events would cost less.
 
 **Cost.** The smoothed field depends on the issue time, so a schedule cannot reuse it. On the synthetic Türkiye-sized
 problem (1,475 cells) a call took about 4 s against 0.1 s for a repeated uniform one, with other work running. California's

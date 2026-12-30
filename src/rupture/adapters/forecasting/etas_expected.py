@@ -1486,7 +1486,8 @@ def _require_non_negative(background: FloatArray) -> None:
     if lowest < -1.0e-12 * largest:
         msg = (
             f"a cell expects {lowest:.3g} descendants of smoothed background parents; the boxes "
-            "are too coarse for this sigma_deg (Resolution.parent_boxes_per_cell)"
+            "may be too coarse for this sigma_deg (Resolution.parent_boxes_per_cell), or the "
+            "round-off of the inversion shows (Resolution.talbot_nodes)"
         )
         raise ToleranceError(msg)
 
