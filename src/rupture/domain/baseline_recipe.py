@@ -158,7 +158,7 @@ class BaselineRecipeV2(DecidedInputs):
         "still hold incomplete years."
     )
     recent_step_alarm: UTCDatetime | None = Field(
-        description="A start three to ten years before the cutoff that the era test accepts with "
+        description="A start three to nine years before the cutoff that the era test accepts with "
         "the 30 days after large events left out. Set: b may be worse than the published "
         "recipe's."
     )

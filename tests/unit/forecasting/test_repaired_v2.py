@@ -127,6 +127,8 @@ def test_synthetic_each_alarm_is_raised_by_its_own_fault() -> None:
             raised[name].append(alarms(t, bins, 44, back, start)[1])
     assert sum(a is not None for a in raised["none"]) <= 6
     assert sum(a is not None for a in raised["late"]) >= 32
+    # it names a recent step only, never a start that version 1 could have chosen itself
+    assert all(2013.0 <= a <= 2019.0 for both in raised.values() for a in both if a is not None)
     # a peak inside the three lowest bins, as in Türkiye 2015: only the lowest bin sees it
     early = np.repeat([46, 47, 48, 49, 50, 51], [9, 22, 25, 21, 16, 13])
     late = np.repeat([46, 47, 48, 49, 50, 51], [37, 14, 16, 18, 14, 11])

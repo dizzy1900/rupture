@@ -28,6 +28,7 @@ from rupture.pipelines.repaired_rule_check import draw
 REPO = Path(__file__).resolve().parents[3]
 BEFORE = "beb1eab"  # the merge of pull request 36
 DOMAIN = "rupture.domain.baseline_recipe"
+GRID = "rupture.domain.magnitude_grid"
 SWITCHES = [
     RecipeSwitches(era=e, vintage=v, aligned=a)
     for e in (True, False)
@@ -46,16 +47,23 @@ def _old_source(path: str) -> str:
 
 @pytest.fixture(scope="module")
 def old() -> Iterator[ModuleType]:
-    domain, rule = ModuleType("v1_domain_before"), ModuleType("v1_rule_before")
-    sys.modules |= {domain.__name__: domain, rule.__name__: rule}
-    source = _old_source("src/rupture/domain/baseline_recipe.py")
-    exec(compile(source, "v1_domain_before.py", "exec"), domain.__dict__)
-    source = _old_source("src/rupture/pipelines/baseline_recipe.py")
-    assert DOMAIN in source
-    source = source.replace(DOMAIN, domain.__name__)
-    exec(compile(source, "v1_rule_before.py", "exec"), rule.__dict__)
+    names = {
+        DOMAIN: ("v1_domain_before", "src/rupture/domain/baseline_recipe.py"),
+        GRID: ("v1_grid_before", "src/rupture/domain/magnitude_grid.py"),
+        "": ("v1_rule_before", "src/rupture/pipelines/baseline_recipe.py"),
+    }
+    for name, path in names.values():
+        module = sys.modules[name] = ModuleType(name)
+        source = _old_source(path)
+        if name == "v1_rule_before":
+            for imported in (DOMAIN, GRID):
+                assert imported in source
+                source = source.replace(imported, names[imported][0])
+        exec(compile(source, f"{name}.py", "exec"), module.__dict__)
+    rule = sys.modules["v1_rule_before"]
     yield rule
-    del sys.modules[domain.__name__], sys.modules[rule.__name__]
+    for name, _path in names.values():
+        del sys.modules[name]
 
 
 def _answer(module: ModuleType, *args, **kwargs) -> str:
@@ -102,6 +110,17 @@ def test_synthetic_every_decision_on_arrays_is_the_same(old, name) -> None:
             )
             assert repr(ours) == repr(theirs)
         assert bin_index(m).size == t.size
+
+
+@pytest.mark.parametrize("before", [9, 10, 11])
+@pytest.mark.parametrize("after", [49, 50, 51])
+def test_the_smallest_counts_a_split_may_leave_are_the_same(old, before, after) -> None:
+    """Few catalogues sit exactly on a limit, so these do."""
+    t = np.concatenate([np.linspace(2001.1, 2001.5, before), np.linspace(2012.1, 2021.0, after)])
+    bins = np.concatenate([np.full(before, 50), np.arange(after) % 8 + 44])
+    ours, theirs = (m.best_split(t, bins, 44, lambda k: 2022.0 - k) for m in (baseline_recipe, old))
+    assert repr(ours) == repr(theirs)
+    assert (ours is not None) == (before >= 10 and after >= 50)
 
 
 def test_the_recipes_stored_with_version_1s_real_fits_still_have_their_hashes() -> None:

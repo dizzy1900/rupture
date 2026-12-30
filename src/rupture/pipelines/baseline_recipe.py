@@ -131,6 +131,7 @@ def best_split(
     *,
     low_bins: int | None = None,
     first_year: int | None = None,
+    last_year: int | None = None,
     counted: npt.NDArray[np.bool_] | None = None,
 ) -> Split | None:
     """The best supported start of a more complete era, or None when there is no candidate.
@@ -151,7 +152,7 @@ def best_split(
     n, total = int(t.size), int(cumulative[-1])
     best: Split | None = None
     k = RULE.reference_years if first_year is None else first_year
-    while (tau := years_back(k)) > t[0]:
+    while (last_year is None or k <= last_year) and (tau := years_back(k)) > t[0]:
         k += 1
         n1 = int(np.searchsorted(t, tau, side="left"))
         l1 = int(cumulative[n1])

@@ -58,11 +58,13 @@ class EraRule:
 
     ``lowest_bin`` repeats the test on the lowest bin alone when it accepts no more (L).
     ``first_year`` is how many years before the cutoff the latest candidate start lies (R).
+    ``last_year`` is how far back the earliest one lies; only an alarm sets it.
     ``quiet_days`` leaves the days after a large event out of the test's counts (R2).
     """
 
     lowest_bin: bool = False
     first_year: int = 10
+    last_year: int | None = None
     quiet_days: float = 0.0
 
     def __call__(
@@ -94,6 +96,7 @@ class EraRule:
                 start,
                 low_bins=low_bins,
                 first_year=self.first_year,
+                last_year=self.last_year,
                 counted=counted,
             )
             if split is not None and accepted(split):
@@ -115,6 +118,8 @@ class EraRule:
 LOWEST_BIN = EraRule(lowest_bin=True)
 RECENT = EraRule(first_year=3)
 RECENT_QUIET = EraRule(first_year=3, quiet_days=30.0)
+# the alarm looks only where version 1 cannot: an older start would not be a recent step
+RECENT_ALARM = EraRule(first_year=3, last_year=RULE.reference_years - 1, quiet_days=30.0)
 
 
 def alarms(
@@ -126,7 +131,7 @@ def alarms(
 ) -> tuple[float | None, float | None]:
     """Later starts the two dropped tests would still accept: lowest bin, and recent step."""
     lowest, recent = (
-        rule.further(times, bins, cut, years_back, start) for rule in (LOWEST_BIN, RECENT_QUIET)
+        rule.further(times, bins, cut, years_back, start) for rule in (LOWEST_BIN, RECENT_ALARM)
     )
     return (None if lowest is None else lowest.start), (None if recent is None else recent.start)
 
