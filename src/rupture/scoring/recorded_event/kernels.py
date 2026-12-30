@@ -285,6 +285,41 @@ def radial_mass(
     return np.asarray(planar - correction, dtype=np.float64)
 
 
+def _curvature(x: FloatArray) -> FloatArray:
+    """The derivative of ``expm1(x) / x``; a series near zero, where the closed form cancels."""
+    small = np.abs(x) < 0.02
+    safe = np.where(small, 1.0, x)
+    closed = (np.exp(safe) - np.expm1(safe) / safe) / safe
+    series = 1 / 2 + x * (1 / 3 + x * (1 / 8 + x * (1 / 30 + x * (1 / 144 + x / 840))))
+    return np.where(small, series, closed)
+
+
+def radial_mass_slopes(
+    radius_squared: FloatArray,
+    delta: FloatArray,
+    rho: float,
+    *,
+    earth_radius_km: float | None = None,
+) -> tuple[FloatArray, FloatArray, FloatArray]:
+    """:func:`radial_mass`, bit for bit, and its derivatives in ``ln delta`` and in ``rho``."""
+    log_ratio = np.log1p(radius_squared / delta)
+    planar = -np.expm1(-rho * log_ratio)
+    beyond = 1.0 - planar  # exp(-rho * log_ratio)
+    shrink = -radius_squared / (radius_squared + delta)  # d log_ratio / d ln delta
+    in_delta, in_rho = rho * beyond * shrink, log_ratio * beyond
+    if earth_radius_km is None:
+        return planar, in_delta, in_rho
+    x = (1.0 - rho) * log_ratio
+    small = np.abs(x) < 1e-8
+    phi = np.where(small, 1.0 + 0.5 * x, np.expm1(x) / np.where(small, 1.0, x))
+    scale = delta / (6.0 * earth_radius_km**2)
+    correction = scale * (rho * log_ratio * phi - planar)
+    grown = 1.0 + x * phi  # exp(x)
+    in_delta = in_delta - correction - scale * rho * (grown - beyond) * shrink
+    bend = log_ratio * phi - rho * log_ratio * log_ratio * _curvature(x) - in_rho
+    return planar - correction, in_delta, in_rho - scale * bend
+
+
 def branching_ratio(p: EtasParameters, pmf: npt.ArrayLike, delta_m: float) -> float:
     """Expected direct aftershocks per event under a magnitude law: ``sum_k p_k * kappa_k``."""
     probabilities = np.asarray(pmf, dtype=np.float64)

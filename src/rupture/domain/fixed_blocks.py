@@ -24,6 +24,7 @@ def in_fixed_blocks(
     *columns: npt.NDArray[Any],
     block: int = FIXED_BLOCK,
     pad: float = 1.0,
+    width: int | None = None,
 ) -> FloatArray:
     """``function(*columns)`` for an elementwise ``function``, in arrays of exactly ``block``.
 
@@ -32,10 +33,11 @@ def in_fixed_blocks(
     the remainder need not round alike, and a BLAS product handles whole groups of rows and the
     leftover rows differently. Here element ``i`` always sits at place ``i % block`` of an array of
     ``block`` elements, the last one filled up with ``pad``, so what follows it can change its
-    value in no digit. ``pad`` must be a legal argument of ``function``.
+    value in no digit. ``pad`` must be a legal argument of ``function``. With ``width`` the function
+    returns that many rows of values at once, and so does this.
     """
     n = columns[0].size
-    out = np.empty(n, dtype=np.float64)
+    out = np.empty(n if width is None else (width, n), dtype=np.float64)
     for first in range(0, n, block):
         last = min(n, first + block)
         padded = []
@@ -43,7 +45,7 @@ def in_fixed_blocks(
             whole = np.full(block, pad, dtype=np.float64)
             whole[: last - first] = column[first:last]
             padded.append(whole)
-        out[first:last] = function(*padded)[: last - first]
+        out[..., first:last] = function(*padded)[..., : last - first]
     return out
 
 

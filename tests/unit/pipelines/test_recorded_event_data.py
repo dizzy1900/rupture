@@ -200,6 +200,7 @@ READS_OWN_FILES = {
     "recorded_event_checks.py": {"read_text"},  # its own SYNTHETIC chunks
     "recorded_event_fast_check.py": {"read_text"},  # the result files it combines
     "recorded_event_gate_diagnosis.py": {"read_text"},  # its own SYNTHETIC chunks
+    "recorded_event_gradient_check.py": {"read_text"},  # the result files it combines
     "score.py": {"read_bytes", "load"},  # its own source code, its checkpoints
 }
 """What each module may open. Every other way to read a file is refused in every module."""

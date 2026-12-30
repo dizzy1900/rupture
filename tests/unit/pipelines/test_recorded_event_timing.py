@@ -17,7 +17,7 @@ from rupture.scoring.recorded_event import score
 from tests.unit.pipelines.conftest import N_INSIDE, synthetic_lines, write_benchmark
 
 
-@pytest.mark.parametrize("method", ["exact", "fast"])
+@pytest.mark.parametrize("method", ["exact", "fast", "gradients"])
 @pytest.mark.parametrize("model", ["E0", "E1"])
 def test_a_pass_is_timed_and_no_score_is_shown(
     model: str,
@@ -28,12 +28,14 @@ def test_a_pass_is_timed_and_no_score_is_shown(
 ) -> None:
     write_benchmark("ComCat_25", synthetic_lines(), tmp_path / LOCAL_DIR, monkeypatch)
     monkeypatch.chdir(tmp_path)
-    assert timing.main(["--dataset", "ComCat_25", "--model", model, "--method", method]) == 0
+    how = ["--method", "fast", "--gradients"] if method == "gradients" else ["--method", method]
+    assert timing.main(["--dataset", "ComCat_25", "--model", model, *how]) == 0
     shown = json.loads(capsys.readouterr().out)
     assert set(shown) == {
         "dataset",
         "model",
         "method",
+        "gradients",
         "fold",
         "rows",
         "sources",
@@ -53,7 +55,9 @@ def test_a_pass_is_timed_and_no_score_is_shown(
     assert shown["rows"] == N_INSIDE
     assert 0 < shown["targets"] <= N_INSIDE
     parts = shown["processor_seconds_by_part"]
-    assert set(parts) == set(timing.PARTS if method == "exact" else timing.FAST_PARTS)
+    expected = {"exact": timing.PARTS, "fast": timing.FAST_PARTS}
+    assert set(parts) == set(expected.get(method, timing.GRADIENT_PARTS))
+    assert shown["gradients"] is (method == "gradients")
     assert sum(parts.values()) > 0.0
     assert sum(parts.values()) <= shown["processor_seconds"] + 0.05
 

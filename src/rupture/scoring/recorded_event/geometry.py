@@ -33,6 +33,7 @@ bounded width in ``y`` finish the job.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cached_property
 
@@ -51,6 +52,18 @@ DEFAULT_NODES = 12
 PANEL_WIDTH = 2.0
 CLOSEST_APPROACH_FLOOR_KM = 1e-9
 _SOURCE_CHUNK = 48
+
+
+@dataclass(frozen=True, slots=True)
+class RadialRule:
+    """What is integrated round the boundary: ``function(r2, delta, rho, earth_radius_km=...)``
+    returns ``outputs`` arrays, the kernel mass within ``r`` first."""
+
+    function: Callable[..., tuple[FloatArray, ...]]
+    outputs: int
+
+
+MASS_ONLY = RadialRule(lambda *a, **kw: (radial_mass(*a, **kw),), 1)
 
 
 @dataclass(frozen=True)
@@ -264,7 +277,7 @@ def _mass_chunk(
         glx=glx,
         glw=glw,
     )
-    total = np.bincount(edge_of // n_edges, weights=per_panel_sum, minlength=n_sources)
+    total = np.bincount(edge_of // n_edges, weights=per_panel_sum[0], minlength=n_sources)
     return np.asarray(total / (2.0 * math.pi), dtype=np.float64)
 
 
@@ -278,10 +291,12 @@ def edge_panels(  # noqa: PLR0917 - three points per sub-edge, then the kernel
     *,
     glx: FloatArray,
     glw: FloatArray,
+    radial: RadialRule = MASS_ONLY,
 ) -> tuple[FloatArray, npt.NDArray[np.int64]]:
     """The integral over every panel of every (source, sub-edge) pair, and the pair it is part of.
 
     Each pair is a sub-edge from ``a`` to ``b`` with midpoint ``c``, in the plane about its source.
+    The integrals have one row per output of ``radial``.
     """
     (ax, ay), (bx, by), (cx, cy) = a, b, c
     # X(tau) = C + tau * D + tau**2 * E on tau in [-1, 1]: the parabola through A, C and B.
@@ -312,16 +327,19 @@ def edge_panels(  # noqa: PLR0917 - three points per sub-edge, then the kernel
         vx = x1 + 2.0 * tau * x2
         vy = y1 + 2.0 * tau * y2
         r2 = px * px + py * py
-        mass = radial_mass(r2, dl, rho, earth_radius_km=radius)
+        masses = radial.function(r2, dl, rho, earth_radius_km=radius)
         turning = (px * vy - py * vx) / np.where(r2 > 0.0, r2, 1.0)
-        integrand = mass * turning * sc * np.cosh(y)
+        spread = np.cosh(y)
         # Node by node, not a matrix product: a BLAS routine may add a row's terms in an order
         # that depends on where the row sits, and a source's mass must not depend on others.
-        weighted = np.zeros(integrand.shape[0], dtype=np.float64)
-        for node in range(glw.size):
-            weighted += integrand[:, node] * glw[node]
+        weighted = np.zeros((len(masses), r2.shape[0]), dtype=np.float64)
+        for o, mass in enumerate(masses):
+            integrand = mass * turning * sc * spread
+            for node in range(glw.size):
+                weighted[o] += integrand[:, node] * glw[node]
         return np.asarray(0.5 * columns[1] * weighted, dtype=np.float64)
 
     # How many panels an edge needs depends on the source, so panels go through in fixed blocks.
     of_edge = [v[edge_of] for v in (tau0, scale, cx, dx, ex, cy, dy, ey)]
-    return in_fixed_blocks(panel_sum, centre, width, *of_edge, delta[edge_of]), edge_of
+    columns = (centre, width, *of_edge, delta[edge_of])
+    return in_fixed_blocks(panel_sum, *columns, width=radial.outputs), edge_of
