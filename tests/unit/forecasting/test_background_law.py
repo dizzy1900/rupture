@@ -207,7 +207,7 @@ def test_no_event_at_or_after_the_issue_time_is_used(
     assert max(e.origin_time for e in everything.events) > FIT_CUTOFF
     with pytest.raises(LeakageError):
         fitted.forecast(everything, FIT_CUTOFF, HORIZON, calculated=SMOOTHED)
-    # the past events that place the parents are targets of the history, all before the issue
+    # and with a lawful history, the places the parents take come from it and from nowhere else
     state = fitted.issuance_state(fitted._inside_region(history, region), FIT_CUTOFF)
     past = {(e.latitude, e.longitude) for e in history.events if e.origin_time < FIT_CUTOFF}
     placed = zip(state.background_lats, state.background_lons, strict=True)
@@ -232,6 +232,32 @@ def test_parents_have_the_mass_the_issued_grid_gives_the_background(
         got = ee._on_lattice(lattice, frame, by_cell)
         np.testing.assert_allclose(got, want, rtol=0.0, atol=1e-13)
         assert float(got.sum()) == pytest.approx(1.0, abs=1e-12)  # and none is there
+
+
+def test_parents_keep_to_the_cells_of_an_irregular_lattice() -> None:
+    """A lattice with a hole and a notch whose indices do not start at zero, and past events beside
+    each: the rule is about cells, not about their bounding rectangle."""
+    square, _, _ = rectangle(30.0, 36.0, 12, 10)
+    gone = {(5, 5), (5, 6), (6, 5)} | {(ix, iy) for ix in (10, 11) for iy in (0, 1, 2)}
+    keys = [k for k in square.index_of if k not in gone and k[0] >= 3 and k[1] <= 8]
+    lattice = replace(
+        square,
+        origins=tuple(square.origins[square.index_of[k]] for k in keys),
+        index_of={k: n for n, k in enumerate(keys)},
+    )
+    parents = ee.SmoothedParents(
+        np.array([36.55, 36.25, 36.7]), np.array([30.5, 31.02, 30.31]), np.ones(3), 0.1, 1.0e4
+    )
+    frame = ee._frame(lattice, None)
+    assert (frame.ix0, frame.nx * frame.ny - lattice.n_cells) == (3, len(gone))
+    boxes = ee._parent_boxes(parents, lattice, frame, 4)
+    by_cell = boxes.reshape(frame.ny, 4, frame.nx, 4).sum(axis=(1, 3))
+    got = ee._on_lattice(lattice, frame, by_cell)
+    want = smoothed_background_mass(
+        lattice, parents.latitude, parents.longitude, parents.weight, parents.sigma_deg
+    )
+    np.testing.assert_allclose(got, want, rtol=0.0, atol=1e-13)
+    assert float(by_cell.sum()) == pytest.approx(float(got.sum()), abs=1e-13)  # none in the hole
 
 
 def test_mass_is_conserved(clustered: ContinuationProblem) -> None:
@@ -341,6 +367,8 @@ def test_calculated_and_simulated_descendants_agree(case: str) -> None:
     assert found["smoothed"]["dense_cells"] > 50
     assert not found["wrong_uniform_parents"]["passed"]
     assert not found["wrong_no_truncation"]["passed"]
+    if case == "sloping edge":
+        assert not found["wrong_rectangle_for_cells"]["passed"]
 
 
 # ------------------------------------------------------------------ refusals
@@ -360,6 +388,29 @@ def test_a_law_that_places_nothing_is_refused(change: dict[str, object]) -> None
     good = ee.SmoothedParents(np.array([36.4]), np.array([30.4]), np.array([1.0]), 0.1, 1.0e4)
     with pytest.raises(ee.ExpectedRateError):
         replace(good, **change)  # type: ignore[arg-type]
+
+
+def test_a_cell_below_zero_is_refused_and_never_becomes_zero_events() -> None:
+    """A jitter of a two-hundredth of a cell: with ``rtol`` off nothing else would notice."""
+    lattice, _, _ = rectangle(30.0, 36.0, 8, 8)
+    point = ee.SmoothedParents(np.array([36.431]), np.array([30.417]), np.ones(1), 5e-4, 1.0e4)
+    narrow = synthetic_parameters(n=0.9)  # and a kernel as narrow, with the same branching ratio
+    narrow["log10_k0"] += narrow["rho"] * (-3.0 - narrow["log10_d"])
+    narrow["log10_d"] = -3.0
+    with pytest.raises(ee.ToleranceError, match="too coarse"):
+        ee.expected_triggered_counts(
+            narrow,
+            NO_SOURCES,
+            lattice,
+            ISSUE,
+            timedelta(days=7),
+            m_ref=M_REF,
+            delta_m=DELTA_M,
+            background=point,
+            resolution=ee.Resolution(parent_boxes_per_cell=1),
+            refine=False,
+            rtol=None,
+        )
 
 
 def test_a_law_with_no_mass_in_any_cell_is_refused() -> None:

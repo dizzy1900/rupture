@@ -1467,6 +1467,8 @@ def expected_triggered_counts(
     )
     if rtol is not None:
         _enforce(diagnostics, triggered, rtol)
+    if placement == "smoothed":
+        _require_non_negative(parts[2])
     return ExpectedCounts(
         triggered=triggered,
         first_generation=parts[0],
@@ -1475,6 +1477,18 @@ def expected_triggered_counts(
         cell_error=cell_error,
         diagnostics=diagnostics,
     )
+
+
+def _require_non_negative(background: FloatArray) -> None:
+    """The extrapolation in :func:`_smoothed_field` can undershoot zero where the smoothing is much
+    narrower than a box. The adapter would turn such a cell into zero events without a word."""
+    lowest, largest = float(background.min(initial=0.0)), float(background.max(initial=0.0))
+    if lowest < -1.0e-12 * largest:
+        msg = (
+            f"a cell expects {lowest:.3g} descendants of smoothed background parents; the boxes "
+            "are too coarse for this sigma_deg (Resolution.parent_boxes_per_cell)"
+        )
+        raise ToleranceError(msg)
 
 
 def _require_finite(triggered: FloatArray, final: _Pass) -> None:

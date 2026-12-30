@@ -6,7 +6,8 @@ Two parts, neither of which scores a forecast or reads an observation as a targe
    simulator run with ``background="smoothed"``, on invented laws and invented past events: in
    total, in blocks of cells and cell by cell. The two share no code. Each comparison is repeated
    with two deliberately wrong calculations, which it has to reject: uniform parents, and smoothed
-   parents whose mass outside the region's cells is left there. The limits below were set after a
+   parents whose mass outside the region's cells is left there. A third, on the sloping edge only,
+   takes the lattice's bounding rectangle for its cells. The limits below were set after a
    pilot at a tenth of the size with seed 1, and committed before the run with :data:`SEED`.
 2. **How far the laws differ** in the forecast itself: expected counts per cell with today's mix,
    with the smoothed law throughout and with the uniform law throughout. Once for the committed
@@ -67,34 +68,41 @@ BLOCKS = 5
 P_LIMIT = 1e-4  # two-sided, for the total, each block, the pooled sparse cells and the largest cell
 DENSE = 100.0  # events a cell must expect over the whole sample to be judged alone
 MEAN_SQUARE_LIMIT = 1.3  # over dense cells; about 1.05 if the calculation is right
-# (a kernel, its largest magnitude, catalogues at full size)
-CASES: dict[str, tuple[dict[str, float], float, int]] = {
-    "wide kernel": (STRIKE_SLIP, 7.0, 400_000),
+# (a kernel, its largest magnitude, catalogues at full size, the edge one cluster lies along)
+CASES: dict[str, tuple[dict[str, float], float, int, str]] = {
+    "wide kernel": (STRIKE_SLIP, 7.0, 400_000, "western"),
     # California's published kernel (docs/ETAS_BASELINE.md): most offspring fall within a cell
     "narrow kernel": (
         dict(log10_mu=-6.46, log10_k0=-2.411, a=1.823, log10_c=-2.808, omega=-0.048,
              log10_tau=3.732, log10_d=-0.453, gamma=1.504, rho=0.642, beta=2.137),
         7.0,
         400_000,
+        "western",
     ),
+    # Added after a reviewer found that the two above never test the stepped edge that a sloping
+    # polygon side makes: their edge cluster lies on the side of the lattice's own rectangle.
+    "sloping edge": (STRIKE_SLIP, 7.0, 400_000, "sloping"),
 }  # fmt: skip
 
 
-def background_only(kernel: dict[str, float], m_max: float) -> sim.ContinuationProblem:
+def background_only(
+    kernel: dict[str, float], m_max: float, edge: str = "western"
+) -> sim.ContinuationProblem:
     """SYNTHETIC. No history, many background events, and past ones in two clusters.
 
-    One cluster lies along the region's western edge, so that much of its Gaussian mass falls
-    outside every cell and the treatment of that mass shows.
+    One cluster lies along an edge of the region, so that much of its Gaussian mass falls outside
+    every cell and the treatment of that mass shows: the western edge, or the sloping south-eastern
+    one, where the cells end in steps inside the lattice's rectangle.
     """
     empty = sim.ObservedSources(*(np.zeros(0) for _ in range(5)))
     problem = _problem(_law(4.3, m_max, **kernel), empty, 30.0, FIVE_SIDED)
     rng = np.random.default_rng(87)
-    past = sim.SmoothedBackground(
-        np.concatenate([rng.uniform(36.5, 38.5, 25), rng.normal(37.6, 0.15, 25)]),
-        np.concatenate([rng.uniform(36.0, 36.05, 25), rng.normal(38.4, 0.3, 25)]),
-        rng.random(50),
-        0.1,
-    )
+    latitude = np.concatenate([rng.uniform(36.5, 38.5, 25), rng.normal(37.6, 0.15, 25)])
+    longitude = np.concatenate([rng.uniform(36.0, 36.05, 25), rng.normal(38.4, 0.3, 25)])
+    if edge == "sloping":  # that side runs from (40 E, 36 N) to (41 E, 38 N)
+        latitude[:25] = 36.3 + (latitude[:25] - 36.5) * 0.7
+        longitude[:25] += 3.95 + (latitude[:25] - 36.0) / 2.0
+    past = sim.SmoothedBackground(latitude, longitude, rng.random(50), 0.1)
     mu = problem.law.mu * 20.0 / problem.background_mean
     return replace(problem, law=replace(problem.law, mu=mu), smoothed_background=past)
 
@@ -139,12 +147,14 @@ def calculate(
     )
 
 
-def without_truncation(problem: sim.ContinuationProblem) -> FloatArray:
-    """A wrong calculation: the smoothing variance simply added, nothing done at the edge.
+def on_a_rectangle(problem: sim.ContinuationProblem, margin: int) -> FloatArray:
+    """A wrong calculation: parents may lie anywhere in a rectangle ``margin`` cells wider than the
+    lattice on every side.
 
-    Obtained by letting parents live on a lattice ten cells wider on every side.
+    Ten cells is the smoothing variance simply added, nothing done at any edge. None is the mistake
+    of taking the lattice's bounding rectangle for its cells.
     """
-    lattice, margin = problem.lattice, 10
+    lattice = problem.lattice
     nx = max(ix for ix, _ in lattice.index_of) + 1 + 2 * margin
     ny = max(iy for _, iy in lattice.index_of) + 1 + 2 * margin
     step = lattice.cell_size_deg
@@ -217,9 +227,9 @@ def compare(
 
 
 def against_simulator(name: str, scale: float = 1.0) -> dict[str, Any]:
-    """SYNTHETIC. One case: the right calculation, and three wrong ones."""
-    kernel, m_max, full_size = CASES[name]
-    problem = background_only(kernel, m_max)
+    """SYNTHETIC. One case: the right calculation, and the wrong ones it has to be told from."""
+    kernel, m_max, full_size, edge = CASES[name]
+    problem = background_only(kernel, m_max, edge)
     right = calculate(problem, parents_of(problem, "smoothed"))
     per_batch = max(1, int(full_size * scale) // BATCHES)
     means = np.zeros((BATCHES, problem.lattice.n_cells))
@@ -251,7 +261,7 @@ def against_simulator(name: str, scale: float = 1.0) -> dict[str, Any]:
     blocks[field * size < DENSE] = -1
     plane_error = float(plane.std(ddof=1) / math.sqrt(BATCHES))
     uniform = calculate(problem, parents_of(problem, "uniform")).background_descendants
-    return {
+    out: dict[str, Any] = {
         "synthetic": True,
         "catalogues": size,
         "seed": SEED,
@@ -263,8 +273,12 @@ def against_simulator(name: str, scale: float = 1.0) -> dict[str, Any]:
         / plane_error,
         "smoothed": compare(means, field, blocks, size),
         "wrong_uniform_parents": compare(means, uniform, blocks, size),
-        "wrong_no_truncation": compare(means, without_truncation(problem), blocks, size),
+        "wrong_no_truncation": compare(means, on_a_rectangle(problem, 10), blocks, size),
     }
+    if edge == "sloping":
+        rectangle = on_a_rectangle(problem, 0)
+        out["wrong_rectangle_for_cells"] = compare(means, rectangle, blocks, size)
+    return out
 
 
 # --------------------------------------------------------------------------- how far they differ
