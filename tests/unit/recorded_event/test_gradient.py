@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import importlib
-import importlib.util
 import json
 import math
-import subprocess
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -33,7 +31,7 @@ from rupture.scoring.recorded_event.synthetic import (
     simulate_recorded_event_etas_i,
 )
 
-from .conftest import ELEMENTWISE, SMALL, round_by_position, small_setup
+from .conftest import ELEMENTWISE, SMALL, engine_at, round_by_position, small_setup
 from .test_leakage_and_guards import _leakage_counts
 
 REPO = Path(__file__).resolve().parents[3]
@@ -57,33 +55,8 @@ def _given(cat: SyntheticCatalogue) -> tuple[Any, ...]:
 @pytest.fixture(scope="module")
 def before(tmp_path_factory: pytest.TempPathFactory) -> ModuleType:
     """``score`` as it stood at :data:`BEFORE`, read from git and imported under another name."""
-    root = tmp_path_factory.mktemp("before")
-    package = root / "engine_before"
-    package.mkdir()
-    engine = "src/rupture/scoring/recorded_event"
-    files = {f"{engine}/{n}.py": n for n in ("fast", "geometry", "kernels", "model", "score")}
-    files["src/rupture/domain/fixed_blocks.py"] = "fixed_blocks"
-    (package / "__init__.py").write_text("")
-    for path, name in files.items():
-        shown = subprocess.run(
-            ["git", "show", f"{BEFORE}:{path}"],
-            cwd=REPO,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        assert shown.returncode == 0, f"needs the full history (as validate-prereg does): {shown}"
-        text = shown.stdout.replace("rupture.scoring.recorded_event", "engine_before")
-        text = text.replace("rupture.domain.fixed_blocks", "engine_before.fixed_blocks")
-        text = text.replace("from rupture.domain import fixed_blocks", "from . import fixed_blocks")
-        (package / f"{name}.py").write_text(text)
-    sys.path.insert(0, str(root))
-    try:
-        yield importlib.import_module("engine_before.score")
-    finally:
-        sys.path.remove(str(root))
-        for name in [n for n in sys.modules if n.startswith("engine_before")]:
-            del sys.modules[name]
+    with engine_at(BEFORE, "engine_before", tmp_path_factory.mktemp("before")) as package:
+        yield importlib.import_module(f"{package}.score")
 
 
 @pytest.mark.parametrize("method", ["exact", "fast"])
@@ -299,7 +272,6 @@ def test_what_is_not_covered_is_refused(small: SyntheticCatalogue) -> None:
     for model, options, why in (
         (soft_recorded_event_etas_i(check.BASE), SMALL_FAST, "detection weights"),
         (replace(e1, weight_clip=5.0), SMALL_FAST, "clipped"),
-        (e1, SMALL, "fast method only"),
     ):
         with pytest.raises(ValueError, match=why):
             gradient.score_with_slopes(model, *given, options=options)

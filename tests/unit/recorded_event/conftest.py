@@ -7,8 +7,12 @@ Californian event at or after 1998-01-01 (ADR-0078).
 
 from __future__ import annotations
 
+import contextlib
 import math
-from collections.abc import Callable
+import subprocess
+import sys
+from collections.abc import Callable, Iterator
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -119,3 +123,33 @@ def round_by_position(real: Callable[..., Any]) -> Callable[..., Any]:
         return np.where(steps == 0, out, np.nextafter(out, np.where(steps > 0, np.inf, -np.inf)))
 
     return nudged
+
+
+@contextlib.contextmanager
+def engine_at(commit: str, name: str, root: Path) -> Iterator[str]:
+    """The engine as it stood at ``commit``, read from git and importable as the package ``name``."""
+    repo, engine = Path(__file__).resolve().parents[3], "src/rupture/scoring/recorded_event"
+
+    def git(*what: str) -> str:
+        shown = subprocess.run(
+            ["git", "-C", repo, *what], capture_output=True, text=True, check=False
+        )
+        assert shown.returncode == 0, f"needs the full history (as validate-prereg does): {shown}"
+        return shown.stdout
+
+    package = root / name
+    package.mkdir()
+    paths = [p for p in git("ls-tree", "--name-only", commit, f"{engine}/").split() if ".py" in p]
+    for path in [*paths, "src/rupture/domain/fixed_blocks.py"]:
+        text = git("show", f"{commit}:{path}")
+        text = text.replace("rupture.scoring.recorded_event", name)
+        text = text.replace("rupture.domain.fixed_blocks", f"{name}.fixed_blocks")
+        text = text.replace("from rupture.domain import fixed_blocks", "from . import fixed_blocks")
+        (package / Path(path).name).write_text(text)
+    sys.path.insert(0, str(root))
+    try:
+        yield name
+    finally:
+        sys.path.remove(str(root))
+        for module in [n for n in sys.modules if n.split(".")[0] == name]:
+            del sys.modules[module]

@@ -18,7 +18,7 @@ from tests.unit.pipelines.conftest import N_INSIDE, synthetic_lines, write_bench
 
 
 @pytest.mark.parametrize("method", ["exact", "fast", "gradients"])
-@pytest.mark.parametrize("model", ["E0", "E1"])
+@pytest.mark.parametrize("model", ["E0", "E1", "E2"])
 def test_a_pass_is_timed_and_no_score_is_shown(
     model: str,
     method: str,
@@ -31,7 +31,8 @@ def test_a_pass_is_timed_and_no_score_is_shown(
     how = ["--method", "fast", "--gradients"] if method == "gradients" else ["--method", method]
     assert timing.main(["--dataset", "ComCat_25", "--model", model, *how]) == 0
     shown = json.loads(capsys.readouterr().out)
-    assert set(shown) == {
+    extra = {"map_events", "map_pairs", "processor_seconds_to_make_the_map"}
+    assert set(shown) == (extra if model == "E2" else set()) | {
         "dataset",
         "model",
         "method",
@@ -56,7 +57,8 @@ def test_a_pass_is_timed_and_no_score_is_shown(
     assert 0 < shown["targets"] <= N_INSIDE
     parts = shown["processor_seconds_by_part"]
     expected = {"exact": timing.PARTS, "fast": timing.FAST_PARTS}
-    assert set(parts) == set(expected.get(method, timing.GRADIENT_PARTS))
+    added = timing.MAP_PARTS[method] if model == "E2" else ()
+    assert set(parts) == {*expected.get(method, timing.GRADIENT_PARTS), *added}
     assert shown["gradients"] is (method == "gradients")
     assert sum(parts.values()) > 0.0
     assert sum(parts.values()) <= shown["processor_seconds"] + 0.05
