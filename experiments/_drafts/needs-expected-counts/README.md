@@ -47,8 +47,8 @@ These are branching ratios of fits that already exist, from their stored paramet
 - **`etas-i-vs-etas-turkiye-eaf`:** without a maximum the laws at 2022-01-01 and 2023-01-01 are supercritical. Every
   maximum in the table brings both arms below 1 at 2022-01-01. Since ADR-0093 (proposed) the runner accepts a maximum. Three
   fields then change together: `maximum_magnitude`, `model_id: etas-i-mizrahi-bounded` and
-  `reference_model_id: etas-mizrahi-bounded`. Both arms are refitted with the maximum. The maximum may not be below 7.8, the
-  size of the February 2023 mainshock, or the run is refused. The ETAS-I fits after 2022 have not been made, with or without a
+  `reference_model_id: etas-mizrahi-bounded`. Both arms are refitted with the maximum. A maximum below 7.8, the
+  size of the February 2023 mainshock, is refused; choosing 7.8 because of that earthquake would be leakage. The ETAS-I fits after 2022 have not been made, with or without a
   maximum, so a ceiling of 1.0 may still refuse the run. The alternative is a `max_branching_ratio` above 1.044 without one.
 - **`vintage-replay-etas-turkiye-after-1d`:** both fits stay supercritical at every maximum in the table. It needs a
   maximum magnitude **and** a `max_branching_ratio` above 1. The direct offspring inside one day are then below 1.
