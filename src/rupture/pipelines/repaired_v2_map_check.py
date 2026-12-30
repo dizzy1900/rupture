@@ -29,7 +29,7 @@ from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS, smoothed_back
 from rupture.adapters.forecasting.etas_objective import background_probabilities
 from rupture.adapters.forecasting.grid import Lattice, build_lattice
 from rupture.domain.magnitude_grid import bin_index
-from rupture.pipelines.baseline_recipe import decide_arrays
+from rupture.pipelines.baseline_recipe import RecipeRefusedError, decide_arrays
 from rupture.pipelines.repaired_baseline import run_pending, say, write_json
 from rupture.pipelines.repaired_recovery import (
     BEDS,
@@ -234,12 +234,19 @@ def run_bed(name: str, variant: str, seed: int, catalogues: int) -> dict[str, An
     bed = BEDS[name]
     lattice = build_lattice(bed_region(bed))
     rng = np.random.default_rng([seed, list(BEDS).index(name), VARIANTS.index(variant)])
-    rows = [gains(rng, bed, variant, lattice) for _ in range(catalogues)]
+    rows: list[dict[str, float]] = []
+    refused = 0
+    while len(rows) < catalogues:
+        try:
+            rows.append(gains(rng, bed, variant, lattice))
+        except RecipeRefusedError:  # too few recent events: no recipe, so no map to compare
+            refused += 1
     out: dict[str, Any] = {
         "process": name,
         "variant": variant,
         "catalogues": catalogues,
         "seed": seed,
+        "refused_and_redrawn": refused,
         "median_targets": float(np.median([r["targets"] for r in rows])),
         "median_events_added": float(np.median([r["events_added"] for r in rows])),
     }
