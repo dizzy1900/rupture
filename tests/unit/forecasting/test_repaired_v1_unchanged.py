@@ -58,28 +58,33 @@ def old() -> Iterator[ModuleType]:
     del sys.modules[domain.__name__], sys.modules[rule.__name__]
 
 
+def _answer(module: ModuleType, *args, **kwargs) -> str:
+    """The recipe's bytes and its hash, or the words of the refusal."""
+    try:
+        recipe = module.decide(*args, **kwargs)
+    except module.RecipeRefusedError as refusal:
+        return f"refused: {refusal}"
+    return recipe.canonical_json() + recipe.content_hash()
+
+
 @pytest.mark.parametrize("bed", BEDS.values(), ids=lambda b: b.name)
 def test_synthetic_every_recipe_of_version_1_has_the_same_bytes(old, bed) -> None:
     assert old.decide.__code__.co_filename == "v1_rule_before.py"
+    old_switches = sys.modules["v1_domain_before"].RecipeSwitches
     region = bed_region(bed)
+    answers = []
     for replicate in range(3):
+        kwargs = {"published_mc": 4.4, "mc_shift": 0.1 * replicate, "m_max": 8.0}
         for catalog in catalogues(bed, replicate):
             for switches in SWITCHES:
-                kwargs = {"published_mc": 4.4, "mc_shift": 0.1 * replicate, "m_max": 8.0}
-                theirs = old.decide(
-                    catalog,
-                    region,
-                    bed.cutoff,
-                    switches=sys.modules["v1_domain_before"].RecipeSwitches(
-                        **switches.model_dump()
-                    ),
-                    **kwargs,
+                theirs = old_switches(**switches.model_dump())
+                expected = _answer(old, catalog, region, bed.cutoff, switches=theirs, **kwargs)
+                ours = _answer(
+                    baseline_recipe, catalog, region, bed.cutoff, switches=switches, **kwargs
                 )
-                ours = baseline_recipe.decide(
-                    catalog, region, bed.cutoff, switches=switches, **kwargs
-                )
-                assert ours.canonical_json() == theirs.canonical_json()
-                assert ours.content_hash() == theirs.content_hash()
+                assert ours == expected
+                answers.append(ours)
+    assert sum(not a.startswith("refused") for a in answers) >= 24  # the recorded catalogues
 
 
 @pytest.mark.parametrize("name", RULE_BEDS)
