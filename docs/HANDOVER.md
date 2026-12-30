@@ -97,10 +97,11 @@ None of these is started.
 4. **Best experiment on real data: ETAS-I against ETAS**, and the vintage replays after a mainshock. Drafts and the
    two ETAS-I fits are in [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md).
    Before one can be registered:
-   - the runner has to use the calculated counts. They are built (30), but `src/rupture/pipelines/replay.py` still simulates, and
-     the ETAS-I comparison has only a draft script that must not be used as it is;
-   - the owner has to choose how the result is judged (item 14 below). All five drafts name a bootstrap interval
-     that is suspended, and **nothing has been adopted to replace it**. Until then a result can only be described;
+   - the runners use the calculated counts (`rupture evaluate etas-i` and `rupture evaluate replay`,
+     [ADR-0089](adr/0089-calculated-comparison-runs.md), proposed). They have run on SYNTHETIC catalogues only. The owner has
+     to fill the open fields the drafts' README lists. At a ceiling of 1.0 on the branching ratio both Türkiye drafts are refused;
+   - the owner has to choose how the result is judged (item 14 below). The bootstrap interval the drafts once named
+     is suspended, and **nothing has been adopted to replace it**. Until then a result can only be described;
    - the ETAS-I ones need the private catalogues.
 5. **Issue forecasts from the calculated count** (item 1 of the owner's list).
 6. **Connect the batched simulator (25) to a forecast**, once its magnitude tail is settled (item 11).
@@ -171,7 +172,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**, 0073 and 0075 to 0088. Several need a seismologist, a geodesist or a
+10. **Acceptance of the proposed ADRs**, 0073 and 0075 to 0089. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it

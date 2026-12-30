@@ -95,3 +95,4 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0086](0086-models-do-not-import-pipelines.md) | Models do not import pipelines, without exceptions | proposed |
 | [0087](0087-one-background-law.md) | One background law for the background and for the parents of its descendants, as an opt-in | proposed |
 | [0088](0088-fast-recorded-event-score.md) | A fast pass for the recorded-event score, held to the exact one | proposed |
+| [0089](0089-calculated-comparison-runs.md) | Comparisons of ETAS forecasts can run on calculated counts, declared field by field, and are described and not judged | proposed |

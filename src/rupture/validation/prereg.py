@@ -8,8 +8,8 @@ records the file's sha256, requires a unique add-commit C_P, refuses in-place am
 
 A committed ``experiments/<id>/result.json`` must name the registration it was scored under, by
 commit and by sha256. A result with no registration beside it, or with another file's, fails, and
-so does one whose run differs from the ``alarm_run`` its registration declares. The vintage replays
-write to ``reports/replay/<id>.json`` instead, and those are held to the same rule.
+so does one whose run differs from the ``alarm_run`` or ``rate_run`` its registration declares. The
+vintage replays write to ``reports/replay/<id>.json`` instead, and those are held to the same rule.
 
 A shallow clone **errors**, it does not skip. CI checks out with ``fetch-depth: 0`` (a
 blobless filter clone is fine; depth 1 is not); reverting that makes the gate fail, which is
@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 from rupture.preregistration.ancestry import SHALLOW_REMEDY, GitError, is_shallow_repository
 from rupture.preregistration.check import RegistrationCheck, check_registration
@@ -99,6 +100,28 @@ def _replay_problem(path: Path, check: RegistrationCheck | None) -> str | None:
         return f"does not name the registration it was scored under ({exc!r})"
     if named != (path.stem, check.registration_commit) or sha256 != check.sha256:
         return "was scored under a different registration from the one of its name"
+    return _rate_run_problem(payload, check)
+
+
+def _rate_run_problem(payload: dict[str, Any], check: RegistrationCheck) -> str | None:
+    """A result scored under a registered ``rate_run`` must carry that very block."""
+    declared = None if check.record is None else check.record.rate_run
+    if declared is not None and payload.get("rate_run") != declared.model_dump(mode="json"):
+        return "was not scored with the registered rate_run"
+    if declared is None:
+        return None
+    parts = list(payload["clocks"].values()) if "clocks" in payload else [payload]
+    if not parts:
+        return "holds no scored clock"
+    for part in parts:
+        counts = part.get("counts", {})
+        for name, value in (
+            ("method", declared.count_method),
+            ("background_parents", declared.background_parents),
+            ("maximum_magnitude", declared.maximum_magnitude),
+        ):
+            if counts.get(name) != value:
+                return f"made its counts with {name} {counts.get(name)!r}, registered {value!r}"
     return None
 
 
@@ -116,4 +139,4 @@ def _result_problem(path: Path, check: RegistrationCheck | None) -> str | None:
     declared = None if check.record is None else check.record.alarm_run
     if declared is not None and payload.get("alarm_run") != json.loads(declared.model_dump_json()):
         return "was not scored with the registered alarm_run"
-    return None
+    return _rate_run_problem(payload, check)
