@@ -77,8 +77,8 @@ what is left without each; forecast and observed totals; both alarms.
 |---|---|
 | G1 | the catalogue hashes are the ones above |
 | G2 | v2 decides v1's Mc and T0, and its fits equal the committed v1 and `EVA+0.1` parameters to 1e-6 |
-| G3 | the published-recipe and v1 fits load, and their training slices hash to the stored values |
-| G4 | every forecast has the same background total and the same triggered counts in v1 and v2, to 1e-9 |
+| G3 | the published-recipe, v1 and `EVA+0.1` fits load, and their training slices hash to the stored values |
+| G4 | every forecast has the same background total and the same triggered counts in v1 and v2, and in the two raised arms, to 1e-9 |
 | G5 | the latest event in each history precedes its issue time |
 | G6 | no calculated count is refused |
 
@@ -96,7 +96,7 @@ Fixed now. "Material" is 0.05 nats per target event, the size ADR-0085 used. The
 | **loss from one sequence** | at most -0.05 in total, but not *worse* |
 | **no material difference** | between -0.05 and +0.05 |
 
-What follows, from the two regions together. Nothing else follows from any other figure.
+What follows, from the two regions together. Nothing else follows from any other figure. Where the two tables differ, *abandoned* prevails, then *not a candidate*.
 
 | v2 minus v1 (the map) | Consequence |
 |---|---|
@@ -117,7 +117,8 @@ What follows, from the two regions together. Nothing else follows from any other
 
 1. v2 minus v1 is *worse* in either region. The early years then mislead the map there, as in the "moved" bed.
 2. v2 minus published is *worse* in both regions.
-3. G2 or G4 fails for a reason that is not a bug: the two versions would then differ in more than the map.
+3. G2 or G4 fails for a reason that is not a bug: the two versions would then differ in more than the map. The owner decides whether it is a bug,
+   from a written account, before anything is run again.
 
 In case 2 the fault is in the shared part, the era rule and the cut, and another map will not repair it. **A third version must not be built from
 these windows**: they would have been used twice.

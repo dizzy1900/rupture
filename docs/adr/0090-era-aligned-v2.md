@@ -56,7 +56,7 @@ today's law for descendants; the small one for a law that leaves almost no floor
 | 90 % of early events missing in one half | +0.029 / +0.114 | +0.035 / +0.151 | at least -0.02: **pass** |
 | early background somewhere else entirely | **-0.066** / +0.041 | **-0.054** / +0.086 | none; a stated limit |
 
-The standard error of a mean is at most 0.006 at the larger floor and 0.027 at the smaller. In the fault beds the gain is positive in at least 97 of 100 catalogues. In the clean ones it is positive in at least 78 of 100 at the larger floor, and the worst loses 0.018 at either. A second seed gives +0.053 and +0.072 at the larger floor, so the Nepal-like bed passes its first mark narrowly.
+The standard error of a mean is at most 0.006 at the larger floor and 0.027 at the smaller. In the fault beds the gain is positive in at least 97 of 100 catalogues. In the clean ones it is positive in at least 78 of 100 at the larger floor, and the worst loses 0.012 there and 0.018 at the smaller. A second seed gives +0.053 and +0.072 at the larger floor, so the Nepal-like bed passes its first mark narrowly.
 **If activity really moved between the eras, version 2 is worse than version 1 today.** A map of the past always assumes that it did not.
 
 On the real Gorkha window the gain was 60.7 nats on 66 events, about 0.9 an event, **for the map alone, with no floor and no triggered events**. An issued
@@ -113,7 +113,7 @@ places parents by the same weights that version 2 widens. The dependence is this
 - **Under today's law** (even parents) the descendants give every cell a floor. It hides part of version 1's fault and part of version 2's gain.
 - **Under the smoothed law** the floor nearly goes, and the map decides more. On these beds the gain of version 2 is then about four times larger in the fault beds, and version 1's narrow map would cost more in places where only early events are known. The floor of 0.01 is a stand-in: the option was
   not run here, and it would move the descendants by the same map, which this check leaves out.
-- **So the two should be decided in order: the law first.** A real run under one law does not carry over to the other. The draft names today's law as primary unless ADR-0087 is accepted first.
+- **So the two should be decided in order: the law first.** A real run under one law does not carry over to the other. The draft fixes today's law. For any other it has to be changed, committed and approved again before the run.
 - If the owner chose an even background *throughout*, there would be no map and version 2 would be identical to version 1.
 
 ## Options

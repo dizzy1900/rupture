@@ -31,7 +31,7 @@ from rupture.domain.baseline_recipe import BaselineRecipe, BaselineRecipeV2, Rec
 from rupture.domain.magnitude_grid import bin_index
 from rupture.pipelines import repaired_v2_map_check as map_check
 from rupture.pipelines import repaired_v2_rule_check as rule_check
-from rupture.pipelines.baseline_recipe import best_split, decide, era_start
+from rupture.pipelines.baseline_recipe import best_split, decide, decide_arrays, era_start
 from rupture.pipelines.io import load_region
 from rupture.pipelines.repaired_baseline import M_MAX
 from rupture.pipelines.repaired_recovery import BEDS, bed_region, catalogues
@@ -141,6 +141,23 @@ def test_synthetic_each_alarm_is_raised_by_its_own_fault() -> None:
     assert lowest == 1991.0
     assert recent is None
     assert best_split(t, bins, 46, lambda k: 2015.0 - k, low_bins=1).start == 1991.0
+
+
+def test_synthetic_the_recent_alarm_does_not_name_an_old_start() -> None:
+    """A reviewer's case: with the quiet days left out, a start 23 years back is accepted."""
+    rng = np.random.default_rng([20261231, 9, 2022])
+    t, m, _ = rule_check.one_catalogue(rng, rule_check.CASES[9], 2022.0)
+    bins = bin_index(m)
+
+    def back(k: int) -> float:
+        return 2022.0 - k
+
+    cut = decide_arrays(t, m, back, refuse_query_floor=False).cut
+    start, _ = era_start(t, bins, cut, back)
+    old = RECENT_QUIET.further(t, bins, cut, back, start)
+    assert old is not None
+    assert old.start == 1999.0
+    assert alarms(t, bins, cut, back, start)[1] is None
 
 
 def test_the_quiet_days_follow_a_large_event_and_do_not_hold_it() -> None:
