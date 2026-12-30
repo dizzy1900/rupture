@@ -66,10 +66,11 @@ whole plane, are the same under all three. Only places change. Going from today'
      parents outside the region and the checks below reject it.
 3. **The simulated path has no such option.** The package's sampler cannot be seeded, and it thins the past events once per
    call, so its law differs slightly. Asking for smoothed parents means asking for the calculated count.
-4. **Two forecasts made differently cannot be confused.** A smoothed grid carries `smoothed-parents` in its `id`
+4. **Two ETAS grids made differently cannot be confused.** A smoothed grid carries `smoothed-parents` in its `id`
    and `model_version`, and a sentence in its `notes`. Stores file grids by `id`, so neither overwrites the
    other. `model_id` and `parameter_snapshot_hash` stay, because the fit is the same. The calculation's diagnostics record
-   `background_parents`.
+   `background_parents`. **This does not yet reach what is built from a grid**: an alarm set, an aftershock forecast or an
+   ensemble takes its `id` from the model, and so gets the same `id` under either law (see "What adopting it would require").
 
 ## How it is calculated
 
@@ -77,7 +78,8 @@ The descendants of one background event are a mixture of Gaussians (ADR-0077), w
 Each cell is cut into boxes. A box's share of parents is exact, a product of normal-CDF differences
 per past event; only the place inside a box is taken as uniform. Each row of boxes uses its own
 east-west scale, as the uniform path does with its strips. Two box sizes are combined to cancel the
-leading error. The default is 4 and 8 boxes a side; `rtol` covers the error, because the refinement halves the boxes.
+leading error. The default is 4 and 8 boxes a side; `rtol` covers the error, because the refinement halves the boxes. The combination can fall below zero where the jitter is far narrower than a
+box; such a result is refused, not clipped.
 
 As in ADR-0077, from the second generation on the east-west scale is that of the background parent's row and
 not of each later parent. `rtol` does not cover that, and it was not measured separately for background parents.
@@ -89,7 +91,7 @@ with and without `m_max`) were made with commit `beb1eab` and with this change. 
 identical, compared by sha256 on one machine. The unit suite rebuilds the default from the calls it used to make and
 requires equal bits, and pins two totals printed by the old commit to 1e-10.
 
-**Against the batched simulator (SYNTHETIC).** Invented past events in two clusters, one along the region's edge; 20
+**Against the batched simulator (SYNTHETIC).** Invented past events in two clusters, one along an edge of the region; 20
 background events per catalogue, no history, 30 days, maximum magnitude 7.0, 400,000 catalogues. The seed and the limits were
 committed (`fdf2df3`) before this run, after a pilot at a tenth of the size with another seed. Record:
 `reports/protocol/synthetic/eval/background-law-check.json`.
@@ -98,17 +100,26 @@ committed (`fdf2df3`) before this run, after a pilot at a tenth of the size with
 |---|---|---|---|---|---|---|---|
 | wide (Türkiye's published values, rounded) | 9.7252 | 9.7342 ± 0.0120 | 0.75 | 1.62 | 460 | 1.03 | 3.73 |
 | narrow (California's) | 18.2383 | 18.2400 ± 0.0193 | 0.09 | 2.06 | 484 | 1.06 | 3.15 |
+| wide, sloping edge | 9.7055 | 9.7140 ± 0.0115 | 0.74 | 0.92 | 447 | 1.08 | 3.31 |
+
+**The third case was added after a review.** In the first two the edge cluster lies on the side of the lattice's own
+bounding rectangle, so they never tested the stepped edge that a sloping polygon side makes: the reviewer removed the rule
+that keeps parents in cells and every test still passed. The third puts the cluster on the sloping side. It was committed
+(`0735355`) before its full run, with the limits unchanged, but after the unit suite had run it at a twentieth of the size
+with the same seed. It shares its random stream with the first case, so the two are not independent evidence.
 
 ± is one Monte Carlo standard error, from 40 independent batches. The limits are 4.33 for a total or a group,
-1.3 for the mean t² (1.05 is expected) and 6.27 to 6.29 for the largest cell. Cells that expect fewer than 100
+1.3 for the mean t² (1.05 is expected) and 6.26 to 6.29 for the largest cell. Cells that expect fewer than 100
 events in the whole sample are pooled into one group. A typical dense cell is resolved to 3 % (wide) and 6 % (narrow),
 so a smaller error confined to single cells would not show here.
 
-The same comparison rejects both wrong calculations in both cases, on every limit: uniform parents (total off by 29 and
-11 standard errors, mean t² above 15,000) and smoothed parents without the edge rule (111 and 157, mean t² above 150).
+The same comparison rejects the wrong calculations in every case, on every limit: uniform parents (total off by 29, 11 and
+32 standard errors, mean t² above 15,000), smoothed parents without the edge rule (111, 157 and 114, mean t² above 150),
+and, on the sloping edge, the bounding rectangle taken for the cells (114, mean t² 194).
 The edge cluster was placed to make that visible; it says nothing about how much the edge matters in a real region.
 
-**Exact checks (unit suite).** The parents' mass per cell equals the issued background's to 1e-13. Whole-plane totals are
+**Exact checks (unit suite).** The parents' mass per cell equals the issued background's to 1e-13, also on a lattice with a
+hole and a notch. Whole-plane totals are
 the same for both placements. The smoothed law tends to the uniform one, which is separate code, both for past events
 on a fine grid and for a very wide jitter (every cell within 1e-4). Far from an edge a single Gaussian step matches its
 closed form, and jitter taken as equal in km does not. Halving the boxes cuts the error by more than 8 each time. An
@@ -126,8 +137,8 @@ event at or after the issue time is refused, and every past event that places pa
 
 Counts are for every magnitude in the model over 30 days. The fixture is a small real slice, not the published
 California baseline. **On it, half the cells keep less than a quarter of their expected count under the smoothed law**, and the
-emptiest falls from 3.9e-4 to 8.5e-6. An earthquake in such a cell would cost the forecast several nats more than
-today. One near past background events would cost less.
+emptiest falls from 3.9e-4 to 8.5e-6. An earthquake in such a cell would cost the forecast 1.4 nats or more
+beyond today's cost, and 3.9 in the emptiest. One near past background events would cost less.
 
 **Cost.** The smoothed field depends on the issue time, so a schedule cannot reuse it. On the synthetic Türkiye-sized
 problem (1,475 cells) a call took about 4 s against 0.1 s for a repeated uniform one, with other work running. California's
@@ -155,7 +166,11 @@ problem (1,475 cells) a call took about 4 s against 0.1 s for a repeated uniform
    `CHALLENGER_EVALUATION.md`, `RELEASE_STATUS.md`, and ADR-0018 (whose "second order" would be corrected).
 5. The callers that issue forecasts (`rupture forecast issue`, the schedule and the replay) would have to pass the
    choice. None does today, and the command line has no option for it.
-6. The batched simulator run with `background="smoothed"`. Its default stays the package's law.
+6. The choice carried into what is built from a grid, or an old result could be reused for a new forecast. These name their
+   output, or look grids up, without it: `models/alarms/from_forecast.py`, `rescaled_to_total` in
+   `services/aftershock/forecaster.py`, `models/ensemble/loglinear.py`, the header of `pipelines/schedule.py`, and the ETAS
+   providers in `pipelines/ensemble_protocol.py`.
+7. The batched simulator run with `background="smoothed"`. Its default stays the package's law.
 
 ## Not tested
 

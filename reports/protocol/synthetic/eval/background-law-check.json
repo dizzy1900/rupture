@@ -190,6 +190,128 @@
       "catalogues": 400000
     }
   },
+  "simulator: sloping edge": {
+    "synthetic": true,
+    "catalogues": 400000,
+    "seed": 2026123001,
+    "branching_ratio": 0.7450051936840123,
+    "background_events_per_catalogue": 19.999999999999996,
+    "whole_plane_calculated": 10.527464251624092,
+    "whole_plane_simulated": 10.5367075,
+    "whole_plane_t": 0.7325892967455389,
+    "smoothed": {
+      "passed": true,
+      "checks": {
+        "total": true,
+        "groups": true,
+        "largest_cell": true,
+        "mean_square": true
+      },
+      "calculated_total": 9.70553969886841,
+      "simulated_total": 9.714020000000001,
+      "simulated_total_standard_error": 0.011495098844111665,
+      "total_t": 0.7377319017952834,
+      "group_t": {
+        "sparse cells": -0.5201169617895837,
+        "block 0": 0.6352523735792516,
+        "block 1": 0.9243273430595763,
+        "block 2": 0.0664006611653468,
+        "block 3": 0.7599790790948721,
+        "block 4": 0.2624582626951512
+      },
+      "t_limit": 4.332791341212676,
+      "dense_cells": 447,
+      "dense_cell_mean_square_t": 1.0822299908141897,
+      "dense_cell_largest_abs_t": 3.308855437816939,
+      "largest_abs_t_limit": 6.262524155679897,
+      "median_relative_standard_error_of_a_dense_cell": 0.03334460277865718,
+      "catalogues": 400000
+    },
+    "wrong_uniform_parents": {
+      "passed": false,
+      "checks": {
+        "total": false,
+        "groups": false,
+        "largest_cell": false,
+        "mean_square": false
+      },
+      "calculated_total": 10.08070563262988,
+      "simulated_total": 9.714020000000001,
+      "simulated_total_standard_error": 0.011495098844111665,
+      "total_t": -31.899302268088938,
+      "group_t": {
+        "sparse cells": -13800.25719551425,
+        "block 0": 504.16252167086253,
+        "block 1": 566.5034599119763,
+        "block 2": 543.8514816330012,
+        "block 3": 576.7402063998045,
+        "block 4": -154.83788580346007
+      },
+      "t_limit": 4.332791341212676,
+      "dense_cells": 447,
+      "dense_cell_mean_square_t": 16312.65963239663,
+      "dense_cell_largest_abs_t": 289.500583507578,
+      "largest_abs_t_limit": 6.262524155679897,
+      "median_relative_standard_error_of_a_dense_cell": 0.014743178787030716,
+      "catalogues": 400000
+    },
+    "wrong_no_truncation": {
+      "passed": false,
+      "checks": {
+        "total": false,
+        "groups": false,
+        "largest_cell": false,
+        "mean_square": false
+      },
+      "calculated_total": 8.404310699959215,
+      "simulated_total": 9.714020000000001,
+      "simulated_total_standard_error": 0.011495098844111665,
+      "total_t": 113.93632345420691,
+      "group_t": {
+        "sparse cells": 8.916070080768542,
+        "block 0": 99.8251160075598,
+        "block 1": 106.81786686910708,
+        "block 2": 36.178893381795795,
+        "block 3": 64.59129597514276,
+        "block 4": 71.97152596068119
+      },
+      "t_limit": 4.332791341212676,
+      "dense_cells": 447,
+      "dense_cell_mean_square_t": 194.01925764544595,
+      "dense_cell_largest_abs_t": 57.820747890265125,
+      "largest_abs_t_limit": 6.262524155679897,
+      "median_relative_standard_error_of_a_dense_cell": 0.03912249973957243,
+      "catalogues": 400000
+    },
+    "wrong_rectangle_for_cells": {
+      "passed": false,
+      "checks": {
+        "total": false,
+        "groups": false,
+        "largest_cell": false,
+        "mean_square": false
+      },
+      "calculated_total": 8.405822331744762,
+      "simulated_total": 9.714020000000001,
+      "simulated_total_standard_error": 0.011495098844111665,
+      "total_t": 113.80482116735868,
+      "group_t": {
+        "sparse cells": 8.913397792724808,
+        "block 0": 99.74383394165459,
+        "block 1": 106.72324843738252,
+        "block 2": 36.07394314975733,
+        "block 3": 64.48140116344173,
+        "block 4": 71.91054970709601
+      },
+      "t_limit": 4.332791341212676,
+      "dense_cells": 447,
+      "dense_cell_mean_square_t": 193.7382295461599,
+      "dense_cell_largest_abs_t": 57.77444441993936,
+      "largest_abs_t_limit": 6.262524155679897,
+      "median_relative_standard_error_of_a_dense_cell": 0.039115275870237304,
+      "catalogues": 400000
+    }
+  },
   "laws: synthetic month": {
     "synthetic": true,
     "cells": 1475,
