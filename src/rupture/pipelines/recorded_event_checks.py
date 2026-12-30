@@ -57,6 +57,7 @@ from rupture.scoring.recorded_event.geometry import (
     haversine_km,
     kernel_mass_in_region,
 )
+from rupture.scoring.recorded_event.gradient import ScoreSlopes, score_with_slopes
 from rupture.scoring.recorded_event.kernels import EtasParameters, kappa, spatial_scale
 from rupture.scoring.recorded_event.model import (
     Detection,
@@ -199,6 +200,7 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
     seed: int,
     detection: Detection | None = None,
     options: EngineOptions | None = None,
+    slopes: bool = False,
 ) -> dict[str, int]:
     """Change the catalogue at or after random instants and count what moves before them.
 
@@ -211,7 +213,8 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
     place: a rounding difference is one or two, a look-ahead is millions.
 
     ``relevel(days, bins)`` returns the level and raw curve of every row, and ``make_steps`` the
-    level function, so that the curve stays whatever the caller declared.
+    level function, so that the curve stays whatever the caller declared. With ``slopes`` the
+    derivatives of :mod:`rupture.scoring.recorded_event.gradient` are compared as well.
     """
     if not bool(np.all(catalogue.recorded_rows())):
         msg = "the leakage check takes a catalogue of recorded rows only"
@@ -226,24 +229,23 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
     base_windows = list(zip(edges[:-1].tolist(), edges[1:].tolist(), strict=True))
     last_window = (float(edges[-1]), hi)
     base_steps = make_steps(catalogue.days, catalogue.bin_index, (first, hi))
-    base = {
-        m.name: evaluate(
-            m,
-            catalogue,
-            law,
-            base_steps,
-            geometry,
-            [*base_windows, last_window],
-            detection=detection,
-            options=opt,
-        )
-        for m in models
-    }
+
+    def scored(
+        m: IntensityModel, rows: RecordedCatalogue, steps: LevelSteps, windows: Any
+    ) -> tuple[ScoreTable, ScoreSlopes | None]:
+        given = (m, rows, law, steps, geometry, windows)
+        if slopes:
+            return score_with_slopes(*given, options=opt)
+        return evaluate(*given, detection=detection, options=opt), None
+
+    base = {m.name: scored(m, catalogue, base_steps, [*base_windows, last_window]) for m in models}
     out = dict.fromkeys(
         ("instants", "level", "thinning", "rate", "temporal_rate", "compensator"), 0
     )
     out |= {"compared_levels": 0, "compared_rates": 0, "compared_compensators": 0}
     out["largest_ulp"] = 0
+    if slopes:
+        out |= {"rate_slopes": 0, "compensator_slopes": 0, "kernel_mass_slopes": 0}
     top = law.top_level
     for pick in rng.choice(targets[1:-1], size=min(instants, targets.size - 2), replace=False):
         m = int(pick)
@@ -286,13 +288,11 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
         out["level"] += int(np.sum(level[: m + 1] != catalogue.level[: m + 1]))
         out["compared_levels"] += m + 1
         for model in models:
-            table = evaluate(
-                model, altered, law, steps, geometry, windows, detection=detection, options=opt
-            )
-            ref = base[model.name]
+            table, now_slopes = scored(model, altered, steps, windows)
+            ref, ref_slopes = base[model.name]
             upto = int(np.searchsorted(ref.target_row, m, side="right"))
             keep = table.target_row <= m
-            for name, now, then in (
+            compared = [
                 ("rate", table.log_rate[keep], ref.log_rate[:upto]),
                 ("temporal_rate", table.log_temporal_rate[keep], ref.log_temporal_rate[:upto]),
                 ("thinning", table.log_thinning()[keep], ref.log_thinning()[:upto]),
@@ -301,7 +301,19 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
                     table.exposure_by_level[:n_before],
                     ref.exposure_by_level[:n_before],
                 ),
-            ):
+            ]
+            if now_slopes is not None and ref_slopes is not None:
+                a, b = now_slopes, ref_slopes
+                compared += [
+                    ("rate_slopes", a.log_rate[keep], b.log_rate[:upto]),
+                    (
+                        "compensator_slopes",
+                        a.exposure_by_level[:n_before],
+                        b.exposure_by_level[:n_before],
+                    ),
+                    ("kernel_mass_slopes", a.kernel_mass[: m + 1], b.kernel_mass[: m + 1]),
+                ]
+            for name, now, then in compared:
                 out[name] += _differs(now, then)
                 out["largest_ulp"] = max(out["largest_ulp"], _largest_ulp(now, then))
             out["compared_rates"] += upto
@@ -653,6 +665,7 @@ def leakage_check(
     instants: int = 50,
     seed: int = SEED,
     options: EngineOptions = SMALL_BLOCKS,
+    slopes: bool = False,
 ) -> dict[str, Any]:
     """Acceptance test 4: 200 random instants over four SYNTHETIC catalogues with soft thinning."""
     setup = dataclasses.replace(
@@ -663,6 +676,8 @@ def leakage_check(
     relevel, make_steps = _catalogue_curve(setup)
     p = setup.parameters
     models = [plain_etas(p), recorded_event_etas_i(p), soft_recorded_event_etas_i(p)]
+    if slopes:
+        models = [plain_etas(p), dataclasses.replace(models[1], weight_exponent=0.7)]
     total: dict[str, int] = {}
     rows = 0
     same_levels = True
@@ -697,7 +712,10 @@ def leakage_check(
         )
         for key, value in counts.items():
             total[key] = total.get(key, 0) + value
-    differing = sum(total[k] for k in ("level", "thinning", "rate", "temporal_rate", "compensator"))
+    judged = ["level", "thinning", "rate", "temporal_rate", "compensator"]
+    if slopes:
+        judged += ["rate_slopes", "compensator_slopes", "kernel_mass_slopes"]
+    differing = sum(total[k] for k in judged)
     return {
         "label": "SYNTHETIC",
         "catalogues": catalogues,
@@ -711,7 +729,7 @@ def leakage_check(
 
 def refinement_check(catalogues: int = 5, seed: int = SEED) -> dict[str, Any]:
     """Acceptance test 15: every quadrature order doubled, the densification halved."""
-    worst: dict[str, float] = {}
+    moves: dict[str, list[float]] = {}
     for index in range(catalogues):
         setup = default_setup("soft", sigma=SOFT_SIGMA)
         cat = simulate(np.random.default_rng([seed, 15, index]), setup)
@@ -733,13 +751,15 @@ def refinement_check(catalogues: int = 5, seed: int = SEED) -> dict[str, Any]:
                 for options in (SMALL_BLOCKS, SMALL_BLOCKS.refined())
             ]
             move = abs(pair[1].total() - pair[0].total()) / max(pair[0].n_targets, 1)
-            worst[model.name] = max(worst.get(model.name, 0.0), move)
+            moves.setdefault(model.name, []).append(move)
+    # Not the built-in ``max``, which drops a NaN: one has to fail the check.
+    worst = {name: float(np.max(values)) for name, values in moves.items()}
     return {
         "label": "SYNTHETIC",
         "catalogues": catalogues,
         "largest_move_nats_per_event": worst,
         "threshold": 1e-6,
-        "passed": bool(max(worst.values()) < 1e-6),
+        "passed": all(move < 1e-6 for move in worst.values()),
     }
 
 

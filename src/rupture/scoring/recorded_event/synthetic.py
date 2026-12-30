@@ -29,6 +29,7 @@ the package in ``tests/unit/recorded_event`` are what would find it.
 
 from __future__ import annotations
 
+import heapq
 import math
 from dataclasses import dataclass
 from typing import Literal
@@ -223,11 +224,50 @@ def _displace(
     return np.degrees(l1), np.degrees(p1)
 
 
+def _delays(setup: SyntheticSetup) -> tuple[FloatArray, FloatArray]:
+    """The Omori distribution on a grid of delays, for drawing by inversion."""
+    grid = np.concatenate(([0.0], np.logspace(-9, math.log10(setup.end_days), 40_001)))
+    return grid, omori_cdf(setup.parameters, grid)
+
+
+def _children(  # noqa: PLR0917 - parents by column, then the delays to draw from
+    rng: np.random.Generator,
+    setup: SyntheticSetup,
+    days: FloatArray,
+    lon: FloatArray,
+    lat: FloatArray,
+    bins: IntArray,
+    grid: FloatArray,
+    cdf: FloatArray,
+) -> tuple[FloatArray, FloatArray, FloatArray]:
+    """One direct aftershock per row given: those that fall inside the region and the span."""
+    p, geometry = setup.parameters, setup.geometry
+    radius = geometry.earth_radius_km
+    draw = rng.random(days.size)
+    in_time = draw < cdf[-1]
+    delay = np.interp(np.minimum(draw, cdf[-1]), cdf, grid)
+    delta = spatial_scale(p, bins, setup.law.delta_m)
+    distance = np.sqrt(delta * (np.power(1.0 - rng.random(days.size), -1.0 / p.rho) - 1.0))
+    bearing = rng.random(days.size) * 2.0 * math.pi
+    if radius is None:
+        on_sphere = np.ones(days.size, dtype=bool)
+    else:
+        # The kernel is a density per unit area. On the sphere a ring at geodesic distance r
+        # has circumference 2 pi Re sin(r / Re), not 2 pi r, so a planar draw is kept with
+        # probability sin(r / Re) / (r / Re).
+        ang = distance / radius
+        capped = np.minimum(ang, math.pi)
+        ratio = np.where(ang > 0.0, np.sin(capped) / np.maximum(ang, 1e-300), 1.0)
+        on_sphere = (ang < math.pi) & (rng.random(days.size) < ratio)
+    x, y = _displace(lon, lat, distance, bearing, radius)
+    t = days + delay
+    keep = in_time & on_sphere & (t < setup.end_days) & geometry.contains(x, y)
+    return t[keep], x[keep], y[keep]
+
+
 def _draw_process(rng: np.random.Generator, setup: SyntheticSetup) -> tuple[FloatArray, ...]:
     p, law, geometry = setup.parameters, setup.law, setup.geometry
-    radius = geometry.earth_radius_km
-    grid = np.concatenate(([0.0], np.logspace(-9, math.log10(setup.end_days), 40_001)))
-    cdf = omori_cdf(p, grid)
+    grid, cdf = _delays(setup)
     pmf = law.probabilities()
 
     n = int(rng.poisson(p.mu * geometry.area_km2() * setup.end_days))
@@ -239,26 +279,9 @@ def _draw_process(rng: np.random.Generator, setup: SyntheticSetup) -> tuple[Floa
         generations.append((days, lon, lat, bins))
         children = rng.poisson(kappa(p, bins, law.delta_m))
         parent = np.repeat(np.arange(days.size), children)
-        draw = rng.random(parent.size)
-        in_time = draw < cdf[-1]
-        delay = np.interp(np.minimum(draw, cdf[-1]), cdf, grid)
-        delta = spatial_scale(p, bins[parent], law.delta_m)
-        distance = np.sqrt(delta * (np.power(1.0 - rng.random(parent.size), -1.0 / p.rho) - 1.0))
-        bearing = rng.random(parent.size) * 2.0 * math.pi
-        if radius is None:
-            on_sphere = np.ones(parent.size, dtype=bool)
-        else:
-            # The kernel is a density per unit area. On the sphere a ring at geodesic distance r
-            # has circumference 2 pi Re sin(r / Re), not 2 pi r, so a planar draw is kept with
-            # probability sin(r / Re) / (r / Re).
-            ang = distance / radius
-            capped = np.minimum(ang, math.pi)
-            ratio = np.where(ang > 0.0, np.sin(capped) / np.maximum(ang, 1e-300), 1.0)
-            on_sphere = (ang < math.pi) & (rng.random(parent.size) < ratio)
-        x, y = _displace(lon[parent], lat[parent], distance, bearing, radius)
-        t = days[parent] + delay
-        keep = in_time & on_sphere & (t < setup.end_days) & geometry.contains(x, y)
-        days, lon, lat = t[keep], x[keep], y[keep]
+        days, lon, lat = _children(
+            rng, setup, days[parent], lon[parent], lat[parent], bins[parent], grid, cdf
+        )
     cols = [np.concatenate(c) for c in zip(*generations, strict=True)] if generations else []
     if not cols:
         empty = np.zeros(0, dtype=np.float64)
@@ -327,6 +350,66 @@ def simulate(rng: np.random.Generator, setup: SyntheticSetup) -> SyntheticCatalo
     )
 
 
+def simulate_recorded_event_etas_i(
+    rng: np.random.Generator, setup: SyntheticSetup, *, weight_exponent: float = 1.0
+) -> SyntheticCatalogue:
+    """One SYNTHETIC catalogue drawn from E1's own intensity, for which E1 is exactly right.
+
+    :func:`simulate` draws an ETAS process and hides events from it; E1 only approximates what is
+    left. Here a recorded event at level ``l`` has ``w_l**eta * kappa_k`` aftershocks of any
+    magnitude in the mean, and one that falls below the level at its instant leaves no trace: it
+    is no row and has no aftershocks. That is ``q_l(t) * Lambda_E1(t, x)`` with the law's marks.
+    """
+    if setup.thinning != "hard":
+        msg = "E1's own process has the hard detection law"
+        raise ValueError(msg)
+    p, law, geometry = setup.parameters, setup.law, setup.geometry
+    grid, cdf = _delays(setup)
+    pmf, floor = law.probabilities(), law.m_ref - RAW_CURVE_FLOOR_BELOW_REFERENCE
+    weight = np.power(law.source_weight(p.alpha), weight_exponent)
+    n = int(rng.poisson(p.mu * geometry.area_km2() * setup.end_days))
+    waiting = list(
+        zip(rng.random(n) * setup.end_days, *_uniform_in_region(rng, geometry, n), strict=True)
+    )
+    heapq.heapify(waiting)
+    rows: list[tuple[float, float, float, int, int, float]] = []
+    days, magnitudes = np.empty(0), np.empty(0)
+    while waiting:
+        t, x, y = heapq.heappop(waiting)
+        earlier = days < t
+        raw = floor
+        if earlier.any():
+            curve_now = setup.curve.mc_after(magnitudes[earlier], t - days[earlier])
+            raw = max(floor, float(curve_now.max()))
+        level = int(
+            snapped_levels(raw, m_ref=law.m_ref, delta_m=law.delta_m, max_level=law.top_level)
+        )
+        k = int(rng.choice(pmf.size, p=pmf))
+        if k < level:
+            continue
+        rows.append((t, x, y, k, level, raw))
+        days = np.append(days, t)
+        magnitudes = np.append(magnitudes, law.m_ref + law.delta_m * k)
+        children = int(rng.poisson(weight[level] * float(kappa(p, k, law.delta_m))))
+        at = [np.full(children, v) for v in (t, x, y)]
+        for child in zip(
+            *_children(rng, setup, at[0], at[1], at[2], np.full(children, k), grid, cdf),
+            strict=True,
+        ):
+            heapq.heappush(waiting, child)
+    columns = list(zip(*rows, strict=True))
+    return SyntheticCatalogue(
+        setup=setup,
+        days=days,
+        lon=np.asarray(columns[1], dtype=np.float64),
+        lat=np.asarray(columns[2], dtype=np.float64),
+        bin_index=np.asarray(columns[3], dtype=np.int64),
+        recorded=np.ones(days.size, dtype=bool),
+        level=np.asarray(columns[4], dtype=np.int64),
+        raw_curve=np.asarray(columns[5], dtype=np.float64),
+    )
+
+
 __all__ = [
     "SYNTHETIC_CURVE",
     "TRUE_PARAMETERS",
@@ -334,4 +417,5 @@ __all__ = [
     "SyntheticSetup",
     "default_setup",
     "simulate",
+    "simulate_recorded_event_etas_i",
 ]

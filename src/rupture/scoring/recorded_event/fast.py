@@ -42,12 +42,17 @@ import numpy.typing as npt
 from scipy.special import gamma as gamma_function
 
 from rupture.domain.fixed_blocks import in_fixed_blocks
-from rupture.scoring.recorded_event.geometry import RegionGeometry, edge_panels
+from rupture.scoring.recorded_event.geometry import (
+    MASS_ONLY,
+    RadialRule,
+    RegionGeometry,
+    edge_panels,
+)
 from rupture.scoring.recorded_event.kernels import (
     EtasParameters,
     omori_density,
     omori_normaliser,
-    radial_mass,
+    radial_mass_slopes,
 )
 
 FloatArray = npt.NDArray[np.float64]
@@ -75,6 +80,7 @@ FAR_RATIO = 2.0
 """A piece is far when the source is this many of its half-lengths from its middle. The rule's error
 then falls as ``(2 + sqrt(3))**(-2 * nodes)``: 2e-14 at 12 nodes."""
 _MASS_CHUNK = 256
+MASS_AND_SLOPES = RadialRule(radial_mass_slopes, 3)
 _NEAR_BATCH = 512
 
 
@@ -90,6 +96,8 @@ class OmoriModes:
     rate: FloatArray
     weight: FloatArray
     largest_error: float
+    log_s: FloatArray
+    """``ln(rate - 1 / tau)``, the variable of the trapezoid rule."""
 
     def __len__(self) -> int:
         return int(self.rate.size)
@@ -126,13 +134,34 @@ def omori_modes(
     if not error <= MODE_TOLERANCE:
         msg = f"the Omori mixture is off by {error:.1e} (limit {MODE_TOLERANCE:.0e})"
         raise ModeError(msg)
-    return OmoriModes(rate=rate, weight=weight, largest_error=error)
+    return OmoriModes(rate=rate, weight=weight, largest_error=error, log_s=y)
 
 
 def _check_span(days: float) -> None:
     if days > LONGEST_DELAY_DAYS:
         msg = f"delays reach {days:.0f} days, past the mixture's {LONGEST_DELAY_DAYS:.0f}"
         raise ModeError(msg)
+
+
+def _instants(
+    start: FloatArray, end: FloatArray, source_days: FloatArray
+) -> tuple[list[float], list[int], list[int], list[int]]:
+    """The merged list of rows and interval ends: for each instant the time to the next one, the
+    interval it opens a part of (-1 for none), and the range of rows at it."""
+    _check_span(float(end[-1]) - float(source_days[0]))
+    if np.any(end < start) or np.any(start[1:] < end[:-1]):
+        msg = "intervals must be in time order and must not overlap"
+        raise ValueError(msg)
+    grid = np.unique(np.concatenate((source_days, start, end)))
+    grid = grid[grid <= end[-1]]
+    owner = np.searchsorted(start, grid, side="right") - 1
+    owner[(owner >= 0) & (grid >= end[np.maximum(owner, 0)])] = -1
+    return (
+        np.diff(grid, append=grid[-1]).tolist(),
+        owner.tolist(),
+        np.searchsorted(source_days, grid, side="left").tolist(),
+        np.searchsorted(source_days, grid, side="right").tolist(),
+    )
 
 
 def swept_masses(
@@ -151,18 +180,8 @@ def swept_masses(
     out = np.zeros(start.size, dtype=np.float64)
     if start.size == 0 or source_days.size == 0:
         return out
-    _check_span(float(end[-1]) - float(source_days[0]))
-    if np.any(end < start) or np.any(start[1:] < end[:-1]):
-        msg = "intervals must be in time order and must not overlap"
-        raise ValueError(msg)
-    grid = np.unique(np.concatenate((source_days, start, end)))
-    grid = grid[grid <= end[-1]]
-    owner = np.searchsorted(start, grid, side="right") - 1
-    owner[(owner >= 0) & (grid >= end[np.maximum(owner, 0)])] = -1
-    first_row = np.searchsorted(source_days, grid, side="left").tolist()
-    stop_row = np.searchsorted(source_days, grid, side="right").tolist()
-    amplitudes, owners = amplitude.tolist(), owner.tolist()
-    gaps = np.diff(grid, append=grid[-1]).tolist()
+    gaps, owners, first_row, stop_row = _instants(start, end, source_days)
+    amplitudes = amplitude.tolist()
     integrated = modes.weight / modes.rate
     state = np.zeros(len(modes), dtype=np.float64)
     step = np.empty_like(state)
@@ -208,7 +227,7 @@ def swept_rates(
 
 
 # --------------------------------------------------------------------------- the pair sum
-def pair_rates(  # noqa: PLR0915, PLR0917 - one recipe; columns of targets, then of sources
+def pair_rates(  # noqa: PLR0917 - one recipe; columns of targets, then of sources
     tgt_ns: IntArray,
     tgt_xyz: FloatArray,
     src_ns: IntArray,
@@ -222,7 +241,48 @@ def pair_rates(  # noqa: PLR0915, PLR0917 - one recipe; columns of targets, then
     source_block: int,
     blocks: range,
 ) -> FloatArray:
-    """The triggered rate at the targets of ``blocks``: every earlier source, none left out.
+    """The triggered rate at the targets of ``blocks``: every earlier source, none left out."""
+    rates: FloatArray = pair_sums(
+        tgt_ns,
+        tgt_xyz,
+        src_ns,
+        src_xyz,
+        src_delta,
+        src_amplitude,
+        parameters=parameters,
+        earth_radius_km=earth_radius_km,
+        target_block=target_block,
+        source_block=source_block,
+        blocks=blocks,
+    )[0]
+    return rates
+
+
+PAIR_SUMS = 10
+
+
+def pair_sums(  # noqa: PLR0915, PLR0917 - one recipe; columns of targets, then of sources
+    tgt_ns: IntArray,
+    tgt_xyz: FloatArray,
+    src_ns: IntArray,
+    src_xyz: FloatArray,
+    src_delta: FloatArray,
+    src_amplitude: FloatArray,
+    *,
+    parameters: EtasParameters,
+    earth_radius_km: float | None,
+    target_block: int,
+    source_block: int,
+    blocks: range,
+    src_slopes: FloatArray | None = None,
+) -> FloatArray:
+    """The triggered rate ``sum_j v_j``, and with ``src_slopes`` what its derivatives are made of.
+
+    ``src_slopes`` has three rows, a value per source each: its magnitude above the reference
+    ``m_j``, and ``e_j`` and ``f_j``, the derivatives of its log weight in ``alpha`` and ``eta``.
+    The result then has :data:`PAIR_SUMS` rows, the sums over ``j`` of ``v_j`` times: 1; ``m_j``;
+    ``1 / (u + c)``; ``ln(u + c)``; ``u + c``; ``g``; ``g * m_j``; ``ln(r**2 + delta_j)``; ``e_j``;
+    ``f_j``, with ``g = delta_j / (r**2 + delta_j)``. Without it only the first row is computed.
 
     ``src_amplitude`` carries the factor ``1 / I``. Every array has shape
     ``(target_block, source_block)``, the last source block filled up with rows of amplitude zero.
@@ -245,10 +305,16 @@ def pair_rates(  # noqa: PLR0915, PLR0917 - one recipe; columns of targets, then
     inverse_tau, c = 1.0 / parameters.tau, parameters.c
     time_power, space_power = 1.0 + parameters.omega, 1.0 + parameters.rho
     first, last = blocks.start * tb, min(tgt_ns.size, blocks.stop * tb)
-    out = np.zeros(max(last - first, 0), dtype=np.float64)
+    width = 1 if src_slopes is None else PAIR_SUMS
+    out = np.zeros((width, max(last - first, 0)), dtype=np.float64)
     shape = (tb, sb)
     gap = np.empty(shape, dtype=np.int64)
     u, work, r2, term = (np.empty(shape, dtype=np.float64) for _ in range(4))
+    log_u, log_r2 = u, r2
+    if src_slopes is not None:
+        log_u, log_r2 = (np.empty(shape, dtype=np.float64) for _ in range(2))
+        s_slopes = np.zeros((3, padded), dtype=np.float64)
+        s_slopes[:, :n_src] = src_slopes
     for block in blocks:
         i0, i1 = block * tb, min(tgt_ns.size, (block + 1) * tb)
         if i1 <= i0:
@@ -259,7 +325,7 @@ def pair_rates(  # noqa: PLR0915, PLR0917 - one recipe; columns of targets, then
         t_ns, t_xyz = tgt_ns[rows][:, None], tgt_xyz[rows]
         opening = int(tgt_ns[i0])
         needed = math.ceil(int(np.searchsorted(src_ns, tgt_ns[i1 - 1], side="left")) / sb)
-        total = np.zeros(tb, dtype=np.float64)
+        total = np.zeros((width, tb), dtype=np.float64)
         for b in range(needed):
             sl = slice(b * sb, (b + 1) * sb)
             np.subtract(t_ns, s_ns[None, sl], out=gap)
@@ -283,20 +349,36 @@ def pair_rates(  # noqa: PLR0915, PLR0917 - one recipe; columns of targets, then
                 np.multiply(r2, r2, out=r2)
             np.add(r2, s_delta[None, sl], out=r2)
             # Results are taken from what each function returns, never from the buffer it was given.
-            in_space = np.log(r2, out=r2)
+            in_space = np.log(r2, out=log_r2)
             np.multiply(in_space, -space_power, out=term)
             np.multiply(u, inverse_tau, out=work)
             np.subtract(term, work, out=term)
             np.add(u, c, out=u)
-            in_time = np.log(u, out=u)
+            in_time = np.log(u, out=log_u)
             np.multiply(in_time, time_power, out=work)
             np.subtract(term, work, out=term)
             value = np.exp(term, out=term)
             np.multiply(value, s_amp[None, sl], out=work)
             if masked:
                 np.multiply(work, valid, out=work)
-            total += work.sum(axis=1)
-        out[i0 - first : i1 - first] = total[: i1 - i0]
+            total[0] += work.sum(axis=1)
+            if src_slopes is None:
+                continue
+            m, e, f = (row[None, sl] for row in s_slopes)
+            total[1] += np.multiply(work, m, out=term).sum(axis=1)
+            total[2] += np.divide(work, u, out=term).sum(axis=1)
+            total[3] += np.multiply(work, in_time, out=term).sum(axis=1)
+            total[4] += np.multiply(work, u, out=term).sum(axis=1)
+            near = np.divide(work, r2, out=term)
+            np.multiply(near, s_delta[None, sl], out=term)
+            total[5] += term.sum(axis=1)
+            total[6] += np.multiply(term, m, out=term).sum(axis=1)
+            total[7] += np.multiply(work, in_space, out=term).sum(axis=1)
+            # Zero for a source at the reference level; a block of those adds an exact zero.
+            if e.any() or f.any():
+                total[8] += np.multiply(work, e, out=term).sum(axis=1)
+                total[9] += np.multiply(work, f, out=term).sum(axis=1)
+        out[:, i0 - first : i1 - first] = total[:, : i1 - i0]
     return out
 
 
@@ -354,6 +436,25 @@ def fast_kernel_mass_in_region(
     by one Gauss-Legendre rule along the true curve; a near one is handed to its two halves. What
     is still near at ``max_edge`` goes to the exact routine's rule for close approaches.
     """
+    masses = kernel_masses(
+        lon, lat, delta, rho, geometry, nodes=nodes, max_edge=max_edge, radial=MASS_ONLY
+    )
+    return np.asarray(masses[0], dtype=np.float64)
+
+
+def kernel_masses(
+    lon: FloatArray,
+    lat: FloatArray,
+    delta: FloatArray,
+    rho: float,
+    geometry: RegionGeometry,
+    *,
+    nodes: int,
+    max_edge: float,
+    radial: RadialRule = MASS_AND_SLOPES,
+) -> FloatArray:
+    """:func:`fast_kernel_mass_in_region` for every output of ``radial``, one row each: by default
+    the mass and its derivatives in ``ln delta`` and ``rho``."""
     if np.any(delta <= 0.0):
         msg = "delta must be positive"
         raise ValueError(msg)
@@ -361,14 +462,22 @@ def fast_kernel_mass_in_region(
     tables = [
         _far_table(g, glx, geometry.earth_radius_km) for g in _generations(geometry, max_edge)
     ]
-    out = np.empty(lon.size, dtype=np.float64)
+    out = np.empty((radial.outputs, lon.size), dtype=np.float64)
     for first in range(0, lon.size, _MASS_CHUNK):
         rows = np.arange(first, first + _MASS_CHUNK)
         rows[rows >= lon.size] = first
         mass = _chunk_mass(
-            lon[rows], lat[rows], delta[rows], rho, geometry, tables=tables, glx=glx, glw=glw
+            lon[rows],
+            lat[rows],
+            delta[rows],
+            rho,
+            geometry,
+            tables=tables,
+            glx=glx,
+            glw=glw,
+            radial=radial,
         )
-        out[first : first + _MASS_CHUNK] = mass[: lon.size - first]
+        out[:, first : first + _MASS_CHUNK] = mass[:, : lon.size - first]
     return out
 
 
@@ -413,6 +522,7 @@ def _chunk_mass(
     tables: list[_FarTable],
     glx: FloatArray,
     glw: FloatArray,
+    radial: RadialRule,
 ) -> FloatArray:
     radius = geometry.earth_radius_km
     n = lon.size
@@ -425,7 +535,7 @@ def _chunk_mass(
         east = np.stack((-np.sin(lo), np.cos(lo), np.zeros_like(lo)), axis=1)
         north = np.stack((-np.sin(la) * np.cos(lo), -np.sin(la) * np.sin(lo), np.cos(la)), axis=1)
 
-    total = np.zeros(n, dtype=np.float64)
+    total = np.zeros((radial.outputs, n), dtype=np.float64)
     first = tables[0]
     source = np.repeat(np.arange(n), len(first.reach))
     piece = np.tile(np.arange(len(first.reach)), n)
@@ -436,7 +546,7 @@ def _chunk_mass(
 
         def far(s: FloatArray, q: FloatArray, table: _FarTable = table) -> FloatArray:
             i, k = s.astype(np.int64), q.astype(np.int64)
-            sum_ = np.zeros(i.size, dtype=np.float64)
+            sums = np.zeros((radial.outputs, i.size), dtype=np.float64)
             for node in range(glw.size):
                 at, slope = table.at[k, node], table.slope[k, node]
                 step = at - here[i]
@@ -449,21 +559,34 @@ def _chunk_mass(
                     r2 = chord2
                 else:
                     r2 = (2.0 * radius * np.arcsin(np.minimum(0.5 * np.sqrt(chord2), 1.0))) ** 2
-                mass = radial_mass(r2, delta[i], rho, earth_radius_km=radius)
+                masses = radial.function(r2, delta[i], rho, earth_radius_km=radius)
                 flat = x * x + y * y
-                sum_ += glw[node] * mass * (x * dy - y * dx) / np.where(flat > 0.0, flat, 1.0)
-            return sum_
+                turning, flat = x * dy - y * dx, np.where(flat > 0.0, flat, 1.0)
+                for o, mass in enumerate(masses):
+                    sums[o] += glw[node] * mass * turning / flat
+            return sums
 
         s_far, q_far = source[~near], piece[~near]
-        values = in_fixed_blocks(far, s_far.astype(np.float64), q_far.astype(np.float64), pad=0.0)
-        total += np.bincount(s_far, weights=values, minlength=n)
+        pairs = (s_far.astype(np.float64), q_far.astype(np.float64))
+        values = in_fixed_blocks(far, *pairs, pad=0.0, width=radial.outputs)
+        for o in range(radial.outputs):
+            total[o] += np.bincount(s_far, weights=values[o], minlength=n)
         source, piece = source[near], piece[near]
         if generation < len(tables) - 1:
             source = np.repeat(source, 2)
             piece = np.stack((2 * piece, 2 * piece + 1), axis=1).ravel()
 
     total += _near_mass(
-        source, piece, tables[-1], delta, rho, radius, frame=(here, east, north), glx=glx, glw=glw
+        source,
+        piece,
+        tables[-1],
+        delta,
+        rho,
+        radius,
+        frame=(here, east, north),
+        glx=glx,
+        glw=glw,
+        radial=radial,
     )
     return np.asarray(total / (2.0 * math.pi), dtype=np.float64)
 
@@ -479,10 +602,11 @@ def _near_mass(  # noqa: PLR0917 - the pairs, then what they are pairs of
     frame: tuple[FloatArray, FloatArray, FloatArray],
     glx: FloatArray,
     glw: FloatArray,
+    radial: RadialRule,
 ) -> FloatArray:
     """The close pieces, by the exact routine's rule. ``frame`` is each source's place and axes."""
     here, east, north = frame
-    total = np.zeros(delta.size, dtype=np.float64)
+    total = np.zeros((radial.outputs, delta.size), dtype=np.float64)
 
     def plane(points: FloatArray, i: IntArray) -> tuple[FloatArray, FloatArray]:
         """``points`` in the plane about sources ``i``: east and north, kilometres."""
@@ -502,7 +626,11 @@ def _near_mass(  # noqa: PLR0917 - the pairs, then what they are pairs of
         pairs[pairs >= source.size] = begin
         i, k = source[pairs], piece[pairs]
         a, b, c = (plane(point[k], i) for point in (leaf.begin, leaf.finish, leaf.middle))
-        values, pair_of = edge_panels(a, b, c, delta[i], rho, radius, glx=glx, glw=glw)
+        values, pair_of = edge_panels(
+            a, b, c, delta[i], rho, radius, glx=glx, glw=glw, radial=radial
+        )
         real = pair_of < source.size - begin
-        total += np.bincount(i[pair_of[real]], weights=values[real], minlength=delta.size)
+        into = i[pair_of[real]]
+        for o in range(radial.outputs):
+            total[o] += np.bincount(into, weights=values[o][real], minlength=delta.size)
     return total

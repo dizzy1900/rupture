@@ -59,7 +59,7 @@ INSTANTS = 40
 
 # ----------------------------------------------------------------- acceptance test 4
 def _leakage_counts(
-    cat: SyntheticCatalogue, instants: int, method: Method = "exact"
+    cat: SyntheticCatalogue, instants: int, method: Method = "exact", *, slopes: bool = False
 ) -> dict[str, int]:
     """Delete, alter or append rows after random instants, for E0, E1 and E1s."""
     setup = cat.setup
@@ -107,7 +107,9 @@ def _leakage_counts(
         base,
         relevel,
         make_steps,
-        [plain_etas(p), recorded_event_etas_i(p), soft_recorded_event_etas_i(p)],
+        [plain_etas(p), replace(recorded_event_etas_i(p), weight_exponent=0.7)]
+        if slopes
+        else [plain_etas(p), recorded_event_etas_i(p), soft_recorded_event_etas_i(p)],
         law,
         setup.geometry,
         setup.window,
@@ -115,6 +117,7 @@ def _leakage_counts(
         seed=4,
         detection=probit_detection(CompletenessCurve(coefficients=curve, sigma=0.2)),
         options=replace(SMALL, method=method),
+        slopes=slopes,
     )
 
 
