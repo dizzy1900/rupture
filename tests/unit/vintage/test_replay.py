@@ -272,9 +272,11 @@ def reopened(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         experiments,
         "plan_for",
-        lambda s: replace(plan_for(s), first_issue=plan_for(s).first_issue - timedelta(days=1)),
+        lambda s, _run=None: replace(
+            plan_for(s), first_issue=plan_for(s).first_issue - timedelta(days=1)
+        ),
     )
-    monkeypatch.setattr(experiments, "_git", lambda *_a: "")
+    monkeypatch.setattr(experiments, "git", lambda *_a: "")
 
 
 def test_a_report_states_the_whole_plan_it_ran(
@@ -313,11 +315,11 @@ def test_every_input_file_is_hashed_and_uncommitted_ones_or_an_old_report_stop_t
 
     monkeypatch.setattr(experiments, "run_replay", lambda *_a, **_k: pytest.fail("scored anyway"))
     edited = " M data/regions/nepal-himalaya/region.json"
-    monkeypatch.setattr(experiments, "_git", lambda *_a: edited)
+    monkeypatch.setattr(experiments, "git", lambda *_a: edited)
     args = ["replay", "--experiment", "vintage-replay-etas-nepal-1d", "--out", str(tmp_path)]
     assert "uncommitted inputs" in CliRunner().invoke(app, args).output
 
-    monkeypatch.setattr(experiments, "_git", lambda *_a: "")
+    monkeypatch.setattr(experiments, "git", lambda *_a: "")
     (tmp_path / "vintage-replay-etas-nepal-1d.json").write_text("{}", encoding="utf-8")
     result = CliRunner().invoke(app, args)
     assert result.exit_code == 1

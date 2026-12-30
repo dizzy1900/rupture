@@ -9,7 +9,7 @@ gate live in :mod:`rupture.preregistration` and :mod:`rupture.validation.prereg`
 from __future__ import annotations
 
 from datetime import timedelta
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import BeforeValidator, Field, model_validator
 
@@ -74,6 +74,67 @@ class AlarmRun(RuptureModel):
     seed: int = Field(ge=0)
 
 
+OPEN_FIELD = "<<"
+"""How a draft marks a choice nobody has made. A registration that still holds one is refused."""
+
+
+class RateRun(RuptureModel):
+    """A paired comparison of two calculated rate forecasts, in fields a program can compare.
+
+    The simulated comparisons left all of this to prose (ADR-0072 decision 5). The runner refuses to
+    score unless every field here is what it runs, and copies the block into the result. The fields
+    that change the forecast and have no agreed value have no default either (ADR-0089).
+    """
+
+    model_id: str = Field(min_length=1, description="The model whose score comes first.")
+    reference_model_id: str = Field(min_length=1, description="The model subtracted from it.")
+    fit_cutoff: UTCDatetime = Field(description="The first fit uses only events before this.")
+    refit: Literal["none", "yearly"]
+    first_issue: UTCDatetime
+    n_windows: int = Field(ge=1, description="Back-to-back windows, each one horizon long.")
+    mc: float = Field(ge=-2.0, le=10.0)
+    auxiliary_years: float = Field(gt=0.0)
+    catalog_event_hash: str | None = Field(
+        description="Hash of a catalogue that is not in git; null when every input is a named file."
+    )
+    catalog_content_hash: str | None = Field(
+        description=(
+            "``catalogue_content_hash`` of the same catalogue, which also covers magnitudes and "
+            "places; the event hash covers ids and times only. Null when every input is a file."
+        )
+    )
+    mc_t_offset: float | None = Field(
+        description="Offset of an ETAS-I arm's Mc(t) law (ADR-0073); null when neither arm has one."
+    )
+    mc_t_decay: float | None = Field(
+        description="Fall of Mc(t) per tenfold time since the mainshock; null like mc_t_offset."
+    )
+    count_method: Literal["calculated"] = Field(description="ADR-0077. Nothing is simulated.")
+    background_parents: Literal["uniform", "smoothed"] = Field(
+        description="Where the parents of background descendants are placed (ADR-0087, proposed)."
+    )
+    maximum_magnitude: float | Literal["unbounded"] = Field(
+        description="Largest magnitude in the law, as a bin centre, or the word 'unbounded'."
+    )
+    max_branching_ratio: float = Field(
+        gt=0.0,
+        allow_inf_nan=False,
+        description="A law whose branching ratio is not below this is refused; 1 is critical.",
+    )
+    max_horizon_branching_ratio: float = Field(
+        gt=0.0,
+        allow_inf_nan=False,
+        description="Ceiling on direct offspring inside the horizon (ADR-0077 decision 4).",
+    )
+    judging_rule: str = Field(
+        min_length=1,
+        description=(
+            "How the owner will read the result. Copied into it and never applied by the code: no "
+            "interval method has passed calibration (ADR-0082)."
+        ),
+    )
+
+
 class Preregistration(RuptureModel):
     """Committed experiment declaration (ADR-0056 decision 1). Frozen; extra fields forbidden."""
 
@@ -105,6 +166,13 @@ class Preregistration(RuptureModel):
         description=(
             "The run in comparable fields. Optional only because registrations frozen before "
             "2026-12-24 lack it; `rupture alarm score` refuses a registration without it."
+        ),
+    )
+    rate_run: RateRun | None = Field(
+        default=None,
+        description=(
+            "The paired run of a rate_forecast in comparable fields. Absent if frozen before "
+            "2026-12-30; a comparison with calculated counts is refused without it."
         ),
     )
     scoring_rule: str = Field(min_length=1)
@@ -154,6 +222,12 @@ class Preregistration(RuptureModel):
             raise ValueError(msg)
         if self.alarm_run is not None and self.arm is not HypothesisArm.ALARM_SET:
             msg = "alarm_run is only meaningful when arm is alarm_set"
+            raise ValueError(msg)
+        if self.rate_run is not None and self.arm is not HypothesisArm.RATE_FORECAST:
+            msg = "rate_run is only meaningful when arm is rate_forecast"
+            raise ValueError(msg)
+        if OPEN_FIELD in self.model_dump_json():
+            msg = f"a field still holds an open choice, marked {OPEN_FIELD!r}"
             raise ValueError(msg)
         run_paths = () if self.alarm_run is None else (self.alarm_run.catalog,)
         for path in (*self.test_data_paths, *run_paths):

@@ -29,7 +29,11 @@ Türkiye baselines, not adopted (ADR-0084, below); calculated ETAS counts
 (ADR-0077) and a batched ETAS simulator (ADR-0083), both proposed; only the audit above
 calls the first, and only its later check calls the second; the recorded-event score, checked on synthetic catalogues only (below); and
 stage 1 of the inference calibration (below).
-The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
+The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies.
+**2026-12-30: one background law, as an opt-in** (ADR-0087, proposed). The calculated ETAS forecast can place the
+parents of background aftershocks by the same smoothed law as the background itself. It is off by default, the
+default is unchanged, and it agrees with the batched simulator on SYNTHETIC catalogues. **No forecast beyond the
+committed test fixture was made with it and nothing was scored**, so whether it forecasts better is untested. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
 each and what to do next.
 
 ## The re-aim (2026-09-04)
@@ -850,6 +854,13 @@ measured.**
 > measured (ADR-0085): on the windows that rebuild exactly, the calculated forecast scores +1.12 nats
 > per target event above the published one in Türkiye (35 windows) and +0.06 in Nepal (32 windows).
 
+> **Note, 2026-12-30.** A runner for this comparison exists, `rupture evaluate etas-i`, and the vintage
+> replays can use calculated counts too (ADR-0089, proposed). Both have run on SYNTHETIC catalogues
+> only. **Nothing is registered and nothing real has been scored.** ETAS-I can be calculated without a
+> maximum magnitude only. The Türkiye fits at 2022-01-01 are then supercritical (branching ratio 1.044),
+> so that comparison is refused unless the owner declares a ceiling above it. The runners report a
+> paired difference and no interval, p-value or verdict (ADR-0082).
+
 **What a comparison here could show is limited in advance.** No Türkiye training event before 2022
 was recorded under a raised `Mc(t)`, so the two models should be identical until February 2023
 enters the history. That leaves at most 49 of 217 targets able to carry a difference, all from one
@@ -958,8 +969,10 @@ a likelihood, and nothing in the forecasting pipeline calls it.
 - **Gate S2(a) is not met.** It asks ETAS-I to recover half of what plain ETAS loses by not seeing the missed
   events. At true parameters no forecaster on recorded events could recover more than about 34 %
   [31 %, 37 %] on average (60 catalogues). What the gate should ask is the owner's decision.
-- **Gate S1(c) was not run. Gate S1(f) is not met**: timed on 2026-12-27, one exact pass over SCEDC_20 rows before 1998
-  takes 515 s of processor time against a limit of 120 s (ADR-0078 § Cost). No score was printed.
+- **Gates S1(c) and S1(f) are met on rows before 1998** by a fast pass added on 2026-12-30 (ADR-0088, proposed): 62 to
+  72 s of processor time and 0.40 GB on SCEDC_20, on a shared, busy Mac mini M4, against limits of 120 s and 8 GB. Wall time
+  was 81 to 147 s. The exact pass takes 196 to 318 s there and took 515 s on a laptop. The fast pass agrees with it to 2e-14 nats per target in the compensator, at
+  declared parameters, not fitted ones. No score was printed. No gradients exist, so nothing can be fitted efficiently yet.
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
 - The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit

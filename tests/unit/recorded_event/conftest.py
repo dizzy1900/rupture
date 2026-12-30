@@ -8,6 +8,8 @@ Californian event at or after 1998-01-01 (ADR-0078).
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 import pytest
@@ -86,3 +88,34 @@ def tiny_catalogue() -> SyntheticCatalogue:
     """About a hundred events: small enough for a pair-by-pair quadrature of the compensator."""
     setup = small_setup("soft", sigma=0.2, auxiliary_days=20.0, end_days=90.0)
     return draw(setup, 4, min_raised_targets=3, min_below_curve=2)
+
+
+ELEMENTWISE = [
+    "exp",
+    "expm1",
+    "log",
+    "log10",
+    "log1p",
+    "power",
+    "sin",
+    "cos",
+    "arcsin",
+    "sinh",
+    "cosh",
+    "arcsinh",
+    "arctan2",
+    "hypot",
+]
+
+
+def round_by_position(real: Callable[..., Any]) -> Callable[..., Any]:
+    """``real``, its last digit moved by an amount set by the array's shape and the place in it."""
+
+    def nudged(*args: Any, **kwargs: Any) -> Any:
+        out = real(*args, **kwargs)
+        if not isinstance(out, np.ndarray) or out.size < 2:
+            return out
+        steps = np.random.default_rng([out.size, *out.shape]).integers(-1, 2, out.shape)
+        return np.where(steps == 0, out, np.nextafter(out, np.where(steps > 0, np.inf, -np.inf)))
+
+    return nudged

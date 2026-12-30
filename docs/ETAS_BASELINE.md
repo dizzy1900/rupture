@@ -275,6 +275,11 @@ Bold values are outside the band.
   constant μ; the package's forecast (and rupture's analytic form of it) places background near
   past background events. flETAS (`free_background`) would fit a spatially varying μ and is not
   enabled in Prompt 1.
+- **The issued grid mixes two background laws.** It places background events by the smoothed law and
+  the parents of *their* aftershocks uniformly. `CalculatedCounts(..., background_parents="smoothed")`
+  uses the smoothed law for both, in the calculated path only. It is off by default, no published
+  number used it, and such a grid says so in its `id`, `model_version` and `notes`
+  ([ADR-0087](adr/0087-one-background-law.md), proposed).
 - **Constant Mc in plain ETAS.** `mc` is one number per fit. ETAS-I is the variant with a declared
   `Mc(t)`; see § ETAS-I above. Completeness varying in space is not wired.
 - **Sparse regions.** With few primary-window targets the background-location law rests on a

@@ -1,7 +1,6 @@
-# DRAFT, never run on a scored window. It simulates, so it must not be used as it is:
-# replace the forecasts with the deterministic expected rates, score the two estimands in the draft
-# registrations, and drop the null pair, whose single seed is scored on windows where the primary
-# pair is identical and so does not measure the primary pair's noise.
+# REPLACED, never run on a scored window. The runner is src/rupture/pipelines/etas_i_comparison.py,
+# `rupture evaluate etas-i` (ADR-0089, proposed). This script simulates and computes suspended intervals,
+# so it must not be used. It is kept as the record of what was first drafted.
 """ETAS-I against plain ETAS over the protocol schedule, on identical windows and targets.
 
 Pre-registered in ``experiments/etas-i-vs-etas-*/preregistration.yaml``; nothing here chooses
