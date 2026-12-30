@@ -468,6 +468,7 @@ def test_the_engine_imports_only_domain_numpy_and_scipy(path: Path) -> None:
         "enum",
         "functools",
         "hashlib",
+        "heapq",
         "json",
         "math",
         "pathlib",
