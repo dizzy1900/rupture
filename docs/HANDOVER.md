@@ -95,12 +95,10 @@ None of these is started.
      met, the design allows SCEDC_25 instead.
    - The engine may import only `rupture.domain`, numpy, scipy and pydantic; a test checks it. Another dependency is a decision
      for an ADR.
-2. **A second version of the repaired baselines (26)**, on paper: its own name, and a declaration before its first
-   real run. Start from [ADR-0084](adr/0084-era-aligned-baseline-recipe.md) ("For the next version"), the hypothesis
-   at the end of the background-map section of [ETAS_BASELINE_REPAIRED](ETAS_BASELINE_REPAIRED.md), and
-   `experiments/_drafts/repaired-baseline-exploratory.md` as a model for the declaration. The code is
-   `src/rupture/pipelines/baseline_recipe.py`. Design and synthetic checks need nothing private; a real run needs the private
-   catalogues and the owner's yes.
+2. **The runner for the second version of the repaired baselines (26).** The design is done
+   ([ADR-0090](adr/0090-era-aligned-v2.md), proposed): the early years stay in the background map, and nothing else changes. The code is
+   `src/rupture/pipelines/repaired_v2.py`. Two other repairs failed their marks on synthetic catalogues. What is left is a runner that uses
+   calculated counts, tested on synthetic catalogues. The real run needs the private catalogues and the owner's yes (last item of the owner's list below).
 3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Make the
    harness refuse a bad metric", "Write a null, not an opinion" (a null *model* for a published claim), and "Build
    the Docker image" (needs Docker; it has never been built). Adding sequences to the
@@ -184,7 +182,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**, 0073 and 0075 to 0086. Several need a seismologist, a geodesist or a
+10. **Acceptance of the proposed ADRs**, 0073, 0075 to 0086 and 0090. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it
@@ -199,6 +197,9 @@ Commit the batches with the result when they hold no restricted rows.
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
     choice is to report the experiment as a description only, or to wait for a method that passes.
+16. **Whether to make one exploratory run of `era-aligned-v2`** ([ADR-0090](adr/0090-era-aligned-v2.md); the draft is
+    `experiments/_drafts/era-aligned-v2-exploratory.md`). It can stop version 2 but cannot adopt it. Decide the background law
+    (ADR-0087, pull request 38) first.
 
 ## Loose ends
 

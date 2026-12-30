@@ -93,3 +93,4 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0084](0084-era-aligned-baseline-recipe.md) | A regional ETAS recipe that decides its own inputs before the cutoff | proposed (not for adoption as designed) |
 | [0085](0085-simulation-noise-audit.md) | The published ETAS scores are audited for simulation noise, and are not replaced | proposed |
 | [0086](0086-models-do-not-import-pipelines.md) | Models do not import pipelines, without exceptions | proposed |
+| [0090](0090-era-aligned-v2.md) | `era-aligned-v2`: the early years leave the rate and stay in the map, and nothing else changes | proposed |

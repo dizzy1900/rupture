@@ -8,22 +8,32 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 from pydantic import ValidationError
 
+from rupture.adapters.forecasting.etas_expected import (
+    BackgroundParents,
+    SourceTable,
+    ToleranceError,
+    expected_triggered_counts,
+)
 from rupture.adapters.forecasting.etas_mizrahi import (
     CalculatedCounts,
     gr_bin_probabilities,
     smoothed_background_mass,
 )
 from rupture.adapters.forecasting.etas_repaired import MODEL_ID_REPAIRED, model_for
-from rupture.adapters.forecasting.grid import build_lattice
+from rupture.adapters.forecasting.grid import build_lattice, region_polygon
 from rupture.adapters.forecasting.leakage import LeakageError
+from rupture.domain import FitResult
 from rupture.domain.baseline_recipe import BaselineRecipe, BaselineRecipeV2, RecipeSwitches
 from rupture.domain.magnitude_grid import bin_index
 from rupture.pipelines import repaired_v2_map_check as map_check
 from rupture.pipelines import repaired_v2_rule_check as rule_check
 from rupture.pipelines.baseline_recipe import best_split, decide, era_start
+from rupture.pipelines.io import load_region
+from rupture.pipelines.repaired_baseline import M_MAX
 from rupture.pipelines.repaired_recovery import BEDS, bed_region, catalogues
 from rupture.pipelines.repaired_rule_check import BEDS as RULE_BEDS
 from rupture.pipelines.repaired_rule_check import draw
@@ -236,6 +246,52 @@ def test_an_event_at_the_issue_time_is_refused(both, fixture_catalog) -> None:
         both[1].forecast(history, CUTOFF, HORIZON, calculated=CalculatedCounts(None))
 
 
+@pytest.mark.parametrize(
+    ("region_id", "year", "accepted"),
+    [
+        ("nepal-himalaya", 2015, True),
+        ("nepal-himalaya", 2022, True),
+        ("turkiye-eaf", 2015, False),
+        ("turkiye-eaf", 2022, True),
+    ],
+)
+def test_which_committed_fits_the_calculated_count_accepts(region_id, year, accepted) -> None:
+    """The draft real run leaves Türkiye 2015 out because its fit is refused."""
+    path = f"baselines/etas-era-aligned-v1/{region_id}/{year}0101T000000Z/fit_result.json"
+    fit = FitResult.model_validate_json((REPO / path).read_text(encoding="utf-8"))
+    region = load_region(REPO / "data/regions" / region_id)
+    lattice = build_lattice(region)
+    lon, lat = lattice.origins[lattice.n_cells // 2]
+    source = pd.DataFrame(
+        {
+            "time": [pd.Timestamp("2021-12-01", tz="UTC")],
+            "longitude": [lon],
+            "latitude": [lat],
+            "magnitude": [6.0],
+        }
+    )
+
+    def calculate():
+        return expected_triggered_counts(
+            fit.parameters,
+            SourceTable.from_frame(source),
+            lattice,
+            datetime(2022, 1, 1, tzinfo=UTC),
+            HORIZON,
+            m_ref=fit.mc,
+            delta_m=0.1,
+            m_max=M_MAX[region_id],
+            background=BackgroundParents(region_polygon(region), fit.diagnostics["area_km2"]),
+            max_horizon_branching_ratio=1.0,
+        )
+
+    if accepted:
+        assert np.isfinite(calculate().triggered).all()
+    else:
+        with pytest.raises(ToleranceError):
+            calculate()
+
+
 # ------------------------------------------------------------------ the synthetic beds
 def test_synthetic_places_follow_the_density_they_are_scored_against() -> None:
     rng = np.random.default_rng(1)
@@ -304,6 +360,28 @@ def test_the_committed_verdicts_follow_from_the_committed_rows() -> None:
     assert all(whole[v]["passed"] for v in ("V1", "V2", "V3"))
     for payload in (rules, maps, whole):
         assert payload["label"].startswith("SYNTHETIC")
+
+
+def test_the_decision_record_prints_the_committed_numbers() -> None:
+    record = (REPO / "docs/adr/0090-era-aligned-v2.md").read_text(encoding="utf-8")
+    plain = record.replace("**", "").replace("\n", " ")
+    rows = {(r["process"], r["variant"]): r for r in _evidence("synthetic-map.json")["beds"]}
+    for variant in map_check.VARIANTS:
+        cells = [
+            " / ".join(
+                f"{rows[p, variant][f'floor_{f:.2f}']['mean_gain']:+.3f}" for f in (0.4, 0.01)
+            )
+            for p in BEDS
+        ]
+        assert " | ".join(cells) in plain, variant
+    first, whole = _evidence("synthetic-rules.json"), _evidence("synthetic-whole.json")
+    assert {k: v["failed"] for k, v in first["verdict"].items() if "+" not in k} == {
+        "L": ["L1", "L2", "N1"],
+        "R1": ["N1", "N2", "N3", "N4"],
+        "R2": ["N2", "N4"],
+    }
+    assert whole["dropped_changes_again"]["R2"] == []
+    assert "R2 is a close call" in plain
 
 
 def test_synthetic_a_map_bed_is_the_same_twice() -> None:

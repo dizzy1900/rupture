@@ -1,0 +1,128 @@
+# DRAFT, UNREGISTERED: the first real run of `era-aligned-v2`
+
+**Not approved, not registered, not run.** It needs the owner's yes. `validate-prereg` ignores this folder.
+Design and evidence: [ADR-0090](../../docs/adr/0090-era-aligned-v2.md) (proposed).
+
+**This run can only be exploratory.** Its windows are old: the published ETAS and challenger scores were read on them, and the
+idea behind version 2 came from a score on the earlier ones. Whatever comes out describes these windows. It cannot show that
+version 2 forecasts better. **No interval, p-value or test is given**, because all are suspended (ADR-0082).
+
+## The question
+
+Does putting the early years back into the background map, and changing nothing else, remove the loss that
+version 1 of the repaired baseline showed, on windows where neither repaired version has been scored?
+
+## Data
+
+| | Nepal | Türkiye |
+|---|---|---|
+| Region | `nepal-himalaya` | `turkiye-eaf` |
+| Catalogue (private, on the original machine; built 2026-12-24, 1976-01-01 to 2026-08-01) | event hash `42fc3718…aad5dc` | event hash `04b720fb…12bce2` |
+
+The full hashes are `catalogue_event_hash` in `tests/fixtures/baseline_recipe/provenance.json`. Any other hash stops the run. Rebuilding the
+catalogues is not a substitute: providers have revised records since. It is today's vintage, so later revisions of early
+events are in it (ADR-0064).
+
+## Parts
+
+| Part | Fit cutoff | Windows (30 days, no refit) | Regions | Role |
+|---|---|---|---|---|
+| **P1** | 2022-01-01 | 55, from 2022-01-01 to 2026-07-09 | both | the question |
+| **P2** | 2015-01-01 | 85, from 2015-01-01 to 2021-12-25 | Nepal only | a consistency check whose answer is mostly known |
+
+**Türkiye at 2015 is left out**, for two reasons known before any run. Version 1 found no T0 there, so version 2 adds only 1976 and 1977 to the
+map and tests almost nothing. And the calculated count refuses that fit (`ToleranceError`; a test holds this), whose parameters
+ADR-0084 already calls untrustworthy.
+
+## Arms
+
+| Arm | Recipe | Fit |
+|---|---|---|
+| published | `---` | the committed `published-recipe` fits |
+| v1 | `era-aligned-v1` | the committed fits |
+| **v2** | `era-aligned-v2` | made again by `EraAlignedV2ETAS`; must equal v1's parameters |
+| v2 with Mc + 0.1 | an arm, not a competitor | made new. Required beside both 2022 fits (P1), whose Mc is adopted in only 47 % and 51 % of resampled years (mark C5) |
+
+v2 minus v1 is the effect of the map alone. v2 minus published is the effect of the whole recipe.
+
+## Settings
+
+Every setting not listed is version 1's.
+
+| Setting | Value |
+|---|---|
+| Mc, T0 (decided already, by version 1) | Nepal 2015: 4.5, 1994. Nepal 2022: 4.4, 1995. Türkiye 2022: 4.3, 1996 |
+| Constants of the rule | version 1's, unchanged (`RuleConstants`) |
+| Map | every event at or above Mc from the start of the record to the issue time, weighted by its background probability under the fit; jitter 0.1° |
+| Expected counts | calculated (ADR-0077), `CalculatedCounts(1.0)`. No simulation, so no seeds and no simulation noise |
+| Parents of background descendants | uniform, today's law, is primary. If ADR-0087 has been accepted by then, the accepted law is primary and the other is shown beside it |
+| Largest magnitude | 8.5 Nepal, 8.0 Türkiye is primary; no bound is shown beside it |
+| Targets | M 4.75 and above (Nepal), 4.65 and above (Türkiye), as bin edges, for every arm |
+| Score | joint Poisson log-likelihood on the cell-by-magnitude grid, in nats, with its count, space and magnitude parts |
+| Events outside every cell | counted and reported, not scored |
+| Sequence block | the window of an M 6 or larger event and the five after it |
+
+Reported for each part, region, tail and pair of arms: total; per target event; every window; the largest window and the largest block, and
+what is left without each; forecast and observed totals; both alarms.
+
+## Marks to pass before any score is computed
+
+| Mark | Threshold |
+|---|---|
+| G1 | the catalogue hashes are the ones above |
+| G2 | v2 decides v1's Mc and T0, and its fit equals v1's committed parameters to 1e-6 |
+| G3 | the published-recipe and v1 fits load, and their training slices hash to the stored values |
+| G4 | every forecast has the same background total and the same triggered counts in v1 and v2, to 1e-9 (under even parents; under the smoothed law, the same totals over the whole plane) |
+| G5 | the latest event in each history precedes its issue time |
+| G6 | no calculated count is refused |
+
+A failure stops the run. It is reported, and no score is made by another route.
+
+## What counts as better or worse
+
+Fixed now. "Material" is 0.05 nats per target event, the size ADR-0085 used. These words describe windows and do not carry over to others.
+
+| Word | P1, one region, primary tail and law |
+|---|---|
+| **better** | the difference is at least +0.05, and is above 0 without its largest sequence block and without its largest window |
+| **worse** | the mirror image |
+| **decided by one sequence** | material in total, but it changes sign or vanishes without that block or window |
+| **no material difference** | anything else |
+
+- **The map does what it is meant to do** if v2 minus v1 is *better* in at least one region and *worse* in neither.
+- **Version 2 is a candidate for the default** only if, in addition, v2 minus published is not *worse* in either region. It would then need a
+  registered test on windows nobody has seen. This run cannot make it the default.
+- P2 changes neither statement. It is reported beside them.
+
+## What would make version 2 be abandoned
+
+1. v2 minus v1 is *worse* in either region. The early years then mislead the map there, as in the "moved" bed.
+2. v2 minus published is *worse* in both regions, or its total is -0.05 or lower in both with the largest block left out.
+3. G2 or G4 fails for a reason that is not a bug: the two versions would then differ in more than the map.
+
+In case 2 the fault is in the shared part, the era rule and the cut, and another map will not repair it. **A third version must not be built from
+these windows**: they would have been used twice.
+
+If the recent-step alarm is set at a cutoff, or the lowest-bin alarm, that fit is reported as *possibly still on incomplete years* beside
+every number. It is scored all the same.
+
+## What has been seen already
+
+- **P2's answer is mostly known.** On these 85 windows v1 scored -94.4 nats against the published recipe on 135 events (bounded, simulated counts), -91.4 of it in the
+  Gorkha block. In the window that decides it, the map with every year scores -458.6 against -519.2 for targets only, a gain of 60.7. That is version 2's map.
+  So v2 should come out about 60 nats above v1. Seeing it would confirm arithmetic, not a hypothesis.
+- Türkiye on 2015-2021: +0.7 nats on 29 events, unresolved.
+- **P1's windows have been scored** with the published ETAS fits, refitted yearly, by simulation and by the calculated count (ADR-0085), and with three challengers. It is
+  known that one Türkiye window (issued 2023-01-26, 160 events) dominates, and that about 140 nats of its score come from the descendants of uniformly placed parents.
+  No repaired recipe has been scored on them.
+- The Mc, T0, targets and parameters of version 1 at both cutoffs are committed. So are the lowest-bin alarms: set for Türkiye 2015 (from 1991) and **Nepal 2022 (from 1997)**, not set for
+  the other two. The recent-step alarm has never been run on real data.
+- The people who designed both versions had seen these catalogues.
+
+## Cost, and what is not built
+
+One forecast takes 1.5 to 4 s of calculation with one invented source on the development machine. P1 needs 880 of them (2 regions, 55 windows, 4 arms, 2 tails) and P2 510
+(85 windows, 3 arms, 2 tails), so about 0.6 to 1.5 hours, more with real histories. Ceiling: 6 hours of processor time, in resumable batches.
+
+**The runner is not written.** Version 1's (`repaired_compare`) simulates, and drops everything from 2022 on. The new one must be committed with these marks as code, tested on SYNTHETIC
+catalogues, before the catalogues are opened. A calculated-comparison runner is being built on another branch and should be reused if it has landed.
