@@ -253,6 +253,37 @@ def _mass_chunk(
     ax, ay = _local_plane(lon, lat, starts, radius)
     cx, cy = _local_plane(lon, lat, mids, radius)
     bx, by = np.roll(ax, -1, axis=1), np.roll(ay, -1, axis=1)
+    n_sources, n_edges = ax.shape
+    per_panel_sum, edge_of = edge_panels(
+        (ax.ravel(), ay.ravel()),
+        (bx.ravel(), by.ravel()),
+        (cx.ravel(), cy.ravel()),
+        np.repeat(delta, n_edges),
+        rho,
+        radius,
+        glx=glx,
+        glw=glw,
+    )
+    total = np.bincount(edge_of // n_edges, weights=per_panel_sum, minlength=n_sources)
+    return np.asarray(total / (2.0 * math.pi), dtype=np.float64)
+
+
+def edge_panels(  # noqa: PLR0917 - three points per sub-edge, then the kernel
+    a: tuple[FloatArray, FloatArray],
+    b: tuple[FloatArray, FloatArray],
+    c: tuple[FloatArray, FloatArray],
+    delta: FloatArray,
+    rho: float,
+    radius: float | None,
+    *,
+    glx: FloatArray,
+    glw: FloatArray,
+) -> tuple[FloatArray, npt.NDArray[np.int64]]:
+    """The integral over every panel of every (source, sub-edge) pair, and the pair it is part of.
+
+    Each pair is a sub-edge from ``a`` to ``b`` with midpoint ``c``, in the plane about its source.
+    """
+    (ax, ay), (bx, by), (cx, cy) = a, b, c
     # X(tau) = C + tau * D + tau**2 * E on tau in [-1, 1]: the parabola through A, C and B.
     dx, dy = 0.5 * (bx - ax), 0.5 * (by - ay)
     ex, ey = 0.5 * (ax + bx) - cx, 0.5 * (ay + by) - cy
@@ -264,14 +295,12 @@ def _mass_chunk(
     y_hi = np.arcsinh((1.0 - tau0) / scale)
     panels = np.maximum(1, np.ceil((y_hi - y_lo) / PANEL_WIDTH)).astype(np.int64)
 
-    n_sources, n_edges = ax.shape
-    flat = panels.ravel()
+    flat = panels
     edge_of = np.repeat(np.arange(flat.size), flat)
     first_panel = np.cumsum(flat) - flat
     within = np.arange(edge_of.size) - first_panel[edge_of]
-    width = ((y_hi - y_lo).ravel() / flat)[edge_of]
-    centre = y_lo.ravel()[edge_of] + (within + 0.5) * width
-    source_of = edge_of // n_edges
+    width = ((y_hi - y_lo) / flat)[edge_of]
+    centre = y_lo[edge_of] + (within + 0.5) * width
 
     def panel_sum(*columns: FloatArray) -> FloatArray:
         """The integral over each panel. Row ``i`` of every column describes panel ``i``."""
@@ -294,7 +323,5 @@ def _mass_chunk(
         return np.asarray(0.5 * columns[1] * weighted, dtype=np.float64)
 
     # How many panels an edge needs depends on the source, so panels go through in fixed blocks.
-    of_edge = [a.ravel()[edge_of] for a in (tau0, scale, cx, dx, ex, cy, dy, ey)]
-    per_panel_sum = in_fixed_blocks(panel_sum, centre, width, *of_edge, delta[source_of])
-    total = np.bincount(source_of, weights=per_panel_sum, minlength=n_sources)
-    return np.asarray(total / (2.0 * math.pi), dtype=np.float64)
+    of_edge = [v[edge_of] for v in (tau0, scale, cx, dx, ex, cy, dy, ey)]
+    return in_fixed_blocks(panel_sum, centre, width, *of_edge, delta[edge_of]), edge_of

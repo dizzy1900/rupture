@@ -648,7 +648,12 @@ LEAKAGE_SPAN_DAYS = (40.0, 340.0)
 that 200 instants, three models and a re-levelled catalogue each fit one command."""
 
 
-def leakage_check(catalogues: int = 4, instants: int = 50, seed: int = SEED) -> dict[str, Any]:
+def leakage_check(
+    catalogues: int = 4,
+    instants: int = 50,
+    seed: int = SEED,
+    options: EngineOptions = SMALL_BLOCKS,
+) -> dict[str, Any]:
     """Acceptance test 4: 200 random instants over four SYNTHETIC catalogues with soft thinning."""
     setup = dataclasses.replace(
         default_setup("soft", sigma=SOFT_SIGMA),
@@ -688,6 +693,7 @@ def leakage_check(catalogues: int = 4, instants: int = 50, seed: int = SEED) -> 
             detection=probit_detection(
                 CompletenessCurve(coefficients=setup.curve, sigma=setup.sigma)
             ),
+            options=options,
         )
         for key, value in counts.items():
             total[key] = total.get(key, 0) + value

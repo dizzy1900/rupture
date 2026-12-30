@@ -1,0 +1,383 @@
+{
+ "leakage": {
+  "catalogues": 4,
+  "compared_compensators": 66342,
+  "compared_levels": 29768,
+  "compared_rates": 66342,
+  "compensator": 0,
+  "generator_levels_equal_domain_levels": true,
+  "instants": 200,
+  "label": "SYNTHETIC",
+  "largest_ulp": 0,
+  "level": 0,
+  "models": [
+   "E0",
+   "E1",
+   "E1s"
+  ],
+  "passed": true,
+  "rate": 0,
+  "rows": 1029,
+  "temporal_rate": 0,
+  "thinning": 0
+ },
+ "reference-E0": {
+  "compensator_error_largest_level_per_target": 1.3064309428363567e-14,
+  "compensator_error_total_per_target": 1.392704684344418e-14,
+  "dataset": "SCEDC_20",
+  "levels_in_window": 54,
+  "limits": {
+   "all_targets_set_afterwards": 0.001,
+   "compensator": 0.0001,
+   "log_rate": 0.001
+  },
+  "log_rate_error_all_targets_vs_exact": 1.7763568394002505e-15,
+  "log_rate_error_random_targets_vs_brute_force": 1.687538997430238e-12,
+  "log_temporal_rate_error_all_targets_vs_exact": 9.959144620097504e-12,
+  "model": "E0",
+  "passed": true,
+  "random_targets": 1000,
+  "read_before": "1998-01-01T00:00:00+00:00",
+  "score_error_per_target": 1.3803798641289806e-14,
+  "targets": 59035
+ },
+ "reference-E1": {
+  "compensator_error_largest_level_per_target": 1.1955075608974206e-14,
+  "compensator_error_total_per_target": 1.5159528864987912e-14,
+  "dataset": "SCEDC_20",
+  "levels_in_window": 54,
+  "limits": {
+   "all_targets_set_afterwards": 0.001,
+   "compensator": 0.0001,
+   "log_rate": 0.001
+  },
+  "log_rate_error_all_targets_vs_exact": 1.7763568394002505e-15,
+  "log_rate_error_random_targets_vs_brute_force": 1.687538997430238e-12,
+  "log_temporal_rate_error_all_targets_vs_exact": 9.958256441677804e-12,
+  "model": "E1",
+  "passed": true,
+  "random_targets": 1000,
+  "read_before": "1998-01-01T00:00:00+00:00",
+  "score_error_per_target": 1.4789784258524793e-14,
+  "targets": 59035
+ },
+ "refinement-E0": {
+  "dataset": "SCEDC_20",
+  "limit": 0.0001,
+  "model": "E0",
+  "move_nats_per_event": 1.4789784258524793e-14,
+  "move_of_the_temporal_part_nats_per_event": 2.4649640430874653e-15,
+  "options": {
+   "mass_nodes": 12,
+   "max_edge": 0.05,
+   "method": "fast",
+   "omori_rule_scale": 1.0,
+   "omori_step": 0.35,
+   "piece_block": 128,
+   "source_block": 4096,
+   "target_block": 128
+  },
+  "passed": true,
+  "read_before": "1998-01-01T00:00:00+00:00",
+  "refined": {
+   "mass_nodes": 24,
+   "max_edge": 0.025,
+   "method": "fast",
+   "omori_rule_scale": 0.01,
+   "omori_step": 0.175,
+   "piece_block": 128,
+   "source_block": 4096,
+   "target_block": 128
+  },
+  "targets": 59035
+ },
+ "refinement-E1": {
+  "dataset": "SCEDC_20",
+  "limit": 0.0001,
+  "model": "E1",
+  "move_nats_per_event": 1.774774111022975e-14,
+  "move_of_the_temporal_part_nats_per_event": 3.943942468939945e-15,
+  "options": {
+   "mass_nodes": 12,
+   "max_edge": 0.05,
+   "method": "fast",
+   "omori_rule_scale": 1.0,
+   "omori_step": 0.35,
+   "piece_block": 128,
+   "source_block": 4096,
+   "target_block": 128
+  },
+  "passed": true,
+  "read_before": "1998-01-01T00:00:00+00:00",
+  "refined": {
+   "mass_nodes": 24,
+   "max_edge": 0.025,
+   "method": "fast",
+   "omori_rule_scale": 0.01,
+   "omori_step": 0.175,
+   "piece_block": 128,
+   "source_block": 4096,
+   "target_block": 128
+  },
+  "targets": 59035
+ },
+ "timings": [
+  {
+   "dataset": "SCEDC_20",
+   "fold": "training",
+   "level_pieces": 279924,
+   "load_average": [
+    25.3,
+    21.4
+   ],
+   "machine": "Darwin arm64, 10 cores",
+   "method": "fast",
+   "model": "E1",
+   "nanoseconds_per_pair": 20.65,
+   "pairs": 2470791855,
+   "peak_memory_gb": 0.402,
+   "processor_seconds": 62.65,
+   "processor_seconds_by_part": {
+    "pair_rates": 51.01,
+    "source_kernel_mass": 10.11,
+    "swept_masses": 1.16,
+    "swept_rates": 0.25
+   },
+   "read_before": "1998-01-01T00:00:00+00:00",
+   "rows": 73776,
+   "sources": 71371,
+   "targets": 59035,
+   "threads_per_library_call": "1",
+   "wall_seconds": 81.39
+  },
+  {
+   "dataset": "SCEDC_20",
+   "fold": "training",
+   "level_pieces": 279924,
+   "load_average": [
+    23.3,
+    19.3
+   ],
+   "machine": "Darwin arm64, 10 cores",
+   "method": "fast",
+   "model": "E0",
+   "nanoseconds_per_pair": 23.28,
+   "pairs": 2540395647,
+   "peak_memory_gb": 0.401,
+   "processor_seconds": 71.95,
+   "processor_seconds_by_part": {
+    "pair_rates": 59.14,
+    "source_kernel_mass": 11.31,
+    "swept_masses": 1.12,
+    "swept_rates": 0.29
+   },
+   "read_before": "1998-01-01T00:00:00+00:00",
+   "rows": 73776,
+   "sources": 73776,
+   "targets": 59035,
+   "threads_per_library_call": "1",
+   "wall_seconds": 147.15
+  },
+  {
+   "dataset": "SCEDC_20",
+   "fold": "training",
+   "level_pieces": 279924,
+   "load_average": [
+    19.1,
+    15.6
+   ],
+   "machine": "Darwin arm64, 10 cores",
+   "method": "fast",
+   "model": "E1",
+   "nanoseconds_per_pair": 20.34,
+   "pairs": 2470791855,
+   "peak_memory_gb": 0.391,
+   "processor_seconds": 61.84,
+   "processor_seconds_by_part": {
+    "pair_rates": 50.26,
+    "source_kernel_mass": 10.26,
+    "swept_masses": 0.99,
+    "swept_rates": 0.24
+   },
+   "read_before": "1998-01-01T00:00:00+00:00",
+   "rows": 73776,
+   "sources": 71371,
+   "targets": 59035,
+   "threads_per_library_call": "1",
+   "wall_seconds": 89.61
+  },
+  {
+   "dataset": "SCEDC_20",
+   "fold": "fit",
+   "level_pieces": 110001,
+   "load_average": [
+    15.6,
+    17.7
+   ],
+   "machine": "Darwin arm64, 10 cores",
+   "method": "fast",
+   "model": "E1",
+   "nanoseconds_per_pair": 21.0,
+   "pairs": 554237985,
+   "peak_memory_gb": 0.346,
+   "processor_seconds": 16.26,
+   "processor_seconds_by_part": {
+    "pair_rates": 11.64,
+    "source_kernel_mass": 4.04,
+    "swept_masses": 0.42,
+    "swept_rates": 0.13
+   },
+   "read_before": "1990-01-01T00:00:00+00:00",
+   "rows": 35908,
+   "sources": 35506,
+   "targets": 23170,
+   "threads_per_library_call": "1",
+   "wall_seconds": 19.15
+  },
+  {
+   "dataset": "SCEDC_20",
+   "fold": "score",
+   "level_pieces": 169924,
+   "load_average": [
+    17.5,
+    14.3
+   ],
+   "machine": "Darwin arm64, 10 cores",
+   "method": "fast",
+   "model": "E1",
+   "nanoseconds_per_pair": 22.31,
+   "pairs": 1916553870,
+   "peak_memory_gb": 0.42,
+   "processor_seconds": 52.82,
+   "processor_seconds_by_part": {
+    "pair_rates": 42.75,
+    "source_kernel_mass": 8.78,
+    "swept_masses": 0.94,
+    "swept_rates": 0.26
+   },
+   "read_before": "1998-01-01T00:00:00+00:00",
+   "rows": 73776,
+   "sources": 71371,
+   "targets": 35865,
+   "threads_per_library_call": "1",
+   "wall_seconds": 61.75
+  },
+  {
+   "dataset": "ComCat_25",
+   "fold": "fit",
+   "level_pieces": 103884,
+   "load_average": [
+    14.9,
+    15.2
+   ],
+   "machine": "Darwin arm64, 10 cores",
+   "method": "fast",
+   "model": "E1",
+   "nanoseconds_per_pair": 24.29,
+   "pairs": 520197822,
+   "peak_memory_gb": 0.306,
+   "processor_seconds": 22.09,
+   "processor_seconds_by_part": {
+    "pair_rates": 12.63,
+    "source_kernel_mass": 8.8,
+    "swept_masses": 0.48,
+    "swept_rates": 0.12
+   },
+   "read_before": "1990-01-01T00:00:00+00:00",
+   "rows": 35944,
+   "sources": 35498,
+   "targets": 20676,
+   "threads_per_library_call": "1",
+   "wall_seconds": 28.49
+  },
+  {
+   "dataset": "ComCat_25",
+   "fold": "score",
+   "level_pieces": 93436,
+   "load_average": [
+    15.4,
+    15.5
+   ],
+   "machine": "Darwin arm64, 10 cores",
+   "method": "fast",
+   "model": "E1",
+   "nanoseconds_per_pair": 22.44,
+   "pairs": 845974025,
+   "peak_memory_gb": 0.411,
+   "processor_seconds": 31.5,
+   "processor_seconds_by_part": {
+    "pair_rates": 18.98,
+    "source_kernel_mass": 11.87,
+    "swept_masses": 0.44,
+    "swept_rates": 0.15
+   },
+   "read_before": "1998-01-01T00:00:00+00:00",
+   "rows": 55633,
+   "sources": 54333,
+   "targets": 18835,
+   "threads_per_library_call": "1",
+   "wall_seconds": 38.9
+  },
+  {
+   "dataset": "ComCat_25",
+   "fold": "training",
+   "level_pieces": 197319,
+   "load_average": [
+    15.5,
+    19.5
+   ],
+   "machine": "Darwin arm64, 10 cores",
+   "method": "fast",
+   "model": "E1",
+   "nanoseconds_per_pair": 21.7,
+   "pairs": 1366171847,
+   "peak_memory_gb": 0.398,
+   "processor_seconds": 42.37,
+   "processor_seconds_by_part": {
+    "pair_rates": 29.64,
+    "source_kernel_mass": 11.66,
+    "swept_masses": 0.79,
+    "swept_rates": 0.19
+   },
+   "read_before": "1998-01-01T00:00:00+00:00",
+   "rows": 55633,
+   "sources": 54333,
+   "targets": 39511,
+   "threads_per_library_call": "1",
+   "wall_seconds": 52.46
+  },
+  {
+   "dataset": "SCEDC_20",
+   "fold": "training",
+   "level_pieces": 279924,
+   "load_average": [
+    25.3,
+    15.6
+   ],
+   "machine": "Darwin arm64, 10 cores",
+   "method": "exact",
+   "model": "E1",
+   "nanoseconds_per_pair": 30.64,
+   "pairs": 2470791855,
+   "peak_memory_gb": 0.402,
+   "processor_seconds": 317.58,
+   "processor_seconds_by_part": {
+    "_mass_pass": 210.17,
+    "_pair_pass": 75.7,
+    "source_kernel_mass": 31.6
+   },
+   "read_before": "1998-01-01T00:00:00+00:00",
+   "rows": 73776,
+   "sources": 71371,
+   "targets": 59035,
+   "threads_per_library_call": "1",
+   "wall_seconds": 467.04
+  }
+ ],
+ "units": {
+  "closed_form_nanoseconds": 437.64,
+  "table_largest_error": 1.5328971869621455e-08,
+  "table_nanoseconds": 7.64,
+  "table_size": 8192
+ }
+}

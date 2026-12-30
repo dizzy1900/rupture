@@ -956,8 +956,10 @@ a likelihood, and nothing in the forecasting pipeline calls it.
 - **Gate S2(a) is not met.** It asks ETAS-I to recover half of what plain ETAS loses by not seeing the missed
   events. At true parameters no forecaster on recorded events could recover more than about 34 %
   [31 %, 37 %] on average (60 catalogues). What the gate should ask is the owner's decision.
-- **Gate S1(c) was not run. Gate S1(f) is not met**: timed on 2026-12-27, one exact pass over SCEDC_20 rows before 1998
-  takes 515 s of processor time against a limit of 120 s (ADR-0078 § Cost). No score was printed.
+- **Gates S1(c) and S1(f) are met on rows before 1998** by a fast pass added on 2026-12-30 (ADR-0088, proposed): 62 to
+  72 s of processor time and 0.40 GB on SCEDC_20, on a shared, busy Mac mini M4, against limits of 120 s and 8 GB. Wall time
+  was 81 to 147 s. The exact pass takes 196 to 318 s there and took 515 s on a laptop. The fast pass agrees with it to 2e-14 nats per target in the compensator, at
+  declared parameters, not fitted ones. No score was printed. No gradients exist, so nothing can be fitted efficiently yet.
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
 - The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit
