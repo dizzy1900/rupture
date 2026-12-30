@@ -71,6 +71,10 @@ COMPENSATOR_LIMIT = 1e-4
 """Nats per target: the compensator at each level, and in total, against the exact pass."""
 REFINEMENT_LIMIT = 1e-4
 """S1(b): nats per event by which refining every rule may move the score."""
+SPACE_INTEGRATED_LIMIT = 1e-3
+"""S1(c)'s limit, put on the log rates of every target against the exact pass, the space-integrated
+ones included. **Set after those errors had been seen** (1e-11), at a reviewer's request: it guards
+later changes and is no evidence that the limit came first."""
 RANDOM_TARGETS = 1000
 SEED = 20261230
 DATASET = "SCEDC_20"
@@ -154,26 +158,29 @@ def reference_errors(
     )
     brute = brute_force_log_rate(chosen, given, law, exact.target_row[pick])
     worst_rate = float(np.max(np.abs(fast.log_rate[pick] - brute)))
+    all_rates = float(np.max(np.abs(fast.log_rate - exact.log_rate)))
+    all_temporal = float(np.max(np.abs(fast.log_temporal_rate - exact.log_temporal_rate)))
     return {
         "dataset": rows.dataset,
         "model": model,
         "targets": n,
         "random_targets": int(pick.size),
         "log_rate_error_random_targets_vs_brute_force": worst_rate,
-        "log_rate_error_all_targets_vs_exact": float(
-            np.max(np.abs(fast.log_rate - exact.log_rate))
-        ),
-        "log_temporal_rate_error_all_targets_vs_exact": float(
-            np.max(np.abs(fast.log_temporal_rate - exact.log_temporal_rate))
-        ),
+        "log_rate_error_all_targets_vs_exact": all_rates,
+        "log_temporal_rate_error_all_targets_vs_exact": all_temporal,
         "levels_in_window": int(np.sum(exact.exposure_by_level.sum(axis=0) > 0.0)),
         "compensator_error_largest_level_per_target": float(np.max(by_level)),
         "compensator_error_total_per_target": in_total,
         "score_error_per_target": abs(fast.total() - exact.total()) / n,
-        "limits": {"log_rate": LOG_RATE_LIMIT, "compensator": COMPENSATOR_LIMIT},
+        "limits": {
+            "log_rate": LOG_RATE_LIMIT,
+            "compensator": COMPENSATOR_LIMIT,
+            "all_targets_set_afterwards": SPACE_INTEGRATED_LIMIT,
+        },
         "passed": bool(
             worst_rate < LOG_RATE_LIMIT
             and max(float(np.max(by_level)), in_total) < COMPENSATOR_LIMIT
+            and max(all_rates, all_temporal) < SPACE_INTEGRATED_LIMIT
         ),
     }
 
@@ -188,6 +195,7 @@ def refinement_move(
     chosen = timing.MODELS[model](timing.PARAMETERS)
     plain, fine = (_run(chosen, given, law, window, o) for o in (FAST, FAST.refined()))
     move = abs(fine.total() - plain.total()) / plain.n_targets
+    in_time = abs(fine.temporal() - plain.temporal()) / plain.n_targets
     return {
         "dataset": rows.dataset,
         "model": model,
@@ -195,8 +203,9 @@ def refinement_move(
         "options": dataclasses.asdict(FAST),
         "refined": dataclasses.asdict(FAST.refined()),
         "move_nats_per_event": move,
+        "move_of_the_temporal_part_nats_per_event": in_time,
         "limit": REFINEMENT_LIMIT,
-        "passed": bool(move < REFINEMENT_LIMIT),
+        "passed": bool(max(move, in_time) < REFINEMENT_LIMIT),
     }
 
 
@@ -248,13 +257,20 @@ def _real(part: str, model: str, root: Path) -> dict[str, Any]:
 
 
 def combine(paths: list[Path]) -> dict[str, Any]:
-    """One evidence file out of several. A part given twice is an error, not an overwrite."""
+    """One evidence file out of several, combined files included.
+
+    A check or a timing given twice is an error: nothing is overwritten and nothing counted twice.
+    """
     result: dict[str, Any] = {}
     timings: list[dict[str, Any]] = []
     for path in paths:
         given = json.loads(path.read_text())
+        more = [given] if "processor_seconds" in given else given.pop("timings", [])
+        if any(t in timings for t in more):
+            msg = f"{path}: a timing already given"
+            raise ValueError(msg)
+        timings += more
         if "processor_seconds" in given:
-            timings.append(given)
             continue
         twice = sorted(set(given) & set(result))
         if twice:

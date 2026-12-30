@@ -10,11 +10,9 @@ validator and are not data.
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pytest
@@ -44,7 +42,7 @@ from rupture.scoring.recorded_event.score import (
 )
 from rupture.scoring.recorded_event.synthetic import SyntheticCatalogue
 
-from .conftest import SMALL, small_setup
+from .conftest import ELEMENTWISE, SMALL, round_by_position, small_setup
 
 REPO = Path(__file__).resolve().parents[3]
 ENGINE = [
@@ -146,37 +144,6 @@ def test_changing_rows_at_or_after_t_leaves_everything_before_t_bit_identical(
         assert counts[key] == 0, f"{key}: {counts}"
 
 
-ELEMENTWISE = [
-    "exp",
-    "expm1",
-    "log",
-    "log10",
-    "log1p",
-    "power",
-    "sin",
-    "cos",
-    "arcsin",
-    "sinh",
-    "cosh",
-    "arcsinh",
-    "arctan2",
-    "hypot",
-]
-
-
-def _round_by_position(real: Callable[..., Any]) -> Callable[..., Any]:
-    """``real``, its last digit moved by an amount set by the array's shape and the place in it."""
-
-    def nudged(*args: Any, **kwargs: Any) -> Any:
-        out = real(*args, **kwargs)
-        if not isinstance(out, np.ndarray) or out.size < 2:
-            return out
-        steps = np.random.default_rng([out.size, *out.shape]).integers(-1, 2, out.shape)
-        return np.where(steps == 0, out, np.nextafter(out, np.where(steps > 0, np.inf, -np.inf)))
-
-    return nudged
-
-
 @pytest.mark.parametrize("method", ["exact", "fast"])
 @pytest.mark.parametrize("which", ["hard", "soft"])
 def test_bit_identity_does_not_rest_on_how_a_machine_rounds(
@@ -194,9 +161,9 @@ def test_bit_identity_does_not_rest_on_how_a_machine_rounds(
     same place in an array of the same shape. This holds or fails alike on every platform.
     """
     for name in ELEMENTWISE:
-        monkeypatch.setattr(np, name, _round_by_position(getattr(np, name)))
-    monkeypatch.setattr(kernels, "gammaincc", _round_by_position(kernels.gammaincc))
-    detect = _round_by_position(model_module.ndtr)
+        monkeypatch.setattr(np, name, round_by_position(getattr(np, name)))
+    monkeypatch.setattr(kernels, "gammaincc", round_by_position(kernels.gammaincc))
+    detect = round_by_position(model_module.ndtr)
     monkeypatch.setattr(model_module, "ndtr", lambda x: np.clip(detect(x), 0.0, 1.0))
     counts = _leakage_counts(hard_catalogue if which == "hard" else soft_catalogue, 12, method)
     assert counts["compared_rates"] > 1_000

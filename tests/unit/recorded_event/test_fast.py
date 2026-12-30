@@ -32,7 +32,7 @@ from rupture.scoring.recorded_event.score import (
 )
 from rupture.scoring.recorded_event.synthetic import TRUE_PARAMETERS, SyntheticCatalogue
 
-from .conftest import SMALL
+from .conftest import ELEMENTWISE, SMALL, round_by_position
 
 SMALL_FAST = replace(SMALL, method="fast")
 MODELS = [plain_etas, recorded_event_etas_i, soft_recorded_event_etas_i]
@@ -124,7 +124,14 @@ def test_fast_kernel_mass_matches_the_exact_routine_everywhere(radius: float | N
     assert np.all(np.isfinite(quick))
 
 
-def test_fast_kernel_mass_of_a_source_does_not_depend_on_later_ones() -> None:
+@pytest.mark.parametrize("nudged", [False, True])
+def test_fast_kernel_mass_of_a_source_does_not_depend_on_later_ones(
+    nudged: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Also with numpy made to round by position, which shows an array cut at the last source."""
+    if nudged:
+        for name in ELEMENTWISE:
+            monkeypatch.setattr(np, name, round_by_position(getattr(np, name)))
     rng = np.random.default_rng(4)
     lon, lat = rng.uniform(0.0, 0.3, 700), rng.uniform(1.0, 5.0, 700)
     delta = np.exp(rng.uniform(-3.0, 4.0, 700))
@@ -252,5 +259,10 @@ def test_combining_keeps_every_part_and_timing_and_refuses_a_part_given_twice(
     assert [t["processor_seconds"] for t in whole["timings"]] == [1.0, 2.0]
     assert whole["leakage"] == {"passed": True}
     assert check.main(["--combine", *map(str, files)]) == 1, "a failed part fails the whole"
-    with pytest.raises(ValueError, match="already given"):
-        check.combine([files[0], files[0]])
+    later = tmp_path / "e.json"
+    later.write_text(json.dumps({"processor_seconds": 3.0, "model": "E0"}))
+    longer = check.combine([out, later])
+    assert [t["processor_seconds"] for t in longer["timings"]] == [1.0, 2.0, 3.0]
+    for twice in ([files[0], files[0]], [files[1], files[1]], [out, files[1]]):
+        with pytest.raises(ValueError, match="already given"):
+            check.combine(twice)
