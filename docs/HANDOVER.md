@@ -73,7 +73,7 @@ None of these is started.
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
 1. **Gradients for the recorded-event score (23).** The fast pass is done ([ADR-0088](adr/0088-fast-recorded-event-score.md)):
-   60 to 67 s on SCEDC_20 before 1998, and S1(b), (c), (d) and (f) met on it. A fit needs derivatives of
+   62 to 72 s on SCEDC_20 before 1998. It meets S1(b), (c) and (f) there, and S1(d) on synthetic rows. A fit needs derivatives of
    the score in its parameters, checked against finite differences on synthetic catalogues, and the cost of a pass with
    them. Time a pass with `uv run python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20 --method fast`.
    - Get the rows with `uv run rupture catalog fetch-earthquakenpp SCEDC_20` (12 MB). Never commit them.

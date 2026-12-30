@@ -179,8 +179,11 @@ def reference_errors(
         },
         "passed": bool(
             worst_rate < LOG_RATE_LIMIT
-            and max(float(np.max(by_level)), in_total) < COMPENSATOR_LIMIT
-            and max(all_rates, all_temporal) < SPACE_INTEGRATED_LIMIT
+            # One comparison each: `max` would drop a NaN.
+            and float(np.max(by_level)) < COMPENSATOR_LIMIT
+            and in_total < COMPENSATOR_LIMIT
+            and all_rates < SPACE_INTEGRATED_LIMIT
+            and all_temporal < SPACE_INTEGRATED_LIMIT
         ),
     }
 
@@ -205,7 +208,7 @@ def refinement_move(
         "move_nats_per_event": move,
         "move_of_the_temporal_part_nats_per_event": in_time,
         "limit": REFINEMENT_LIMIT,
-        "passed": bool(max(move, in_time) < REFINEMENT_LIMIT),
+        "passed": bool(move < REFINEMENT_LIMIT and in_time < REFINEMENT_LIMIT),
     }
 
 

@@ -34,6 +34,7 @@ from rupture.scoring.recorded_event.synthetic import TRUE_PARAMETERS, SyntheticC
 
 from .conftest import ELEMENTWISE, SMALL, round_by_position
 
+REPO = Path(__file__).resolve().parents[3]
 SMALL_FAST = replace(SMALL, method="fast")
 MODELS = [plain_etas, recorded_event_etas_i, soft_recorded_event_etas_i]
 BOX = RegionGeometry(((0.0, 1.0), (4.0, 1.0), (4.0, 5.0), (0.0, 5.0)))
@@ -266,3 +267,21 @@ def test_combining_keeps_every_part_and_timing_and_refuses_a_part_given_twice(
     for twice in ([files[0], files[0]], [files[1], files[1]], [out, files[1]]):
         with pytest.raises(ValueError, match="already given"):
             check.combine(twice)
+
+
+def test_the_committed_evidence_meets_the_limits_and_the_gate() -> None:
+    """S1(f) reads: under 120 s of processor time and under 8 GB, SCEDC_20 before 1998."""
+    whole = json.loads((REPO / "docs/evidence/recorded_event_fast_path.json").read_text())
+    checks = {k: v for k, v in whole.items() if isinstance(v, dict) and "passed" in v}
+    assert set(checks) == {
+        "leakage",
+        *(f"{part}-{model}" for part in ("reference", "refinement") for model in ("E0", "E1")),
+    }
+    assert all(v["passed"] for v in checks.values())
+    assert checks["leakage"]["label"] == "SYNTHETIC"
+    full = [t for t in whole["timings"] if (t["dataset"], t["fold"]) == ("SCEDC_20", "training")]
+    fast_ones = [t for t in full if t["method"] == "fast"]
+    assert {t["model"] for t in fast_ones} == {"E0", "E1"}
+    assert all(t["processor_seconds"] < 120.0 and t["peak_memory_gb"] < 8.0 for t in fast_ones)
+    dated = [v for v in checks.values() if "dataset" in v] + whole["timings"]
+    assert all(v["read_before"] <= "1998-01-01T00:00:00+00:00" for v in dated)

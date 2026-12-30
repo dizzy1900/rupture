@@ -43,6 +43,13 @@ SPOILS: dict[str, Spoil] = {
     ),
     "space-integrated rate": lambda t: replace(t, log_temporal_rate=t.log_temporal_rate + 2e-3),
     "compensator": lambda t: replace(t, exposure_by_level=t.exposure_by_level * 1.01),
+    "rate not a number": lambda t: replace(t, log_rate=t.log_rate * np.nan),
+    "space-integrated rate not a number": lambda t: replace(
+        t, log_temporal_rate=t.log_temporal_rate * np.nan
+    ),
+    "compensator not a number": lambda t: replace(
+        t, exposure_by_level=t.exposure_by_level * np.nan
+    ),
 }
 
 
@@ -86,7 +93,7 @@ def test_an_error_in_the_fast_pass_is_refused(
     assert errors["passed"] is False
 
 
-@pytest.mark.parametrize("what", ["rate", "space-integrated rate", "compensator"])
+@pytest.mark.parametrize("what", [w for w in SPOILS if w != "one rate"])
 def test_a_score_that_moves_under_refinement_is_refused(
     what: str, rows: RecordedRows, monkeypatch: pytest.MonkeyPatch
 ) -> None:
