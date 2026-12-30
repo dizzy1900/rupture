@@ -1,7 +1,9 @@
-# DRAFT. Not a registration: kept here unregistered, under a directory the gate ignores. Nothing has been
-# scored. Before it is committed: fill in the expected-rate engine and its commit, check every
-# figure under data_vintage against the catalogue in hand, and move the file to
-# experiments/<experiment_id>/preregistration.yaml. After that commit it can never be edited.
+# DRAFT, NOT A REGISTRATION. It is kept under a directory the gate ignores, and nothing has been scored.
+# Runner: `rupture evaluate etas-i --experiment etas-i-vs-etas-turkiye-eaf --work-dir <dir>`
+# (ADR-0089, proposed). It refuses to run until this file is committed, complete, as
+# experiments/etas-i-vs-etas-turkiye-eaf/preregistration.yaml. After that commit it can never be edited.
+# Every field marked <<OWNER: ...>> is a choice nobody has made; the README beside this file explains each.
+# A registration that still holds one is refused.
 experiment_id: etas-i-vs-etas-turkiye-eaf
 hypothesis: >
   Where the two forecasts differ, ETAS-I with the Helmstetter et al. (2006) Mc(t) places target
@@ -14,24 +16,38 @@ magnitude_max: 9.0
 magnitude_scale: homogenised Mw (rupture catalogue; ComCat, ISC and GCMT merged)
 lead_time: 30d
 horizon: 30d
+rate_run:
+  model_id: etas-i-mizrahi
+  reference_model_id: etas-mizrahi
+  fit_cutoff: "2022-01-01T00:00:00Z"
+  refit: yearly
+  first_issue: "2022-01-01T00:00:00Z"
+  n_windows: 55
+  mc: 4.3
+  auxiliary_years: 2.0
+  catalog_event_hash: 04b720fbf4fc267b259b1ec75040b47e4f20c5e9d52554b9cffab16cf112bce2
+  count_method: calculated
+  background_parents: "<<OWNER: uniform or smoothed>>"
+  # The only value the runner accepts here: ETAS-I has no correct source weight under a maximum
+  # magnitude (ADR-0073 decision 4).
+  maximum_magnitude: unbounded
+  # Türkiye: the ETAS fits at 2022-01-01 and 2023-01-01 have branching ratios 1.044 and 1.016, and the
+  # ETAS-I fit at 2022-01-01 has 1.044, so a ceiling of 1.0 refuses the whole experiment.
+  max_branching_ratio: "<<OWNER: 1.0 refuses every supercritical law>>"
+  max_horizon_branching_ratio: "<<OWNER: ADR-0077 recommends 1.0>>"
+  judging_rule: "<<OWNER: how the result will be read, or that it is a description only>>"
 scoring_rule: >
   Both arms are evaluated on the same history, targets, grid and refit dates, over the 55 protocol
-  windows (30-day horizon, issued every 30 days from 2022-01-01 to the last window closing by
-  2026-08-01, refits yearly on 1 January). Expected counts come from a DETERMINISTIC calculation
-  [ENGINE AND COMMIT TO BE FILLED IN], not from simulation: the fitted parameters have
-  alpha >= beta/2 and no m_max, so simulated rates have infinite productivity variance.
-  PRIMARY estimand: the conditional gain per event, in which each window's ETAS-I grid is rescaled
+  windows (30-day horizon, issued every 30 days from 2022-01-01, refits yearly on 1 January). Expected
+  counts of both arms are calculated by the rule in rate_run (ADR-0077); nothing is simulated and there
+  is no seed. The score is the joint Poisson log-likelihood difference, ETAS-I minus ETAS, in nats.
+  PRIMARY estimand: the conditional term per event, in which each window's ETAS-I grid is rescaled
   to plain ETAS's total before scoring, pooled over windows whose two grids differ. It carries the
   hypothesis because a uniform change in rate cannot produce it.
-  SECONDARY, reported separately and never as support: (a) the count term, being the ordinary
-  pooled information gain minus the conditional gain; (b) the ordinary pooled information gain per
-  event over all 55 windows. Interval for each: 95 % moving-block bootstrap over windows at block
-  lengths 1, 2, 3, 5 and 8, 20000 resamples, seed 0, with Kish's effective number of windows and the
-  block minimum detectable gain computed on the same set of windows as the estimand.
-  If simulation is used after all, the noise floor must be measured only on windows whose grids
-  differ, with several null seeds for ETAS against ETAS and for ETAS-I against ETAS-I, a seed
-  derived per window and shared by both arms, and a quantile of that spread declared here.
-  A target in a zero-rate bin makes the statistic undefined; no floor is added afterwards.
+  SECONDARY, reported separately and never as support: the count term, and the whole difference over
+  all 55 windows. Each is given per window, in total, and without the window that holds the most
+  targets. No interval, p-value or verdict is computed (ADR-0082). A target in a zero-rate bin makes
+  the window and every total that holds it undefined; no floor is added and no window is dropped.
 reference_baseline: >
   Plain ETAS (etas-mizrahi, etas 097f08b), same catalogue, Mc 4.3, auxiliary window, refit dates and
   history. The fit at 2022-01-01 reproduces the published parameter snapshot exactly.
@@ -44,24 +60,27 @@ data_vintage: >
   event enters the history. The published plain-ETAS schedule (committed, 2026-09-03) puts 160 of
   217 targets in the 2023-01-26 window, issued before the February 2023 mainshock, so those should
   contribute exactly zero. In the 41 windows after it, plain ETAS expected 120.3 events and 49
-  occurred; it over-forecast in 35 of them. At equal parameters xi + 1 >= 1 can only raise the rate,
-  so the count term is likely to be negative. That is foreseeable now and is not a finding.
+  occurred; it over-forecast in 35 of them. At equal parameters ETAS-I raises
+  the rate through weights xi + 1 >= 1 and lowers it by leaving out events recorded below their own
+  Mc(t). If the first dominates, the count term is negative. That is foreseeable now and is not a finding.
 statistical_power:
   alpha: 0.05
   target_power: 0.8
   effect: >
-    A conditional gain of 0.05 nats per event on the windows whose grids differ. At most 49 of 217
+    A conditional gain of 0.05 nats per event on the windows whose grids differ. The power is unknown,
+    because no test of it is adopted (ADR-0082), and alpha and target_power stand only because the
+    format needs them. At most 49 of 217
     targets can carry a difference, so a pooled gain of 0.10 over all targets would need about 0.44
     on those 49. Kish's measure is 1.8 windows over all 55, which describes how concentrated the
     targets are, and 9.2 over the 41 later ones. All of those follow one sequence, so they are not
     9.2 independent tests either. The design is not expected to reach the target power.
 failure_criterion: >
-  Supported only if the interval for the primary estimand lies above +0.05 nats per event at every
-  block length. Contradicted if it lies below -0.05 at every block length. Anything else is a null,
-  reported with its minimum detectable gain and not as evidence that the models are equivalent.
-  UNDEFINED, and published as undefined, if either arm fails to converge at any yearly boundary or
-  if alpha >= beta at any boundary: no window is dropped, no cap changed and no refit date moved.
-  Whatever the verdict, it concerns one sequence, Kahramanmaras 2023, after its first weeks. It says
+  <<OWNER: what result would count against the hypothesis, or that none can while no method has passed
+  calibration (ADR-0082)>>. Whatever it is, a difference near zero is not evidence that
+  the models are equivalent. The run is REFUSED and nothing is written if either arm fails to converge at any yearly
+  boundary, or if any law is not below the ceilings in rate_run: no window is dropped, no cap changed
+  and no refit date moved. A refusal is published as such.
+  Whatever the result, it concerns one sequence, Kahramanmaras 2023, after its first weeks. It says
   nothing about how either model forecasts the start of a sequence.
 test_data_paths:
   - reports/protocol/turkiye-eaf/eval/schedule-turkiye-eaf-etas-mizrahi.json

@@ -850,6 +850,13 @@ measured.**
 > measured (ADR-0085): on the windows that rebuild exactly, the calculated forecast scores +1.12 nats
 > per target event above the published one in Türkiye (35 windows) and +0.06 in Nepal (32 windows).
 
+> **Note, 2026-12-30.** A runner for this comparison exists, `rupture evaluate etas-i`, and the vintage
+> replays can use calculated counts too (ADR-0089, proposed). Both have run on SYNTHETIC catalogues
+> only. **Nothing is registered and nothing real has been scored.** ETAS-I can be calculated without a
+> maximum magnitude only. The Türkiye fits at 2022-01-01 are then supercritical (branching ratio 1.044),
+> so that comparison is refused unless the owner declares a ceiling above it. The runners report a
+> paired difference and no interval, p-value or verdict (ADR-0082).
+
 **What a comparison here could show is limited in advance.** No Türkiye training event before 2022
 was recorded under a raised `Mc(t)`, so the two models should be identical until February 2023
 enters the history. That leaves at most 49 of 217 targets able to carry a difference, all from one

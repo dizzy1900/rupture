@@ -10,20 +10,24 @@ California's history is not in the repository; ``rupture catalog download-histor
 california-2018-2019`` fetches it, and a download that is not the recorded cut is refused.
 
 **What the registration check covers.** Arm, region, horizon, minimum magnitude and the first issue
-time, which the registrations state as ``as_of``. The fit cutoff, the number of windows, Mc, the
-auxiliary years, the simulation count and the seeds are stated in a registration's prose only, so
+time, which the registrations state as ``as_of``. A registration with a ``rate_run`` block states
+the fit cutoff, the number of windows, Mc, the auxiliary years and how counts are calculated as
+well, and all of it is compared. The registrations frozen without one state those in prose only, so
 nothing here compares them. They are written into the report as ``plan`` for a reader to compare.
+
+**How counts are made.** A registration without a ``rate_run`` block runs as it always did,
+simulated. The ``*-after-1d`` replays are refused without one: they never fall back to simulation
+(ADR-0089).
 
 The first six registrations are closed. Two were scored and are inconclusive; four were withdrawn
 unscored, because their rule could turn an underpowered null into grounds for abandoning T1 and
 because simulated ETAS rates did not converge. ``experiments/README.md`` has the account. The
-``*-after-1d`` replays are their replacements and stay unregistered until ETAS expected rates can
-be computed without simulation.
+``*-after-1d`` replays are their replacements. They are calculated, and stay unregistered until the
+owner fills the open choices in their drafts.
 """
 
 from __future__ import annotations
 
-import subprocess
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -39,11 +43,25 @@ from rupture.adapters.catalogs.history_download import (
     open_history,
     require_recorded_cut,
 )
+from rupture.adapters.forecasting.etas_mizrahi import MODEL_ID
 from rupture.adapters.sources.regions import load_region
 from rupture.domain import Catalog, Event, HypothesisArm, Region, VintagePolicy
+from rupture.domain.preregistration import RateRun
+from rupture.pipelines.calculated_comparison import (
+    ComparisonRefusedError,
+    CountRule,
+    git,
+    run_problems,
+)
 from rupture.pipelines.california_fixture import FIXTURE_REL, load_fixture
 from rupture.pipelines.magnitudes import SourcedMagnitude, preferred_mw
-from rupture.pipelines.replay import ReplayPlan, homogenised, run_replay, summarise
+from rupture.pipelines.replay import (
+    ReplayPlan,
+    describe_replay,
+    homogenised,
+    run_replay,
+    summarise,
+)
 from rupture.preregistration.check import (
     PassedRegistration,
     RegistrationRefusedError,
@@ -52,8 +70,9 @@ from rupture.preregistration.check import (
 from rupture.preregistration.load import file_sha256
 
 N_SIMULATIONS = 200
+EVALUATION_SIMULATIONS = 500
 SEEDS = tuple(range(23, 33))
-"""Ten seeds, fixed before any replacement replay is registered."""
+"""Ten seeds, for a simulated plan. The replacement replays are calculated and use none."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,12 +126,18 @@ CLOSED: dict[str, str] = {
 
 EXPERIMENTS: dict[str, str] = {f"vintage-replay-etas-{name}-after-1d": name for name in SEQUENCES}
 
+CALCULATED_ONLY = frozenset(EXPERIMENTS)
+"""Experiments that are never simulated. Without a ``rate_run`` block they are refused."""
 
-def plan_for(sequence: Sequence) -> ReplayPlan:
+
+def plan_for(sequence: Sequence, run: RateRun | None = None) -> ReplayPlan:
     """Twenty-nine daily windows from the first 00:00 UTC after the first mainshock.
 
     A window issued before the mainshock has the same inputs in both arms or nearly so, holds most
     of the targets, and can only dilute the delta.
+
+    ``run`` is the registration's block. With one the counts are calculated by its rule and there is
+    no seed; without one they are simulated.
     """
     midnight = sequence.first_mainshock.replace(hour=0, minute=0, second=0, microsecond=0)
     return ReplayPlan(
@@ -122,8 +147,10 @@ def plan_for(sequence: Sequence) -> ReplayPlan:
         n_windows=29,
         mc=sequence.mc,
         auxiliary_years=sequence.auxiliary_years,
-        n_simulations=N_SIMULATIONS,
-        seeds=SEEDS,
+        n_simulations=N_SIMULATIONS if run is None else None,
+        seeds=SEEDS if run is None else (),
+        evaluation_simulations=EVALUATION_SIMULATIONS if run is None else None,
+        counts=None if run is None else CountRule.declared(run),
     )
 
 
@@ -139,6 +166,21 @@ INPUT_PATHS = (
 
 class ReplayRefusedError(RuntimeError):
     """A replay may not be scored; the message says why and what would change that."""
+
+
+def _runs(plan: ReplayPlan) -> dict[str, Any]:
+    """What the code runs, under the names a ``rate_run`` block uses."""
+    return {
+        "model_id": MODEL_ID,
+        "reference_model_id": MODEL_ID,
+        "fit_cutoff": plan.fit_cutoff,
+        "refit": "none",
+        "first_issue": plan.first_issue,
+        "n_windows": plan.n_windows,
+        "mc": plan.mc,
+        "auxiliary_years": plan.auxiliary_years,
+        "catalog_event_hash": None,
+    }
 
 
 def refuse_unless_registered(
@@ -157,6 +199,13 @@ def refuse_unless_registered(
         )
         if found != declared
     ]
+    if (run := record.rate_run) is not None:
+        problems += run_problems(run, _runs(plan))
+    elif record.experiment_id in CALCULATED_ONLY:
+        problems.append(
+            "it has no rate_run block, this experiment is only ever calculated, and it is not "
+            "simulated instead"
+        )
     if problems:
         msg = f"{record.experiment_id}: this is not the registered replay: " + "; ".join(problems)
         raise RegistrationRefusedError(msg)
@@ -171,13 +220,6 @@ def input_files(root: Path, sequence: Sequence) -> list[Path]:
     else:
         files += (root / "data" / "regions" / sequence.protocol_region).glob("region.*")
     return sorted(files)
-
-
-def _git(root: Path, *args: str) -> str:
-    done = subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, check=True, timeout=60
-    )
-    return done.stdout.strip()
 
 
 def reported_as_mw(event: Event) -> Event:
@@ -237,37 +279,55 @@ def check_ready(root: Path, experiment: str, report: Path) -> PassedRegistration
     sequence = SEQUENCES[EXPERIMENTS[experiment]]
     try:
         registration = require_passing(root, experiment)
-        refuse_unless_registered(registration, region_for(root, sequence), plan_for(sequence))
+        plan = plan_for(sequence, registration.record.rate_run)
+        refuse_unless_registered(registration, region_for(root, sequence), plan)
+        if plan.counts is not None:
+            plan.counts.settings()
         require_recorded_cut(root, sequence.bundle)
-    except (RegistrationRefusedError, HistoryNotDownloadedError, NotTheRecordedCutError) as exc:
+    except (
+        RegistrationRefusedError,
+        ComparisonRefusedError,
+        HistoryNotDownloadedError,
+        NotTheRecordedCutError,
+    ) as exc:
         raise ReplayRefusedError(str(exc)) from exc
-    if modified := _git(root, "status", "--porcelain", "--", *INPUT_PATHS):
+    if modified := git(root, "status", "--porcelain", "--", *INPUT_PATHS):
         msg = f"uncommitted inputs:\n{modified}"
         raise ReplayRefusedError(msg)
     return registration
 
 
 def score(root: Path, registration: PassedRegistration, *, workers: int = 1) -> dict[str, Any]:
-    """Run the replay :func:`check_ready` let through, on each availability clock."""
+    """Run the replay :func:`check_ready` let through, on each availability clock.
+
+    A calculated one that turns out to have a law it may not use raises
+    :class:`~rupture.pipelines.calculated_comparison.ComparisonRefusedError` and returns nothing.
+    """
+    run = registration.record.rate_run
     experiment = registration.record.experiment_id
     sequence = SEQUENCES[EXPERIMENTS[experiment]]
-    plan = plan_for(sequence)
+    plan = plan_for(sequence, run)
     clocks: dict[str, Any] = {}
     for clock in AvailabilityClock:
         final, source, region, convert = inputs_for(root, sequence, clock)
         result = run_replay(final, source, region, plan, convert, workers=workers)
         clocks[clock.value] = {
-            "summary": summarise(result, family_size=len(EXPERIMENTS)),
+            "summary": (
+                summarise(result, family_size=len(EXPERIMENTS))
+                if run is None
+                else describe_replay(result, judging_rule=run.judging_rule)
+            ),
             **result,
         }
     return {
         "experiment_id": experiment,
         "preregistration_commit": registration.registration_commit,
         "preregistration_sha256": registration.sha256,
-        "code_commit": _git(root, "rev-parse", "HEAD"),
+        "code_commit": git(root, "rev-parse", "HEAD"),
         "inputs_sha256": {
             f.relative_to(root).as_posix(): file_sha256(f) for f in input_files(root, sequence)
         },
         "plan": plan.record(),
+        **({} if run is None else {"rate_run": run.model_dump(mode="json")}),
         "clocks": clocks,
     }

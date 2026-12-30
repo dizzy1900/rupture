@@ -14,15 +14,22 @@ Mc and later revised above it was published, and counts as revised. Plain ETAS r
 event as one that did not happen, and both arms share one Mc, so this is what vintage costs *plain
 ETAS with a constant Mc*, not what it costs an operator who corrects for incompleteness.
 
-**What the noise is.** ETAS expected counts come from simulation. Each arm is issued at every seed
-in the plan, the log rates and totals are averaged over seeds, and the spread of the per-seed
-deltas is reported as a Monte Carlo standard error. It decides nothing by itself. Where a fit's
-offspring variance is infinite (:func:`fit_summary`), that error is not a reliable bound and more
-seeds do not make it one.
+**How counts are made.** A plan without a
+:class:`~rupture.pipelines.calculated_comparison.CountRule` simulates, which is how every
+registration up to 2026-12-30 was written and still runs. A plan with one calculates (ADR-0077,
+ADR-0089): nothing is drawn, so it may state no seed and no simulation count, and it is described
+by :func:`describe_replay`, never judged by :func:`summarise`.
+
+**What the noise is**, in a simulated plan. ETAS expected counts come from simulation. Each arm is
+issued at every seed in the plan, the log rates and totals are averaged over seeds, and the spread
+of the per-seed deltas is reported as a Monte Carlo standard error. It decides nothing by itself.
+Where a fit's offspring variance is infinite (:func:`fit_summary`), that error is not a reliable
+bound and more seeds do not make it one.
 
 Version 1.0.0 (commit 23dde09) compared the delta with one re-issue at another seed and scored two
 registrations, ``reports/replay/``. A single draw is not a noise estimate, so 1.1.0 dropped it.
 1.2.0 changed the published-only arm and split off ``EFFECT_WITHIN_MARGIN``; it has scored nothing.
+1.3.0 added calculated counts and ``counts``, which says how they were made; it has scored nothing.
 """
 
 from __future__ import annotations
@@ -52,10 +59,21 @@ from rupture.domain import (
     VintagePolicy,
     format_horizon,
 )
+from rupture.pipelines.calculated_comparison import (
+    NO_SIMULATION_NOISE,
+    ComparisonRefusedError,
+    CountRule,
+    check_law,
+    describe,
+    exact_log_rates,
+    issue,
+    pooling,
+    refuse_mismatched,
+)
 from rupture.ports.observation_source import ObservationSource
 from rupture.scoring.blocks import block_length_sensitivity
 
-REPLAY_VERSION = "1.2.0"
+REPLAY_VERSION = "1.3.0"
 EQUIVALENCE_MARGIN = 0.10
 """Nats per target event below which a vintage effect is called practically nothing."""
 
@@ -72,7 +90,11 @@ Homogenise = Callable[[Event], Event]
 
 @dataclass(frozen=True, slots=True)
 class ReplayPlan:
-    """Everything a replay fixes before it runs, and all of it goes into the report."""
+    """Everything a replay fixes before it runs, and all of it goes into the report.
+
+    A calculated plan has ``counts`` and no seeds, simulation count or evaluation simulations. They
+    would do nothing, and a report that listed them would say something was drawn.
+    """
 
     fit_cutoff: datetime
     first_issue: datetime
@@ -80,21 +102,45 @@ class ReplayPlan:
     n_windows: int
     mc: float
     auxiliary_years: float
-    n_simulations: int
+    n_simulations: int | None
     seeds: tuple[int, ...]
-    evaluation_simulations: int = 500
+    evaluation_simulations: int | None = 500
+    counts: CountRule | None = None
+
+    def __post_init__(self) -> None:
+        stated = (
+            self.n_simulations is not None,
+            bool(self.seeds),
+            bool(self.evaluation_simulations),
+        )
+        if self.counts is None and not all(stated):
+            msg = "a simulated plan states its simulation counts and at least one seed"
+            raise ValueError(msg)
+        if self.counts is not None and any(stated):
+            msg = "a calculated plan draws nothing: it states no simulation count and no seed"
+            raise ValueError(msg)
 
     def issues(self) -> list[datetime]:
         return [self.first_issue + k * self.horizon for k in range(self.n_windows)]
 
     def record(self) -> dict[str, Any]:
-        """The plan as JSON values."""
+        """The plan as JSON values. A simulated plan reads as it did before ``counts`` existed."""
+        values = asdict(self)
+        del values["counts"]
+        if self.counts is not None:
+            values = {
+                k: v
+                for k, v in values.items()
+                if k not in ("n_simulations", "seeds", "evaluation_simulations")
+            }
+            return {**values, **self._times(), "counts": self.counts.record()}
+        return {**values, **self._times(), "seeds": list(self.seeds)}
+
+    def _times(self) -> dict[str, str]:
         return {
-            **asdict(self),
             "fit_cutoff": self.fit_cutoff.isoformat(),
             "first_issue": self.first_issue.isoformat(),
             "horizon": format_horizon(self.horizon),
-            "seeds": list(self.seeds),
         }
 
 
@@ -147,18 +193,9 @@ def _reference_log_rates(
     return [float(per_bin[b]) for b in bins]
 
 
-def _pooling(
-    model: npt.NDArray[np.float64], n_model: float, other: Sequence[float], n_other: float
-) -> dict[str, Any]:
-    return {
-        "log_rates": [float(v) for v in model],
-        "benchmark_log_rates": [float(v) for v in other],
-        "n_forecast": n_model,
-        "benchmark_n_forecast": n_other,
-    }
-
-
 def _tests(grid: ForecastGrid, target: Catalog, plan: ReplayPlan) -> dict[str, bool | None]:
+    if plan.evaluation_simulations is None:  # pragma: no cover - the plan has refused this
+        raise ValueError("a simulated plan states its evaluation simulations")
     scored = PyCSEPEvaluator().evaluate(
         grid, target, TESTS, n_simulations=plan.evaluation_simulations, seed=plan.seeds[0]
     )
@@ -187,8 +224,15 @@ def input_difference(final: Catalog, as_of: Catalog) -> dict[str, int | float | 
 
 
 def _fit(catalog: Catalog, region: Region, plan: ReplayPlan) -> tuple[MizrahiETAS, FitResult]:
-    model = MizrahiETAS(auxiliary_years=plan.auxiliary_years)
-    return model, model.fit(catalog, region, plan.fit_cutoff, mc=plan.mc)
+    if plan.counts is None:
+        model = MizrahiETAS(auxiliary_years=plan.auxiliary_years)
+        return model, model.fit(catalog, region, plan.fit_cutoff, mc=plan.mc)
+    model = MizrahiETAS(auxiliary_years=plan.auxiliary_years, m_max=plan.counts.maximum_magnitude)
+    fit = model.fit(catalog, region, plan.fit_cutoff, mc=plan.mc)
+    if fit.mc != plan.mc:
+        msg = f"the fit used mc {fit.mc}, the plan states {plan.mc}"
+        raise ComparisonRefusedError(msg)
+    return model, fit
 
 
 def fit_summary(fit: FitResult) -> dict[str, Any]:
@@ -244,12 +288,66 @@ def _only(catalog: Catalog, ids: frozenset[str]) -> Catalog:
     )
 
 
+def _calculated_window(w: _Window, rule: CountRule) -> dict[str, Any]:
+    """The same scoring terms from one calculated grid per arm. Nothing here draws a number."""
+    final = issue(w.final_model, w.final_history, w.issue, w.plan.horizon, rule)
+    as_of = issue(w.as_of_model, w.as_of_history, w.issue, w.plan.horizon, rule)
+    published = issue(
+        w.final_model, _only(w.final_history, w.published), w.issue, w.plan.horizon, rule
+    )
+    refuse_mismatched(final, as_of)
+    refuse_mismatched(final, published)
+    n_final, n_as_of, n_published = (g.total_expected() for g in (final, as_of, published))
+    lr_final, lr_as_of, lr_published = (
+        exact_log_rates(g, w.targets) for g in (final, as_of, published)
+    )
+    lr_closing = exact_log_rates(as_of, w.closing_targets)
+    n_ref, per_bin = _uniform_log_rate(final, w.reference_rate, w.b_value)
+    ref = _reference_log_rates(final, w.targets, per_bin)
+    ref_closing = _reference_log_rates(as_of, w.closing_targets, per_bin)
+
+    def row(a: Any, n_a: float, b: Any, n_b: float, *, same: bool = False) -> dict[str, Any]:
+        return {"pooling": pooling(a, n_a, b, n_b), "identical_grids": same}
+
+    return {
+        "issue_time": w.issue.isoformat(),
+        "window_end": (w.issue + w.plan.horizon).isoformat(),
+        "inputs": input_difference(w.final_history, w.as_of_history),
+        "n_targets": len(lr_final),
+        "n_targets_as_catalogued_at_window_end": len(lr_closing),
+        "expected": {"final": n_final, "as_of": n_as_of, "published_only": n_published},
+        "calculation": {
+            "final": final.notes,
+            "as_of": as_of.notes,
+            "published_only": published.notes,
+        },
+        "delta": row(lr_final, n_final, lr_as_of, n_as_of, same=_equal(final, as_of)),
+        "missing_events_delta": row(
+            lr_final, n_final, lr_published, n_published, same=_equal(final, published)
+        ),
+        "revised_values_delta": row(
+            lr_published, n_published, lr_as_of, n_as_of, same=_equal(published, as_of)
+        ),
+        "final_skill": row(lr_final, n_final, ref, n_ref),
+        "as_of_skill": row(lr_as_of, n_as_of, ref, n_ref),
+        "as_of_skill_on_window_end_targets": row(lr_closing, n_as_of, ref_closing, n_ref),
+    }
+
+
+def _equal(a: ForecastGrid, b: ForecastGrid) -> bool:
+    return a.expected_counts == b.expected_counts
+
+
 def _score_window(w: _Window) -> dict[str, Any]:
+    if w.plan.counts is not None:
+        return _calculated_window(w, w.plan.counts)
+    n_simulations = w.plan.n_simulations
+    if n_simulations is None:  # pragma: no cover - the plan has refused this
+        raise ValueError("a simulated plan states its simulation count")
+
     def issue_grids(model: MizrahiETAS, history: Catalog) -> list[ForecastGrid]:
         return [
-            model.forecast(
-                history, w.issue, w.plan.horizon, n_simulations=w.plan.n_simulations, seed=seed
-            )
+            model.forecast(history, w.issue, w.plan.horizon, n_simulations=n_simulations, seed=seed)
             for seed in w.plan.seeds
         ]
 
@@ -277,22 +375,37 @@ def _score_window(w: _Window) -> dict[str, Any]:
             - float(f.counts().sum() - a.counts().sum())
             for f, a in zip(final_grids, as_of_grids, strict=True)
         ],
-        "delta": {"pooling": _pooling(lr_final, n_final, list(lr_as_of), n_as_of)},
+        "delta": {"pooling": pooling(lr_final, n_final, list(lr_as_of), n_as_of)},
         "missing_events_delta": {
-            "pooling": _pooling(lr_final, n_final, list(lr_published), n_published)
+            "pooling": pooling(lr_final, n_final, list(lr_published), n_published)
         },
         "revised_values_delta": {
-            "pooling": _pooling(lr_published, n_published, list(lr_as_of), n_as_of)
+            "pooling": pooling(lr_published, n_published, list(lr_as_of), n_as_of)
         },
-        "final_skill": {"pooling": _pooling(lr_final, n_final, ref, n_ref)},
-        "as_of_skill": {"pooling": _pooling(lr_as_of, n_as_of, ref, n_ref)},
+        "final_skill": {"pooling": pooling(lr_final, n_final, ref, n_ref)},
+        "as_of_skill": {"pooling": pooling(lr_as_of, n_as_of, ref, n_ref)},
         "as_of_skill_on_window_end_targets": {
-            "pooling": _pooling(lr_closing, n_as_of, ref_closing, n_ref)
+            "pooling": pooling(lr_closing, n_as_of, ref_closing, n_ref)
         },
         "tests": {
             "final": _tests(final_grids[0], w.targets, w.plan),
             "as_of": _tests(as_of_grids[0], w.targets, w.plan),
         },
+    }
+
+
+def how_counted(plan: ReplayPlan) -> dict[str, Any]:
+    """How every expected count in a result was made, with the law's open choices named."""
+    if plan.counts is not None:
+        return plan.counts.record()
+    return {
+        "method": "simulated",
+        "definition": "the mean of simulated ETAS continuations, averaged over seeds (ADR-0018)",
+        "background": "smoothed map of past background events (ADR-0018)",
+        "background_parents": "uniform",
+        "maximum_magnitude": "unbounded",
+        "n_simulations": plan.n_simulations,
+        "seeds": list(plan.seeds),
     }
 
 
@@ -309,10 +422,16 @@ def run_replay(
 
     ``final`` must already carry the homogenised ``mw`` the region's policy gives it; the as-of
     arm's events go through ``homogenise``, which must be the same rule. ``workers`` changes
-    only the wall clock: each forecast seeds its own generator.
+    only the wall clock: each forecast seeds its own generator, or draws nothing.
+
+    Under a calculated plan both laws are checked before any window is issued.
     """
     final_model, final_fit = _fit(final, region, plan)
     as_of_model, as_of_fit = _fit(as_of_catalog(source, plan.fit_cutoff, homogenise), region, plan)
+    fits = {"final": fit_summary(final_fit), "as_of": fit_summary(as_of_fit)}
+    if plan.counts is not None:
+        for name, fit in (("final", final_fit), ("as_of", as_of_fit)):
+            fits[name]["law"] = check_law(fit, region, plan.counts, plan.horizon)
     mc = final_fit.mc
     trained = _history(final, region, plan.fit_cutoff, mc)
     start = trained.min_origin_time()
@@ -359,7 +478,8 @@ def run_replay(
         "region_id": region.id,
         "source_id": source.source_id,
         "model_id": final_model.model_id,
-        "fits": {"final": fit_summary(final_fit), "as_of": fit_summary(as_of_fit)},
+        "counts": how_counted(plan),
+        "fits": fits,
         "windows": scored,
     }
 
@@ -442,6 +562,11 @@ def summarise(
     ``family_size`` is how many primary replays were registered together. The outcome is read off
     the intervals at the Bonferroni level for that many; the plain 95 % ones are also reported.
     """
+    if replay.get("counts", {}).get("method") == "calculated":
+        msg = (
+            "a calculated replay is described, not judged: use describe_replay (ADR-0082, ADR-0089)"
+        )
+        raise ComparisonRefusedError(msg)
     windows = replay["windows"]
     lengths = usable_block_lengths(len(windows), block_lengths)
     out: dict[str, Any] = {"block_lengths": lengths, "n_windows": len(windows)}
@@ -482,3 +607,19 @@ def summarise(
         if verdict != w["tests"]["as_of"][test]
     ]
     return out
+
+
+def describe_replay(replay: dict[str, Any], *, judging_rule: str | None) -> dict[str, Any]:
+    """Each series of a calculated replay as a paired difference: no interval and no outcome."""
+    windows = replay["windows"]
+    return {
+        "n_windows": len(windows),
+        "simulation_noise": {"applicable": False, "why": NO_SIMULATION_NOISE},
+        **{
+            name: describe(
+                [{"issue_time": w["issue_time"], **w[name]} for w in windows],
+                judging_rule=judging_rule,
+            )
+            for name in SERIES
+        },
+    }
