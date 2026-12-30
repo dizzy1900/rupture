@@ -71,6 +71,10 @@ log = logging.getLogger(__name__)
 
 MODEL_ID = "etas-mizrahi"
 MODEL_ID_INCOMPLETE = "etas-i-mizrahi"
+# The same two models with a declared maximum magnitude in the fit as well as in the forecast
+# (ADR-0093, proposed): :class:`rupture.adapters.forecasting.etas_bounded.BoundedETAS`.
+MODEL_ID_BOUNDED = "etas-mizrahi-bounded"
+MODEL_ID_INCOMPLETE_BOUNDED = "etas-i-mizrahi-bounded"
 ETAS_COMMIT = "097f08b69a4f06f9c38d14799dedfbd4543144e3"
 THETA_KEYS: tuple[str, ...] = (
     "log10_mu",
@@ -589,7 +593,7 @@ class MizrahiETAS:
             metadata["beta"] = float(self.fixed_beta)
 
         t0 = time.perf_counter()
-        calc = etas_inversion.ETASParameterCalculation(metadata)
+        calc = self._calculation(metadata)
         calc.prepare()
         em_converged, em_reason = self._invert_capped(calc)
         theta = calc.theta
@@ -659,6 +663,7 @@ class MizrahiETAS:
             diagnostics["incompleteness"] = self._incompleteness_diagnostics(
                 metadata["catalog"], mc_value
             )
+        diagnostics |= self._law_diagnostics(calc, parameters)
         result = FitResult(
             model_id=self.model_id,
             model_version=self.model_version,
@@ -1023,7 +1028,7 @@ class MizrahiETAS:
         metadata["coppersmith_multiplier"] = float(
             fit.diagnostics.get("coppersmith_multiplier", self.coppersmith_multiplier)
         )
-        calc = etas_inversion.ETASParameterCalculation(metadata)
+        calc = self._calculation(metadata)
         calc.prepare()
         calc.theta = theta
         calc.pij, calc.target_events, calc.source_events, calc.n_hat, calc.i_hat = (
@@ -1061,7 +1066,7 @@ class MizrahiETAS:
         )
         metadata["beta"] = float(fit.parameters["beta"])
         metadata["theta_0"] = theta
-        calc = etas_inversion.ETASParameterCalculation(metadata)
+        calc = self._calculation(metadata)
         calc.prepare()
         calc.theta = theta
         theta_array = etas_inversion.parameter_dict2array(theta)
@@ -1111,6 +1116,14 @@ class MizrahiETAS:
         )
 
     # ------------------------------------------------------------------ internals
+    def _calculation(self, metadata: dict[str, Any]) -> Any:
+        """The package's inversion object. A model with another magnitude law supplies its own."""
+        return etas_inversion.ETASParameterCalculation(metadata)
+
+    def _law_diagnostics(self, calc: Any, parameters: Mapping[str, float]) -> dict[str, Any]:
+        """What a model with another magnitude law adds to a fit's diagnostics: here, nothing."""
+        return {}
+
     def _responsibility(self, calc: Any, sources: pd.DataFrame) -> npt.NDArray[np.float64] | int:
         """``xi + 1`` per source: how much triggering each recorded event answers for."""
         if self.incompleteness is None:
@@ -1121,7 +1134,8 @@ class MizrahiETAS:
             if self.m_max is not None:
                 msg = (
                     "ETAS-I issuance does not support m_max: the package's responsibility factor "
-                    "is derived for an unbounded magnitude law (ADR-0073)"
+                    "is derived for an unbounded magnitude law (ADR-0073). BoundedETAS declares "
+                    "the maximum in the fit too (ADR-0093)"
                 )
                 raise ValueError(msg)
         return np.asarray(
@@ -1309,7 +1323,12 @@ def incompleteness_for(name: str) -> StaiCoefficients | None:
     return HELMSTETTER_2006 if MODEL_NAMES[name] == MODEL_ID_INCOMPLETE else None
 
 
-BASELINE_DIRS: dict[str, str] = {MODEL_ID: "etas", MODEL_ID_INCOMPLETE: "etas-i"}
+BASELINE_DIRS: dict[str, str] = {
+    MODEL_ID: "etas",
+    MODEL_ID_INCOMPLETE: "etas-i",
+    MODEL_ID_BOUNDED: "etas-bounded",
+    MODEL_ID_INCOMPLETE_BOUNDED: "etas-i-bounded",
+}
 
 
 def fit_dir(baselines_dir: Path, region_id: str, model_id: str = MODEL_ID) -> Path:
@@ -1324,16 +1343,24 @@ def archive_dir(
     return fit_dir(baselines_dir, region_id, model_id) / "fits" / f"{cutoff:%Y%m%dT%H%M%SZ}"
 
 
-def _refuse_foreign_model(directory: Path, model_id: str) -> None:
-    """Raise if ``directory`` already holds a fit of a different model."""
+def _refuse_foreign_model(directory: Path, fit: FitResult) -> None:
+    """Raise if ``directory`` holds a fit of a different model, or of one with another maximum."""
     path = directory / FIT_RESULT_FILE
     if not path.exists():
         return
-    existing = json.loads(path.read_text(encoding="utf-8")).get("model_id")
-    if existing is not None and existing != model_id:
+    held = json.loads(path.read_text(encoding="utf-8"))
+    existing = held.get("model_id")
+    if existing is not None and existing != fit.model_id:
         msg = (
-            f"{path} holds a {existing!r} fit; refusing to overwrite it with a {model_id!r} one. "
-            "Each model has its own baselines directory (ADR-0073)."
+            f"{path} holds a {existing!r} fit; refusing to overwrite it with a {fit.model_id!r} "
+            "one. Each model has its own baselines directory (ADR-0073)."
+        )
+        raise ValueError(msg)
+    largest = [d.get("maximum_magnitude") for d in (held.get("diagnostics", {}), fit.diagnostics)]
+    if largest[0] != largest[1]:
+        msg = (
+            f"{path} holds a fit with maximum magnitude {largest[0]}; refusing to overwrite it "
+            f"with one that has {largest[1]} (ADR-0093)"
         )
         raise ValueError(msg)
 
@@ -1357,7 +1384,7 @@ def save_fit(fit: FitResult, baselines_dir: Path, *, canonical: bool = True) -> 
     # The two models resolve to different directories; a file of the wrong model in one of them
     # was put there by hand, and is refused rather than replaced.
     for directory in (out, archive):
-        _refuse_foreign_model(directory, fit.model_id)
+        _refuse_foreign_model(directory, fit)
     out.mkdir(parents=True, exist_ok=True)
     previous: dict[str, str | None] = {
         name: (out / name).read_text(encoding="utf-8") if (out / name).exists() else None

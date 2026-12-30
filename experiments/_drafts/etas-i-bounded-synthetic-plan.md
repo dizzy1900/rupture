@@ -26,8 +26,11 @@ bins of 0.1, `beta = ln 10`, 1,500 days of which 100 auxiliary, a 4 by 4 degree 
 
 | Bed | alpha / beta | True maximum | X | Missed |
 |---|---|---|---|---|
-| `below` | 0.79, Türkiye's | 6.5 | 3.55 | about 23 % |
-| `above` | 1.10 | 6.0 | 3.05 | about 28 % |
+| `below` | 0.79, Türkiye's | 6.5 | 3.6 | about 23 % |
+| `above` | 1.10 | 6.0 | 3.1 | about 28 % |
+
+*Corrected before any run:* X was first written 3.55 and 3.05. By its own definition above it is 6.5 + 0.05 - 2.95 = 3.6, and
+3.1. No mark, bed or seed changed.
 
 Seed 20270101; catalogue `i` uses `[seed, bed number, i]`.
 
