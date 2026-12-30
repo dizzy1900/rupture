@@ -25,6 +25,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -127,12 +128,21 @@ def best_split(
     cut: int,
     years_back: Callable[[int], float],
     start: float | None = None,
+    *,
+    low_bins: int | None = None,
+    first_year: int | None = None,
+    counted: npt.NDArray[np.bool_] | None = None,
 ) -> Split | None:
-    """The best supported start of a more complete era, or None when there is no candidate."""
+    """The best supported start of a more complete era, or None when there is no candidate.
+
+    The keywords belong to later versions of the rule (ADR-0090); left out, this is version 1's.
+    """
     use = bins >= cut
+    if counted is not None:
+        use = use & counted
     if start is not None:
         use = use & (times >= start)
-    t, low = times[use], bins[use] < cut + RULE.low_bins
+    t, low = times[use], bins[use] < cut + (RULE.low_bins if low_bins is None else low_bins)
     if t.size == 0:
         return None
     order = np.argsort(t, kind="stable")
@@ -140,7 +150,7 @@ def best_split(
     cumulative = np.concatenate(([0], np.cumsum(low[order])))
     n, total = int(t.size), int(cumulative[-1])
     best: Split | None = None
-    k = RULE.reference_years
+    k = RULE.reference_years if first_year is None else first_year
     while (tau := years_back(k)) > t[0]:
         k += 1
         n1 = int(np.searchsorted(t, tau, side="left"))
@@ -161,21 +171,30 @@ def best_split(
     return best
 
 
+def accepted(split: Split | None) -> bool:
+    return (
+        split is not None
+        and split.likelihood_ratio >= RULE.likelihood_ratio_limit
+        and split.odds_ratio < RULE.odds_ratio_limit
+    )
+
+
 def era_start(
     times: Times, bins: IntArray, cut: int, years_back: Callable[[int], float]
 ) -> tuple[float | None, tuple[Split, ...]]:
     start: float | None = None
-    accepted: list[Split] = []
+    splits: list[Split] = []
     while True:
         split = best_split(times, bins, cut, years_back, start)
-        if (
-            split is None
-            or split.likelihood_ratio < RULE.likelihood_ratio_limit
-            or split.odds_ratio >= RULE.odds_ratio_limit
-        ):
-            return start, tuple(accepted)
-        accepted.append(split)
+        if split is None or not accepted(split):
+            return start, tuple(splits)
+        splits.append(split)
         start = split.start
+
+
+EraTest = Callable[
+    [Times, IntArray, int, Callable[[int], float]], tuple[float | None, tuple[Split, ...]]
+]
 
 
 # ------------------------------------------------------------------ the rule on arrays
@@ -213,12 +232,16 @@ def _refuse_query_floor(bins: IntArray, where: str) -> None:
 
 
 def _fixed_point(
-    times: Times, bins: IntArray, cut: int, years_back: Callable[[int], float]
+    times: Times,
+    bins: IntArray,
+    cut: int,
+    years_back: Callable[[int], float],
+    era_test: EraTest,
 ) -> tuple[int, list[tuple[int, float | None]]]:
     """Alternate the era test and Mc until Mc is the one its own era gives."""
     rounds: list[tuple[int, float | None]] = []
     for _ in range(RULE.max_rounds):
-        start, _splits = era_start(times, bins, cut, years_back)
+        start, _splits = era_test(times, bins, cut, years_back)
         again = maximum_curvature_bin(bins[_in_era(times, start)])
         rounds.append((cut, start))
         if again == cut:
@@ -239,12 +262,14 @@ def decide_arrays(
     fixed_cut: int | None = None,
     shift_bins: int = 0,
     refuse_query_floor: bool = True,
+    era_test: EraTest = era_start,
 ) -> Decision:
     """The rule on events that are *already* all before the cutoff.
 
     ``years_back(k)`` is the instant ``k`` years before the cutoff, in the unit of ``times``.
     ``fixed_cut`` replaces the rule's Mc by a given bin (the vintage repair switched off).
     ``shift_bins`` raises the decided Mc and runs the era test again there.
+    ``era_test`` is version 1's unless a later version passes its own.
     """
     bins = bin_index(magnitudes, RULE.bin_width)
     rounds: list[tuple[int, float | None]] = []
@@ -265,10 +290,12 @@ def decide_arrays(
     else:
         if refuse_query_floor:
             _refuse_query_floor(bins[recent], "in the last ten years")
-        cut, rounds = _fixed_point(times, bins, maximum_curvature_bin(bins[recent]), years_back)
+        cut, rounds = _fixed_point(
+            times, bins, maximum_curvature_bin(bins[recent]), years_back, era_test
+        )
 
     cut += shift_bins
-    start, splits = era_start(times, bins, cut, years_back) if era else (None, ())
+    start, splits = era_test(times, bins, cut, years_back) if era else (None, ())
     inside = _in_era(times, start)
     kept = bins[inside]
     if refuse_query_floor and fixed_cut is None:
@@ -354,6 +381,31 @@ def decide(
     m_max: float | None = None,
 ) -> BaselineRecipe:
     """Apply the rule at ``cutoff``. ``published_mc`` is required when ``vintage`` is off."""
+    return BaselineRecipe(
+        **decided_fields(
+            catalog,
+            region,
+            cutoff,
+            switches=switches,
+            published_mc=published_mc,
+            mc_shift=mc_shift,
+            m_max=m_max,
+        )
+    )
+
+
+def decided_fields(
+    catalog: Catalog,
+    region: Region,
+    cutoff: datetime,
+    *,
+    switches: RecipeSwitches,
+    published_mc: float | None,
+    mc_shift: float,
+    m_max: float | None,
+    era_test: EraTest = era_start,
+) -> dict[str, Any]:
+    """Everything a recipe states except its name, which is the caller's."""
     if abs(region.magnitude_bin_width - RULE.bin_width) > 1e-9:
         msg = f"the rule is defined on {RULE.bin_width} bins, not {region.magnitude_bin_width}"
         raise RecipeRefusedError(msg)
@@ -374,6 +426,7 @@ def decide(
         era=switches.era,
         fixed_cut=fixed,
         shift_bins=round(mc_shift / RULE.bin_width),
+        era_test=era_test,
     )
     mc, law_edge = bin_centre(d.cut), bin_lower_edge(d.cut)
     digest = sha256_hex(
@@ -382,7 +435,7 @@ def decide(
             for e in events
         )
     )
-    return BaselineRecipe(
+    return dict(
         region_id=region.id,
         design_cutoff=cutoff,
         switches=switches,
