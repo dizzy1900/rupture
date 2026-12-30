@@ -59,7 +59,7 @@ laws to trust, not a limit of the arithmetic.
 1. The two ETAS-I comparisons need the catalogues whose event hashes are in their drafts. They are not public and are
    not in the repository. `catalog_event_hash` covers event ids and times only, so the content hash, which also
    covers places, magnitudes and types, has to be computed there and filled in. **Check first that the catalogue is
-   the one behind the published fits**, because nothing in the runner can: make the plain ETAS fit at 2022-01-01 in a
+   the one behind the published fits**, because nothing in the runner does: make the plain ETAS fit at 2022-01-01 in a
    scratch folder and compare its `parameter_snapshot_hash` with the published one, Nepal `bcd6f66f8bb3...`, Türkiye
    `f0b0865d9603...` (first window of `reports/protocol/<region>/eval/schedule-<region>-etas-mizrahi.json`). If they
    differ, do not register.
