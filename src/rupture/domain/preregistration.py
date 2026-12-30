@@ -97,6 +97,18 @@ class RateRun(RuptureModel):
     catalog_event_hash: str | None = Field(
         description="Hash of a catalogue that is not in git; null when every input is a named file."
     )
+    catalog_content_hash: str | None = Field(
+        description=(
+            "``catalogue_content_hash`` of the same catalogue, which also covers magnitudes and "
+            "places; the event hash covers ids and times only. Null when every input is a file."
+        )
+    )
+    mc_t_offset: float | None = Field(
+        description="Offset of an ETAS-I arm's Mc(t) law (ADR-0073); null when neither arm has one."
+    )
+    mc_t_decay: float | None = Field(
+        description="Fall of Mc(t) per tenfold time since the mainshock; null like mc_t_offset."
+    )
     count_method: Literal["calculated"] = Field(description="ADR-0077. Nothing is simulated.")
     background_parents: Literal["uniform", "smoothed"] = Field(
         description="Where the parents of background descendants are placed (ADR-0087, proposed)."
@@ -211,13 +223,12 @@ class Preregistration(RuptureModel):
         if self.alarm_run is not None and self.arm is not HypothesisArm.ALARM_SET:
             msg = "alarm_run is only meaningful when arm is alarm_set"
             raise ValueError(msg)
-        if self.rate_run is not None:
-            if self.arm is not HypothesisArm.RATE_FORECAST:
-                msg = "rate_run is only meaningful when arm is rate_forecast"
-                raise ValueError(msg)
-            if OPEN_FIELD in self.model_dump_json():
-                msg = f"a field still holds an open choice, marked {OPEN_FIELD!r}"
-                raise ValueError(msg)
+        if self.rate_run is not None and self.arm is not HypothesisArm.RATE_FORECAST:
+            msg = "rate_run is only meaningful when arm is rate_forecast"
+            raise ValueError(msg)
+        if OPEN_FIELD in self.model_dump_json():
+            msg = f"a field still holds an open choice, marked {OPEN_FIELD!r}"
+            raise ValueError(msg)
         run_paths = () if self.alarm_run is None else (self.alarm_run.catalog,)
         for path in (*self.test_data_paths, *run_paths):
             if not path or path.startswith("/") or ".." in path.split("/"):

@@ -21,7 +21,9 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 def one_line(described: dict[str, Any]) -> str:
     """A described difference for the terminal: what was measured, and that it was not judged."""
 
-    def nats(part: dict[str, Any]) -> str:
+    def nats(part: dict[str, Any] | None) -> str:
+        if part is None:
+            return "nothing left"
         value = part["nats_per_event"]
         shown = "undefined" if value is None else f"{value:+.4f} nats/event"
         return f"{shown} on {part['target_events']} targets"

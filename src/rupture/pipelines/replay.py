@@ -69,6 +69,7 @@ from rupture.pipelines.calculated_comparison import (
     issue,
     pooling,
     refuse_mismatched,
+    refuse_other_mc,
 )
 from rupture.ports.observation_source import ObservationSource
 from rupture.scoring.blocks import block_length_sensitivity
@@ -426,6 +427,8 @@ def run_replay(
 
     Under a calculated plan both laws are checked before any window is issued.
     """
+    if plan.counts is not None:
+        refuse_other_mc(region, plan.mc)
     final_model, final_fit = _fit(final, region, plan)
     as_of_model, as_of_fit = _fit(as_of_catalog(source, plan.fit_cutoff, homogenise), region, plan)
     fits = {"final": fit_summary(final_fit), "as_of": fit_summary(as_of_fit)}

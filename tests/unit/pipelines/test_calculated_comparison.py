@@ -116,6 +116,33 @@ def test_totals_with_and_without_the_busiest_window_and_no_judgement() -> None:
     assert out["judging_rule"] == "the owner's words"
 
 
+def test_the_windows_that_differ_are_given_without_their_own_busiest_window() -> None:
+    """The busiest window of all holds equal grids, so leaving it out would hide what matters."""
+    quiet = {**_row(1, [-1.0] * 9, [-1.0] * 9, 1.0, 1.0), "identical_grids": True}
+    rows = [
+        quiet,
+        {**_row(2, [-1.0] * 3, [-2.0] * 3, 1.0, 1.0), "identical_grids": False},
+        {**_row(3, [-1.0], [-1.5], 1.0, 1.0), "identical_grids": False},
+    ]
+    out = cc.describe(rows, judging_rule=None)
+    assert out["without_busiest_window"]["left_out"] == "2020-01-01"
+    assert out["windows_that_differ"]["nats"] == pytest.approx(3.5)
+    differ = out["windows_that_differ_without_busiest"]
+    assert (differ["left_out"], differ["nats"]) == ("2020-01-02", pytest.approx(0.5))
+    alone = cc.describe(rows[:1], judging_rule=None)
+    assert alone["without_busiest_window"] is None
+    assert alone["windows_that_differ_without_busiest"] is None
+
+
+def test_the_content_hash_sees_what_the_event_hash_does_not(catalog: Catalog) -> None:
+    first = catalog.events[0]
+    for change in ({"mw": 9.0}, {"latitude": 1.5}, {"longitude": 0.5}, {"depth_km": 1.0}):
+        events = (first.model_copy(update=change), *catalog.events[1:])
+        other = catalog.model_copy(update={"events": events})
+        assert other.event_hash() == catalog.event_hash()
+        assert cc.catalogue_content_hash(other) != cc.catalogue_content_hash(catalog)
+
+
 def test_a_target_in_a_bin_without_rate_makes_the_total_undefined_and_is_not_dropped() -> None:
     rows = [_row(1, [-1.0], [-2.0], 1.0, 1.0), _row(2, [-math.inf], [-2.0], 1.0, 1.0)]
     out = cc.describe(rows, judging_rule=None)
@@ -356,6 +383,16 @@ def test_a_simulated_grid_is_refused_where_a_calculated_one_was_asked_for(
         cc.issue(model, history, ISSUE, PLAN.horizon, RULE)
     with pytest.raises(ComparisonRefusedError, match="maximum magnitude"):
         cc.issue(model, history, ISSUE, PLAN.horizon, replace(RULE, maximum_magnitude=8.0))
+
+
+def test_a_grid_made_with_other_parents_than_declared_is_refused(
+    grid: ForecastGrid, catalog: Catalog, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tagged = grid.model_copy(update={"model_version": f"{grid.model_version}+smoothed-parents"})
+    monkeypatch.setattr(MizrahiETAS, "forecast", lambda *_a, **_k: tagged)
+    history = pair.history_for(catalog, ISSUE, s.MC)
+    with pytest.raises(ComparisonRefusedError, match="uniform parents"):
+        cc.issue(_arm(incomplete=False)[ISSUE], history, ISSUE, PLAN.horizon, RULE)
 
 
 def test_arms_fitted_to_different_events_or_alike_only_in_name_are_refused(

@@ -27,6 +27,9 @@ rate_run:
   mc: 3.0
   auxiliary_years: 0.5
   catalog_event_hash: null
+  catalog_content_hash: null
+  mc_t_offset: null
+  mc_t_decay: null
   count_method: calculated
   background_parents: "<<OWNER: uniform or smoothed>>"
   maximum_magnitude: "<<OWNER: a number, or unbounded>>"

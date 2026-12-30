@@ -108,6 +108,18 @@ def _rate_run_problem(payload: dict[str, Any], check: RegistrationCheck) -> str 
     declared = None if check.record is None else check.record.rate_run
     if declared is not None and payload.get("rate_run") != declared.model_dump(mode="json"):
         return "was not scored with the registered rate_run"
+    if declared is None:
+        return None
+    parts = payload["clocks"].values() if "clocks" in payload else (payload,)
+    for part in parts:
+        counts = part.get("counts", {})
+        for name, value in (
+            ("method", declared.count_method),
+            ("background_parents", declared.background_parents),
+            ("maximum_magnitude", declared.maximum_magnitude),
+        ):
+            if counts.get(name) != value:
+                return f"made its counts with {name} {counts.get(name)!r}, registered {value!r}"
     return None
 
 

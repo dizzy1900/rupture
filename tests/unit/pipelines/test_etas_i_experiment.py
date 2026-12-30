@@ -22,7 +22,14 @@ from rupture.domain import Catalog
 from rupture.pipelines import etas_i_comparison as pair
 from rupture.pipelines import io
 from rupture.pipelines import synthetic_etas as s
-from rupture.pipelines.calculated_comparison import ComparisonRefusedError, CountRule
+from rupture.pipelines.calculated_comparison import (
+    ComparisonRefusedError,
+    CountRule,
+    catalogue_content_hash,
+    refuse_other_mc,
+    run_problems,
+    window_problems,
+)
 from rupture.preregistration.check import RegistrationRefusedError
 from rupture.preregistration.load import parse_preregistration_yaml
 from rupture.validation.prereg import run as prereg_gate
@@ -58,7 +65,9 @@ def catalog() -> Catalog:
     return synthetic_catalog(5, 340.0)
 
 
-def _registration(catalog: Catalog, **changed: Any) -> str:
+def _registration(
+    catalog: Catalog, record_changes: dict[str, Any] | None = None, **changed: Any
+) -> str:
     run = {
         "model_id": "etas-i-mizrahi",
         "reference_model_id": "etas-mizrahi",
@@ -69,6 +78,9 @@ def _registration(catalog: Catalog, **changed: Any) -> str:
         "mc": s.MC,
         "auxiliary_years": 0.16,
         "catalog_event_hash": catalog.event_hash(),
+        "catalog_content_hash": catalogue_content_hash(catalog),
+        "mc_t_offset": s.SYNTHETIC_STAI.offset,
+        "mc_t_decay": s.SYNTHETIC_STAI.decay,
         "count_method": "calculated",
         "background_parents": "uniform",
         "maximum_magnitude": "unbounded",
@@ -90,12 +102,13 @@ def _registration(catalog: Catalog, **changed: Any) -> str:
         "rate_run": {k: v for k, v in run.items() if v is not ...},
         "scoring_rule": "paired difference",
         "reference_baseline": "etas-mizrahi",
-        "as_of": CUTOFF.isoformat(),
+        "as_of": PLAN.end.isoformat(),
         "data_vintage": "SYNTHETIC",
         "statistical_power": {"alpha": 0.05, "target_power": 0.8, "effect": "none"},
         "failure_criterion": "none",
         "test_data_paths": ["data/regions/synthetic-square/region.json"],
     }
+    record |= record_changes or {}
     return yaml.safe_dump(record, sort_keys=False)
 
 
@@ -180,11 +193,16 @@ def test_from_registration_to_a_result_the_gate_accepts(
     assert fit is not None
     assert fit.parameter_snapshot_hash == reference["parameter_snapshot_hash"]
     other = replace(PLAN, auxiliary_years=0.2)
-    with pytest.raises(ComparisonRefusedError, match="auxiliary years"):
+    with pytest.raises(ComparisonRefusedError, match="auxiliary_years"):
         pair.fit_arm(catalog, region, other, tmp_path / "work", incomplete=False)
-    fewer = catalog.model_copy(update={"events": catalog.events[5:]})
-    with pytest.raises(ComparisonRefusedError, match="training events"):
-        pair.fit_arm(fewer, region, PLAN, tmp_path / "work", incomplete=False)
+    louder = tuple(e.model_copy(update={"mw": (e.mw or 0.0) + 0.1}) for e in catalog.events)
+    revised = catalog.model_copy(update={"events": louder})
+    with pytest.raises(ComparisonRefusedError, match="catalog_content_hash"):
+        pair.fit_arm(revised, region, PLAN, tmp_path / "work", incomplete=False)
+    for inputs in (tmp_path / "work").rglob(pair.FIT_INPUTS_FILE):
+        inputs.unlink()
+    with pytest.raises(ComparisonRefusedError, match="does not say what it was made from"):
+        pair.fit_arm(catalog, region, PLAN, tmp_path / "work", incomplete=False)
 
 
 @pytest.mark.parametrize(
@@ -196,6 +214,12 @@ def test_from_registration_to_a_result_the_gate_accepts(
         ({"mc": 3.1}, "mc"),
         ({"model_id": "etas-mizrahi"}, "model_id"),
         ({"catalog_event_hash": "0" * 64}, "catalog_event_hash"),
+        ({"catalog_content_hash": None}, "catalog_content_hash"),
+        ({"mc_t_offset": 4.5}, "mc_t_offset"),
+        ({"record_changes": {"lead_time": "1d"}}, "lead time"),
+        ({"record_changes": {"horizon": "7d"}}, "horizon"),
+        ({"record_changes": {"magnitude_max": 6.0}}, "maximum magnitude of 6.0"),
+        ({"record_changes": {"as_of": CUTOFF.isoformat()}}, "after the registered as_of"),
     ],
 )
 def test_a_registration_the_runner_would_not_follow_is_refused(
@@ -241,6 +265,11 @@ def test_uncommitted_code_or_another_catalogue_is_refused(
     out = _invoke(repo, tmp_path)
     assert out.exit_code == 1
     assert "is not the registered one" in out.output
+    louder = tuple(e.model_copy(update={"mw": (e.mw or 0.0) + 0.1}) for e in catalog.events)
+    revised = catalog.model_copy(update={"events": louder})
+    assert revised.event_hash() == catalog.event_hash()
+    io.save_catalog(revised, tmp_path / "catalogs" / REGION.id)
+    assert "is not the registered one" in _invoke(repo, tmp_path).output
     assert not result.exists()
 
 
@@ -267,7 +296,6 @@ def test_no_choice_about_counts_has_a_default(catalog: Catalog) -> None:
 
 OPEN = {
     "background_parents",
-    "maximum_magnitude",
     "max_branching_ratio",
     "max_horizon_branching_ratio",
     "judging_rule",
@@ -280,15 +308,15 @@ def test_a_draft_is_open_where_the_readme_says_and_otherwise_what_the_runner_run
     path: Path,
 ) -> None:
     from rupture.pipelines import replay_experiments as replays  # noqa: PLC0415
-    from rupture.pipelines.calculated_comparison import run_problems  # noqa: PLC0415
 
     text = path.read_text(encoding="utf-8")
-    with pytest.raises(ValueError, match="rate_run"):
+    with pytest.raises(ValueError, match=r"rate_run|open choice"):
         parse_preregistration_yaml(text)
     raw = yaml.safe_load(text)
     etas_i = raw["experiment_id"] in pair.EXPERIMENTS
     still_open = {k for k, v in raw["rate_run"].items() if "<<" in str(v)}
-    assert still_open == OPEN - ({"maximum_magnitude"} if etas_i else set())
+    expected = {"catalog_content_hash"} if etas_i else {"maximum_magnitude"}
+    assert still_open == OPEN | expected
     assert "<<OWNER" in raw["failure_criterion"]
     others = {k: v for k, v in raw.items() if k not in {"rate_run", "failure_criterion"}}
     assert "<<" not in json.dumps(others, default=str)
@@ -296,6 +324,7 @@ def test_a_draft_is_open_where_the_readme_says_and_otherwise_what_the_runner_run
     assert all(re.search(rf"`rate_run\.{name}`", readme) for name in still_open)
 
     choice = {"background_parents": "uniform", "judging_rule": "a test's words"}
+    choice["catalog_content_hash"] = "0" * 64
     raw["rate_run"].update({k: choice.get(k, 9.0) for k in still_open})
     raw["failure_criterion"] = "a test's words"
     record = parse_preregistration_yaml(yaml.safe_dump(raw))
@@ -312,12 +341,20 @@ def test_a_draft_is_open_where_the_readme_says_and_otherwise_what_the_runner_run
             "n_windows": plan.n_windows,
             "mc": plan.mc,
             "auxiliary_years": plan.auxiliary_years,
+            "mc_t_offset": plan.incompleteness.offset,
+            "mc_t_decay": plan.incompleteness.decay,
             "catalog_event_hash": pair.CATALOGUES[region_id].catalog_event_hash,
         }
-        assert (record.region_id, record.horizon) == (region_id, plan.horizon)
+        region = io.load_region(ROOT / "data" / "regions" / region_id)
+        assert window_problems(record, region, plan.horizon) == []
+        assert record.as_of >= plan.end
+        refuse_other_mc(region, plan.mc)
     else:
         sequence = replays.SEQUENCES[replays.EXPERIMENTS[record.experiment_id]]
         replay = replays.plan_for(sequence, run)
         fixed = replays._runs(replay)
-        assert (record.horizon, record.as_of) == (replay.horizon, replay.first_issue)
+        region = replays.region_for(ROOT, sequence)
+        assert window_problems(record, region, replay.horizon) == []
+        assert record.as_of == replay.first_issue
+        refuse_other_mc(region, replay.mc)
     assert run_problems(run, fixed) == []

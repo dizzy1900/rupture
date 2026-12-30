@@ -22,9 +22,10 @@ two comparisons waiting to be registered look for about 0.05 to 0.10. The calcul
 ## Decision
 
 1. **A registration declares the run in a block, `rate_run`.** It holds both models, the cutoffs, the windows, Mc,
-   the auxiliary years, the catalogue hash and how counts are made. The runner compares every field with what it
+   the auxiliary years, the catalogue's hashes, the Mc(t) law and how counts are made. `catalog_event_hash` covers ids and
+   times only, so a second hash covers places, magnitudes and types. The runner compares every field with what it
    is about to run. None of the choices about counts has a default. A registration that still holds an open
-   `<<` field is refused.
+   `<<` field, with or without the block, is refused. `as_of` is only required not to precede the end of the ETAS-I schedule.
 2. **Without the block nothing changes.** A replay registration without one runs simulated, with the seeds and
    simulation counts it always had. The `*-after-1d` replays and ETAS-I against ETAS are refused without one.
 3. **A calculated run has no seed.** The plan may not state seeds or simulation counts. The result has no
@@ -37,7 +38,7 @@ two comparisons waiting to be registered look for about 0.05 to 0.10. The calcul
 5. **No floor on a rate.** A target in a bin with zero rate makes its window, and every total that holds it,
    undefined. It is reported as `null` and named. It is not dropped.
 6. **The result describes.** It gives the paired difference per window, in total and without the window that holds
-   the most targets, each split into a count term and a conditional term. `interval`, `p_value` and `verdict` are
+   the most targets, and the same for the windows whose two grids differ, each split into a count term and a conditional term. `interval`, `p_value` and `verdict` are
    `null`. The owner's `judging_rule` is copied into the result, and no code acts on it.
 7. **The background law is recorded, not chosen.** `background_parents` is `uniform` or `smoothed`. Until the code of
    ADR-0087 is merged, `smoothed` is refused, not ignored.

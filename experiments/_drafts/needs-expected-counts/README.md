@@ -18,6 +18,7 @@ Each choice is a `<<OWNER: ...>>` field in the drafts. A registration that still
 
 | Field | In | The choice |
 |---|---|---|
+| `rate_run.catalog_content_hash` | ETAS-I drafts | Not a choice, but only a machine that holds the private catalogue can compute it (below) |
 | `rate_run.background_parents` | all five | `uniform`, as published, or `smoothed` (ADR-0087, proposed). `smoothed` is refused until that code is merged. Every result records it |
 | `rate_run.maximum_magnitude` | three replays | A number, or `unbounded`. In the ETAS-I drafts it is fixed at `unbounded`, because ETAS-I has no correct source weight under a maximum |
 | `rate_run.max_branching_ratio` | all five | The ceiling below which a fitted law must lie. 1.0 refuses every supercritical law |
@@ -56,7 +57,12 @@ laws to trust, not a limit of the arithmetic.
 ## Before registering
 
 1. The two ETAS-I comparisons need the catalogues whose event hashes are in their drafts. They are not public and are
-   not in the repository.
+   not in the repository. `catalog_event_hash` covers event ids and times only, so the content hash, which also
+   covers places, magnitudes and types, has to be computed there and filled in:
+
+   ```bash
+   uv run python -c "import sys; from pathlib import Path; from rupture.pipelines.io import load_catalog; from rupture.pipelines.calculated_comparison import catalogue_content_hash as h; print(h(load_catalog(Path(sys.argv[1]))))" data/catalogs/<region>
+   ```
 2. The California replay needs `rupture catalog download-history california-2018-2019`, about 466 MB, never committed.
 3. Replace the open fields, delete the draft header, and commit the file once as
    `experiments/<id>/preregistration.yaml`, before anything is scored. It can never be edited afterwards.
@@ -64,4 +70,4 @@ laws to trust, not a limit of the arithmetic.
 `etas-i-fits/` holds the two ETAS-I fits at 2022-01-01 (`docs/ETAS_BASELINE.md` § ETAS-I): fitted values and
 counts, no earthquake rows. The plain ETAS fits beside them are under
 `reports/simulation-noise/work/*/etas/<region>/fits/`. The runner makes its own fits in `--work-dir`, and uses one it
-finds there only if model, version, cutoff, Mc, training events and settings are all the ones it needs.
+finds there only if the catalogue, region, model, cutoff and every fit setting recorded beside it are the ones it needs.

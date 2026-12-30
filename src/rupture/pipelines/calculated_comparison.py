@@ -36,8 +36,9 @@ import numpy.typing as npt
 from rupture.adapters.evaluation.pycsep import PyCSEPEvaluator
 from rupture.adapters.forecasting.etas_expected import ExpectedRateError, TriggeringLaw
 from rupture.adapters.forecasting.etas_mizrahi import CalculatedCounts, MizrahiETAS
-from rupture.domain import Catalog, FitResult, ForecastGrid, Region
-from rupture.domain.preregistration import RateRun
+from rupture.domain import Catalog, FitResult, ForecastGrid, HypothesisArm, Region
+from rupture.domain.common import sha256_hex
+from rupture.domain.preregistration import Preregistration, RateRun
 
 NOT_JUDGED = (
     "none is computed: every interval method and the preference rule are suspended (ADR-0082), and "
@@ -187,7 +188,58 @@ def issue(
             f"{grid.id} was simulated ({grid.n_simulations} runs) where a calculation was asked for"
         )
         raise ComparisonRefusedError(msg)
+    if ("smoothed-parents" in grid.model_version) != (rule.background_parents == "smoothed"):
+        msg = f"{grid.id} was not made with the declared {rule.background_parents} parents"
+        raise ComparisonRefusedError(msg)
     return grid
+
+
+def catalogue_content_hash(catalog: Catalog) -> str:
+    """sha256 over everything a comparison reads of each event: id, time, place, Mw and type.
+
+    ``Catalog.event_hash`` covers ids and times only, so a rebuild that changed magnitudes keeps it.
+    """
+    rows = sorted(
+        "|".join(
+            (
+                e.id,
+                e.origin_time.isoformat(),
+                *(repr(v) for v in (e.latitude, e.longitude, e.depth_km, e.mw)),
+                str(e.event_type),
+            )
+        )
+        for e in catalog.events
+    )
+    return sha256_hex("\n".join(rows))
+
+
+def refuse_other_mc(region: Region, mc: float) -> None:
+    """The adapter prefers the region's own Mc to the one it is given. Refuse before fitting."""
+    if region.mc is not None and region.mc.mc != mc:
+        msg = f"region {region.id} states Mc {region.mc.mc}, the plan {mc}"
+        raise ComparisonRefusedError(msg)
+
+
+def window_problems(record: Preregistration, region: Region, horizon: timedelta) -> list[str]:
+    """Where a registration's window or magnitude range is not the one the grid scores."""
+    problems = [
+        f"{what} is {found}, registered as {declared}"
+        for what, found, declared in (
+            ("arm", HypothesisArm.RATE_FORECAST, record.arm),
+            ("region", region.id, record.region_id),
+            ("horizon", horizon, record.horizon),
+            ("lead time, which repeats the horizon,", horizon, record.lead_time),
+            ("minimum magnitude", region.target_min_magnitude, record.magnitude_min),
+        )
+        if found != declared
+    ]
+    last = region.magnitude_bin_edges()[-1]
+    if not last < record.magnitude_max <= last + region.magnitude_bin_width + 1e-9:
+        problems.append(
+            f"the last magnitude bin starts at {last} and is open above, which is not a "
+            f"registered maximum magnitude of {record.magnitude_max}"
+        )
+    return problems
 
 
 _MUST_MATCH = (
@@ -304,26 +356,37 @@ def _pooled(windows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     return out
 
 
+def _without_busiest(windows: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
+    """The same pool without its busiest window, or null where that leaves nothing."""
+    if len(windows) < 2:
+        return None
+    busiest = max(range(len(windows)), key=lambda i: int(windows[i]["n_targets"]))
+    return {
+        "left_out": windows[busiest]["issue_time"],
+        "its_target_events": windows[busiest]["n_targets"],
+        **_pooled([w for i, w in enumerate(windows) if i != busiest]),
+    }
+
+
 def describe(rows: Sequence[Mapping[str, Any]], *, judging_rule: str | None) -> dict[str, Any]:
     """The paired difference per window, in total, and with the busiest window left out.
 
-    ``windows_that_differ`` pools only the windows whose two grids are not equal. A window whose
+    ``windows_that_differ`` pools only the windows whose two grids are not equal, and has its own
+    busiest window: the busiest of all may be one where the grids are equal, and leaving that out
+    says nothing about what the difference rests on. A window whose
     score is undefined makes every total that holds it undefined; it is never dropped.
     """
     if not rows:
         msg = "there is no window to describe"
         raise ComparisonRefusedError(msg)
     windows = [window_difference(r) for r in rows]
-    busiest = max(range(len(windows)), key=lambda i: int(windows[i]["n_targets"]))
+    differ = [w for w in windows if not w["identical"]]
     return {
         "unit": "nats, first forecast minus reference; positive favours the first",
         "total": _pooled(windows),
-        "without_busiest_window": {
-            "left_out": windows[busiest]["issue_time"],
-            "its_target_events": windows[busiest]["n_targets"],
-            **_pooled([w for i, w in enumerate(windows) if i != busiest]),
-        },
-        "windows_that_differ": _pooled([w for w in windows if not w["identical"]]),
+        "without_busiest_window": _without_busiest(windows),
+        "windows_that_differ": _pooled(differ),
+        "windows_that_differ_without_busiest": _without_busiest(differ),
         "windows": windows,
         "interval": None,
         "p_value": None,

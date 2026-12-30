@@ -9,11 +9,12 @@ availability clock and names in the payload the registration, the plan and every
 California's history is not in the repository; ``rupture catalog download-history
 california-2018-2019`` fetches it, and a download that is not the recorded cut is refused.
 
-**What the registration check covers.** Arm, region, horizon, minimum magnitude and the first issue
-time, which the registrations state as ``as_of``. A registration with a ``rate_run`` block states
-the fit cutoff, the number of windows, Mc, the auxiliary years and how counts are calculated as
-well, and all of it is compared. The registrations frozen without one state those in prose only, so
-nothing here compares them. They are written into the report as ``plan`` for a reader to compare.
+**What the registration check covers.** Arm, region, horizon, lead time, magnitude range and the
+first issue time, which the registrations state as ``as_of``. A registration with a ``rate_run``
+block states the fit cutoff, the number of windows, Mc, the auxiliary years and how counts are
+calculated as well, and all of it is compared. The registrations frozen without one state those in
+prose only, so nothing here compares them. They are written into the report as ``plan`` for a
+reader to compare.
 
 **How counts are made.** A registration without a ``rate_run`` block runs as it always did,
 simulated. The ``*-after-1d`` replays are refused without one: they never fall back to simulation
@@ -45,13 +46,14 @@ from rupture.adapters.catalogs.history_download import (
 )
 from rupture.adapters.forecasting.etas_mizrahi import MODEL_ID
 from rupture.adapters.sources.regions import load_region
-from rupture.domain import Catalog, Event, HypothesisArm, Region, VintagePolicy
+from rupture.domain import Catalog, Event, Region, VintagePolicy
 from rupture.domain.preregistration import RateRun
 from rupture.pipelines.calculated_comparison import (
     ComparisonRefusedError,
     CountRule,
     git,
     run_problems,
+    window_problems,
 )
 from rupture.pipelines.california_fixture import FIXTURE_REL, load_fixture
 from rupture.pipelines.magnitudes import SourcedMagnitude, preferred_mw
@@ -180,6 +182,9 @@ def _runs(plan: ReplayPlan) -> dict[str, Any]:
         "mc": plan.mc,
         "auxiliary_years": plan.auxiliary_years,
         "catalog_event_hash": None,
+        "catalog_content_hash": None,
+        "mc_t_offset": None,
+        "mc_t_decay": None,
     }
 
 
@@ -188,17 +193,9 @@ def refuse_unless_registered(
 ) -> None:
     """Compare every plan value the registration states in a field (see the module docstring)."""
     record = registration.record
-    problems = [
-        f"{what} is {found}, registered as {declared}"
-        for what, found, declared in (
-            ("arm", HypothesisArm.RATE_FORECAST, record.arm),
-            ("region", region.id, record.region_id),
-            ("horizon", plan.horizon, record.horizon),
-            ("minimum magnitude", region.target_min_magnitude, record.magnitude_min),
-            ("first issue time", plan.first_issue, record.as_of),
-        )
-        if found != declared
-    ]
+    problems = window_problems(record, region, plan.horizon)
+    if plan.first_issue != record.as_of:
+        problems.append(f"first issue time is {plan.first_issue}, registered as {record.as_of}")
     if (run := record.rate_run) is not None:
         problems += run_problems(run, _runs(plan))
     elif record.experiment_id in CALCULATED_ONLY:

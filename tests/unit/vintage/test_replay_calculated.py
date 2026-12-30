@@ -16,8 +16,11 @@ from typing import Any
 
 import numpy as np
 import pytest
+import yaml
+from typer.testing import CliRunner
 
 from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
+from rupture.cli import app
 from rupture.domain import Catalog, Event, FitResult, ForecastGrid, Region, VintagePolicy
 from rupture.domain.preregistration import RateRun
 from rupture.pipelines import replay_experiments as experiments
@@ -33,12 +36,15 @@ from rupture.pipelines.replay import (
 )
 from rupture.pipelines.replay_experiments import SEQUENCES, inputs_for, plan_for
 from rupture.preregistration.check import RegistrationRefusedError, require_passing
+from rupture.validation.prereg import run as prereg_gate
+from rupture.validation.result import GateStatus
 from tests.unit.pipelines.synthetic_catalogue import (
     ORIGIN,
     synthetic_catalog,
     synthetic_region,
     true_fit,
 )
+from tests.unit.preregistration.test_gate import _commit, _init_repo, _run_git
 from tests.unit.vintage.test_replay import PLAN as SIMULATED
 from tests.unit.vintage.test_replay import ROOT, NothingIsEverRevised
 
@@ -250,9 +256,12 @@ def _run(name: str, **changed: Any) -> RateRun:
         "mc": plan.mc,
         "auxiliary_years": plan.auxiliary_years,
         "catalog_event_hash": None,
+        "catalog_content_hash": None,
+        "mc_t_offset": None,
+        "mc_t_decay": None,
         "count_method": "calculated",
         "background_parents": "uniform",
-        "maximum_magnitude": 9.0,
+        "maximum_magnitude": "unbounded",
         "max_branching_ratio": 1.0,
         "max_horizon_branching_ratio": 1.0,
         "judging_rule": "a test's words",
@@ -282,7 +291,7 @@ def test_the_replacements_are_calculated_by_the_registered_rule_or_refused(
     region = experiments.region_for(ROOT, SEQUENCES["nepal"])
     run = _run("nepal")
     plan = plan_for(SEQUENCES["nepal"], run)
-    assert plan.counts == CountRule("uniform", 9.0, 1.0, 1.0)
+    assert plan.counts == CountRule("uniform", None, 1.0, 1.0)
     assert (plan.n_simulations, plan.seeds, plan.evaluation_simulations) == (None, (), None)
     experiments.refuse_unless_registered(registered("nepal", run), region, plan)
 
@@ -308,7 +317,7 @@ def test_a_calculated_report_carries_its_block_plan_and_description(
     run = _run("nepal")
     payload = experiments.score(ROOT, registered("nepal", run))
     assert payload["rate_run"] == run.model_dump(mode="json")
-    assert payload["plan"]["counts"]["maximum_magnitude"] == 9.0
+    assert payload["plan"]["counts"]["maximum_magnitude"] == "unbounded"
     for clock in payload["clocks"].values():
         assert clock["summary"]["delta"]["judging_rule"] == "a test's words"
         assert "outcome" not in clock["summary"]
@@ -329,7 +338,77 @@ def test_the_replay_report_must_carry_the_registered_block(tmp_path: Path) -> No
     path = tmp_path / f"{name}.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
     assert "registered rate_run" in (_replay_problem(path, declared) or "")
-    path.write_text(
-        json.dumps({**payload, "rate_run": run.model_dump(mode="json")}), encoding="utf-8"
+    named = {**payload, "rate_run": run.model_dump(mode="json")}
+    path.write_text(json.dumps(named), encoding="utf-8")
+    assert "with method None" in (_replay_problem(path, declared) or "")
+    made = {"method": "calculated", "background_parents": "uniform"}
+    for largest, problem in (("unbounded", None), (9.0, "maximum_magnitude 9.0")):
+        counts = {**made, "maximum_magnitude": largest}
+        path.write_text(json.dumps({**named, "counts": counts}), encoding="utf-8")
+        found = _replay_problem(path, declared)
+        assert (found is None) if problem is None else (problem in (found or ""))
+
+
+@pytest.mark.parametrize("ceiling", [1.0, 0.5])
+def test_the_command_runs_a_committed_registration_or_writes_nothing(
+    ceiling: float,
+    tmp_path: Path,
+    catalog: Catalog,
+    known_parameters: None,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """From a registration committed in its own repository to a report the gate accepts."""
+    name = "vintage-replay-etas-synthetic-after-1d"
+    one = replace(PLAN, n_windows=1)
+    record = require_passing(ROOT, "vintage-replay-etas-nepal-1d").record.model_dump(mode="json")
+    run = _run("nepal").model_dump(mode="json") | {
+        "fit_cutoff": one.fit_cutoff.isoformat(),
+        "first_issue": one.first_issue.isoformat(),
+        "n_windows": 1,
+        "mc": one.mc,
+        "auxiliary_years": one.auxiliary_years,
+        "max_branching_ratio": ceiling,
+    }
+    record |= {
+        "experiment_id": name,
+        "region_id": REGION.id,
+        "magnitude_min": REGION.target_min_magnitude,
+        "horizon": "20d",
+        "lead_time": "20d",
+        "as_of": one.first_issue.isoformat(),
+        "test_data_paths": ["data.txt"],
+        "rate_run": run,
+    }
+    _init_repo(tmp_path)
+    (tmp_path / "data.txt").write_text("SYNTHETIC", encoding="utf-8")
+    folder = tmp_path / "experiments" / name
+    folder.mkdir(parents=True)
+    (folder / "preregistration.yaml").write_text(yaml.safe_dump(record), encoding="utf-8")
+    _run_git(tmp_path, "add", ".")
+    _commit(tmp_path, "register")
+
+    monkeypatch.setattr(experiments, "EXPERIMENTS", {name: "synthetic"})
+    monkeypatch.setattr(experiments, "SEQUENCES", {"synthetic": SEQUENCES["nepal"]})
+    monkeypatch.setattr(experiments, "INPUT_PATHS", ("data.txt",))
+    monkeypatch.setattr(experiments, "region_for", lambda *_a: REGION)
+    monkeypatch.setattr(experiments, "require_recorded_cut", lambda *_a: None)
+    monkeypatch.setattr(experiments, "input_files", lambda *_a: [tmp_path / "data.txt"])
+    monkeypatch.setattr(
+        experiments, "plan_for", lambda _s, run: replace(one, counts=CountRule.declared(run))
     )
-    assert _replay_problem(path, declared) is None
+    monkeypatch.setattr(
+        experiments,
+        "inputs_for",
+        lambda *_a: (catalog, NothingIsEverRevised(catalog), REGION, unchanged),
+    )
+    command = ["evaluate", "replay", "--experiment", name, "--root", str(tmp_path)]
+    done = CliRunner().invoke(app, command)
+    report = tmp_path / "reports" / "replay" / f"{name}.json"
+    if ceiling < 0.55:
+        assert done.exit_code == 1
+        assert "Nothing was written" in done.output
+        assert not report.exists()
+        return
+    assert done.exit_code == 0, done.output
+    assert "not judged" in done.output
+    assert prereg_gate(tmp_path).status is GateStatus.PASSED

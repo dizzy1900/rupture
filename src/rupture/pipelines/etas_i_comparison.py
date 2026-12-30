@@ -17,7 +17,10 @@ not share a law.
 **What is refused**, before any window is scored: a fit that did not converge, a law that needs a
 maximum magnitude, a law not below its declared ceilings, two fits that do not share their training
 events and settings, a catalogue that is not the registered one or ends before the schedule does,
-and an experiment without a committed registration. Nothing is written when a run is refused.
+and an experiment without a committed registration. No result is written when a run is refused.
+
+**What the registration check does not cover.** ``as_of`` is only required not to precede the end of
+the schedule. The prose fields are for a reader. Everything else the run fixes is compared.
 
 The result holds totals, log rates, scores, counts and fitted values. It holds no catalogue row.
 """
@@ -42,7 +45,6 @@ from rupture.domain import (
     HELMSTETTER_2006,
     Catalog,
     FitResult,
-    HypothesisArm,
     Region,
     StaiCoefficients,
     format_horizon,
@@ -51,6 +53,7 @@ from rupture.pipelines import io
 from rupture.pipelines.calculated_comparison import (
     ComparisonRefusedError,
     CountRule,
+    catalogue_content_hash,
     check_law,
     describe,
     exact_log_rates,
@@ -58,7 +61,9 @@ from rupture.pipelines.calculated_comparison import (
     issue,
     pooling,
     refuse_mismatched,
+    refuse_other_mc,
     run_problems,
+    window_problems,
 )
 from rupture.pipelines.evaluate import target_slice
 from rupture.pipelines.fit_etas import fit_etas
@@ -184,16 +189,26 @@ def fit_arm(
     catalog: Catalog, region: Region, plan: ComparisonPlan, work_dir: Path, *, incomplete: bool
 ) -> dict[datetime, MizrahiETAS]:
     """One arm at every cutoff. A fit found in ``work_dir`` is used only if it is this very one."""
+    refuse_other_mc(region, plan.mc)
+    content = catalogue_content_hash(catalog)
     out: dict[datetime, MizrahiETAS] = {}
     for cutoff in plan.cutoffs():
         model = plan.model(incomplete=incomplete)
         path = archive_dir(work_dir, region.id, cutoff, model.model_id) / FIT_RESULT_FILE
+        inputs_file = path.with_name(FIT_INPUTS_FILE)
+        inputs = _fit_inputs(model, region, cutoff, plan.mc, content)
         if path.exists():
+            _refuse_stale_fit(inputs_file, inputs)
             fit = FitResult.model_validate_json(path.read_text(encoding="utf-8"))
-            _refuse_stale_fit(fit, catalog, region, cutoff, plan, model, path)
+            if (fit.model_id, fit.fit_cutoff) != (model.model_id, cutoff):
+                msg = f"{path} is a fit of {fit.model_id} at {fit.fit_cutoff.isoformat()}"
+                raise ComparisonRefusedError(msg)
             model.load_fit(fit, region)
         else:
-            fit = fit_etas(
+            # written first, so that an interrupted fit leaves no fit without its inputs
+            path.parent.mkdir(parents=True, exist_ok=True)
+            inputs_file.write_text(json.dumps(inputs, indent=1, sort_keys=True), encoding="utf-8")
+            fit_etas(
                 catalog,
                 region,
                 cutoff,
@@ -206,31 +221,44 @@ def fit_arm(
     return out
 
 
-def _refuse_stale_fit(  # noqa: PLR0917 - one check of one file
-    fit: FitResult,
-    catalog: Catalog,
-    region: Region,
-    cutoff: datetime,
-    plan: ComparisonPlan,
-    model: MizrahiETAS,
-    path: Path,
-) -> None:
-    trained = MizrahiETAS.training_slice(catalog, region, cutoff, plan.mc).event_hash()
-    declared = plan.incompleteness.model_dump(mode="json") if model.incompleteness else None
-    fitted_with = (fit.diagnostics.get("incompleteness") or {}).get("coefficients")
-    checks = {
-        "model": (fit.model_id, model.model_id),
-        "model version": (fit.model_version, model.model_version),
-        "cutoff": (fit.fit_cutoff, cutoff),
-        "mc": (fit.mc, plan.mc),
-        "training events": (fit.training_catalog_hash, trained),
-        "auxiliary years": (fit.diagnostics.get("auxiliary_years"), plan.auxiliary_years),
-        "EM starting point": (fit.diagnostics.get("theta_0"), model.theta_0),
-        "Mc(t) law": (fitted_with, declared),
+FIT_INPUTS_FILE = "comparison_inputs.json"
+
+
+def _fit_inputs(
+    model: MizrahiETAS, region: Region, cutoff: datetime, mc: float, content: str
+) -> dict[str, Any]:
+    """Everything a fit depends on, written beside it and compared before it is used again."""
+    law = model.incompleteness
+    inputs = {
+        "model_id": model.model_id,
+        "model_version": model.model_version,
+        "fit_cutoff": cutoff.isoformat(),
+        "catalog_content_hash": content,
+        "region": region.model_dump(mode="json"),
+        "mc": mc,
+        "auxiliary_years": model.auxiliary_years,
+        "coppersmith_multiplier": model.coppersmith_multiplier,
+        "fixed_beta": model.fixed_beta,
+        "theta_0": model.theta_0,
+        "max_iterations": model.max_iterations,
+        "max_seconds": model.max_seconds,
+        "incompleteness": None if law is None else law.model_dump(mode="json"),
     }
-    wrong = [f"{name} {a} instead of {b}" for name, (a, b) in checks.items() if a != b]
+    out: dict[str, Any] = json.loads(json.dumps(inputs))
+    return out
+
+
+def _refuse_stale_fit(inputs_file: Path, needed: Mapping[str, Any]) -> None:
+    if not inputs_file.exists():
+        msg = f"the fit in {inputs_file.parent} does not say what it was made from. Move it away"
+        raise ComparisonRefusedError(msg)
+    held = json.loads(inputs_file.read_text(encoding="utf-8"))
+    wrong = sorted(k for k in held.keys() | needed.keys() if held.get(k) != needed.get(k))
     if wrong:
-        msg = f"{path} is not the fit this comparison needs: {'; '.join(wrong)}. Move it away"
+        msg = (
+            f"the fit in {inputs_file.parent} is not the one this comparison needs: different "
+            f"{', '.join(wrong)}. Move it away"
+        )
         raise ComparisonRefusedError(msg)
 
 
@@ -362,16 +390,11 @@ def check_ready(root: Path, experiment: str) -> tuple[PassedRegistration, Compar
         raise ComparisonRefusedError(msg)
     region = io.load_region(root / "data" / "regions" / region_id)
     plan = plan_for(region_id, CountRule.declared(run))
-    problems = [
-        f"{what} is {found}, registered as {declared}"
-        for what, found, declared in (
-            ("arm", HypothesisArm.RATE_FORECAST, record.arm),
-            ("region", region.id, record.region_id),
-            ("horizon", plan.horizon, record.horizon),
-            ("minimum magnitude", region.target_min_magnitude, record.magnitude_min),
-        )
-        if found != declared
-    ]
+    problems = window_problems(record, region, plan.horizon)
+    if record.as_of < plan.end:
+        problems.append(f"the schedule ends {plan.end}, after the registered as_of {record.as_of}")
+    if run.catalog_content_hash is None:
+        problems.append("catalog_content_hash is null, and the catalogue is not a file in git")
     problems += run_problems(
         run,
         {
@@ -384,6 +407,8 @@ def check_ready(root: Path, experiment: str) -> tuple[PassedRegistration, Compar
             "mc": plan.mc,
             "auxiliary_years": plan.auxiliary_years,
             "catalog_event_hash": CATALOGUES[region_id].catalog_event_hash,
+            "mc_t_offset": plan.incompleteness.offset,
+            "mc_t_decay": plan.incompleteness.decay,
         },
     )
     if modified := git(root, "status", "--porcelain", "--", *COMMITTED_INPUTS):
@@ -394,6 +419,7 @@ def check_ready(root: Path, experiment: str) -> tuple[PassedRegistration, Compar
         msg = f"{experiment}: this is not the registered comparison: " + "; ".join(problems)
         raise ComparisonRefusedError(msg)
     check_support(plan)
+    refuse_other_mc(region, plan.mc)
     return registration, plan, region
 
 
@@ -404,8 +430,12 @@ def run_comparison(root: Path, experiment: str, *, catalogs_dir: Path, work_dir:
     if run is None:  # pragma: no cover - check_ready has refused this
         raise ComparisonRefusedError("no rate_run block")
     catalog = io.load_catalog(catalogs_dir / region.id)
-    if catalog.event_hash() != run.catalog_event_hash:
-        msg = f"the catalogue in {catalogs_dir} is not the registered one"
+    found = catalogue_content_hash(catalog)
+    if (catalog.event_hash(), found) != (run.catalog_event_hash, run.catalog_content_hash):
+        msg = (
+            f"the catalogue in {catalogs_dir} is not the registered one: event hash "
+            f"{catalog.event_hash()}, content hash {found}"
+        )
         raise ComparisonRefusedError(msg)
     commit = git(root, "rev-parse", "HEAD")
     candidate = fit_arm(catalog, region, plan, work_dir, incomplete=True)
@@ -421,6 +451,7 @@ def run_comparison(root: Path, experiment: str, *, catalogs_dir: Path, work_dir:
         },
         "code_commit": commit,
         "catalog_event_hash": catalog.event_hash(),
+        "catalog_content_hash": found,
         "rate_run": run.model_dump(mode="json"),
         **result,
         "note": "Rupture research output, not an operational alert. A description, not a verdict.",

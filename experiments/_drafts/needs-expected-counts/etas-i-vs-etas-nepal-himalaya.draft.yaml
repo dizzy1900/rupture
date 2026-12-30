@@ -26,6 +26,9 @@ rate_run:
   mc: 4.4
   auxiliary_years: 2.0
   catalog_event_hash: 42fc371834eaadee45d06c15a26ef91aee3402b9cdbe208282f3625713aad5dc
+  catalog_content_hash: "<<OWNER: computed from the catalogue file, see the README>>"
+  mc_t_offset: 4.5
+  mc_t_decay: 0.75
   count_method: calculated
   background_parents: "<<OWNER: uniform or smoothed>>"
   # The only value the runner accepts here: ETAS-I has no correct source weight under a maximum
@@ -44,8 +47,8 @@ scoring_rule: >
   to plain ETAS's total before scoring, pooled over windows whose two grids differ. It carries the
   hypothesis because a uniform change in rate cannot produce it.
   SECONDARY, reported separately and never as support: the count term, and the whole difference over
-  all 55 windows. Each is given per window, in total, and without the window that holds the most
-  targets. No interval, p-value or verdict is computed (ADR-0082). A target in a zero-rate bin makes
+  all 55 windows. The totals over all windows and over the windows that differ are
+  each given again without their own busiest window. No interval, p-value or verdict is computed (ADR-0082). A target in a zero-rate bin makes
   the window and every total that holds it undefined; no floor is added and no window is dropped.
 reference_baseline: >
   Plain ETAS (etas-mizrahi, etas 097f08b), same catalogue, Mc 4.4, auxiliary window, refit dates and
