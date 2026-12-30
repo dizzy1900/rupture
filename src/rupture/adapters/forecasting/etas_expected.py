@@ -15,7 +15,10 @@ adapter calls it, read from the pinned package's source, not a textbook ETAS:
 * offspring are never cut by the polygon, so events leave the region and trigger back into it;
 * in-window background events are placed uniformly in degrees over the polygon; the adapter
   discards them and keeps their descendants (the polygon is cut into thin east-west strips, each
-  an exact interval, so a parent is uniform over the polygon itself and not over lattice cells);
+  an exact interval, so a parent is uniform over the polygon itself and not over lattice cells).
+  :class:`SmoothedParents` places them by the smoothed law instead, which is **not** what the
+  adapter's simulator does but is what the batched one does with ``background="smoothed"``
+  (ADR-0087);
 * observed sources carry the ETAS-I factor ``xi + 1`` on their own productivity; every simulated
   event carries 1;
 * the simulator also discards any delay longer than ``simulation_end - auxiliary_start``. No
@@ -53,6 +56,7 @@ import numpy.typing as npt
 import pandas as pd
 import shapely
 from scipy.optimize import brentq
+from scipy.signal import fftconvolve
 from scipy.special import exp1, gammaincc, gammaln, kve, ndtr
 from shapely.geometry import Polygon
 
@@ -421,10 +425,15 @@ class Resolution:
     log_variance_step: float = 1.0 / 3.0
     talbot_nodes: int = 20
     variance_max_km2: float = 4.0e10
-    strips_per_cell: int = 32
+    strips_per_cell: int = 32  # uniform parents
+    parent_boxes_per_cell: int = 4  # smoothed parents, along each side of a cell
 
     def __post_init__(self) -> None:
-        if self.nodes_per_efold < 4 or self.talbot_nodes < 8 or self.strips_per_cell < 1:
+        if (
+            self.nodes_per_efold < 4
+            or self.talbot_nodes < 8
+            or min(self.strips_per_cell, self.parent_boxes_per_cell) < 1
+        ):
             msg = "resolution too coarse to mean anything"
             raise ExpectedRateError(msg)
         if not (0.0 < self.log_variance_step <= 1.0) or self.variance_max_km2 <= 0.0:
@@ -439,6 +448,7 @@ class Resolution:
             talbot_nodes=min(self.talbot_nodes + 4, max(self.talbot_nodes, _TALBOT_MAX)),
             variance_max_km2=self.variance_max_km2,
             strips_per_cell=2 * self.strips_per_cell,
+            parent_boxes_per_cell=2 * self.parent_boxes_per_cell,
         )
 
 
@@ -541,6 +551,48 @@ class BackgroundParents:
             raise ExpectedRateError(msg)
 
 
+@dataclass(frozen=True, eq=False)
+class SmoothedParents:
+    """In-window background events placed by the smoothed law (ADR-0087), not the simulator's.
+
+    The law, which is ``etas_mizrahi.smoothed_background_mass`` as a density and the batched
+    simulator's ``background="smoothed"``: pick a past background event with probability
+    proportional to ``weight``, add independent ``N(0, sigma_deg^2)`` to its latitude and to its
+    longitude **in degrees**, and draw both again if the place is in no lattice cell. Nothing is
+    placed outside the cells, and what the Gaussians put there is spread over the whole law in
+    proportion, not returned to the event it came from. ``area_km2`` is the package's
+    ``polygon_surface``, as in :class:`BackgroundParents`: the *number* of background events does
+    not depend on where they are placed.
+
+    The past events carry no times: the caller answers for their being earlier than the issue.
+    """
+
+    latitude: FloatArray
+    longitude: FloatArray
+    weight: FloatArray
+    sigma_deg: float
+    area_km2: float
+
+    def __post_init__(self) -> None:
+        columns = [np.array(c, dtype=np.float64) for c in (self.latitude, self.longitude)]
+        columns.append(np.array(self.weight, dtype=np.float64))
+        for name, column in zip(("latitude", "longitude", "weight"), columns, strict=True):
+            object.__setattr__(self, name, column)
+        if columns[0].ndim != 1 or len({c.shape for c in columns}) != 1:
+            msg = "past background columns must be one-dimensional and of equal length"
+            raise ExpectedRateError(msg)
+        if not all(bool(np.all(np.isfinite(c))) for c in columns):
+            msg = "past background events contain a non-finite value"
+            raise ExpectedRateError(msg)
+        if np.any(self.weight < 0.0) or not float(self.weight.sum()) > 0.0:
+            msg = "past background weights must be non-negative and not all zero"
+            raise ExpectedRateError(msg)
+        for label, value in (("sigma_deg", self.sigma_deg), ("area_km2", self.area_km2)):
+            if not (0.0 < value < math.inf):
+                msg = f"{label} must be finite and positive, got {value}"
+                raise ExpectedRateError(msg)
+
+
 @dataclass(frozen=True)
 class ExpectedDiagnostics:
     """What has to be reported beside an expected-count grid (ADR-0077).
@@ -570,6 +622,7 @@ class ExpectedDiagnostics:
     refinement_max_cell_change: float | None
     resolution: Resolution
     not_covered_by_rtol: str = FROZEN_EAST_WEST_SCALE
+    background_parents: str | None = None  # "uniform", "smoothed", or None: no background
 
     def as_dict(self) -> dict[str, float | int | str | None]:
         out: dict[str, float | int | str | None] = {
@@ -581,6 +634,7 @@ class ExpectedDiagnostics:
             talbot_nodes=self.resolution.talbot_nodes,
             variance_max_km2=self.resolution.variance_max_km2,
             strips_per_cell=self.resolution.strips_per_cell,
+            parent_boxes_per_cell=self.resolution.parent_boxes_per_cell,
         )
         return out
 
@@ -1060,6 +1114,70 @@ def _background_field(
     return out
 
 
+def _parent_boxes(
+    parents: SmoothedParents, lattice: Lattice, frame: _Frame, per_cell: int
+) -> FloatArray:
+    """Probability that a smoothed parent lies in each of ``per_cell`` x ``per_cell`` boxes per
+    cell: ``[south to north, west to east]``, zero outside the lattice, summing to 1.
+
+    Each box's mass is exact (a product of normal-CDF differences per past event). Only the
+    position inside a box is approximated, as uniform, so the error falls as the box squared.
+    """
+    fine = frame.step / per_cell
+    lon = frame.lon_edges[0] + fine * np.arange(frame.nx * per_cell + 1)
+    lat = frame.lat_edges[0] + fine * np.arange(frame.ny * per_cell + 1)
+    mass = np.zeros((frame.ny * per_cell, frame.nx * per_cell), dtype=np.float64)
+    weight = parents.weight / parents.weight.sum()
+    for k in range(0, len(weight), _SOURCE_CHUNK):
+        rows = slice(k, k + _SOURCE_CHUNK)
+        in_x = np.diff(ndtr((lon - parents.longitude[rows, None]) / parents.sigma_deg), axis=1)
+        in_y = np.diff(ndtr((lat - parents.latitude[rows, None]) / parents.sigma_deg), axis=1)
+        mass += (in_y * weight[rows, None]).T @ in_x
+    member = np.zeros((frame.ny, frame.nx), dtype=np.float64)
+    for ix, iy in lattice.index_of:
+        member[iy - frame.iy0, ix - frame.ix0] = 1.0
+    mass *= np.repeat(np.repeat(member, per_cell, axis=0), per_cell, axis=1)
+    total = float(mass.sum())
+    if not total > 0.0:
+        msg = "the smoothed background law has no mass in any lattice cell"
+        raise ExpectedRateError(msg)
+    out: FloatArray = mass / total
+    return out
+
+
+def _boxes_field(
+    frame: _Frame, boxes: FloatArray, weights: FloatArray, variance: FloatArray
+) -> FloatArray:
+    """Descendants of parents distributed as ``boxes``, uniform inside each: per variance, a sum
+    over rows of boxes of a one-dimensional convolution.
+
+    As in :func:`_background_field`, a parent uses the east-west scale of its own row's
+    mid-latitude. Along a row, P(box ``k`` to cell ``c``) depends on ``c * per_cell - k`` only.
+    """
+    out = np.zeros((frame.ny, frame.nx), dtype=np.float64)
+    per_cell = boxes.shape[0] // frame.ny
+    n_x = boxes.shape[1]
+    fine = frame.step / per_cell
+    south = frame.lat_edges[0] + fine * np.arange(boxes.shape[0], dtype=np.float64)
+    used = np.nonzero(boxes.any(axis=1))[0]
+    boxes, south = boxes[used], south[used]
+    width = fine * km_per_degree_lon(south + fine / 2.0)[:, None]
+    # from a box's western edge to a cell's western edge, in boxes; two margins for differences
+    steps = np.arange(-n_x, n_x + per_cell + 1, dtype=np.float64)[None, :]
+    first = n_x - 1  # where the convolution holds the first cell
+    floor = 1e-16 * float(np.max(np.abs(weights), initial=0.0))
+    for weight, var in zip(weights, variance, strict=True):
+        if abs(weight) <= floor:
+            continue
+        sigma = math.sqrt(var)
+        below = np.diff(_antiderivative(steps * width, sigma), axis=1) / width
+        kernel = below[:, per_cell:] - below[:, :-per_cell]
+        along_x = fftconvolve(boxes, kernel, axes=1)[:, first : first + n_x : per_cell]
+        along_y = _interval_to_cells(frame.lat_edges, south, south + fine, KM_PER_DEGREE_LAT, sigma)
+        out += weight * (along_y.T @ along_x)
+    return out
+
+
 # ---------------------------------------------------------------------------- the calculation
 @dataclass(frozen=True)
 class _Pass:
@@ -1118,9 +1236,27 @@ class _Problem:
     law: TriggeringLaw
     sources: SourceTable
     ages: FloatArray
+    lattice: Lattice
     frame: _Frame
-    background: BackgroundParents | None
+    background: BackgroundParents | SmoothedParents | None
     horizon: float
+
+
+def _descendant_mixture(
+    law: TriggeringLaw, horizon: float, resolution: Resolution, area_km2: float
+) -> tuple[FloatArray, FloatArray, float]:
+    """All descendants of the in-window background events, wherever the parents are: the weight of
+    each variance, the variances, and the whole-plane total."""
+    tables = _tables(law, horizon, resolution)
+    per_day = law.mu * area_km2
+    in_time = tables.solver.window_weights()
+    transform = np.tensordot(in_time, tables.descendants, axes=(0, 0))  # [nv, nk]
+    density = np.sum((tables.contour_weight * transform).real, axis=1)
+    return (
+        per_day * density * tables.variance_weight,
+        tables.variance,
+        per_day * float(in_time @ tables.descendants_at_n),
+    )
 
 
 @lru_cache(maxsize=8)
@@ -1132,22 +1268,41 @@ def _background_part(  # noqa: PLR0917 - a cache key, not an interface
     area_km2: float,
     frame: _Frame,
 ) -> tuple[FloatArray, float]:
-    """Descendants of the in-window background events: the field and its whole-plane total.
+    """Descendants of uniformly placed background events: the field and its whole-plane total.
 
     It depends on the fit, the horizon and the region but on no source and no issue time, so a
     schedule of windows issued from one fit computes it once.
     """
-    tables = _tables(law, horizon, resolution)
-    per_day = law.mu * area_km2
-    in_time = tables.solver.window_weights()
-    transform = np.tensordot(in_time, tables.descendants, axes=(0, 0))  # [nv, nk]
-    density = np.sum((tables.contour_weight * transform).real, axis=1)
+    weights, variance, plane = _descendant_mixture(law, horizon, resolution, area_km2)
     strips = _polygon_strips(polygon_wkb, frame, resolution.strips_per_cell)
-    field = _background_field(
-        frame, strips, per_day * density * tables.variance_weight, tables.variance
-    )
+    field = _background_field(frame, strips, weights, variance)
     field.setflags(write=False)
-    return field, per_day * float(in_time @ tables.descendants_at_n)
+    return field, plane
+
+
+def _smoothed_field(
+    problem: _Problem,
+    parents: SmoothedParents,
+    weights: FloatArray,
+    variance: FloatArray,
+    resolution: Resolution,
+) -> FloatArray:
+    """Descendants of smoothed parents, extrapolated from two box sizes.
+
+    The error of uniform placement inside a box starts at the box's square, so ``(4 F(h/2) -
+    F(h)) / 3`` removes the leading term.
+    """
+    coarse, fine = (
+        _boxes_field(
+            problem.frame,
+            _parent_boxes(parents, problem.lattice, problem.frame, k),
+            weights,
+            variance,
+        )
+        for k in (resolution.parent_boxes_per_cell, 2 * resolution.parent_boxes_per_cell)
+    )
+    out: FloatArray = (4.0 * fine - coarse) / 3.0
+    return out
 
 
 def _one_pass(problem: _Problem, resolution: Resolution) -> _Pass:
@@ -1156,7 +1311,12 @@ def _one_pass(problem: _Problem, resolution: Resolution) -> _Pass:
     first, later, plane_history = _history_fields(law, tables, frame, problem.ages, problem.sources)
     field = np.zeros_like(first)
     plane_background = 0.0
-    if background is not None:
+    if isinstance(background, SmoothedParents):  # depends on the issue time: nothing to cache
+        weights, variance, plane_background = _descendant_mixture(
+            law, problem.horizon, resolution, background.area_km2
+        )
+        field = _smoothed_field(problem, background, weights, variance, resolution)
+    elif background is not None:
         field, plane_background = _background_part(
             law,
             problem.horizon,
@@ -1185,7 +1345,7 @@ def expected_triggered_counts(
     m_ref: float,
     delta_m: float,
     m_max: float | None = None,
-    background: BackgroundParents | None = None,
+    background: BackgroundParents | SmoothedParents | None = None,
     resolution: Resolution | None = None,
     refine: bool = True,
     rtol: float | None = 1.0e-4,
@@ -1198,6 +1358,9 @@ def expected_triggered_counts(
     non-background simulated events of magnitude >= ``m_ref - delta_m / 2`` in each lattice cell:
     all generations descended from ``sources`` and, when ``background`` is given, all generations
     descended from the in-window background events (which the adapter itself does not count).
+    The class of ``background`` says where those parents are: :class:`BackgroundParents` is the
+    adapter's simulator, :class:`SmoothedParents` the law the issued grid gives the background
+    itself (ADR-0087).
     Multiply by the magnitude law's bin probabilities to split it over magnitude bins.
 
     ``refine`` repeats the calculation at :meth:`Resolution.refined` and returns those values
@@ -1249,8 +1412,11 @@ def expected_triggered_counts(
             f"branching ratio {law.branching_ratio:.4g}"
         )
         raise NotForecastableError(msg)
-    frame = _frame(lattice, None if background is None else background.polygon)
-    problem = _Problem(law, sources, ages, frame, background, horizon_days)
+    placement = {BackgroundParents: "uniform", SmoothedParents: "smoothed"}.get(type(background))
+    frame = _frame(
+        lattice, background.polygon if isinstance(background, BackgroundParents) else None
+    )
+    problem = _Problem(law, sources, ages, lattice, frame, background, horizon_days)
     final = _one_pass(problem, base)
     parts = [_on_lattice(lattice, frame, f) for f in (final.first, final.later, final.background)]
     triggered = parts[0] + parts[1] + parts[2]
@@ -1297,9 +1463,12 @@ def expected_triggered_counts(
         refinement_relative_total_change=total_change,
         refinement_max_cell_change=max_change,
         resolution=used,
+        background_parents=placement,
     )
     if rtol is not None:
         _enforce(diagnostics, triggered, rtol)
+    if placement == "smoothed":
+        _require_non_negative(parts[2])
     return ExpectedCounts(
         triggered=triggered,
         first_generation=parts[0],
@@ -1308,6 +1477,19 @@ def expected_triggered_counts(
         cell_error=cell_error,
         diagnostics=diagnostics,
     )
+
+
+def _require_non_negative(background: FloatArray) -> None:
+    """The extrapolation in :func:`_smoothed_field` can undershoot zero where the smoothing is much
+    narrower than a box. The adapter would turn such a cell into zero events without a word."""
+    lowest, largest = float(background.min(initial=0.0)), float(background.max(initial=0.0))
+    if lowest < -1.0e-12 * largest:
+        msg = (
+            f"a cell expects {lowest:.3g} descendants of smoothed background parents; the boxes "
+            "may be too coarse for this sigma_deg (Resolution.parent_boxes_per_cell), or the "
+            "round-off of the inversion shows (Resolution.talbot_nodes)"
+        )
+        raise ToleranceError(msg)
 
 
 def _require_finite(triggered: FloatArray, final: _Pass) -> None:

@@ -29,7 +29,11 @@ Türkiye baselines, not adopted (ADR-0084, below); calculated ETAS counts
 (ADR-0077) and a batched ETAS simulator (ADR-0083), both proposed; only the audit above
 calls the first, and only its later check calls the second; the recorded-event score, checked on synthetic catalogues only (below); and
 stage 1 of the inference calibration (below).
-The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
+The simulator's checks use synthetic catalogues; it needs a maximum magnitude that no ADR supplies.
+**2026-12-30: one background law, as an opt-in** (ADR-0087, proposed). The calculated ETAS forecast can place the
+parents of background aftershocks by the same smoothed law as the background itself. It is off by default, the
+default is unchanged, and it agrees with the batched simulator on SYNTHETIC catalogues. **No forecast beyond the
+committed test fixture was made with it and nothing was scored**, so whether it forecasts better is untested. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
 each and what to do next.
 
 ## The re-aim (2026-09-04)
@@ -850,6 +854,13 @@ measured.**
 > measured (ADR-0085): on the windows that rebuild exactly, the calculated forecast scores +1.12 nats
 > per target event above the published one in Türkiye (35 windows) and +0.06 in Nepal (32 windows).
 
+> **Note, 2026-12-30.** A runner for this comparison exists, `rupture evaluate etas-i`, and the vintage
+> replays can use calculated counts too (ADR-0089, proposed). Both have run on SYNTHETIC catalogues
+> only. **Nothing is registered and nothing real has been scored.** ETAS-I can be calculated without a
+> maximum magnitude only. The Türkiye fits at 2022-01-01 are then supercritical (branching ratio 1.044),
+> so that comparison is refused unless the owner declares a ceiling above it. The runners report a
+> paired difference and no interval, p-value or verdict (ADR-0082).
+
 **What a comparison here could show is limited in advance.** No Türkiye training event before 2022
 was recorded under a raised `Mc(t)`, so the two models should be identical until February 2023
 enters the history. That leaves at most 49 of 217 targets able to carry a difference, all from one
@@ -868,7 +879,9 @@ the Nepal and Türkiye ETAS fits. **The published fits, their numbers and the de
   valid for it. Türkiye is unresolved.
 - **The rule has known faults.** It missed an incomplete era in Türkiye at 2015, and on synthetic catalogues
   with a completeness step five years before the cutoff it makes b worse than the published recipe does.
-- A second version has not been designed. Details: [ETAS_BASELINE_REPAIRED.md](docs/ETAS_BASELINE_REPAIRED.md).
+- **A second version is designed and has not run on real data** (2026-12-30, ADR-0090, proposed). It keeps the early years in the
+  background map and changes nothing else. That passed its marks on SYNTHETIC catalogues; two other repairs failed theirs and
+  were dropped, so both faults above remain. Details of version 1: [ETAS_BASELINE_REPAIRED.md](docs/ETAS_BASELINE_REPAIRED.md).
 
 ## Inference calibration, stage 1 (2026-12-25)
 

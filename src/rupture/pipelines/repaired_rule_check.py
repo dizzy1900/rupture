@@ -129,10 +129,12 @@ def _rule(t: FloatArray, m: FloatArray, cutoff: float) -> Decision:
     return decide_arrays(t, m, lambda k: cutoff - k, refuse_query_floor=False)
 
 
-def run_bed(name: str, cutoff: float, catalogues: int, kind: str) -> dict[str, Any]:
+def run_bed(
+    name: str, cutoff: float, catalogues: int, kind: str, seed: int = SEED
+) -> dict[str, Any]:
     """``kind``: ``none`` (no step), ``step`` (a random year) or ``late`` (5 years before)."""
     bed = BEDS[name]
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     rows = []
     for _ in range(catalogues):
         if kind == "none":

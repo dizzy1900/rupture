@@ -19,6 +19,7 @@ from rupture.adapters.forecasting.etas_mizrahi import (
 from rupture.adapters.storage.run_log import JsonlTracker
 from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.commands._stub import EXIT_NOT_IMPLEMENTED
+from rupture.commands.etas_i_comparison import etas_i
 from rupture.commands.replay import replay
 from rupture.commands.simulation_noise import simulation_noise
 from rupture.domain import Region, TestName, parse_horizon
@@ -28,6 +29,7 @@ from rupture.pipelines.schedule import run_schedule
 
 app = typer.Typer(help="Evaluate forecasts with CSEP-style tests.", no_args_is_help=True)
 app.command("replay")(replay)
+app.command("etas-i")(etas_i)
 app.command("simulation-noise")(simulation_noise)
 
 

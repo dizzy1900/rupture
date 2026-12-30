@@ -32,6 +32,9 @@ first refit in `c02c176`; the marks are an
 - **Türkiye at 2015 is not repaired.** The era test missed an incomplete early era, so the first fault
   is still in that fit, which is the one scored. It also has a parameter at its bound.
 
+> **2026-12-30.** A second version, `era-aligned-v2`, is proposed in [ADR-0090](adr/0090-era-aligned-v2.md). It has run on SYNTHETIC
+> catalogues only. This page describes version 1.
+
 ## What changed
 
 | Switch | Published | Repaired |
