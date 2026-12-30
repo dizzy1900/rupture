@@ -127,13 +127,12 @@ def round_by_position(real: Callable[..., Any]) -> Callable[..., Any]:
 
 @contextlib.contextmanager
 def engine_at(commit: str, name: str, root: Path) -> Iterator[str]:
-    """The engine as it stood at ``commit``, read from git and importable as the package ``name``."""
+    """The engine as it stood at ``commit``, read from git, importable as the package ``name``."""
     repo, engine = Path(__file__).resolve().parents[3], "src/rupture/scoring/recorded_event"
 
     def git(*what: str) -> str:
-        shown = subprocess.run(
-            ["git", "-C", repo, *what], capture_output=True, text=True, check=False
-        )
+        command = ["git", "-C", repo, *what]
+        shown = subprocess.run(command, capture_output=True, text=True, check=False)
         assert shown.returncode == 0, f"needs the full history (as validate-prereg does): {shown}"
         return shown.stdout
 
