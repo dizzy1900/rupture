@@ -40,8 +40,8 @@ two comparisons waiting to be registered look for about 0.05 to 0.10. The calcul
 6. **The result describes.** It gives the paired difference per window, in total and without the window that holds
    the most targets, and the same for the windows whose two grids differ, each split into a count term and a conditional term. `interval`, `p_value` and `verdict` are
    `null`. The owner's `judging_rule` is copied into the result, and no code acts on it.
-7. **The background law is recorded, not chosen.** `background_parents` is `uniform` or `smoothed`. Until the code of
-   ADR-0087 is merged, `smoothed` is refused, not ignored.
+7. **The background law is recorded, not chosen.** `background_parents` is `uniform` or `smoothed`. The code of
+   ADR-0087 is merged, so both can be run; an adapter without it refuses `smoothed` and does not ignore it.
 8. **ETAS-I is calculated without a maximum magnitude only.** See below.
 
 ## Why ETAS-I accepts no maximum magnitude

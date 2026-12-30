@@ -10,10 +10,9 @@ validator and are not data.
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pytest
@@ -36,13 +35,14 @@ from rupture.scoring.recorded_event.model import (
     soft_recorded_event_etas_i,
 )
 from rupture.scoring.recorded_event.score import (
+    Method,
     ReadLimitError,
     RecordedCatalogue,
     evaluate,
 )
 from rupture.scoring.recorded_event.synthetic import SyntheticCatalogue
 
-from .conftest import SMALL, small_setup
+from .conftest import ELEMENTWISE, SMALL, round_by_position, small_setup
 
 REPO = Path(__file__).resolve().parents[3]
 ENGINE = [
@@ -58,7 +58,9 @@ INSTANTS = 40
 
 
 # ----------------------------------------------------------------- acceptance test 4
-def _leakage_counts(cat: SyntheticCatalogue, instants: int) -> dict[str, int]:
+def _leakage_counts(
+    cat: SyntheticCatalogue, instants: int, method: Method = "exact"
+) -> dict[str, int]:
     """Delete, alter or append rows after random instants, for E0, E1 and E1s."""
     setup = cat.setup
     law, curve = setup.law, setup.curve
@@ -112,23 +114,29 @@ def _leakage_counts(cat: SyntheticCatalogue, instants: int) -> dict[str, int]:
         instants=instants,
         seed=4,
         detection=probit_detection(CompletenessCurve(coefficients=curve, sigma=0.2)),
-        options=SMALL,
+        options=replace(SMALL, method=method),
     )
 
 
 MOVED = ("level", "thinning", "rate", "temporal_rate", "compensator")
 
 
+@pytest.mark.parametrize("method", ["exact", "fast"])
 @pytest.mark.parametrize("which", ["hard", "soft"])
 def test_changing_rows_at_or_after_t_leaves_everything_before_t_bit_identical(
-    which: str, hard_catalogue: SyntheticCatalogue, soft_catalogue: SyntheticCatalogue
+    which: str,
+    method: Method,
+    hard_catalogue: SyntheticCatalogue,
+    soft_catalogue: SyntheticCatalogue,
 ) -> None:
     """Random instants on two catalogues; E0, E1 and E1s; delete, alter, append.
 
     The 200-instant run the specification asks for is in the committed evidence file
     (``numerical_checks.leakage``); this is the same routine on fewer instants.
     """
-    counts = _leakage_counts(hard_catalogue if which == "hard" else soft_catalogue, INSTANTS)
+    counts = _leakage_counts(
+        hard_catalogue if which == "hard" else soft_catalogue, INSTANTS, method
+    )
     assert counts["instants"] == INSTANTS
     assert counts["compared_rates"] > 5_000
     assert counts["compared_compensators"] > 2_000
@@ -136,40 +144,11 @@ def test_changing_rows_at_or_after_t_leaves_everything_before_t_bit_identical(
         assert counts[key] == 0, f"{key}: {counts}"
 
 
-ELEMENTWISE = [
-    "exp",
-    "expm1",
-    "log",
-    "log10",
-    "log1p",
-    "power",
-    "sin",
-    "cos",
-    "arcsin",
-    "sinh",
-    "cosh",
-    "arcsinh",
-    "arctan2",
-    "hypot",
-]
-
-
-def _round_by_position(real: Callable[..., Any]) -> Callable[..., Any]:
-    """``real``, its last digit moved by an amount set by the array's shape and the place in it."""
-
-    def nudged(*args: Any, **kwargs: Any) -> Any:
-        out = real(*args, **kwargs)
-        if not isinstance(out, np.ndarray) or out.size < 2:
-            return out
-        steps = np.random.default_rng([out.size, *out.shape]).integers(-1, 2, out.shape)
-        return np.where(steps == 0, out, np.nextafter(out, np.where(steps > 0, np.inf, -np.inf)))
-
-    return nudged
-
-
+@pytest.mark.parametrize("method", ["exact", "fast"])
 @pytest.mark.parametrize("which", ["hard", "soft"])
 def test_bit_identity_does_not_rest_on_how_a_machine_rounds(
     which: str,
+    method: Method,
     hard_catalogue: SyntheticCatalogue,
     soft_catalogue: SyntheticCatalogue,
     monkeypatch: pytest.MonkeyPatch,
@@ -182,11 +161,11 @@ def test_bit_identity_does_not_rest_on_how_a_machine_rounds(
     same place in an array of the same shape. This holds or fails alike on every platform.
     """
     for name in ELEMENTWISE:
-        monkeypatch.setattr(np, name, _round_by_position(getattr(np, name)))
-    monkeypatch.setattr(kernels, "gammaincc", _round_by_position(kernels.gammaincc))
-    detect = _round_by_position(model_module.ndtr)
+        monkeypatch.setattr(np, name, round_by_position(getattr(np, name)))
+    monkeypatch.setattr(kernels, "gammaincc", round_by_position(kernels.gammaincc))
+    detect = round_by_position(model_module.ndtr)
     monkeypatch.setattr(model_module, "ndtr", lambda x: np.clip(detect(x), 0.0, 1.0))
-    counts = _leakage_counts(hard_catalogue if which == "hard" else soft_catalogue, 12)
+    counts = _leakage_counts(hard_catalogue if which == "hard" else soft_catalogue, 12, method)
     assert counts["compared_rates"] > 1_000
     for key in MOVED:
         assert counts[key] == 0, f"{key}: {counts}"

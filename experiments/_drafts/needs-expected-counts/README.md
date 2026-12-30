@@ -19,7 +19,7 @@ Each choice is a `<<OWNER: ...>>` field in the drafts. A registration that still
 | Field | In | The choice |
 |---|---|---|
 | `rate_run.catalog_content_hash` | ETAS-I drafts | Not a choice, but only a machine that holds the private catalogue can compute it (below) |
-| `rate_run.background_parents` | all five | `uniform`, as published, or `smoothed` (ADR-0087, proposed). `smoothed` is refused until that code is merged. Every result records it |
+| `rate_run.background_parents` | all five | `uniform`, as published, or `smoothed` (ADR-0087, proposed). Both can be run since pull request 38. Every result records it |
 | `rate_run.maximum_magnitude` | three replays | A number, or `unbounded`. In the ETAS-I drafts it is fixed at `unbounded`, because ETAS-I has no correct source weight under a maximum |
 | `rate_run.max_branching_ratio` | all five | The ceiling below which a fitted law must lie. 1.0 refuses every supercritical law |
 | `rate_run.max_horizon_branching_ratio` | all five | The same for direct offspring inside one window. ADR-0077 recommends 1.0 |
