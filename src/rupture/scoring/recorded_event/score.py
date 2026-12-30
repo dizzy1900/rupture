@@ -56,6 +56,14 @@ from rupture.domain.recorded_events import (
     LevelSteps,
     snapped_levels,
 )
+from rupture.scoring.recorded_event.fast import (
+    DEFAULT_OMORI_STEP,
+    fast_kernel_mass_in_region,
+    omori_modes,
+    pair_rates,
+    swept_masses,
+    swept_rates,
+)
 from rupture.scoring.recorded_event.geometry import (
     DEFAULT_MAX_EDGE_DEG,
     DEFAULT_NODES,
@@ -83,6 +91,8 @@ BoolArray = npt.NDArray[np.bool_]
 
 NS_PER_DAY = 86_400e9
 Mode = Literal["exact", "package-equivalence"]
+Method = Literal["exact", "fast"]
+"""How the sums are done, not what they are. ``exact`` is the reference, ``fast`` is ADR-0088's."""
 EDGE_TOLERANCE_DAYS = 1e-9
 """How close to a fall of the level a row may sit and still carry the level of either side."""
 CURVE_TOLERANCE = 1e-9
@@ -119,10 +129,18 @@ class EngineOptions:
     mass_nodes: int = DEFAULT_NODES
     max_edge: float = DEFAULT_MAX_EDGE_DEG
     omori_rule_scale: float = 1.0
+    method: Method = "exact"
+    omori_step: float = DEFAULT_OMORI_STEP
+
+    def __post_init__(self) -> None:
+        if self.method not in {"exact", "fast"}:
+            msg = f"unknown method {self.method!r}"
+            raise ValueError(msg)
 
     def refined(self) -> EngineOptions:
         """Every quadrature order doubled, the boundary densification halved, and the Omori
-        mass handed to its more accurate rule a hundred times sooner."""
+        mass handed to its more accurate rule a hundred times sooner. The fast method has one
+        table, its decay rates, whose spacing is halved."""
         return EngineOptions(
             source_block=self.source_block,
             target_block=self.target_block,
@@ -130,6 +148,8 @@ class EngineOptions:
             mass_nodes=2 * self.mass_nodes,
             max_edge=0.5 * self.max_edge,
             omori_rule_scale=0.01 * self.omori_rule_scale,
+            method=self.method,
+            omori_step=0.5 * self.omori_step,
         )
 
 
@@ -446,6 +466,16 @@ def source_kernel_mass(
     """``P_j`` for every row. It depends on ``d``, ``gamma`` and ``rho`` only."""
     opt = options or EngineOptions()
     delta = _by_bin(lambda k: spatial_scale(parameters, k, law.delta_m), law)[catalogue.bin_index]
+    if opt.method == "fast":
+        return fast_kernel_mass_in_region(
+            catalogue.lon,
+            catalogue.lat,
+            delta,
+            parameters.rho,
+            geometry,
+            nodes=opt.mass_nodes,
+            max_edge=opt.max_edge,
+        )
     return kernel_mass_in_region(
         catalogue.lon,
         catalogue.lat,
@@ -814,7 +844,11 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     checkpoint: Checkpoint | None = None,
     compensator_only: bool = False,
 ) -> ScoreTable:
-    """Score one model on the recorded events of ``windows``. The reference path.
+    """Score one model on the recorded events of ``windows``.
+
+    ``options.method`` chooses how the sums are done. ``"exact"``, the default, is the reference:
+    direct sums, no approximation but quadrature. ``"fast"`` gives the same quantities to the
+    tolerances of ADR-0088, with every pair still evaluated.
 
     ``mode="exact"`` is the only mode a reported number may come from: every target against every
     strictly earlier source with no distance cut, every level piece against every earlier source,
@@ -853,6 +887,10 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     rows = np.flatnonzero(chosen & (catalogue.days < float(w[-1, 1])))
 
     package = mode == "package-equivalence"
+    fast = opt.method == "fast"
+    if package and fast:
+        msg = "package-equivalence mode has a distance cut, which only the exact method applies"
+        raise ValueError(msg)
     if package:
         if package_area_km2 is None:
             msg = "package-equivalence mode needs the area the package used"
@@ -903,6 +941,7 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
             mode,
             [opt.source_block, opt.target_block, opt.piece_block, opt.mass_nodes, opt.max_edge],
             [opt.omori_rule_scale, compensator_only, coppersmith_multiplier, area],
+            [opt.method, opt.omori_step],
             [geometry.earth_radius_km, geometry.vertices.tolist()],
             catalogue.days,
             catalogue.time_ns,
@@ -928,8 +967,31 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
         )
         return np.stack(both, axis=1)
 
+    def fast_pairs(blocks: range) -> FloatArray:
+        out = pair_rates(
+            tgt_ns,
+            tgt_xyz,
+            src.ns,
+            src.xyz,
+            src.delta,
+            src.spatial_amplitude,
+            parameters=p,
+            earth_radius_km=geometry.earth_radius_km,
+            target_block=opt.target_block,
+            source_block=opt.source_block,
+            blocks=blocks,
+        )
+        return out[:, None]
+
+    modes = omori_modes(p, step=opt.omori_step) if fast else None
     if compensator_only:
         pair_sums = np.full((targets.size, 2), np.nan, dtype=np.float64)
+    elif modes is not None:
+        rates = runner.run(
+            "pairs", fast_pairs, n_items=targets.size, block=opt.target_block, width=1
+        )[:, 0]
+        in_time = swept_rates(tgt_ns, src.ns, src.temporal_amplitude * omori_normaliser(p), modes)
+        pair_sums = np.stack((rates, in_time), axis=1)
     else:
         pair_sums = runner.run(
             "pairs", pairs, n_items=targets.size, block=opt.target_block, width=2
@@ -942,27 +1004,35 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     n_levels = thinning.size
     duration = np.zeros((w.shape[0], n_levels), dtype=np.float64)
     np.add.at(duration, (window, level), end - start)
-    raised = np.flatnonzero(level > 0)
-    raised_start, raised_end = start[raised], end[raised]
-    window_start, window_end = w[:, 0].copy(), w[:, 1].copy()
-
-    def raised_mass(blocks: range) -> FloatArray:
-        out = _mass_pass(raised_start, raised_end, src, parameters=p, options=opt, blocks=blocks)
-        return out[:, None]
-
-    def window_mass(blocks: range) -> FloatArray:
-        out = _mass_pass(window_start, window_end, src, parameters=p, options=opt, blocks=blocks)
-        return out[:, None]
-
-    per_raised = runner.run(
-        "raised", raised_mass, n_items=raised.size, block=opt.piece_block, width=1
-    )[:, 0]
-    per_window = runner.run(
-        "windows", window_mass, n_items=w.shape[0], block=opt.piece_block, width=1
-    )[:, 0]
     triggered = np.zeros((w.shape[0], n_levels), dtype=np.float64)
-    np.add.at(triggered, (window[raised], level[raised]), per_raised)
-    triggered[:, 0] = per_window - triggered[:, 1:].sum(axis=1)
+    if modes is not None:
+        per_piece = swept_masses(start, end, src.days, src.expected_offspring, modes)
+        np.add.at(triggered, (window, level), per_piece)
+    else:
+        raised = np.flatnonzero(level > 0)
+        raised_start, raised_end = start[raised], end[raised]
+        window_start, window_end = w[:, 0].copy(), w[:, 1].copy()
+
+        def raised_mass(blocks: range) -> FloatArray:
+            out = _mass_pass(
+                raised_start, raised_end, src, parameters=p, options=opt, blocks=blocks
+            )
+            return out[:, None]
+
+        def window_mass(blocks: range) -> FloatArray:
+            out = _mass_pass(
+                window_start, window_end, src, parameters=p, options=opt, blocks=blocks
+            )
+            return out[:, None]
+
+        per_raised = runner.run(
+            "raised", raised_mass, n_items=raised.size, block=opt.piece_block, width=1
+        )[:, 0]
+        per_window = runner.run(
+            "windows", window_mass, n_items=w.shape[0], block=opt.piece_block, width=1
+        )[:, 0]
+        np.add.at(triggered, (window[raised], level[raised]), per_raised)
+        triggered[:, 0] = per_window - triggered[:, 1:].sum(axis=1)
     background = p.mu * area * duration
 
     heavy = src.weight > HEAVY_WEIGHT

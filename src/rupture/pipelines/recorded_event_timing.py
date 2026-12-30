@@ -1,11 +1,14 @@
-"""Time one exact pass of the recorded-event score. Prints counts and costs, never a score.
+"""Time one pass of the recorded-event score. Prints counts and costs, never a score.
 
 Gate S1(f) of docs/FORECASTER_DESIGN.md asks what one pass costs. The figure in ADR-0078 § Cost came
 from a script that was not kept; this is its recipe, with the same declared settings::
 
     rupture catalog fetch-earthquakenpp SCEDC_20
     OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \\
-        python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20
+        python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20 --method fast
+
+``--method exact``, the default, times the reference; ``fast`` times the path of ADR-0088. Compare
+the two on one machine in one sitting: the exact pass has taken 196 s and 515 s on two Apple M4s.
 
 The parameters, the magnitude law and the curve below are declared for timing. None is a fit, so a
 score under them would mean nothing and is not computed into the output. Rows come through
@@ -48,7 +51,7 @@ from rupture.scoring.recorded_event.model import (
     plain_etas,
     recorded_event_etas_i,
 )
-from rupture.scoring.recorded_event.score import evaluate
+from rupture.scoring.recorded_event.score import EngineOptions, Method, evaluate
 
 PARAMETERS = EtasParameters(
     log10_mu=-6.9,
@@ -70,12 +73,19 @@ MODELS: dict[str, Callable[[EtasParameters], IntensityModel]] = {
     "E1": recorded_event_etas_i,
 }
 PARTS = ("_pair_pass", "_mass_pass", "source_kernel_mass")
-"""The engine functions that hold nearly all of the work, by their names in ``score.py``."""
+"""The exact pass's functions that hold nearly all of the work, by their names in ``score.py``."""
+FAST_PARTS = ("pair_rates", "swept_rates", "swept_masses", "source_kernel_mass")
+"""The fast pass's."""
 
 
 @requires_cut
 def time_one_pass(
-    rows: RecordedRows, region: Region, *, model: str, window: tuple[float, float]
+    rows: RecordedRows,
+    region: Region,
+    *,
+    model: str,
+    window: tuple[float, float],
+    method: Method = "exact",
 ) -> dict[str, Any]:
     """Processor and wall seconds of one pass over ``window``, split by engine function."""
     law = BinnedMagnitudeLaw.gutenberg_richter(
@@ -85,6 +95,7 @@ def time_one_pass(
         m_top=M_TOP,
         first_bin_fraction=FIRST_BIN_FRACTION,
     )
+    parts, pair_part = (FAST_PARTS, "pair_rates") if method == "fast" else (PARTS, "_pair_pass")
     given = scoring_inputs(rows, region, law=law, curve=CURVE, window=window)
     profile = cProfile.Profile(time.process_time)
     wall, processor = time.perf_counter(), time.process_time()
@@ -97,32 +108,36 @@ def time_one_pass(
         given.geometry,
         [window],
         detection=given.detection,
+        options=EngineOptions(method=method),
     )
     processor, wall = time.process_time() - processor, time.perf_counter() - wall
     spent = {
         name: cumulative
         for (_, _, name), (_, _, _, cumulative, _) in pstats.Stats(profile).stats.items()  # type: ignore[attr-defined]
-        if name in PARTS
+        if name in parts
     }
-    if set(spent) != set(PARTS):
-        msg = f"the engine no longer calls {sorted(set(PARTS) - set(spent))}; update PARTS"
+    if set(spent) != set(parts):
+        msg = f"the engine no longer calls {sorted(set(parts) - set(spent))}; update the list"
         raise RuntimeError(msg)
     edges = given.steps.edges  # from the first row on; only the pieces inside the window are scored
     source = given.catalogue.bin_index >= given.catalogue.level
     days = given.catalogue.days
     target = source & (days >= window[0]) & (days < window[1])
+    pairs = int(np.searchsorted(days[source], days[target], side="left").sum())
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return {
         "dataset": rows.dataset,
         "model": model,
+        "method": method,
         "rows": len(rows),
         "sources": table.n_sources,
         "targets": table.n_targets,
-        "pairs": int(np.searchsorted(days[source], days[target], side="left").sum()),
+        "pairs": pairs,
         "level_pieces": int(np.sum((edges[1:] > window[0]) & (edges[:-1] < window[1]))),
         "processor_seconds": round(processor, 2),
         "wall_seconds": round(wall, 2),
-        "processor_seconds_by_part": {n: round(spent[n], 2) for n in PARTS},
+        "processor_seconds_by_part": {n: round(spent[n], 2) for n in parts},
+        "nanoseconds_per_pair": round(1e9 * spent[pair_part] / max(pairs, 1), 2),
         "peak_memory_gb": round(peak / (1e9 if sys.platform == "darwin" else 1e6), 3),
     }
 
@@ -131,6 +146,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="recorded_event_timing", description=__doc__)
     parser.add_argument("--dataset", required=True, choices=("ComCat_25", "SCEDC_20", "SCEDC_25"))
     parser.add_argument("--model", default="E1", choices=tuple(MODELS))
+    parser.add_argument("--method", default="exact", choices=("exact", "fast"))
     parser.add_argument(
         "--benchmark", type=Path, default=LOCAL_DIR, help="where fetch-earthquakenpp put the file"
     )
@@ -139,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
     catalog = load_before_cut(options.dataset, local_root=options.benchmark)
     rows = to_rows(catalog, region, options.dataset, spec.auxiliary_start)
     window = (rows.day_of(spec.training_start), rows.day_of(WORKFLOW_READ_END))
-    result = time_one_pass(rows, region, model=options.model, window=window)
+    result = time_one_pass(rows, region, model=options.model, window=window, method=options.method)
     sys.stdout.write(json.dumps(result, indent=1) + "\n")
     return 0
 
