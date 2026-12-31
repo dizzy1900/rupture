@@ -38,6 +38,7 @@ from scipy import interpolate, optimize, special, stats
 
 from rupture.adapters.forecasting import etas_batch as sim
 from rupture.adapters.forecasting import etas_expected as ee
+from rupture.adapters.forecasting.grid import Lattice
 from rupture.domain import Region
 from rupture.domain.magnitude_law import MagnitudeLaw, TaperComponent
 from rupture.domain.magnitude_tail import declare_tail
@@ -182,8 +183,16 @@ def later_generations_at_real_frequencies(
     law = triggering_law(problem.law)
     n, age, lat, lon = 8, 1.0, 37.73, 30.0
     lon0, lat0 = lon - 0.437, lat - 0.363
-    corners = ((lon0, lat0), (lon0 + 0.1 * n, lat0), (lon0 + 0.1 * n, lat0 + 0.1 * n))
-    lattice = base._lattice((*corners, (lon0, lat0 + 0.1 * n)), 0.1)
+    # Built here and not by ``build_lattice``, which moves cell edges to multiples of 0.1 degrees:
+    # the first run of this check compared cells that lay 0.04 degrees apart, and failed.
+    keys = [(ix, iy) for iy in range(n) for ix in range(n)]
+    lattice = Lattice(
+        cell_size_deg=0.1,
+        lon0=lon0,
+        lat0=lat0,
+        origins=tuple((lon0 + 0.1 * ix, lat0 + 0.1 * iy) for ix, iy in keys),
+        index_of={key: k for k, key in enumerate(keys)},
+    )
     found = ee.expected_triggered_counts(
         parameters_of(problem.law),
         ee.SourceTable.from_columns([base.ISSUE - timedelta(days=age)], [lon], [lat], [magnitude]),
