@@ -435,8 +435,9 @@ cost. No real California issue was run because California's fit and catalogue ar
 
 ## Amendment, 2026-12-31 (after a review of the proposed ADRs)
 
-The status is unchanged. No forecast rate changed: 40 forecasts of the committed California fixture, simulated and calculated,
-have the same bits before and after.
+The status is unchanged. No forecast rate changed: 42 forecasts of the committed California fixture (ETAS and ETAS-I,
+simulated and calculated, both background laws, two issue times, 1, 30 and 365 days, with and without a maximum) are equal in every field but
+`created_at` before and after, the rates compared bit for bit on one machine.
 
 **1. Decisions 5 and 6 were not carried out by `rupture forecast issue`.** It kept `n`, `n_H`, `M` and β/α in a sentence of the notes,
 dropped the rest and printed one total. Now:
