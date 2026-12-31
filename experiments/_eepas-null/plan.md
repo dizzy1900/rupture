@@ -36,7 +36,7 @@ earlier steps, so the draw is exact. **E1**: μ = 0.26, as published. **E2**: μ
 
 ## 3. The models, all with a 50-day lag
 
-- **SUP**: uniform, constant rate from the count of M ≥ 7.45 in years 0 to 50, b by maximum likelihood on the same events.
+- **SUP**: uniform, constant rate: the count of M ≥ 7.45 in the fit window over 20 years (the paper's 25.5 test events are 85/20 × 6). b by maximum likelihood (`β = 1/mean(m - 7.45)`) on M ≥ 7.45 of years 0 to 50; PPE, PPE-all and SUP use it.
 - **PPE** as published: past events of M ≥ 7.45, weight `a(m - 7.45)`, kernel `1/(π(d²+r²))`, floor `s` for each event, divided by elapsed time; `a, d, s` by maximum likelihood on the fit window's targets.
 - **EEPAS**: `μ PPE + Σ η f g h / Δ` over M ≥ 5.95, equal weights (the paper down-weights aftershocks by parameters it does not print). bM, σM, bT, σT fixed as published; aM in [1, 1.5], aT in [1, 2], σA in [0.1, 10], bA in [0.2, 0.6], μ in [0, 1] fitted together with PPE held, by downhill simplex from two starts.
   bEEP from the ratio of counts at 7.45 and 5.95 in years 0 to 50. Δ by the printed formula.
@@ -47,6 +47,18 @@ earlier steps, so the draw is exact. **E1**: μ = 0.26, as published. **E2**: μ
 - **EEPAS-S**: EEPAS with SMAP in place of PPE, its five numbers fitted again. It isolates the transient part.
 
 Fits see years 0 to 50 only; parameters are then frozen. Models see events older than the lag at each instant, as the paper's do.
+
+### Conventions, so that two programs can agree
+
+Times `t` in days from 1964, `t0 = 0`, `mc` = 7.45, `min` = 5.95, `L` = 50, `R` = 6371. "Past" means `t_i < t - L`. Logs in the kernels are base 10 unless `ln`. Rates are per day, km² and unit of magnitude.
+- PPE: `β e^{-β(m-mc)}/t · Σ_past,m_i≥mc [a (m_i-mc)/(π(d²+r²)) + s]`. Its integral over the sphere, m ≥ mc and `ts..te`: `Σ_{t_i<te-L} [a (m_i-mc) ln(1+4R²/d²) + 4πR² s] · ln(te/max(ts, t_i+L))`. PPE-all: the same with `min` for `mc` inside the sum only.
+- EEPAS transient: `Σ_past w_i η_i f g h/Δ`; `f = exp(-½((log τ - aT - bT m_i)/σT)²)/(τ σT ln10 √(2π))`, `τ = t - t_i`; `g` normal, mean `aM + bM m_i`, sd `σM`; `h = exp(-r²/(2v))/(2πv)`, `v = σA² 10^{bA m_i}`;
+  `η_i = bM (1-μ)/E(w) · exp(-βE(aM + (bM-1) m_i + σM² βE/2))`; `Δ(m) = Φ((m - aM - bM min - σM² βE)/σM)`; `βE = bEEP ln 10`. No upper magnitude limit. `h` integrates to `1 - exp(-4R²/(2v))`, taken as 1.
+- EEPAS = `μ · background + transient`.
+- Truncated kernel, q = 1.5, `Rc` = 500 km: `k_z(r) = (q-1)/(πz²) (1+r²/z²)^{-q} / (1-(1+Rc²/z²)^{1-q})` for `r < Rc`, else 0.
+- SMAP and LETAS for M ≥ 5.95: `(1/t) Σ_past [A k_D(r) + S] + Σ_past κ e^{α(m_i-min)} g(τ) k_z(r)`, `z = z0 e^{0.5(m_i-min)}`; times `βE e^{-βE(m-min)}` for a magnitude; so the rate above `mc` is multiplied by `e^{-βE(mc-min)}`.
+- Weights of EEPAS-W: `w_i = ν λ0/(ν λ0 + κ Σ_{j<i} f2 g2 h2)` at event i, `λ0` the fitted PPE there (its law continued below `mc`); `f2 = (p-1)/(τ+c)^p` exactly as printed, although it is not normalised for c ≠ 1; `g2 = βE e^{-βE(m_i-m_j)}` for `m_i ≤ m_j - δ`; `h2` normal, variance `σU² 10^{m_j}`.
+  Where `λ0 = 0`, w is 1 without such a parent and 0 with one. `E(w)` is the mean over events of years 0 to 50.
 
 ## 4. Scores
 
