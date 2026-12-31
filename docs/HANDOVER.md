@@ -110,8 +110,8 @@ Then whether the 45-minute waveform index can be checked at all. The review advi
    ([ADR-0090](adr/0090-era-aligned-v2.md), proposed): the early years stay in the background map, and nothing else changes. The code is
    `src/rupture/pipelines/repaired_v2.py`. Two other repairs failed their marks on synthetic catalogues. The runner
    exists (`rupture evaluate recipes`, [ADR-0094](adr/0094-recipe-comparison-runner.md), proposed) and has run on SYNTHETIC catalogues only. The real run needs the private catalogues and the owner's yes (item 16).
-3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim), and "Build
-   the Docker image" (needs Docker; it has never been built). Adding sequences to the
+3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim). The Docker image
+   builds and runs in CI since 2026-12-31; on arm64 it is untried. Adding sequences to the
    one-neuron comparator, scheduling snapshots and registering with CSEP need the owner's yes.
 
 **Needs the owner's yes first:**

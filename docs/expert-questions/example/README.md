@@ -7,8 +7,8 @@
 
 | File | What it is |
 |---|---|
-| [`try_a_method.py`](try_a_method.py) | Draws the counts, runs methods on them, says which pass. It needs Python 3.10 or later, numpy and scipy, and nothing else from this repository |
-| [`counts-heavy-quiet-55.csv`](counts-heavy-quiet-55.csv) | The hardest setting as plain numbers: 2,000 rows (experiments) of 55 counts (windows). For R or any other tool. `--write` saves the other nine beside the script |
+| [`try_a_method.py`](try_a_method.py) | Draws the counts, runs methods on them, says which pass. It needs Python 3.10 or later and nothing else from this repository: download it, and in a virtual environment `python3 -m pip install numpy scipy` |
+| [`counts-heavy-quiet-55.csv`](counts-heavy-quiet-55.csv) | The hardest setting as plain numbers: 2,000 rows (experiments) of 55 counts (windows), no header row. For R or any other tool. `--write` saves all ten settings beside the script |
 | [`expected-output.txt`](expected-output.txt) | What `python try_a_method.py --ours` printed for us, with numpy 2 |
 
 `python try_a_method.py` takes about 4 seconds of processor time, `--ours` about 40.
@@ -46,7 +46,7 @@ Our original mark also refused fewer than 71; an interval that is too wide is no
 A method may use `n`, `a` and `b`. It may not use `m`. If it uses `alpha`, `beta`, 0.3 or 3.4, say so: that is a different and easier question, because for real earthquakes
 these are fitted and may be wrong. The last lines of the output show what happens when the clusters are heavier than supposed.
 
-**Passing here is necessary, not sufficient.** Windows here are independent, no parameter is fitted, and A is one multiple of B everywhere. A real comparison has none of these comforts.
+**Passing here is necessary, not sufficient.** A constant tuned on these ten settings can pass (a t interval with 3.2 in place of 2.0 does), so say how you chose any constant. Windows here are independent, no parameter is fitted, and A is one multiple of B everywhere. A real comparison has none of these comforts.
 
 ## What our methods got
 
