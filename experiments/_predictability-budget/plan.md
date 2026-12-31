@@ -110,3 +110,14 @@ Order: A, B0, 300, 1,000, C1, C2, world H at 1,000, worlds I and J at 1,000, B3 
 A fitted model whose expected number of rows, by the mean-rate equation, is over 5 times the catalogue's gets no synthetics; the catalogue counts as *no diagnostic*, and as not flagged. A failed fit counts as an estimate outside the range.
 Trials for bugs and timing use index 900 and up, which no mark uses.
 **What no result here can show:** anything about real earthquakes; a background that varies in place, which real regions have; any error in ADR-0082's suspended intervals. Percentiles over catalogues of a known law are not a confidence interval for one catalogue.
+
+## Added before any judged run
+
+An independent derivation, made by an agent that saw neither this plan's code nor its formulas, arrived at the same transform for Route 2 and pointed out two things. Nothing had been estimated yet: Route 2 had run only
+on trial parameters and on that agent's own (five values, all within 0.1 % of its results).
+
+- **A third estimate, *calculated*:** Route 2 at the fitted parameters, with the square's kept share. It joins the other two in B1, B2, B3 and B4. C1 to C4 are unchanged. If it is the only one to pass B1, the text says so, since three estimates have three chances.
+  It is taken as the estimate for B2 only together with the others: **B2 is met if every estimate that converged spreads over a factor of 10.** B3 and B4 are judged on *realised*, as first written; the others are reported.
+- **The realised gain of a typical catalogue lies below the law's**, because the mean is made by rare great sequences. So the median and the mean of every estimate are both reported. B1 stays on the median.
+- `Δ` uses ETAS as fitted to the same catalogue, whose score is flattered by about `k/2` nats. The gap against ETAS at the parameters the events were drawn with is reported beside it.
+- In world I the diagnostic of E0 draws its synthetics as world J: everything recorded, the same curve.
