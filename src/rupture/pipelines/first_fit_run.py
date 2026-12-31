@@ -39,6 +39,7 @@ from rupture.domain.common import sha256_hex
 from rupture.domain.recorded_events import BinnedMagnitudeLaw, CompletenessCurve
 from rupture.pipelines.calculated_comparison import git
 from rupture.pipelines.completeness_curve_fit import quiet_rows
+from rupture.pipelines.first_fit_order import ORDER, next_start, two_best_agree
 from rupture.pipelines.recipe_comparison_run import Budget, Stages, StagesRemainError, package_hash
 from rupture.pipelines.recorded_event_data import (
     FIT_END,
@@ -105,7 +106,10 @@ class NotApprovedError(RuntimeError):
 # ------------------------------------------------------------------ the plan and the yes
 def plan_of(root: Path) -> dict[str, Any]:
     """Everything that decides what the run does. Its hash is what the owner approves."""
-    recipes = json.loads((root / CHOICE).read_text(encoding="utf-8"))["chosen"]
+    chosen = json.loads((root / CHOICE).read_text(encoding="utf-8"))["chosen"]
+    if any(set(ORDER[m][: len(chosen[m])]) != set(chosen[m]) for m in MODELS):
+        msg = f"the order of the starts, {dict(ORDER)}, does not begin with the chosen, {chosen}"
+        raise RuntimeError(msg)
     return {
         "protocol": "ADR-0097",
         "dataset": DATASET,
@@ -115,10 +119,12 @@ def plan_of(root: Path) -> dict[str, Any]:
         "read_before": FIT_END.isoformat(),
         "curve": [HELMSTETTER_2006.offset, HELMSTETTER_2006.decay],
         "magnitude_law": f"from_quiet_training on the targets' window, top {M_TOP}",
-        "recipes": {m: list(recipes[m]) for m in MODELS},
+        "starts_in_order_until_two_agree": {m: list(ORDER[m]) for m in MODELS},
         "box_in_x": [list(b) for b in FIT_BOX],
         "largest_number_of_passes": MAX_EVALUATIONS,
         "agreement_nats": SAME_MAXIMUM,
+        "e2_is_fitted_if_e1_is_off_every_bound_but": [NO_TAPER, "ln_d"],
+        "parameters_are_read_if_off_every_bound_but": [NO_TAPER],
         "ceiling_processor_hours": CEILING_HOURS,
     }
 
@@ -204,23 +210,32 @@ def usable(fit: Mapping[str, Any]) -> bool:
     return fit["failure"] is None and set(fit["on_the_box"]) <= {NO_TAPER}
 
 
-def run_fits(
-    scored: Scored, recipes: Mapping[str, str], stages: Stages, limits: Limits
-) -> dict[str, dict[str, Any]]:
-    """Every start of every model, each one stage. Whatever is on disk is not done again.
+def gives_a_map(fit: Mapping[str, Any]) -> bool:
+    """E1's background probabilities can weight E2's map: its taper or its ``d`` may be on a bound.
 
-    E2 is not begun where E1's best cannot be used, because its map comes from there."""
+    ``d`` on its floor says that the kernel would be narrower than the locations allow. E1's values
+    are not read then, but it is still the best E1 inside the declared box."""
+    return fit["failure"] is None and set(fit["on_the_box"]) <= {NO_TAPER, "ln_d"}
+
+
+def run_fits(
+    scored: Scored, order: Mapping[str, str], stages: Stages, limits: Limits
+) -> dict[str, dict[str, Any]]:
+    """The starts of every model in order, each one stage, until two of the best agree. Whatever is
+    on disk is not done again.
+
+    E2 is not begun where E1's best gives no map, because its map comes from there."""
     out: dict[str, dict[str, Any]] = {}
     base: dict[str, IntensityModel] = {"E0": plain_etas(ANY), "E1": recorded_event_etas_i(ANY)}
     for model in MODELS:
         e1 = None
         if model == "E2":
             best = out["E1"][best_of(out["E1"])]
-            if not usable(best):
+            if not gives_a_map(best):
                 return out
             e1 = np.asarray(best["x"])
         out[model] = {}
-        for name in recipes[model]:
+        while (name := next_start(order[model], out[model])) is not None:
             stage = f"{model}-{name}.npz"
             held = stages.read(stage)
             if held is None:
@@ -277,7 +292,7 @@ def describe(model: str, fits: Mapping[str, Mapping[str, Any]], scored: Scored) 
     best = best_of(fits)
     top = fits[best]
     ends = sorted((score_of(f) for f in fits.values()), reverse=True)
-    agree = len(ends) > 1 and math.isfinite(ends[1]) and ends[0] - ends[1] <= SAME_MAXIMUM
+    agree = two_best_agree(fits)
     state = "maximum supported by two starts"
     if top["failure"] is not None:
         state = "no fit: every start failed"
@@ -340,10 +355,9 @@ def fit(root: Path, benchmark: Path, work_dir: Path, budget_seconds: float | Non
     if stages.read("binding.npz") is None:
         stages.write("binding.npz", {})
     scored = load_rows(benchmark)
-    recipes = {m: "".join(names) for m, names in plan["recipes"].items()}
     limits = Limits(Budget(budget_seconds, time.monotonic()))
     result = result_of(
-        run_fits(scored, recipes, stages, limits), scored, binding, stages.spent() / 3600
+        run_fits(scored, ORDER, stages, limits), scored, binding, stages.spent() / 3600
     )
     result["finished_at"] = datetime.now(UTC).isoformat()
     path = folder / "result.json"

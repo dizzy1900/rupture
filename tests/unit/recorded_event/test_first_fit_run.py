@@ -21,6 +21,7 @@ from rupture.pipelines.recipe_comparison_run import Budget, Stages, StagesRemain
 from rupture.pipelines.recorded_event_fit import Scored
 
 RECIPES = {"E0": "gm", "E1": "gm", "E2": "gb"}
+CHOSEN = {"E0": "gp", "E1": "gm", "E2": "ag"}
 
 
 def _git(root: Path, *args: str) -> None:
@@ -35,7 +36,7 @@ def approved(tmp_path: Path) -> Path:
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "code.py").write_text("x = 1\n")
     (tmp_path / "uv.lock").write_text("\n")
-    (tmp_path / run.CHOICE).write_text(json.dumps({"chosen": RECIPES}))
+    (tmp_path / run.CHOICE).write_text(json.dumps({"chosen": CHOSEN}))
     _write_yes(tmp_path)
     _git(tmp_path, "init", "-q")
     _git(tmp_path, "add", "-A")
@@ -136,6 +137,25 @@ def test_every_start_is_one_stage_and_none_is_done_twice(
     assert len(quick) == 7
 
 
+def test_more_starts_are_run_only_while_no_two_agree(
+    scored: Scored, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    scores = iter([1.0, 2.0, 2.005, 3.0, 3.0, 5.0, 4.0, 4.5, 5.0])
+
+    def climb(_: object, x0: np.ndarray, *__: object) -> dict[str, Any]:
+        return _made(next(scores)) | {"x": x0.tolist()}
+
+    monkeypatch.setattr(run, "climb", climb)
+    out = run.run_fits(scored, run.ORDER, _stages(tmp_path), _limits())
+    assert {m: "".join(f) for m, f in out.items()} == {"E0": "gpm", "E1": "gm", "E2": "agbm"}
+
+
+def test_an_order_that_does_not_begin_with_the_choice_is_refused(approved: Path) -> None:
+    (approved / run.CHOICE).write_text(json.dumps({"chosen": CHOSEN | {"E0": "pm"}}))
+    with pytest.raises(RuntimeError, match="does not begin"):
+        run.plan_of(approved)
+
+
 def test_stages_of_other_code_are_refused(
     scored: Scored, tmp_path: Path, quick: list[np.ndarray]
 ) -> None:
@@ -161,7 +181,9 @@ def test_time_disk_and_ceiling_stop_it_between_starts(
 def test_e2_waits_for_an_e1_that_can_be_used(
     scored: Scored, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(run, "climb", lambda *_: _made(1.0, on=("ln_d",)))
+    monkeypatch.setattr(run, "climb", lambda *_: _made(1.0, on=("ln_c",)))
+    assert run.gives_a_map(_made(1.0, on=("ln_d", "ln_tau")))
+    assert not run.gives_a_map(_made(1.0, failure="refused"))
     out = run.run_fits(scored, RECIPES, _stages(tmp_path), _limits())
     assert list(out) == ["E0", "E1"]
     result = run.result_of(out, scored, {}, 0.0)
@@ -192,7 +214,7 @@ def test_the_result_holds_no_score(scored: Scored, tmp_path: Path, quick: list[n
 
 def test_a_whole_run_on_a_synthetic_catalogue(scored: Scored, tmp_path: Path) -> None:
     scored = dataclasses.replace(scored, window=(100.0, 500.0))
-    out = run.run_fits(scored, {"E0": "g", "E1": "gm", "E2": "b"}, _stages(tmp_path), _limits())
+    out = run.run_fits(scored, {"E0": "g", "E1": "gmp", "E2": "b"}, _stages(tmp_path), _limits())
     said = run.result_of(out, scored, {}, 0.0)["models"]
     assert said["E1"]["state"] == "maximum supported by two starts"
     assert set(said) == {"E0", "E1", "E2"}
