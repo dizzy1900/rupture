@@ -384,13 +384,14 @@ def part(
 def two_stage(gain: FloatArray, targets: FloatArray, group: IntArray) -> list[float]:
     """Bases drawn first, then catalogues within each base drawn."""
     rng = np.random.default_rng([SEED, 9])
-    members = [np.flatnonzero(group == b) for b in np.unique(group)]
-    out = np.empty(RESAMPLES)
-    for k in range(RESAMPLES):
-        drawn = rng.integers(len(members), size=len(members)).tolist()
-        picks = np.concatenate([rng.choice(members[b], members[b].size) for b in drawn])
-        out[k] = gain[picks].sum() / targets[picks].sum()
-    return [float(v) for v in np.percentile(out, [2.5, 97.5])]
+    order = np.argsort(group, kind="stable")
+    _, first, size = np.unique(group[order], return_index=True, return_counts=True)
+    drawn = rng.integers(size.size, size=(RESAMPLES, size.size, 1))
+    slot = np.arange(size.max())
+    within = np.floor(rng.random((RESAMPLES, size.size, slot.size)) * size[drawn]).astype(np.int64)
+    picks, used = order[first[drawn] + within], slot < size[drawn]
+    total = np.sum(gain[picks] * used, axis=(1, 2)) / np.sum(targets[picks] * used, axis=(1, 2))
+    return [float(v) for v in np.percentile(total, [2.5, 97.5])]
 
 
 def share_at(made: Unit, bar: float) -> float:
