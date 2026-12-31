@@ -31,9 +31,6 @@ REPO = Path(__file__).resolve().parents[3]
 EVIDENCE: dict[str, Any] = json.loads(
     (REPO / "docs/evidence/plate_boundary_lengths.json").read_text(encoding="utf-8")
 )
-WEIGHTS: dict[str, Any] = json.loads(
-    (REPO / "docs/evidence/magnitude_tail_weights.json").read_text(encoding="utf-8")
-)
 
 
 def _row(number: int = 1, kind: str = "CTF", flag: str = " ", length: float = 50.0) -> str:
@@ -243,9 +240,11 @@ def test_velocity_scaled_weights_are_equation_3_of_the_2004_paper() -> None:
 
 
 def test_the_consequences_belong_to_the_laws_they_name() -> None:
-    assert WEIGHTS["synthetic_histories"] is True
-    assert WEIGHTS["scored"] is False
-    turkiye, nepal = WEIGHTS["turkiye-eaf"]["2022"], WEIGHTS["nepal-himalaya"]["2022"]
+    path = REPO / "docs/evidence/magnitude_tail_weights.json"
+    found: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    assert found["synthetic_histories"] is True
+    assert found["scored"] is False
+    turkiye, nepal = found["turkiye-eaf"]["2022"], found["nepal-himalaya"]["2022"]
     want = {"none": 1.0438, "length": 0.8884, "event-rate": 0.8956, "velocity-scaled": 0.8964}
     got = {k: turkiye[k]["branching_ratio"] for k in want}
     assert got == pytest.approx(want, abs=2e-4)
