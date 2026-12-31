@@ -158,10 +158,11 @@ thing that will decide whether your model is real.
 
 - **Make the harness refuse a bad metric.** Jover-Alfaro et al. (2026) replicated a 97.97 %-accuracy
   random forest and watched it fall to 21–24 % under walk-forward validation against a 27.69 %
-  baseline, and to 16 % across regions. *Evidence status: negative result.* Partly
-  done: `rupture.scoring.refusals` raises, with the citation, when either is asked for, and a test keeps
-  `roc_auc`, `accuracy_score` and scikit-learn out of `rupture.models.comparators`. What remains is a
-  test that covers every scoring path in `src/rupture/`.
+  baseline, and to 16 % across regions. *Evidence status: negative result.* Done
+  ([ADR-0095](docs/adr/0095-refuse-metrics-that-reward-no-skill.md), proposed): `validate-prereg` refuses
+  such a metric in a registration, a result or a report, a test reads every module in `src/rupture/`, and
+  a metric joins the accepted list only if forecasts without skill score within 2 % of nothing on it, on SYNTHETIC catalogues. That record lists what still
+  gets through; closing one of those is a good first task.
 - **Report statistical power with every test outcome — S, L and CL remain.** The N- and M-tests are
   done (`rupture evaluate power`, `reports/protocol/consistency-power.md`). The other three need the
   forecast grids, which are not in git and have to be issued again first. Khawaja et al. (2023) show the CSEP S-test
@@ -685,9 +686,10 @@ disagree, so a gate cannot be registered and then quietly never run. A gate must
 skip with a **printed** reason; a silent skip is a bug. `GateStatus` is one of `PASSED`, `FAILED`,
 `SKIPPED`, `NOT_IMPLEMENTED`.
 
-**What CI runs, and when.** The **offline job** runs on every push, on any branch, and on every
-pull request: ruff, `mypy --strict`, import-linter, the offline suite, the twelve offline gates and
-`make underwriting-check`. A feature branch pushed before its pull request exists gets the same
+**What CI runs, and when.** Two jobs run on every push, on any branch, and on every pull request.
+The **offline job** runs ruff, `mypy --strict`, import-linter, the twelve offline gates and
+`make underwriting-check`. The **tests job** runs the offline suite in three parts at once, which
+together hold every test; `pytest --shard K/3` runs one of them locally. A feature branch pushed before its pull request exists gets the same
 signal as one pushed after; the concurrency group cancels superseded runs. The
 **`hazard-integration` job** pulls the pinned `openquake/engine:3.26.2` image and runs
 `make validate-hazard` plus the Docker integration tests, on pushes to `main` and on manual

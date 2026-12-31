@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from rupture.domain.hypothesis import HypothesisArm
-from rupture.domain.preregistration import Preregistration
+from rupture.domain.preregistration import Preregistration, PrimaryMetric
 from rupture.preregistration.ancestry import (
     SHALLOW_REMEDY,
     AncestryClass,
@@ -28,6 +28,29 @@ from rupture.preregistration.load import (
     file_sha256,
     parse_preregistration_yaml,
 )
+from rupture.scoring.refusals import (
+    USE_INSTEAD,
+    metrics_named_in_registration,
+    names_no_baseline,
+    reason_for,
+)
+
+FROZEN_WITHOUT_A_METRIC = frozenset(
+    {
+        "one-neuron-gorkha-2015",
+        "one-neuron-kahramanmaras-2023",
+        "simulation-noise-nepal-himalaya",
+        "simulation-noise-turkiye-eaf",
+        "vintage-replay-etas-california-1d",
+        "vintage-replay-etas-california-30d",
+        "vintage-replay-etas-nepal-1d",
+        "vintage-replay-etas-nepal-30d",
+        "vintage-replay-etas-turkiye-1d",
+        "vintage-replay-etas-turkiye-30d",
+    }
+)
+"""Registered before ``primary_metric`` existed. A registration is never edited, so this list is how
+they stay valid. It is closed: a new registration names its metric (ADR-0095)."""
 
 VACUOUS = "vacuous (no test data in git at registration)"
 STRONG = "strong"
@@ -99,6 +122,7 @@ def check_registration(repo_root: Path, path: Path) -> RegistrationCheck:
             findings.append(
                 f"{record.experiment_id}: no alarm_run block, so `rupture alarm score` refuses it"
             )
+        failures.extend(f"{rel}: {problem}" for problem in metric_problems(record))
         try:
             commit = unique_add_commit(repo_root, rel)
             findings.append(f"{record.experiment_id}: C_P={commit}")
@@ -112,6 +136,45 @@ def check_registration(repo_root: Path, path: Path) -> RegistrationCheck:
     return RegistrationCheck(
         rel, record, sha256, commit, ancestry, tuple(findings), tuple(failures)
     )
+
+
+def metric_problems(record: Preregistration) -> list[str]:
+    """Why the registration's metric or baseline could not support a claim (ADR-0095)."""
+    problems: list[str] = []
+    judged_by = {
+        "hypothesis": record.hypothesis,
+        "scoring_rule": record.scoring_rule,
+        "failure_criterion": record.failure_criterion,
+        "statistical_power.effect": record.statistical_power.effect,
+        "data_vintage": record.data_vintage,
+        "rate_run.judging_rule": record.rate_run.judging_rule if record.rate_run else "",
+    }
+    for field, text in judged_by.items():
+        problems.extend(
+            f"{field} names the refused metric {name!r}: {reason_for(name)} {USE_INSTEAD} "
+            "(To say that it is not used, write a YAML comment.)"
+            for name in metrics_named_in_registration(text)
+        )
+    claims_skill = record.primary_metric is not PrimaryMetric.NO_SKILL_CLAIM
+    if claims_skill and names_no_baseline(record.reference_baseline):
+        problems.append(
+            f"reference_baseline {record.reference_baseline!r} is no baseline: any map of where "
+            "earthquakes usually happen beats chance or a uniform rate. Name the fitted reference "
+            "(ADR-0059: ETAS, or a clustering-aware one for an alarm)"
+        )
+    if (
+        record.alarm_run is None
+        and record.rate_run is None
+        and record.primary_metric is None
+        and record.experiment_id not in FROZEN_WITHOUT_A_METRIC
+    ):
+        problems.append(
+            "no alarm_run block and no rate_run block, so no scorer is fixed, and no "
+            f"primary_metric. Declare one of {', '.join(PrimaryMetric)}. Another metric joins that "
+            "list by passing rupture.scoring.metric_probe, which refuses one that a forecast "
+            f"without skill can score well on. {USE_INSTEAD}"
+        )
+    return problems
 
 
 def _not_frozen(

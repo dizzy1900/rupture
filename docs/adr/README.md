@@ -99,4 +99,5 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0090](0090-era-aligned-v2.md) | `era-aligned-v2`: the early years leave the rate and stay in the map, and nothing else changes | proposed |
 | [0091](0091-recorded-event-gradients.md) | Analytic derivatives of the recorded-event score | proposed |
 | [0092](0092-background-map-of-e2.md) | The background map of E2 in the recorded-event score | proposed |
+| [0095](0095-refuse-metrics-that-reward-no-skill.md) | A metric is refused when a forecast with no skill can score well on it | proposed |
 | [0096](0096-new-forecasts-calculated-one-law.md) | New ETAS forecasts are calculated, with one smoothed background law | accepted |
