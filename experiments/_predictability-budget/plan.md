@@ -1,0 +1,112 @@
+# Can the predictability budget be measured? Plan, seeds and marks, on SYNTHETIC catalogues
+
+Committed before any code for it. No budget had been calculated when this was written: only processor times of the existing engine were
+looked at. No mark moves after a result; a failed mark is reported as failed. It serves `docs/ROADMAP.md` T3, deliverable 3, and proposed ADR-0105.
+
+## What is measured
+
+A law has conditional intensity `λ(t, x, m | past) = Λ(t) · f(x | t) · p(m | t, x)`. The reference is the **homogeneous Poisson process of the
+same mean rate** `Λ̄` on area `|A|`, with one magnitude law `p̄` (the long-run share of each magnitude).
+
+| | Definition |
+|---|---|
+| Rate | `R = E[ Σ ln(λ / λ_ref) ] / days`, nats a day (the compensators cancel in the mean) |
+| Per event | `G = R / Λ̄`, nats an event |
+| Time, then space, then magnitude | `E ln(Λ/Λ̄)`, `E ln(f · \|A\|)`, `E ln(p/p̄)`, each a mean over events. The order is part of the definition |
+
+The catalogue before the window is known from a declared start, so a supercritical law has a budget too, for a finite window.
+**What it is not:** a budget calculated under ETAS is the predictability of ETAS. It bounds nothing about physics that ETAS leaves out.
+
+## Laws
+
+Magnitudes are Gutenberg-Richter in bins of 0.1 over 5 units above the reference. Time in days, distance in km.
+
+| Law | n | α | β | log10 c | ω | log10 τ | log10 d | γ | ρ | log10 μ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **N**, like the published Nepal fit | 0.689 | 1.310 | 2.355 | −2.490 | −0.003 | 3.573 | 2.178 | 0.724 | 1.585 | −7.143 |
+| **C**, like California's | 0.953 | 0.8575 | 2.137 | −2.808 | −0.048 | 3.732 | −0.453 | 1.504 | 0.642 | −6.460 |
+| **T**, like Türkiye's, times only | 1.044 | 1.642 | 2.090 | −2.352 | −0.069 | 3.744 | | | | |
+| **M**, times and magnitudes: every event equally productive; β is 2.6 if no event came in the day before, else 2.0 | 0.70 | 0 | | −2.490 | −0.003 | 3.573 | | | | |
+
+Every process starts empty, runs 15 years (5,479 days), and is then watched for 30 (10,957 days).
+
+## Part A: two routes to the true budget
+
+**Route 1, by simulation.** Independent catalogues drawn by a generator written for this, whole plane or a large torus; the score at the true parameters,
+summed directly over pairs. The mean over catalogues with its standard error. **Route 2, without simulation.** The Laplace transform of the rate solves a non-linear
+integral equation over one cluster, and `E[λ ln λ] = ∫ (E[λ] e^{−s} − E[λ e^{−sλ}]) ds/s`. No random numbers. The two share the kernel definitions and nothing else.
+
+| Mark | Threshold |
+|---|---|
+| A1 time, laws N, C, T, M at a total background of 0.0114 (N), 0.0043 (C), 0.005 (T), 0.03 (M) a day | routes within 3 standard errors, and the standard error at most 3 % of the value |
+| A2 time and space together, laws N and C | the same |
+| A3 magnitude part of law M | the same |
+| A4 Route 2 with every mesh halved, all of the above | moves by at most 0.5 % |
+| A5 no clustering (n = 0) | Route 2 gives 0 within 1e-6 |
+
+If A1 or A2 fails for a law, Part B does not use that law.
+
+## Part B: the budget estimated by fitting
+
+Catalogues in a square of side `L` degrees at the equator, drawn by the recorded-event engine's own generator, fitted with ADR-0097's box and climb. `L` is set so that the
+expected number of targets, by Route 2's mean rate, is the nominal size. **A catalogue counts only if it has between half and twice that number**; how many are thrown away is reported.
+Fits start at the true parameters, which is a shortcut (it favours the estimate). It is checked with start `g` on the first 8 catalogues of sizes 300 and 1,000.
+
+**The truth** for a cell is Route 2 with the branching ratio times the mean share of a kernel that lies inside the square.
+
+**Two estimates.** *Realised*: the fitted model's score minus that of the Poisson process with the catalogue's own rate, over the number of targets. *Own synthetics*: the mean of the same number over 19 catalogues drawn from the fitted model, scored without fitting again.
+
+| Cell | Laws | Catalogues |
+|---|---|---|
+| 300, fitted | N, C | 40 each |
+| 1,000, fitted | N, C | 40 each |
+| 3,000, fitted | N, C | 15 each |
+| 10,000, at the true parameters / fitted | N, C / C | 12 each / 2 |
+| 30,000, at the true parameters | C | 6 |
+
+At true parameters the spread leaves out what fitting adds. It is used for a mark only if at 300 to 3,000 fitting changes the spread by less than a tenth.
+
+| Mark | Threshold |
+|---|---|
+| B0 truth | the mean at the true parameters over at least 100 catalogues of size 1,000, none thrown away, within 3 standard errors or 3 % of Route 2 |
+| **B1 useful** at a size | median within 10 % of the truth, and 5th to 95th percentile within ± 25 %, for both laws and at least one estimate. Two sizes in a row must pass, or the largest |
+| **B2 the roadmap's own failure** | at 300 or 1,000 (Nepal and Türkiye have 772 and 405 events) or at 10,000 (California has 55,828): the 97.5th percentile is 10 times the 2.5th or more |
+| B3 parametrisation | on 20 catalogues of 1,000 (law C), holding γ at 0 moves the realised total by at most 10 % in at least 18 |
+| B4 catalogue version | on the same 20, magnitudes redrawn with an error of 0.1 and 3 % of rows lost: at most 10 % in at least 18 |
+
+## Part C: is anything beyond the fitted model visible?
+
+**World H, a richer law.** Law C, but each event carries a sign the richer forecaster sees and ETAS does not: its aftershocks are 1.6 or 0.4 times as many, half and half.
+The true gap `Δ` is the richer law's score at the truth minus ETAS's at its own best fit.
+**World I, missing early events.** Law C seen through `Mc = M − 4.5 − 0.75 log10 t` (reference 2.7) and drawn from ETAS-I's own form, so E1 is exactly right. **World J** has the same curve, but everything is recorded and E0 is right.
+
+**The over-performance diagnostic** (Zhuang and Sornette give a direction and no test; this test is ours): the realised gain is ranked among the 19 own synthetics. *Flagged* if it is above all 19: 5 % by chance.
+
+| Mark | Threshold |
+|---|---|
+| C1 false flags | right model, N and C, 300 and 1,000, 160 catalogues: at most 10 % flagged |
+| C2 the diagnostic works at all | law C, 20 catalogues of 1,000, scored with half the branching ratio and the same mean rate: at least 80 % flagged |
+| C3 it finds a richer law | world H, 40 catalogues of 1,000 or 12 of 3,000: at least 80 % flagged |
+| **C4 the remaining gap can be measured** | world H: the standard deviation over catalogues of (realised minus own synthetics) is at most `Δ/2` at 1,000 or 3,000 |
+| C5 ETAS against ETAS-I | both fitted: the better one scores higher in at least 95 % of catalogues, in world I (20 of 1,000, 8 of 3,000) and in world J (20 of 1,000) |
+
+Reported without a mark: the diagnostic of E0 in world I; low ranks; how often the fitted branching ratio reaches 1; time and space parts under every heading.
+
+## The verdict, fixed now
+
+| If | Then the published answer is |
+|---|---|
+| B2 is met at any of its sizes for either law | **Not measurable at our data volumes: drop it**, as the roadmap says, and report paired gains alone |
+| B2 is not met, but B1 passes at no size up to 10,000 | The same: **drop it** |
+| B1 passes, C4 or C3 fails | **ETAS's own budget can be measured from that size on. What is left beyond ETAS cannot.** It may be reported as a description, never as the denominator the roadmap wants |
+| B1, C3 and C4 pass | Keep it, from that size on |
+
+B3, B4, C1 and C5 qualify the answer and cannot rescue it.
+
+## Runs
+
+Seed `[20270501, part, law or world, size, index]`. One process, one thread, `nice -n 10`, batches of one catalogue kept in a file each, bound to a hash of the code. A ceiling of **4 processor hours** over Parts A to C.
+Order: A, B0, 300, 1,000, C1, C2, world H at 1,000, worlds I and J at 1,000, B3 and B4, 3,000 (B, H, I), true-parameter sizes, 10,000 fitted. What the ceiling cuts off is reported as not run, and a mark that needs it as **not decided**, which counts as not passed.
+A fitted model whose expected number of rows, by the mean-rate equation, is over 5 times the catalogue's gets no synthetics; the catalogue counts as *no diagnostic*, and as not flagged. A failed fit counts as an estimate outside the range.
+Trials for bugs and timing use index 900 and up, which no mark uses.
+**What no result here can show:** anything about real earthquakes; a background that varies in place, which real regions have; any error in ADR-0082's suspended intervals. Percentiles over catalogues of a known law are not a confidence interval for one catalogue.
