@@ -1,0 +1,53 @@
+{
+ "label": "SYNTHETIC",
+ "judges": "nothing; written after the result",
+ "pair": "tie_width: positive favours the narrow forecast",
+ "schedules": 60,
+ "seed": 31,
+ "mean_clipped_score": {
+  "nepal/aftershock_1h": {
+   "all target events": {
+    "mean": 0.0516,
+    "standard_error": 0.0235,
+    "events": 4351
+   },
+   "first target event of a window": {
+    "mean": 0.1278,
+    "standard_error": 0.0213,
+    "events": 1642
+   },
+   "no parent, or a parent before the window": {
+    "mean": 0.1272,
+    "standard_error": 0.0216,
+    "events": 2601
+   },
+   "parent inside the window": {
+    "mean": -0.0607,
+    "standard_error": 0.0374,
+    "events": 1750
+   }
+  },
+  "turkiye/aftershock_1h": {
+   "all target events": {
+    "mean": 0.0129,
+    "standard_error": 0.0187,
+    "events": 10415
+   },
+   "first target event of a window": {
+    "mean": 0.1417,
+    "standard_error": 0.0191,
+    "events": 2320
+   },
+   "no parent, or a parent before the window": {
+    "mean": 0.1671,
+    "standard_error": 0.0119,
+    "events": 6113
+   },
+   "parent inside the window": {
+    "mean": -0.2063,
+    "standard_error": 0.0358,
+    "events": 4302
+   }
+  }
+ }
+}

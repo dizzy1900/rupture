@@ -553,6 +553,13 @@ is extended after looking, so it is the monitoring statistic for prospective exp
 unbounded in a single window, so it is printed with its largest single-window factor and decides
 nothing in this version.
 
+### 5.6 Added 2026-12-31: forecasts that differ in where they put events
+
+SYNTHETIC, proposed with [ADR-0099](adr/0099-judging-spatial-comparisons.md), judged by `experiments/_inference-calibration/2026-12-31-spatial-v2.yaml`. For
+ETAS-I against ETAS as fitted for Nepal, no test that reads target events can reach power 0.8 at 55 or 110 windows on quiet, six-a-window or concentrated schedules, and by
+the frozen rule no later file proposes one there. A vote per new cluster fails: the events that start a window's clusters do not follow
+the window's average map. A vote per window is not ruled out at 55 windows. It is weak, says nothing about `θ`, and is not adopted.
+
 ## 6. Question 3 — the sampling unit
 
 - **The event is never a unit.** Events inside a sequence are one another's consequences.
@@ -1206,6 +1213,9 @@ the record of what stage 1 was judged by; the decision follows it.
    nominal (row `DOM-T`, Türkiye exponents): 23 % for the total against 5 %. The real simulator is still to be checked (design stage 3).
 8. **A shape dimension for the comparison.** Everything in § 5.4 is about totals. A challenger
    whose advantage is spatial has no calibrated comparison beyond the test of B's law.
+
+   **Tried 2026-12-31** (§ 5.6, ADR-0099, SYNTHETIC). For ETAS-I against ETAS it is out of reach on quiet schedules. One method failed; one is not ruled
+   out for larger differences and is not adopted.
 9. **Compute.** The cost of `J₀` and of an extension on real histories is unmeasured. Stage 2 took
    7.7 CPU-hours (§ 16).
 10. **The tolerance when a row is a maximum over many cells.** The single re-run rule of § 12 is a

@@ -80,6 +80,9 @@ that the published figures and the registrations used.
 
 Every ADR in rows 37 to 49 is proposed, except ADR-0096, which is accepted.
 
+**Added 2026-12-31, not yet merged when written:** branch `claude/judging-spatial-comparisons`, with [ADR-0099](adr/0099-judging-spatial-comparisons.md) (proposed). It asks, on
+synthetic catalogues, whether forecasts that differ in where they put events can be judged. See item 14 below.
+
 ## In progress on 2026-12-31
 
 One branch is on GitHub and had no pull request when this was written. Look for its pull request before starting the task again, and
@@ -89,7 +92,7 @@ remove this section when it is merged.
   synthetic catalogues, the ADR and perhaps a runner remain.
 
 An agent was working on it when this was written. If the branch has had no commit for two days and has no pull request, take it over from its last
-commit. The next free ADR number is 0099.
+commit. The next free ADR number is 0100.
 
 ## What to do next
 
@@ -217,6 +220,9 @@ Commit the batches with the result when they hold no restricted rows.
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
     choice is to report the experiment as a description only, or to wait for a method that passes.
+    **Added 2026-12-31** ([ADR-0099](adr/0099-judging-spatial-comparisons.md), proposed, SYNTHETIC): waiting will not help ETAS-I against ETAS on a schedule like Nepal's. Even the
+    best possible test would need about 93 to 710 years of windows, by the size of the difference. We recommend a description. Also to decide: whether `WINDOW-BET`, which was not
+    ruled out for larger differences and does not measure gain, may be named in a registration. We recommend asking a statistician first.
 15. **Decided 2026-12-31: the smoothed background law, for the background and for the parents of its aftershocks**, in new forecasts
     only ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md), [ADR-0087](adr/0087-one-background-law.md)). An experiment still names its
     law in its registration.
