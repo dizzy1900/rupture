@@ -1288,7 +1288,7 @@ A fit is taken as 300 passes, or 300 sequential and 100 parallel for level 1 or 
 together. Part A is 48 catalogues of 16,000 fitted events at ComCat_25's cost per source, each with E2, C2, C3 and level 1. Part B is E2, C2, C3 and five
 filter configurations on two D-fits. Part C is E2 and two filter configurations on two D-scores. The
 filter's own state is left out, and so are E2's map and the derivatives: with derivatives at 1.43 times a parallel pass the total is about 160, of which Part A 92, Part B 33 and Part C 35
-(ADR-0091)]. **The map brings that to about 210, or 234 with derivatives** (Part A 134 or 149, B 40 or 43, C 36 or 41)
+(ADR-0091)]. **The map brings that to about 210, or 234 with derivatives** (Part A 134 or 149, B 40 or 44, C 36 or 41)
 [arith, § 9's costs of ADR-0092]. On four performance cores that is about
 two and a half days if every core is kept busy, and longer where a sequential fit is the last to finish. No forecasting simulator is involved. **No event at or after 2007-01-01 is involved, and
 no event of the validation period.**

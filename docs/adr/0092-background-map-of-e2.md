@@ -160,7 +160,7 @@ move (mean errors −0.008 and +0.061), but the aftershock parameters do: the me
 | `ln_tau` | +11.6 | +11.1 | +0.568 | +4.2 |
 | `ln_c` | +0.160 | +3.8 | −0.152 | −2.9 |
 
-`known`, where the map is the true one, shows no such bias. So a smoothed map standing in for the true background is the likely cause, which was not tested.
+`known`, where the map is the true one, shows no such bias. So a smoothed map standing in for the true background is a likely cause, which was not tested.
 
 **Where the background is truly uniform**, E2 is never below E1, which was the only mark, and does not find that the map is useless. `w_b` averages 0.21 and runs from 0.00002 to 1.0; `σ` averages (in logarithm) 188 km and
 reached its edge on two catalogues. E2 gains 3.6 nats in the fit (0.3 to 10.1) for three more parameters, one of them `η`, whose true value is 0.7 while E1 holds it at 1. Held
