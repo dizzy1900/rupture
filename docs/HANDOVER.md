@@ -123,8 +123,8 @@ None of these is started.
 1. Branch from `main` and open a pull request. One at a time.
 2. Have a person or agent who did not write it try to break it. Give them the diff and the claim, not your reasons
    for believing it. A new result is recounted without the code that judged it. Fix or answer every finding.
-3. Merge `main` into the branch and wait for CI on that exact commit. The offline job takes 11 to 19 minutes. A branch
-   with an open pull request gets two runs of it.
+3. Merge `main` into the branch and wait for CI on that exact commit. The offline tests run in three parts beside
+   the gates. A branch with an open pull request gets two runs of everything.
 4. Merge with a merge commit, only as the owner or with the owner's yes. Then delete the branch on GitHub.
 5. Look at CI on `main` too: it adds the OpenQuake job, which pull requests skip, and takes up to about 27 minutes.
    It serves as the full check after each merge that [CLAUDE.md](../CLAUDE.md) and
