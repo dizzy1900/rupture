@@ -474,11 +474,11 @@ def unit_world(number: int) -> dict[str, Any]:
 
 # --------------------------------------------------------------------------- cost
 def unit_cost(_: int) -> dict[str, Any]:
-    """Processor seconds on a SYNTHETIC catalogue of about 23,000 targets over eight years."""
+    """Processor seconds on one large SYNTHETIC catalogue over eight years."""
     from rupture.scoring.recorded_event.synthetic import simulate  # noqa: PLC0415
 
     end = START + 2920.0
-    p = parameters(39_000.0, end - START)  # 23,000 recorded, by a test draw
+    p = parameters(39_000.0, end - START)  # meant for 23,000 targets; gives 13,060
     s = dataclasses.replace(default_setup("hard"), parameters=p, auxiliary_days=START, end_days=end)
     cat = simulate(np.random.default_rng([SEED, 9]), s)
     problem = problem_of(cat, windows(START, end, 40.0))

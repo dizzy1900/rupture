@@ -1007,6 +1007,8 @@ a likelihood, and nothing in the forecasting pipeline calls it.
 - **The gates of the T5 forecaster cannot be passed as written** (ADR-0101, proposed, 2026-12-31; SYNTHETIC numbers and published values, no row read). Gate S2(a) stops the chain whatever the
   gain is, and so, nearly always, does the rule of no tolerance over 18 consistency comparisons (0.8 % pass, under an assumed 1 % of days on which two models disagree). Without those two, a gain has to be 0.042 nats an
   event to pass half the time at a standard error of 0.013; the published exponents allow 0.014 to 0.022. No threshold was changed, and nobody has decided what to do about it.
+- **The comparators C1, C2 and C3 are built, with their fits** (ADR-0101, proposed, 2026-12-31). On SYNTHETIC catalogues all eight declared marks passed: exact nesting, agreement with a slow second calculation, no look-ahead in any bit, and
+  recovery of their own parameters. Where aftershock productivity was made to fall to 0.6, C2 gained 0.018 ± 0.003 nats an event over a base that does not adapt. They have run on no real row. A C3 fit costs about 445 passes, more than the design assumed.
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
 - The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit
