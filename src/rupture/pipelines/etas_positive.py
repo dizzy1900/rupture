@@ -5,7 +5,7 @@ code; the constants repeat it. Nothing here reads a catalogue of earthquakes. On
 catalogue; one that is there is kept, and one made by other code is refused::
 
     python -m rupture.pipelines.etas_positive run --work DIR            # until done or ceiling
-    python -m rupture.pipelines.etas_positive combine --work DIR --out FILE
+    python -m rupture.pipelines.etas_positive_judge --work DIR --out FILE
 
 The worlds A and P, their seeds and their spans are those of pull request 57
 (``fitted_recovery``), written again here because that work is not merged. Every fit sees rows
@@ -21,7 +21,7 @@ import json
 import math
 import sys
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -54,8 +54,9 @@ from rupture.pipelines.recorded_event_fit import (
     mean_productivity,
     names_of,
 )
-from rupture.scoring.positive_events import positive_score
+from rupture.scoring.positive_events import PositiveScore, positive_score
 from rupture.scoring.recorded_event.gradient import (
+    ALPHA,
     ETA,
     KAPPA0,
     MU,
@@ -66,6 +67,7 @@ from rupture.scoring.recorded_event.gradient import (
 from rupture.scoring.recorded_event.kernels import EtasParameters, omori_cdf
 from rupture.scoring.recorded_event.model import (
     IntensityModel,
+    SourceRule,
     all_source_intensity,
     plain_etas,
     recorded_event_etas_i,
@@ -92,26 +94,21 @@ IntArray = npt.NDArray[np.int64]
 # Declared in the plan before the code. Do not edit after a run.
 SEED = 20270310
 START, SPLIT, END = 100.0, 1300.0, 1900.0
-WORLD_NUMBER = {"A": 1, "P": 2}
+WORLD_NUMBER = {"A": 1, "P": 2, "B": 7}
 RIGHT, LOW, HIGH = 2.0, 2.3, 1.7
-CATALOGUES, LOCAL_CATALOGUES, TWO_STARTS = 40, 24, 10
 LOCAL_KM = 50.0
 HUNDRED_DAYS = 100.0
 CEILING_HOURS = 4.0
-RESAMPLES = 10_000
-SAME_MAXIMUM, AGREE, FAILED = 0.01, 0.90, 0.05
-RECOVERED, RELEVANT, Z = 0.10, 0.02, 3.0
-LOST_LOCALLY = 0.01
-JUDGED = ("ln_mu", "alpha", "ln_n100")
-RIVALS = ("N", "E0", "E1", "E1 low", "E1 high")
-CURVE = {"E0": RIGHT, "E1": RIGHT, "E1 low": LOW, "E1 high": HIGH, "T": RIGHT}
-FITS = {
-    "A": ("N", "E0", "E1", "E1 low", "E1 high", "P1", "P2", "PW", "P1 true", "T"),
-    "A0": ("N", "P1", "P2", "PW"),
-    "S": ("N", "E1", "P1", "P2"),
-}
-FITS |= {"P": FITS["A"], "P0": FITS["A0"]}
+CURVE = {"E0": RIGHT, "E1": RIGHT, "E1 low": LOW, "E1 high": HIGH, "P1w": RIGHT, "P1w low": LOW}
+"""The declared curve of the fits that have one. P1w's moves its sources only."""
+MAIN = ("N", "E0", "E1", "E1 low", "E1 high", "P1", "P2", "P1w", "P1w low")
+DESCRIBED = ("PW", "P1 true")
+AFTER_E1 = ("E1 low", "E1 high", "P1w", "P1w low")
 TWICE = ("N", "E0", "E1", "P1", "P2")
+FITS = {w: MAIN for w in "APB"} | {w: ("N", "P1", "P2") for w in ("A0", "B0")}
+FITS |= {"S": ("E1", "P1", "P2")}
+CATALOGUES = {"A": 30, "P": 30, "B": 30, "A0": 12, "B0": 12, "S": 16}
+DESCRIBED_ON, TWO_STARTS = 12, 5
 FAST = EngineOptions(method="fast")
 FILE = Path(__file__)
 
@@ -133,17 +130,27 @@ def published() -> tuple[EtasParameters, BinnedMagnitudeLaw]:
     return from_unconstrained(x)[0], law
 
 
+def near_b(p: EtasParameters, law: BinnedMagnitudeLaw) -> EtasParameters:
+    """World B: ``alpha`` at 0.9 ``beta``, the branching ratio unchanged."""
+    x, alpha = to_unconstrained(p), 0.9 * float(law.beta_tail or math.nan)
+    x[KAPPA0] += math.log(mean_productivity(p.alpha, law) / mean_productivity(alpha, law))
+    x[ALPHA] = alpha
+    return from_unconstrained(x)[0]
+
+
 def setup_of(letter: str) -> SyntheticSetup:
     base = dataclasses.replace(default_setup("hard"), auxiliary_days=START, end_days=END)
-    if letter == "A":
-        return base
-    p, law = published()
-    return dataclasses.replace(base, parameters=p, law=law)
+    if letter == "B":
+        return dataclasses.replace(base, parameters=near_b(base.parameters, base.law))
+    if letter == "P":
+        p, law = published()
+        return dataclasses.replace(base, parameters=p, law=law)
+    return base
 
 
 def draw(world: str, index: int) -> SyntheticCatalogue:
-    """The world's events and which are recorded. A0, P0 and S change only the second."""
-    letter = "P" if world.startswith("P") else "A"
+    """The world's events and which are recorded. A0, B0 and S change only the second."""
+    letter = "A" if world == "S" else world[0]
     rng = np.random.default_rng([SEED, WORLD_NUMBER[letter], index])
     cat = simulate(rng, setup_of(letter))
     if world.endswith("0"):
@@ -247,7 +254,7 @@ class Seen:
 
 # --------------------------------------------------------------------------- the fits
 def climb_positive(
-    model: IntensityModel, x0: FloatArray, flat: Scored, design: PositiveDesign
+    model: IntensityModel, x0: FloatArray, rows: Scored, design: PositiveDesign
 ) -> dict[str, Any]:
     """:func:`~.recorded_event_fit.climb` for a positive score: its bounds, stops and answers."""
     n, evaluations = max(int(design.count.sum()), 1), 0
@@ -255,8 +262,7 @@ def climb_positive(
     def objective(moved: FloatArray) -> tuple[float, FloatArray]:
         nonlocal evaluations
         evaluations += 1
-        x = np.append(moved, x0[ETA:])
-        at = positive_score(x, model, flat.catalogue, flat.law, flat.geometry, design)
+        at = score_positive(np.append(moved, x0[ETA:]), model, rows, design)
         return -at.score / n, -at.slopes[:ETA] / n
 
     began, box = time.process_time(), FIT_BOX[:ETA]
@@ -294,22 +300,34 @@ def climb_positive(
     }
 
 
+def score_positive(
+    x: FloatArray, model: IntensityModel, rows: Scored, design: PositiveDesign
+) -> PositiveScore:
+    """``rows`` give the sources and, for a model that weights them, their level."""
+    by = rows.steps if model.sources is SourceRule.IN_DOMAIN else None
+    return positive_score(x, model, rows.catalogue, rows.law, rows.geometry, design, sources_by=by)
+
+
 def base_of(name: str) -> IntensityModel:
-    if name in {"T", "P1 true"}:
+    if name == "P1 true":
         return all_source_intensity(TRUE_PARAMETERS)
-    weighted = name.startswith("E1") or name == "PW"
+    weighted = name.startswith(("E1", "P1w")) or name == "PW"
     return (recorded_event_etas_i if weighted else plain_etas)(TRUE_PARAMETERS)
 
 
-def fit(name: str, cat: SyntheticCatalogue, start: str = "g") -> dict[str, Any]:
-    seen = Seen(cat, (START, SPLIT), every=name in {"T", "P1 true"})
-    if name in CURVE or name in {"N", "PW"}:
-        curve = CURVE.get(name)
-        scored = seen.above_the_last() if name == "PW" else seen.flat()
-        scored = scored if curve is None else seen.under(curve)
-        return climb(base_of(name), scored.start(start, "E1"), scored, range(ETA))
-    flat = seen.flat()
-    return climb_positive(base_of(name), flat.start(start, "E1"), flat, seen.design(name[:2]))
+def fit(
+    name: str, cat: SyntheticCatalogue, start: str = "g", after: Sequence[float] | None = None
+) -> dict[str, Any]:
+    """One fit, from a declared start or from ``after``."""
+    seen, curve = Seen(cat, (START, SPLIT), every=name == "P1 true"), CURVE.get(name)
+    if name == "PW":
+        rows = seen.above_the_last()
+    else:
+        rows = seen.flat() if curve is None else seen.under(curve)
+    x0 = rows.start(start, "E1") if after is None else np.asarray(after, dtype=np.float64)
+    if name.startswith("P") and name != "PW":
+        return climb_positive(base_of(name), x0, rows, seen.design(name[:2]))
+    return climb(base_of(name), x0, rows, range(ETA))
 
 
 def readable(x: npt.ArrayLike, law: BinnedMagnitudeLaw) -> dict[str, float]:
@@ -329,7 +347,7 @@ def readable(x: npt.ArrayLike, law: BinnedMagnitudeLaw) -> dict[str, float]:
 # --------------------------------------------------------------------------- the later span
 def source_weights(name: str, p: EtasParameters, seen: Seen) -> FloatArray:
     """What each recorded row counts for as a source, in the form its parameters were fitted in."""
-    if name in {"N", "E0", "P1", "P2"}:
+    if name in {"N", "E0", "P1", "P2"}:  # every recorded row, once
         return np.ones(int(seen.keep.sum()))
     rows = (seen.above_the_last() if name == "PW" else seen.under(CURVE[name])).catalogue
     law = seen.cat.setup.law
@@ -355,7 +373,7 @@ def later(world: str, fits: Mapping[str, Mapping[str, Any]], cat: SyntheticCatal
         given = (rows.catalogue, rows.law, rows.steps, rows.geometry, [(SPLIT, END)])
         here: dict[str, Any] = {"n": rows.targets}
         for name, one in fits.items():
-            if one["failure"] is not None or name in {"T", "P1 true"}:
+            if one["failure"] is not None or name == "P1 true":
                 continue
             p, _ = from_unconstrained(one["x"])
             weights = source_weights(name, p, seen)
@@ -394,21 +412,33 @@ def missing(cat: SyntheticCatalogue) -> dict[str, Any]:
     }
 
 
-def at_the_truth(cat: SyntheticCatalogue) -> dict[str, float]:
-    """V2: P1's targets counted and expected on the fitted span, every event a source."""
-    seen = Seen(cat, (START, SPLIT), every=True)
-    flat = seen.flat()
-    x = to_unconstrained(cat.setup.parameters)
-    at = positive_score(
-        x, base_of("P1 true"), flat.catalogue, flat.law, flat.geometry, seen.design("P1")
-    )
-    return {"observed": at.observed, "expected": at.expected}
+def at_the_truth(cat: SyntheticCatalogue) -> dict[str, Any]:
+    """V2 and V3: with every event a source, both readings on the fitted span at the truth."""
+    seen, x = Seen(cat, (START, SPLIT), every=True), to_unconstrained(cat.setup.parameters)
+    out = {}
+    for name in ("P1", "P2"):
+        at = score_positive(x, base_of("P1 true"), seen.flat(), design := seen.design(name))
+        out[name] = {
+            "observed": at.observed,
+            "expected": at.expected,
+            "slopes": at.slopes[:ETA].tolist(),
+            "effective_targets": float(design.count.sum() ** 2 / np.sum(design.count**2)),
+        }
+    return out
+
+
+def names_for(world: str, index: int) -> tuple[str, ...]:
+    more = DESCRIBED if world in "APB" and index < DESCRIBED_ON else ()
+    return FITS[world] + more
 
 
 def unit(world: str, index: int) -> dict[str, Any]:
     cat = draw(world, index)
     law = cat.setup.law
-    fits = {name: fit(name, cat) for name in FITS[world]}
+    fits: dict[str, dict[str, Any]] = {}
+    for name in names_for(world, index):
+        first = fits["E1"].get("x") if name in AFTER_E1 else None
+        fits[name] = fit(name, cat, after=first)
     truth = readable(to_unconstrained(cat.setup.parameters), law)
     for one in fits.values():
         if one["failure"] is None:
@@ -418,11 +448,10 @@ def unit(world: str, index: int) -> dict[str, Any]:
         "missing": missing(cat),
         "fits": fits,
         "later": later(world, fits, cat),
+        "at_the_truth": at_the_truth(cat),
     }
-    if world in {"A", "P"}:
-        out["at_the_truth"] = at_the_truth(cat)
-        if index < TWO_STARTS:
-            out["second"] = {name: fit(name, cat, "p") for name in TWICE}
+    if world in "APB" and index < TWO_STARTS:
+        out["second"] = {name: fit(name, cat, "p") for name in TWICE}
     return out
 
 
@@ -434,17 +463,17 @@ def code() -> str:
     parts = [
         FILE,
         FILE.with_name("recorded_event_fit.py"),
-        root / "domain" / "positive_events.py",
+        *(root / "domain" / f"{n}.py" for n in ("positive_events", "recorded_events")),
+        root / "domain" / "completeness.py",
         root / "scoring" / "positive_events.py",
     ]
     return sha256_hex(_code_digest().encode() + b"".join(p.read_bytes() for p in parts))
 
 
 def queue() -> list[tuple[str, int]]:
-    """Every catalogue in the declared order."""
-    out = [(w, i) for i in range(CATALOGUES) for w in ("A", "P")]
-    out += [(w, i) for i in range(CATALOGUES) for w in ("A0", "P0")]
-    return out + [("S", i) for i in range(LOCAL_CATALOGUES)]
+    """Every catalogue in the declared order: by index, the worlds in turn."""
+    most = max(CATALOGUES.values())
+    return [(w, i) for i in range(most) for w in CATALOGUES if i < CATALOGUES[w]]
 
 
 def read(path: Path) -> dict[str, Any]:
@@ -483,257 +512,13 @@ def run(names: Sequence[tuple[str, int]], work: Path, at_most: int | None = None
     return 0
 
 
-# --------------------------------------------------------------------------- judging
-def _picks(size: int) -> IntArray:
-    return np.random.default_rng(SEED).integers(0, size, size=(RESAMPLES, size))
-
-
-def _interval(draws: FloatArray) -> list[float]:
-    return [float(v) for v in np.percentile(draws, [2.5, 97.5])]
-
-
-def errors(units: Sequence[Mapping[str, Any]], name: str, key: str) -> FloatArray:
-    """One error per catalogue; NaN where the fit failed."""
-    return np.array(
-        [u["fits"][name].get("error", {}).get(key, math.nan) for u in units], dtype=np.float64
-    )
-
-
-def bias(e: FloatArray) -> dict[str, Any]:
-    e = e[np.isfinite(e)]
-    low, high = _interval(e[_picks(e.size)].mean(axis=1))
-    inside = low >= -RECOVERED and high <= RECOVERED
-    outside = low > RECOVERED or high < -RECOVERED
-    return {
-        "mean": float(e.mean()),
-        "interval_95": [low, high],
-        "standard_deviation": float(e.std(ddof=1)),
-        "root_mean_square": float(np.sqrt(np.mean(e**2))),
-        "median": float(np.median(e)),
-        "catalogues": int(e.size),
-        "verdict": "recovered" if inside else "biased" if outside else "open",
-    }
-
-
-def paired(a: FloatArray, b: FloatArray) -> dict[str, Any]:
-    """The mean of ``a - b`` over catalogues that have both, in its standard errors."""
-    d = (a - b)[np.isfinite(a - b)]
-    error = float(d.std(ddof=1) / math.sqrt(d.size))
-    return {"mean": float(d.mean()), "standard_error": error, "z": float(d.mean() / error)}
-
-
-def sounder(units: Sequence[Mapping[str, Any]], mine: str, rival: str) -> dict[str, Any]:
-    """Root mean square errors compared, parameter by parameter: mark Q."""
-    out: dict[str, Any] = {}
-    better = worse = 0
-    for key in JUDGED:
-        a, b = errors(units, mine, key), errors(units, rival, key)
-        both = np.isfinite(a) & np.isfinite(b)
-        a2, b2 = a[both] ** 2, b[both] ** 2
-        picks = _picks(a2.size)
-        draws = np.sqrt(a2[picks].mean(axis=1)) - np.sqrt(b2[picks].mean(axis=1))
-        low, high = _interval(draws)
-        better, worse = better + (high < 0.0), worse + (low > 0.0)
-        out[key] = {
-            "difference": float(np.sqrt(a2.mean()) - np.sqrt(b2.mean())),
-            "interval_95": [low, high],
-        }
-    verdict = "mixed or open"
-    if better >= 2 and not worse:
-        verdict = "sounder"
-    elif worse >= 2 and not better:
-        verdict = "less sound"
-    return out | {"verdict": verdict}
-
-
-def gain(
-    units: Sequence[Mapping[str, Any]], mine: str, rival: str, domain: str = "curve"
-) -> dict[str, Any]:
-    """Nats an event on the later span, a ratio of sums: mark G."""
-    here = [u["later"][domain] for u in units]
-    here = [h for h in here if mine in h and rival in h]
-    top = np.array([h[mine]["score"] - h[rival]["score"] for h in here])
-    n = np.array([h["n"] for h in here], dtype=np.float64)
-    picks = _picks(n.size)
-    low, high = _interval(top[picks].sum(axis=1) / n[picks].sum(axis=1))
-    verdict = "better" if low > 0.0 else "worse" if high < 0.0 else "not resolved"
-    beyond = low > RELEVANT or high < -RELEVANT
-    within = low > -RELEVANT and high < RELEVANT
-    return {
-        "nats_per_event": float(top.sum() / n.sum()),
-        "interval_95": [low, high],
-        "above_zero": int(np.sum(top > 0.0)),
-        "of": int(n.size),
-        "verdict": verdict,
-        "matters": "yes" if beyond else "no" if within else "open",
-    }
-
-
-def of_world(units: Sequence[Mapping[str, Any]], world: str) -> dict[str, Any]:
-    names = FITS[world]
-    keys = (*JUDGED, "ln_c", "p")
-    every = [u["fits"][n] for u in units for n in names]
-    positives = [n for n in ("P1", "P2", "PW") if n in names]
-    rivals = [n for n in RIVALS if n in names]
-    counted = tuple(k for k in units[0]["missing"] if k != "beta")
-    beta = np.array([u["missing"]["beta"] for u in units])
-    out: dict[str, Any] = {
-        "catalogues": len(units),
-        "counts": {k: sum(u["missing"][k] for u in units) for k in counted},
-        "beta_from_excess": {
-            "mean": float(beta.mean()),
-            "standard_error": float(beta.std(ddof=1) / math.sqrt(beta.size)),
-        },
-        "failed_fits": sum(f["failure"] is not None for f in every),
-        "fits": len(every),
-        "errors": {n: {k: bias(errors(units, n, k)) for k in keys} for n in names},
-        "seconds": {n: _mean(units, n, "processor_seconds") for n in names},
-        "passes": {n: _mean(units, n, "evaluations") for n in names},
-        "on_the_box": {n: sum(bool(u["fits"][n]["on_the_box"]) for u in units) for n in names},
-    }
-    out["sounder"] = {m: {r: sounder(units, m, r) for r in rivals if r != m} for m in positives}
-    out["gain"] = {
-        domain: {
-            m: {r: gain(units, m, r, domain) for r in rivals if r != m}
-            for m in (*positives, *(r for r in rivals if r != "E0"))
-        }
-        for domain in ("curve", "positive")
-    }
-    if "truth" in units[0]["later"]["curve"]:
-        out["loss_to_the_truth"] = {n: gain(units, n, "truth") for n in (*rivals, *positives)}
-    return out
-
-
-def _mean(units: Sequence[Mapping[str, Any]], name: str, key: str) -> float:
-    return float(np.mean([u["fits"][name][key] for u in units]))
-
-
-def marks(units: Mapping[str, Sequence[Mapping[str, Any]]]) -> dict[str, Any]:
-    """V1, V2, V3 and V5. V4 is a test."""
-    seeing = {w: units[w] for w in ("A", "P")}
-    lost = {
-        w: sum(
-            u["missing"]["missed_above_the_last"] + u["missing"]["missed_equal_to_the_last"]
-            for u in us
-        )
-        for w, us in seeing.items()
-    }
-    v2: dict[str, Any] = {}
-    for w, us in seeing.items():
-        observed = np.array([u["at_the_truth"]["observed"] for u in us], dtype=np.float64)
-        expected = np.array([u["at_the_truth"]["expected"] for u in us])
-        ratio = float(expected.sum() / observed.sum())
-        spread = (expected - ratio * observed) / observed.mean()
-        error = float(spread.std(ddof=1) / math.sqrt(observed.size))
-        v2[w] = {
-            "expected_over_observed": ratio,
-            "z": (ratio - 1.0) / error,
-            "against_T": {k: paired(errors(us, "P1 true", k), errors(us, "T", k)) for k in JUDGED},
-        }
-    v3 = {
-        w: {
-            m: {k: paired(errors(units[w], m, k), errors(units[w], "N", k)) for k in JUDGED}
-            for m in ("P1", "P2")
-        }
-        for w in ("A0", "P0")
-    }
-    fits = [f for us in units.values() for u in us for f in u["fits"].values()]
-    twice = [
-        (u["fits"][n], u["second"][n])
-        for us in seeing.values()
-        for u in us
-        if "second" in u
-        for n in TWICE
-    ]
-    agree = sum(
-        a["failure"] is None
-        and b["failure"] is None
-        and abs(a["score"] - b["score"]) <= SAME_MAXIMUM
-        for a, b in twice
-    )
-    failed = sum(f["failure"] is not None for f in fits)
-
-    def small(part: Mapping[str, Mapping[str, float]]) -> bool:
-        return all(abs(v["z"]) < Z for v in part.values())
-
-    return {
-        "V1": {"missing": lost, "passed": not any(lost.values())},
-        "V2": v2 | {"passed": all(abs(w["z"]) < Z and small(w["against_T"]) for w in v2.values())},
-        "V3": v3 | {f"passed {m}": all(small(v3[w][m]) for w in v3) for m in ("P1", "P2")},
-        "V5": {
-            "failed": failed,
-            "fits": len(fits),
-            "agree": agree,
-            "begun_twice": len(twice),
-            "passed": failed <= FAILED * len(fits) and agree >= AGREE * len(twice),
-        },
-    }
-
-
-def outcome(worlds: Mapping[str, Mapping[str, Any]]) -> dict[str, str]:
-    """The plan's table, for each reading."""
-
-    def is_sounder(mine: str, rival: str) -> bool:
-        return all(worlds[w]["sounder"][mine][rival]["verdict"] == "sounder" for w in "AP")
-
-    out = {}
-    for mine in ("P1", "P2"):
-        no_loss = all(
-            worlds[w]["gain"]["curve"][mine]["E1"]["interval_95"][0] > -RELEVANT for w in "AP"
-        )
-        if is_sounder(mine, "E1") and no_loss:
-            out[mine] = "could replace E1"
-        elif is_sounder(mine, "E1 low") or is_sounder(mine, "E1 high"):
-            out[mine] = "could stand beside E1"
-        else:
-            out[mine] = "dropped in favour of E1"
-    return out
-
-
-def combine(work: Path) -> dict[str, Any]:
-    """The evidence: verdicts, and each catalogue's own numbers so that they can be recounted."""
-    units = {
-        w: [read(p) for i in range(CATALOGUES) if (p := work / f"{w}-{i:03d}.json").exists()]
-        for w in FITS
-    }
-    worlds = {w: of_world(us, w) for w, us in units.items()}
-    hours = sum(u["processor_seconds"] for us in units.values() for u in us) / 3600.0
-    keep: Callable[[Mapping[str, Any]], dict[str, Any]] = lambda f: {  # noqa: E731
-        k: f[k] for k in ("x", "score", "failure", "on_the_box", "error") if k in f
-    }
-    return {
-        "label": "SYNTHETIC",
-        "what": "ADR-0107: a positive fit, by this project's own reading, against E0 and E1",
-        "code": code(),
-        "processor_hours": round(hours, 2),
-        "marks": marks(units),
-        "outcome": outcome(worlds),
-        "worlds": worlds,
-        "catalogues": {
-            w: [
-                {k: u[k] for k in ("missing", "later", "at_the_truth") if k in u}
-                | {"fits": {n: keep(f) for n, f in u["fits"].items()}}
-                for u in us
-            ]
-            for w, us in units.items()
-        },
-    }
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    verbs = parser.add_subparsers(dest="verb", required=True)
-    running, combining = verbs.add_parser("run"), verbs.add_parser("combine")
-    for verb in (running, combining):
-        verb.add_argument("--work", type=Path, required=True)
+    running = parser.add_subparsers(dest="verb", required=True).add_parser("run")
+    running.add_argument("--work", type=Path, required=True)
     running.add_argument("--at-most", type=int)
-    combining.add_argument("--out", type=Path, required=True)
     given = parser.parse_args(argv)
-    if given.verb == "run":
-        return run(queue(), given.work, given.at_most)
-    text = json.dumps(combine(given.work), indent=1, allow_nan=False) + "\n"
-    given.out.write_text(text, encoding="utf-8")
-    return 0
+    return run(queue(), given.work, given.at_most)
 
 
 if __name__ == "__main__":

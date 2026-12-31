@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import itertools
 import json
 import math
 from pathlib import Path
@@ -10,8 +11,10 @@ from typing import Any
 
 import numpy as np
 import pytest
+from scipy.integrate import quad
 
 from rupture.pipelines import etas_positive as check
+from rupture.pipelines import recorded_event_fit
 from rupture.scoring.recorded_event.gradient import to_unconstrained
 
 
@@ -40,32 +43,143 @@ def test_the_other_worlds_change_only_what_is_recorded() -> None:
     assert np.array_equal(everywhere, a.recorded)
 
 
-@pytest.mark.parametrize("name", ["N", "E1 low", "PW", "P1", "P2", "T"])
-def test_a_fit_is_given_nothing_from_the_split_on(name: str) -> None:
+@pytest.mark.parametrize("name", [*check.MAIN, *check.DESCRIBED])
+def test_a_fit_gives_the_same_bits_whatever_comes_after_the_split(
+    name: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(check, "MAX_EVALUATIONS", 3)
+    monkeypatch.setattr(recorded_event_fit, "MAX_EVALUATIONS", 3)
     cat = check.draw("A", 902)
     after = cat.days >= check.SPLIT
     changed = dataclasses.replace(
         cat,
-        bin_index=np.where(after, 0, cat.bin_index),
+        bin_index=np.where(after, 30, cat.bin_index),
         lon=np.where(after, 1.0, cat.lon),
         recorded=cat.recorded | after,
     )
+    a, b = (check.fit(name, c) for c in (cat, changed))
+    assert a["x"] == b["x"]
+    assert a["score"] == b["score"]
+    assert a["x"] != a["start"]
+    moved = dataclasses.replace(cat, lon=np.where(after, cat.lon, 2.0))
+    assert check.fit(name, moved)["score"] != a["score"]
 
-    def bits(c: Any) -> bytes:
-        seen = check.Seen(c, (check.START, check.SPLIT), every=name == "T")
-        if name.startswith("P") and name != "PW":
-            d, flat = seen.design(name), seen.flat().catalogue
-            arrays = (d.count, d.edges, d.charged, flat.days, flat.lon)
-        else:
-            scored = {"N": seen.flat, "PW": seen.above_the_last}.get(
-                name, lambda: seen.under(check.CURVE[name])
-            )()
-            rows = scored.catalogue
-            arrays = (rows.days, rows.lon, rows.bin_index, rows.level)
-            arrays += (scored.steps.edges, scored.steps.level)
-        return b"".join(a.tobytes() for a in arrays)
 
-    assert bits(cat) == bits(changed)
+def test_each_fit_climbs_its_own_score() -> None:
+    """The height a fit starts from, for each name, against the score declared for it."""
+    cat = check.draw("A", 901)
+    x = to_unconstrained(cat.setup.parameters)
+    at = check.Seen(cat, (check.START, check.SPLIT))
+    whole = check.Seen(cat, (check.START, check.SPLIT), every=True)
+    assert (check.LOW, check.RIGHT, check.HIGH) == (2.3, 2.0, 1.7)
+    want = {
+        "P1": (at.flat(), at.design("P1")),
+        "P2": (at.flat(), at.design("P2")),
+        "P1w": (at.under(2.0), at.design("P1")),
+        "P1w low": (at.under(2.3), at.design("P1")),
+        "P1 true": (whole.flat(), at.design("P1")),
+    }
+    began: list[float] = []
+
+    def spy(model: Any, x0: Any, rows: Any, design: Any) -> dict[str, Any]:
+        began.append(check.score_positive(x0, model, rows, design).score)
+        return {}
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(check, "climb_positive", spy)
+        for name in want:
+            check.fit(name, cat, after=x)
+    heights = []
+    for name, (rows, design) in want.items():
+        heights.append(check.score_positive(x, check.base_of(name), rows, design).score)
+    assert began == heights
+    assert len(set(heights)) == len(heights)
+
+
+@pytest.mark.parametrize("name", ["P1", "E1 low", "E1 high", "P1w low", "PW"])
+def test_the_later_span_is_scored_as_a_direct_sum(name: str) -> None:
+    """The rates at the targets, summed pair by pair with this test's own weights and kernel."""
+    cat = check.draw("P", 903)
+    p, law = cat.setup.parameters, cat.setup.law
+    one = {"failure": None, "x": to_unconstrained(p).tolist()}
+    here = check.later("P", {name: one}, cat)["curve"]
+
+    r = cat.recorded
+    days, bins = cat.days[r], cat.bin_index[r]
+    lon, lat = np.radians(cat.lon[r]), np.radians(cat.lat[r])
+
+    def level(offset: float) -> np.ndarray:
+        out = np.zeros(days.size, dtype=int)
+        for i in range(1, days.size):
+            age = days[i] - days[:i]
+            curve = np.minimum(bins[:i] * 0.1, bins[:i] * 0.1 - offset - 0.75 * np.log10(age))
+            out[i] = max(0, math.ceil(curve.max() / 0.1 - 1e-9))
+        return out
+
+    last = np.concatenate(([-1], bins[:-1]))
+    levels = {"P1": 0 * bins, "PW": last + 1, "E1 low": level(2.3), "P1w low": level(2.3)}
+    lowest = levels[name] if name in levels else level(1.7)
+    share = law.probabilities() * np.exp(p.alpha * 0.1 * np.arange(law.top_level + 1))
+    weight = np.array(
+        [
+            share.sum() / share[v:].sum() if k >= v else 0.0
+            for k, v in zip(bins, lowest, strict=True)
+        ]
+    )
+    targets = np.flatnonzero((bins >= level(2.0)) & (days >= check.SPLIT))
+    height = (bins + 0.5) * 0.1
+    total = 0.0
+    for i in targets:
+        age = days[i] - days[:i]
+        half = np.sin((lat[i] - lat[:i]) / 2) ** 2
+        half += np.cos(lat[i]) * np.cos(lat[:i]) * np.sin((lon[i] - lon[:i]) / 2) ** 2
+        away = 2.0 * float(cat.setup.geometry.earth_radius_km or 0.0) * np.arcsin(np.sqrt(half))
+        rate = weight[:i] * p.k0 * np.exp(p.a * height[:i] - age / p.tau)
+        rate *= (age + p.c) ** (-1.0 - p.omega)
+        rate *= (away**2 + p.d * np.exp(p.gamma * height[:i])) ** (-1.0 - p.rho)
+        total += math.log(p.mu + rate.sum())
+    assert here["n"] == targets.size
+    assert here[name]["score"] + here[name]["expected"] == pytest.approx(total, rel=1e-8)
+
+
+def test_the_numbers_read_off_a_fit() -> None:
+    cat = check.draw("B", 901)
+    p, law = cat.setup.parameters, cat.setup.law
+    got = check.readable(to_unconstrained(p), law)
+
+    def h(u: float) -> float:
+        return math.exp(-u / p.tau) * (u + p.c) ** (-1.0 - p.omega)
+
+    cuts = [0.0, 0.01, 1.0, 10.0, 100.0]
+    time = sum(quad(h, a, b)[0] for a, b in itertools.pairwise(cuts))
+    k = (np.arange(law.top_level + 1) + 0.5) * law.delta_m
+    space = math.pi / p.rho * p.d**-p.rho * np.exp((p.a - p.rho * p.gamma) * k)
+    n = p.k0 * time * float(np.sum(law.probabilities() * space))
+    assert got["ln_n100"] == pytest.approx(math.log(n), rel=1e-6)
+    assert got["alpha"] == pytest.approx(0.9 * math.log(10.0))
+    a = check.setup_of("A")
+    first, second = (
+        math.exp(check.log_kappa0(q)) * check.mean_productivity(q.alpha, law)
+        for q in (a.parameters, p)
+    )
+    assert first == pytest.approx(second)
+
+
+def test_at_the_truth_every_event_is_a_source() -> None:
+    cat = check.draw("A", 901)
+    whole = check.at_the_truth(cat)["P1"]
+    fewer = check.at_the_truth(
+        dataclasses.replace(
+            cat,
+            **{
+                k: getattr(cat, k)[cat.recorded]
+                for k in ("days", "lon", "lat", "bin_index", "recorded", "level", "raw_curve")
+            },
+        )
+    )["P1"]
+    assert whole["observed"] == fewer["observed"]
+    assert whole["expected"] > fewer["expected"]
+    assert whole["effective_targets"] == pytest.approx(whole["observed"])
 
 
 def test_the_two_routes_to_the_next_event_agree() -> None:
@@ -85,48 +199,14 @@ def test_the_two_routes_to_the_next_event_agree() -> None:
     assert at.score == pytest.approx(check.gross(table)["score"], rel=1e-9)
 
 
-def _units(errors: dict[str, list[float]], scores: dict[str, float]) -> list[dict[str, Any]]:
-    many = len(next(iter(errors.values())))
-    return [
-        {
-            "fits": {
-                n: {"failure": None, "error": dict.fromkeys(check.JUDGED, e[i])}
-                for n, e in errors.items()
-            },
-            "later": {"curve": {"n": 100} | {n: {"score": s} for n, s in scores.items()}},
-        }
-        for i in range(many)
-    ]
-
-
-def test_the_verdicts_are_the_plans() -> None:
-    small, large = [0.01, -0.02, 0.015, -0.01] * 5, [0.31, 0.28, 0.33, 0.29] * 5
-    units = _units({"P1": small, "E1": large}, {"P1": 5.0, "E1": 1.0})
-    assert check.sounder(units, "P1", "E1")["verdict"] == "sounder"
-    assert check.sounder(units, "E1", "P1")["verdict"] == "less sound"
-    assert check.sounder(units, "E1", "E1")["verdict"] == "mixed or open"
-    assert check.bias(np.array(small))["verdict"] == "recovered"
-    assert check.bias(np.array(large))["verdict"] == "biased"
-    assert check.bias(np.array([-0.5, 0.6] * 10))["verdict"] == "open"
-    won = check.gain(units, "P1", "E1")
-    assert won["nats_per_event"] == pytest.approx(0.04)
-    assert (won["verdict"], won["matters"]) == ("better", "yes")
-
-
-def test_a_failed_fit_is_left_out_and_not_counted_as_right() -> None:
-    units = _units({"P1": [0.2, 0.2, 0.2]}, {"P1": 1.0})
-    units[0]["fits"]["P1"] = {"failure": "refused: x"}
-    e = check.errors(units, "P1", "alpha")
-    assert math.isnan(e[0])
-    assert check.bias(e)["catalogues"] == 2
-
-
 def test_the_queue_is_the_declared_one() -> None:
     q = check.queue()
-    assert len(q) == 4 * 40 + 24
-    assert q[:3] == [("A", 0), ("P", 0), ("A", 1)]
-    assert q[80:82] == [("A0", 0), ("P0", 0)]
-    assert q[-1] == ("S", 23)
+    assert len(q) == 3 * 30 + 2 * 12 + 16
+    assert q[:7] == [("A", 0), ("P", 0), ("B", 0), ("A0", 0), ("B0", 0), ("S", 0), ("A", 1)]
+    assert q[-1] == ("B", 29)
+    assert check.names_for("A", 12) == check.MAIN
+    assert check.names_for("A", 11) == check.MAIN + check.DESCRIBED
+    assert check.names_for("A0", 0) == ("N", "P1", "P2")
 
 
 def test_the_run_stops_at_its_ceiling_and_refuses_other_code(tmp_path: Path) -> None:

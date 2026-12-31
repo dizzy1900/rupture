@@ -7,7 +7,8 @@
 with the counts and charges of a :class:`~rupture.domain.positive_events.PositiveDesign`. The engine
 of ADR-0088 and ADR-0091 is used as it stands: it is given a level of zero everywhere and one window
 per gap, and what it returns per target and per window is weighted here. No completeness curve
-enters. The magnitudes' term is left out; no parameter of the rate moves it.
+enters, unless a model's *sources* need one. The magnitudes' term is left out: no parameter of the
+rate moves it.
 
 For :func:`~rupture.domain.positive_events.next_event` this is a recorded-event log score whose
 level is the last recorded bin plus one. For the other design it is a sum of such scores.
@@ -56,13 +57,16 @@ def positive_score(  # noqa: PLR0917 - x, then what the score is taken of
     geometry: RegionGeometry,
     design: PositiveDesign,
     *,
+    sources_by: LevelSteps | None = None,
     options: EngineOptions | None = None,
 ) -> PositiveScore:
     """``model``'s score at ``x``. ``design.count`` has one entry per **recorded** row.
 
-    A model that takes a row's level for its sources is refused: there is no level here."""
-    if model.sources is SourceRule.IN_DOMAIN:
-        msg = f"{model.name} chooses its sources by a level, and a positive score has none"
+    A model that chooses and weights its *sources* by a level needs that level, ``sources_by``, and
+    the catalogue's rows must carry it. It moves neither the targets nor the charge; a row that
+    counts and lies below it is refused. Without it the rows' levels are ignored."""
+    if model.sources is SourceRule.IN_DOMAIN and sources_by is None:
+        msg = f"{model.name} chooses its sources by a level, and none was given"
         raise ValueError(msg)
     recorded = np.flatnonzero(catalogue.recorded_rows())
     if design.count.shape != recorded.shape:
@@ -71,13 +75,19 @@ def positive_score(  # noqa: PLR0917 - x, then what the score is taken of
     count = np.zeros(len(catalogue), dtype=np.int64)
     count[recorded] = design.count
     lo, hi = float(design.edges[0]), float(design.edges[-1])
+    rows, steps = catalogue, sources_by
     begin = min(0.0, lo, float(catalogue.days[0]) - 1.0 if len(catalogue) else lo)
-    steps = LevelSteps(edges=np.array([begin, hi]), level=np.zeros(1, dtype=np.int64))
+    if steps is None:
+        rows = flat(catalogue)
+        steps = LevelSteps(edges=np.array([begin, hi]), level=np.zeros(1, dtype=np.int64))
     gaps = list(zip(design.edges[:-1].tolist(), design.edges[1:].tolist(), strict=True))
     at_x = model_at(model, x)
     table, slopes = score_with_slopes(
-        at_x, flat(catalogue), law, steps, geometry, gaps, options=options, in_sample=True
+        at_x, rows, law, steps, geometry, gaps, options=options, in_sample=True
     )
+    if int(count[table.target_row].sum()) != int(count.sum()):
+        msg = "a row that counts lies below the level given for the sources"
+        raise ValueError(msg)
     n = count[table.target_row].astype(np.float64)
     spent = design.charged * table.exposure_by_level.sum(axis=1)
     in_rate = (n[:, None] * slopes.log_rate).sum(axis=0)

@@ -6,6 +6,7 @@ written out here, time and space are integrated by scipy.
 
 from __future__ import annotations
 
+import dataclasses
 import itertools
 import math
 
@@ -19,10 +20,10 @@ from rupture.domain.positive_events import (
     next_event,
     next_larger_event,
 )
-from rupture.domain.recorded_events import BinnedMagnitudeLaw
+from rupture.domain.recorded_events import BinnedMagnitudeLaw, LevelSteps
 from rupture.scoring.positive_events import positive_score
 from rupture.scoring.recorded_event.geometry import RegionGeometry
-from rupture.scoring.recorded_event.gradient import ETA, to_unconstrained
+from rupture.scoring.recorded_event.gradient import ETA, from_unconstrained, to_unconstrained
 from rupture.scoring.recorded_event.kernels import EtasParameters
 from rupture.scoring.recorded_event.model import (
     all_source_intensity,
@@ -139,9 +140,14 @@ def test_beta_comes_back_under_any_threshold_that_only_falls() -> None:
 
 
 # --------------------------------------------------------------------------- the score
-def _slow_score(p: EtasParameters, rows: tuple[np.ndarray, ...], larger: bool) -> float:
-    """Every sum a loop, every integral a quadrature, on the plane."""
+def _slow_score(
+    p: EtasParameters, rows: tuple[np.ndarray, ...], larger: bool, seen: np.ndarray | None = None
+) -> float:
+    """Every sum a loop, every integral a quadrature, on the plane. Rows not ``seen`` are sources
+    and nothing else."""
     days, x, y, bins = rows
+    seen = np.ones(days.size, dtype=bool) if seen is None else seen
+    r_days, r_bins = days[seen], bins[seen]
 
     def h(u: float) -> float:
         return math.exp(-u / p.tau) * (u + p.c) ** (-1 - p.omega)
@@ -161,9 +167,9 @@ def _slow_score(p: EtasParameters, rows: tuple[np.ndarray, ...], larger: bool) -
     masses = [in_square(j) for j in range(days.size)]
     total = 0.0
     for i, t in enumerate(days):
-        if not WINDOW[0] <= t < WINDOW[1]:
+        if not WINDOW[0] <= t < WINDOW[1] or not seen[i]:
             continue
-        opened, _ = _reference(days, bins, larger, float(t))
+        opened, _ = _reference(r_days, r_bins, larger, float(t))
         many = sum(b < bins[i] for b in opened)
         rate = p.mu + sum(
             strength(bins[j])
@@ -174,7 +180,7 @@ def _slow_score(p: EtasParameters, rows: tuple[np.ndarray, ...], larger: bool) -
         total += many * math.log(rate)
     edges = sorted({*WINDOW, *(float(t) for t in days if WINDOW[0] < t < WINDOW[1])})
     for a, b in itertools.pairwise(edges):
-        charge = _reference(days, bins, larger, 0.5 * (a + b))[1]
+        charge = _reference(r_days, r_bins, larger, 0.5 * (a + b))[1]
         spent = p.mu * SIDE * SIDE * (b - a)
         for j in range(days.size):
             if days[j] <= a:
@@ -189,24 +195,36 @@ def _catalogue(rows: tuple[np.ndarray, ...]) -> RecordedCatalogue:
     return RecordedCatalogue(days, x, y, bins, level, dataset="SYNTHETIC-test")
 
 
-@pytest.mark.parametrize("larger", [False, True])
-def test_score_and_slopes_agree_with_the_slow_reference(larger: bool) -> None:
-    rows = _rows(14)
-    design = (next_larger_event if larger else next_event)(rows[0], rows[3], LAW, WINDOW)
-    x = to_unconstrained(PARAMETERS)
+def test_score_and_slopes_agree_with_the_slow_reference() -> None:
+    """Mark V4: the slopes are differences of the reference, not of the code's own score."""
+    rows, x = _rows(8), to_unconstrained(PARAMETERS)
+    design = next_larger_event(rows[0], rows[3], LAW, WINDOW)
+    assert design.count.max() > 1
     got = positive_score(x, plain_etas(PARAMETERS), _catalogue(rows), LAW, SQUARE, design)
-    assert got.score == pytest.approx(_slow_score(PARAMETERS, rows, larger), rel=1e-6)
 
-    def fast(at: np.ndarray) -> float:
-        return positive_score(
-            at, plain_etas(PARAMETERS), _catalogue(rows), LAW, SQUARE, design
-        ).score
+    def slow(at: np.ndarray) -> float:
+        return _slow_score(from_unconstrained(at)[0], rows, True)
 
+    assert got.score == pytest.approx(slow(x), rel=1e-6)
+    largest = np.abs(got.slopes[:ETA]).max()
     for k in range(ETA):
         step = np.zeros(x.size)
-        step[k] = 1e-4
-        slope = (fast(x + step) - fast(x - step)) / 2e-4
-        assert got.slopes[k] == pytest.approx(slope, rel=1e-5, abs=1e-6)
+        step[k] = 1e-3
+        near, far = ((slow(x + s * step) - slow(x - s * step)) / (2e-3 * s) for s in (1, 2))
+        assert got.slopes[k] == pytest.approx((4 * near - far) / 3, rel=1e-6, abs=1e-6 * largest)
+
+
+@pytest.mark.parametrize("larger", [False, True])
+def test_missed_events_are_sources_and_never_targets(larger: bool) -> None:
+    rows, x = _rows(14), to_unconstrained(PARAMETERS)
+    seen = np.arange(14) % 4 != 1
+    make = next_larger_event if larger else next_event
+    design = make(rows[0][seen], rows[3][seen], LAW, WINDOW)
+    whole = dataclasses.replace(_catalogue(rows), recorded=seen)
+    got = positive_score(x, all_source_intensity(PARAMETERS), whole, LAW, SQUARE, design)
+    assert got.score == pytest.approx(_slow_score(PARAMETERS, rows, larger, seen), rel=1e-6)
+    seen_only = _slow_score(PARAMETERS, tuple(c[seen] for c in rows), larger)
+    assert abs(got.score - seen_only) > 1e-3
 
 
 def test_a_level_is_never_used() -> None:
@@ -222,7 +240,12 @@ def test_a_level_is_never_used() -> None:
         positive_score(x, plain, levelled, *given).score
         == positive_score(x, plain, catalogue, *given).score
     )
+    weighted, two = recorded_event_etas_i(PARAMETERS), np.full(14, 9)
     with pytest.raises(ValueError, match="by a level"):
-        positive_score(x, recorded_event_etas_i(PARAMETERS), catalogue, *given)
+        positive_score(x, weighted, catalogue, *given)
+    raised = dataclasses.replace(catalogue, level=two)
+    steps = LevelSteps(np.array([-1.0, 9.6]), np.array([9]))
+    with pytest.raises(ValueError, match="below the level"):
+        positive_score(x, weighted, raised, *given, sources_by=steps)
     with pytest.raises(ValueError, match="one count per recorded row"):
         positive_score(x, all_source_intensity(PARAMETERS), _catalogue(_rows(9)), *given)

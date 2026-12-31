@@ -77,3 +77,49 @@ If V1, V2 or V4 fails there is no verdict on P1 until the cause is found. If V3 
 ## What this cannot show
 
 Our reading only; two parameter sets; an even background; one detection law, sharp, with the right decay; the true `β` given to every fit; no location error; about 900 targets. In S detection depends on distance in one simple way. Nothing here says which is better on real earthquakes.
+
+## Amendment 1, 2026-12-31, before any counted catalogue was drawn
+
+Two independent reviewers tried to break the plan and the code. The arithmetic held. The plan did not, in five places. They fitted some catalogues numbered 950 and up, outside the counted ones, and reported about 20 errors of `α` on them:
+E1 0.00 to +0.11, P1 +0.20 to +0.33 in A and P, −0.10 to +0.25 at `α` = 0.9 `β`. **So the direction of P1's bias was known, roughly, when this amendment was written.** Where this section and the text above differ, this section holds.
+
+| Fault | Change |
+|---|---|
+| E1 with the right curve is given the very curve that made the gaps. No real user has it, and the first row of the table was close to impossible to pass | It stays in the table, named for what it is. The practical row compares with E1 under the curve that is too low |
+| P1 differs from E1 in its targets *and* in its sources, and a loss could be blamed on the wrong one | P1 and P2 are also judged against **E0, which has the same sources**. New fits **P1w** and **P1w low**: P1's targets with E1's weighted sources, by the right curve and by the one that is too low. They need a curve, but only for the sources |
+| A and P both have `α`/`β` near 0.4. The authors report `α` close to b | New world **B**: A with `α` = 0.9 `β` and the same branching ratio, 0.571. It uses seed number 7. B0 replaces P0 |
+| Root mean square error at 900 targets charges P1 for a spread that shrinks with size. The first real fit has 23,170 | Mark Q compares the **size of the mean error**. Root mean square errors are reported and decide nothing |
+| V2 and V3 compared fits with very different numbers of targets, whose finite-sample bias differs | They now test the slope of the score at the true parameters, whose mean is zero at any size |
+
+**Fits.** A, P, B, catalogues 0 to 29: N, E0, E1, E1 low, E1 high, P1, P2, P1w, P1w low. PW and P1 true on 0 to 11 only, described. T is dropped. A0 and B0, 0 to 11: N, P1, P2. S, 0 to 15: E1, P1, P2.
+E1 low, E1 high and both P1w start from E1's best fit; the others from `g`. A second start, `p`, for N, E0, E1, P1, P2 on catalogues 0 to 4 of A, P and B.
+Order: by index, all worlds in turn, so that the ceiling, still 4 processor hours, cuts all worlds alike. Expected 3.5.
+
+**Is the construction right?**
+
+| Mark | Passes if |
+|---|---|
+| V1 | As before, in A, P and B. **It is a check of the code**: the simulator caps each curve at its own event's magnitude, so it must hold there. It says nothing about real networks |
+| V2 | In A, P and B, every event a source, at the true parameters: P1's expected over observed count within 3 standard errors of 1, and all nine slopes, of P1's and of P2's score, within 4 standard errors of 0 |
+| V3 | The same for the slopes in A0 and B0 with the recorded rows as sources, which are then all events |
+| V4 | As before. The slopes are held against differences of the slow reference |
+| V5 | As before; first and second starts both count as fits |
+
+V1, V2 or V4 failed: **no verdict**. With 78 slopes, a limit of 4 lets a correct code fail in about 3 % of cases if 30 catalogues behave like a t distribution, and more often where only 12 are used.
+
+**Q, against X:** the difference in |mean error|, with its interval over catalogues, for `ln μ`, `α`, `ln n100`. *Less biased* if at least two are better and none worse; *more biased* the other way round; else *mixed or open*.
+
+| Outcome, for P1 and for P2 | Rule |
+|---|---|
+| Could **replace** E1 | All three parameters *recovered* in A, P and B; not *more biased* than E1 with the right curve in any; no forecast loss beyond 0.02 against it |
+| Could **stand beside** E1 | Not that, but *less biased* than **E1 low** in at least two of A, P and B, and *more biased* in none. E1 high is reported beside it and decides nothing |
+| **Dropped** | Neither |
+
+| Side question | Rule |
+|---|---|
+| Does choosing positive targets help, sources being equal? | P1 against E0 (right curve) and N, by Q |
+| Do positive targets carry E1 through a wrong curve? | P1w low against E1 low, by Q. *Less biased* in at least two worlds and *more biased* in none: worth a check of its own |
+| Does detection that differs from place to place harm it? | On the same catalogues, the change of each error from A to S, paired. Beyond 3 standard errors: harmed. The share of missing events above the last one is described: the reviewers saw 1.6 % on 8 other catalogues |
+
+**Also to be said with any result:** E1 is this project's recorded-event form of ETAS-I (ADR-0078), not the published method. N ignores incompleteness altogether; common practice raises the magnitude cut instead.
+P2 counts some events many times, so its effective number of targets is smaller than P1's; it is reported.
