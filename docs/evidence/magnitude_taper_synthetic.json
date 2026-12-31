@@ -1,0 +1,2336 @@
+{
+ "adr": "0100",
+ "synthetic": true,
+ "plan": "experiments/_drafts/magnitude-taper-synthetic-plan.md",
+ "seeds": {
+  "simulations": 2027010101,
+  "draws": 2027010102,
+  "controls": [
+   2027010201,
+   2027010202,
+   2027010203,
+   2027010204,
+   2027010205,
+   2027010206,
+   2027010207,
+   2027010208,
+   2027010209,
+   2027010210,
+   2027010211,
+   2027010212,
+   2027010213,
+   2027010214,
+   2027010215,
+   2027010216,
+   2027010217,
+   2027010218,
+   2027010219,
+   2027010220
+  ]
+ },
+ "marks": {
+  "D1": true,
+  "D2": true,
+  "D3": true,
+  "D4": true,
+  "I1": true,
+  "I2": true,
+  "L1": true,
+  "L2": true,
+  "L3": true,
+  "N1": true,
+  "S1": true,
+  "S2": true,
+  "S3": true
+ },
+ "not_in_this_file": "U1 and U2 compare two versions of the code; ADR-0100 reports them",
+ "S1": {
+  "turkiye": {
+   "catalogues": 300000,
+   "right": {
+    "smallest_p": 0.21310582096982789,
+    "below_limit": 0,
+    "rows": [
+     {
+      "what": "direct offspring",
+      "simulated": 18.297383333333332,
+      "calculated": 18.29218390108327,
+      "z": 0.6654253263972894
+     },
+     {
+      "what": "all other triggered events",
+      "simulated": 9.37336,
+      "calculated": 9.363086235146266,
+      "z": 0.465127206890637
+     },
+     {
+      "what": "block 1 of 5",
+      "simulated": 7.343806666666667,
+      "calculated": 7.338008200133974,
+      "z": 0.8252471620687742
+     },
+     {
+      "what": "block 2 of 5",
+      "simulated": 4.086713333333333,
+      "calculated": 4.083524945426391,
+      "z": 0.6154551532780841
+     },
+     {
+      "what": "block 3 of 5",
+      "simulated": 5.27156,
+      "calculated": 5.279358060035223,
+      "z": -1.102896350055223
+     },
+     {
+      "what": "block 4 of 5",
+      "simulated": 5.44412,
+      "calculated": 5.443056122400866,
+      "z": 0.1266634009634294
+     },
+     {
+      "what": "block 5 of 5",
+      "simulated": 5.524543333333333,
+      "calculated": 5.511322808233068,
+      "z": 1.2450705428294315
+     },
+     {
+      "what": "all triggered events",
+      "simulated": 27.670743333333334,
+      "calculated": 27.655270136229536,
+      "z": 0.6263554284837268
+     }
+    ]
+   },
+   "passed": true,
+   "controls": {
+    "unbounded law": {
+     "smallest_p": 0.0,
+     "below_limit": 7,
+     "rows": [
+      {
+       "what": "direct offspring",
+       "simulated": 18.297383333333332,
+       "calculated": 18.29218390108327,
+       "z": 0.6654253263972894
+      },
+      {
+       "what": "all other triggered events",
+       "simulated": 9.37336,
+       "calculated": 11.89115959078939,
+       "z": -113.98908850328968
+      },
+      {
+       "what": "block 1 of 5",
+       "simulated": 7.343806666666667,
+       "calculated": 7.522740413805963,
+       "z": -25.466141124118572
+      },
+      {
+       "what": "block 2 of 5",
+       "simulated": 4.086713333333333,
+       "calculated": 4.269693864882128,
+       "z": -35.320768481801316
+      },
+      {
+       "what": "block 3 of 5",
+       "simulated": 5.27156,
+       "calculated": 5.666706789745495,
+       "z": -55.88645768022365
+      },
+      {
+       "what": "block 4 of 5",
+       "simulated": 5.44412,
+       "calculated": 6.131130691522294,
+       "z": -81.79428794936533
+      },
+      {
+       "what": "block 5 of 5",
+       "simulated": 5.524543333333333,
+       "calculated": 6.593071731916779,
+       "z": -100.63089197767805
+      },
+      {
+       "what": "all triggered events",
+       "simulated": 27.670743333333334,
+       "calculated": 30.183343491872655,
+       "z": -101.71012094997852
+      }
+     ]
+    }
+   },
+   "controls_rejected": true,
+   "simulation_seconds": 8.459965500980616,
+   "events": 8401435
+  },
+  "low": {
+   "catalogues": 300000,
+   "right": {
+    "smallest_p": 0.04143469628510743,
+    "below_limit": 0,
+    "rows": [
+     {
+      "what": "direct offspring",
+      "simulated": 18.297383333333332,
+      "calculated": 18.29218390108327,
+      "z": 0.6654253263972894
+     },
+     {
+      "what": "all other triggered events",
+      "simulated": 7.70833,
+      "calculated": 7.700065007718446,
+      "z": 0.6912157740046837
+     },
+     {
+      "what": "block 1 of 5",
+      "simulated": 5.344726666666666,
+      "calculated": 5.341194720780848,
+      "z": 0.6868251336422276
+     },
+     {
+      "what": "block 2 of 5",
+      "simulated": 5.07259,
+      "calculated": 5.072075316030554,
+      "z": 0.10135039698799027
+     },
+     {
+      "what": "block 3 of 5",
+      "simulated": 5.18245,
+      "calculated": 5.188436859997647,
+      "z": -1.086773443510046
+     },
+     {
+      "what": "block 4 of 5",
+      "simulated": 5.2088833333333335,
+      "calculated": 5.207567289272345,
+      "z": 0.21960211490692116
+     },
+     {
+      "what": "block 5 of 5",
+      "simulated": 5.197063333333333,
+      "calculated": 5.182974722720316,
+      "z": 2.0391536385608244
+     },
+     {
+      "what": "all triggered events",
+      "simulated": 26.005713333333333,
+      "calculated": 25.99224890880171,
+      "z": 0.8430967496349271
+     }
+    ]
+   },
+   "passed": true,
+   "controls": {
+    "unbounded law": {
+     "smallest_p": 0.0,
+     "below_limit": 7,
+     "rows": [
+      {
+       "what": "direct offspring",
+       "simulated": 18.297383333333332,
+       "calculated": 18.29218390108327,
+       "z": 0.6654253263972894
+      },
+      {
+       "what": "all other triggered events",
+       "simulated": 7.70833,
+       "calculated": 11.89115959078939,
+       "z": -349.81736154549196
+      },
+      {
+       "what": "block 1 of 5",
+       "simulated": 5.344726666666666,
+       "calculated": 5.642076028336843,
+       "z": -57.822804105684845
+      },
+      {
+       "what": "block 2 of 5",
+       "simulated": 5.07259,
+       "calculated": 5.481054277583667,
+       "z": -80.43385678604318
+      },
+      {
+       "what": "block 3 of 5",
+       "simulated": 5.18245,
+       "calculated": 5.912186636271221,
+       "z": -132.46650119890484
+      },
+      {
+       "what": "block 4 of 5",
+       "simulated": 5.2088833333333335,
+       "calculated": 6.363817801612458,
+       "z": -192.71851097633433
+      },
+      {
+       "what": "block 5 of 5",
+       "simulated": 5.197063333333333,
+       "calculated": 6.784208748068472,
+       "z": -229.71983797976438
+      },
+      {
+       "what": "all triggered events",
+       "simulated": 26.005713333333333,
+       "calculated": 30.183343491872655,
+       "z": -261.5890786545751
+      }
+     ]
+    },
+    "hard maximum at the largest corner": {
+     "smallest_p": 3.1650517140251002e-279,
+     "below_limit": 7,
+     "rows": [
+      {
+       "what": "direct offspring",
+       "simulated": 18.297383333333332,
+       "calculated": 18.29218390108327,
+       "z": 0.6654253263972894
+      },
+      {
+       "what": "all other triggered events",
+       "simulated": 7.70833,
+       "calculated": 8.135275776889847,
+       "z": -35.7062227740457
+      },
+      {
+       "what": "block 1 of 5",
+       "simulated": 5.344726666666666,
+       "calculated": 5.388500101073304,
+       "z": -8.512218450751465
+      },
+      {
+       "what": "block 2 of 5",
+       "simulated": 5.07259,
+       "calculated": 5.132006214982462,
+       "z": -11.700105955261101
+      },
+      {
+       "what": "block 3 of 5",
+       "simulated": 5.18245,
+       "calculated": 5.2813662349479245,
+       "z": -17.95591300208524
+      },
+      {
+       "what": "block 4 of 5",
+       "simulated": 5.2088833333333335,
+       "calculated": 5.322815745463537,
+       "z": -19.011368541447325
+      },
+      {
+       "what": "block 5 of 5",
+       "simulated": 5.197063333333333,
+       "calculated": 5.302771381505882,
+       "z": -15.299943832435384
+      },
+      {
+       "what": "all triggered events",
+       "simulated": 26.005713333333333,
+       "calculated": 26.427459677973115,
+       "z": -26.408330448961898
+      }
+     ]
+    }
+   },
+   "controls_rejected": true,
+   "simulation_seconds": 7.595897626131773,
+   "events": 7893246
+  },
+  "above": {
+   "catalogues": 300000,
+   "right": {
+    "smallest_p": 0.05053761214264312,
+    "below_limit": 0,
+    "rows": [
+     {
+      "what": "direct offspring",
+      "simulated": 57.67099666666667,
+      "calculated": 57.659067048733476,
+      "z": 0.8604083856893816
+     },
+     {
+      "what": "all other triggered events",
+      "simulated": 17.431116666666668,
+      "calculated": 17.43110772702099,
+      "z": 0.0005092338981242259
+     },
+     {
+      "what": "block 1 of 5",
+      "simulated": 19.66118,
+      "calculated": 19.642626951416126,
+      "z": 1.9553852806770982
+     },
+     {
+      "what": "block 2 of 5",
+      "simulated": 12.42634,
+      "calculated": 12.436977464952328,
+      "z": -1.4643036638065472
+     },
+     {
+      "what": "block 3 of 5",
+      "simulated": 14.344486666666667,
+      "calculated": 14.338596341330552,
+      "z": 0.7209449894179955
+     },
+     {
+      "what": "block 4 of 5",
+      "simulated": 13.75134,
+      "calculated": 13.7589574814528,
+      "z": -0.8845600123530508
+     },
+     {
+      "what": "block 5 of 5",
+      "simulated": 14.918766666666667,
+      "calculated": 14.913016536602656,
+      "z": 0.5359787562487134
+     },
+     {
+      "what": "all triggered events",
+      "simulated": 75.10211333333334,
+      "calculated": 75.09017477575446,
+      "z": 0.4808197618972792
+     }
+    ]
+   },
+   "passed": true,
+   "controls": {},
+   "controls_rejected": true,
+   "simulation_seconds": 17.714379999786615,
+   "events": 22639589
+  },
+  "nepal": {
+   "catalogues": 2000000,
+   "right": {
+    "smallest_p": 0.09122917901211477,
+    "below_limit": 0,
+    "rows": [
+     {
+      "what": "direct offspring",
+      "simulated": 13.3436235,
+      "calculated": 13.342579797346131,
+      "z": 0.40395013987029593
+     },
+     {
+      "what": "all other triggered events",
+      "simulated": 9.8002705,
+      "calculated": 9.794734216051907,
+      "z": 0.9545946621802652
+     },
+     {
+      "what": "block 1 of 5",
+      "simulated": 4.6623575,
+      "calculated": 4.663916198813124,
+      "z": -0.7570900221509351
+     },
+     {
+      "what": "block 2 of 5",
+      "simulated": 4.6074945,
+      "calculated": 4.6040531887301785,
+      "z": 1.688949129687156
+     },
+     {
+      "what": "block 3 of 5",
+      "simulated": 4.6184735,
+      "calculated": 4.616297223294247,
+      "z": 1.0694449305969413
+     },
+     {
+      "what": "block 4 of 5",
+      "simulated": 4.6273895,
+      "calculated": 4.627209921815647,
+      "z": 0.08253336454539065
+     },
+     {
+      "what": "block 5 of 5",
+      "simulated": 4.628179,
+      "calculated": 4.6258374807448375,
+      "z": 0.8432746397173803
+     },
+     {
+      "what": "all triggered events",
+      "simulated": 23.143894,
+      "calculated": 23.13731401339804,
+      "z": 0.9320359058153496
+     }
+    ]
+   },
+   "passed": true,
+   "controls": {
+    "unbounded law": {
+     "smallest_p": 1.200977993713003e-117,
+     "below_limit": 7,
+     "rows": [
+      {
+       "what": "direct offspring",
+       "simulated": 13.3436235,
+       "calculated": 13.342579797346131,
+       "z": 0.40395013987029593
+      },
+      {
+       "what": "all other triggered events",
+       "simulated": 9.8002705,
+       "calculated": 9.934002590466202,
+       "z": -23.058777497354026
+      },
+      {
+       "what": "block 1 of 5",
+       "simulated": 4.6623575,
+       "calculated": 4.675842539080978,
+       "z": -6.549943100336648
+      },
+      {
+       "what": "block 2 of 5",
+       "simulated": 4.6074945,
+       "calculated": 4.621695673756008,
+       "z": -6.969744430295023
+      },
+      {
+       "what": "block 3 of 5",
+       "simulated": 4.6184735,
+       "calculated": 4.637642289027491,
+       "z": -9.419741615090285
+      },
+      {
+       "what": "block 4 of 5",
+       "simulated": 4.6273895,
+       "calculated": 4.657172391756519,
+       "z": -13.688089516068075
+      },
+      {
+       "what": "block 5 of 5",
+       "simulated": 4.628179,
+       "calculated": 4.684229494191337,
+       "z": -20.186022468516658
+      },
+      {
+       "what": "all triggered events",
+       "simulated": 23.143894,
+       "calculated": 23.276582387812336,
+       "z": -18.79492303054533
+      }
+     ]
+    }
+   },
+   "controls_rejected": true,
+   "simulation_seconds": 40.94863345474005,
+   "events": 48011669
+  }
+ },
+ "L1": {
+  "passed": true,
+  "worst": {
+   "totals": 2.481137517662546e-11,
+   "cells": 3.249356339551923e-11
+  },
+  "strike slip": {
+   "relative_gaps": {
+    "branching_ratio": 1.3247847263642143e-11,
+    "horizon_branching_ratio": 1.3247847263642143e-11,
+    "mean_progeny": 1.506639257797815e-11,
+    "plane_total_history": 1.3500423001744366e-11,
+    "plane_total_background": 2.481137517662546e-11
+   },
+   "largest_cell_gap": 3.249356339551923e-11
+  },
+  "thrust": {
+   "relative_gaps": {
+    "branching_ratio": 0.0,
+    "horizon_branching_ratio": 0.0,
+    "mean_progeny": 0.0,
+    "plane_total_history": 0.0,
+    "plane_total_background": 0.0
+   },
+   "largest_cell_gap": 5.702105454474804e-12
+  }
+ },
+ "L2": {
+  "passed": true,
+  "gap_by_corner": {
+   "strike slip": {
+    "8": 0.13626685641618153,
+    "9": 0.0898263304814696,
+    "10": 0.057810531632055295,
+    "12": 0.02250971396991397,
+    "16": 0.0026231530190535812
+   },
+   "thrust": {
+    "8": 0.010259735919825652,
+    "9": 0.0032815609573130233,
+    "10": 0.0009886613937277744,
+    "12": 7.065308129705627e-05,
+    "16": 1.1349871731347605e-07
+   }
+  }
+ },
+ "L3": {
+  "passed": true,
+  "events": 611073,
+  "same_events_and_cells": true,
+  "largest_magnitude_gap": 3.552713678800501e-15
+ },
+ "I1": {
+  "passed": true,
+  "largest_relative_gap": 4.440892098500626e-16,
+  "adr_0080_table_reproduced": true,
+  "branching_ratios": [
+   {
+    "region": "turkiye-eaf",
+    "fit": "2022",
+    "unbounded": 1.0437607723208802,
+    "tapered": 0.8884292606232881
+   },
+   {
+    "region": "turkiye-eaf",
+    "fit": "2023",
+    "unbounded": 1.0164221601888102,
+    "tapered": 0.8772986304841518
+   },
+   {
+    "region": "turkiye-eaf",
+    "fit": "2024",
+    "unbounded": 0.8036651989778977,
+    "tapered": 0.7834804128435444
+   },
+   {
+    "region": "turkiye-eaf",
+    "fit": "2025",
+    "unbounded": 0.8110439180614103,
+    "tapered": 0.791271632079273
+   },
+   {
+    "region": "turkiye-eaf",
+    "fit": "2026",
+    "unbounded": 0.8077877891197744,
+    "tapered": 0.7884671654616214
+   },
+   {
+    "region": "nepal-himalaya",
+    "fit": "2022",
+    "unbounded": 0.6890817149519016,
+    "tapered": 0.6822789205016738
+   },
+   {
+    "region": "nepal-himalaya",
+    "fit": "2023",
+    "unbounded": 0.6905708329522237,
+    "tapered": 0.683671311842438
+   },
+   {
+    "region": "nepal-himalaya",
+    "fit": "2024",
+    "unbounded": 0.7042184880833269,
+    "tapered": 0.6966156901414158
+   },
+   {
+    "region": "nepal-himalaya",
+    "fit": "2025",
+    "unbounded": 0.700922016473431,
+    "tapered": 0.6936583825407516
+   },
+   {
+    "region": "nepal-himalaya",
+    "fit": "2026",
+    "unbounded": 0.7115839542704582,
+    "tapered": 0.7030854912723054
+   }
+  ]
+ },
+ "I2-turkiye": {
+  "passed": true,
+  "largest_cell_gap": 1.2004969816126199e-05,
+  "total": 0.7132267864557197
+ },
+ "I2-nepal": {
+  "passed": true,
+  "largest_cell_gap": 8.835022306419305e-06,
+  "total": 0.38346060430152795
+ },
+ "I2-low": {
+  "passed": true,
+  "largest_cell_gap": 1.060491263948915e-05,
+  "total": 0.5792378298389149
+ },
+ "I2-above": {
+  "passed": true,
+  "largest_cell_gap": 8.709302657061713e-06,
+  "total": 0.4804652497286599
+ },
+ "N1-turkiye": {
+  "passed": true,
+  "time_mesh": 1.2969668214161929e-06,
+  "total_under_refinement": 1.0653647996163238e-05,
+  "largest_cell_under_refinement": 6.444770639319548e-06,
+  "inversion": 5.354403310992909e-11,
+  "branching_ratio": 0.8856384644075994,
+  "seconds": 1.6435171673074365
+ },
+ "N1-nepal": {
+  "passed": true,
+  "time_mesh": 1.5081891366455888e-06,
+  "total_under_refinement": 1.1256867892962376e-05,
+  "largest_cell_under_refinement": 7.095133349295613e-06,
+  "inversion": 3.620317040180492e-11,
+  "branching_ratio": 0.673311936615673,
+  "seconds": 0.8917186670005322
+ },
+ "N1-low": {
+  "passed": true,
+  "time_mesh": 9.153976152686712e-07,
+  "total_under_refinement": 8.695850070158239e-06,
+  "largest_cell_under_refinement": 5.54237878603576e-06,
+  "inversion": 4.8811006069294545e-11,
+  "branching_ratio": 0.7724737158285193,
+  "seconds": 1.6000581244006753
+ },
+ "N1-above": {
+  "passed": true,
+  "time_mesh": 4.918988972123625e-07,
+  "total_under_refinement": 6.116416300995913e-06,
+  "largest_cell_under_refinement": 3.8587244625163945e-06,
+  "inversion": 5.3235790515951013e-11,
+  "branching_ratio": 0.6,
+  "seconds": 1.5538889579474926
+ },
+ "D1-turkiye": {
+  "passed": true,
+  "largest_gap": 2.6645352591003757e-15,
+  "uniforms": 2000,
+  "largest_possible_magnitude": 9.3950471319451
+ },
+ "D1-nepal": {
+  "passed": true,
+  "largest_gap": 2.6645352591003757e-15,
+  "uniforms": 2000,
+  "largest_possible_magnitude": 9.390411318503228
+ },
+ "D1-low": {
+  "passed": true,
+  "largest_gap": 6.217248937900877e-15,
+  "uniforms": 2000,
+  "largest_possible_magnitude": 8.456967435948135
+ },
+ "D1-above": {
+  "passed": true,
+  "largest_gap": 1.3322676295501878e-15,
+  "uniforms": 2000,
+  "largest_possible_magnitude": 7.484556672817453
+ },
+ "D2-turkiye": {
+  "passed": true,
+  "draws": 20000000,
+  "chi2": 40.269070097549566,
+  "dof": 45,
+  "p": 0.6723229615841653
+ },
+ "D2-nepal": {
+  "passed": true,
+  "draws": 20000000,
+  "chi2": 48.98864854808425,
+  "dof": 44,
+  "p": 0.2798040317642018
+ },
+ "D2-low": {
+  "passed": true,
+  "draws": 20000000,
+  "chi2": 38.046121946056175,
+  "dof": 37,
+  "p": 0.42156228352057235
+ },
+ "D2-above": {
+  "passed": true,
+  "draws": 20000000,
+  "chi2": 24.21559284216403,
+  "dof": 28,
+  "p": 0.6701062491178822
+ },
+ "D3-turkiye": {
+  "passed": true,
+  "controls": {
+   "corners 0.1 higher": {
+    "rejected": 20,
+    "of": 20,
+    "largest_p": 2.851653141471394e-16
+   },
+   "unbounded": {
+    "rejected": 20,
+    "of": 20,
+    "largest_p": 0.0
+   },
+   "largest corner alone": {
+    "rejected": 20,
+    "of": 20,
+    "largest_p": 1.2465380829815354e-229
+   }
+  }
+ },
+ "D3-nepal": {
+  "passed": true,
+  "controls": {
+   "corners 0.1 higher": {
+    "rejected": 20,
+    "of": 20,
+    "largest_p": 8.048544448007829e-05
+   },
+   "unbounded": {
+    "rejected": 20,
+    "of": 20,
+    "largest_p": 0.0
+   }
+  }
+ },
+ "D3-low": {
+  "passed": true,
+  "controls": {
+   "corners 0.1 higher": {
+    "rejected": 20,
+    "of": 20,
+    "largest_p": 0.0
+   },
+   "unbounded": {
+    "rejected": 20,
+    "of": 20,
+    "largest_p": 0.0
+   },
+   "largest corner alone": {
+    "rejected": 20,
+    "of": 20,
+    "largest_p": 0.0
+   }
+  }
+ },
+ "D3-above": {
+  "passed": true,
+  "controls": {
+   "corners 0.1 higher": {
+    "rejected": 20,
+    "of": 20,
+    "largest_p": 0.0
+   }
+  }
+ },
+ "D4": {
+  "passed": true,
+  "runs": {
+   "batches of 1,000": {
+    "events": 262974,
+    "same_bytes": true
+   },
+   "batches of 7": {
+    "events": 18477,
+    "same_bytes": true
+   },
+   "at most 1,000 live events": {
+    "events": 262974,
+    "same_bytes": true
+   },
+   "from catalogue 5,000": {
+    "events": 131277,
+    "same_bytes": true
+   },
+   "the same call twice": {
+    "events": 262974,
+    "same_bytes": true
+   }
+  }
+ },
+ "S3": {
+  "passed": true,
+  "checks": {
+   "total": true,
+   "groups": true,
+   "largest_cell": true,
+   "mean_square": true
+  },
+  "calculated_total": 10.240990879198584,
+  "simulated_total": 10.236417499999998,
+  "simulated_total_standard_error": 0.012302899328655236,
+  "total_t": -0.37173182324055615,
+  "group_t": {
+   "sparse cells": 1.0779922957988592,
+   "block 0": -1.0716952343551833,
+   "block 1": -0.8883685251964568,
+   "block 2": -1.0777571451573817,
+   "block 3": 1.6766187637981484,
+   "block 4": -0.05737421884859081
+  },
+  "t_limit": 4.332791341212676,
+  "dense_cells": 470,
+  "dense_cell_mean_square_t": 1.0585788974500967,
+  "dense_cell_largest_abs_t": 3.1376220264563646,
+  "largest_abs_t_limit": 6.278228420021469,
+  "median_relative_standard_error_of_a_dense_cell": 0.03534540878368557,
+  "catalogues": 400000,
+  "for_information_unbounded_law": {
+   "total": false,
+   "groups": false,
+   "largest_cell": false,
+   "mean_square": false
+  }
+ },
+ "timing": {
+  "machine": "macOS-27.2-arm64-arm-64bit",
+  "cores_shared": true,
+  "turkiye": {
+   "taper": {
+    "nanoseconds_a_draw": 33.73667737469077,
+    "microseconds_a_catalogue": 17.397016566246748,
+    "seconds_a_calculation": 0.11449475027620792
+   },
+   "hard maximum 8.5": {
+    "nanoseconds_a_draw": 7.456468651071191,
+    "microseconds_a_catalogue": 11.658479180186987,
+    "seconds_a_calculation": 0.15510374959558249
+   },
+   "unbounded": {
+    "nanoseconds_a_draw": 8.801927324384451,
+    "microseconds_a_catalogue": 17.587075009942055,
+    "seconds_a_calculation": 0.14694979134947062
+   }
+  },
+  "nepal": {
+   "taper": {
+    "nanoseconds_a_draw": 38.89289568178356,
+    "microseconds_a_catalogue": 12.509199976921082,
+    "seconds_a_calculation": 0.18688108399510384
+   },
+   "hard maximum 8.5": {
+    "nanoseconds_a_draw": 7.168114418163896,
+    "microseconds_a_catalogue": 9.264149982482195,
+    "seconds_a_calculation": 0.2144262921065092
+   },
+   "unbounded": {
+    "nanoseconds_a_draw": 5.998968845233321,
+    "microseconds_a_catalogue": 7.123624999076128,
+    "seconds_a_calculation": 0.18692850042134523
+   }
+  },
+  "seconds_to_build_the_table": 0.15124504175037146
+ },
+ "effect-turkiye-eaf-2022": {
+  "region": "turkiye-eaf",
+  "fit": "2022",
+  "synthetic_history": true,
+  "quiet, 1 days": {
+   "unbounded": {
+    "background": 0.009305905921801675,
+    "background_descendants": 0.0028027650671535705,
+    "direct_offspring_of_the_history": 2.078101355917938,
+    "later_generations_of_the_history": 0.67849474516292
+   },
+   "taper": {
+    "background": 0.009305905921801675,
+    "background_descendants": 0.0023220800317251497,
+    "direct_offspring_of_the_history": 2.078101355917938,
+    "later_generations_of_the_history": 0.5582301904817423
+   },
+   "percent": {
+    "later_generations_of_the_history": -17.72520060598256,
+    "background_with_descendants": -3.969758827098968,
+    "everything": -4.361073124684934
+   },
+   "cell_ratio_of_triggered": [
+    0.43927843147183737,
+    0.9927852454959588
+   ]
+  },
+  "quiet, 30 days": {
+   "unbounded": {
+    "background": 0.27917717765405026,
+    "background_descendants": 0.23958019800844327,
+    "direct_offspring_of_the_history": 15.243132342847522,
+    "later_generations_of_the_history": 15.313752547735104
+   },
+   "taper": {
+    "background": 0.27917717765405026,
+    "background_descendants": 0.18467956815322006,
+    "direct_offspring_of_the_history": 15.243132342847522,
+    "later_generations_of_the_history": 11.59718798880698
+   },
+   "percent": {
+    "later_generations_of_the_history": -24.26945679932515,
+    "background_with_descendants": -10.583103475899646,
+    "everything": -12.13640302739607
+   },
+   "cell_ratio_of_triggered": [
+    0.39386367044704734,
+    0.9727959462069632
+   ]
+  },
+  "quiet, 365 days": {
+   "unbounded": {
+    "background": 3.3966556614576113,
+    "background_descendants": 6.819320376981269,
+    "direct_offspring_of_the_history": 38.40052989906238,
+    "later_generations_of_the_history": 97.8271384789607
+   },
+   "taper": {
+    "background": 3.3966556614576113,
+    "background_descendants": 4.6087752396635775,
+    "direct_offspring_of_the_history": 38.40052989906238,
+    "later_generations_of_the_history": 63.229996957022834
+   },
+   "percent": {
+    "later_generations_of_the_history": -35.3655867480766,
+    "background_with_descendants": -21.63811983309515,
+    "everything": -25.13436947429447
+   },
+   "cell_ratio_of_triggered": [
+    0.39528418621270606,
+    0.9277612046858326
+   ]
+  },
+  "sequence, 1 days": {
+   "unbounded": {
+    "background": 0.009305905921801675,
+    "background_descendants": 0.0028027650671535705,
+    "direct_offspring_of_the_history": 6.491666877164476,
+    "later_generations_of_the_history": 2.183717942232794
+   },
+   "taper": {
+    "background": 0.009305905921801675,
+    "background_descendants": 0.0023220800317251497,
+    "direct_offspring_of_the_history": 6.491666877164476,
+    "later_generations_of_the_history": 1.789394057792325
+   },
+   "percent": {
+    "later_generations_of_the_history": -18.05745498602641,
+    "background_with_descendants": -3.969758827098968,
+    "everything": -4.5445164351811895
+   },
+   "cell_ratio_of_triggered": [
+    0.482817635480128,
+    0.9937362615039298
+   ]
+  },
+  "sequence, 30 days": {
+   "unbounded": {
+    "background": 0.27917717765405026,
+    "background_descendants": 0.23958019800844327,
+    "direct_offspring_of_the_history": 31.677983375981153,
+    "later_generations_of_the_history": 33.17811960501185
+   },
+   "taper": {
+    "background": 0.27917717765405026,
+    "background_descendants": 0.18467956815322006,
+    "direct_offspring_of_the_history": 31.677983375981153,
+    "later_generations_of_the_history": 24.938516956897317
+   },
+   "percent": {
+    "later_generations_of_the_history": -24.834447359306854,
+    "background_with_descendants": -10.583103475899646,
+    "everything": -12.68760381700048
+   },
+   "cell_ratio_of_triggered": [
+    0.42777636648089934,
+    0.9798774817782585
+   ]
+  },
+  "sequence, 365 days": {
+   "unbounded": {
+    "background": 3.3966556614576113,
+    "background_descendants": 6.819320376981269,
+    "direct_offspring_of_the_history": 63.495580058465166,
+    "later_generations_of_the_history": 169.62404515862616
+   },
+   "taper": {
+    "background": 3.3966556614576113,
+    "background_descendants": 4.6087752396635775,
+    "direct_offspring_of_the_history": 63.495580058465166,
+    "later_generations_of_the_history": 108.27408875452025
+   },
+   "percent": {
+    "later_generations_of_the_history": -36.16819558025143,
+    "background_with_descendants": -21.63811983309515,
+    "everything": -26.12051060899955
+   },
+   "cell_ratio_of_triggered": [
+    0.34033379568002986,
+    0.945376605409031
+   ]
+  }
+ },
+ "effect-turkiye-eaf-2023": {
+  "region": "turkiye-eaf",
+  "fit": "2023",
+  "synthetic_history": true,
+  "quiet, 1 days": {
+   "unbounded": {
+    "background": 0.00939667617374234,
+    "background_descendants": 0.002666455122000832,
+    "direct_offspring_of_the_history": 2.063511457254065,
+    "later_generations_of_the_history": 0.6341664387847794
+   },
+   "taper": {
+    "background": 0.00939667617374234,
+    "background_descendants": 0.002251204568500144,
+    "direct_offspring_of_the_history": 2.063511457254065,
+    "later_generations_of_the_history": 0.5319884482510405
+   },
+   "percent": {
+    "later_generations_of_the_history": -16.112172496787647,
+    "background_with_descendants": -3.4423114804961186,
+    "everything": -3.786090259265651
+   },
+   "cell_ratio_of_triggered": [
+    0.47031970833356285,
+    0.9939911549615635
+   ]
+  },
+  "quiet, 30 days": {
+   "unbounded": {
+    "background": 0.2819002852122702,
+    "background_descendants": 0.22501006491928752,
+    "direct_offspring_of_the_history": 15.223857165575652,
+    "later_generations_of_the_history": 14.177358647878625
+   },
+   "taper": {
+    "background": 0.2819002852122702,
+    "background_descendants": 0.1786035785202106,
+    "direct_offspring_of_the_history": 15.223857165575652,
+    "later_generations_of_the_history": 11.079905214424553
+   },
+   "percent": {
+    "later_generations_of_the_history": -21.84788796266749,
+    "background_with_descendants": -9.154771921116456,
+    "everything": -10.511724815715496
+   },
+   "cell_ratio_of_triggered": [
+    0.4277628954967492,
+    0.9773604863980894
+   ]
+  },
+  "quiet, 365 days": {
+   "unbounded": {
+    "background": 3.4297868034159538,
+    "background_descendants": 6.233005297171054,
+    "direct_offspring_of_the_history": 38.57604812775679,
+    "later_generations_of_the_history": 88.09753420612037
+   },
+   "taper": {
+    "background": 3.4297868034159538,
+    "background_descendants": 4.432213994674663,
+    "direct_offspring_of_the_history": 38.57604812775679,
+    "later_generations_of_the_history": 60.33102412430167
+   },
+   "percent": {
+    "later_generations_of_the_history": -31.51791969211516,
+    "background_with_descendants": -18.636345310451162,
+    "everything": -21.687023369194748
+   },
+   "cell_ratio_of_triggered": [
+    0.4384728178889869,
+    0.940194115796846
+   ]
+  },
+  "sequence, 1 days": {
+   "unbounded": {
+    "background": 0.00939667617374234,
+    "background_descendants": 0.002666455122000832,
+    "direct_offspring_of_the_history": 6.178255954793355,
+    "later_generations_of_the_history": 1.9546646572024138
+   },
+   "taper": {
+    "background": 0.00939667617374234,
+    "background_descendants": 0.002251204568500144,
+    "direct_offspring_of_the_history": 6.178255954793355,
+    "later_generations_of_the_history": 1.6337348579160573
+   },
+   "percent": {
+    "later_generations_of_the_history": -16.418662817881135,
+    "background_with_descendants": -3.4423114804961186,
+    "everything": -3.945312353809527
+   },
+   "cell_ratio_of_triggered": [
+    0.5203073506527806,
+    0.9948099387748907
+   ]
+  },
+  "sequence, 30 days": {
+   "unbounded": {
+    "background": 0.2819002852122702,
+    "background_descendants": 0.22501006491928752,
+    "direct_offspring_of_the_history": 30.512340385749116,
+    "later_generations_of_the_history": 29.56695441864196
+   },
+   "taper": {
+    "background": 0.2819002852122702,
+    "background_descendants": 0.1786035785202106,
+    "direct_offspring_of_the_history": 30.512340385749116,
+    "later_generations_of_the_history": 22.95718979270873
+   },
+   "percent": {
+    "later_generations_of_the_history": -22.355243398913537,
+    "background_with_descendants": -9.154771921116456,
+    "everything": -10.986281605451287
+   },
+   "cell_ratio_of_triggered": [
+    0.4690585462778261,
+    0.9834073020450058
+   ]
+  },
+  "sequence, 365 days": {
+   "unbounded": {
+    "background": 3.4297868034159538,
+    "background_descendants": 6.233005297171054,
+    "direct_offspring_of_the_history": 61.77517038571344,
+    "later_generations_of_the_history": 147.4497652034581
+   },
+   "taper": {
+    "background": 3.4297868034159538,
+    "background_descendants": 4.432213994674663,
+    "direct_offspring_of_the_history": 61.77517038571344,
+    "later_generations_of_the_history": 99.92110546873757
+   },
+   "percent": {
+    "later_generations_of_the_history": -32.23379818146083,
+    "background_with_descendants": -18.636345310451162,
+    "everything": -22.536416983200734
+   },
+   "cell_ratio_of_triggered": [
+    0.39013783250887446,
+    0.9556563461697292
+   ]
+  }
+ },
+ "effect-turkiye-eaf-2024": {
+  "region": "turkiye-eaf",
+  "fit": "2024",
+  "synthetic_history": true,
+  "quiet, 1 days": {
+   "unbounded": {
+    "background": 0.012436471712696635,
+    "background_descendants": 0.006327488812636258,
+    "direct_offspring_of_the_history": 3.0300678935669403,
+    "later_generations_of_the_history": 1.688399633029228
+   },
+   "taper": {
+    "background": 0.012436471712696635,
+    "background_descendants": 0.006186220266673608,
+    "direct_offspring_of_the_history": 3.0300678935669403,
+    "later_generations_of_the_history": 1.647849700013573
+   },
+   "percent": {
+    "later_generations_of_the_history": -2.4016786205350305,
+    "background_with_descendants": -0.7528716859744322,
+    "everything": -0.8589658679808876
+   },
+   "cell_ratio_of_triggered": [
+    0.7059908029689742,
+    0.9994590885734957
+   ]
+  },
+  "quiet, 30 days": {
+   "unbounded": {
+    "background": 0.3730941513808991,
+    "background_descendants": 0.4872723640713926,
+    "direct_offspring_of_the_history": 16.740268318284144,
+    "later_generations_of_the_history": 25.57504547011847
+   },
+   "taper": {
+    "background": 0.3730941513808991,
+    "background_descendants": 0.47032205019202417,
+    "direct_offspring_of_the_history": 16.740268318284144,
+    "later_generations_of_the_history": 24.58864104980983
+   },
+   "percent": {
+    "later_generations_of_the_history": -3.8569019220753398,
+    "background_with_descendants": -1.9701270998974008,
+    "everything": -2.323888650107575
+   },
+   "cell_ratio_of_triggered": [
+    0.7092944380289494,
+    0.9971805658976477
+   ]
+  },
+  "quiet, 365 days": {
+   "unbounded": {
+    "background": 4.539312175134272,
+    "background_descendants": 10.210696466957947,
+    "direct_offspring_of_the_history": 31.34905882337685,
+    "later_generations_of_the_history": 84.35347861437582
+   },
+   "taper": {
+    "background": 4.539312175134272,
+    "background_descendants": 9.703748164482727,
+    "direct_offspring_of_the_history": 31.34905882337685,
+    "later_generations_of_the_history": 79.63687087696061
+   },
+   "percent": {
+    "later_generations_of_the_history": -5.591479823822443,
+    "background_with_descendants": -3.4369356301835463,
+    "everything": -4.004180981407057
+   },
+   "cell_ratio_of_triggered": [
+    0.8103516716366824,
+    0.9926016742324415
+   ]
+  },
+  "sequence, 1 days": {
+   "unbounded": {
+    "background": 0.012436471712696635,
+    "background_descendants": 0.006327488812636258,
+    "direct_offspring_of_the_history": 5.976660730550444,
+    "later_generations_of_the_history": 3.4076440885933197
+   },
+   "taper": {
+    "background": 0.012436471712696635,
+    "background_descendants": 0.006186220266673608,
+    "direct_offspring_of_the_history": 5.976660730550444,
+    "later_generations_of_the_history": 3.3242035649491117
+   },
+   "percent": {
+    "later_generations_of_the_history": -2.44862789290452,
+    "background_with_descendants": -0.7528716859744322,
+    "everything": -0.8888778137078668
+   },
+   "cell_ratio_of_triggered": [
+    0.8319240126651747,
+    0.9995122889343735
+   ]
+  },
+  "sequence, 30 days": {
+   "unbounded": {
+    "background": 0.3730941513808991,
+    "background_descendants": 0.4872723640713926,
+    "direct_offspring_of_the_history": 24.210637276867153,
+    "later_generations_of_the_history": 37.84953084760165
+   },
+   "taper": {
+    "background": 0.3730941513808991,
+    "background_descendants": 0.47032205019202417,
+    "direct_offspring_of_the_history": 24.210637276867153,
+    "later_generations_of_the_history": 36.36289623933886
+   },
+   "percent": {
+    "later_generations_of_the_history": -3.927749102752731,
+    "background_with_descendants": -1.9701270998974008,
+    "everything": -2.389656939100737
+   },
+   "cell_ratio_of_triggered": [
+    0.7571497101641081,
+    0.9977061333123153
+   ]
+  },
+  "sequence, 365 days": {
+   "unbounded": {
+    "background": 4.539312175134272,
+    "background_descendants": 10.210696466957947,
+    "direct_offspring_of_the_history": 39.43508661522317,
+    "later_generations_of_the_history": 107.95354682736411
+   },
+   "taper": {
+    "background": 4.539312175134272,
+    "background_descendants": 9.703748164482727,
+    "direct_offspring_of_the_history": 39.43508661522317,
+    "later_generations_of_the_history": 101.84151330086408
+   },
+   "percent": {
+    "later_generations_of_the_history": -5.6617255348489826,
+    "background_with_descendants": -3.4369356301835463,
+    "everything": -4.082297559590009
+   },
+   "cell_ratio_of_triggered": [
+    0.8261710496122119,
+    0.9942621519132259
+   ]
+  }
+ },
+ "effect-turkiye-eaf-2025": {
+  "region": "turkiye-eaf",
+  "fit": "2025",
+  "synthetic_history": true,
+  "quiet, 1 days": {
+   "unbounded": {
+    "background": 0.011907018778633625,
+    "background_descendants": 0.005724393113391058,
+    "direct_offspring_of_the_history": 2.977945403544652,
+    "later_generations_of_the_history": 1.5637837955254863
+   },
+   "taper": {
+    "background": 0.011907018778633625,
+    "background_descendants": 0.005602446529814749,
+    "direct_offspring_of_the_history": 2.977945403544652,
+    "later_generations_of_the_history": 1.5279690097797314
+   },
+   "percent": {
+    "later_generations_of_the_history": -2.2902645396526755,
+    "background_with_descendants": -0.6916438928607382,
+    "everything": -0.7881967537932466
+   },
+   "cell_ratio_of_triggered": [
+    0.7170844959580484,
+    0.99950521833235
+   ]
+  },
+  "quiet, 30 days": {
+   "unbounded": {
+    "background": 0.35721056335900875,
+    "background_descendants": 0.43504018837288333,
+    "direct_offspring_of_the_history": 16.975388463123725,
+    "later_generations_of_the_history": 24.099888932330558
+   },
+   "taper": {
+    "background": 0.35721056335900875,
+    "background_descendants": 0.42091147693365627,
+    "direct_offspring_of_the_history": 16.975388463123725,
+    "later_generations_of_the_history": 23.23386274335445
+   },
+   "percent": {
+    "later_generations_of_the_history": -3.593486224802944,
+    "background_with_descendants": -1.7833635889068167,
+    "everything": -2.1022375558478856
+   },
+   "cell_ratio_of_triggered": [
+    0.718018662964259,
+    0.997475904775067
+   ]
+  },
+  "quiet, 365 days": {
+   "unbounded": {
+    "background": 4.346061854201273,
+    "background_descendants": 9.23459224721172,
+    "direct_offspring_of_the_history": 33.145294323032076,
+    "later_generations_of_the_history": 84.35582461977702
+   },
+   "taper": {
+    "background": 4.346061854201273,
+    "background_descendants": 8.807152021952092,
+    "direct_offspring_of_the_history": 33.145294323032076,
+    "later_generations_of_the_history": 79.9586685778701
+   },
+   "percent": {
+    "later_generations_of_the_history": -5.212628839474376,
+    "background_with_descendants": -3.1474200142919018,
+    "everything": -3.6806004031841533
+   },
+   "cell_ratio_of_triggered": [
+    0.8135050270723629,
+    0.9934635932457865
+   ]
+  },
+  "sequence, 1 days": {
+   "unbounded": {
+    "background": 0.011907018778633625,
+    "background_descendants": 0.005724393113391058,
+    "direct_offspring_of_the_history": 5.746086029617807,
+    "later_generations_of_the_history": 3.0849398205025906
+   },
+   "taper": {
+    "background": 0.011907018778633625,
+    "background_descendants": 0.005602446529814749,
+    "direct_offspring_of_the_history": 5.746086029617807,
+    "later_generations_of_the_history": 3.0129306246208807
+   },
+   "percent": {
+    "later_generations_of_the_history": -2.3342171994129357,
+    "background_with_descendants": -0.6916438928607382,
+    "everything": -0.8151648360813724
+   },
+   "cell_ratio_of_triggered": [
+    0.8423354492255911,
+    0.9995600326861834
+   ]
+  },
+  "sequence, 30 days": {
+   "unbounded": {
+    "background": 0.35721056335900875,
+    "background_descendants": 0.43504018837288333,
+    "direct_offspring_of_the_history": 24.05339658279611,
+    "later_generations_of_the_history": 34.92802682932929
+   },
+   "taper": {
+    "background": 0.35721056335900875,
+    "background_descendants": 0.42091147693365627,
+    "direct_offspring_of_the_history": 24.05339658279611,
+    "later_generations_of_the_history": 33.650097624771476
+   },
+   "percent": {
+    "later_generations_of_the_history": -3.658750065677141,
+    "background_with_descendants": -1.7833635889068167,
+    "everything": -2.1615835634515745
+   },
+   "cell_ratio_of_triggered": [
+    0.7683534482582264,
+    0.9980191527103492
+   ]
+  },
+  "sequence, 365 days": {
+   "unbounded": {
+    "background": 4.346061854201273,
+    "background_descendants": 9.23459224721172,
+    "direct_offspring_of_the_history": 40.66989570715043,
+    "later_generations_of_the_history": 105.37486863089174
+   },
+   "taper": {
+    "background": 4.346061854201273,
+    "background_descendants": 8.807152021952092,
+    "direct_offspring_of_the_history": 40.66989570715043,
+    "later_generations_of_the_history": 99.8101080599329
+   },
+   "percent": {
+    "later_generations_of_the_history": -5.280918157488901,
+    "background_with_descendants": -3.1474200142919018,
+    "everything": -3.7539139159665003
+   },
+   "cell_ratio_of_triggered": [
+    0.8307709172326065,
+    0.9949962044909775
+   ]
+  }
+ },
+ "effect-turkiye-eaf-2026": {
+  "region": "turkiye-eaf",
+  "fit": "2026",
+  "synthetic_history": true,
+  "quiet, 1 days": {
+   "unbounded": {
+    "background": 0.01156448034549168,
+    "background_descendants": 0.005416368264777703,
+    "direct_offspring_of_the_history": 2.948686313122968,
+    "later_generations_of_the_history": 1.5073946796141928
+   },
+   "taper": {
+    "background": 0.01156448034549168,
+    "background_descendants": 0.005303327228779266,
+    "direct_offspring_of_the_history": 2.948686313122968,
+    "later_generations_of_the_history": 1.4735774489108957
+   },
+   "percent": {
+    "later_generations_of_the_history": -2.243422453365196,
+    "background_with_descendants": -0.6656972133305072,
+    "everything": -0.7585468956779473
+   },
+   "cell_ratio_of_triggered": [
+    0.7200426198020781,
+    0.9995221843651443
+   ]
+  },
+  "quiet, 30 days": {
+   "unbounded": {
+    "background": 0.3469344103647504,
+    "background_descendants": 0.40767591437680284,
+    "direct_offspring_of_the_history": 16.901250894801773,
+    "later_generations_of_the_history": 23.10139977078233
+   },
+   "taper": {
+    "background": 0.3469344103647504,
+    "background_descendants": 0.39485248864368,
+    "direct_offspring_of_the_history": 16.901250894801773,
+    "later_generations_of_the_history": 22.29822410137816
+   },
+   "percent": {
+    "later_generations_of_the_history": -3.4767402727690633,
+    "background_with_descendants": -1.6993440604612275,
+    "everything": -2.002095026284967
+   },
+   "cell_ratio_of_triggered": [
+    0.7216666164305501,
+    0.9976129733641429
+   ]
+  },
+  "quiet, 365 days": {
+   "unbounded": {
+    "background": 4.221035326104463,
+    "background_descendants": 8.59622341758806,
+    "direct_offspring_of_the_history": 33.352696917041584,
+    "later_generations_of_the_history": 81.11737980009019
+   },
+   "taper": {
+    "background": 4.221035326104463,
+    "background_descendants": 8.214494903040212,
+    "direct_offspring_of_the_history": 33.352696917041584,
+    "later_generations_of_the_history": 77.06736595733605
+   },
+   "percent": {
+    "later_generations_of_the_history": -4.992781883161412,
+    "background_with_descendants": -2.9782383439493243,
+    "everything": -3.4816836578890897
+   },
+   "cell_ratio_of_triggered": [
+    0.8170704631596756,
+    0.9939472726306788
+   ]
+  },
+  "sequence, 1 days": {
+   "unbounded": {
+    "background": 0.01156448034549168,
+    "background_descendants": 0.005416368264777703,
+    "direct_offspring_of_the_history": 5.715457817695922,
+    "later_generations_of_the_history": 2.986873232567204
+   },
+   "taper": {
+    "background": 0.01156448034549168,
+    "background_descendants": 0.005303327228779266,
+    "direct_offspring_of_the_history": 5.715457817695922,
+    "later_generations_of_the_history": 2.918579135488944
+   },
+   "percent": {
+    "later_generations_of_the_history": -2.2864745759417993,
+    "background_with_descendants": -0.6656972133305072,
+    "everything": -0.7845474380048123
+   },
+   "cell_ratio_of_triggered": [
+    0.8463695539495112,
+    0.9995769294000612
+   ]
+  },
+  "sequence, 30 days": {
+   "unbounded": {
+    "background": 0.3469344103647504,
+    "background_descendants": 0.40767591437680284,
+    "direct_offspring_of_the_history": 24.018344656245276,
+    "later_generations_of_the_history": 33.57359397823499
+   },
+   "taper": {
+    "background": 0.3469344103647504,
+    "background_descendants": 0.39485248864368,
+    "direct_offspring_of_the_history": 24.018344656245276,
+    "later_generations_of_the_history": 32.38508217266295
+   },
+   "percent": {
+    "later_generations_of_the_history": -3.540019594990418,
+    "background_with_descendants": -1.6993440604612275,
+    "everything": -2.058965359107656
+   },
+   "cell_ratio_of_triggered": [
+    0.77364942421339,
+    0.9981442041221976
+   ]
+  },
+  "sequence, 365 days": {
+   "unbounded": {
+    "background": 4.221035326104463,
+    "background_descendants": 8.59622341758806,
+    "direct_offspring_of_the_history": 40.937657960842685,
+    "later_generations_of_the_history": 101.37051105198205
+   },
+   "taper": {
+    "background": 4.221035326104463,
+    "background_descendants": 8.214494903040212,
+    "direct_offspring_of_the_history": 40.937657960842685,
+    "later_generations_of_the_history": 96.24169930863529
+   },
+   "percent": {
+    "later_generations_of_the_history": -5.059471132306658,
+    "background_with_descendants": -2.9782383439493243,
+    "everything": -3.5523126914717706
+   },
+   "cell_ratio_of_triggered": [
+    0.8349585943357669,
+    0.9953966436083981
+   ]
+  }
+ },
+ "effect-nepal-himalaya-2022": {
+  "region": "nepal-himalaya",
+  "fit": "2022",
+  "synthetic_history": true,
+  "quiet, 1 days": {
+   "unbounded": {
+    "background": 0.010393542975242032,
+    "background_descendants": 0.003064023120873601,
+    "direct_offspring_of_the_history": 2.0716376896789734,
+    "later_generations_of_the_history": 0.6646978407594502
+   },
+   "taper": {
+    "background": 0.010393542975242032,
+    "background_descendants": 0.003032987696009855,
+    "direct_offspring_of_the_history": 2.0716376896789734,
+    "later_generations_of_the_history": 0.6575451577007072
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.076080381210609,
+    "background_with_descendants": -0.2306169231649169,
+    "everything": -0.2612457821884906
+   },
+   "cell_ratio_of_triggered": [
+    0.877380764827608,
+    0.9996488399100714
+   ]
+  },
+  "quiet, 30 days": {
+   "unbounded": {
+    "background": 0.31180628925726095,
+    "background_descendants": 0.20276365627764423,
+    "direct_offspring_of_the_history": 13.514630279919656,
+    "later_generations_of_the_history": 10.078072001779658
+   },
+   "taper": {
+    "background": 0.31180628925726095,
+    "background_descendants": 0.20011229012965967,
+    "direct_offspring_of_the_history": 13.514630279919656,
+    "later_generations_of_the_history": 9.935587194259282
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.4138101761449473,
+    "background_with_descendants": -0.5152586487009891,
+    "everything": -0.6020431191895548
+   },
+   "cell_ratio_of_triggered": [
+    0.8956715660112531,
+    0.998721394474899
+   ]
+  },
+  "quiet, 365 days": {
+   "unbounded": {
+    "background": 3.7936431859633415,
+    "background_descendants": 4.067086176940011,
+    "direct_offspring_of_the_history": 30.35513968350576,
+    "later_generations_of_the_history": 38.265672657079804
+   },
+   "taper": {
+    "background": 3.7936431859633415,
+    "background_descendants": 3.999641548916791,
+    "direct_offspring_of_the_history": 30.35513968350576,
+    "later_generations_of_the_history": 37.56933195459352
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.8197529381662303,
+    "background_with_descendants": -0.8579945309083792,
+    "everything": -0.9986531566931633
+   },
+   "cell_ratio_of_triggered": [
+    0.9383637668696534,
+    0.9970977633102655
+   ]
+  },
+  "sequence, 1 days": {
+   "unbounded": {
+    "background": 0.010393542975242032,
+    "background_descendants": 0.003064023120873601,
+    "direct_offspring_of_the_history": 3.3279160001712986,
+    "later_generations_of_the_history": 1.0903526141840836
+   },
+   "taper": {
+    "background": 0.010393542975242032,
+    "background_descendants": 0.003032987696009855,
+    "direct_offspring_of_the_history": 3.3279160001712986,
+    "later_generations_of_the_history": 1.0784601405051353
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.0906997905303806,
+    "background_with_descendants": -0.2306169231649169,
+    "everything": -0.2690488676039382
+   },
+   "cell_ratio_of_triggered": [
+    0.9212969624685795,
+    0.9997075134677144
+   ]
+  },
+  "sequence, 30 days": {
+   "unbounded": {
+    "background": 0.31180628925726095,
+    "background_descendants": 0.20276365627764423,
+    "direct_offspring_of_the_history": 16.28599669482867,
+    "later_generations_of_the_history": 12.407215443841805
+   },
+   "taper": {
+    "background": 0.31180628925726095,
+    "background_descendants": 0.20011229012965967,
+    "direct_offspring_of_the_history": 16.28599669482867,
+    "later_generations_of_the_history": 12.229696232221148
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.4307739913452355,
+    "background_with_descendants": -0.5152586487009891,
+    "everything": -0.616858127909925
+   },
+   "cell_ratio_of_triggered": [
+    0.9221581839935198,
+    0.9991297782432236
+   ]
+  },
+  "sequence, 365 days": {
+   "unbounded": {
+    "background": 3.7936431859633415,
+    "background_descendants": 4.067086176940011,
+    "direct_offspring_of_the_history": 31.807595065044445,
+    "later_generations_of_the_history": 40.81866847503819
+   },
+   "taper": {
+    "background": 3.7936431859633415,
+    "background_descendants": 3.999641548916791,
+    "direct_offspring_of_the_history": 31.807595065044445,
+    "later_generations_of_the_history": 40.06924192738179
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.8359896970051692,
+    "background_with_descendants": -0.8579945309083792,
+    "everything": -1.0149107901996413
+   },
+   "cell_ratio_of_triggered": [
+    0.952341307923917,
+    0.9981242799783349
+   ]
+  }
+ },
+ "effect-nepal-himalaya-2023": {
+  "region": "nepal-himalaya",
+  "fit": "2023",
+  "synthetic_history": true,
+  "quiet, 1 days": {
+   "unbounded": {
+    "background": 0.010556080342105532,
+    "background_descendants": 0.0030098325790844874,
+    "direct_offspring_of_the_history": 2.0517185854233437,
+    "later_generations_of_the_history": 0.6365614756695661
+   },
+   "taper": {
+    "background": 0.010556080342105532,
+    "background_descendants": 0.0029791223954305523,
+    "direct_offspring_of_the_history": 2.0517185854233437,
+    "later_generations_of_the_history": 0.6296637945365955
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.083584444961161,
+    "background_with_descendants": -0.22637756730670144,
+    "everything": -0.2564317649214831
+   },
+   "cell_ratio_of_triggered": [
+    0.8751023399829478,
+    0.9996508318418198
+   ]
+  },
+  "quiet, 30 days": {
+   "unbounded": {
+    "background": 0.31668241026316596,
+    "background_descendants": 0.19957254604803149,
+    "direct_offspring_of_the_history": 13.511716330665497,
+    "later_generations_of_the_history": 9.76272723962252
+   },
+   "taper": {
+    "background": 0.31668241026316596,
+    "background_descendants": 0.19695734924662847,
+    "direct_offspring_of_the_history": 13.511716330665497,
+    "later_generations_of_the_history": 9.624505510731124
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.4158106182708519,
+    "background_with_descendants": -0.5065707882185522,
+    "everything": -0.5919831464189063
+   },
+   "cell_ratio_of_triggered": [
+    0.8955865053134388,
+    0.9987301088277198
+   ]
+  },
+  "quiet, 365 days": {
+   "unbounded": {
+    "background": 3.852969324868519,
+    "background_descendants": 4.022584044891088,
+    "direct_offspring_of_the_history": 30.6795356886807,
+    "later_generations_of_the_history": 37.67880000749019
+   },
+   "taper": {
+    "background": 3.852969324868519,
+    "background_descendants": 3.9558497426887724,
+    "direct_offspring_of_the_history": 30.6795356886807,
+    "later_generations_of_the_history": 36.99324617559711
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.8194683263713318,
+    "background_with_descendants": -0.8473601672050357,
+    "everything": -0.9868158942341054
+   },
+   "cell_ratio_of_triggered": [
+    0.9383733460056022,
+    0.997109103091788
+   ]
+  },
+  "sequence, 1 days": {
+   "unbounded": {
+    "background": 0.010556080342105532,
+    "background_descendants": 0.0030098325790844874,
+    "direct_offspring_of_the_history": 3.320527553507405,
+    "later_generations_of_the_history": 1.0521274847007764
+   },
+   "taper": {
+    "background": 0.010556080342105532,
+    "background_descendants": 0.0029791223954305523,
+    "direct_offspring_of_the_history": 3.320527553507405,
+    "later_generations_of_the_history": 1.0405719459512548
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.0983021466080212,
+    "background_with_descendants": -0.22637756730670144,
+    "everything": -0.2641510553678894
+   },
+   "cell_ratio_of_triggered": [
+    0.920132222623219,
+    0.9997073506442464
+   ]
+  },
+  "sequence, 30 days": {
+   "unbounded": {
+    "background": 0.31668241026316596,
+    "background_descendants": 0.19957254604803149,
+    "direct_offspring_of_the_history": 16.369614281811046,
+    "later_generations_of_the_history": 12.086544673779335
+   },
+   "taper": {
+    "background": 0.31668241026316596,
+    "background_descendants": 0.19695734924662847,
+    "direct_offspring_of_the_history": 16.369614281811046,
+    "later_generations_of_the_history": 11.913355826260569
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.4329061960486,
+    "background_with_descendants": -0.5065707882185522,
+    "everything": -0.6067980557462382
+   },
+   "cell_ratio_of_triggered": [
+    0.9218356770916799,
+    0.9991359241198338
+   ]
+  },
+  "sequence, 365 days": {
+   "unbounded": {
+    "background": 3.852969324868519,
+    "background_descendants": 4.022584044891088,
+    "direct_offspring_of_the_history": 32.25222691776119,
+    "later_generations_of_the_history": 40.33776445122325
+   },
+   "taper": {
+    "background": 3.852969324868519,
+    "background_descendants": 3.9558497426887724,
+    "direct_offspring_of_the_history": 32.25222691776119,
+    "later_generations_of_the_history": 39.59716218844936
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.8360022496274775,
+    "background_with_descendants": -0.8473601672050357,
+    "everything": -1.0033320070068075
+   },
+   "cell_ratio_of_triggered": [
+    0.9524659802479355,
+    0.99813011346693
+   ]
+  }
+ },
+ "effect-nepal-himalaya-2024": {
+  "region": "nepal-himalaya",
+  "fit": "2024",
+  "synthetic_history": true,
+  "quiet, 1 days": {
+   "unbounded": {
+    "background": 0.010449646252234542,
+    "background_descendants": 0.003010935892668049,
+    "direct_offspring_of_the_history": 2.0655581727977106,
+    "later_generations_of_the_history": 0.6472066807955941
+   },
+   "taper": {
+    "background": 0.010449646252234542,
+    "background_descendants": 0.0029779191433241116,
+    "direct_offspring_of_the_history": 2.0655581727977106,
+    "later_generations_of_the_history": 0.6396653717559173
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.1652087754110418,
+    "background_with_descendants": -0.24528470602915853,
+    "everything": -0.2778319683225172
+   },
+   "cell_ratio_of_triggered": [
+    0.8623130071428976,
+    0.999639376288963
+   ]
+  },
+  "quiet, 30 days": {
+   "unbounded": {
+    "background": 0.31348938756703626,
+    "background_descendants": 0.20116217423204882,
+    "direct_offspring_of_the_history": 13.63793298306822,
+    "later_generations_of_the_history": 10.03492299624774
+   },
+   "taper": {
+    "background": 0.31348938756703626,
+    "background_descendants": 0.19831675074585262,
+    "direct_offspring_of_the_history": 13.63793298306822,
+    "later_generations_of_the_history": 9.881425422108173
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.5296338018434552,
+    "background_with_descendants": -0.5528834841672992,
+    "everything": -0.6463791168230371
+   },
+   "cell_ratio_of_triggered": [
+    0.8847002776188059,
+    0.9986694405553654
+   ]
+  },
+  "quiet, 365 days": {
+   "unbounded": {
+    "background": 3.814120882065608,
+    "background_descendants": 4.090717404507441,
+    "direct_offspring_of_the_history": 31.08122367805524,
+    "later_generations_of_the_history": 39.26584670636505
+   },
+   "taper": {
+    "background": 3.814120882065608,
+    "background_descendants": 4.016988086683311,
+    "direct_offspring_of_the_history": 31.08122367805524,
+    "later_generations_of_the_history": 38.488516147042944
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.9796607599858573,
+    "background_with_descendants": -0.9327112731624676,
+    "everything": -1.0875899279651935
+   },
+   "cell_ratio_of_triggered": [
+    0.9314417937510091,
+    0.9969449765759927
+   ]
+  },
+  "sequence, 1 days": {
+   "unbounded": {
+    "background": 0.010449646252234542,
+    "background_descendants": 0.003010935892668049,
+    "direct_offspring_of_the_history": 3.3780824984108433,
+    "later_generations_of_the_history": 1.0809754666227236
+   },
+   "taper": {
+    "background": 0.010449646252234542,
+    "background_descendants": 0.0029779191433241116,
+    "direct_offspring_of_the_history": 3.3780824984108433,
+    "later_generations_of_the_history": 1.0682015801285147
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.1816999449689725,
+    "background_with_descendants": -0.24528470602915853,
+    "everything": -0.28634656532910974
+   },
+   "cell_ratio_of_triggered": [
+    0.9126649232229165,
+    0.9997005406871264
+   ]
+  },
+  "sequence, 30 days": {
+   "unbounded": {
+    "background": 0.31348938756703626,
+    "background_descendants": 0.20116217423204882,
+    "direct_offspring_of_the_history": 16.654147745379156,
+    "later_generations_of_the_history": 12.525127152448277
+   },
+   "taper": {
+    "background": 0.31348938756703626,
+    "background_descendants": 0.19831675074585262,
+    "direct_offspring_of_the_history": 16.654147745379156,
+    "later_generations_of_the_history": 12.331104795738794
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.5490649663509215,
+    "background_with_descendants": -0.5528834841672992,
+    "everything": -0.662990057792967
+   },
+   "cell_ratio_of_triggered": [
+    0.9132776061911569,
+    0.9991026128374103
+   ]
+  },
+  "sequence, 365 days": {
+   "unbounded": {
+    "background": 3.814120882065608,
+    "background_descendants": 4.090717404507441,
+    "direct_offspring_of_the_history": 32.87162976804317,
+    "later_generations_of_the_history": 42.30571321289889
+   },
+   "taper": {
+    "background": 3.814120882065608,
+    "background_descendants": 4.016988086683311,
+    "direct_offspring_of_the_history": 32.87162976804317,
+    "later_generations_of_the_history": 41.46010264258325
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.9988093949869001,
+    "background_with_descendants": -0.9327112731624676,
+    "everything": -1.1065427918648507
+   },
+   "cell_ratio_of_triggered": [
+    0.9471100731168705,
+    0.9980291958698541
+   ]
+  }
+ },
+ "effect-nepal-himalaya-2025": {
+  "region": "nepal-himalaya",
+  "fit": "2025",
+  "synthetic_history": true,
+  "quiet, 1 days": {
+   "unbounded": {
+    "background": 0.010402590312799557,
+    "background_descendants": 0.0029102684825387404,
+    "direct_offspring_of_the_history": 2.050299947179714,
+    "later_generations_of_the_history": 0.6234470127431024
+   },
+   "taper": {
+    "background": 0.010402590312799557,
+    "background_descendants": 0.002879930164957098,
+    "direct_offspring_of_the_history": 2.050299947179714,
+    "later_generations_of_the_history": 0.6165398597349139
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.1078973620866073,
+    "background_with_descendants": -0.2278873234369927,
+    "everything": -0.2581814992521969
+   },
+   "cell_ratio_of_triggered": [
+    0.8661859949981638,
+    0.9996663587446906
+   ]
+  },
+  "quiet, 30 days": {
+   "unbounded": {
+    "background": 0.3120777093839867,
+    "background_descendants": 0.19422539734626662,
+    "direct_offspring_of_the_history": 13.64052837453779,
+    "later_generations_of_the_history": 9.728022968671604
+   },
+   "taper": {
+    "background": 0.3120777093839867,
+    "background_descendants": 0.19162798889648333,
+    "direct_offspring_of_the_history": 13.64052837453779,
+    "later_generations_of_the_history": 9.587379453800565
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.445756402138143,
+    "background_with_descendants": -0.5130145194165547,
+    "everything": -0.5999656400886844
+   },
+   "cell_ratio_of_triggered": [
+    0.8883004387165967,
+    0.9987684402567333
+   ]
+  },
+  "quiet, 365 days": {
+   "unbounded": {
+    "background": 3.7969454641718383,
+    "background_descendants": 3.955670400221812,
+    "direct_offspring_of_the_history": 31.33044508731907,
+    "later_generations_of_the_history": 38.429559259558985
+   },
+   "taper": {
+    "background": 3.7969454641718383,
+    "background_descendants": 3.8884739863180817,
+    "direct_offspring_of_the_history": 31.33044508731907,
+    "later_generations_of_the_history": 37.71279813794506
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.8651296955367491,
+    "background_with_descendants": -0.8667579444036511,
+    "everything": -1.0113934135897784
+   },
+   "cell_ratio_of_triggered": [
+    0.9340446964485756,
+    0.9971776857679052
+   ]
+  },
+  "sequence, 1 days": {
+   "unbounded": {
+    "background": 0.010402590312799557,
+    "background_descendants": 0.0029102684825387404,
+    "direct_offspring_of_the_history": 3.3515614699431673,
+    "later_generations_of_the_history": 1.0406459445858876
+   },
+   "taper": {
+    "background": 0.010402590312799557,
+    "background_descendants": 0.002879930164957098,
+    "direct_offspring_of_the_history": 3.3515614699431673,
+    "later_generations_of_the_history": 1.0289563781237443
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.1232990935062914,
+    "background_with_descendants": -0.2278873234369927,
+    "everything": -0.2660277118843313
+   },
+   "cell_ratio_of_triggered": [
+    0.9161814809776423,
+    0.9997211299551348
+   ]
+  },
+  "sequence, 30 days": {
+   "unbounded": {
+    "background": 0.3120777093839867,
+    "background_descendants": 0.19422539734626662,
+    "direct_offspring_of_the_history": 16.646665994179838,
+    "later_generations_of_the_history": 12.133098706639382
+   },
+   "taper": {
+    "background": 0.3120777093839867,
+    "background_descendants": 0.19162798889648333,
+    "direct_offspring_of_the_history": 16.646665994179838,
+    "later_generations_of_the_history": 11.955490074961027
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.4638357106677602,
+    "background_with_descendants": -0.5130145194165547,
+    "everything": -0.6153302700531271
+   },
+   "cell_ratio_of_triggered": [
+    0.9164633165693408,
+    0.9991705308995329
+   ]
+  },
+  "sequence, 365 days": {
+   "unbounded": {
+    "background": 3.7969454641718383,
+    "background_descendants": 3.955670400221812,
+    "direct_offspring_of_the_history": 33.0950987310279,
+    "later_generations_of_the_history": 41.352438857579244
+   },
+   "taper": {
+    "background": 3.7969454641718383,
+    "background_descendants": 3.8884739863180817,
+    "direct_offspring_of_the_history": 33.0950987310279,
+    "later_generations_of_the_history": 40.57377948580055
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.8829829468110737,
+    "background_with_descendants": -0.8667579444036511,
+    "everything": -1.029019716083679
+   },
+   "cell_ratio_of_triggered": [
+    0.9492893219635796,
+    0.9981809826190235
+   ]
+  }
+ },
+ "effect-nepal-himalaya-2026": {
+  "region": "nepal-himalaya",
+  "fit": "2026",
+  "synthetic_history": true,
+  "quiet, 1 days": {
+   "unbounded": {
+    "background": 0.011021942436934027,
+    "background_descendants": 0.0036962241914773536,
+    "direct_offspring_of_the_history": 2.1219869523134207,
+    "later_generations_of_the_history": 0.7747920312533948
+   },
+   "taper": {
+    "background": 0.011021942436934027,
+    "background_descendants": 0.0036461082810281473,
+    "direct_offspring_of_the_history": 2.1219869523134207,
+    "later_generations_of_the_history": 0.7637031799352095
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.4312035837857895,
+    "background_with_descendants": -0.3405037578013581,
+    "everything": -0.38258554461877425
+   },
+   "cell_ratio_of_triggered": [
+    0.8917021342912741,
+    0.9993928438906021
+   ]
+  },
+  "quiet, 30 days": {
+   "unbounded": {
+    "background": 0.3306582731080208,
+    "background_descendants": 0.2425051479491528,
+    "direct_offspring_of_the_history": 13.515727406504938,
+    "later_generations_of_the_history": 11.376292185670511
+   },
+   "taper": {
+    "background": 0.3306582731080208,
+    "background_descendants": 0.23818863611462962,
+    "direct_offspring_of_the_history": 13.515727406504938,
+    "later_generations_of_the_history": 11.158242557060934
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.9167020770109233,
+    "background_with_descendants": -0.7531031597518223,
+    "everything": -0.8732163453470942
+   },
+   "cell_ratio_of_triggered": [
+    0.9050929955892757,
+    0.9979888629173513
+   ]
+  },
+  "quiet, 365 days": {
+   "unbounded": {
+    "background": 4.02300898948092,
+    "background_descendants": 4.82597708846871,
+    "direct_offspring_of_the_history": 29.738874738117808,
+    "later_generations_of_the_history": 41.962292405242415
+   },
+   "taper": {
+    "background": 4.02300898948092,
+    "background_descendants": 4.716128782330843,
+    "direct_offspring_of_the_history": 29.738874738117808,
+    "later_generations_of_the_history": 40.917337044402686
+   },
+   "percent": {
+    "later_generations_of_the_history": -2.490224677785191,
+    "background_with_descendants": -1.241366018323753,
+    "everything": -1.4336455249250757
+   },
+   "cell_ratio_of_triggered": [
+    0.9340816797317308,
+    0.9955569942937128
+   ]
+  },
+  "sequence, 1 days": {
+   "unbounded": {
+    "background": 0.011021942436934027,
+    "background_descendants": 0.0036962241914773536,
+    "direct_offspring_of_the_history": 3.8917644203245976,
+    "later_generations_of_the_history": 1.4545604446722082
+   },
+   "taper": {
+    "background": 0.011021942436934027,
+    "background_descendants": 0.0036461082810281473,
+    "direct_offspring_of_the_history": 3.8917644203245976,
+    "later_generations_of_the_history": 1.4333584092756986
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.4576249116472928,
+    "background_with_descendants": -0.3405037578013581,
+    "everything": -0.39641821902176577
+   },
+   "cell_ratio_of_triggered": [
+    0.9258605304892707,
+    0.999528396955235
+   ]
+  },
+  "sequence, 30 days": {
+   "unbounded": {
+    "background": 0.3306582731080208,
+    "background_descendants": 0.2425051479491528,
+    "direct_offspring_of_the_history": 18.083057561227296,
+    "later_generations_of_the_history": 15.601976543502238
+   },
+   "taper": {
+    "background": 0.3306582731080208,
+    "background_descendants": 0.23818863611462962,
+    "direct_offspring_of_the_history": 18.083057561227296,
+    "later_generations_of_the_history": 15.297750529933504
+   },
+   "percent": {
+    "later_generations_of_the_history": -1.949919695882596,
+    "background_with_descendants": -0.7531031597518223,
+    "everything": -0.9006385265045269
+   },
+   "cell_ratio_of_triggered": [
+    0.9212347903008323,
+    0.998646315063476
+   ]
+  },
+  "sequence, 365 days": {
+   "unbounded": {
+    "background": 4.02300898948092,
+    "background_descendants": 4.82597708846871,
+    "direct_offspring_of_the_history": 34.03769001496229,
+    "later_generations_of_the_history": 49.05490545717773
+   },
+   "taper": {
+    "background": 4.02300898948092,
+    "background_descendants": 4.716128782330843,
+    "direct_offspring_of_the_history": 34.03769001496229,
+    "later_generations_of_the_history": 47.81654979901406
+   },
+   "percent": {
+    "later_generations_of_the_history": -2.5244277745977706,
+    "background_with_descendants": -1.241366018323753,
+    "everything": -1.4663702120101485
+   },
+   "cell_ratio_of_triggered": [
+    0.9419082470119712,
+    0.9971108285393525
+   ]
+  }
+ }
+}

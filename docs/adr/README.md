@@ -104,3 +104,4 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0095](0095-refuse-metrics-that-reward-no-skill.md) | A metric is refused when a forecast with no skill can score well on it | proposed |
 | [0096](0096-new-forecasts-calculated-one-law.md) | New ETAS forecasts are calculated, with one smoothed background law | accepted |
 | [0098](0098-omori-integral-at-small-omega.md) | The Omori integral is extrapolated, not divided, where omega is just above zero | proposed |
+| [0100](0100-tapered-magnitudes-in-the-programs.md) | Tapered magnitudes in the calculated counts and the batched simulator, as an option | proposed |

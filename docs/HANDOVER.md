@@ -63,7 +63,7 @@ that the published figures and the registrations used.
 | 22 | A sealed record of forecasts made in advance (ADR-0081) | Built and rehearsed on past data. **NOT operating. Do not switch it on**; see below |
 | 23 | A score for incomplete catalogues (ADR-0078, ADR-0079) | On synthetic catalogues ETAS-I scores below plain ETAS. Gate S2(a) is not met; S1(c) and S1(f) were met later by the fast pass (ADR-0088). No model fitted, nothing real scored |
 | 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Used by the audit (30), the comparison runners (39) and, since 2026-12-31, new forecasts (ADR-0096). 30 also extended it to fits with 0 ≤ ω < 1 |
-| 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Only checks and stage 2 of the calibration call it, no forecast. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
+| 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Only checks and stage 2 of the calibration call it, no forecast. It needs a hard maximum magnitude or, since ADR-0100, the taper that ADR-0080 proposes |
 | 26 | A repaired recipe for the Nepal and Türkiye baselines (ADR-0084) | Not for adoption as designed: worse in Nepal on 2015 to 2021, and it makes b worse when completeness improves five years before the cutoff. A second version needs its own name and declaration before its first real run |
 | 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted |
 | 29 | Models no longer import pipelines, and eleven unused functions are gone (ADR-0086) | No behaviour changed |
@@ -202,12 +202,13 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095 and 0098. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095, 0098 and 0100. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
    stay refused everywhere, since track T7 may want MAE for a duration. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
-11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it
-    the taper of ADR-0080, or declare a hard maximum. Until then it cannot serve a forecast.
+11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): it and
+    the calculated counts can draw the taper of ADR-0080 since 2026-12-31 ([ADR-0100](adr/0100-tapered-magnitudes-in-the-programs.md), an option that nothing uses). What is
+    left is whether to accept ADR-0080. Until then it cannot serve a forecast.
 12. **What doubled clustering means for a full ETAS law** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) §§ 7 and 19,
     item 1, which proposes an answer). It also needs ADR-0077 and ADR-0080 accepted. The other questions of that
     list were decided on 2026-12-26 and stage 2 has run on them.
