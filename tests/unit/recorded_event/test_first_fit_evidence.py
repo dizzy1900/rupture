@@ -38,3 +38,11 @@ def test_every_verdict_follows_from_the_fits(evidence: dict[str, Any]) -> None:
     assert check.confirm(second, choice["chosen"]) == evidence["confirmation"]
     assert order.judge_order(second) == evidence["order"]
     assert check.judge_floors(evidence["units"]["floors"]) == evidence["floors"]
+
+
+def test_the_engine_check_is_about_this_evidence(evidence: dict[str, Any]) -> None:
+    path = ROOT / "docs/evidence/first_fit_engine_change.json"
+    found = json.loads(path.read_text(encoding="utf-8"))
+    assert found["evidence_code"] == evidence["code"] != found["this_code"]
+    assert found["R1"]["passed"]
+    assert found["R2"]["passed"]

@@ -113,6 +113,18 @@ One pass with derivatives on the 23,170 targets takes 23.0 s (E0), 29.2 s (E1) a
 Making E2's map adds 16 s per session that needs it. **The ceiling is 10 processor hours.** If it is reached, what is finished is kept and nothing is read as a result; a higher ceiling is a new plan and needs a new yes.
 The synthetic check itself took 4.1 of its 8 processor hours.
 
+## The engine changed after these runs
+
+[ADR-0098](0098-omori-integral-at-small-omega.md) then repaired the Omori integral for `ω` between 0 and 1e-4. Start `g` has `ω` = 0, so its path could change. The 58 catalogues are bound to the engine that made them and
+were judged on it. The new engine still refuses them. Two marks, committed before looking, ask whether the change matters ([evidence](../evidence/first_fit_engine_change.json)):
+
+| Mark | Result |
+|---|---|
+| R1: all 786 final points scored again with the new engine, each within 1e-6 nats | **passed**: at most 2e-12 nats. 4 of them have `ω` in the repaired range |
+| R2: ten catalogues run again whole, every end within 0.001 nats, with the same bounds, misses, agreement and starts run | **passed** on 130 fits: at most 0.00002 nats; 84 are bit-identical and 46 are not |
+
+So the change moves the paths a little and no finding. The other 48 catalogues were not run again whole. B1, B2 and the fits without floors were not run again, except that the ends of those fits were scored again in R1.
+
 ## The runner
 
 `python -m rupture.pipelines.first_fit_run plan` prints the plan and its sha256. `fit` reads no row unless `experiments/_first-fit/owner-approval.json` is in git, byte for byte, names a person and holds that sha256:

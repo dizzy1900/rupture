@@ -1,0 +1,19 @@
+{
+ "R1": {
+  "final_points": 786,
+  "largest_change_nats": 1.8189894035458565e-12,
+  "passed": true,
+  "with_omega_in_the_repaired_range": 4
+ },
+ "R2": {
+  "bit_identical": 84,
+  "fits": 130,
+  "fits_that_differ": [],
+  "largest_change_nats": 1.7055615899153054e-05,
+  "passed": true,
+  "same_misses_agreement_and_starts_run": true
+ },
+ "evidence_code": "25907767014cc098d27d5fb862d4ee15f3994fcd334e13fc4dcfa8e59df29897",
+ "label": "SYNTHETIC",
+ "this_code": "728311e6de39125e30e1c14c92fdd60cbf9ba891719c7cc5cbae5efb59a93dd1"
+}
