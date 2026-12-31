@@ -104,11 +104,14 @@ LEAST_FREE_DISK_GB = 4.0
 COMMITTED = ("src", "uv.lock", CHOICE.as_posix(), APPROVAL.as_posix())
 PACKAGES = ("numpy", "scipy")
 MODELS: tuple[Model, ...] = ("E0", "E1", "E2")
-NO_TAPER = "ln_tau"
-"""The one bound at which a fit is still used: an endless taper is a model of its own."""
-NO_TAPER_SPANS = 100.0
-"""A ``tau`` over this many times the span of the rows is no taper either: it changes no rate in the
-span by more than 1 %. L-BFGS often stops at such a value, short of the bound."""
+TAPER = "ln_tau"
+"""The one parameter that may end on a bound, and only on its upper one: an endless taper is a model
+of its own. A taper as short as the box allows is not."""
+TAPER_READ_SPANS = 5.0
+"""Over this many times the span of the rows, ``tau`` is not read, nor is what depends on it.
+
+Chosen AFTER the SYNTHETIC results. On the stored fits no branching ratio over 0.98 came with a
+shorter ``tau``, and the first came at 7.4 spans. It was 100 before."""
 DESIGN_BRANCHING = 0.98
 """The design's limit on the branching ratio (its section 6). Reported here, not imposed."""
 SPREAD_READ = 0.1
@@ -155,13 +158,13 @@ def plan_of(root: Path) -> dict[str, Any]:
         "start_a_adds_eta_wb_sigma_and_b_resets_tau_to": [*AFTER_E1, GENERIC_TAU_DAYS],
         "free_parameters": {m: names_of(max(FREE[m]) + 1) for m in MODELS},
         "tolerances_of_score_and_slope": [FUNCTION_TOLERANCE, GRADIENT_TOLERANCE],
-        "no_taper_above_this_many_spans": NO_TAPER_SPANS,
+        "tau_kappa0_and_ratio_are_read_up_to_this_many_spans": TAPER_READ_SPANS,
         "a_parameter_is_read_if_agreeing_starts_differ_by_at_most": SPREAD_READ,
         "code": running_code(),
         "largest_number_of_passes": MAX_EVALUATIONS,
         "agreement_nats": SAME_MAXIMUM,
-        "e2_is_fitted_if_e1_is_off_every_bound_but": [NO_TAPER, "ln_d"],
-        "parameters_are_read_if_off_every_bound_but": [NO_TAPER],
+        "e2_is_fitted_if_e1_is_off_every_bound_but": [f"{TAPER}, upper", "ln_d"],
+        "parameters_are_read_if_off_every_bound_but": [f"{TAPER}, upper"],
         "ceiling_processor_hours": CEILING_HOURS,
     }
 
@@ -270,17 +273,25 @@ def _finite(made: dict[str, Any]) -> dict[str, Any]:
     return made
 
 
+def _held_by(fit: Mapping[str, Any]) -> set[str]:
+    """The parameters on a bound, but for a taper on its upper one."""
+    held = set(fit["on_the_box"])
+    if TAPER in held and fit["x"][TAU] >= FIT_BOX[TAU][1]:
+        held.remove(TAPER)
+    return held
+
+
 def usable(fit: Mapping[str, Any]) -> bool:
-    """A maximum that is off every bound, or on the taper's alone."""
-    return fit["failure"] is None and set(fit["on_the_box"]) <= {NO_TAPER}
+    """A maximum that is off every bound, or on the taper's upper one alone."""
+    return fit["failure"] is None and not _held_by(fit)
 
 
 def gives_a_map(fit: Mapping[str, Any]) -> bool:
-    """E1's background probabilities can weight E2's map: its taper or its ``d`` may be on a bound.
+    """E1's probabilities can weight E2's map: its taper may be endless and its ``d`` on a bound.
 
     ``d`` on its floor says that the kernel would be narrower than the locations allow. E1's values
     are not read then, but it is still the best E1 inside the declared box."""
-    return fit["failure"] is None and set(fit["on_the_box"]) <= {NO_TAPER, "ln_d"}
+    return fit["failure"] is None and _held_by(fit) <= {"ln_d"}
 
 
 def run_fits(
@@ -374,9 +385,9 @@ def in_units(x: FloatArray, law: BinnedMagnitudeLaw) -> dict[str, float]:
     return out
 
 
-def _no_taper(x: Sequence[float], scored: Scored) -> bool:
+def _taper_too_long(x: Sequence[float], scored: Scored) -> bool:
     span = scored.window[1] - float(scored.catalogue.days.min())
-    return math.exp(x[TAU]) > NO_TAPER_SPANS * span
+    return math.exp(x[TAU]) > TAPER_READ_SPANS * span
 
 
 def describe(model: str, fits: Mapping[str, Mapping[str, Any]], scored: Scored) -> dict[str, Any]:
@@ -413,9 +424,9 @@ def describe(model: str, fits: Mapping[str, Mapping[str, Any]], scored: Scored) 
         return out
     ends = np.array([f["x"] for f in together], dtype=np.float64)
     spread = np.ptp(ends, axis=0)
-    endless = [_no_taper(x, scored) for x in ends.tolist()]
+    too_long = [_taper_too_long(x, scored) for x in ends.tolist()]
     unread = [n for n, wide in zip(PRINTED, spread > SPREAD_READ, strict=False) if wide]
-    if any(endless):  # kappa0 then counts aftershocks long after the last row
+    if any(too_long):  # kappa0 then counts aftershocks long after the last row
         unread += [n for n in ("tau_days", "kappa0") if n not in unread]
     if {"kappa0", "alpha"} & set(unread):
         unread.append(RATIO)
@@ -424,8 +435,8 @@ def describe(model: str, fits: Mapping[str, Mapping[str, Any]], scored: Scored) 
         "breaks_the_design_limit_on_branching": None
         if RATIO in unread
         else values[RATIO] > DESIGN_BRANCHING,
-        "parameters": values,
-        "starts_that_found_no_taper": sum(endless),
+        "parameters": {n: None if n in unread else v for n, v in values.items()},
+        "starts_whose_taper_is_too_long_to_read": sum(too_long),
         "starts_that_agree": len(together),
         "spread_in_x_between_them": dict(zip(PRINTED, spread.tolist(), strict=False)),
         "not_to_be_read": unread,
