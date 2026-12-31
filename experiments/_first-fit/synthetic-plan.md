@@ -70,3 +70,10 @@ Reported without a mark: how often the free fit beats the floors on *jittered* a
 ## Cost
 
 At most two processes, one thread each. Ceiling **8 processor hours** for both parts, in one file per catalogue so that a stopped run resumes. Reaching it stops the run and is reported.
+
+## Changed before the judged runs, after a trial
+
+One trial of part B ran on catalogue 901, which no mark uses. The last two decades of both ladders rose by 0.96 to 0.999 of the expected amount: targets whose coincident partner has a small weight join later.
+On that catalogue the rise is exact to four digits from 1e-6 km and from 1e-11 km² down. So the ladders of B1 and B2 now end at **1e-9 km** and **1e-16 km²** instead of 1e-6 and 1e-10. The threshold of 1 % and the rest stand.
+The trial also showed that, as `d` falls from 0.1 km², the score first drops by about 700 nats and passes its starting value only near 1e-13 km².
+One fit of E0 was tried, on catalogue 900, to time it. No start was compared with another.
