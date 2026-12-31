@@ -45,6 +45,11 @@ from rupture.scoring.recorded_event.score import ScoreTable
 
 FloatArray = npt.NDArray[np.float64]
 
+
+class BranchingError(ValueError):
+    """The branching ratio is too far above one for the age mesh; nothing is returned."""
+
+
 _GLX, _GLW = np.polynomial.legendre.leggauss(6)
 
 
@@ -63,6 +68,12 @@ class Meshes:
             self.age / 2, self.distance / 2, self.transform / 2, 2 * self.window_nodes,
             self.tolerance / 10,
         )  # fmt: skip
+
+
+MOST_IN_ONE_STEP = 0.95
+"""The mean rate is solved step by step, and the last step of age holds a share of the direct
+aftershocks. The step divides by one minus that share times the branching ratio: past this limit the
+answer is inaccurate, and past one it has the wrong sign."""
 
 
 @dataclass(frozen=True)
@@ -203,6 +214,13 @@ def _combine(  # noqa: PLR0917 - what every budget ends with
     return Budget(mean_rate=whole, per_event=integral / whole)
 
 
+def _check_step(branching: float, ages: _Ages) -> None:
+    held = branching * float(np.max(np.diag(ages.convolution)))
+    if not held < MOST_IN_ONE_STEP:
+        msg = f"a branching ratio of {branching:.3f} needs a finer age mesh ({held:.2f} in a step)"
+        raise BranchingError(msg)
+
+
 def _law(p: EtasParameters, law: BinnedMagnitudeLaw, share: float) -> tuple[FloatArray, FloatArray]:
     pmf = law.probabilities()
     return pmf, share * kappa(p, np.arange(pmf.size), law.delta_m)
@@ -229,6 +247,7 @@ def temporal_budget(
     n = ages.y.size
     w, d, m = np.zeros((n, s.size)), np.zeros((n, s.size)), np.zeros(n)
     branching = float(pmf @ count)
+    _check_step(branching, ages)
     a = ages.convolution
     for i in range(n):
         m[i] = branching * (h[i] + a[i, :i] @ m[:i]) / (1.0 - branching * a[i, i])
@@ -274,6 +293,7 @@ def space_time_budget(
     d = np.zeros_like(w)
     m = np.zeros(n)
     branching = float(pmf @ count)
+    _check_step(branching, ages)
     a, turn = ages.convolution, plane.smooth.transpose(0, 2, 1)
     weight = (pmf * count)[:, None, None]
     for i in range(n):
@@ -338,6 +358,7 @@ def share_with_a_recent_event(
     late = omori_density(p, ages.u + recent_days)
     recent = omori_cdf(p, ages.u + recent_days) - omori_cdf(p, ages.u)
     n, a = ages.y.size, ages.convolution
+    _check_step(branching, ages)
     h = omori_density(p, ages.u)
     w, d, m = np.zeros(n), np.zeros(n), np.zeros(n)
     for i in range(n):
@@ -401,6 +422,7 @@ def rank_among(value: float, synthetics: Sequence[float]) -> int:
 
 
 __all__ = [
+    "BranchingError",
     "Budget",
     "Meshes",
     "RealisedBudget",

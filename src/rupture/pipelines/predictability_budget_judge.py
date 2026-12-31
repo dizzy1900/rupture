@@ -156,10 +156,14 @@ def summary(values: Sequence[float], truth: float) -> dict[str, Any]:
         "p05_over_truth": q05 / truth, "p95_over_truth": q95 / truth,
         "sd_over_truth": float(good.std(ddof=1)) / truth if good.size > 1 else None,
         "high_over_low": high / low if low > 0.0 else math.inf,
-        # a missing estimate lies outside the range, so more than one in ten spoils it
-        "useful": bool(abs(q50 / truth - 1.0) <= 0.10 and q05 >= 0.75 * truth
-                       and q95 <= 1.25 * truth and good.size >= 0.9 * v.size),
+        "useful": all(_in_range(np.where(np.isfinite(v), v, x), truth) for x in (0.0, 1e300)),
     }  # fmt: skip
+
+
+def _in_range(values: FloatArray, truth: float) -> bool:
+    """B1 for one cell. A missing estimate has been put outside the range, on either side."""
+    q05, q50, q95 = (np.percentile(values, [5.0, 50.0, 95.0]) / truth).tolist()
+    return bool(abs(q50 - 1.0) <= 0.10 and q05 >= 0.75 and q95 <= 1.25)
 
 
 def cell(held: Units, part: str, law: str, size: int) -> list[dict[str, Any]] | None:
@@ -195,7 +199,8 @@ def cells(held: Units) -> dict[str, Any]:
                 other = [(u["from_g"], u["E0"]) for u in fits if "from_g" in u]
                 if other:
                     here["start_g_higher_by_nats"] = [
-                        None if g["failure"] else g["score"] - e["score"] for g, e in other
+                        None if g["failure"] or e["failure"] else g["score"] - e["score"]
+                        for g, e in other
                     ]
             out[f"{law}-{size}"] = here
     return out
@@ -258,28 +263,30 @@ def part_b(held: Units, found: dict[str, Any]) -> dict[str, Any]:
                     small = here.get(f"{name}-total")
                 both.append(None if small is None else bool(small["useful"]))
             useful[name][size] = _all(both)
-    from_size = None
-    for i, size in enumerate(SIZES):
-        for name in ESTIMATES:
-            row = [useful[name][s] for s in SIZES[i : i + 2]]
-            if from_size is None and all(x is True for x in row):
-                from_size = {"size": size, "estimate": name}
-    out["B1"] = {"useful": useful, "from": from_size, "passed": from_size is not None}
+    first: dict[str, int] = {}
+    for name in ESTIMATES:
+        for i, size in enumerate(SIZES):
+            if name not in first and all(useful[name][s] is True for s in SIZES[i : i + 2]):
+                first[name] = size
+    out["B1"] = {"useful": useful, "from": first, "passed": bool(first)}
 
-    out["B2"] = spread_over_ten(found)
+    out["B2"] = spread_over_ten(found, stands is True)
     out |= stability(held)
     return out
 
 
-def spread_over_ten(found: dict[str, Any]) -> dict[str, Any]:
+def spread_over_ten(found: dict[str, Any], stands: bool) -> dict[str, Any]:
+    """B2. At 10,000 it rests on the true parameters, if those may stand for a fit."""
     wide: dict[str, bool] = {}
-    for law, size in (("N", 300), ("N", 1000), ("C", 300), ("C", 1000), ("C", 10_000)):
+    for law, size in ((law, size) for law in "NC" for size in (300, 1000, 10_000)):
         here = found[f"{law}-{size}"]
         keys = ["at_truth_only-total"] if size == 10_000 else [f"{e}-total" for e in ESTIMATES]
+        if size == 10_000 and not stands:
+            continue
         spreads = [here[k]["high_over_low"] for k in keys if "high_over_low" in here.get(k, {})]
         if spreads:
             wide[f"{law}-{size}"] = min(spreads) >= 10.0
-    return {"over_ten": wide, "met": any(wide.values()), "decided": len(wide) == 5}
+    return {"over_ten": wide, "met": any(wide.values()), "decided": len(wide) == 6}
 
 
 def stability(held: Units) -> dict[str, Any]:
@@ -339,6 +346,7 @@ def part_c(held: Units) -> dict[str, Any]:
         gap = np.array([u["richer"]["total"] - u["E0"]["gain"]["total"] for u in good])
         plain = np.array([u["richer"]["total"] - u["at_truth"]["total"] for u in rows])
         over = np.array([estimate(u, "realised") - estimate(u, "own_synthetics") for u in rows])
+        missing = int(np.sum(~np.isfinite(over)))
         over = over[np.isfinite(over)]
         delta = float(gap.mean())
         richer[str(size)] = {
@@ -346,11 +354,13 @@ def part_c(held: Units) -> dict[str, Any]:
             "gap_against_true_etas": float(plain.mean()), "richer_wins": int(np.sum(gap > 0)),
             "richer_gain": float(np.mean([u["richer"]["total"] for u in rows])),
             "realised_minus_own": float(over.mean()), "its_sd": float(over.std(ddof=1)),
+            "missing": missing,
             "flags": flags(rows),
         }  # fmt: skip
     whole = len(richer) == 2
+    enough = {k: r["missing"] <= 0.1 * r["flags"]["catalogues"] for k, r in richer.items()}
     found = any(r["flags"]["flagged"] >= 0.8 * r["flags"]["catalogues"] for r in richer.values())
-    small = any(r["its_sd"] <= 0.5 * r["gap"] for r in richer.values())
+    small = any(r["its_sd"] <= 0.5 * r["gap"] and enough[k] for k, r in richer.items())
     out["world_H"] = richer
     out["C3"] = {"passed": found if whole or found else None}
     out["C4"] = {"passed": small if whole or small else None}
@@ -376,10 +386,14 @@ def part_c(held: Units) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------------- the verdict
-def verdict(b: dict[str, Any], c: dict[str, Any]) -> str:
-    """The plan's table, read from the top."""
+def verdict(a: dict[str, Any], b: dict[str, Any], c: dict[str, Any]) -> str:
+    """The plan's table, read from the top. Both laws are needed, so both have to pass Part A."""
+    if any(a[f"{part}-{law}"]["passed"] is not True for part in ("A1", "A2") for law in "NC"):
+        return "no verdict: the two routes to the true budget were not shown to agree"
     if b["B2"]["met"]:
         return "drop: the estimates spread over a factor of ten"
+    if not b["B2"]["decided"]:
+        return "no verdict: the roadmap's own criterion was not tested at every size"
     if not b["B1"]["passed"]:
         return "drop: no estimate is useful at any size up to 10,000"
     if c["C3"]["passed"] and c["C4"]["passed"]:
@@ -402,7 +416,7 @@ def combine(work: Path) -> dict[str, Any]:
         "label": "SYNTHETIC", "plan": "experiments/_predictability-budget/plan.md", "seed": SEED,
         "code": code_hash(), "laws": laws, "part_a": a,
         "route2": {k: held[("route2", k, 0, 0)] for k in LAWS if ("route2", k, 0, 0) in held},
-        "cells": found, "part_b": b, "part_c": c, "verdict": verdict(b, c),
+        "cells": found, "part_b": b, "part_c": c, "verdict": verdict(a, b, c),
         "kept_share_of_law_C_at_300": kept_share(
             LAWS["C"].parameters(), LAWS["C"].marks(), setup_for("C", 300).geometry
         ),

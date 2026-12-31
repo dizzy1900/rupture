@@ -12,6 +12,7 @@ from rupture.pipelines import predictability_budget_check as check
 from rupture.pipelines import predictability_budget_judge as judge
 from rupture.pipelines.predictability_budget_check import with_branching
 from rupture.scoring.predictability_budget import (
+    BranchingError,
     Meshes,
     rank_among,
     realised_budget,
@@ -87,7 +88,7 @@ def test_weak_clustering_follows_the_first_order_formula() -> None:
 
 
 def test_a_process_that_begins_empty_has_a_budget_when_supercritical() -> None:
-    p, law = small_law(1.1)
+    p, law = small_law(1.04)
     early = temporal_budget(p, law, background_per_day=0.1, window=(100.0, 200.0))
     late = temporal_budget(p, law, background_per_day=0.1, window=(1000.0, 1100.0))
     assert 0.0 < early.mean_rate < late.mean_rate < math.inf
@@ -180,21 +181,30 @@ def test_units_of_other_code_are_refused(tmp_path) -> None:
 
 
 def test_the_verdict_follows_the_plan() -> None:
-    def said(met: bool, useful: bool, finds: bool | None, small: bool | None) -> str:
-        b = {"B2": {"met": met}, "B1": {"passed": useful}}
-        return judge.verdict(b, {"C3": {"passed": finds}, "C4": {"passed": small}})
+    def said(met, useful, finds, small, *, decided=True, agree=True) -> str:
+        a = {f"{p}-{k}": {"passed": agree} for p in ("A1", "A2") for k in "NC"}
+        b = {"B2": {"met": met, "decided": decided}, "B1": {"passed": useful}}
+        return judge.verdict(a, b, {"C3": {"passed": finds}, "C4": {"passed": small}})
 
     assert said(True, True, True, True).startswith("drop")
     assert said(False, False, True, True).startswith("drop")
     assert said(False, True, True, True) == "keep"
     assert "cannot" in said(False, True, None, True)
+    assert said(False, True, True, True, decided=False).startswith("no verdict")
+    assert said(False, True, True, True, agree=False).startswith("no verdict")
+
+
+def test_a_branching_ratio_the_mesh_cannot_carry_is_refused() -> None:
+    p, law = small_law(1.6)
+    with pytest.raises(BranchingError):
+        temporal_budget(p, law, background_per_day=0.1, window=(100.0, 200.0))
 
 
 def test_a_summary_counts_what_is_missing() -> None:
-    good = judge.summary([1.0] * 19 + [math.nan], 1.0)
+    good = judge.summary([1.0] * 39 + [math.nan], 1.0)
     assert good["useful"]
     assert good["missing"] == 1
-    assert not judge.summary([1.0] * 8 + [math.nan] * 2, 1.0)["useful"]
+    assert not judge.summary([1.0] * 18 + [math.nan] * 2, 1.0)["useful"]
     assert not judge.summary([1.2] * 10, 1.0)["useful"]
 
 

@@ -121,3 +121,15 @@ on trial parameters and on that agent's own (five values, all within 0.1 % of it
 - **The realised gain of a typical catalogue lies below the law's**, because the mean is made by rare great sequences. So the median and the mean of every estimate are both reported. B1 stays on the median.
 - `Δ` uses ETAS as fitted to the same catalogue, whose score is flattered by about `k/2` nats. The gap against ETAS at the parameters the events were drawn with is reported beside it.
 - In world I the diagnostic of E0 draws its synthetics as world J: everything recorded, the same curve.
+
+## Changed after a reader compared the code with this plan, before any result was read
+
+The first run was stopped after 316 processor seconds of Part A and its units are thrown away unread; they count against the ceiling. No threshold moves.
+
+- **Route 2 failed for fitted branching ratios well above 1**: its mean rate came out negative and the guard on runaway synthetics let that through. Route 2 now refuses such a fit, and the estimate counts as missing. The guard uses the expected rows of the whole 45 years.
+- Missing estimates are put outside B1's range on both sides in turn. More than one in ten missing fails C4. B2 is also looked at for law N at 10,000. If Part A fails for N or C, or B2 is not decided at every size, there is **no verdict**.
+- Own synthetics are now drawn at 3,000 and 10,000 too, as the first table said. For B3 and B4 they are not made: the text says so.
+- B4: a row whose new magnitude falls below the smallest bin stays in it. Otherwise 10 % of rows would be lost and not 3 %.
+- Known and left: the kept share is one mean number for a whole square, so the squares of law C hold more targets than declared (12 % at size 300, 7 % at 1,000 in the reader's draws) and their truth is about 0.8 % off at 300. Part A's torus counts the nearest image only (under 0.5 %).
+- B2 needs all three estimates to spread, so it is hard to meet; the spread of each is reported beside it.
+- Catalogues in Part A, not stated above: 600 (A1: N, T), 400 (A1: C, M), 80 (A2: N), 60 (A2: C).

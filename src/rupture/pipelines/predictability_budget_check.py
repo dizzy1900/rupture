@@ -32,6 +32,7 @@ from rupture.domain.recorded_events import BinnedMagnitudeLaw, LevelSteps
 from rupture.pipelines.recorded_event_fit import FREE, Scored, climb, ln_kappa0_for
 from rupture.scoring import predictability_budget
 from rupture.scoring.predictability_budget import (
+    BranchingError,
     Budget,
     Meshes,
     realised_budget,
@@ -80,7 +81,7 @@ WINDOW = (BURN_IN, END)
 M_REF, DELTA_M, M_RANGE = 2.7, 0.1, 5.0
 SYNTHETICS = 19
 KEEP_FROM, KEEP_TO = 0.5, 2.0
-CEILING_SECONDS = 4 * 3600.0
+CEILING_SECONDS = 4 * 3600.0 - 316.0
 RUNAWAY = 5.0
 CURVE = StaiCoefficients(offset=4.5, decay=0.75, citation="synthetic: declared in the plan")
 MARK_ERROR, MARK_LOSS = 0.1, 0.03
@@ -303,7 +304,7 @@ def kept_share(p: EtasParameters, marks: BinnedMagnitudeLaw, geometry: RegionGeo
     """The mean share of an event's aftershocks that fall inside, over even places and all sizes."""
     v = geometry.vertices
     lo, hi = v.min(axis=0), v.max(axis=0)
-    x, w = np.polynomial.legendre.leggauss(10)
+    x, w = np.polynomial.legendre.leggauss(16)
     lon, lat = (0.5 * (a + b) + 0.5 * (b - a) * x for a, b in zip(lo, hi, strict=True))
     here = np.stack(np.meshgrid(lon, lat, indexing="ij"), axis=-1).reshape(-1, 2)
     even = np.outer(w, w).ravel() / 4.0
@@ -319,10 +320,15 @@ def kept_share(p: EtasParameters, marks: BinnedMagnitudeLaw, geometry: RegionGeo
     return total
 
 
-def times_the_background(p: EtasParameters, marks: BinnedMagnitudeLaw, kept: float) -> float:
-    """The mean rate in the window over the background rate."""
+def times_the_background(
+    p: EtasParameters,
+    marks: BinnedMagnitudeLaw,
+    kept: float,
+    window: tuple[float, float] = WINDOW,
+) -> float:
+    """The mean rate in a window over the background rate."""
     return temporal_budget(
-        p, marks, background_per_day=1.0, window=WINDOW, kept=kept,
+        p, marks, background_per_day=1.0, window=window, kept=kept,
         meshes=Meshes(transform=5.0),
     ).mean_rate  # fmt: skip
 
@@ -436,8 +442,12 @@ def own_synthetics(
         auxiliary_days=BURN_IN, end_days=END, thinning="none",
     )  # fmt: skip
     kept = kept_share(p, setup.law, setup.geometry)
-    expected = times_the_background(p, setup.law, kept) * p.mu * setup.geometry.area_km2() * END
-    if not expected <= RUNAWAY * rows:
+    try:
+        lift = times_the_background(p, setup.law, kept, (0.0, END))
+    except BranchingError as error:
+        return {"refused": str(error)}
+    expected = lift * p.mu * setup.geometry.area_km2() * END
+    if not 0.0 < expected <= RUNAWAY * rows:
         return {"refused": f"{expected:.0f} rows expected, the catalogue has {rows}"}
     like = "J" if name in "IJ" else "C"
     gains: list[dict[str, float]] = []
@@ -461,7 +471,11 @@ def fitted(model: IntensityModel, scored: Scored, start: FloatArray, free: Seque
 def with_calculated(found: dict[str, Any], scored: Scored) -> None:
     if found["failure"] is None:
         p, _ = from_unconstrained(found["x"])
-        time_only, both, kept = calculated(p, scored.law, scored.geometry)
+        try:
+            time_only, both, kept = calculated(p, scored.law, scored.geometry)
+        except BranchingError as error:
+            found["calculated_refused"] = str(error)
+            return
         found["calculated"] = {"total": both.per_event, "time": time_only.per_event, "kept": kept,
                                "expected": time_only.mean_rate * (END - BURN_IN)}  # fmt: skip
 
@@ -483,7 +497,7 @@ def fit_unit(unit: Unit) -> dict[str, Any]:
         out["richer"] = score(truth, scored, factor)
     if name in "NC" and size <= 1000 and index < 8:
         out["from_g"] = fitted(truth, scored, scored.start("g", "E0"), FREE["E0"])
-    wanted = (name in "NC" and size <= 1000) or name == "H" or (name == "I" and size == 1000)
+    wanted = name in "NCH" or (name == "I" and size == 1000)
     if wanted and e0["failure"] is None:
         rng = np.random.default_rng([SEED, 100, WORLDS.index(name), size, index])
         q, _ = from_unconstrained(e0["x"])
@@ -517,8 +531,9 @@ def versions_unit(unit: Unit) -> dict[str, Any]:
     rng = np.random.default_rng([SEED, 102, *unit[2:]])
     c = scored.catalogue
     moved = c.bin_index + np.rint(rng.normal(0.0, MARK_ERROR, len(c)) / DELTA_M).astype(np.int64)
-    keep = (moved >= 0) & (rng.random(len(c)) >= MARK_LOSS)
-    moved = np.minimum(moved, scored.law.top_level)
+    # A row pushed below the smallest bin stays in it, so that no more than MARK_LOSS are lost.
+    keep = rng.random(len(c)) >= MARK_LOSS
+    moved = np.clip(moved, 0, scored.law.top_level)
     other = scored_of(setup, c.days[keep], c.lon[keep], c.lat[keep], moved[keep])
     out["version"] = fitted(model, other, start, FREE["E0"])
     for key in ("E0", "no_gamma", "version"):
