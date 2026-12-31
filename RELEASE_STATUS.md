@@ -802,6 +802,7 @@ rescored or changed.**
 |---|---|---|
 | `rupture.pipelines.regional_mc_audit` and `rupture.reporting.regional_mc_audit` | validated | measured the Nepal, Türkiye and California catalogues; `reports/regional-mc-audit.md` is rendered from the committed JSON, and a test holds the two equal. The catalogues are not in git, so CI tests the estimators on synthetic magnitudes and does not repeat the measurement |
 | `rupture.domain.magnitude_tail` (ADR-0080, **proposed**) | working | declares a tapered magnitude law for each region from published, dated corners. Offline tests only. **No forecast, fit or service uses it**, and its effect on any score is untested |
+| `rupture.pipelines.plate_boundary_lengths` and `rupture.adapters.sources.plate_boundaries` (2026-12-31) | working | read the author's PB2002 step file and repeated every length, weight and polygon shift in ADR-0080 within tolerances committed first; two labels in the registry are slightly wrong and change no weight. **The file has no licence and is not in git**, so CI checks the committed numbers and does not recompute them. The loader's own download failed (the server reset the connection); the file was fetched with `curl` and passed the loader's check. ADR-0080 is still **proposed** |
 
 What the audit found in published work, all still open:
 
