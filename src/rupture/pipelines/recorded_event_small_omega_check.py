@@ -296,8 +296,10 @@ def walk(x: FloatArray, given: tuple[Any, ...]) -> dict[str, Any]:
     found, refused = [], []
     for omega in omegas:
         p = at.parameters.replaced(omega=omega)
-        p = p.replaced(log10_k0=p.log10_k0 + (log_kappa0 - _log_kappa0(p)) / math.log(10.0))
         try:
+            p = p.replaced(
+                log10_k0=p.log10_k0 + (log_kappa0 - gradient.log_kappa0(p)) / math.log(10.0)
+            )
             table, slopes = gradient.score_with_slopes(
                 dataclasses.replace(at, parameters=p), *rest, in_sample=True
             )
@@ -317,11 +319,6 @@ def walk(x: FloatArray, given: tuple[Any, ...]) -> dict[str, Any]:
         "largest_departure_of_the_derivative": slope_off,
         "passed": not refused and off <= LINE_VALUE and slope_off <= LINE_SLOPE,
     }
-
-
-def _log_kappa0(p: kernels.EtasParameters) -> float:
-    """NaN where the engine before the repair returns a normaliser that is not positive."""
-    return gradient.log_kappa0(p) if kernels.omori_normaliser(p) > 0.0 else math.nan
 
 
 def fit_check(index: int) -> dict[str, Any]:

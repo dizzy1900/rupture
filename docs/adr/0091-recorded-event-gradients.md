@@ -171,7 +171,7 @@ The load rose during the E0 pair, which may be why its ratio is higher. In the E
 - **An older flaw in the engine, not repaired here.** For a positive `ω` below about 1e-9, `kernels.omori_normaliser` divides a rounding error by `ω`: it is off by
   2e-8 at 1e-9 and by up to about 20 % near 1e-16. At `ω` = 0 and below it is right. Both scores call it. Repairing it would change their bits there, which this work was
   not to do; no fit or evidence here is near it. *Repaired 2026-12-31 by [ADR-0098](0098-omori-integral-at-small-omega.md), which also found it larger than
-  said here where `c / τ` is not small.*
+  said here where `c / τ` is not small, and that the finite differences at `ω` = 0 above did reach it: the 3.2e-9 there becomes 3.9e-10.*
 
 ## Alternatives considered
 

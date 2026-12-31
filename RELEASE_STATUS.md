@@ -993,6 +993,9 @@ a likelihood, and nothing in the forecasting pipeline calls it.
   as closely as declared, but **the design's recipe, E2 started from E1's optimum, stopped 1 to 13 nats below a better score on 11 of the 12**.
   A better start leaves biases in the aftershock parameters (the kernel's `d`, an area, 18 % low, which is 9 % in distance; 5 standard errors).
   Where the background is truly uniform, E2 does not find that out: `w_b` averages 0.21, and it gains nothing held out. No real row has been fitted.
+- **A numerical flaw near `ω` = 0 is repaired since 2026-12-31** (ADR-0098, proposed). For a tiny positive `ω` the Omori integral divided a rounding error by `ω`. It is now right to about
+  1e-12 across the box of a fit, and nothing at `ω` ≤ -1e-100, 0 or ≥ 1e-4 moved a bit. No published fit, score or forecast had such an `ω`; one published accuracy check did, and gets better.
+  One declared mark failed, in code left as it was: the relative accuracy of a tiny early share of aftershocks for `ω` near -0.9. The pinned `etas` package keeps the flaw.
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
 - The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit
