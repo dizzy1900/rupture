@@ -155,9 +155,27 @@ def test_the_fingerprint_knows_the_taper_and_is_unchanged_without_one() -> None:
     higher = replace(low, law=replace(low.law, magnitude_tail=check.taper((1.0, 7.5))))
     plain = replace(low, law=replace(low.law, magnitude_tail=None))
     assert len({p.fingerprint() for p in (low, higher, plain)}) == 3
-    # computed on origin/main at 0a38849, before the option existed
-    before = "bab35d72113ad209a46a5737021053134a7916c15c055aab6bdceb8a610b4e52"
-    assert base._sequence().fingerprint() == before
+    # Only literal numbers, so that the hash holds on every platform. It was computed with the code
+    # of main at 0a38849, before the option existed.
+    law = sim.EtasLaw(
+        k0=1.5, a=2.25, c=0.005, omega=-0.0625, tau=5000.0, d=50.0, gamma=0.5, rho=1.375,
+        beta=2.125, mu=1e-7, m0=4.25, m_upper=8.5,
+    )  # fmt: skip
+    literal = replace(
+        base._sequence(),
+        law=law,
+        area_km2=125_000.0,
+        sources=sim.ObservedSources(
+            np.array([0.5, 30.0]),
+            np.array([37.25, 38.0]),
+            np.array([37.0, 39.5]),
+            np.array([7.75, 5.5]),
+            np.ones(2),
+        ),
+    )
+    assert (
+        literal.fingerprint() == "302550aac417353c589466d4db6b5db43ee23d940260bc256ed04236add5d272"
+    )
 
 
 def test_one_taper_written_three_ways_is_one_law() -> None:
