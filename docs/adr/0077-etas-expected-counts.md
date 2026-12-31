@@ -1,6 +1,6 @@
 # ADR-0077 — The ETAS expected count is calculated, not simulated
 
-- **Status:** proposed
+- **Status:** proposed; used for new forecasts since 2026-12-31 by [ADR-0096](0096-new-forecasts-calculated-one-law.md)
 - **Date:** 2026-12-24 (UTC)
 - **Extends:** [ADR-0018](0018-etas-issuance-without-refit.md) (issuance: the triggered component
   is the mean over stochastic continuations)

@@ -11,10 +11,10 @@ schedule issues rate forecasts and records how they scored.
 | Job | When (UTC) | Command |
 |---|---|---|
 | Catalogue refresh | daily, 02:00 | `rupture catalog build --region <r> --from <start> --to <today>` |
-| Issue forecasts | daily, 03:00, per region and horizon (1 d, 7 d, 30 d) | `rupture forecast issue --model etas --region <r> --horizon <h> --issue <today>T00:00:00Z --n-simulations 1000 --seed <yyyymmdd>` |
+| Issue forecasts | daily, 03:00, per region and horizon (1 d, 7 d, 30 d) | `rupture forecast issue --model etas --region <r> --horizon <h> --issue <today>T00:00:00Z` (calculated, so no seed: ADR-0096) |
 | Score closed windows | daily, 03:30 | `rupture evaluate run --forecast <id>` for every archived forecast whose window closed before the catalogue end and has no result yet |
 | Refit | 1 January, 01:00 (before that day's issuance), per region | `rupture forecast fit --model etas --region <r> --cutoff <year>-01-01T00:00:00Z` |
-| Schedule report | after each scoring run | `rupture evaluate schedule --region <r> --model etas --from 2022-01-01T00:00:00Z --to <today> --step 30d` (re-uses archived fits and forecasts; re-scores nothing that has a result) |
+| Schedule report | after each scoring run | `rupture evaluate schedule --region <r> --model etas --from 2022-01-01T00:00:00Z --to <today> --step 30d` (re-uses archived fits and forecasts; re-scores nothing that has a result). It simulates its own forecasts and does not read the calculated ones issued above |
 
 The 365 d horizon is issued at refit boundaries only.
 

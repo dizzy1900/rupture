@@ -1,6 +1,6 @@
 # ADR-0087 — One background law for the background and for the parents of its descendants, as an opt-in
 
-- **Status:** proposed
+- **Status:** proposed; used for new forecasts since 2026-12-31 by [ADR-0096](0096-new-forecasts-calculated-one-law.md)
 - **Date:** 2026-12-30 (UTC)
 - **Extends:** [ADR-0018](0018-etas-issuance-without-refit.md) (which mixes two laws and says why),
   [ADR-0077](0077-etas-expected-counts.md) (which left the smoothed law for descendants undone)
