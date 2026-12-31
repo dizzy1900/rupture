@@ -440,7 +440,11 @@ def unit_scales(index: int) -> dict[str, Any]:
 
 def unit_world(number: int) -> dict[str, Any]:
     world, index = divmod(number, MANY)
-    cat = world_catalogue(world, index)
+    return gains_on(world_catalogue(world, index), WORLDS[world])
+
+
+def gains_on(cat: SyntheticCatalogue, name: str) -> dict[str, Any]:
+    """What each comparator gains over its base after day 940, everything fitted before it."""
     p = cat.setup.parameters
     train, test = windows(START, SPLIT), windows(SPLIT, END)
     first = periodic_refit(prepare(base_of(p), problem_of(cat, (*test,))))
@@ -463,7 +467,7 @@ def unit_world(number: int) -> dict[str, Any]:
     c2 = global_multiplier(made, device_2, scales=two.scales)
     c3 = region.run(device_3, scales=three.scales)
     return {
-        "world": WORLDS[world],
+        "world": name,
         "targets": n,
         "gain": {"C1": gain(c1.table), "C2": gain(c2.table), "C3": gain(c3.table)},
         "fit": {"C2": _plain(two), "C3": _plain(three)},

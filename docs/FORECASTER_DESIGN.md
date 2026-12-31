@@ -1073,8 +1073,8 @@ if `s < 0.078` on ComCat_25 [arith: 0.02 √58.7 / 1.96]. At `s = 0.10` a null s
 which does not exclude a relevant effect.
 
 **Simulated 2026-12-31 on SYNTHETIC numbers and published exponents, no row read** ([ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md), proposed).
-**The chain cannot succeed as written.** S2(a) stops it whatever the gain is (chance about 10⁻⁹, at true parameters). § 12's condition (2) alone lets through 0.8 % of
-equally good models if two models disagree on 1 % of days (assumed; 0.1 to 64 % over the assumptions tried). With both set aside, the gain that passes half the time is 0.023, 0.042 and 0.083
+**The chain cannot succeed as written.** S2(a) is very unlikely to pass whatever the gain is (one parameter set, at true parameters); S2(b) stops two of the three published exponents; S2(c) fails for all of them. § 12's condition (2)
+may stop a good model, by an amount that depends on assumptions nobody has measured (0.1 to 91 % pass). With S2(a) and condition (2) set aside, the gain that passes half the time is 0.023, 0.042 and 0.083
 for the three rows above, against ceilings of 0.014 to 0.022 (§ 3.1). This is not the measurement that the next paragraph asks of S2: that needs real per-window series. No threshold was changed.
 
 **What S2 replaces this with.** The table is a normal approximation with an assumed `s`, because the
@@ -1195,9 +1195,9 @@ sums to 384 s, or 492 s with the look-up.
   built or timed.
 
 - **C2 and C3 were built and timed on 2026-12-31** ([ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md)) [repo: `evidence/forecaster_comparators.json`, SYNTHETIC, 13,060 targets].
-  The 130 passes for both together were wrong in both directions. **C2 needs one pass**, then 0.02 s for each set of parameters. **C3 needs about 142 evaluations at 3.1 passes each.** With E2's `σ` held, its map is summed once.
-  The row "C2 and C3" becomes **about 48 core-hours** instead of 18, or 26 with the map [arith]. § 11 grows by about 23, and with it the totals below: at least 615 becomes 660 and 668 becomes 713.
-  If level 1 stops, 76 becomes 98 and 90 becomes 112, or 144 and 158 with the published model. The filter rows are left as they were; if a filter pass costs as much as C3's, they are too low.
+  The 130 passes for both together were wrong in both directions. **C2 needs one pass**, then 0.02 s for each set of parameters. **C3 needs about 142 evaluations at about 140 ns a pair**, 3.1 passes at that size and more on a larger catalogue. With E2's `σ` held, its map is summed once.
+  Counted by pairs, the row "C2 and C3" becomes **about 75 core-hours (70 to 78)** instead of 18, or 26 with the map [arith]. § 11 grows by about 25, and with it the totals below: at least 615 becomes about 690 and 668 about 740.
+  If level 1 stops, 76 becomes about 125 and 90 about 140, or 171 and 185 with the published model. The filter rows are left as they were; if a filter pass costs as much as C3's, they are too low.
 
 **Fits, as first planned.** In **core-hours**. Elapsed time is core-hours divided by the number of cores a parallel
 pass actually uses, and by one for a sequential pass.
@@ -1301,7 +1301,7 @@ together. Part A is 48 catalogues of 16,000 fitted events at ComCat_25's cost pe
 filter configurations on two D-fits. Part C is E2 and two filter configurations on two D-scores. The
 filter's own state is left out, and so are E2's map and the derivatives: with derivatives at 1.43 times a parallel pass the total is about 160, of which Part A 92, Part B 33 and Part C 35
 (ADR-0091)]. **The map brings that to about 210, or 234 with derivatives** (Part A 134 or 149, B 40 or 44, C 36 or 41)
-[arith, § 9's costs of ADR-0092]. **Corrected 2026-12-31: about 233, or 257 with derivatives**, because a C3 fit costs about 445 passes and not a share of 130 (Part A 154 or 169, B 43 or 47) [arith, ADR-0101]. On four performance cores that is about
+[arith, § 9's costs of ADR-0092]. **Corrected 2026-12-31: about 235, or 260 with derivatives**, because a C3 fit costs 142 evaluations of several passes each and not a share of 130 passes (Part A 154 or 169, B 45 or 49) [arith, ADR-0101]. On four performance cores that is about
 two and a half days if every core is kept busy, and longer where a sequential fit is the last to finish. No forecasting simulator is involved. **No event at or after 2007-01-01 is involved, and
 no event of the validation period.**
 

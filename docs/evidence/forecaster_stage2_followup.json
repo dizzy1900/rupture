@@ -1,0 +1,112 @@
+{
+ "synthetic": true,
+ "plan": "experiments/_forecaster-stage-2/followup-plan.md",
+ "seed": 20270203,
+ "code_sha256": {
+  "this file": "bc579092607c2ebd3fa237672ef1564c8f9d0dec8970a8dacb96fc9a8b71a1e8",
+  "comparators and checks": "50b32b2436a86791722d66d387e89b4d55fc5596e43c94fd21d49992667f015c"
+ },
+ "F1_condition_two": {
+  "discordant 0.002 per test, wins 0.5": {
+   "tests independent, comparators 2": 0.044153305678164445,
+   "tests fully dependent, comparators 2": 0.35344437526007816,
+   "tests independent, comparators 1": 0.1398656189561787,
+   "tests fully dependent, comparators 1": 0.5190832206250229
+  },
+  "discordant 0.002 per test, wins 0.6": {
+   "tests independent, comparators 2": 0.20990520276659308,
+   "tests fully dependent, comparators 2": 0.5943027425518804,
+   "tests independent, comparators 1": 0.38384525917617573,
+   "tests fully dependent, comparators 1": 0.7267505911205409
+  },
+  "discordant 0.002 per test, wins 0.75": {
+   "tests independent, comparators 2": 0.6386558199503504,
+   "tests fully dependent, comparators 2": 0.8611701306100765,
+   "tests independent, comparators 1": 0.7603728507155363,
+   "tests fully dependent, comparators 1": 0.9127297378998526
+  },
+  "discordant 0.01 per test, wins 0.5": {
+   "tests independent, comparators 2": 0.007876981856644006,
+   "tests fully dependent, comparators 2": 0.19896954877475992,
+   "tests independent, comparators 1": 0.046298228044264596,
+   "tests fully dependent, comparators 1": 0.35907744245898915
+  },
+  "discordant 0.01 per test, wins 0.6": {
+   "tests independent, comparators 2": 0.14427114498207877,
+   "tests fully dependent, comparators 2": 0.5244770544600215,
+   "tests independent, comparators 1": 0.2984540547000354,
+   "tests fully dependent, comparators 1": 0.6682810728527415
+  },
+  "discordant 0.01 per test, wins 0.75": {
+   "tests independent, comparators 2": 0.3965712028611416,
+   "tests fully dependent, comparators 2": 0.7346949559351059,
+   "tests independent, comparators 1": 0.5592559071381531,
+   "tests fully dependent, comparators 1": 0.823891824459286
+  },
+  "discordant 0.03 per test, wins 0.5": {
+   "tests independent, comparators 2": 0.0013280441836183848,
+   "tests fully dependent, comparators 2": 0.10991851220036346,
+   "tests independent, comparators 1": 0.01545190114747448,
+   "tests fully dependent, comparators 1": 0.24907337583383987
+  },
+  "discordant 0.03 per test, wins 0.6": {
+   "tests independent, comparators 2": 0.0642210489410029,
+   "tests fully dependent, comparators 2": 0.40045998944858796,
+   "tests independent, comparators 1": 0.18549268228436,
+   "tests fully dependent, comparators 1": 0.5703072953516992
+  },
+  "discordant 0.03 per test, wins 0.75": {
+   "tests independent, comparators 2": 0.26417775369484076,
+   "tests fully dependent, comparators 2": 0.6416508112425053,
+   "tests independent, comparators 1": 0.45291845128213826,
+   "tests fully dependent, comparators 1": 0.7679624837462146
+  }
+ },
+ "F2_look_ahead": {
+  "instants": 100,
+  "changed": {
+   "C1": {
+    "right: rates": 0,
+    "right: compensators": 0,
+    "wrong: rates": 100,
+    "wrong: compensators": 71
+   },
+   "C2": {
+    "right: rates": 0,
+    "right: compensators": 0,
+    "wrong: rates": 93,
+    "wrong: compensators": 14
+   },
+   "C3": {
+    "right: rates": 0,
+    "right: compensators": 0,
+    "wrong: rates": 50,
+    "wrong: compensators": 3
+   }
+  },
+  "passed": false
+ },
+ "F3_productivity_rises": {
+  "catalogues": 40,
+  "mean_targets": 444.05,
+  "gain": {
+   "C1": {
+    "mean": 0.004049398554297737,
+    "se": 0.0004784001170496907
+   },
+   "C2": {
+    "mean": 0.004503579602654073,
+    "se": 0.0008253477098628946
+   },
+   "C3": {
+    "mean": 0.0036150009041050744,
+    "se": 0.001171156717371175
+   }
+  },
+  "at_limit": {
+   "C1": 0.0,
+   "C2": 0.0008125000000000001,
+   "C3": 0.010590642897528818
+  }
+ }
+}
