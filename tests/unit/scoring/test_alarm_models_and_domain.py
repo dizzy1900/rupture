@@ -187,6 +187,20 @@ def test_a_forecast_read_as_an_alarm_keeps_its_provenance(ridgecrest_grid: objec
     assert float(alarm.values().sum()) > 0.0
 
 
+def test_alarms_from_two_kinds_of_grid_do_not_share_an_id(ridgecrest_grid: object) -> None:
+    grid = ridgecrest_grid
+    other = grid.model_copy(update={"id": f"{grid.id}-smoothed-parents"})  # type: ignore[attr-defined]
+    usual = alarm_from_forecast_grid(grid, target_min_magnitude=4.95).id  # type: ignore[arg-type]
+    assert usual == AlarmSet.make_id(
+        f"{grid.model_id}-as-alarm",  # type: ignore[attr-defined]
+        grid.region_id,  # type: ignore[attr-defined]
+        grid.issue_time,  # type: ignore[attr-defined]
+        grid.horizon,  # type: ignore[attr-defined]
+    )
+    named = alarm_from_forecast_grid(other, target_min_magnitude=4.95).id
+    assert named == f"{usual}-smoothed-parents"
+
+
 def test_a_forecast_with_no_bin_at_the_alarm_magnitude_is_refused(
     ridgecrest_grid: object,
 ) -> None:

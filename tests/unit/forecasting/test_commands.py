@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from typer.testing import CliRunner
+import pytest
+from typer.testing import CliRunner, Result
 
+from rupture.adapters.forecasting.etas_mizrahi import CalculatedCounts, MizrahiETAS, load_fit
+from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.cli import app
 from rupture.domain import Catalog, Region
 from rupture.pipelines import io
@@ -40,6 +44,8 @@ def test_issue_then_evaluate(
             "2019-07-01T00:00:00Z",
             "--horizon",
             "30d",
+            "--counts",
+            "simulated",
             "--n-simulations",
             "5",
             "--seed",
@@ -101,17 +107,13 @@ def test_evaluate_run_without_region_requires_explicit_waiver(
             region.id,
             "--issue",
             "2019-07-01T00:00:00Z",
-            "--n-simulations",
-            "2",
-            "--seed",
-            "1",
             "--baselines",
             str(baselines_with_committed_fit),
             *common,
         ],
     )
     assert res.exit_code == 0, res.output
-    forecast_id = "etas-mizrahi-california-fixture-20190701T000000Z-30d"
+    forecast_id = "etas-mizrahi-california-fixture-20190701T000000Z-30d-smoothed-parents"
     (data / "regions" / region.id / io.REGION_FILE).unlink()
     args = [
         "evaluate",
@@ -146,8 +148,6 @@ def test_issue_before_cutoff_exits_nonzero(
             region.id,
             "--issue",
             "2019-06-01T00:00:00Z",
-            "--n-simulations",
-            "1",
             "--baselines",
             str(baselines_with_committed_fit),
             "--data-dir",
@@ -178,3 +178,80 @@ def test_stubs_are_gone() -> None:
         res = runner.invoke(app, [*verb, "--help"])
         assert res.exit_code == 0
         assert "not implemented" not in res.output
+
+
+def _issue(data: Path, region: Region, baselines: Path, *extra: str) -> Result:
+    args = ["forecast", "issue", "--region", region.id, "--issue", "2019-07-01T00:00:00Z"]
+    return runner.invoke(
+        app, [*args, "--baselines", str(baselines), "--data-dir", str(data), *extra]
+    )
+
+
+def test_a_new_forecast_is_calculated_with_one_background_law(
+    tmp_path: Path, fixture_catalog: Catalog, region: Region, baselines_with_committed_fit: Path
+) -> None:
+    """ADR-0096: what the command issues when nothing is said, and that the old way stays apart."""
+    data = _data_dir(tmp_path, fixture_catalog, region)
+    new = _issue(data, region, baselines_with_committed_fit)
+    assert new.exit_code == 0, new.output
+    old = _issue(
+        data, region, baselines_with_committed_fit,
+        "--counts", "simulated", "--n-simulations", "5", "--seed", "3",
+    )  # fmt: skip
+    assert old.exit_code == 0, old.output
+
+    store = ZarrGridStore(data / "forecasts")
+    usual = "etas-mizrahi-california-fixture-20190701T000000Z-30d"
+    issued, simulated = store.load(f"{usual}-smoothed-parents"), store.load(usual)
+
+    model = MizrahiETAS(auxiliary_years=2.0)
+    model.load_fit(load_fit(baselines_with_committed_fit, region.id), region)
+    issue_time = datetime(2019, 7, 1, tzinfo=UTC)
+    history = fixture_catalog.earthquakes().before(issue_time).at_least(model.fit_result.mc)  # type: ignore[union-attr]
+    expected = model.forecast(
+        history,
+        issue_time,
+        timedelta(days=30),
+        calculated=CalculatedCounts(1.0, background_parents="smoothed"),
+    )
+    assert issued.expected_counts == expected.expected_counts
+    assert issued.n_simulations is None
+    published_way = model.forecast(history, issue_time, timedelta(days=30), n_simulations=5, seed=3)
+    assert simulated.expected_counts == published_way.expected_counts
+    assert simulated.n_simulations == 5
+
+    runs = (data / "forecasts" / region.id / "runs.jsonl").read_text(encoding="utf-8")
+    first, second = (json.loads(line)["inputs"] for line in runs.splitlines())
+    assert first["calculated"] == {
+        "max_horizon_branching_ratio": 1.0,
+        "background_parents": "smoothed",
+    }
+    assert (first["n_simulations"], first["seed"]) == (None, None)
+    assert (second.get("calculated"), second["n_simulations"]) == (None, 5)
+
+
+@pytest.mark.parametrize(
+    ("extra", "said"),
+    [
+        (["--seed", "1"], "--seed does nothing"),
+        (["--n-simulations", "5"], "--n-simulations does nothing"),
+        (
+            ["--counts", "simulated", "--max-horizon-branching-ratio", "1"],
+            "--max-horizon-branching-ratio does nothing",
+        ),
+        (["--max-horizon-branching-ratio", "0.000001"], "refused, nothing issued"),
+    ],
+)
+def test_an_option_that_would_do_nothing_and_a_refused_fit_issue_nothing(  # noqa: PLR0917
+    tmp_path: Path,
+    fixture_catalog: Catalog,
+    region: Region,
+    baselines_with_committed_fit: Path,
+    extra: list[str],
+    said: str,
+) -> None:
+    data = _data_dir(tmp_path, fixture_catalog, region)
+    res = _issue(data, region, baselines_with_committed_fit, *extra)
+    assert res.exit_code == 1
+    assert said in res.output
+    assert not (data / "forecasts").exists()
