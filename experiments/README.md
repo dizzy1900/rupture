@@ -84,7 +84,7 @@ add-commit: later edits to the same path invalidate it, committed or not. Amendm
 | `alarm_run` | `alarm_set` only: `alarm_model_id`, `alarm_model_version`, `issue_time`, `reference_model_id`, `catalog` (repository-relative), `n_simulations`, `seed`. `rupture alarm score` refuses a registration without it. The two one-neuron files predate the block; their pipeline transcribes the same facts from their prose |
 | `primary_metric` | Only without a run block, which fixes the scorer itself: `information_gain_per_event`, `probability_gain_at_declared_alarm_fraction`, `area_skill_score`, or `no_skill_claim` for an audit. The result must repeat it (ADR-0095) |
 | `scoring_rule` | How the arm will be scored. Naming AUC, accuracy, F1, RMSE, MAE, the parimutuel score or a random split here, in the hypothesis or in the failure criterion is refused, even to say it is not used: put that in a YAML comment |
-| `reference_baseline` | The adversary the claim must beat (ADR-0059). "None", chance or a uniform rate is refused |
+| `reference_baseline` | The adversary the claim must beat (ADR-0059). "None", chance or a uniform rate is refused, except under `no_skill_claim` |
 | `as_of` | UTC instant for the evaluation vintage (quote it, e.g. `"2026-01-01T00:00:00Z"`) |
 | `data_vintage` | Prose description of that vintage |
 | `statistical_power` | `alpha`, `target_power`, and `effect` (the named alternative) |

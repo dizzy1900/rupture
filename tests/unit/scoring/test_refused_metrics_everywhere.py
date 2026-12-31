@@ -20,7 +20,6 @@ SRC = Path(__file__).resolve().parents[3] / "src" / "rupture"
 ALLOWED = {
     ("scoring/refusals.py", "accuracy"),
     ("scoring/refusals.py", "auc"),
-    ("scoring/refusals.py", "f1"),
     ("scoring/refusals.py", "mae"),
     ("scoring/refusals.py", "parimutuel"),
     ("scoring/refusals.py", "random_split"),
@@ -29,8 +28,8 @@ ALLOWED = {
     ("validation/alarm.py", "parimutuel"),
     ("validation/alarm.py", "rmse"),
     ("adapters/exposure/serac_export.py", "accuracy"),  # positional_accuracy_m, in metres
-    ("adapters/groundmotion/bssa14.py", "f1"),  # a coefficient of the ground-motion model
-    ("models/challengers/gridded/features.py", "f1"),  # a local variable
+    ("scoring/recorded_event/score.py", "accuracy"),  # ``acc``, an accumulator
+    ("validation/prereg.py", "mae"),  # the exemption for the same error
     # the error of an estimated completeness magnitude, not a forecast score
     ("pipelines/completeness_curve_synthetic.py", "mae"),
     ("pipelines/completeness_validation.py", "mae"),
@@ -51,7 +50,22 @@ ALLOWED = {
         ("fraction of cells classified correctly", "accuracy"),
         ("percent_correct", "accuracy"),
         ("specificity", "accuracy"),
-        ("f1", "f1"),
+        ("test_acc", "accuracy"),
+        ("misclassification rate", "accuracy"),
+        ("99 per cent correct", "accuracy"),
+        ("99 % of cells called right", "accuracy"),
+        ("auc1", "auc"),
+        ("AUROCs", "auc"),
+        ("AUPR", "auc"),
+        ("macroF1", "f1"),
+        ("fscore", "f1"),
+        ("nrmse", "rmse"),
+        ("RMSEs", "rmse"),
+        ("rms_error", "rmse"),
+        ("random 80/20 split", "random_split"),
+        ("split at random", "random_split"),
+        ("random hold-out", "random_split"),
+        ("5-fold cross-validation", "random_split"),
         ("F1-score", "f1"),
         ("RMSE of the next magnitude", "rmse"),
         ("mean_squared_error", "rmse"),
@@ -77,10 +91,18 @@ def test_a_refused_metric_is_found_in_its_usual_spellings(text: str, metric: str
         "a correct law is rejected",
         "process, microcrack, aftershock",
         "mean_standard_error",
+        "A challenger improves the F1 rate forecast over ETAS",
+        "in 5 % of schedules a correct model is rejected",
+        "a matched random alarm set",
     ],
 )
 def test_legitimate_scores_and_ordinary_words_are_not_refused(text: str) -> None:
     assert metrics_named(text) == ()
+
+
+def test_a_bare_f1_is_a_metric_as_a_key_and_the_forecast_layer_as_a_label() -> None:
+    assert list(metrics_in_payload({"f1": 0.8})) == [("f1", "f1")]
+    assert list(metrics_in_payload({"layer": "F1"})) == []
 
 
 def test_a_payload_is_searched_at_any_depth_in_keys_and_labels() -> None:
@@ -96,7 +118,15 @@ def test_a_payload_is_searched_at_any_depth_in_keys_and_labels() -> None:
     [
         ("The model reaches an AUC of 0.97 in Nepal.", True),
         ("It is right in 99.5 % of cells. Accuracy is 99.5 %.", True),
-        ("| model | AUC |\n|---|---|\n| ours, AUC | 0.97 |", True),
+        ("| model | AUC |\n|---|---|\n| ours | 0.97 |", True),
+        ("# AUC\n\nOurs is 0.97.", True),
+        ("AUC by region:\n- Nepal: 0.97", True),
+        ("We report AUC. It was 0.97.", True),
+        ("RMSE of 2.31", True),
+        ("AUC = 1", True),
+        ("The AUC is .97", True),
+        ("Accuracy: 98/100", True),
+        ("- AUC is not used.\n- The gain is 0.11 nats.", False),
         ("The F1 score is 0.8.", True),
         ("No AUC is reported here.", False),
         ("DeVries et al. (doi 10.1038/s41586-018-0438-y) reported AUC 0.849.", False),
@@ -111,7 +141,23 @@ def test_a_report_may_name_a_refused_metric_but_not_give_it_a_value(
 
 
 @pytest.mark.parametrize(
-    "text", ["none", "N/A", "TBD", "random chance", "a uniform Poisson rate", "the majority class"]
+    "text",
+    [
+        "none",
+        "N/A",
+        "TBD",
+        "random chance",
+        "a uniform Poisson rate",
+        "the majority class",
+        "chance level",
+        "a coin toss",
+        "spatially homogeneous Poisson process",
+        "constant rate per cell",
+        "uniform rate over the region",
+        "always predicts no event",
+        "None: this is an audit",
+        "no baseline is used",
+    ],
 )
 def test_a_reference_that_says_nothing_is_no_baseline(text: str) -> None:
     assert names_no_baseline(text)

@@ -50,21 +50,22 @@ reported here and not edited.
 
 ## Decision
 
-1. **`validate-prereg` refuses a named bad metric wherever one is published**, with the reason, the citation and what to
-   use instead:
-   - in a registration's hypothesis, scoring rule, failure criterion, stated effect or judging rule. A mention is
+1. **`validate-prereg` refuses a bad metric by name in three places**, with the reason and what to use instead:
+   - in a registration's hypothesis, scoring rule, failure criterion, data vintage, stated effect or judging rule. A mention is
      enough, even a denial; a denial goes in a YAML comment. The scoring path makes the same check, so nothing is
      computed;
-   - as a key or a short label, at any depth, in `experiments/*/result.json`, `reports/replay/`, `reports/challenger/` and
-     `reports/protocol/`;
-   - with a value, in any Markdown file under `reports/`. A paragraph with a doi may quote a published value.
+   - as a key, or a label of up to 80 characters, at any depth, in `experiments/*/result.json` and any JSON under `reports/`. One
+     committed file is exempt for one name: `COMPLETENESS_FIELD.json` gives the mean absolute error of an estimated Mc;
+   - beside a number, in any Markdown under `reports/`, read by paragraph, table or list item with its heading. A paragraph
+     with a doi may quote a published value.
 2. **A new registration fixes its metric in a field, not in prose.** An `alarm_run` or `rate_run` block already does,
    because the scorer is then code. Without one, `primary_metric` must name one of three metrics, or `no_skill_claim`.
    The result must repeat it. The ten registrations frozen before this are listed by name and stay valid.
-3. **A metric joins that list by behaviour.** Its implementation has to pass `rupture.scoring.metric_probe` under the
-   marks above. `validate-alarm` runs the probe on every member.
-4. **A missing baseline is refused**: a `reference_baseline` that says only none, chance, a constant or a uniform rate,
-   and an alarm result scored against a uniform reference. An alarm result may hold the scorer's own fields only.
+3. **A metric joins that list by behaviour.** The form of it in `rupture.scoring.metric_probe` has to pass under the marks
+   above, and `validate-alarm` runs the probe on every member. Information gain and area skill call the functions that
+   publish them. The probability gain does not: the scorer divides the same two shares at a declared footprint.
+4. **A missing baseline is refused**: a `reference_baseline` that says only none, chance, a constant or a uniform rate
+   (unless the registration claims no skill), and an alarm result scored against a uniform reference. An alarm result may hold the scorer's own fields only.
 5. The field is optional in the schema and no file under `contracts/` changes.
 
 ## What the probe showed (SYNTHETIC)
@@ -73,13 +74,15 @@ Means over 400 catalogues on the concentrated bed. The noisy copy has no skill. 
 
 | Metric | Noisy copy | Empty map | Forecast with skill | Outcome |
 |---|---|---|---|---|
-| Accuracy over cells | 0.995 | 0.995 | 0.995 | refused: P1, P2, P3 |
+| Accuracy over cells | 0.995 | 0.995 | 0.995 | refused: P1, P2 |
 | AUC over cells | 0.901 | 0.500 | 0.935 | refused: P1, P2 |
 | Information gain per event, nats | −0.006 | −∞ | +0.449 | accepted |
 | Area skill score (0.5 is none) | 0.500 | 0.500 | 0.703 | accepted |
 | Probability gain at 0.2 (1 is none) | 1.004 | 1.000 | 2.384 | accepted |
 
-Raw RMSE, and AUC and accuracy renamed and rescaled to start at zero, were refused too. **F1 failed for another reason
+Accuracy meets P3 only because its declared no-skill value, 0.5, is so low. Declare the 0.995 it gives the baseline and P3
+fails instead. Raw RMSE declared at 0 is refused because a perfect forecast scores no more than that, a precondition of the
+marks; declared at the baseline's own score it fails P3. AUC and accuracy renamed and rescaled to start at zero, were refused too. **F1 failed for another reason
 than the one expected**: with events this rare it gives zero to every forecast here, the skilled one included (P3). It
 does not look excellent on these beds; it says nothing.
 
@@ -87,18 +90,20 @@ does not look excellent on these beds; it says nothing.
 has two values, so that alarm was the whole region, the gain was 1, and the probe refused it. The function now
 credits tied cells in proportion, as the area skill score does. No mark was changed. The operational scorer is untouched.
 
-**Everything committed passes**: ten registrations, their results and all reports, 396 published files read, none edited.
+**Everything committed passes**: ten registrations, their results and all reports, 668 published files read, none edited.
 The unregistered draft `experiments/_drafts/gnss-precursor-stack` would be refused if registered as written: it has no
 `primary_metric`, and a mean moment against quiet windows is not on the list. Its scorer would have to be built and probed first.
 
 ## What still gets through
 
-- **A renamed metric in a report.** Files are read by name. `cell_concordance: 0.98` in a challenger report, or a sentence
+- **A renamed or unlisted metric in a report.** Files are read by name, and the list of spellings is finite. A bare `F1` is
+  taken for the forecast layer except as a JSON key. `cell_concordance: 0.98` in a challenger report, or a sentence
   saying "right in 98 % of places", passes. Only alarm results and the primary metric are closed lists.
 - **A false label.** A registration without a run block may declare `information_gain_per_event` and its author may write
   another number under that name. The gate checks the word. Only the run blocks tie a metric to code.
 - **A difference from the baseline's own score**, such as "accuracy minus the baseline's accuracy". It is zero for the
   baseline by construction, so the probe need not catch it.
+- **A Markdown value away from its metric's name**: in a later paragraph, such as one that begins "It was".
 - **`no_skill_claim` with a report that claims skill anyway**, and a doi placed in a paragraph to exempt it.
 - **A weak but named baseline.** "Smoothed seismicity" is accepted as a reference; ADR-0059 is still a reviewer's job.
 - **Precision, recall and hit rate**, which RESEARCH_LANDSCAPE § 5 allows beside a proper score. Nothing checks that one is there.
@@ -108,7 +113,23 @@ The unregistered draft `experiments/_drafts/gnss-precursor-stack` would be refus
 
 ## Consequences
 
-- "Accuracy" cannot be used as an ordinary word in the checked fields of a registration. That is the price of a check that is not
-  clever.
+- Some honest sentences are refused. "Accuracy" is no longer an ordinary word in a registration's checked fields, and in a
+  report "location accuracy of 0.1 degrees", "Mc recovered with a mean absolute error of 0.08" and "no AUC is reported; the gain
+  is 0.11" all fail. Say "error", or put the denial in a paragraph without a number.
 - MAE and RMSE stay refused by name for every arm, as in ADR-0055. An inter-event-time study that wants one against a clock baseline
   (track T7) has to add its scorer to the list.
+
+## Alternatives considered
+
+- **A list of names alone.** Rejected as the only defence: it is what a rename defeats. Kept for files, where there is no function to run.
+- **Recompute every published number from its metric's function.** The real fix for a false label. Not done: challenger and protocol
+  reports do not keep the forecast grids it needs.
+- **Allow a refused metric when the baseline's value stands beside it.** Honest, and how the AUC of DeVries et al. was answered
+  (Mignan & Broccardo 2019). Rejected here because ADR-0055 decision 6 bars the metric outright.
+- **Close the field names of every report.** Better than names, and larger: each report format would need a model.
+
+## Review
+
+An independent review of the first version found that an alarm result escaped the closed fields when its registration declared
+`primary_metric`, that an ordinary Markdown table of AUC passed, that common abbreviations and most of `reports/` were not
+read, and that eleven of twelve deletions of the rule left the tests green. Each was fixed and has a test. No mark changed.

@@ -11,10 +11,10 @@ commit and by sha256. A result with no registration beside it, or with another f
 so does one whose run differs from the ``alarm_run`` or ``rate_run`` its registration declares. The
 vintage replays write to ``reports/replay/<id>.json`` instead, and those are held to the same rule.
 
-A metric that a forecast without skill can score well on is refused wherever one is published
-(ADR-0095): in a registration, by :func:`rupture.preregistration.check.metric_problems`; as a key
-or a label in a result or the JSON of :data:`SCORE_REPORTS`; and with a value in any Markdown file
-under ``reports/``. An alarm's result may hold the scorer's own fields and no others.
+A metric that a forecast without skill can score well on is refused where it is named (ADR-0095): in
+a registration, by :func:`rupture.preregistration.check.metric_problems`; as a key or a label in a
+result or any JSON under ``reports/``; and beside a number in any Markdown there. An alarm's result
+may hold the scorer's own fields and no others.
 
 A shallow clone **errors**, it does not skip. CI checks out with ``fetch-depth: 0`` (a
 blobless filter clone is fine; depth 1 is not); reverting that makes the gate fail, which is
@@ -50,11 +50,10 @@ from rupture.scoring.refusals import (
 )
 from rupture.validation.result import GateResult, GateStatus
 
-SCORE_REPORTS = ("reports/replay", "reports/challenger", "reports/protocol")
-"""Where forecast scores are committed as JSON. Other reports hold errors of fitted parameters, for
-which a mean absolute error is a proper description."""
+NOT_A_SCORE = frozenset({("reports/COMPLETENESS_FIELD.json", "mae")})
+"""A refused name that is something else there: the error of an estimated Mc, in magnitudes."""
 ALARM_RESULT_KEYS = frozenset(
-    {"experiment_id", "registration", "alarm_run", "score", "uniform_contrast"}
+    {"experiment_id", "registration", "alarm_run", "primary_metric", "score", "uniform_contrast"}
 )
 
 
@@ -116,7 +115,7 @@ def run(repo_root: Path) -> GateResult:
 def _refused_metrics(repo_root: Path) -> tuple[int, list[str]]:
     """Every refused metric in a published result or report, with the reason and what to use."""
     results = sorted((repo_root / EXPERIMENTS_DIRNAME).glob(f"*/{RESULT_FILENAME}"))
-    scores = [p for d in SCORE_REPORTS for p in sorted((repo_root / d).rglob("*.json"))]
+    scores = sorted((repo_root / "reports").rglob("*.json"))
     pages = sorted((repo_root / "reports").rglob("*.md"))
     problems: list[str] = []
     for path in (*results, *scores, *pages):
@@ -132,8 +131,9 @@ def _refused_metrics(repo_root: Path) -> tuple[int, list[str]]:
                 f"{rel}: {where!r} reports the refused metric {name!r}: {reason_for(name)} "
                 f"{USE_INSTEAD}"
                 for where, name in found
+                if (rel, name) not in NOT_A_SCORE
             )
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, RecursionError) as exc:
             problems.append(f"{rel}: cannot be read, so its metrics cannot be checked ({exc!r})")
     return len(results) + len(scores) + len(pages), problems
 
@@ -143,10 +143,9 @@ def _metric_problem(payload: dict[str, Any], check: RegistrationCheck) -> str | 
     record = check.record
     if record is None:
         return None
-    if record.primary_metric is not None:
-        if payload.get("primary_metric") != record.primary_metric.value:
-            return f"does not name the registered primary_metric {record.primary_metric.value!r}"
-        return None
+    declared = record.primary_metric
+    if declared is not None and payload.get("primary_metric") != declared.value:
+        return f"does not name the registered primary_metric {declared.value!r}"
     return _alarm_result_problem(payload) if record.arm is HypothesisArm.ALARM_SET else None
 
 

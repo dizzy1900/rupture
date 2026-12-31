@@ -60,6 +60,11 @@ def test_every_listed_metric_may_be_declared(metric: PrimaryMetric) -> None:
         ({"scoring_rule": "share of cells called correctly"}, "21-24 %"),
         ({"hypothesis": "The network reaches 98 % accuracy."}, "21-24 %"),
         ({"failure_criterion": "RMSE above 0.3"}, "power-law"),
+        ({"data_vintage": "random split 80/20 into train and test"}, "not chronological"),
+        (
+            {"statistical_power": {"alpha": 0.05, "target_power": 0.8, "effect": "AUC of 0.8"}},
+            "statistical_power.effect",
+        ),
         ({"reference_baseline": "none"}, "is no baseline"),
         ({"reference_baseline": "random chance"}, "is no baseline"),
         ({"primary_metric": None, "scoring_rule": "cell concordance"}, "no primary_metric"),
@@ -91,27 +96,51 @@ def test_the_list_of_frozen_registrations_is_the_ones_without_a_metric() -> None
     assert lacking == FROZEN_WITHOUT_A_METRIC
 
 
-def test_a_result_must_repeat_the_registered_metric_and_name_no_refused_one(
-    tmp_path: Path,
-) -> None:
-    folder = _registered(tmp_path)
-    passed = require_passing(tmp_path, ID)
-    payload: dict[str, object] = {
-        "registration": {
-            "registration_commit": passed.registration_commit,
-            "sha256": passed.sha256,
-        }
+def _write_result(root: Path, folder: Path, **extra: object) -> None:
+    """The committed one-neuron score under this registration's name: a real scorer's output."""
+    passed = require_passing(root, ID)
+    source = ROOT / "experiments" / "one-neuron-gorkha-2015" / "result.json"
+    payload = json.loads(source.read_text(encoding="utf-8"))
+    payload["registration"] = {
+        "registration_commit": passed.registration_commit,
+        "sha256": passed.sha256,
     }
-    result = folder / "result.json"
-    result.write_text(json.dumps(payload), encoding="utf-8")
+    (folder / "result.json").write_text(json.dumps({**payload, **extra}), encoding="utf-8")
+
+
+def test_a_result_must_repeat_the_metric_and_stay_the_scorers_own(tmp_path: Path) -> None:
+    folder = _registered(tmp_path)
+    _write_result(tmp_path, folder)
     assert any("registered primary_metric" in line for line in run(tmp_path).findings)
-    payload["primary_metric"] = "area_skill_score"
-    result.write_text(json.dumps(payload), encoding="utf-8")
+    _write_result(tmp_path, folder, primary_metric="area_skill_score")
     assert run(tmp_path).status is GateStatus.PASSED
-    result.write_text(json.dumps({**payload, "cell": {"roc_auc": 0.97}}), encoding="utf-8")
-    refused = run(tmp_path)
-    assert refused.status is GateStatus.FAILED
-    assert any("cell.roc_auc" in line and "DeVries" in line for line in refused.findings)
+    for extra, why in (({"roc_auc": 0.97}, "DeVries"), ({"ranking_quality": 0.97}, "not compute")):
+        _write_result(tmp_path, folder, primary_metric="area_skill_score", **extra)
+        refused = run(tmp_path)
+        assert refused.status is GateStatus.FAILED
+        assert any(why in line for line in refused.findings)
+
+
+def test_an_audit_needs_no_baseline_and_a_claim_does() -> None:
+    fields = {"reference_baseline": "not applicable"}
+    audit = parse_preregistration_yaml(_yaml(primary_metric="no_skill_claim", **fields))
+    assert metric_problems(audit) == []
+    assert metric_problems(parse_preregistration_yaml(_yaml(**fields)))
+
+
+def test_the_judging_rule_is_read_and_a_run_block_fixes_the_metric() -> None:
+    draft = ROOT / "experiments/_drafts/needs-expected-counts"
+    text = (draft / "vintage-replay-etas-nepal-after-1d.draft.yaml").read_text(encoding="utf-8")
+    fields = yaml.safe_load(text)
+    run_block = {k: 9.0 if "<<" in str(v) else v for k, v in fields["rate_run"].items()}
+    run_block |= {"judging_rule": "the higher AUC", "background_parents": "uniform"}
+    fields = {k: "chosen" if "<<" in str(v) else v for k, v in fields.items()}
+    fields["rate_run"] = run_block
+    record = parse_preregistration_yaml(yaml.safe_dump(fields))
+    assert any("rate_run.judging_rule" in p for p in metric_problems(record))
+    fields["primary_metric"] = "information_gain_per_event"
+    with pytest.raises(ValueError, match="leave primary_metric out"):
+        parse_preregistration_yaml(yaml.safe_dump(fields))
 
 
 @pytest.mark.parametrize(
@@ -121,6 +150,9 @@ def test_a_result_must_repeat_the_registered_metric_and_name_no_refused_one(
         ("reports/protocol/x/eval/latest.json", '{"metric": "AUC"}'),
         ("reports/MODEL_CARD_x.md", "The model has an accuracy of 97.97 %.\n"),
         ("reports/challenger/x/broken.json", "{"),
+        ("reports/aftershock/x.json", '{"roc_auc": 0.97}'),
+        ("reports/replay/comcat-coverage.json", '{"test_acc": 0.99}'),
+        ("reports/deep.json", "[" * 100_000 + "]" * 100_000),
     ],
 )
 def test_a_published_report_with_a_refused_metric_fails(
@@ -146,3 +178,7 @@ def test_an_alarm_result_holds_the_scorers_fields_against_a_varying_reference() 
     assert "map_agreement" in (_alarm_result_problem({**payload, "map_agreement": 0.99}) or "")
     uniform = {**payload, "score": {**payload["score"], "reference_kind": "spatially-uniform"}}
     assert "uniform reference" in (_alarm_result_problem(uniform) or "")
+    contrast = {**payload["uniform_contrast"], "ranking_quality": 0.97}
+    assert "ranking_quality" in (
+        _alarm_result_problem({**payload, "uniform_contrast": contrast}) or ""
+    )

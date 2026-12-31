@@ -1317,14 +1317,12 @@ Stated so that it cannot be negotiated later, and drawn from `RESEARCH_LANDSCAPE
 
 These are to be refused by the scorer registry and by CI rather than by review, because the whole
 argument of `ARCHITECTURE.md` is that domain knowledge belongs in the tooling rather than in the
-documentation. **Today they are refused by review.** One of the seven has a mechanical check —
+documentation. **Today most of them are refused by review.** Three have at least a partial mechanical check. For the first,
 `docs/EVALUATION_PROTOCOL.md` § 7 rule 6 forbids k-fold in the catalogue lane, and the leakage
 assertions in `src/rupture/adapters/forecasting/leakage.py` enforce the time cut with four injected
-violations that must each be refused. The other six are enforced by a reviewer reading a pull
-request, and the first task in CONTRIBUTING Path A — a unit test that fails if any scoring path
-reports accuracy or AUC over grid cells — converts one more of them. (2026-12-30: done
-by proposed ADR-0095, which `validate-prereg` enforces and which lists what still gets through.) Listing them here while the
-tooling is a proposal is the point of the list; it is not a description of a gate that runs.
+violations that must each be refused. For the second and third, `validate-prereg` refuses these metrics by name
+since 2026-12-30 (ADR-0095, proposed, which lists what still gets through). The others are enforced by a
+reviewer reading a pull request, and listing them here is not a description of a gate that runs.
 
 ---
 

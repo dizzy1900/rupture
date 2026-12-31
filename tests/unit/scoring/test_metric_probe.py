@@ -12,7 +12,7 @@ import pytest
 from scipy.stats import rankdata
 
 from rupture.domain.preregistration import PrimaryMetric
-from rupture.scoring import molchan
+from rupture.scoring import metric_probe, molchan
 from rupture.scoring.metric_probe import (
     ACCEPTED,
     FloatArray,
@@ -25,6 +25,7 @@ from rupture.scoring.metric_probe import (
     probe,
     score_beds,
 )
+from rupture.validation import alarm as alarm_gate
 
 
 def auc(forecast: FloatArray, counts: IntArray, _: FloatArray) -> float:
@@ -128,3 +129,45 @@ def test_the_quick_trajectory_is_the_scorers_own() -> None:
     slow = molchan.trajectory(groups, int(counts.sum()))
     for field in ("thresholds", "tau", "nu", "hits", "alarm_cells"):
         np.testing.assert_allclose(getattr(quick, field), getattr(slow, field), atol=1e-12)
+
+
+def test_the_declared_beds_and_marks_are_the_ones_in_use() -> None:
+    """ADR-0095 fixed these before the code. Changing one is a new decision, not a repair."""
+    assert (metric_probe.N_CELLS, metric_probe.N_EXPECTED, metric_probe.N_CATALOGUES) == (
+        10_000,
+        50.0,
+        400,
+    )
+    assert metric_probe.ALARM_FRACTION == 0.2
+    assert metric_probe.MAX_NO_SKILL_SHARE == 0.02
+    assert metric_probe.MIN_SKILL_STANDARD_ERRORS == 5.0
+    assert metric_probe.BEDS == ("concentrated", "flat")
+
+
+@pytest.mark.parametrize(
+    ("changed", "marks"),
+    [
+        ({}, set()),
+        ({"noisy copy": [0.019, 0.019]}, set()),
+        ({"noisy copy": [0.021, 0.021]}, {"P1"}),
+        ({"baseline": [-0.021, -0.021]}, {"P2"}),
+        ({"skilled": [0.3, 0.1]}, {"P3"}),  # two standard errors above, not five
+    ],
+)
+def test_each_mark_is_applied_on_its_own(changed: dict[str, Scores], marks: set[str]) -> None:
+    clean = {"baseline": [0.0, 0.0], "noisy copy": [0.0, 0.0], "perfect": [1.0, 1.0]}
+    bed = {**clean, "skilled": [0.5, 0.52], **changed}
+    problems = judge({"flat": bed}, 0.0).problems
+    assert {problem[:2] for problem in problems} == marks
+
+
+def test_the_alarm_gate_fails_when_a_listed_metric_pays_no_skill(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A stand-in for the probe, so that this tests the wiring and not the probe again."""
+    monkeypatch.setattr(alarm_gate, "probe", lambda case: ProbeResult({}, ("P1, flat: pays",)))
+    findings: list[str] = []
+    failures: list[str] = []
+    alarm_gate._check_refusals(findings, failures)
+    assert len(failures) == len(ACCEPTED)
+    assert all("metric probe" in failure for failure in failures)

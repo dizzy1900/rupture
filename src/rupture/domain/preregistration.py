@@ -139,8 +139,8 @@ class RateRun(RuptureModel):
 class PrimaryMetric(StrEnum):
     """What a registration without a run block may be judged by (ADR-0095). Closed on purpose.
 
-    Each one that claims skill is measured against the baseline, and its implementation passes
-    :func:`rupture.scoring.metric_probe.probe`. Add one there, with that evidence, not by name.
+    Each one that claims skill is measured against the baseline, and the form of it in
+    :mod:`rupture.scoring.metric_probe` passes the probe there. Add one with that evidence.
     """
 
     INFORMATION_GAIN = "information_gain_per_event"

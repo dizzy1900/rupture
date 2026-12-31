@@ -141,6 +141,7 @@ def metric_problems(record: Preregistration) -> list[str]:
         "scoring_rule": record.scoring_rule,
         "failure_criterion": record.failure_criterion,
         "statistical_power.effect": record.statistical_power.effect,
+        "data_vintage": record.data_vintage,
         "rate_run.judging_rule": record.rate_run.judging_rule if record.rate_run else "",
     }
     for field, text in judged_by.items():
@@ -149,7 +150,8 @@ def metric_problems(record: Preregistration) -> list[str]:
             "(To say that it is not used, write a YAML comment.)"
             for name in metrics_named(text)
         )
-    if names_no_baseline(record.reference_baseline):
+    claims_skill = record.primary_metric is not PrimaryMetric.NO_SKILL_CLAIM
+    if claims_skill and names_no_baseline(record.reference_baseline):
         problems.append(
             f"reference_baseline {record.reference_baseline!r} is no baseline: any map of where "
             "earthquakes usually happen beats chance or a uniform rate. Name the fitted reference "

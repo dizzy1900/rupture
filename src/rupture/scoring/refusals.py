@@ -56,46 +56,72 @@ USE_INSTEAD = (
     "clustering-aware reference for an alarm (ADR-0095)."
 )
 
+_RIGHT = r"(?:correct(?:ly)?|right(?:ly)?)(?= (?:in|on|for|at|and|or|over)\b|$)"
 _NAMES: dict[str, re.Pattern[str]] = {
     "auc": re.compile(
-        r"\b(?:(?:pr|roc)?au(?:c|cs|roc|prc|cpr|croc)|roc|a u c|receiver operating"
+        r"\b(?:(?:pr|roc)?au(?:c|roc|prc?|cpr|croc)s?\d*|roc|a u c|receiver operating"
         r"|area under (?:the )?(?:roc|curve|receiver|precision)|average precision)\b"
     ),
     "accuracy": re.compile(
-        r"\b(?:accurac(?:y|ies)|specificity|true negatives?(?: rate)?"
-        r"|(?:fraction|share|proportion|percent|percentage|pct)(?: of)?(?: \w+){0,3}?"
-        r" correct(?:ly)?"
-        r"|correct (?:rate|fraction|share))\b"
+        r"\b(?:accurac(?:y|ies)|acc|specificity|true negatives?(?: rate)?"
+        r"|misclassifi(?:cation|ed)|classification error"
+        r"|(?:fraction|share|proportion|percent|percentage|pct|per cent)(?: of)?(?: \w+){0,3}? "
+        + _RIGHT
+        + r"|correct (?:rate|fraction|share))\b"
     ),
-    "f1": re.compile(r"\b(?:f ?1|f ?1 ?scores?|f scores?|f measure)\b"),
-    "rmse": re.compile(r"\b(?:rmse|mse|root mean squared? error|mean squared? error)\b"),
-    "mae": re.compile(r"\b(?:mae|mean abs(?:olute)? error)\b"),
+    "f1": re.compile(
+        r"\b(?:(?:macro|micro|weighted) ?f ?1|f ?1 ?(?:scores?|measures?)"
+        r"|f ?(?:beta ?)?(?:scores?|measures?))\b"
+    ),
+    "rmse": re.compile(
+        r"\b(?:n?r?mses?|n?rmsd|rms errors?|(?:root )?mean squared? (?:error|deviation)s?)\b"
+    ),
+    "mae": re.compile(r"\b(?:n?maes?|mean abs(?:olute)? errors?)\b"),
     "parimutuel": re.compile(r"\bparimutuel\b"),
     "random_split": re.compile(
-        r"\b(?:random(?:ly)? (?:train test )?(?:split|folds?)|shuffled? split|k ?folds?)\b"
+        r"\b(?:random(?:ly)? (?:\w+ ){0,3}?(?:splits?|folds?|hold ?outs?|held out)"
+        r"|shuffled? (?:\w+ )?(?:splits?|folds?)|split (?:\w+ ){0,2}?(?:at random|randomly)"
+        r"|k ?folds?|\d+ folds? cross)\b"
     ),
 }
+_BARE_F1 = re.compile(r"\bf ?1\b")
+"""Only a key may be refused for this alone: "F1" is also this repository's forecast layer."""
 _LABEL_LENGTH = 80
 """A string in a payload up to this long may be a metric's name; a longer one is prose."""
-_NUMBER = re.compile(r"(?<![\w.])(?:[01]?\.\d+|\d+(?:\.\d+)?\s?(?:%|per\s?cent))", re.IGNORECASE)
+_NUMBER = re.compile(r"(?<![\w.])\.?\d")
 _NOTHING = frozenset(  # words that name no fitted reference
     {
         "a",
         "against",
+        "always",
         "an",
         "and",
         "any",
         "applicable",
+        "at",
         "baseline",
+        "cell",
         "chance",
         "coin",
         "constant",
         "class",
         "classifier",
+        "cells",
+        "each",
+        "earthquake",
+        "earthquakes",
+        "event",
+        "events",
+        "everywhere",
+        "flat",
         "flip",
+        "for",
         "forecast",
         "guess",
         "guessing",
+        "homogeneous",
+        "in",
+        "level",
         "majority",
         "model",
         "n",
@@ -109,26 +135,39 @@ _NOTHING = frozenset(  # words that name no fitted reference
         "of",
         "only",
         "or",
+        "over",
+        "per",
         "poisson",
+        "predicts",
+        "predicting",
+        "process",
         "random",
         "rate",
+        "rates",
         "reference",
+        "region",
+        "space",
         "spatially",
         "stationary",
         "tbd",
         "the",
+        "toss",
         "uniform",
         "uniformly",
         "unknown",
+        "whole",
         "zero",
     }
+)
+_DENIES_ONE = re.compile(
+    r"^(?:none|n a|no (?:\w+ )?(?:baseline|reference)|not applicable|nothing)\b"
 )
 
 
 def _words(text: str) -> str:
     """Lower-case words, one space apart, so that ``rocAUC``, ``roc_auc`` and ``ROC AUC`` agree."""
     plain = unicodedata.normalize("NFKC", text)
-    plain = re.sub(r"(?<=[a-z0-9])(?=[A-Z][A-Za-z])", " ", plain).lower()
+    plain = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", plain).lower().replace("%", " percent ")
     return " ".join(re.findall(r"[a-z0-9]+", plain))
 
 
@@ -145,6 +184,8 @@ def metrics_in_payload(payload: Any, at: str = "") -> Iterator[tuple[str, str]]:
             here = f"{at}.{key}".lstrip(".")
             for name in metrics_named(str(key)):
                 yield here, name
+            if _BARE_F1.search(_words(str(key))) and "f1" not in metrics_named(str(key)):
+                yield here, "f1"
             yield from metrics_in_payload(value, here)
     elif isinstance(payload, list):
         for i, value in enumerate(payload):
@@ -155,26 +196,30 @@ def metrics_in_payload(payload: Any, at: str = "") -> Iterator[tuple[str, str]]:
 
 
 def metrics_claimed_in_text(text: str) -> Iterator[tuple[str, str]]:
-    """``(sentence, metric)`` where a report gives a refused metric a value.
+    """``(start of the paragraph, metric)`` where a report puts a refused metric beside a number.
 
-    Naming one without a number is allowed, because a report may say that it does not use it. So is
-    a paragraph that cites a doi: the published values of other people's work are quoted that way.
+    The unit is a paragraph, a whole table, or a list item with the words that introduce the list,
+    each with the heading above it: a table names its metric in one row and gives the value in the
+    next. So a denial with a number near
+    it is refused too: write it as its own paragraph. A paragraph that cites a doi is left alone,
+    because the published values of other people's work are quoted that way.
     """
+    heading = ""
     for paragraph in re.split(r"\n\s*\n", text):
-        if re.search(r"\bdoi\b", paragraph, re.IGNORECASE):
-            continue
-        for sentence in re.split(r"(?<=[.!?])\s+(?=\W*[A-Z])|\n(?=\s*[|*-])", paragraph):
-            if not _NUMBER.search(sentence):
+        lead, *items = re.split(r"(?:^|\n)\s*(?:[-*+]|\d+\.)\s+", paragraph)
+        for unit in items or [""]:
+            block = f"{heading} {lead} {unit}"
+            if re.search(r"\bdoi\b", block, re.IGNORECASE) or not _NUMBER.search(block):
                 continue
-            for name in metrics_named(sentence):
-                # A bare "F1" is this repository's forecast layer.
-                if name != "f1" or re.search(r"f.?1?.?(?:score|measure)", sentence, re.IGNORECASE):
-                    yield " ".join(sentence.split()), name
+            for name in metrics_named(block):
+                yield " ".join(block.split())[:_LABEL_LENGTH], name
+        heading = paragraph if re.fullmatch(r"\s*#[^\n]*\s*", paragraph) else ""
 
 
 def names_no_baseline(reference: str) -> bool:
     """Whether a reference baseline says nothing, or only chance, a constant or a uniform rate."""
-    return set(_words(reference).split()) <= _NOTHING
+    words = _words(reference)
+    return bool(_DENIES_ONE.search(words)) or set(words.split()) <= _NOTHING
 
 
 def reason_for(metric: str) -> str:

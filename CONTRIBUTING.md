@@ -161,7 +161,7 @@ thing that will decide whether your model is real.
   baseline, and to 16 % across regions. *Evidence status: negative result.* Done
   ([ADR-0095](docs/adr/0095-refuse-metrics-that-reward-no-skill.md), proposed): `validate-prereg` refuses
   such a metric in a registration, a result or a report, a test reads every module in `src/rupture/`, and
-  a metric joins the accepted list only if forecasts without skill score nothing on it. That record lists what still
+  a metric joins the accepted list only if forecasts without skill score within 2 % of nothing on it, on SYNTHETIC catalogues. That record lists what still
   gets through; closing one of those is a good first task.
 - **Report statistical power with every test outcome — S, L and CL remain.** The N- and M-tests are
   done (`rupture evaluate power`, `reports/protocol/consistency-power.md`). The other three need the

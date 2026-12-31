@@ -212,7 +212,8 @@ def probability_gain(forecast: FloatArray, counts: IntArray, baseline: FloatArra
     """Hit rate over alarm fraction at :data:`ALARM_FRACTION`, tied cells credited in proportion.
 
     The proportional credit is the area skill score's convention. Without it a map with few distinct
-    values has no alarm near the fraction: its tied cells enter together or not at all.
+    values has no alarm near the fraction: its tied cells enter together or not at all. The scorer
+    divides the same two shares, at the footprint its author declared, and does not call this.
     """
     path = _trajectory(forecast, counts, baseline)
     tau = np.concatenate(([0.0], path.tau))
