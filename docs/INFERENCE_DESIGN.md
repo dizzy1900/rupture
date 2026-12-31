@@ -70,7 +70,8 @@ the uncapped case are kept apart throughout, because they fail differently.
 > **Note, 2026-12-31.** Wherever this document speaks of a cap or a maximum magnitude from ADR-0080: that ADR proposes a **taper** and
 > rejects a maximum as the primary law. Every moment is finite under either, so the argument holds for both, but the numbers here were
 > made with a hard maximum. The 8.46 of stage 2 is a stand-in, below the 1950 Assam earthquake (8.62). Accepting ADR-0080
-> therefore does not by itself give stage 3 a law its simulator can draw.
+> therefore does not by itself give stage 3 a law its simulator can draw. *Later the same day:* the simulator can draw the taper if asked
+> ([ADR-0100](adr/0100-tapered-magnitudes-in-the-programs.md), proposed); what else stage 3 waits for is listed there.
 
 - **Counts are not Poisson.** For the published Türkiye and Nepal fits the productivity exponent
   over the magnitude exponent gives a direct-offspring tail index `β/α` of 1.27 and 1.80

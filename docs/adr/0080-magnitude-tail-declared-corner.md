@@ -206,6 +206,8 @@ Türkiye α = 1.6422, β = 2.0895, m0 = 4.25 and the stored ratio is 1.0438.
 - **β's own sampling error matters more than the choice among declared laws.** One standard error (0.106, 389
   target events) moves the Türkiye ratio between 0.887 and 1.298 unbounded, and between 0.801 and 0.998 under
   the primary law. The bounded laws span 0.066.
+- *Note, 2026-12-31:* the effect on expected counts has been calculated for ten published fits with SYNTHETIC histories
+  ([ADR-0100](0100-tapered-magnitudes-in-the-programs.md)); N-tests and information gains remain untested.
 - **Untested:** the effect on an expected count, an N-test or an information gain. The direction, fewer
   expected triggered events, is known.
 
@@ -272,6 +274,9 @@ Limits of the evidence:
      through the package's own table sampler;
    - the analytic distribution laid over the expected counts: `MagnitudeLaw.bin_probabilities`;
    - the branching ratio: recompute it under the law and report it beside the stored one.
+
+   *Note, 2026-12-31:* [ADR-0100](0100-tapered-magnitudes-in-the-programs.md) (proposed) does this for calculated forecasts and for the batched
+   simulator, off by default. The package's simulator, the first item, is still not connected.
 4. One pre-registration fixing the tail law, the cut alignment and the training start together.
 5. A decision on where the declaration is stored: a sidecar, or a new version of the forecast contract.
 

@@ -388,7 +388,7 @@ class Mutant:
 
 def _relaw(**changes: Callable[[sim.EtasLaw], float]) -> Transform:
     def apply(problem: sim.ContinuationProblem) -> sim.ContinuationProblem:
-        new = {name: change(problem.law) for name, change in changes.items()}
+        new: dict[str, Any] = {name: change(problem.law) for name, change in changes.items()}
         return replace(problem, law=replace(problem.law, **new))
 
     return apply
@@ -1029,6 +1029,7 @@ def calculated_counts(problem: sim.ContinuationProblem) -> tuple[FloatArray, Flo
         m_ref=law.m0 + 0.05,
         delta_m=0.1,
         m_max=None if law.m_upper is None else law.m_upper - 0.05,
+        magnitude_tail=law.magnitude_tail,
         background=BackgroundParents(polygon, problem.area_km2),
     )
     return found.first_generation, found.later_generations + found.background_descendants

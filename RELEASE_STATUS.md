@@ -40,6 +40,8 @@ nothing new was scored.
 **2026-12-31: such a forecast now carries its diagnostics** (ADR-0077, amended), stored with the grid and printed in short. No rate changed. The
 median, quantiles, chance of no event and the mean under a cap are not built. ADR-0077's statement that the count has no variance was
 corrected: inside a region that holds, of the ten published refits, for Türkiye 2022 and 2023 only.
+**2026-12-31: both ETAS programs can use tapered magnitudes, as an option** (ADR-0100, proposed). Nothing uses it: ADR-0080, which proposes the law, is
+not accepted. Checked on SYNTHETIC catalogues only; nothing was fitted or scored. ETAS-I is refused with it.
 **Also landed by 2026-12-31, all proposed and none run on real data for a result:** derivatives and E2's map for the recorded-event score (ADR-0091,
 ADR-0092); comparison runners on calculated counts (ADR-0089, ADR-0094); a second repaired baseline (ADR-0090); a declared maximum magnitude for
 ETAS and ETAS-I (ADR-0093); and refused metrics (ADR-0095). So the calculated counts now have more callers than the paragraph above
