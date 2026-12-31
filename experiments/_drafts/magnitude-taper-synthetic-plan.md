@@ -43,7 +43,7 @@ run time and nothing else. Each judged run is made once.
 |---|---|---|
 | U1 | The unbounded law and the hard maximum: 42 forecasts of the committed fixture, before and after | every field equal but `created_at`, rates bit for bit |
 | U2 | The same for the simulator: events and problem fingerprints of `sequence`, `quiet month` and one smoothed background, hard maximum; `sequence` unbounded | same bytes |
-| L1 | Calculation with one corner at 30, `STRIKE_SLIP` and `THRUST`, against the unbounded one, 30 days | `n`, `n_H`, `M` and the whole-plane totals within 1e-9; every cell within 1e-6 |
+| L1 | Calculation with one corner at 60, `STRIKE_SLIP` and `THRUST`, against the unbounded one, 30 days | `n`, `n_H`, `M` and the whole-plane totals within 1e-9; every cell within 1e-6 |
 | L2 | The gap in the lattice total as the corner goes 8, 9, 10, 12, 16 | shrinks at every step |
 | L3 | Simulator with the corner at 30 against the unbounded one, same seed, 20,000 catalogues of `sequence` | the same events in the same cells, magnitudes within 1e-9 |
 | I1 | `n` under the primary law, ten published fits, against the closed form of ADR-0080 with the incomplete gamma function | within 1e-8; and ADR-0080's table for the 2022 fits to its four decimals |
@@ -62,6 +62,9 @@ effect of the taper on expected counts for the ten published fits with SYNTHETIC
 
 **Tests in the suite:** ETAS-I and any source weight other than 1 are refused under a taper, in both programs; so is a taper together with a hard
 maximum, a corner at or below `m0`, and a simulated forecast by the package; the default of `rupture forecast issue` is unchanged.
+
+*Corrected before any code or run:* L1 first put the corner at 30. A corner `C` changes `n` by about `e^{−(β−α)(C−m0)}`, which for
+`STRIKE_SLIP` at 30 is 1e-5, so a right calculation would have failed. At 60 it is below 1e-10. No limit, bed or seed changed.
 
 ## If something fails
 
