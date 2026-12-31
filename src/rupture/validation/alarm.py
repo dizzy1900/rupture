@@ -42,6 +42,7 @@ from rupture.scoring.errors import (
     RefusedMetricError,
     UniformReferenceRefusedError,
 )
+from rupture.scoring.metric_probe import ACCEPTED, probe
 from rupture.scoring.refusals import auc, parimutuel, rmse
 from rupture.scoring.registry import implemented_arms, registry_table, scorer_for
 from rupture.scoring.schedule import WindowInput, score_alarm_schedule
@@ -210,6 +211,13 @@ def _check_refusals(findings: list[str], failures: list[str]) -> None:
         else:
             failures.append(f"refusals: {label} did not refuse")
     findings.append(f"refusals: {refused} of 3 banned metrics raised with their citation")
+    for name, case in ACCEPTED.items():
+        problems = probe(case).problems
+        failures.extend(f"metric probe: {name.value}: {problem}" for problem in problems)
+        if not problems:
+            findings.append(
+                f"metric probe, SYNTHETIC: no forecast without skill scores well on {name.value}"
+            )
 
 
 def _check_calibration(findings: list[str], failures: list[str]) -> None:

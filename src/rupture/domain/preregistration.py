@@ -9,6 +9,7 @@ gate live in :mod:`rupture.preregistration` and :mod:`rupture.validation.prereg`
 from __future__ import annotations
 
 from datetime import timedelta
+from enum import StrEnum
 from typing import Annotated, Literal, Self
 
 from pydantic import BeforeValidator, Field, model_validator
@@ -135,6 +136,20 @@ class RateRun(RuptureModel):
     )
 
 
+class PrimaryMetric(StrEnum):
+    """What a registration without a run block may be judged by (ADR-0095). Closed on purpose.
+
+    Each one that claims skill is measured against the baseline, and its implementation passes
+    :func:`rupture.scoring.metric_probe.probe`. Add one there, with that evidence, not by name.
+    """
+
+    INFORMATION_GAIN = "information_gain_per_event"
+    PROBABILITY_GAIN = "probability_gain_at_declared_alarm_fraction"
+    AREA_SKILL = "area_skill_score"
+    NO_SKILL_CLAIM = "no_skill_claim"
+    """An audit or a description. Its result may not be quoted as evidence of skill."""
+
+
 class Preregistration(RuptureModel):
     """Committed experiment declaration (ADR-0056 decision 1). Frozen; extra fields forbidden."""
 
@@ -173,6 +188,13 @@ class Preregistration(RuptureModel):
         description=(
             "The paired run of a rate_forecast in comparable fields. Absent if frozen before "
             "2026-12-30; a comparison with calculated counts is refused without it."
+        ),
+    )
+    primary_metric: PrimaryMetric | None = Field(
+        default=None,
+        description=(
+            "The metric the claim is judged by, when no run block fixes the scorer. Absent if "
+            "frozen before 2026-12-30; a new registration with neither is refused (ADR-0095)."
         ),
     )
     scoring_rule: str = Field(min_length=1)
@@ -225,6 +247,9 @@ class Preregistration(RuptureModel):
             raise ValueError(msg)
         if self.rate_run is not None and self.arm is not HypothesisArm.RATE_FORECAST:
             msg = "rate_run is only meaningful when arm is rate_forecast"
+            raise ValueError(msg)
+        if self.primary_metric is not None and (self.alarm_run or self.rate_run):
+            msg = "leave primary_metric out: the run block already fixes the scorer and its metric"
             raise ValueError(msg)
         if OPEN_FIELD in self.model_dump_json():
             msg = f"a field still holds an open choice, marked {OPEN_FIELD!r}"

@@ -86,8 +86,7 @@ None of these is started.
    ([ADR-0090](adr/0090-era-aligned-v2.md), proposed): the early years stay in the background map, and nothing else changes. The code is
    `src/rupture/pipelines/repaired_v2.py`. Two other repairs failed their marks on synthetic catalogues. What is left is a runner that uses
    calculated counts, tested on synthetic catalogues. The real run needs the private catalogues and the owner's yes (last item of the owner's list below).
-3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Make the
-   harness refuse a bad metric", "Write a null, not an opinion" (a null *model* for a published claim), and "Build
+3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim), and "Build
    the Docker image" (needs Docker; it has never been built). Adding sequences to the
    one-neuron comparator, scheduling snapshots and registering with CSEP need the owner's yes.
 
@@ -171,7 +170,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**, 0073 and 0075 to 0091. Several need a seismologist, a geodesist or a
+10. **Acceptance of the proposed ADRs**, 0073, 0075 to 0091 and 0095 (which metrics a claim may rest on). Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it

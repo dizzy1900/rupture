@@ -986,6 +986,13 @@ a likelihood, and nothing in the forecasting pipeline calls it.
   ([COMPLETENESS_CURVE](docs/COMPLETENESS_CURVE.md)). The code refuses Californian rows from
   1998-01-01 on.
 
+## Metrics that reward no skill (2026-12-30)
+
+`validate-prereg` refuses AUC, accuracy, F1, RMSE, MAE, the parimutuel score and random splits by name in registrations, results and
+reports, and a new registration must fix its metric ([ADR-0095](docs/adr/0095-refuse-metrics-that-reward-no-skill.md), proposed).
+SYNTHETIC: a forecast with no skill scores 0.995 accuracy and 0.90 AUC, and −0.006 nats per event against the baseline. All 396
+committed files pass unedited. A renamed metric in a challenger report or in prose still gets through; the record lists the rest.
+
 ## Prompt 1 — foundations
 
 | Component | Maturity | What actually ran |
