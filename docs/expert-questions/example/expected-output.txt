@@ -1,0 +1,110 @@
+SYNTHETIC. Out of 2,000 experiments a line. Pass: misses <= 129 and neither side > 80.
+'finds' = shows the right forecast beats one twice as high / half as high.
+
+clusters setting    method              misses  above  below  finds
+heavy    quiet-55   my_method              222      5    217  1103 /  171  FAIL
+heavy    quiet-55   t                      222      5    217  1103 /  171  FAIL
+heavy    quiet-55   Diebold-Mariano        234      6    228  1145 /  216  FAIL
+heavy    quiet-55   block bootstrap 1      220     12    208  1071 /  390  FAIL
+heavy    quiet-55   block bootstrap 2      242     15    227  1096 /  397  FAIL
+heavy    quiet-55   block bootstrap 3      254     22    232  1093 /  404  FAIL
+heavy    quiet-55   block bootstrap 5      260     17    243  1127 /  438  FAIL
+heavy    quiet-55   block bootstrap 8      298     29    269  1169 /  502  FAIL
+heavy    quiet-55   subsampling            330    186    144   729 /  989  FAIL
+heavy    quiet-110  my_method              179     10    169  1368 /  558  FAIL
+heavy    quiet-110  t                      179     10    169  1368 /  558  FAIL
+heavy    quiet-110  Diebold-Mariano        184     11    173  1389 /  588  FAIL
+heavy    quiet-110  block bootstrap 1      183     25    158  1324 /  791  FAIL
+heavy    quiet-110  block bootstrap 2      194     26    168  1319 /  801  FAIL
+heavy    quiet-110  block bootstrap 3      191     28    163  1319 /  819  FAIL
+heavy    quiet-110  block bootstrap 5      206     35    171  1330 /  831  FAIL
+heavy    quiet-110  block bootstrap 8      223     37    186  1355 /  841  FAIL
+heavy    quiet-110  subsampling            263    171     92   765 / 1323  FAIL
+heavy    busy-55    my_method              116     38     78  2000 / 2000
+heavy    busy-55    t                      116     38     78  2000 / 2000
+heavy    busy-55    Diebold-Mariano        138     45     93  2000 / 2000  FAIL
+heavy    busy-55    block bootstrap 1      142     55     87  2000 / 2000  FAIL
+heavy    busy-55    block bootstrap 2      150     62     88  2000 / 2000  FAIL
+heavy    busy-55    block bootstrap 3      155     60     95  2000 / 2000  FAIL
+heavy    busy-55    block bootstrap 5      188     77    111  2000 / 2000  FAIL
+heavy    busy-55    block bootstrap 8      228     89    139  2000 / 2000  FAIL
+heavy    busy-55    subsampling            300    163    137  1999 / 2000  FAIL
+heavy    busy-110   my_method               97     31     66  2000 / 2000
+heavy    busy-110   t                       97     31     66  2000 / 2000
+heavy    busy-110   Diebold-Mariano        106     35     71  2000 / 2000
+heavy    busy-110   block bootstrap 1      117     48     69  2000 / 2000
+heavy    busy-110   block bootstrap 2      123     49     74  2000 / 2000
+heavy    busy-110   block bootstrap 3      130     51     79  2000 / 2000  FAIL
+heavy    busy-110   block bootstrap 5      137     50     87  2000 / 2000  FAIL
+heavy    busy-110   block bootstrap 8      159     62     97  2000 / 2000  FAIL
+heavy    busy-110   subsampling            194    114     80  2000 / 2000  FAIL
+heavy    uneven-55  my_method              127      8    119  1039 /  423  FAIL
+heavy    uneven-55  t                      127      8    119  1039 /  423  FAIL
+heavy    uneven-55  Diebold-Mariano        147     12    135  1137 /  493  FAIL
+heavy    uneven-55  block bootstrap 1      210     41    169  1468 /  955  FAIL
+heavy    uneven-55  block bootstrap 2      225     33    192  1435 /  901  FAIL
+heavy    uneven-55  block bootstrap 3      227     38    189  1423 /  863  FAIL
+heavy    uneven-55  block bootstrap 5      240     39    201  1419 /  839  FAIL
+heavy    uneven-55  block bootstrap 8      274     49    225  1421 /  860  FAIL
+heavy    uneven-55  subsampling            492    245    247  1644 / 1556  FAIL
+lighter  quiet-55   my_method              120     12    108  1277 /  521  FAIL
+lighter  quiet-55   t                      120     12    108  1277 /  521  FAIL
+lighter  quiet-55   Diebold-Mariano        134     18    116  1316 /  572  FAIL
+lighter  quiet-55   block bootstrap 1      143     35    108  1278 /  733  FAIL
+lighter  quiet-55   block bootstrap 2      150     39    111  1288 /  753  FAIL
+lighter  quiet-55   block bootstrap 3      157     41    116  1305 /  769  FAIL
+lighter  quiet-55   block bootstrap 5      194     54    140  1320 /  806  FAIL
+lighter  quiet-55   block bootstrap 8      233     67    166  1388 /  881  FAIL
+lighter  quiet-55   subsampling            305    197    108   965 / 1242  FAIL
+lighter  quiet-110  my_method              139     28    111  1727 / 1045  FAIL
+lighter  quiet-110  t                      139     28    111  1727 / 1045  FAIL
+lighter  quiet-110  Diebold-Mariano        148     29    119  1737 / 1069  FAIL
+lighter  quiet-110  block bootstrap 1      148     40    108  1699 / 1169  FAIL
+lighter  quiet-110  block bootstrap 2      155     38    117  1704 / 1186  FAIL
+lighter  quiet-110  block bootstrap 3      156     43    113  1712 / 1190  FAIL
+lighter  quiet-110  block bootstrap 5      159     41    118  1718 / 1221  FAIL
+lighter  quiet-110  block bootstrap 8      184     48    136  1720 / 1250  FAIL
+lighter  quiet-110  subsampling            204    135     69  1277 / 1513  FAIL
+lighter  busy-55    my_method              100     34     66  2000 / 2000
+lighter  busy-55    t                      100     34     66  2000 / 2000
+lighter  busy-55    Diebold-Mariano        114     40     74  2000 / 2000
+lighter  busy-55    block bootstrap 1      129     51     78  2000 / 2000
+lighter  busy-55    block bootstrap 2      131     54     77  2000 / 2000  FAIL
+lighter  busy-55    block bootstrap 3      146     60     86  2000 / 2000  FAIL
+lighter  busy-55    block bootstrap 5      182     78    104  2000 / 2000  FAIL
+lighter  busy-55    block bootstrap 8      215     91    124  2000 / 2000  FAIL
+lighter  busy-55    subsampling            300    154    146  2000 / 2000  FAIL
+lighter  busy-110   my_method               97     45     52  2000 / 2000
+lighter  busy-110   t                       97     45     52  2000 / 2000
+lighter  busy-110   Diebold-Mariano        104     49     55  2000 / 2000
+lighter  busy-110   block bootstrap 1      109     56     53  2000 / 2000
+lighter  busy-110   block bootstrap 2      113     59     54  2000 / 2000
+lighter  busy-110   block bootstrap 3      123     58     65  2000 / 2000
+lighter  busy-110   block bootstrap 5      141     73     68  2000 / 2000  FAIL
+lighter  busy-110   block bootstrap 8      148     76     72  2000 / 2000  FAIL
+lighter  busy-110   subsampling            212    120     92  2000 / 2000  FAIL
+lighter  uneven-55  my_method               87     22     65  1214 /  736
+lighter  uneven-55  t                       87     22     65  1214 /  736
+lighter  uneven-55  Diebold-Mariano        102     23     79  1308 /  838
+lighter  uneven-55  block bootstrap 1      158     54    104  1767 / 1410  FAIL
+lighter  uneven-55  block bootstrap 2      156     46    110  1724 / 1340  FAIL
+lighter  uneven-55  block bootstrap 3      163     45    118  1698 / 1301  FAIL
+lighter  uneven-55  block bootstrap 5      191     59    132  1640 / 1250  FAIL
+lighter  uneven-55  block bootstrap 8      221     71    150  1641 / 1245  FAIL
+lighter  uneven-55  subsampling            461    247    214  1887 / 1791  FAIL
+
+my_method          fails in 5 of 10 settings
+t                  fails in 5 of 10 settings
+Diebold-Mariano    fails in 6 of 10 settings
+block bootstrap 1  fails in 7 of 10 settings
+block bootstrap 2  fails in 8 of 10 settings
+block bootstrap 3  fails in 9 of 10 settings
+block bootstrap 5  fails in 10 of 10 settings
+block bootstrap 8  fails in 10 of 10 settings
+subsampling        fails in 10 of 10 settings
+
+Same means, other clusters (not part of the pass mark; heavy law, quiet-55):
+  three times the yield, a third of the clusters: my_method misses 317 (2 above, 315 below)
+  three times the yield, a third of the clusters: t misses 317 (2 above, 315 below)
+  cap 4.9: my_method misses 353 (0 above, 353 below)
+  cap 4.9: t misses 353 (0 above, 353 below)
