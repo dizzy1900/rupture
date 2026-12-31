@@ -37,6 +37,11 @@ committed test fixture was made with it and nothing was scored**, so whether it 
 **2026-12-31: new forecasts are calculated, with that one law** (ADR-0096, the owner's decision). It covers `rupture forecast
 issue` only. Published forecasts and scores are unchanged, `rupture evaluate schedule` and the aftershock service still simulate, and
 nothing new was scored.
+**2026-12-31: such a forecast now carries its diagnostics** (ADR-0077, amended), stored with the grid and printed in short. No rate changed. The
+median, quantiles, chance of no event and the mean under a cap are not built. ADR-0077's statement that the count has no variance was
+corrected: inside a region that holds, of the ten published refits, for Türkiye 2022 and 2023 only.
+**2026-12-31: both ETAS programs can use tapered magnitudes, as an option** (ADR-0100, proposed). Nothing uses it: ADR-0080, which proposes the law, is
+not accepted. Checked on SYNTHETIC catalogues only; nothing was fitted or scored. ETAS-I is refused with it.
 **Also landed by 2026-12-31, all proposed and none run on real data for a result:** derivatives and E2's map for the recorded-event score (ADR-0091,
 ADR-0092); comparison runners on calculated counts (ADR-0089, ADR-0094); a second repaired baseline (ADR-0090); a declared maximum magnitude for
 ETAS and ETAS-I (ADR-0093); and refused metrics (ADR-0095). So the calculated counts now have more callers than the paragraph above
@@ -802,6 +807,7 @@ rescored or changed.**
 |---|---|---|
 | `rupture.pipelines.regional_mc_audit` and `rupture.reporting.regional_mc_audit` | validated | measured the Nepal, Türkiye and California catalogues; `reports/regional-mc-audit.md` is rendered from the committed JSON, and a test holds the two equal. The catalogues are not in git, so CI tests the estimators on synthetic magnitudes and does not repeat the measurement |
 | `rupture.domain.magnitude_tail` (ADR-0080, **proposed**) | working | declares a tapered magnitude law for each region from published, dated corners. Offline tests only. **No forecast, fit or service uses it**, and its effect on any score is untested |
+| `rupture.pipelines.plate_boundary_lengths` and `rupture.adapters.sources.plate_boundaries` (2026-12-31) | working | read the author's PB2002 step file and repeated every regional length, weight and polygon shift in ADR-0080 within tolerances committed first. **One declared check failed:** four of eight whole-Earth class lengths missed the 2004 paper's table by more than 0.1 %; a correction made afterwards explains two, and no region holds the others. Two labels in the registry are slightly wrong and change no weight. **The file has no licence and is not in git**, so CI checks the committed numbers and does not recompute them. The loader's own download failed (the server reset the connection); the file was fetched with `curl` and passed the loader's check. ADR-0080 is still **proposed** |
 
 What the audit found in published work, all still open:
 
@@ -972,6 +978,25 @@ own Bed T simulator. One INT-TS cell, 321 against 310, was partly unlucky; the o
 detection rates with `CEIL-I`'s ceiling uses three standard errors, our choice, because the file names none; no rate was
 above its ceiling. No statistician has reviewed any of it.
 
+## Judging comparisons of places (2026-12-31, SYNTHETIC)
+
+**Nothing is adopted, and no real score was read.** The plan was frozen before the code it judges
+(`experiments/_inference-calibration/2026-12-31-spatial-v2.yaml`; [ADR-0099](docs/adr/0099-judging-spatial-comparisons.md), proposed).
+
+- **Where ETAS-I and ETAS, as fitted for Nepal, put events cannot be told apart on quiet schedules** (`CEIL-S`; each cluster is one place drawn from the map). At 0.9 target events a window, the best possible test at 97.5 %
+  confidence finds a correct ETAS-I in 4 to 10 % of 55-window schedules and 5 to 14 % of 110-window ones. With the size
+  measured in an ordinary period it needs about 600 to 710 years to reach 80 %. It is also out of reach at 6 events a window and on concentrated
+  schedules, and at the drafted experiment's 66 events even if every event is counted as independent evidence (6 to 14 %). At 30 a window the larger size measured is within reach.
+- **`CLUSTER-BET` (one vote per new cluster) fails**: in 320 of 4,000 simulated schedules it claimed one of two forecasts that tie over all
+  events, against a limit of 139.
+- **`WINDOW-BET` (one vote per window) is not ruled out at 55 windows, and is weak.** At most 62 such claims in 4,000. It never found a correct ETAS-I. Its claim
+  is not about information gain, and it leans the same way as `CLUSTER-BET` in the setting that broke that one.
+- **The first run failed its accuracy check.** The code was repaired as the plan allows, with the first counts in view, and every row was run again. The verdicts on
+  the methods' error counts were the same both times.
+
+Limits: places only, not how many events occur; known parameters, one flat background for both forecasts, ETAS-I without its weights on past events, five schedules behind each size. An
+independent agent recounted every row and simulated the main ones again with its own program. No statistician has reviewed it.
+
 ## The recorded-event score (2026-12-26)
 
 A score for catalogues that miss small events after large ones (ADR-0078 and ADR-0079, both proposed).
@@ -1009,6 +1034,8 @@ a likelihood, and nothing in the forecasting pipeline calls it.
   event to pass half the time at a standard error of 0.013; the published exponents allow 0.014 to 0.022. No threshold was changed, and nobody has decided what to do about it.
 - **The comparators C1, C2 and C3 are built, with their fits** (ADR-0101, proposed, 2026-12-31). On SYNTHETIC catalogues all eight declared marks passed: exact nesting, agreement with a slow second calculation, no look-ahead in any bit, and
   recovery of their own parameters. A mark of the follow-up, F2, failed: the check catches a C3 that looks a day ahead in its rates (50 of 100 instants) but in its window totals only 3 times, where 10 were declared. The comparators themselves looked ahead at none. Where aftershock productivity was made to fall to 0.6, C2 gained 0.018 ± 0.003 nats an event over a base that does not adapt. They have run on no real row. A C3 fit costs hundreds of passes, more than the design assumed. With a branching ratio near 1, as published, C3 can lower productivity but hardly raise it; the test setting (0.6) hides that.
+- **No rule tried supports a "beats" claim for a T5 that adapts to each sequence** (ADR-0102, proposed, 2026-12-31; SYNTHETIC, times only, no row read). Of three rules, two failed the limit on false claims and the third
+  finds the published effect in 4 to 18 % of runs on 59 sequences. What is proposed instead is one measured gain on 1990 to 1998, described and not judged; at published parameters it is expected to be 0.009 to 0.018 nats an event. Nothing is registered, and the device is not built in the recorded-event engine.
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
 - The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit

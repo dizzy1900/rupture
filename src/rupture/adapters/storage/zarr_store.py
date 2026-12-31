@@ -5,6 +5,11 @@ Layout: ``<root>/<region_id>/<model_id>/<forecast_id>.zarr`` holding an xarray D
 attribute ``rupture_forecast_grid`` so the round trip is exact. A STAC item is written alongside
 (``<forecast_id>.stac.json``) and the per-directory ``collection.json`` is refreshed.
 
+A calculated grid also carries a :class:`~rupture.domain.ForecastCalculation` (ADR-0077): its
+scalars as the JSON attribute ``rupture_forecast_calculation`` and its per-cell parts as arrays
+named ``calculation_<field>``. They are in the grid's own store so that saving a grid again can
+never leave the record of another one beside it. Readers of the grid ignore them.
+
 zarr v3 through xarray runs its store I/O on an asyncio loop, and Python's event loop creates an
 AF_UNIX ``socketpair`` for its self-pipe; that is why the unit suite runs with
 ``--allow-unix-socket`` next to ``--disable-socket``. It is local inter-thread signalling, not
@@ -21,9 +26,11 @@ import numpy as np
 import xarray as xr
 
 from rupture.adapters.storage import stac
-from rupture.domain import ForecastGrid
+from rupture.domain import ForecastCalculation, ForecastGrid
 
 GRID_ATTR = "rupture_forecast_grid"
+CALCULATION_ATTR = "rupture_forecast_calculation"
+CALCULATION_PREFIX = "calculation_"
 _ARRAY_FIELDS = {"expected_counts", "cell_origins", "magnitude_bin_edges"}
 
 
@@ -34,7 +41,11 @@ class ZarrGridStore:
     def path_for(self, grid: ForecastGrid) -> Path:
         return self.root / grid.region_id / grid.model_id / f"{grid.id}.zarr"
 
-    def save(self, grid: ForecastGrid) -> str:
+    def save(self, grid: ForecastGrid, calculation: ForecastCalculation | None = None) -> str:
+        parts = {} if calculation is None else calculation.per_cell()
+        if any(len(values) != len(grid.cell_origins) for values in parts.values()):
+            msg = "the calculation has not one value per cell of the grid it is saved with"
+            raise ValueError(msg)
         path = self.path_for(grid)
         path.parent.mkdir(parents=True, exist_ok=True)
         origins = np.asarray(grid.cell_origins, dtype=np.float64)
@@ -61,6 +72,10 @@ class ZarrGridStore:
                 ),
             },
         )
+        if calculation is not None:
+            ds.attrs[CALCULATION_ATTR] = json.dumps(calculation.diagnostics, sort_keys=True)
+            for name, values in parts.items():
+                ds[CALCULATION_PREFIX + name] = ("cell", np.asarray(values, dtype=np.float64))
         ds.to_zarr(path, mode="w", zarr_format=3, consolidated=False)
         stac.write_item(grid, path)
         stac.refresh_collection(path.parent)
@@ -81,6 +96,23 @@ class ZarrGridStore:
         meta["magnitude_bin_edges"] = [float(e) for e in edges]
         meta["expected_counts"] = counts.tolist()
         return ForecastGrid.model_validate(meta)
+
+    def load_calculation(self, forecast_id: str) -> ForecastCalculation | None:
+        ds = xr.open_zarr(self._find(forecast_id), zarr_format=3, consolidated=False)
+        try:
+            if CALCULATION_ATTR not in ds.attrs:
+                return None
+            fields = {
+                str(name).removeprefix(CALCULATION_PREFIX): ds[name].values.tolist()
+                for name in ds.data_vars
+                if str(name).startswith(CALCULATION_PREFIX)
+            }
+            diagnostics = json.loads(str(ds.attrs[CALCULATION_ATTR]))
+        finally:
+            ds.close()
+        return ForecastCalculation.model_validate(
+            {"cell_error": None, **fields, "diagnostics": diagnostics}
+        )
 
     def list_ids(
         self, *, region_id: str | None = None, model_id: str | None = None
