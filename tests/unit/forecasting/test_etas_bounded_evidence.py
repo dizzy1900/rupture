@@ -59,9 +59,12 @@ def test_the_record_is_synthetic_and_of_the_declared_size(evidence: dict[str, An
 def test_every_verdict_follows_from_its_numbers_and_the_declared_mark(
     evidence: dict[str, Any],
 ) -> None:
-    cases = evidence["W1"]["cases"]
-    held = all(abs(c["z"]) <= 3.5 and c["standard_error"] <= 0.005 for c in cases)
-    assert evidence["W1"]["verdict"] == ("pass" if held else "fail")
+    for run in (evidence["W1"], evidence["W1_with_more_draws"]):
+        cases = run["cases"]
+        off = sum(abs(c["z"]) > 3.5 for c in cases)
+        wide = sum(c["standard_error"] > 0.005 for c in cases)
+        assert (run["cases_too_far_from_1"], run["cases_with_too_large_an_error"]) == (off, wide)
+        assert run["verdict"] == _pass(off + wide == 0)
     for c in cases:  # the weights judged are the ones the code computes now
         rate = (1.0 - c["alpha_over_beta"]) * check.BETA
         now = float(completeness_factor(rate, c["above"], c["span"]))
@@ -121,6 +124,28 @@ def test_the_adr_gives_every_verdict_as_declared(evidence: dict[str, Any]) -> No
         cell = row.split("|")[3 if rest and rest[-1] == "below" else 4]
         assert verdict in cell, (mark, verdict, row)
         assert ("fail" in cell or "unresolved" in cell) == (verdict != "pass"), (mark, cell)
+
+
+def test_the_follow_up_and_wrong_maximum_tables_are_the_record(evidence: dict[str, Any]) -> None:
+    text = ADR.replace("\u2212", "-")
+    more, million = evidence["issue_with_more_continuations"], evidence["issue_batched"]
+    for line, found in (
+        ("| C1 and C2 with 24,000", more),
+        ("| The same against 1,000,000", million),
+    ):
+        cells = next(x for x in text.splitlines() if x.startswith(line)).split("|")[3:5]
+        for cell, bed in zip(cells, check.BEDS, strict=True):
+            assert f"z = {found[bed]['z']:.2f}, mean t² {found[bed]['mean_squared_t']:.2f}" in cell
+    table = text[text.index("**A wrong maximum**") : text.index("**The declared maximum does not")]
+    for k, shift in enumerate(("0.5", "1.0", "2.0"), start=2):
+        row = next(x for x in table.splitlines() if x.startswith(f"| {shift} |")).split("|")[2:6]
+        for n, cell in enumerate(row):
+            bed, model = ("below", "above")[n // 2], ("etas_i", "plain")[n % 2]
+            line = evidence["wrong_maximum"][bed][k]
+            assert line["shift"] == float(shift)
+            times = line[f"{model}_total_times"]
+            largest = f"{max(times):.2f}" if max(times) < 1e6 else "2 million"
+            assert cell.strip() == f"{np.median(times):.2f} ({min(times):.2f} to {largest})"
 
 
 def test_the_turkiye_table_is_arithmetic_on_the_committed_fits() -> None:

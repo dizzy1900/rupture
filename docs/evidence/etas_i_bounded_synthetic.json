@@ -1442,7 +1442,24 @@
     "change_in_ln_etas_i_total": 0.0,
     "change_in_ln_plain_total": 0.0,
     "etas_i_branching_ratio": 0.567353158407972,
+    "etas_i_branching_ratios_of_1_or_more": 0,
+    "etas_i_total_times": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
     "ln_etas_i_over_plain": 0.25240738378558075,
+    "plain_total_times": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
     "refused": 0,
     "shift": 0.0,
     "usable": 6
@@ -1454,7 +1471,18 @@
     "change_in_ln_etas_i_total": -0.17488658105543595,
     "change_in_ln_plain_total": -0.06504427838167048,
     "etas_i_branching_ratio": 0.474522312752268,
+    "etas_i_branching_ratios_of_1_or_more": 0,
+    "etas_i_total_times": [
+     0.8015494106356529,
+     0.8367319316631884,
+     0.8823208183877158
+    ],
     "ln_etas_i_over_plain": 0.1592946288653457,
+    "plain_total_times": [
+     0.9265381734516083,
+     0.9408564044494526,
+     0.9437744675291676
+    ],
     "refused": 3,
     "shift": -0.5,
     "usable": 3
@@ -1466,7 +1494,24 @@
     "change_in_ln_etas_i_total": 0.20506071913750504,
     "change_in_ln_plain_total": 0.05744396660881749,
     "etas_i_branching_ratio": 0.6885883053534833,
+    "etas_i_branching_ratios_of_1_or_more": 0,
+    "etas_i_total_times": [
+     1.0744534909068195,
+     1.1673906085620729,
+     1.1803139370732418,
+     1.2269419327097786,
+     1.3023241214589139,
+     1.4467583146468106
+    ],
     "ln_etas_i_over_plain": 0.40002413631426825,
+    "plain_total_times": [
+     1.0304934574702762,
+     1.0351338461569797,
+     1.0604405678458595,
+     1.0660384269748349,
+     1.0682247002790253,
+     1.095776618199074
+    ],
     "refused": 0,
     "shift": 0.5,
     "usable": 6
@@ -1478,7 +1523,24 @@
     "change_in_ln_etas_i_total": 0.5315038530036846,
     "change_in_ln_plain_total": 0.11966071221760759,
     "etas_i_branching_ratio": 0.8282508111945989,
+    "etas_i_branching_ratios_of_1_or_more": 1,
+    "etas_i_total_times": [
+     1.1616895881656837,
+     1.423168753398108,
+     1.4722039656659907,
+     1.643508272699737,
+     1.983480176923967,
+     3.0581649305748964
+    ],
     "ln_etas_i_over_plain": 0.6642505245716576,
+    "plain_total_times": [
+     1.0604763881983095,
+     1.0699365298280605,
+     1.1304892598841136,
+     1.1424095507098069,
+     1.1453148610868504,
+     1.22161889511095
+    ],
     "refused": 0,
     "shift": 1.0,
     "usable": 6
@@ -1490,7 +1552,24 @@
     "change_in_ln_etas_i_total": 3.6974999797286707,
     "change_in_ln_plain_total": 0.25944898660480203,
     "etas_i_branching_ratio": 1.169050661896542,
+    "etas_i_branching_ratios_of_1_or_more": 5,
+    "etas_i_total_times": [
+     1.3816056174523375,
+     2.756648394946112,
+     3.0164883117125827,
+     6.009795064036979,
+     31.77345646069801,
+     1966218.5549495015
+    ],
     "ln_etas_i_over_plain": 3.6904583769094494,
+    "plain_total_times": [
+     1.1162955490149669,
+     1.1355790527633371,
+     1.3029226071028197,
+     1.3265962856208176,
+     1.3315184592793188,
+     1.6257824279996713
+    ],
     "refused": 0,
     "shift": 2.0,
     "usable": 6
@@ -1504,7 +1583,24 @@
     "change_in_ln_etas_i_total": 0.0,
     "change_in_ln_plain_total": 0.0,
     "etas_i_branching_ratio": 0.599236591474241,
+    "etas_i_branching_ratios_of_1_or_more": 0,
+    "etas_i_total_times": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
     "ln_etas_i_over_plain": 0.3539297533521006,
+    "plain_total_times": [
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
     "refused": 0,
     "shift": 0.0,
     "usable": 6
@@ -1516,7 +1612,20 @@
     "change_in_ln_etas_i_total": -0.04042566262913183,
     "change_in_ln_plain_total": -0.015177293280177251,
     "etas_i_branching_ratio": 0.5378656508437899,
+    "etas_i_branching_ratios_of_1_or_more": 0,
+    "etas_i_total_times": [
+     0.9500050120095705,
+     0.9560650431922008,
+     0.9662303413067577,
+     0.9693473433562684
+    ],
     "ln_etas_i_over_plain": 0.15379690304962357,
+    "plain_total_times": [
+     0.9770596779233923,
+     0.9871766232429134,
+     0.9873004108064953,
+     0.9882551131254984
+    ],
     "refused": 2,
     "shift": -0.5,
     "usable": 4
@@ -1528,7 +1637,24 @@
     "change_in_ln_etas_i_total": 0.05483408816446126,
     "change_in_ln_plain_total": 0.012636355359929722,
     "etas_i_branching_ratio": 0.6321872433239201,
+    "etas_i_branching_ratios_of_1_or_more": 0,
+    "etas_i_total_times": [
+     1.0251378135199865,
+     1.025820794701906,
+     1.0292300012158022,
+     1.0396129121288475,
+     1.0470046034702232,
+     1.1795012528264517
+    ],
     "ln_etas_i_over_plain": 0.3961274861566322,
+    "plain_total_times": [
+     1.0090146126074138,
+     1.0096133133085927,
+     1.009805859526185,
+     1.010469081304176,
+     1.0178757961358724,
+     1.019574977952638
+    ],
     "refused": 0,
     "shift": 0.5,
     "usable": 6
@@ -1540,7 +1666,24 @@
     "change_in_ln_etas_i_total": 0.11557235306530085,
     "change_in_ln_plain_total": 0.02233303580516684,
     "etas_i_branching_ratio": 0.6610789305488723,
+    "etas_i_branching_ratios_of_1_or_more": 0,
+    "etas_i_total_times": [
+     1.0452092173648884,
+     1.0467862027628323,
+     1.053632644923435,
+     1.0740993988016339,
+     1.0894250719189147,
+     1.483072332852684
+    ],
     "ln_etas_i_over_plain": 0.4471690706122346,
+    "plain_total_times": [
+     1.015666148888999,
+     1.0166070038914492,
+     1.0170058804184223,
+     1.0182255182141347,
+     1.0325525224608694,
+     1.0356452480716236
+    ],
     "refused": 0,
     "shift": 1.0,
     "usable": 6
@@ -1552,7 +1695,24 @@
     "change_in_ln_etas_i_total": 0.2616538782666229,
     "change_in_ln_plain_total": 0.034960780417464976,
     "etas_i_branching_ratio": 0.7083318654645576,
+    "etas_i_branching_ratios_of_1_or_more": 1,
+    "etas_i_total_times": [
+     1.0726453805059248,
+     1.076141546587854,
+     1.0892677784965252,
+     1.127804142491648,
+     1.1581564358918812,
+     2.926495632929969
+    ],
     "ln_etas_i_over_plain": 0.5806228512012584,
+    "plain_total_times": [
+     1.0238206881560576,
+     1.0250008035653906,
+     1.0257443142428853,
+     1.0277121772587374,
+     1.0533361032787163,
+     1.0584587719660508
+    ],
     "refused": 0,
     "shift": 2.0,
     "usable": 6

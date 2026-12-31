@@ -111,25 +111,37 @@ L1 and L2 were declared for bed `below` only.
 |---|---|---|---|
 | W1 with 16 million draws a case, fresh stream | as W1 | both beds | 30 of 30 cases hold, largest abs(z) 2.80, largest standard error 0.0029 |
 | C1 and C2 with 24,000 continuations, fresh seeds | as C1 and C2 | z = −0.54, mean t² 0.92 | z = −0.05, mean t² 1.79: holds, barely, with one cell 4.7 standard errors low |
-| The same against 1,000,000 continuations of the batched simulator (ADR-0083), which is separate code | committed before it ran: total within 3 standard errors, mean t² at most 1.3, no cell beyond 4.5 | z = 1.71, mean t² 1.20, largest 3.2 | z = 1.03, mean t² 0.73, largest 2.4 |
+| The same against 1,000,000 continuations of the batched simulator (ADR-0083), separate code | committed before it ran: total within 3 standard errors, mean t² at most 1.3, no cell beyond 4.5 | z = 1.71, mean t² 1.20, largest 3.2 | z = 1.03, mean t² 0.73, largest 2.4 |
 
-So the C2 failure is noise of the small sample, not an error of the calculation. Nearly empty cells depend on rare large clusters: a small sample
-usually misses them and then also understates its own error. The gap of a third in the worst cell would have been some 30 standard errors in the
-last row. There a cell is resolved to 2.6 % or better, so a smaller error would not show.
+**C2 was a badly designed mark for `above`, and its failure stands.** Nearly empty cells there depend on rare large clusters. A small sample usually
+misses them and then also understates its own error, so C2 cannot tell a right calculation from a wrong one at 6,000 continuations. All four fresh
+sets of that size exceeded 1.8 too (1.87 to 3.14). A reviewer found the same: the mark is exceeded in 34 of 40 samples of that size
+drawn from a simulator whose total agrees with the calculation (that run is not committed). Two halves of the 24,000 also shared part of their deviations
+(`cross_product` 0.87, which has no error of its own). What decides is the last row. The worst cell's gap of a third would have been at least 12
+standard errors there, because every cell is resolved to 2.6 % or better. A smaller error would not show. That simulator takes the sources and their
+weights from the same issuance, so it tests the calculation given the weights; W1 and W2 test the weights.
 
-**A wrong maximum** (no mark; 6 catalogues a bed, fitted and issued with it; geometric means over the usable fits). Expected events in the 30 days after the last day:
+**A defect found on the way.** The summary first compared the maxima of L2 in text order (10 before 7) and would have said "fail". The committed test caught
+it, and it was fixed. No run depended on it.
+
+**A wrong maximum** (no mark; 6 catalogues a bed, fitted and issued with it). Expected events in the 30 days after the last day, as a multiple of
+those under the true maximum: median, smallest and largest of the 6.
 
 | Maximum too high by | `below`: ETAS-I | `below`: ETAS | `above`: ETAS-I | `above`: ETAS |
-|---|---:|---:|---:|---:|
-| 0.5 | +6 % | +1 % | +23 % | +6 % |
-| 1.0 | +12 % | +2 % | +70 % | +13 % |
-| 2.0 | +30 % | +4 % | 40 times as many | +30 % |
+|---|---|---|---|---|
+| 0.5 | 1.03 (1.03 to 1.18) | 1.01 (1.01 to 1.02) | 1.20 (1.07 to 1.45) | 1.06 (1.03 to 1.10) |
+| 1.0 | 1.06 (1.05 to 1.48) | 1.02 (1.02 to 1.04) | 1.56 (1.16 to 3.06) | 1.14 (1.06 to 1.22) |
+| 2.0 | 1.11 (1.07 to 2.93) | 1.03 (1.02 to 1.06) | 4.51 (1.38 to 2 million) | 1.31 (1.12 to 1.63) |
+
+At 2.0 too high, 5 of the 6 ETAS-I laws in `above` and 1 of the 6 in `below` are supercritical, and so is 1 in `above` at 1.0. A ceiling of 1.0 would
+refuse those.
 
 **The declared maximum does not cancel in the comparison.** It moves ETAS-I more than ETAS, because it also sets how much the missed events are
-thought to have triggered. At `alpha` well below `beta` the effect is moderate; at or above `beta` it decides the result. Set 0.5 too low, the maximum was
-contradicted by an event, and refused, in 2 and 3 of the 6 catalogues. About a quarter of the events are missed here, so these figures are not Türkiye's.
+thought to have triggered. With `alpha` well below `beta` the effect is usually a few per cent and was once much larger; at or above `beta` it can decide the
+result. Set 0.5 too low, the maximum was contradicted by an event, and refused, in 2 and 3 of the 6 catalogues. About a quarter of the events are
+missed here, so these figures are not Türkiye's.
 
-**Code versions.** W1, W2, C1 to C3, L1, L2 and the first recovery fit ran before `main` was merged (`df77a8c`), the rest after. The merge changed the
+**Code versions.** W1, W2, C1 to C3, L1, L2 and the first one or two recovery catalogues ran before `main` was merged (`df77a8c`), the rest after. The merge changed the
 synthetic generator. All 48 recovery catalogues are the same bytes before and after, and W2 and the first fit, run again on the merged code, gave
 identical files.
 

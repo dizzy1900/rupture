@@ -480,8 +480,8 @@ def issue_batched(bed: str) -> dict[str, Any]:
     Added after the shards: in `above` their mean squared t (1.79) hardly passed and one nearly
     empty cell was 4.7 standard errors low. Such cells depend on rare large clusters, so a small
     sample is usually low *and* understates its error; a wrong calculation would look the same.
-    The two part here: errors are about 6.5 times smaller, so that cell's gap of a third would show
-    as some 30 standard errors. **Declared before the first run:** the calculation holds if the
+    The two part here, where errors are about 6.5 times smaller and better known.
+    **Declared before the first run:** the calculation holds if the
     total is within 3 standard errors, the mean squared t is at most 1.3 and no cell is off by
     more than 4.5. The simulator is separate code from both the package and the calculation.
     """
@@ -751,10 +751,14 @@ def _wrong_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             def mean(of: Callable[[dict[str, Any]], float], pairs: Any = pairs) -> float:
                 return float(np.mean([of(a) - of(b) for a, b in pairs]))
 
+            ratios = [r["etas_i"]["branching_ratio"] for r in held]
             line |= {
-                "etas_i_branching_ratio": float(
-                    np.mean([r["etas_i"]["branching_ratio"] for r in held])
+                "etas_i_branching_ratio": float(np.mean(ratios)),
+                "etas_i_branching_ratios_of_1_or_more": sum(x >= 1.0 for x in ratios),
+                "etas_i_total_times": sorted(
+                    a["etas_i_total"] / b["etas_i_total"] for a, b in pairs
                 ),
+                "plain_total_times": sorted(a["plain_total"] / b["plain_total"] for a, b in pairs),
                 "change_in_ln_etas_i_total": mean(lambda r: math.log(r["etas_i_total"])),
                 "change_in_ln_plain_total": mean(lambda r: math.log(r["plain_total"])),
                 "ln_etas_i_over_plain": float(
