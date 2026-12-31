@@ -115,7 +115,7 @@ L1 and L2 were declared for bed `below` only.
 
 **C2 was a badly designed mark for `above`, and its failure stands.** Nearly empty cells there depend on rare large clusters. A small sample usually
 misses them and then also understates its own error, so C2 cannot tell a right calculation from a wrong one at 6,000 continuations. All four fresh
-sets of that size exceeded 1.8 too (1.87 to 3.14). A reviewer found the same: the mark is exceeded in 34 of 40 samples of that size
+sets of that size exceeded 1.8 too (1.87 to 3.14). An independent review agent found the same: the mark is exceeded in 34 of 40 samples of that size
 drawn from a simulator whose total agrees with the calculation (that run is not committed). Two halves of the 24,000 also shared part of their deviations
 (`cross_product` 0.87, which has no error of its own). What decides is the last row. The worst cell's gap of a third would have been at least 12
 standard errors there, because every cell is resolved to 2.6 % or better. A smaller error would not show. That simulator takes the sources and their
@@ -137,7 +137,7 @@ At 2.0 too high, 5 of the 6 ETAS-I laws in `above` and 1 of the 6 in `below` are
 refuse those.
 
 **The declared maximum does not cancel in the comparison.** It moves ETAS-I more than ETAS, because it also sets how much the missed events are
-thought to have triggered. With `alpha` well below `beta` the effect is usually a few per cent and was once much larger; at or above `beta` it can decide the
+thought to have triggered. With `alpha` well below `beta` the effect is usually 3 to 11 % and was once much larger; at or above `beta` it can decide the
 result. Set 0.5 too low, the maximum was contradicted by an event, and refused, in 2 and 3 of the 6 catalogues. About a quarter of the events are
 missed here, so these figures are not Türkiye's.
 
