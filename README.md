@@ -26,7 +26,7 @@ in this repository today.
 | Layer | What it measures | What it is measured against | State here |
 |---|---|---|---|
 | **1. Paired information gain** | mean per-event log-likelihood difference from a reference model, in nats per event, with a bootstrap interval | fitted ETAS; **ETAS-I** whenever any event below the completeness limit enters the score; Reasenberg–Jones for aftershock claims; a two-parameter logistic regression for any spatial aftershock model | **built against ETAS** — `lmizrahi/etas` pinned at commit `097f08b6` (MIT), scored through `pycsep==0.8.0`. ETAS-I **fits and issues but nothing has been scored against it**, and it has no log-likelihood here ([ADR-0073](docs/adr/0073-etas-i-issuance-and-likelihood.md)). It is the baseline most ML claims should have been measured against |
-| **2. Consistency tests** | whether a forecast is consistent with what happened, in number, magnitude, space and likelihood | the forecast's own simulated catalogues | **built** — N/M/S/L/CL over 116 scored pseudo-prospective windows. Catalogue-based (non-Poissonian) tests are **not built**, and **power is reported for the N- and M-tests only** ([consistency-power.md](reports/protocol/consistency-power.md)): the median N-test power against a true rate twice the forecast is 0.11 over the 116 windows, so a pass there says little. S, L and CL need forecast grids that are not in git. The *paired comparisons* carry power too: every committed challenger result carries its minimum detectable effect (ADR-0055 decision 4, retrofitted from the intervals already published), which is how we know the one metric ever beaten here is 3.9x its detectable effect and that two of the four nulls are near-blind. Power matters: Khawaja et al. (2023, `single-study`) show the S-test cannot reject a uniform global forecast on a 0.1° grid without roughly 32,000 events |
+| **2. Consistency tests** | whether a forecast is consistent with what happened, in number, magnitude, space and likelihood | the forecast's own simulated catalogues | **built** — N/M/S/L/CL over 116 scored pseudo-prospective windows. A non-Poisson rank test of counts exists, tried on SYNTHETIC catalogues only and not adopted (ADR-0082); there is none for magnitude or space, and **power is reported for the N- and M-tests only** ([consistency-power.md](reports/protocol/consistency-power.md)): the median N-test power against a true rate twice the forecast is 0.11 over the 116 windows, so a pass there says little. S, L and CL need forecast grids that are not in git. The *paired comparisons* of the ensemble and the gridded model carry a minimum detectable effect too (ADR-0055 decision 4, retrofitted from the intervals already published): the one metric ever beaten here is 3.9x its own, and two of the other comparisons are near-blind. Power matters: Khawaja et al. (2023, `single-study`) show the S-test cannot reject a uniform global forecast on a 0.1° grid without roughly 32,000 events |
 | **3. Alarm scoring** | for any claim that is not a rate grid — Molchan trajectory, area skill score, probability gain *G* at a declared alarm fraction | a **clustering-aware** reference, never a uniform Poisson one. Zhang et al. (2024, `single-study`) found an LSTM's apparent skill vanished when the reference moved from uniform to spatially varying Poisson; Luen & Stark showed a trivial post-M5.5 rule reaches p < 0.001 on clustering alone | **built** (ADR-0063) — `rupture.scoring`, gated by `make validate-alarm`, with a uniform reference refused as the reference of record and the schedule rather than the window as the unit of evidence. The reference effect is now **measured here**, not cited: the trivial post-M5.5 rule scores *G* = 4.91 (p = 0.042) against a uniform reference and *G* = 1.09 (p = 0.85) against fitted ETAS, same window, same targets. **Not upstreamed to pyCSEP**, whose 0.8.0 release plots a Molchan diagram with an area skill score against cell count, with no choice of reference, no probability gain and no power. That is still the paper-sized contribution — see [CONTRIBUTING.md](CONTRIBUTING.md) |
 | **4. Predictability budget** | the gain as a fraction of the estimated remaining headroom, rather than as a bare likelihood | the entropy gap between a Poisson process and the generating process | **not built**, and the framework it rests on (Zhuang & Sornette, 2026) is a `preprint` weeks old at the time of writing. Adoptable as a method; its specific numbers are untested |
 
@@ -42,7 +42,7 @@ in this repository today.
 >   See ADR-0082; calibration test CAL-B decides.
 > - *The contrast between the two* G *values*: `stands-as-description`. Describes this schedule. No
 >   inferential reading is attached (ADR-0082).
-> - *"3.9x its detectable effect" and "near-blind" in layer 2*: `power-suspended`. Detectable-effect
+> - *"3.9x" and "near-blind" in layer 2*: `power-suspended`. Detectable-effect
 >   figure suspended with the interval it was derived from (ADR-0082). Whether the comparison had
 >   power is not known until history-conditional power is computed (INFERENCE_DESIGN § 7). The
 >   direction of the finding — that the nulls were weak — stands.
@@ -76,8 +76,8 @@ after the window they were scored in**, all of it passing every origin-time asse
 when those records were dropped: a 40 % change in the forecast rate and **no test verdict**. That
 is one window and it is the first evidence either way. ComCat's own stored versions now let past
 catalogues be restored from March 2013 on (ADR-0072), and the first two replays on them, ETAS on
-Türkiye and Nepal, are **inconclusive**. There is no vintaged store and the new assertion is not
-wired into the pipelines; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Part I and
+Türkiye and Nepal, are **inconclusive**. There is no vintaged store, and only the
+vintage replay and the `asof` gate call the new assertion; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Part I and
 [RELEASE_STATUS.md](RELEASE_STATUS.md) §§ Data vintage and Past vintages from ComCat.
 
 **Baselines are adversaries, not straw men,** and a null publishes an upper bound. The commonest way
@@ -138,7 +138,7 @@ green offline; what each of them has *not* done is in the last column, and the l
 | Layer | Question it answers | Method | State |
 |---|---|---|---|
 | **F0** Long-term hazard | exceedance probability of ground motion at a site over 50 years | PSHA via OpenQuake; native GSIMs verified against OpenQuake's own committed vectors | built; **no PSHA has been run for any region** |
-| **F1** Time-dependent rate forecast | rate of M ≥ m events per cell over the next day, week, month or year | ETAS baseline, three challenger models and a log-linear ensemble, all CSEP-scored | built; **no challenger beat ETAS** |
+| **F1** Time-dependent rate forecast | rate of M ≥ m events per cell over the next day, week, month or year | ETAS baseline, two challenger models and a log-linear ensemble, all CSEP-scored | built; **no challenger beat ETAS** |
 | **F2** Ground motion → loss | expected loss to a portfolio, and what an intervention avoids | OpenQuake scenario and event-based risk; published `avoided-loss.v1` contract | built; **the loss numbers are not underwriting-grade** |
 | **F3** Triggered cascades | what a large event triggers, and where | USGS ground-failure models; discriminator shared with `serac` | built; **runs on shaking alone**, and the Gorkha correlations show what that costs |
 
@@ -211,11 +211,13 @@ what the new architecture means for what is and is not built.
 
 ## Quick start
 
+Needs git, make and [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches Python 3.12 itself.
+
 ```bash
 git clone https://github.com/dizzy1900/rupture && cd rupture
 make setup                # uv sync — the locked environment, dev group included
-make validate-rupture     # everything, offline: lint, mypy --strict, tests, every gate
 uv run rupture --help
+make validate-rupture     # everything, offline: lint, mypy --strict, tests, every gate; half an hour
 ```
 
 Two things worth running next, because they are the project's argument in executable form:
@@ -275,17 +277,15 @@ are worth about 1.8 independent windows and no interval can fix that. The
 multi-month version is: **beat ETAS-I, not ETAS.** A form of ETAS-I now fits and issues
 forecasts (`--model etas-i`). Its parameters are not validated and nothing has been scored against it.
 
-**B — Seismology and geodesy.** Your deliverable is not code, it is the null. A hypothesis card
-declares a claim, region, magnitude range, lead time, alarm fraction, null model and decision
-threshold, and the harness executes and scores it. Seismologists and geodesists own the nulls, ML
+**B — Seismology and geodesy.** Your deliverable is not code, it is the null. A hypothesis card,
+which would declare one for the harness to score, is proposed and not built. Seismologists and geodesists own the nulls, ML
 contributors own the models, and neither grades their own homework. The adjudication work is real
 work: the stalled disputes in this field are stalled because nobody ran the injection-recovery
 tests as a pre-registered protocol.
 
 **C — Data and infrastructure, which is where an open project beats a funded lab.** The as-of layer
 and the vintaged catalogue store, `available_time` on every provenance record, floatCSEP
-containerisation and registration in a live CSEP experiment, and building the Docker image that the
-ledger records has never been run anywhere. Rupture interoperates and does not fork: pyCSEP,
+containerisation and registration in a live CSEP experiment. Rupture interoperates and does not fork: pyCSEP,
 floatCSEP, EarthquakeNPP (its code, not most of its data) and the CSEP archives exist and are
 permissively licensed, and extending them buys the adjudication that a parallel benchmark would not.
 Be warned that several third-party assets in this field carry no licence grant at all, which means
@@ -329,7 +329,8 @@ tests/              unit (offline) · contract · integration (network or Docker
 mk/                 one Makefile fragment per gate
 infra/              docker/ (the deployment unit) · jobs/ (portable manifests, AWS-annotated) ·
                     ledger/ (a disabled workflow for the forecast ledger)
-baselines/          ETAS and gridded fits per region (DVC-tracked); the NTPP weights (git-tracked)
+baselines/          fits per region: the published ETAS and the gridded ones are not in a clone;
+                    the NTPP weights and the repaired-baseline fits are in git
 reports/            the published evidence: model cards, protocol and challenger schedules, figures
 ```
 

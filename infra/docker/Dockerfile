@@ -1,8 +1,8 @@
 # rupture deployment unit (ADR-0016): the locked uv environment plus the `rupture` CLI, and the
 # HTTP service built on the same layers (ADR-0036).
 #
-# Two targets. The default (`runtime`) is the CLI image the job manifests use; `api` adds the port
-# and the uvicorn command for the combined FastAPI service.
+# Two images. Without `--target` you get the CLI image the job manifests use; `--target api` adds the
+# port and the uvicorn command for the combined FastAPI service.
 #
 #   docker build -f infra/docker/Dockerfile --build-arg GIT_SHA=$(git rev-parse HEAD) -t rupture:dev .
 #   docker run --rm rupture:dev rupture --version
@@ -11,7 +11,7 @@
 #   docker run --rm -p 8000:8000 -e RUPTURE_API_KEYS=changeme rupture-api:dev
 #   curl -s localhost:8000/health
 #
-# Not yet built anywhere (no Docker on the development machine, not wired in CI): reviewed by hand.
+# Built and run on amd64 by .github/workflows/image.yml; docs/DEPLOYMENT.md records a run.
 # Context ignores are in infra/docker/Dockerfile.dockerignore (BuildKit reads <Dockerfile>.dockerignore).
 # The OpenQuake engine is NOT in this image; rupture drives the separate pinned image
 # openquake/engine:3.26.2 through the docker CLI (ADR-0011), which needs a docker socket at run time.
@@ -56,8 +56,9 @@ LABEL org.opencontainers.image.title="rupture" \
 
 # No docker CLI in the image: `rupture hazard ...` needs a host with docker (see
 # docs/DEPLOYMENT.md); inside this image those verbs skip with a printed reason.
+# libexpat1: rasterio's wheel (pulled in by pycsep) links it, and without it no `rupture` verb starts.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends ca-certificates \
+ && apt-get install -y --no-install-recommends ca-certificates libexpat1 \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --gid 10001 rupture \
  && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin rupture
@@ -82,7 +83,9 @@ ENV PATH="/app/.venv/bin:$PATH" \
     RUPTURE_REPO_ROOT=/app \
     RUPTURE_GIT_SHA="${GIT_SHA}"
 
-# Inputs and outputs live on mounted volumes, never in the image (ADR-0016).
+# Inputs and outputs live on mounted volumes, never in the image (ADR-0016). Made here so that a fresh
+# volume belongs to the user below; reports/grids is the volume compose.yml mounts.
+RUN install -d -o rupture -g rupture data baselines reports reports/grids
 VOLUME ["/app/data", "/app/baselines", "/app/reports"]
 
 USER rupture
@@ -104,3 +107,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
   CMD ["python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
 CMD ["uvicorn", "rupture.services.app:create_app", "--factory", \
      "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+
+# ---------------------------------------------------------------- cli (default)
+# Last on purpose: a build without --target takes the last stage.
+FROM runtime AS cli

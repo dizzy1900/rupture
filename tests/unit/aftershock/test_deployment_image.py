@@ -1,14 +1,9 @@
 """The image can actually serve the service it claims to package.
 
-There is no Docker on the development machine, so **none of this builds or runs an image** — a
-build-and-curl smoke test belongs in CI and is named as missing in ``docs/DEPLOYMENT.md``. What
-these tests do check is the part that was silently wrong and would stay wrong until someone tried
-a deployment: the image had no port and no server command, and its build context excluded the
-committed inputs the risk and aftershock surfaces read, so every request in the container would
-have failed on a missing file.
-
-So: the runtime paths the code reads are asserted against the Dockerfile's ``COPY`` lines and the
-context's ignore file, and the served module path is asserted by importing it.
+**None of this builds or runs an image**: ``.github/workflows/image.yml`` does. These tests are the
+quick part, run on every push: the runtime paths the code reads are asserted against the
+Dockerfile's ``COPY`` lines and the context's ignore file, and the served module path is asserted
+by importing it.
 """
 
 from __future__ import annotations
@@ -60,6 +55,12 @@ def test_the_api_target_publishes_a_port_and_runs_uvicorn(dockerfile: str) -> No
     assert "--port" in body
     assert '"8000"' in body
     assert "HEALTHCHECK" in body
+
+
+def test_a_build_without_a_target_is_the_cli_not_the_api(dockerfile: str) -> None:
+    """Docker takes the last stage. It was ``api`` until the first build showed it."""
+    last = re.findall(r"^FROM .+$", dockerfile, re.M)[-1]
+    assert last == "FROM runtime AS cli"
 
 
 def test_the_image_serves_one_worker_because_the_grid_cache_is_in_process(
