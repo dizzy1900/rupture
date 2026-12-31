@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from rupture.pipelines import fitted_recovery as fr
+from rupture.pipelines import fitted_recovery_followup as followup
 from rupture.pipelines.recorded_event_fit import mean_productivity
 from rupture.scoring.recorded_event.gradient import log_kappa0, model_at
 from rupture.scoring.recorded_event.model import all_source_intensity, plain_etas
@@ -122,3 +123,26 @@ def test_the_evidence_follows_from_its_own_units() -> None:
     seen = fr.under(fr.draw("P", 1), fr.RIGHT, before=fr.END)
     again = fr.later(model_at(fr.base_of("E1"), unit["fits"]["E1"]["x"]), seen)
     assert again["score"] == pytest.approx(unit["later"]["E1"]["score"], abs=1e-6)
+
+
+def test_a_fit_as_if_complete_has_every_row_and_no_curve() -> None:
+    known = fr.training(fr.draw("A", INDEX), fr.WRONG["high"])
+    whole = followup.as_if_complete(known)
+    days = known.catalogue.days
+    assert whole.targets == int(np.sum(days >= fr.START)) > known.targets
+    assert not whole.steps.level.any()
+    assert whole.steps.window == known.steps.window
+    assert whole.catalogue.days.max() < fr.SPLIT
+
+
+def test_the_follow_up_follows_from_its_own_units() -> None:
+    folder = Path(__file__).parents[3] / "docs" / "evidence"
+    held = json.loads((folder / "fitted_recovery_e0c.json").read_text(encoding="utf-8"))
+    first = json.loads((folder / "fitted_recovery.json").read_text(encoding="utf-8"))["units"]
+    for world, value in (("A", 0.0170), ("P", 0.0223)):
+        names = [f"{world}-{i:03d}" for i in range(followup.CATALOGUES)]
+        found = followup.judge(
+            [held["units"][n] for n in names], [first[f"fitted-{n}"] for n in names]
+        )
+        assert found["E1 less E0c"]["value"] == pytest.approx(value, abs=5e-5)
+        assert found["verdicts"] == {"G": "clearly not met", "S": "E1 better", "M": "open"}

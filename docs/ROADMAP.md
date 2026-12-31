@@ -734,8 +734,8 @@ sequences where the off-the-shelf models collapsed.
 >
 > **Added 2026-12-31:** a second design ([FORECASTER_DESIGN_2.md](FORECASTER_DESIGN_2.md), proposed) finds, on SYNTHETIC
 > catalogues, that no rule tried supports "beats" on the sequences this project may use, and proposes that T5 end in a measured gain.
-> **Added 2026-12-31** ([ADR-0103](adr/0103-fitted-etas-i-recovers-nothing.md), proposed, SYNTHETIC): fitted ETAS-I scored 0.005 and 0.010 nats an event below fitted plain ETAS on a later span, and 0.15 to 0.17 below it
-> under a completeness curve 0.3 too high. So a gain over ETAS-I alone is not enough: plain ETAS has to be beaten too.
+> **Added 2026-12-31** ([ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md), proposed, SYNTHETIC): fitted ETAS-I beat plain ETAS that ignores missing events by 0.017 and 0.022 nats an event, and lost by 0.005 and 0.010 to plain ETAS whose fit is told the completeness curve.
+> So a gain over ETAS-I alone is not enough: that second plain ETAS has to be beaten too.
 
 **Failure criterion (abandon).** If gains over plain ETAS are **fully absorbed by ETAS-I on every
 dataset**, the small-event machine-learning result is an artefact of baseline choice. Publish that
