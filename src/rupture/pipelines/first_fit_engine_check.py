@@ -83,7 +83,8 @@ def scored_again(units: Mapping[str, Sequence[Mapping[str, Any]]]) -> dict[str, 
         for unit in them:
             for fit, again in (_of_floors if part == "floors" else _of_starts)(unit):
                 points += 1
-                worst = max(worst, abs(again - fit["score"]))
+                gap = abs(again - fit["score"])
+                worst = max(worst, gap if math.isfinite(gap) else math.inf)
                 low, high = OMEGA_RANGE
                 omega = low + (high - low) / (1.0 + math.exp(-fit["x"][OMEGA]))
                 near += 0.0 < omega < REPAIRED

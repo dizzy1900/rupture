@@ -151,7 +151,7 @@ def plan_of(root: Path) -> dict[str, Any]:
         "starts_in_order_until_two_agree": {m: list(ORDER[m]) for m in MODELS},
         "box_in_x": [list(b) for b in FIT_BOX],
         "at_least_this_many_starts": dict(RUN_AT_LEAST),
-        "starts_e1_shape": _start_vectors(),
+        "starts_in_x": _start_vectors(),
         "start_a_adds_eta_wb_sigma_and_b_resets_tau_to": [*AFTER_E1, GENERIC_TAU_DAYS],
         "free_parameters": {m: names_of(max(FREE[m]) + 1) for m in MODELS},
         "tolerances_of_score_and_slope": [FUNCTION_TOLERANCE, GRADIENT_TOLERANCE],
@@ -308,7 +308,12 @@ def run_fits(
                 with stages.timed():
                     if model not in base:
                         assert e1 is not None
-                        base[model] = strengthened_etas_i(ANY, _background(e1, base["E1"], scored))
+                        try:
+                            held_map = _background(e1, base["E1"], scored)
+                        except (ValueError, OverflowError) as error:
+                            msg = f"the engine refused to make E2's map: {error}"
+                            raise StoppedError(msg) from error
+                        base[model] = strengthened_etas_i(ANY, held_map)
                     if name in "ab":
                         assert e1 is not None
                         x0 = start_after_e1(e1, reset_tau=name == "b")
@@ -330,6 +335,24 @@ def _background(e1: FloatArray, model: IntensityModel, scored: Scored) -> Smooth
 
 
 # ------------------------------------------------------------------ what is said about them
+RATIO = "branching_ratio_under_this_magnitude_law"
+PRINTED = (
+    "mu_per_day_km2",
+    "kappa0",
+    "alpha",
+    "c_days",
+    "omega",
+    "tau_days",
+    "d_km2",
+    "gamma",
+    "rho",
+    "eta",
+    "w_b",
+    "sigma_km",
+)
+"""The names :func:`in_units` gives, in the order of ``x``."""
+
+
 def in_units(x: FloatArray, law: BinnedMagnitudeLaw) -> dict[str, float]:
     p, eta = model_at(recorded_event_etas_i(ANY), x[:SHARE]), float(x[ETA])
     q = p.parameters
@@ -344,8 +367,7 @@ def in_units(x: FloatArray, law: BinnedMagnitudeLaw) -> dict[str, float]:
         "gamma": q.gamma,
         "rho": q.rho,
         "eta": eta,
-        "branching_ratio_under_this_magnitude_law": math.exp(x[1])
-        * mean_productivity(q.alpha, law),
+        RATIO: math.exp(x[1]) * mean_productivity(q.alpha, law),
     }
     if x.size > SHARE:
         out |= {"w_b": 1.0 / (1.0 + math.exp(-x[SHARE])), "sigma_km": math.exp(x[SIGMA])}
@@ -391,19 +413,21 @@ def describe(model: str, fits: Mapping[str, Mapping[str, Any]], scored: Scored) 
         return out
     ends = np.array([f["x"] for f in together], dtype=np.float64)
     spread = np.ptp(ends, axis=0)
-    names = names_of(ends.shape[1])
     endless = [_no_taper(x, scored) for x in ends.tolist()]
-    unread = [n for n, s in zip(names, spread, strict=True) if s > SPREAD_READ]
-    if any(endless) and NO_TAPER not in unread:
-        unread.append(NO_TAPER)
+    unread = [n for n, wide in zip(PRINTED, spread > SPREAD_READ, strict=False) if wide]
+    if any(endless):  # kappa0 then counts aftershocks long after the last row
+        unread += [n for n in ("tau_days", "kappa0") if n not in unread]
+    if {"kappa0", "alpha"} & set(unread):
+        unread.append(RATIO)
     values = in_units(np.asarray(top["x"], dtype=np.float64), scored.law)
-    branching = values["branching_ratio_under_this_magnitude_law"]
     return out | {
-        "breaks_the_design_limit_on_branching": branching > DESIGN_BRANCHING,
+        "breaks_the_design_limit_on_branching": None
+        if RATIO in unread
+        else values[RATIO] > DESIGN_BRANCHING,
         "parameters": values,
         "starts_that_found_no_taper": sum(endless),
         "starts_that_agree": len(together),
-        "spread_in_x_between_them": dict(zip(names, spread.tolist(), strict=True)),
+        "spread_in_x_between_them": dict(zip(PRINTED, spread.tolist(), strict=False)),
         "not_to_be_read": unread,
         "largest_slope_per_target": top["largest_slope_per_target"],
     }

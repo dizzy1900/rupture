@@ -107,9 +107,9 @@ def test_what_decides_the_fit_is_in_the_plan(
 def test_other_start_values_make_another_plan(
     approved: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    before = run.plan_of(approved)["starts_e1_shape"]
+    before = run.plan_of(approved)["starts_in_x"]
     monkeypatch.setitem(recorded_event_fit.MAP_STARTS, "g", (1.0, 0.3, 31.0))
-    assert run.plan_of(approved)["starts_e1_shape"] != before
+    assert run.plan_of(approved)["starts_in_x"] != before
 
 
 def test_a_finished_run_is_written_once_and_whole(
@@ -268,9 +268,31 @@ def test_values_the_agreeing_starts_do_not_share_are_named(scored: Scored) -> No
     far = [0.0] * 5 + [math.log(9e7)] + [0.0] * 4
     one, two = _made(5.0) | {"x": far}, _made(5.0) | {"x": [0.3, *far[1:]]}
     said = run.describe("E1", {"g": one, "m": two, "p": _made(1.0)}, scored)
-    assert said["not_to_be_read"] == ["ln_mu", "ln_tau"]
+    assert said["not_to_be_read"] == ["mu_per_day_km2", "tau_days", "kappa0", run.RATIO]
+    assert said["breaks_the_design_limit_on_branching"] is None
     assert (said["starts_that_agree"], said["starts_that_found_no_taper"]) == (2, 2)
+
+
+def test_the_design_limit_is_named_where_the_ratio_can_be_read(scored: Scored) -> None:
+    said = run.describe("E1", {"g": _made(5.0), "m": _made(5.0)}, scored)
+    assert said["not_to_be_read"] == []
     assert said["breaks_the_design_limit_on_branching"]  # kappa0 is 1 at x = 0
+
+
+def test_the_printed_names_are_in_the_order_of_x(scored: Scored) -> None:
+    said = run.in_units(np.zeros(12), scored.law)
+    assert tuple(n for n in said if n != run.RATIO) == run.PRINTED
+
+
+def test_a_refusal_of_e2s_map_stops_the_run(
+    scored: Scored, tmp_path: Path, quick: list[np.ndarray], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(*_: object, **__: object) -> None:
+        raise ValueError("no weight")
+
+    monkeypatch.setattr(run, "training_map", refuse)
+    with pytest.raises(run.StoppedError, match="E2's map"):
+        run.run_fits(scored, RECIPES, _stages(tmp_path), _limits())
 
 
 def test_a_score_that_is_not_a_number_is_a_failure() -> None:

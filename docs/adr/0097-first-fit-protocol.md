@@ -33,7 +33,7 @@ It is not an experiment on a hypothesis, so it is not registered. A comparison o
 4. **Starts.** E0 and E1 run two starts, and a third if the two disagree by more than 0.01 nats. **E2 runs all five.** No start uses a value fitted by another package.
 5. **Order of models.** E0, E1, E2. E2's map comes from E1's best fit. E2 is not run if E1's best start failed or ended on a bound other than `d`'s or `τ`'s.
 6. **What is reported,** per model: the state below; per start, how far it ended under that model's best, passes, processor time, failure, and parameters on a bound. Parameters only for a settled fit, with the branching ratio under this magnitude law.
-7. **What stops it:** no approval; free disk under 4 GB; the processor ceiling. Disk and ceiling are checked between starts. Every finished start is kept. A refusal by the engine, or a number that is not finite, fails that start only.
+7. **What stops it:** no approval; free disk under 4 GB; the processor ceiling. Disk and ceiling are checked between starts. Every finished start is kept. A refusal by the engine, or a number that is not finite, fails that start only; a refusal to make E2's map stops the run.
 8. **Departures from design § 6:** E0 is fitted to the recorded-event score, not left as the package fits it. E1 does not start from the package's fit. No limit of 0.98 is put on the branching ratio: it is reported, and a value above 0.98 is said to break the design's limit.
 
 | State | When | What may be said |
@@ -45,7 +45,9 @@ It is not an experiment on a hypothesis, so it is not registered. A comparison o
 
 - **Starts can agree in score and not in a parameter.** The spread between them is reported. A parameter that differs by more than 0.1 in `x` (a tenth, for a logarithm) is named `not_to_be_read`.
   On catalogue 15 two starts of E2 agreed to 0.007 nats with `τ` at 4,480 and at 99.5 million days.
-- **`τ` above 100 times the span of the rows, or on its bound, means that no taper was found.** It is reported, and no value of `τ` is read. L-BFGS often stops just short of the bound.
+- **`τ` above 100 times the span of the rows, or on its bound, means that no taper was found.** L-BFGS often stops just short of the bound.
+  It is reported, and then no value of `τ`, `κ0` or the branching ratio is read, because `κ0` counts aftershocks long after the last row. In the check, fits without a taper gave ratios above 0.98 on 23 (E0), 22 (E1) and 12 (E2) of 48 catalogues,
+  up to 31, where no true ratio was above 0.75. **A ratio above 1 from such a fit is an artefact and says nothing about earthquakes.**
 - **`σ` or `d` on its floor** means that the fit wanted something sharper than the locations support.
 - **A failed or unsettled fit is a result.** It is not repeated with other starts, wider bounds or another window. That needs a new version of this protocol.
 - **E2's result names the state of the E1 fit** that its map came from.
@@ -123,7 +125,7 @@ were judged on it. The new engine still refuses them. Two marks, committed befor
 | R1: all 786 final points scored again with the new engine, each within 1e-6 nats | **passed**: at most 2e-12 nats. 4 of them have `ω` in the repaired range |
 | R2: ten catalogues run again whole, every end within 0.001 nats, with the same bounds, misses, agreement and starts run | **passed** on 130 fits: at most 0.00002 nats; 84 are bit-identical and 46 are not |
 
-So the change moves the paths a little and no finding. The other 48 catalogues were not run again whole. B1, B2 and the fits without floors were not run again, except that the ends of those fits were scored again in R1.
+So the change moves the paths a little and no finding. The other 48 catalogues were not run again whole. The marks do not cover B1, B2 and the fits without floors on the two floor catalogues run again; compared afterwards by the reviewer, B1 and B2 were identical and those fits ended within 5e-9 nats.
 
 ## The runner
 
