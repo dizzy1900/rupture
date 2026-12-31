@@ -36,7 +36,7 @@ Multiply over the windows and use Markov's inequality: if the conditional means 
 | Check | Result |
 |---|---|
 | False claims when the two forecasts tie, simple simulation with independent clusters | at most 49 in 10,000 (limit 310), over 640 settings |
-| The same in a full earthquake simulator, where past events matter | at most 62 in 4,000 (limit 139), over 35 settings |
+| The same in a full earthquake simulator, where past events matter | at most 62 in 4,000 (limit 139), over 15 ties. With one forecast exactly correct, its rival was claimed 0 times in 20 settings |
 | **Claims the forecast with the smaller mean log score** | 2.0 to 3.3 % of schedules, in the settings tried. This is not a bound, as the example above shows |
 | Finds a correct forecast against a map with no information, after a very large earthquake | 3,957 of 4,000 |
 | Finds a correct forecast against a similar one (same model, parameters fitted two years later) | 227 of 4,000 |

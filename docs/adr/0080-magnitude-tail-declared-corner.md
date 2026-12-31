@@ -455,8 +455,8 @@ right.
 It covers the weights and the corner together, because the label decides both.
 
 *Added 2026-12-31.* A sharper form for an outside reader is [brief 6](../expert-questions/6-seismologist-corner-magnitude.md). Two facts were missing here. Bird & Kagan (2004) say that PB2002 uses the transform label only within
-20 degrees of the plate motion, so "convergent" there is a rule about angles. And Bird, Kreemer & Holt (2010), cited above for another point, choose the class from the strain-rate tensor, which gives mainly
-strike-slip continental areas the 8.01 corner. Nothing in the decision changes.
+20 degrees of the plate motion, so "convergent" there is a rule about angles. And Bird, Kreemer & Holt (2010), cited above for another point, choose the class from the strain-rate tensor: 8.01 where the strain is
+nearly pure strike-slip, 8.46 where shortening is more than a small part. Nobody has computed it for this corridor. Nothing in the decision changes.
 
 ### Items 3 to 5: which are conditions for what
 

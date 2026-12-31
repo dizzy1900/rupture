@@ -36,7 +36,7 @@ Any of these may have a good answer in the supplement. We have not asked the aut
 
 ## What we propose to do
 
-None of this is decided. If Q can be repeated, we would first ask the project's owner to allow a *count*: earthquakes of magnitude 6 or more since 2011 that were followed within 10 days and 50 km by one at least as large, not used by the authors, one per sequence, with the larger one coming after the 45 minutes. We would leave out California since 2007, Nepal and Türkiye, which are kept unread for other tests. The 10 days and 50 km are our reading of the authors' window; please check them.
+None of this is decided. If Q can be repeated, we would first ask the project's owner to allow a *count*: earthquakes of magnitude 6 or more since 2011 that were followed within 10 days and 50 km by one at least as large, not used by the authors, one per sequence, with the larger one coming after the 45 minutes. We would leave out California since 2007, Nepal and Türkiye, which are kept unread for other tests. The 10 days come from the authors' conference abstract. We have not confirmed that the paper uses them, nor the 50 km; please check.
 Then, if there are enough, we would test Q once against a plain early-aftershock count, matched on magnitude and distance.
 
 | New foreshocks found | What we would do |

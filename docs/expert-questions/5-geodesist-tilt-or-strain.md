@@ -21,7 +21,7 @@ A 2023 paper claims such slip, about Mw 6.3 on average, from GNSS positions befo
 | The same for Mw 5.6, the least the authors say remains after allowing for noise | more than 200 years |
 | When it sees anything | in about the last hour |
 
-Satellite clocks, estimated once a day from a global network, can also carry a station's sudden movement into positions *before* the earthquake (Freymueller et al. 2026, doi 10.1007/1345_2026_426) [`single-study`; abstract only]. Tilt, strain and pressure do not pass through satellite clocks.
+Satellite clocks are estimated in daily batches from a global network whose stations are held at one position for the day. So they can also carry a station's sudden movement into positions *before* the earthquake (Freymueller et al. 2026, doi 10.1007/1345_2026_426) [`single-study`; abstract only]. Tilt, strain and pressure do not pass through satellite clocks.
 
 **Single earthquakes have already given limits of similar size.** A limit for one earthquake is not a limit for the average, so these do not settle the claim:
 

@@ -146,7 +146,7 @@ OURS: dict[str, Method] = {
 
 # ---------------------------------------------------------------- two bounds that pass
 def textbook_bounds(n: Array, a: Array, b: Array) -> tuple[Array, Array]:
-    """Two exact 97.5 % bounds on the mean count, for forecasts whose ratio is constant.
+    """Two exact 97.5 % bounds on the mean count: constant ratio ``a / b``, independent windows.
 
     Lower: ``prod(1 + g n[w])`` has mean at most ``(1 + g m)**W`` if the average expected count is
     ``m``, for any clusters whatever; averaged over six values of ``g`` it seldom reaches 40 times

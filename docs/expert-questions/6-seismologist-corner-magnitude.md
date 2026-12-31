@@ -26,7 +26,7 @@ Here *beta* is *b* times ln 10 (2.09 for Türkiye, standard error 0.106; 2.35 fo
 ## Why the choice is awkward
 
 - **The label is geometric.** The plate model behind the classes (PB2002) uses "transform" only where the boundary runs within 20 degrees of the plate motion. Seven of the twelve steps between Anatolia and Arabia are labelled "convergent", though the fault is mostly strike-slip. (A step is one straight piece of the digitised boundary.) We take the 20-degree rule to be the reason, but did not recompute the angles.
-- **The authors have done both.** In 2004, earthquakes beside a "convergent" step count towards the 8.46 population, strike-slip ones included. In 2010 Bird, Kreemer & Holt (SRL 81, 184) [`single-study`] chose the class from the strain-rate tensor, giving mainly strike-slip continental areas 8.01. **Taken alone, that answers question 1 with 8.01. Is there a reason not to follow it?**
+- **The authors have done both.** In 2004, earthquakes beside a "convergent" step count towards the 8.46 population, strike-slip ones included. In 2010 Bird, Kreemer & Holt (SRL 81, 184) [`single-study`] chose the class from the strain-rate tensor, giving 8.01 where the strain is nearly pure strike-slip and 8.46 where shortening is more than a small part. We have not computed it for this corridor. **Would that rule settle question 1, and is there a reason not to follow it?**
 - **8.46 leans on one earthquake.** It is the authors' adopted value; the estimate from 1900 to 2002 that it rests on is 8.43, orogens included, and would be about 0.5 lower without Assam 1950 (magnitude 8.62). From 1977 to 2002 without orogens it is 7.48.
 - **Both regions lie partly or wholly in "orogens"**, where the authors call their plate model inaccurate: all of the Nepal boundary, 27 % of the Türkiye one. (An orogen here is a wide zone of deformation, not a single fault.)
 
@@ -46,7 +46,7 @@ The same weighting rule would apply to California, where it moves more; no publi
 
 ## What we found in the literature
 
-- *Himalaya, upward:* Michel et al. (2021, GRL, doi 10.1029/2021GL093106) [`single-study`; read in part] find a most likely maximum for the whole Main Himalayan Thrust of 8.65 in a tapered model, 8.55 after allowing for scaling and segments (their headline is 8.7). Whether that "maximum" is our corner needs checking. Stevens & Avouac (2016, GRL 43, 1118) [`single-study`; read in part, as a thesis chapter] argue, at a confidence of at least 60 %, that the whole arc needs earthquakes above Mw 9.0, about once in 800 years.
+- *Himalaya, upward:* Michel et al. (2021, GRL, doi 10.1029/2021GL093106) [`single-study`; read in part] find a most likely maximum for the whole Main Himalayan Thrust of 8.65 in a tapered model, 8.55 after allowing for scaling and segments (their headline is 8.7). That maximum is a hard cut-off of the incremental law, not our corner; the paper says its model differs from Kagan's. Stevens & Avouac (2016, GRL 43, 1118) [`single-study`; read in part, as a thesis chapter] argue, at a confidence of at least 60 %, that the whole arc needs earthquakes above Mw 9.0, about once in 800 years.
   Maxima are not corners, but these point up from 8.0 and not down.
 - *East Anatolia:* published largest magnitudes from before 2023 run from 6.7 (single segments) to 7.7 (combined segments). After the 2023 earthquakes, 8.2 for an end-to-end rupture (Carena et al. 2023, *Tectonics*) [`single-study`; read in part]. These are maxima by segment or rupture, not corners. We found no published corner for this fault.
 

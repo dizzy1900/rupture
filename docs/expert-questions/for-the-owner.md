@@ -20,8 +20,9 @@ which foreshocks they left out, and why. That is a separate, simpler letter.
 
 **Before you send anything**
 
+- Merge the pull request that adds these pages: until then the links in them lead nowhere.
 - Open the paper by Freymueller, Peidou & Ries (2026, doi 10.1007/1345_2026_426) in a browser. It is open access, but our program was refused, and brief 4 rests on its abstract. If it already names a remedy, brief 4 can be shorter.
-- **Do not send brief 3 before somebody has read the supplement of the waveform paper** (item 19 of the [handover](../HANDOVER.md)). It holds the station and quality rules, so it may answer most of question 1; then ask only what is left. It shows the outcomes of 68 earthquakes, so whoever reads it should not choose rules for that index later.
+- **Do not send brief 3 before somebody has read the supplement of the waveform paper** (item 19 of the [handover](../HANDOVER.md)). It holds the station and quality rules, so it may answer most of question 1; then ask only what is left. It shows the outcomes of 68 earthquakes, some in periods we keep in reserve, so whoever reads it should not choose rules for that index later. [PROGRAMME_REVIEW](../PROGRAMME_REVIEW.md) § 4 says to write our own rules down first, and to take from the list only which earthquakes to leave out.
 - Decide whether you can offer anything: acknowledgement by name, co-authorship, or payment. We assumed nothing and promised nothing.
 - Say that AI agents drafted the brief. The footer of each brief does.
 

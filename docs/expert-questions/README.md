@@ -74,7 +74,7 @@ Each now has a dated note in the document it concerns.
 
 - *Six cold reads.* One agent a brief, given only the brief and no access to the repository, had to say what is asked, what it would need, and begin an answer. All six could. They listed what they could not follow, and the briefs were changed.
 - *Two hostile readings* by agents that wrote nothing: one checked the numbers against their sources, one tried to break the arguments. Every finding was accepted, in whole or in part.
-- *A last check* of the corrected text by another agent.
+- *A last check* of the corrected text by another agent, which derived the two bounds of brief 1 itself and found them right. It found eight smaller errors, all fixed; nobody has read the text since.
 
 What changed most:
 

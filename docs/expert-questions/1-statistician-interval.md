@@ -47,13 +47,13 @@ Five schedules: 55 or 110 windows with 0.9 expected events each ("quiet"); 55 or
 
 - A method had to pass everywhere. The t interval passes five of the ten. One could instead choose a method by the expected count, which is known beforehand; we did not, and you may think the rule too strict.
 - **The misses are lopsided.** For t in the worst setting, 197 of 203 intervals lay wholly below the truth: the rare large cluster was not in the sample. With the cut-off removed (heavy, quiet 55, `K` reset), t missed 31 %.
-- **A one-sided t bound**, a lower limit for theta when A expects more than B, missed up to 4.8 % against a nominal 2.5 %, on uneven schedules where the ratio of the forecasts varies.
+- **A one-sided t bound**, a lower limit for theta when A expects more than B, missed up to 4.1 % against a nominal 2.5 % (4.8 % with clusters twice as large), on uneven schedules where the ratio of the forecasts varies.
 - **There is a ceiling.** Take a correct forecast A and a B twice or half as high. Test "the two score equally well" at one-sided 2.5 %. With 55 quiet windows, even the likelihood-ratio test that knows the cluster law exactly succeeds in only 38 to 62 % of cases. So no method that reads only the counts
   can show a factor of two reliably there. Larger differences, more windows or busier periods leave room.
 
 ## What simple theory gives
 
-We tried this last, while checking this page, outside any plan. Please check it. Take `a/b` constant, `N` the total count, `M` its mean.
+We tried this last, while checking this page, outside any plan. Please check it. Take `a/b` constant, windows independent, `N` the total count, `M` its mean. (Expected counts may differ between windows. The lower limit also survives dependence, if `M` is the sum of the conditional means. The upper one may not.)
 
 - **Lower limit, no tail assumption.** For a fixed `g > 0`, the product of `1 + g n[w]` has mean at most `(1 + g M/W)^W`. By Markov's inequality it exceeds 40 times that with probability at most 1/40. We average over six values of `g`.
 - **Upper limit, given a declared `r` with variance at most `r M`.** For a compound Poisson total, `P(N <= M - t) <= exp(-t^2 / (2 r M))`.
@@ -65,7 +65,7 @@ With `r` = 3.25 the pair passes all ten settings, with at most 9 misses in 2,000
 | heavy | 5 % / 3 % | 21 % / 10 % | 100 % | 43 % / 0 % | 54 % / 38 % |
 | lighter | 1 % / 6 % | 15 % / 18 % | 100 % | 33 % / 0 % | 62 % / 43 % |
 
-So for busy periods and forecasts in constant proportion the difficulty may be only `r`. We cannot verify `r` from 55 windows: when we made the clusters heavier without telling the method, its misses stayed low here, but nothing guarantees that.
+So for busy periods and forecasts in constant proportion the difficulty may be only `r` and the dependence between windows. We cannot verify `r` from 55 windows: when we made the clusters heavier without telling the method, its misses stayed low here, but nothing guarantees that.
 
 ## Something you can run
 
