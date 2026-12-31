@@ -16,7 +16,7 @@ Roadmap track T5 (`ROADMAP.md` § 5) asks for a catalogue forecaster that beats 
 ETAS. Three designs were proposed for it. This document judges them, chooses one, and specifies it
 far enough for an engineer and a seismologist to start work and to know when to stop.
 
-**What exists on 2026-12-26.** Parts of stages S0 and S1 (§ 10) are built and on `main`.
+**What exists on 2026-12-31.** Parts of stages S0 and S1 (§ 10) are built and on `main`.
 [HANDOVER.md](HANDOVER.md) says what is still needed.
 
 | Part | Where | State |
@@ -29,10 +29,11 @@ far enough for an engineer and a seismologist to start work and to know when to 
 | Mc(t) curve for ComCat_25 | on `main` | fitted on D-fit, checked on D-score; fails the criterion of § 4.3 as far as that can be evaluated (§ 13 item 10) |
 | S1 recorded-event score for E0 and E1 | proposed ADR-0078, on `main` | built. S1(e), SYNTHETIC: ratio half met on 4,000 catalogues (not the 200 the gate names, which gave 1.0119 ± 0.0075): 0.9978 ± 0.0017, 95 % interval [0.9944, 1.0013], tolerance 0.005; time-rescaling half met on the original 200. The fast pass of proposed ADR-0088 meets S1(b), (c) and (f) on rows before 1998 (62 to 72 s, 20 to 24 ns per pair) and S1(d) on SYNTHETIC rows. §§ 9 and 11 are re-costed from it. Proposed ADR-0091 adds derivatives in the nine parameters and `η` at 1.4 to 1.7 times a pass, and proposed ADR-0092 adds E2's background map with its derivatives, both checked on SYNTHETIC catalogues; no real row has been fitted |
 | S2(a) positive control | proposed ADR-0078, on `main` | **not met** on SYNTHETIC catalogues at true parameters: E1 scores below E0 (§ 13 item 11). Untested on fitted models, which is how the gate is stated. On these catalogues the half it asks for is out of reach of any forecaster restricted to recorded events: at most 34 % [31 %, 37 %] at true parameters, an average over 60 catalogues, 3 of which exceed one half |
-| Deterministic expected counts (§ 7.4) | proposed ADR-0077, on `main` | built for ETAS and ETAS-I; only the audit of ADR-0085 calls it |
-| Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude; only that audit's later check calls it |
+| Deterministic expected counts (§ 7.4) | proposed ADR-0077, on `main` | built for ETAS and ETAS-I. The audit of ADR-0085, the comparison runners (ADR-0089, ADR-0094) and, since 2026-12-31, new ETAS forecasts (ADR-0096) use it |
+| Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude; only checks and stage 2 of the inference calibration call it, no forecast |
 | Completeness field Mc(x, t) | accepted ADR-0074, on `main` | estimated from data after the cut, so not usable here (§ 16.3) |
-| E2, C1, C2, C3, P, RP-ETAS-I | — | not built |
+| E2 | proposed ADR-0092, on `main` | its score, background map and derivatives are built and checked on SYNTHETIC catalogues; not fitted to real rows |
+| C1, C2, C3, P, RP-ETAS-I | — | not built |
 
 ## 0. The decision in one page
 
@@ -1503,7 +1504,9 @@ conflict is stated here until the owner settles it.
    score only. Its synthetic check is written up there: the weight passes up to one unit above the
    reference magnitude and is confirmed in no arm beyond that. If `α ≥ β` is permitted and
    a fit lands there, the uncapped package ETAS-I (E1p) cannot be scored and contrast 2 of § 8.2
-   has no reference; the ADR has to say what replaces it.
+   has no reference; the ADR has to say what replaces it. *Note, 2026-12-31: proposed
+   [ADR-0093](adr/0093-etas-i-declared-maximum.md) adds package models with one declared maximum magnitude, which accept both. Whether they replace
+   E1p here is not decided.*
 3. **Thinning simulated catalogues to recorded events for consistency tests** (§ 7.1 step 5).
    Proposed ADR-0073 defers it because it changes what a forecast grid means. For a recorded-event
    claim it is required.

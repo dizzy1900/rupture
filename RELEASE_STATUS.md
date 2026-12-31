@@ -1,7 +1,7 @@
 # RELEASE_STATUS
 
 This ledger says what actually ran, and under-claims by
-design. Last updated 2026-12-26; notes on suspended intervals, p-values and power figures added
+design. Last updated 2026-12-31; notes on suspended intervals, p-values and power figures added
 2026-12-24 (every one is listed in `reports/inference/ANNOTATIONS.md`).
 
 **Phase:** Prompt 1 (foundations) and Prompt 2 (challengers, loss, cascades) both complete. The
@@ -36,7 +36,11 @@ default is unchanged, and it agrees with the batched simulator on SYNTHETIC cata
 committed test fixture was made with it and nothing was scored**, so whether it forecasts better is untested.
 **2026-12-31: new forecasts are calculated, with that one law** (ADR-0096, the owner's decision). It covers `rupture forecast
 issue` only. Published forecasts and scores are unchanged, `rupture evaluate schedule` and the aftershock service still simulate, and
-nothing new was scored. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
+nothing new was scored.
+**Also landed by 2026-12-31, all proposed and none run on real data for a result:** derivatives and E2's map for the recorded-event score (ADR-0091,
+ADR-0092); comparison runners on calculated counts (ADR-0089, ADR-0094); a second repaired baseline (ADR-0090); a declared maximum magnitude for
+ETAS and ETAS-I (ADR-0093); and refused metrics (ADR-0095). So the calculated counts now have more callers than the paragraph above
+says: those runners and new forecasts. The batched simulator is also called by stage 2 of the calibration and by two synthetic checks, and by no forecast. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
 each and what to do next.
 
 ## The re-aim (2026-09-04)
@@ -1015,7 +1019,7 @@ committed files pass unedited. A renamed metric in a report still gets through; 
 
 | Component | Maturity | What actually ran |
 |---|---|---|
-| Repository, CI, tooling | validated | `uv`, ruff, `mypy --strict`, import-linter. The **offline job** — lint, typecheck, the offline suite and the language, contract, catalogue, ETAS and evaluation gates — has been green on every push. The **bootstrap commit's overall check was red**: `d67a25d` wired the Docker `hazard-integration` job to run on pushes to `main` before any hazard adapter existed, so `validate-hazard` failed once; `42dcd28` narrowed the trigger and every push from `a6a4dce` onward is green. Two further runs show as cancelled by the concurrency group. The claim is "the offline job green on every push", not "CI green on every push" |
+| Repository, CI, tooling | validated | `uv`, ruff, `mypy --strict`, import-linter. The **offline job** — lint, typecheck, the offline suite and the language, contract, catalogue, ETAS and evaluation gates — has been green on every push. The **bootstrap commit's overall check was red**: `d67a25d` wired the Docker `hazard-integration` job to run on pushes to `main` before any hazard adapter existed, so `validate-hazard` failed once; `42dcd28` narrowed the trigger and every push from `a6a4dce` onward is green. Two further runs show as cancelled by the concurrency group. The claim is "the offline job green on every push", not "CI green on every push". **Note, 2026-12-31:** that claim describes the early history. Later branch pushes have failed, and three runs were cut off at the 30-minute limit. The offline suite is now a job of its own, in three parts, beside the gates (pull request 47); OpenQuake still runs on `main` only |
 | Governance docs, 37 ADRs at this commit | validated | the evaluation protocol was committed **before** any model in this repository was fitted (protocol 02:43, first ETAS adapter 03:26) |
 | Language gate | **removed 2026-09-04** | it did pass tree-wide while it existed, and a seeded violation failed it. It was deleted with the positioning it enforced (`b641034`); ADR-0034 is superseded by ADR-0053. Nine gates remain |
 | Domain + 19 contracts | validated | drift-checked in CI; `avoided-loss.v1` reconciles with the sibling `serac` and is proven by tests that parse serac-shaped payloads |

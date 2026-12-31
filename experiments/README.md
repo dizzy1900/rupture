@@ -24,6 +24,10 @@ its registration.
 `rupture evaluate simulation-noise --region <r>` makes the same check for `simulation-noise-<r>`, refuses a
 catalogue other than the registered one, and never overwrites a result.
 
+`rupture evaluate etas-i --experiment <id>` and `rupture evaluate recipes --experiment <id>` make the same check, compare each field of the
+registration's `rate_run` or `recipe_run` block with what they would run, and write `experiments/<id>/result.json` once (ADR-0089 and
+ADR-0094, both proposed). They describe a difference and never judge it. `rupture evaluate run` and `rupture evaluate schedule` do **not** ask for a registration.
+
 What this does not check:
 
 - A replay's fit cutoff, number of windows, Mc, auxiliary years, simulation count and seeds. The
@@ -82,6 +86,7 @@ add-commit: later edits to the same path invalidate it, committed or not. Amendm
 | `lead_time`, `horizon` | Durations as `7d` / `12h` / `1w` / `1y`, or ISO-8601 (`P7D`) |
 | `alarm_rate` | Declared alarm fraction in `(0, 1]`; required for `alarm_set` |
 | `alarm_run` | `alarm_set` only: `alarm_model_id`, `alarm_model_version`, `issue_time`, `reference_model_id`, `catalog` (repository-relative), `n_simulations`, `seed`. `rupture alarm score` refuses a registration without it. The two one-neuron files predate the block; their pipeline transcribes the same facts from their prose |
+| `rate_run` | `rate_forecast` only: the count method, background law, maximum magnitude, branching ceilings and judging rule of a comparison with calculated counts (ADR-0089, proposed). `rupture evaluate etas-i` refuses a registration without it; a vintage replay without it simulates. Drafts are in `_drafts/needs-expected-counts/` |
 | `recipe_run` | `rate_forecast` only: a comparison of baseline recipes, declared field by field, with no default for any of them (ADR-0094, proposed). `rupture evaluate recipes` refuses a registration without it. Two drafts show the format, in `_drafts/era-aligned-v2/` |
 | `primary_metric` | Only without a run block, which fixes the scorer itself: `information_gain_per_event`, `probability_gain_at_declared_alarm_fraction`, `area_skill_score`, or `no_skill_claim` for an audit. The result must repeat it (ADR-0095) |
 | `scoring_rule` | How the arm will be scored. Naming AUC, accuracy, F1, RMSE, MAE, the parimutuel score or a random split here, or in the hypothesis, failure criterion, data vintage, stated effect or judging rule, is refused, even to say it is not used: put that in a YAML comment |
