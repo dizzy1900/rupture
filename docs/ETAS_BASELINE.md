@@ -271,6 +271,21 @@ its fixture. The 33 events that change it were all recorded between 06:15 and 07
 
 Bold values are outside the band.
 
+### With a declared maximum magnitude
+
+`BoundedETAS(m_max=..., incompleteness=...)` in `rupture.adapters.forecasting.etas_bounded` is plain ETAS or ETAS-I with one
+maximum magnitude in the fit **and** in the forecast ([ADR-0093](adr/0093-etas-i-declared-maximum.md), proposed). It is an opt-in for
+the adapter and for the comparison runner; no command-line option reaches it. `MizrahiETAS` is unchanged, bit for bit.
+
+- With `D` the height of `Mc(t)` above the reference and `X` that of the maximum's upper edge above `m0`, a recorded source has weight
+  `(1 - e^{-uX}) / (e^{-uD} - e^{-uX})`, `u = beta - alpha`, and a recorded target the same with `u = beta`. `beta` is the
+  maximum-likelihood value for magnitudes cut off at both ends.
+- `alpha >= beta` is admitted. The branching ratio in the diagnostics is the one under the maximum.
+- The models are called `etas-mizrahi-bounded` and `etas-i-mizrahi-bounded`. `model_version` and the grid's `id` carry the maximum,
+  and a fit is refused by a model with another one. An event above the maximum is refused too.
+- `MizrahiETAS(m_max=...)` is something else: it bounds the forecast only, and its ETAS-I still refuses a maximum.
+- It has run on SYNTHETIC catalogues only. No maximum has been chosen for any region.
+
 ## Known limitations
 
 - **Uniform background in the fit, smoothed in the forecast.** The inversion estimates a spatially

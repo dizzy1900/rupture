@@ -97,7 +97,9 @@ None of these is started.
    Before one can be registered:
    - the runners use the calculated counts (`rupture evaluate etas-i` and `rupture evaluate replay`,
      [ADR-0089](adr/0089-calculated-comparison-runs.md), proposed). They have run on SYNTHETIC catalogues only. The owner has
-     to fill the open fields the drafts' README lists. At a ceiling of 1.0 on the branching ratio both Türkiye drafts are refused;
+     to fill the open fields the drafts' README lists. At a ceiling of 1.0 on the branching ratio both Türkiye drafts are refused as
+     they stand. ETAS-I can now be fitted and run with a declared maximum magnitude ([ADR-0093](adr/0093-etas-i-declared-maximum.md), proposed),
+     which brings its Türkiye fit at 2022-01-01 below 1 (item 17 below);
    - the owner has to choose how the result is judged (item 14 below). The bootstrap interval the drafts once named
      is suspended, and **nothing has been adopted to replace it**. Until then a result can only be described;
    - the ETAS-I ones need the private catalogues.
@@ -172,7 +174,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**, 0073, 0075 to 0092, 0094 and 0095 (which metrics a claim may rest on). Several need a seismologist, a geodesist or a
+10. **Acceptance of the proposed ADRs**, 0073, 0075 to 0095 (which metrics a claim may rest on). Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it
@@ -195,6 +197,8 @@ Commit the batches with the result when they hold no restricted rows.
     the smoothed background law (item 15). The open fields are in
     `experiments/_drafts/era-aligned-v2/README.md`. At a ceiling of 1.0 the Türkiye run is refused in its unbounded tail.
     Estimated cost: 3.9 processor hours.
+17. **Whether the Türkiye ETAS-I comparison declares a maximum magnitude, and which** ([ADR-0093](adr/0093-etas-i-declared-maximum.md)
+    § For the owner gives the trade-offs). The ceilings on the branching ratio are chosen with it.
 
 ## Loose ends
 

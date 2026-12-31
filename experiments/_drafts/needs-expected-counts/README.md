@@ -20,7 +20,7 @@ Each choice is a `<<OWNER: ...>>` field in the drafts. A registration that still
 |---|---|---|
 | `rate_run.catalog_content_hash` | ETAS-I drafts | Not a choice, but only a machine that holds the private catalogue can compute it (below) |
 | `rate_run.background_parents` | all five | `uniform`, as published, or `smoothed` (ADR-0087, proposed). Both can be run since pull request 38. Every result records it |
-| `rate_run.maximum_magnitude` | three replays | A number, or `unbounded`. In the ETAS-I drafts it is fixed at `unbounded`, because ETAS-I has no correct source weight under a maximum |
+| `rate_run.maximum_magnitude` | three replays | A number, or `unbounded`. The ETAS-I drafts say `unbounded`. A number is possible there too since ADR-0093 (proposed), and changes three fields together (below) |
 | `rate_run.max_branching_ratio` | all five | The ceiling below which a fitted law must lie. 1.0 refuses every supercritical law |
 | `rate_run.max_horizon_branching_ratio` | all five | The same for direct offspring inside one window. ADR-0077 recommends 1.0 |
 | `rate_run.judging_rule` | all five | How the result will be read, or that it is a description only. No interval method is available (ADR-0082). The text is copied into the result and no code acts on it |
@@ -35,19 +35,21 @@ These are branching ratios of fits that already exist, from their stored paramet
 | Fit | No maximum | Maximum 9.5 | 9.0 | 8.5 | 8.0 |
 |---|---:|---:|---:|---:|---:|
 | Nepal, ETAS, 2022-01-01 to 2026-01-01 (5 fits) | 0.689–0.712 | 0.686–0.708 | 0.684–0.705 | 0.681–0.701 | 0.675–0.694 |
-| Nepal, ETAS-I, 2022-01-01 | 0.642 | not supported | not supported | not supported | not supported |
+| Nepal, ETAS-I, 2022-01-01 | 0.642 | needs a refit | needs a refit | needs a refit | needs a refit |
 | Türkiye, ETAS, 2022-01-01 | **1.044** | 0.946 | 0.922 | 0.891 | 0.853 |
 | Türkiye, ETAS, 2023-01-01 | **1.016** | 0.931 | 0.908 | 0.880 | 0.844 |
 | Türkiye, ETAS, 2024-01-01 to 2026-01-01 (3 fits) | 0.804–0.811 | 0.796–0.803 | 0.791–0.799 | 0.785–0.793 | 0.775–0.783 |
-| Türkiye, ETAS-I, 2022-01-01 | **1.044** | not supported | not supported | not supported | not supported |
+| Türkiye, ETAS-I, 2022-01-01, maximum in the fit too (ADR-0093) | **1.044** | 0.947 | 0.923 | 0.894 | 0.858 |
 | Replay, Nepal, both arms | 0.814 | 0.812 | 0.811 | 0.808 | 0.803 |
 | Replay, Türkiye, today's catalogue | **3.920** | **1.494** | **1.381** | **1.264** | **1.141** |
 | Replay, Türkiye, as of 2023-02-01 | **4.124** | **1.510** | **1.396** | **1.276** | **1.151** |
 
-- **`etas-i-vs-etas-turkiye-eaf`:** without a maximum the laws at 2022-01-01 and 2023-01-01 are supercritical. A
-  maximum would bring plain ETAS below 1, but ETAS-I does not accept one. So the owner either sets
-  `max_branching_ratio` above 1.044, or leaves this one unregistered until ETAS-I has a bounded weight and is refitted.
-  The ETAS-I fits after 2022 have not been made, so a ceiling just above 1.044 may still be refused.
+- **`etas-i-vs-etas-turkiye-eaf`:** without a maximum the laws at 2022-01-01 and 2023-01-01 are supercritical. Every
+  maximum in the table brings both arms below 1 at 2022-01-01. Since ADR-0093 (proposed) the runner accepts a maximum. Three
+  fields then change together: `maximum_magnitude`, `model_id: etas-i-mizrahi-bounded` and
+  `reference_model_id: etas-mizrahi-bounded`. Both arms are refitted with the maximum. A maximum below 7.8, the
+  size of the February 2023 mainshock, is refused; choosing 7.8 because of that earthquake would be leakage. The ETAS-I fits after 2022 have not been made, with or without a
+  maximum, so a ceiling of 1.0 may still refuse the run. The alternative is a `max_branching_ratio` above 1.044 without one.
 - **`vintage-replay-etas-turkiye-after-1d`:** both fits stay supercritical at every maximum in the table. It needs a
   maximum magnitude **and** a `max_branching_ratio` above 1. The direct offspring inside one day are then below 1.
 

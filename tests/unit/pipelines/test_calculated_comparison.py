@@ -320,25 +320,23 @@ def test_every_law_is_checked_before_any_window_is_issued(
         pair.compare(catalog, REGION, yearly, good, good)
 
 
-def test_etas_i_with_a_maximum_magnitude_is_refused_because_its_weight_would_be_wrong(
-    catalog: Catalog,
-) -> None:
+def test_an_arm_bounded_in_the_forecast_only_is_refused(catalog: Catalog) -> None:
+    """``MizrahiETAS(m_max=...)`` is fitted without a maximum: neither arm may be such a model."""
     bounded = replace(PLAN, counts=replace(RULE, maximum_magnitude=7.0))
-    with pytest.raises(ComparisonRefusedError, match="unbounded magnitude law"):
-        pair.check_support(bounded)
-    # the adapter refuses too, wherever Mc(t) was raised, so nothing slips past the first check
+
+    def half(*, incomplete: bool) -> pair.Fitted:
+        law = s.SYNTHETIC_STAI if incomplete else None
+        model = MizrahiETAS(auxiliary_years=0.16, m_max=7.0, incompleteness=law)
+        model.load_fit(true_fit(model.model_id, model.model_version, REGION, ISSUE), REGION)
+        return {ISSUE: model}
+
+    both = half(incomplete=True), half(incomplete=False)
+    with pytest.raises(ComparisonRefusedError, match=r"none in its fit, declared 7\.0"):
+        pair.compare(catalog, REGION, bounded, *both)
+    # the unbounded ETAS-I still refuses a maximum by itself, wherever Mc(t) was raised
+    history = MizrahiETAS.training_slice(catalog, REGION, ISSUE, s.MC)
     with pytest.raises(ValueError, match="m_max"):
-        pair.compare(
-            catalog,
-            REGION,
-            bounded,
-            _arm(bounded, incomplete=True),
-            _arm(bounded, incomplete=False),
-        )
-    # why: with x uniform in the exponential law, the ratio the weight stands for is larger
-    delta, above, top = s.BETA - s.alpha(), 2.0, 4.05
-    bounded_ratio = -math.expm1(-delta * top) / (math.exp(-delta * above) - math.exp(-delta * top))
-    assert bounded_ratio > 1.05 * math.exp(delta * above)
+        both[0][ISSUE].issuance_state(history, ISSUE)
 
 
 def test_smoothed_parents_are_used_or_refused_but_never_ignored() -> None:
