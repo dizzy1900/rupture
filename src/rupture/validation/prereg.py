@@ -33,6 +33,7 @@ from typing import Any
 
 from rupture.domain.alarm import AlarmScore, ReferenceKind
 from rupture.domain.hypothesis import HypothesisArm
+from rupture.domain.preregistration import PrimaryMetric
 from rupture.preregistration.ancestry import SHALLOW_REMEDY, GitError, is_shallow_repository
 from rupture.preregistration.check import RegistrationCheck, check_registration
 from rupture.preregistration.load import (
@@ -146,7 +147,9 @@ def _metric_problem(payload: dict[str, Any], check: RegistrationCheck) -> str | 
     declared = record.primary_metric
     if declared is not None and payload.get("primary_metric") != declared.value:
         return f"does not name the registered primary_metric {declared.value!r}"
-    return _alarm_result_problem(payload) if record.arm is HypothesisArm.ALARM_SET else None
+    if record.arm is not HypothesisArm.ALARM_SET or declared is PrimaryMetric.NO_SKILL_CLAIM:
+        return None
+    return _alarm_result_problem(payload)
 
 
 def _alarm_result_problem(payload: dict[str, Any]) -> str | None:

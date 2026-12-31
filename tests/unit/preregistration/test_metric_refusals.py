@@ -57,6 +57,7 @@ def test_every_listed_metric_may_be_declared(metric: PrimaryMetric) -> None:
     ("changes", "why"),
     [
         ({"scoring_rule": "AUC over grid cells"}, "information gain per event"),
+        ({"scoring_rule": "F1 over grid cells"}, "no baseline in it"),
         ({"scoring_rule": "share of cells called correctly"}, "21-24 %"),
         ({"hypothesis": "The network reaches 98 % accuracy."}, "21-24 %"),
         ({"failure_criterion": "RMSE above 0.3"}, "power-law"),
@@ -119,6 +120,12 @@ def test_a_result_must_repeat_the_metric_and_stay_the_scorers_own(tmp_path: Path
         refused = run(tmp_path)
         assert refused.status is GateStatus.FAILED
         assert any(why in line for line in refused.findings)
+
+
+def test_an_audit_of_an_alarm_may_report_its_own_figure(tmp_path: Path) -> None:
+    folder = _registered(tmp_path, primary_metric="no_skill_claim")
+    _write_result(tmp_path, folder, primary_metric="no_skill_claim", mean_difference=0.1)
+    assert run(tmp_path).status is GateStatus.PASSED
 
 
 def test_an_audit_needs_no_baseline_and_a_claim_does() -> None:

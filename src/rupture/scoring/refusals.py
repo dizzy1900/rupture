@@ -56,7 +56,10 @@ USE_INSTEAD = (
     "clustering-aware reference for an alarm (ADR-0095)."
 )
 
-_RIGHT = r"(?:correct(?:ly)?|right(?:ly)?)(?= (?:in|on|for|at|and|or|over)\b|$)"
+_RIGHT = (
+    r"(?:(?:correct(?:ly)?|right(?:ly)?)(?= (?:in|on|for|at|and|or|over)\b|$)"
+    r"|correctly (?:label|classif|predict|call|identif)\w*)"
+)
 _NAMES: dict[str, re.Pattern[str]] = {
     "auc": re.compile(
         r"\b(?:(?:pr|roc)?au(?:c|roc|prc?|cpr|croc)s?\d*|roc|a u c|receiver operating"
@@ -79,13 +82,16 @@ _NAMES: dict[str, re.Pattern[str]] = {
     "mae": re.compile(r"\b(?:n?maes?|mean abs(?:olute)? errors?)\b"),
     "parimutuel": re.compile(r"\bparimutuel\b"),
     "random_split": re.compile(
-        r"\b(?:random(?:ly)? (?:\w+ ){0,3}?(?:splits?|folds?|hold ?outs?|held out)"
+        r"\b(?:random(?:ly)? (?:(?:train|test|validation|and|\d+) ){0,3}?"
+        r"(?:splits?|folds?|hold ?outs?|held out)"
         r"|shuffled? (?:\w+ )?(?:splits?|folds?)|split (?:\w+ ){0,2}?(?:at random|randomly)"
         r"|k ?folds?|\d+ folds? cross)\b"
     ),
 }
-_BARE_F1 = re.compile(r"\bf ?1\b")
-"""Only a key may be refused for this alone: "F1" is also this repository's forecast layer."""
+_BARE_F1 = re.compile(
+    r"(?<!layer )\bf ?1\b(?! (?:layer|rate|forecast|baseline|challenger|model|product))"
+)
+"""Refused in a key and in a registration. Elsewhere "F1" is this repository's forecast layer."""
 _LABEL_LENGTH = 80
 """A string in a payload up to this long may be a metric's name; a longer one is prose."""
 _NUMBER = re.compile(r"(?<![\w.])\.?\d")
@@ -103,11 +109,13 @@ _NOTHING = frozenset(  # words that name no fitted reference
         "cell",
         "chance",
         "coin",
+        "day",
         "constant",
         "class",
         "classifier",
         "cells",
         "each",
+        "empty",
         "earthquake",
         "earthquakes",
         "event",
@@ -123,6 +131,7 @@ _NOTHING = frozenset(  # words that name no fitted reference
         "in",
         "level",
         "majority",
+        "map",
         "model",
         "n",
         "na",
@@ -136,9 +145,12 @@ _NOTHING = frozenset(  # words that name no fitted reference
         "only",
         "or",
         "over",
+        "percent",
         "per",
         "poisson",
+        "polygon",
         "predicts",
+        "prior",
         "predicting",
         "process",
         "random",
@@ -159,6 +171,7 @@ _NOTHING = frozenset(  # words that name no fitted reference
         "zero",
     }
 )
+_NAMED_MODEL = re.compile(r"\b(?:etas|smoothed|reasenberg|persistence|clustering)\b")
 _DENIES_ONE = re.compile(
     r"^(?:none|n a|no (?:\w+ )?(?:baseline|reference)|not applicable|nothing)\b"
 )
@@ -171,10 +184,17 @@ def _words(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", plain))
 
 
-def metrics_named(text: str) -> tuple[str, ...]:
-    """The refused metrics ``text`` names, for or against: a mention is enough."""
+def metrics_named(text: str, *, bare_f1: bool = False) -> tuple[str, ...]:
+    """The refused metrics ``text`` names, for or against: a mention is enough.
+
+    ``bare_f1`` also refuses "F1" standing alone, unless it is plainly the forecast layer.
+    """
     words = _words(text)
-    return tuple(name for name, pattern in _NAMES.items() if pattern.search(words))
+    return tuple(
+        name
+        for name, pattern in _NAMES.items()
+        if pattern.search(words) or (bare_f1 and name == "f1" and _BARE_F1.search(words))
+    )
 
 
 def metrics_in_payload(payload: Any, at: str = "") -> Iterator[tuple[str, str]]:
@@ -182,10 +202,8 @@ def metrics_in_payload(payload: Any, at: str = "") -> Iterator[tuple[str, str]]:
     if isinstance(payload, dict):
         for key, value in payload.items():
             here = f"{at}.{key}".lstrip(".")
-            for name in metrics_named(str(key)):
+            for name in metrics_named(str(key), bare_f1=True):
                 yield here, name
-            if _BARE_F1.search(_words(str(key))) and "f1" not in metrics_named(str(key)):
-                yield here, "f1"
             yield from metrics_in_payload(value, here)
     elif isinstance(payload, list):
         for i, value in enumerate(payload):
@@ -219,7 +237,8 @@ def metrics_claimed_in_text(text: str) -> Iterator[tuple[str, str]]:
 def names_no_baseline(reference: str) -> bool:
     """Whether a reference baseline says nothing, or only chance, a constant or a uniform rate."""
     words = _words(reference)
-    return bool(_DENIES_ONE.search(words)) or set(words.split()) <= _NOTHING
+    denies = _DENIES_ONE.search(words) and not _NAMED_MODEL.search(words)
+    return bool(denies) or {w for w in words.split() if not w.isdigit()} <= _NOTHING
 
 
 def reason_for(metric: str) -> str:

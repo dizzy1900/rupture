@@ -52,6 +52,8 @@ ALLOWED = {
         ("specificity", "accuracy"),
         ("test_acc", "accuracy"),
         ("misclassification rate", "accuracy"),
+        ("proportion of correctly labelled cells", "accuracy"),
+        ("random split 80/20 into train and test", "random_split"),
         ("99 per cent correct", "accuracy"),
         ("99 % of cells called right", "accuracy"),
         ("auc1", "auc"),
@@ -94,6 +96,9 @@ def test_a_refused_metric_is_found_in_its_usual_spellings(text: str, metric: str
         "A challenger improves the F1 rate forecast over ETAS",
         "in 5 % of schedules a correct model is rejected",
         "a matched random alarm set",
+        "probability gain against a matched random alarm set on held-out windows",
+        "a random alarm set, split by year",
+        "random seeds, held-out years",
     ],
 )
 def test_legitimate_scores_and_ordinary_words_are_not_refused(text: str) -> None:
@@ -103,6 +108,8 @@ def test_legitimate_scores_and_ordinary_words_are_not_refused(text: str) -> None
 def test_a_bare_f1_is_a_metric_as_a_key_and_the_forecast_layer_as_a_label() -> None:
     assert list(metrics_in_payload({"f1": 0.8})) == [("f1", "f1")]
     assert list(metrics_in_payload({"layer": "F1"})) == []
+    assert metrics_named("F1 over grid cells", bare_f1=True) == ("f1",)
+    assert metrics_named("improves the F1 rate forecast", bare_f1=True) == ()
 
 
 def test_a_payload_is_searched_at_any_depth_in_keys_and_labels() -> None:
@@ -157,6 +164,11 @@ def test_a_report_may_name_a_refused_metric_but_not_give_it_a_value(
         "always predicts no event",
         "None: this is an audit",
         "no baseline is used",
+        "random guessing (50 %)",
+        "an empty map",
+        "flat prior",
+        "uniform rate per cell per day",
+        "uniform over the polygon",
     ],
 )
 def test_a_reference_that_says_nothing_is_no_baseline(text: str) -> None:
@@ -164,7 +176,15 @@ def test_a_reference_that_says_nothing_is_no_baseline(text: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "text", ["etas-mizrahi", "a clustering-aware reference", "a random alarm set matched on rate"]
+    "text",
+    [
+        "No baseline is refitted: the published ETAS schedule",
+        "None other than plain ETAS",
+        "No simulated baseline: the calculated ETAS forecast",
+        "etas-mizrahi",
+        "a clustering-aware reference",
+        "a random alarm set matched on rate",
+    ],
 )
 def test_a_named_reference_is_a_baseline(text: str) -> None:
     assert not names_no_baseline(text)

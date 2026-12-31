@@ -65,7 +65,8 @@ reported here and not edited.
    above, and `validate-alarm` runs the probe on every member. Information gain and area skill call the functions that
    publish them. The probability gain does not: the scorer divides the same two shares at a declared footprint.
 4. **A missing baseline is refused**: a `reference_baseline` that says only none, chance, a constant or a uniform rate
-   (unless the registration claims no skill), and an alarm result scored against a uniform reference. An alarm result may hold the scorer's own fields only.
+   (unless the registration claims no skill), and an alarm result scored against a uniform reference. An alarm result may hold the scorer's own fields only,
+   unless its registration claims no skill.
 5. The field is optional in the schema and no file under `contracts/` changes.
 
 ## What the probe showed (SYNTHETIC)
@@ -96,8 +97,8 @@ The unregistered draft `experiments/_drafts/gnss-precursor-stack` would be refus
 
 ## What still gets through
 
-- **A renamed or unlisted metric in a report.** Files are read by name, and the list of spellings is finite. A bare `F1` is
-  taken for the forecast layer except as a JSON key. `cell_concordance: 0.98` in a challenger report, or a sentence
+- **A renamed or unlisted metric in a report.** Files are read by name, and the list of spellings is finite. A bare `F1` in a
+  report is taken for the forecast layer except as a JSON key. `cell_concordance: 0.98` in a challenger report, or a sentence
   saying "right in 98 % of places", passes. Only alarm results and the primary metric are closed lists.
 - **A false label.** A registration without a run block may declare `information_gain_per_event` and its author may write
   another number under that name. The gate checks the word. Only the run blocks tie a metric to code.
@@ -105,6 +106,7 @@ The unregistered draft `experiments/_drafts/gnss-precursor-stack` would be refus
   baseline by construction, so the probe need not catch it.
 - **A Markdown value away from its metric's name**: in a later paragraph, such as one that begins "It was".
 - **`no_skill_claim` with a report that claims skill anyway**, and a doi placed in a paragraph to exempt it.
+- **A missing baseline in words the check does not know.** It is a finite list of words too.
 - **A weak but named baseline.** "Smoothed seismicity" is accepted as a reference; ADR-0059 is still a reviewer's job.
 - **Precision, recall and hit rate**, which RESEARCH_LANDSCAPE § 5 allows beside a proper score. Nothing checks that one is there.
 - **Anything outside those files**: README, `RELEASE_STATUS.md`, `docs/`, figures, a pull request.
@@ -132,4 +134,6 @@ The unregistered draft `experiments/_drafts/gnss-precursor-stack` would be refus
 
 An independent review of the first version found that an alarm result escaped the closed fields when its registration declared
 `primary_metric`, that an ordinary Markdown table of AUC passed, that common abbreviations and most of `reports/` were not
-read, and that eleven of twelve deletions of the rule left the tests green. Each was fixed and has a test. No mark changed.
+read, and that eleven of twelve deliberate weakenings of the rule left the tests green. Each was fixed and has a test. A second pass found
+that the fixes refused a "random alarm set on held-out windows" and let a bare F1 into a registration; those are fixed and tested too. No
+mark changed.

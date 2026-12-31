@@ -148,7 +148,7 @@ def metric_problems(record: Preregistration) -> list[str]:
         problems.extend(
             f"{field} names the refused metric {name!r}: {reason_for(name)} {USE_INSTEAD} "
             "(To say that it is not used, write a YAML comment.)"
-            for name in metrics_named(text)
+            for name in metrics_named(text, bare_f1=True)
         )
     claims_skill = record.primary_metric is not PrimaryMetric.NO_SKILL_CLAIM
     if claims_skill and names_no_baseline(record.reference_baseline):
