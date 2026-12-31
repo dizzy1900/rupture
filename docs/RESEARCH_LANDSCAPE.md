@@ -1005,6 +1005,10 @@ specific claims are untested, and nobody has computed the numbers for any region
 (1987) [`established`] made the first quantitative version of the same statement — clustering reduces
 rate uncertainty by more than a factor of 1000.
 
+> **Added 2026-12-31, after reading the preprint in full** ([PREDICTABILITY_BUDGET](PREDICTABILITY_BUDGET.md) § 7). It is still a `preprint`, and we found no review, replication or rebuttal. It defines the gap per unit of time against an even Poisson process. The split into time, space and magnitude is a sketch with no formula.
+> Auxiliary data add *conditional* mutual information, from before the event only. The diagnostic comes with no test and no error rate; on SYNTHETIC catalogues a test we built on it missed a richer law worth 0.09 nats an event. "Nobody has computed the numbers for any region" is too broad:
+> Kagan (2007) gives 1.58 bits an event for central California, by a different calculation. The factor of 1000 of Kagan & Knopoff (1987) is, as far as we can tell without the full text, a change of rate at particular times and places, and not an average per event.
+
 **Status.** This layer is where the largest genuinely open gaps are, and it is the part of the
 programme an open repository is best placed to build.
 
