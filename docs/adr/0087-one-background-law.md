@@ -1,6 +1,6 @@
 # ADR-0087 — One background law for the background and for the parents of its descendants, as an opt-in
 
-- **Status:** proposed
+- **Status:** proposed; used for new forecasts since 2026-12-31 by [ADR-0096](0096-new-forecasts-calculated-one-law.md)
 - **Date:** 2026-12-30 (UTC)
 - **Extends:** [ADR-0018](0018-etas-issuance-without-refit.md) (which mixes two laws and says why),
   [ADR-0077](0077-etas-expected-counts.md) (which left the smoothed law for descendants undone)
@@ -165,7 +165,7 @@ problem (1,475 cells) a call took about 4 s against 0.1 s for a repeated uniform
 4. Published scores stay, with a dated note beside each table that says which law it used: `ETAS_BASELINE.md`,
    `CHALLENGER_EVALUATION.md`, `RELEASE_STATUS.md`, and ADR-0018 (whose "second order" would be corrected).
 5. The callers that issue forecasts (`rupture forecast issue`, the schedule and the replay) would have to pass the
-   choice. None does today, and the command line has no option for it.
+   choice. When this was written none did. `rupture forecast issue` does since ADR-0096; the schedule still does not.
 6. The choice carried into what is built from a grid, or an old result could be reused for a new forecast. These name their
    output, or look grids up, without it: `models/alarms/from_forecast.py`, `rescaled_to_total` in
    `services/aftershock/forecaster.py`, `models/ensemble/loglinear.py`, the header of `pipelines/schedule.py`, and the ETAS

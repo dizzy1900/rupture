@@ -3,12 +3,19 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import asdict
 from datetime import datetime, timedelta
 
-from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
+from rupture.adapters.forecasting.etas_mizrahi import CalculatedCounts, MizrahiETAS
 from rupture.adapters.forecasting.leakage import assert_all_before
 from rupture.domain import Catalog, ForecastGrid, utc_now
 from rupture.ports import GridStore, RunRecord, Tracker
+
+NEW_FORECASTS = CalculatedCounts(max_horizon_branching_ratio=1.0, background_parents="smoothed")
+"""How a new forecast is issued (ADR-0096): the calculated mean, one smoothed background law.
+
+:func:`issue_forecast` does not default to it, because the pseudo-prospective schedule behind the
+published scores calls that function and has to keep giving the same numbers."""
 
 
 def history_for(catalog: Catalog, issue_time: datetime, mc: float) -> Catalog:
@@ -26,16 +33,28 @@ def issue_forecast(
     *,
     n_simulations: int = 100,
     seed: int | None = None,
+    calculated: CalculatedCounts | None = None,
     store: GridStore | None = None,
     tracker: Tracker | None = None,
 ) -> ForecastGrid:
+    """Issue, store and log one forecast. ``calculated=None`` simulates, as published ones did."""
     fit = model.fit_result
     if fit is None:
         msg = "model has no fit loaded"
         raise RuntimeError(msg)
     history = history_for(catalog, issue_time, fit.mc)
-    grid = model.forecast(history, issue_time, horizon, n_simulations=n_simulations, seed=seed)
+    grid = model.forecast(
+        history,
+        issue_time,
+        horizon,
+        n_simulations=n_simulations,
+        seed=seed,
+        calculated=calculated,
+    )
     locator = store.save(grid) if store is not None else None
+    how: dict[str, object] = {"n_simulations": n_simulations, "seed": seed}
+    if calculated is not None:
+        how = {"n_simulations": None, "seed": None, "calculated": asdict(calculated)}
     if tracker is not None:
         tracker.log(
             RunRecord(
@@ -52,8 +71,7 @@ def issue_forecast(
                     "history_events": len(history),
                     "history_hash": history.event_hash(),
                     "fit_cutoff": fit.fit_cutoff.isoformat(),
-                    "n_simulations": n_simulations,
-                    "seed": seed,
+                    **how,
                 },
                 outputs={
                     "forecast_id": grid.id,

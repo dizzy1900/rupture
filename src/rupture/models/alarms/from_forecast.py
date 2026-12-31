@@ -40,8 +40,12 @@ def alarm_from_forecast_grid(
         raise MissingReferenceError(msg)
     values = grid.counts()[:, keep].sum(axis=1)
     model_id = f"{grid.model_id}{model_id_suffix}"
+    # A grid made another way says so after the usual id (``-smoothed-parents``, ADR-0087); the
+    # alarm keeps that, or two alarms from two grids of one model would share an id.
+    usual = ForecastGrid.make_id(grid.model_id, grid.region_id, grid.issue_time, grid.horizon)
+    variant = grid.id.removeprefix(usual) if grid.id.startswith(usual) else ""
     return AlarmSet(
-        id=AlarmSet.make_id(model_id, grid.region_id, grid.issue_time, grid.horizon),
+        id=AlarmSet.make_id(model_id, grid.region_id, grid.issue_time, grid.horizon) + variant,
         region_id=grid.region_id,
         model_id=model_id,
         model_version=grid.model_version,

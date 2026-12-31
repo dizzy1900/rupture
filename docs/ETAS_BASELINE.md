@@ -94,15 +94,17 @@ windows without a logged refit at a declared boundary.
    dropped because the region defines the process.
 3. The package state is rebuilt at `issue_time` with the stored parameters (no `invert()`;
    ADR-0018). The simulation's source catalogue is asserted to end before `issue_time`.
-4. `n_simulations` continuations of the history over `[issue_time, issue_time + horizon)` are
-   simulated with numpy's global generator seeded from `seed`.
-5. Expected counts per cell and magnitude bin are formed as in ADR-0018: simulated triggered
+4. By default in Python, and with `forecast issue --counts simulated`, `n_simulations` continuations of the history over `[issue_time, issue_time + horizon)` are
+   simulated with numpy's global generator seeded from `seed`. `forecast issue` without that option **calculates** their mean
+   instead, with no draws (ADR-0077, ADR-0096).
+5. Expected counts per cell and magnitude bin are formed as in ADR-0018: triggered
    counts + analytic background term, times the analytic Gutenberg–Richter bin probabilities
    above the region threshold.
 
 The grid's cells are the 0.1° lattice anchored at the polygon's bounding box, keeping cells whose
 centre lies inside the polygon; magnitude bins come from `Region.magnitude_bin_edges()` (last bin
-open). `ForecastGrid.id = <model>-<region>-<issue>-<horizon>`.
+open). `ForecastGrid.id = <model>-<region>-<issue>-<horizon>`, with
+`-smoothed-parents` after it when the smoothed law also places the parents of background aftershocks.
 
 ### Simulation count guidance
 
@@ -277,9 +279,9 @@ Bold values are outside the band.
   enabled in Prompt 1.
 - **The issued grid mixes two background laws.** It places background events by the smoothed law and
   the parents of *their* aftershocks uniformly. `CalculatedCounts(..., background_parents="smoothed")`
-  uses the smoothed law for both, in the calculated path only. It is off by default, no published
-  number used it, and such a grid says so in its `id`, `model_version` and `notes`
-  ([ADR-0087](adr/0087-one-background-law.md), proposed).
+  uses the smoothed law for both, in the calculated path only. `rupture forecast issue` does so since
+  2026-12-31 ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)), and such a grid says so in its `id`,
+  `model_version` and `notes`. No published number used it.
 - **Constant Mc in plain ETAS.** `mc` is one number per fit. ETAS-I is the variant with a declared
   `Mc(t)`; see § ETAS-I above. Completeness varying in space is not wired.
 - **Sparse regions.** With few primary-window targets the background-location law rests on a

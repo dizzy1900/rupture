@@ -40,8 +40,9 @@ resources:
   core_hours_note: >-
     Extrapolated from reports/protocol/schedule-turkiye-eaf.log: 0.95 core-hours over 55 windows
     is 0.017 core-hours per window, and a window is one issuance plus its CSEP scoring, so an
-    issuance alone is at or below that. Timed on an arm64 laptop at 1000 evaluation continuations;
-    a different --simulations count scales it roughly linearly.
+    issuance alone is at or below that. Timed on an arm64 laptop at 1000 evaluation continuations.
+    That was the simulated forecast. The job now issues a calculated one (ADR-0096): 21 to 23 s of wall clock
+    per command for Nepal and Turkiye on 2026-12-31. California was not timed.
   gpu: none
 schedule:
   cron: "15 00 * * *"
