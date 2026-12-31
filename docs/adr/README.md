@@ -105,3 +105,4 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0096](0096-new-forecasts-calculated-one-law.md) | New ETAS forecasts are calculated, with one smoothed background law | accepted |
 | [0097](0097-first-fit-protocol.md) | The protocol for the first fit of E0, E1 and E2 to real rows: starts, floors, stops, and what it may not be used to claim | proposed |
 | [0098](0098-omori-integral-at-small-omega.md) | The Omori integral is extrapolated, not divided, where omega is just above zero | proposed |
+| [0101](0101-gate-chain-and-adaptive-comparators.md) | The gates of the T5 forecaster cannot be passed as written; the adaptive comparators C1, C2 and C3 are built | proposed |

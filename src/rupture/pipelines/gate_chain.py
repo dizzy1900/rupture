@@ -3,8 +3,8 @@
 ``experiments/_forecaster-stage-2/gate-chain-plan.md`` declared the model, the grid, the seeds and
 the marks before this code; the constants repeat it::
 
-    python -m rupture_stage2.gate_chain worlds --row R41 --worlds 0:500 --work DIR
-    python -m rupture_stage2.gate_chain combine --work DIR --out FILE
+    python -m rupture.pipelines.gate_chain worlds --row R41 --worlds 0:500 --work DIR
+    python -m rupture.pipelines.gate_chain combine --work DIR --out FILE
 
 It reads no catalogue. A finished batch is not made again, and one made by other code is refused.
 """
@@ -598,7 +598,7 @@ def _same_intervals(world: World, index: int) -> list[float]:
     """The largest distance between the ends of the fast and the package's interval."""
     part = periods()["V"]
     e, n = world.surprise[part], world.events[part]
-    windows = [
+    windows: list[dict[str, Any]] = [
         {"issue_time": i, "pooling": {
             "log_rates": [0.0] * int(b), "benchmark_log_rates": [0.0] * int(b),
             "n_forecast": -float(a), "benchmark_n_forecast": 0.0}}
@@ -632,7 +632,7 @@ def combine(work: Path) -> dict[str, Any]:
                     "chance": chance,
                     "g50": g50(GAINS, chance),
                 }
-    three = {
+    three: dict[str, dict[str, Any]] = {
         "S2(a)": recovered_share_gate(),
         "S2(b)": {
             "published rows": {n: ceiling(r.ratio, r.branching, beta=r.beta)[0]
