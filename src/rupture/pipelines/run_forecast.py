@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 
 from rupture.adapters.forecasting.etas_mizrahi import CalculatedCounts, MizrahiETAS
 from rupture.adapters.forecasting.leakage import assert_all_before
-from rupture.domain import Catalog, ForecastGrid, utc_now
+from rupture.domain import Catalog, ForecastCalculation, ForecastGrid, utc_now
 from rupture.ports import GridStore, RunRecord, Tracker
 
 NEW_FORECASTS = CalculatedCounts(max_horizon_branching_ratio=1.0, background_parents="smoothed")
@@ -37,21 +37,20 @@ def issue_forecast(
     store: GridStore | None = None,
     tracker: Tracker | None = None,
 ) -> ForecastGrid:
-    """Issue, store and log one forecast. ``calculated=None`` simulates, as published ones did."""
+    """Issue, store and log one forecast. ``calculated=None`` simulates, as published ones did.
+
+    A calculated forecast is stored with what the calculation knows about it (ADR-0077)."""
     fit = model.fit_result
     if fit is None:
         msg = "model has no fit loaded"
         raise RuntimeError(msg)
     history = history_for(catalog, issue_time, fit.mc)
-    grid = model.forecast(
-        history,
-        issue_time,
-        horizon,
-        n_simulations=n_simulations,
-        seed=seed,
-        calculated=calculated,
-    )
-    locator = store.save(grid) if store is not None else None
+    record: ForecastCalculation | None = None
+    if calculated is None:
+        grid = model.forecast(history, issue_time, horizon, n_simulations=n_simulations, seed=seed)
+    else:
+        grid, record = model.forecast_with_calculation(history, issue_time, horizon, calculated)
+    locator = store.save(grid, record) if store is not None else None
     how: dict[str, object] = {"n_simulations": n_simulations, "seed": seed}
     if calculated is not None:
         how = {"n_simulations": None, "seed": None, "calculated": asdict(calculated)}

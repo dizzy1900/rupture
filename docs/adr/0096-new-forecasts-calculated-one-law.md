@@ -44,6 +44,9 @@ without reopening the decision:
 - ADR-0077 and ADR-0087 keep the status *proposed* for everything else, among it the inference design's use of them. No
   seismologist or statistician has reviewed either.
 - No maximum magnitude is set. Türkiye's mean still leans on earthquakes larger than any recorded (ADR-0077).
+- *(Note, 2026-12-31.)* The command first kept four of the diagnostics ADR-0077 asks for. It now stores all of them with the forecast and
+  prints the main ones. The median, quantiles, `P(N = 0)` and the mean under declared caps are still **not built**, and the command says
+  so (ADR-0077, amendment of 2026-12-31). No forecast rate changed.
 
 ## Consequences
 

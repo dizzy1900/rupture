@@ -24,7 +24,7 @@ from rupture.adapters.forecasting.etas_mizrahi import (
 from rupture.adapters.storage.run_log import JsonlTracker
 from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.commands._stub import EXIT_NOT_IMPLEMENTED
-from rupture.domain import parse_horizon
+from rupture.domain import ForecastCalculation, parse_horizon
 from rupture.pipelines import io
 from rupture.pipelines.fit_etas import fit_etas
 from rupture.pipelines.run_forecast import NEW_FORECASTS, issue_forecast
@@ -56,6 +56,44 @@ def _model(
         max_seconds=max_seconds,
         incompleteness=incompleteness_for(name),
     )
+
+
+def _describe(calculation: ForecastCalculation) -> list[str]:
+    """The main figures ADR-0077 wants beside a calculated mean, and what is not calculated."""
+    d = calculation.diagnostics
+
+    def show(name: str, unit: str = "") -> str:
+        value = d[name]
+        return "none" if value is None else f"{value:.4g}{unit}"
+
+    error = d["refinement_relative_total_change"]
+    share = d["branching_share_above_largest_source"]
+    return [
+        f"in the region, M >= {d['magnitude_from']:.2f}: "
+        f"{show('lattice_total_background')} background, "
+        f"{show('lattice_total_first_generation')} direct aftershocks of past events, "
+        f"{show('lattice_total_later_generations')} later aftershocks of past events, "
+        f"{show('lattice_total_background_descendants')} aftershocks of new background events",
+        f"direct offspring of a new event: {show('branching_ratio')} on average, "
+        f"{show('horizon_branching_ratio')} within the horizon; all its descendants within the "
+        f"horizon, itself included: {show('mean_progeny')}; growth rate per day: "
+        f"{show('growth_rate_per_day')}",
+        f"largest magnitude allowed: {show('m_max_upper')}; share of offspring owed to new events "
+        "larger than any past one here"
+        + (
+            ": unknown"
+            if share is None
+            else f" (M {show('largest_source_magnitude')}): {share:.1%}"
+        ),
+        f"tail index of an event's offspring: {show('productivity_tail_index')} everywhere, "
+        f"{show('regional_tail_index')} inside the region (2 or less: the count has no variance; "
+        "none: every moment is finite)",
+        "numerical error of the total: "
+        + ("unknown" if error is None else f"{error:.1e}")
+        + f". Not in it: {d['not_covered_by_rtol']}",
+        "this is a mean. Its median, quantiles, chance of no event, and value under a maximum "
+        "magnitude are not calculated (ADR-0077)",
+    ]
 
 
 def _catalog_path(catalog: Path | None, data_dir: Path, region_id: str) -> Path:
@@ -140,8 +178,8 @@ def issue(  # noqa: PLR0917 - typer options
         Counts,
         typer.Option(
             "--counts",
-            help="calculated: the exact mean, with one smoothed background law. simulated: how "
-            "every published forecast was made; use it to reproduce one.",
+            help="calculated: the mean, without random draws, with one smoothed background law. "
+            "simulated: how every published forecast was made; use it to reproduce one.",
         ),
     ] = Counts.calculated,
     max_branching: Annotated[
@@ -212,3 +250,6 @@ def issue(  # noqa: PLR0917 - typer options
         f"bins, total expected {grid.total_expected():.4f} events "
         f"(M >= {grid.magnitude_bin_edges[0]}), stored under {store.path_for(grid)}"
     )
+    calculation = store.load_calculation(grid.id)
+    for line in [] if calculation is None else _describe(calculation):
+        typer.echo(f"  {line}")

@@ -7,11 +7,12 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+import xarray as xr
 
 from rupture.adapters.storage import stac
 from rupture.adapters.storage.run_log import JsonlTracker
 from rupture.adapters.storage.zarr_store import ZarrGridStore
-from rupture.domain import ForecastGrid
+from rupture.domain import ForecastCalculation, ForecastGrid
 from rupture.ports import GridStore, RunRecord, Tracker
 
 
@@ -92,3 +93,51 @@ def test_jsonl_tracker_appends_and_filters(tmp_path: Path) -> None:
     assert [r.run_id for r in tracker.records(kind="issue")] == ["2", "3"]
     assert [r.run_id for r in tracker.records(kind="issue", region_id="r")] == ["2"]
     assert JsonlTracker.default_path(Path("data"), "r") == Path("data/forecasts/r/runs.jsonl")
+
+
+def _calculation(n_cells: int = 3, **changes: object) -> ForecastCalculation:
+    part = tuple(0.1 * k for k in range(n_cells))
+    fields: dict[str, object] = {
+        "diagnostics": {"branching_ratio": 0.7, "n_sources": 4, "growth_rate_per_day": None},
+        "background": part,
+        "first_generation": part,
+        "later_generations": part,
+        "background_descendants": part,
+        "cell_error": part,
+    }
+    return ForecastCalculation.model_validate({**fields, **changes})
+
+
+@pytest.mark.parametrize("cell_error", [(1e-9, 0.0, 1.0 / 3.0), None])
+def test_a_calculation_is_stored_with_its_grid_and_never_outlives_it(
+    tmp_path: Path, cell_error: tuple[float, ...] | None
+) -> None:
+    store = ZarrGridStore(tmp_path)
+    grid = small_grid(datetime(2022, 1, 1, tzinfo=UTC))
+    record = _calculation(cell_error=cell_error)
+    path = Path(store.save(grid, record))
+    assert store.load(grid.id) == grid
+    assert store.load_calculation(grid.id) == record
+    # the grid is stored exactly as it is without a record, so a reader that knows none reads it
+    beside = xr.open_zarr(path, zarr_format=3, consolidated=False)
+    plain = xr.open_zarr(
+        ZarrGridStore(tmp_path / "plain").save(grid), zarr_format=3, consolidated=False
+    )
+    assert plain.attrs.items() <= beside.attrs.items()
+    xr.testing.assert_identical(plain["expected_counts"], beside["expected_counts"])
+    # the same id saved without one, as a simulated forecast is: the old record is gone
+    store.save(grid)
+    assert store.load_calculation(grid.id) is None
+    assert store.load(grid.id) == grid
+
+
+def test_a_calculation_that_does_not_fit_its_grid_is_refused(tmp_path: Path) -> None:
+    store = ZarrGridStore(tmp_path)
+    grid = small_grid(datetime(2022, 1, 1, tzinfo=UTC))
+    with pytest.raises(ValueError, match="one value per cell"):
+        store.save(grid, _calculation(n_cells=2))
+    assert list(store.list_ids()) == []
+    with pytest.raises(ValueError, match="one value per cell"):
+        _calculation(background=(0.1,))
+    with pytest.raises(ValueError, match="finite"):
+        _calculation(diagnostics={"branching_ratio": float("nan")})
