@@ -131,7 +131,7 @@ places parents by the same weights that version 2 widens. The dependence is this
 
 1. **A yes to the draft**, or changes to it. It is one run: 55 windows from 2022-01-01 in both regions, and 85 from 2015 in Nepal.
 2. **The two private catalogues**, on the original machine, with the event hashes in the draft. They have no backup. They must not be rebuilt, and their rows stay out of git.
-3. **The background law** (ADR-0087), or a yes to running under today's.
+3. **The background law** (ADR-0087), or a yes to running under today's. *Note, 2026-12-31: the smoothed law was adopted for new forecasts only ([ADR-0096](0096-new-forecasts-calculated-one-law.md)); this run still needs its own answer.*
 4. **A yes to calculated counts** for it (ADR-0077, proposed).
 5. **Agreement that the result is a description.** No interval has passed calibration (ADR-0082).
 6. A runner, which is not written. It needs no permission, but has to be committed and tested on synthetic catalogues first. *Note, 2026-12-30: written and tested on synthetic catalogues, [ADR-0094](0094-recipe-comparison-runner.md).*

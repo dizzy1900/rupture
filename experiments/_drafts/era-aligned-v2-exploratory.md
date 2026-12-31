@@ -59,7 +59,7 @@ Every setting not listed is version 1's.
 | Constants of the rule | version 1's, unchanged (`RuleConstants`) |
 | Map | every event at or above Mc from the start of the record to the issue time, weighted by its background probability under the fit; jitter 0.1° |
 | Expected counts | calculated (ADR-0077), `CalculatedCounts(1.0)`. No simulation, so no seeds and no simulation noise |
-| Parents of background descendants | **uniform**, today's law. If the owner adopts another law before approving this, the draft is changed, committed and approved again *before* the run. The executor does not choose |
+| Parents of background descendants | **uniform**, the law of the published scores. *Note, 2026-12-31: the owner has adopted the smoothed law for new forecasts only ([ADR-0096](../../docs/adr/0096-new-forecasts-calculated-one-law.md)). Before approving, the owner has to confirm uniform for this run or have this line changed.* If the owner adopts another law before approving this, the draft is changed, committed and approved again *before* the run. The executor does not choose |
 | Largest magnitude | 8.5 Nepal, 8.0 Türkiye is primary; no bound is shown beside it |
 | Targets | M 4.75 and above (Nepal), 4.65 and above (Türkiye), as bin edges, for every arm |
 | Score | joint Poisson log-likelihood on the cell-by-magnitude grid, in nats, with its count, space and magnitude parts |
