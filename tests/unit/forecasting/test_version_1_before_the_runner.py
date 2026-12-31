@@ -40,8 +40,8 @@ def say(name, recipe, fit, grid):
                  fit.training_catalog_hash, fit.model_id, grid.id, grid.total_expected(),
                  sha256_hex(json.dumps(grid.expected_counts).encode())]
 
-def run(name, catalog, region, recipe, at):
-    model = model_for(recipe)
+def run(name, catalog, region, recipe, at, *, array_steps):
+    model = model_for(recipe, array_steps=array_steps)
     fit = model.fit_recipe(catalog, region)
     held = model.history_for(catalog, at)
     counted = CalculatedCounts(1.0, background_parents="uniform")
@@ -50,11 +50,13 @@ def run(name, catalog, region, recipe, at):
         say(f"{name} {kind}", recipe, fit, model.forecast(held, at, timedelta(days=30), **how))
 
 bed = BEDS["turkiye-2022-like"]
-catalog, region = catalogues(bed, 0)[1], bed_region(bed)
+catalog = catalogues(bed, 0)[1]
+region = bed_region(bed).model_copy(update={"cell_size_deg": 1.0})
 cutoff = datetime(2012, 1, 1, tzinfo=UTC)
 for switches in (AS_PUBLISHED, FULL_REPAIR):
     recipe = decide(catalog, region, cutoff, switches=switches, published_mc=4.3)
-    run(f"synthetic {switches}", catalog, region, recipe, cutoff + timedelta(days=750))
+    run(f"synthetic {switches}", catalog, region, recipe, cutoff + timedelta(days=750),
+        array_steps=True)  # as the runner fits
 for replicate in range(3):
     for i, drawn in enumerate(catalogues(bed, replicate)):
         blocks = sequence_blocks(drawn, region)
@@ -70,7 +72,7 @@ recipe = BaselineRecipe(
     input_n_events=1, input_min_origin_time=datetime(2018, 1, 1, tzinfo=UTC),
     input_max_origin_time=datetime(2019, 6, 30, tzinfo=UTC), n_in_era_at_mc=1,
     n_before_era_at_mc=1, fullest_bin=3.4, fullest_bin_margin=None, low_band_ratio=None)
-run("california slice", catalog, region, recipe, cutoff)
+run("california slice", catalog, region, recipe, cutoff, array_steps=False)
 print(json.dumps(out))
 """
 

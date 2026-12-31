@@ -45,3 +45,5 @@ Anything changed in this file after a result has been seen is listed below.
 - **T1 failed at its first run**, by 0.0012 nats on the first difference it compared, version 2 minus the published recipe. The recount was wrong and the runner was not: the
   published recipe leaves binning to the package, whose floating-point division puts a magnitude of 4.35 in the bin 4.3 (one of 184 SYNTHETIC sources differed). The
   repaired recipes' sources and background weights agreed to 1e-14. The recount now bins as the package does for the published arm. The tolerance is unchanged.
+- **The SYNTHETIC test region has cells of 1° instead of 0.5°** (16 instead of 64), because CI ran into its time limit of 30 minutes on a slow machine. T1 to T3 held on both. The synthetic fits of T4 use the array form of
+  the EM steps, as the runner does, and the California one the default form. No threshold, arm, tail or window changed.

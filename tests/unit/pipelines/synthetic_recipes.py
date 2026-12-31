@@ -48,7 +48,7 @@ SCHEDULE = [
 
 
 def region() -> Region:
-    return bed_region(BED).model_copy(update={"cell_size_deg": 0.5})
+    return bed_region(BED).model_copy(update={"cell_size_deg": 1.0})
 
 
 def catalog(replicate: int = REPLICATE) -> Catalog:
