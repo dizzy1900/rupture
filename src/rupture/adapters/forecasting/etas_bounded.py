@@ -69,7 +69,10 @@ def completeness_factor(rate: float, above_ref: npt.ArrayLike, span: float) -> F
     if rate == 0.0:
         return np.asarray(span / (span - above), dtype=np.float64)
     whole, reached = math.expm1(-rate * span), np.expm1(-rate * (span - above))
-    return np.asarray(np.exp(rate * above) * whole / reached, dtype=np.float64)
+    weight = np.exp(rate * above) * whole / reached
+    # Nothing is missed at the reference magnitude: exactly 1, whatever two ``expm1`` round to.
+    # On some processors the scalar and the vector one differ in the last bit.
+    return np.asarray(np.where(above == 0.0, 1.0, weight), dtype=np.float64)
 
 
 def bounded_beta(steps: npt.ArrayLike, bins: npt.ArrayLike, delta_m: float) -> float:
