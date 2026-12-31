@@ -70,3 +70,14 @@ maximum, a corner at or below `m0`, and a simulated forecast by the package; the
 
 It is reported as failed, here and in ADR-0100, and the mark stays. A defect found in the code is fixed, said so, and every mark it could touch is run
 again. A follow-up with other seeds or sizes is reported apart and replaces no verdict.
+
+## What happened, 2026-12-31
+
+Added after the runs; nothing above was changed. Results are in ADR-0100.
+
+- **I2 failed at its first run**, on all four beds, by 41 to 82 % in the largest cell. The fault was in the check: its reference used cells 0.04
+  degrees away from those the calculation was given. It was corrected and passed at the unchanged limit.
+- **D3 was first run without one of its controls**, the unbounded law on `above`. An independent reviewer noticed. It was then run at the
+  declared size and seeds.
+- After that review the code changed in what it refuses, records and names. The table that magnitudes are drawn from is the same byte for byte, U1 and U2
+  were run again, and the other marks stand on the runs made before.

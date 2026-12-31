@@ -7,7 +7,8 @@
   [ADR-0073](0073-etas-i-issuance-and-likelihood.md) (per-source weights; its decision 4 is in tension
   with this one, see below)
 - **Leaves open:** the magnitude tail. [ADR-0080](0080-magnitude-tail-declared-corner.md) (proposed)
-  declares a taper and no maximum, and this simulator can draw only a hard maximum (see Consequences)
+  declares a taper and no maximum, and this simulator can draw only a hard maximum (see Consequences;
+  *note, 2026-12-31:* since [ADR-0100](0100-tapered-magnitudes-in-the-programs.md) it can draw the taper if asked)
 
 ## Context
 

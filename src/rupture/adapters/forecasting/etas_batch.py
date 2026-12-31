@@ -417,7 +417,7 @@ class ContinuationProblem:
         )
         digest.update(repr(scalars).encode())
         if tail is not None:  # added only then, so that every other problem keeps its fingerprint
-            digest.update(tail.canonical_json().encode())
+            digest.update(repr(tail.taper_key()).encode())
         digest.update(self.polygon_lat_lon.wkb)
         columns = [getattr(self.sources, n) for n in self.sources.__dataclass_fields__]
         bg = self.smoothed_background

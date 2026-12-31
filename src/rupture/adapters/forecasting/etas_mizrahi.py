@@ -70,6 +70,7 @@ from rupture.domain import (
     stai_mc_current,
     utc_now,
 )
+from rupture.domain.common import sha256_hex
 from rupture.domain.magnitude_law import MagnitudeLaw
 
 log = logging.getLogger(__name__)
@@ -540,6 +541,9 @@ class MizrahiETAS:
             msg = "max_iterations must be >= 1 and max_seconds positive"
             raise ValueError(msg)
         if magnitude_tail is not None:
+            if magnitude_tail.kind != "tapered":
+                msg = f"law {magnitude_tail.label!r} is {magnitude_tail.kind}, not a taper"
+                raise ValueError(msg)
             if m_max is not None:
                 msg = "a tapered magnitude law and a maximum magnitude are two laws; give one"
                 raise ValueError(msg)
@@ -930,7 +934,8 @@ class MizrahiETAS:
             f"triggered: {how}; "
             f"background: {background_total:.4f} expected events (m >= {mc_lower:.2f}) placed by "
             f"the smoothed law over {len(state.background_weights)} past background events; "
-            f"magnitudes: analytic GR with beta={fit.parameters['beta']:.4f}; "
+            f"magnitudes: {'analytic' if self.magnitude_tail is None else 'tapered'} GR with "
+            f"beta={fit.parameters['beta']:.4f}; "
             f"history: {len(spatial)} events inside the region; "
             f"seed={seed if calculated is None else None}"
         )
@@ -951,7 +956,8 @@ class MizrahiETAS:
                 "background, not uniformly (ADR-0087, proposed)"
             )
         if self.magnitude_tail is not None:
-            tag = f"tapered-{self.magnitude_tail.content_hash()[:8]}"
+            key = repr(self.magnitude_tail.taper_key())
+            tag = f"tapered-{sha256_hex(key)[:8]}"
             grid_id += f"-{tag}"
             model_version += f"+{tag}"
             notes += (

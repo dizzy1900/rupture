@@ -8,7 +8,7 @@
 - **Code:** `magnitude_tail` in `rupture.adapters.forecasting.etas_expected`, `etas_batch` and `etas_mizrahi`; `exponent`, `hazard` and
   `excess_at` of `rupture.domain.magnitude_law.MagnitudeLaw`; the checks in `rupture.pipelines.etas_tail_check`
 - **Plan and evidence:** [the plan](../../experiments/_drafts/magnitude-taper-synthetic-plan.md), committed before the code;
-  [the results](../evidence/magnitude_taper_synthetic.json)
+  [the results](../evidence/magnitude_taper_synthetic.json); U1 and U2 [here](../evidence/magnitude_taper_unchanged.json), made by the script beside it
 - **What has run:** SYNTHETIC catalogues and parameters of published fits. Nothing was fitted or scored on real events.
 
 ## Context
@@ -31,12 +31,12 @@ command, schedule, registration or existing caller. Accepting this ADR does not 
   in `E` with a cubic through values and slopes. The magnitude depends on `u` and the law only, so the stream of ADR-0083 keeps
   its properties;
 - *forecast grid:* `MizrahiETAS(magnitude_tail=…)` splits the counts over magnitude bins by the same law, and the grid's `id` and
-  `model_version` carry `tapered-<hash>`. The fit is untouched, as ADR-0080 explains. The stored branching ratio still
+  `model_version` carry `tapered-<hash>`, the same for one law however it is written; the stored record holds the whole law. The fit is untouched, as ADR-0080 explains. The stored branching ratio still
   describes the unbounded model; the forecast's record holds the one under the taper.
 
 **3. `α ≥ β` is allowed under a taper**, because every moment is finite.
 
-**4. Refused:** a taper together with a maximum magnitude; a corner at or below `m0`; another kind of `MagnitudeLaw`; a taper in the forecast
+**4. Refused:** a taper together with a maximum magnitude; a corner at or below `m0`, or more than 100 units above it; a taper in the comparison runners; another kind of `MagnitudeLaw`; a taper in the forecast
 that the pinned package simulates; and **ETAS-I**. ETAS-I's source weights stand for unrecorded events and assume how their magnitudes are
 distributed. ADR-0093 derived them again for a maximum. Under a taper that is not done, so any source weight other than 1 is refused in both programs.
 
@@ -60,15 +60,21 @@ the taper acts often, and `above` has `α = 1.10 β`.
 | S3 smoothed background parents | ADR-0087's limits | total t −0.37; mean squared t 1.06 | passed |
 | D1 the inverse at 2,000 uniforms against root finding | 1e-9 | 6e-15 | passed |
 | D2 20 million draws, chi-square | p ≥ 1e-4 | p 0.67, 0.28, 0.42, 0.67 | passed |
-| D3 wrong laws put through D2 | 19 of 20 seeds | 20 of 20, ten controls | passed |
-| D4 one seed, five ways of cutting the run | same bytes | 5 of 5 | passed |
+| D3 wrong laws put through D2 | 19 of 20 seeds | 20 of 20, ten controls; one was left out of the first run (below) | passed |
+| D4 one seed, four ways of cutting the run and one repeat | same bytes | 5 of 5 | passed |
 
 **I2 failed at first on all four beds, by 41 to 82 % in the largest cell.** The fault was in the check: `build_lattice` moves cell edges to multiples of
 0.1°, and the second route integrated over the edges before they were moved, 0.04° away. The totals already agreed to 0.14 %. The check now builds its cells where it says they are; the
 law's code, the beds and the limit did not change. L1's corner was moved from 30 to 60 before any code existed, because at 30 the taper
 itself changes `n` by 1e-5.
 
-**What these checks do not cover.** I2 shares the module's time solver and constants, as its model in ADR-0077 does; S1 does not. U1, U2 and D4
+**An independent review** found no error in the law or in either program, with derivations and code of its own. It found that D3 had been run without
+one of the controls the plan declares, the unbounded law on `above`; it has been run since, at the declared size and seeds, and is
+rejected for 20 of 20. It also found that the comparison runners would have accepted a tapered model as an unbounded one. They refuse it now, because
+their registrations cannot declare a taper. The rest was in names, notes, extreme inputs and tests. The table of magnitudes is byte for byte
+the one the marks were judged with; U1 and U2 were run again on the final code.
+
+**What these checks do not cover.** The table is right to 6e-15 for the beds; at `β` = 0.15, far below any fit here, the review measured 1e-7. I2 shares the module's time solver and constants, as its model in ADR-0077 does; S1 does not. U1, U2 and D4
 hold on one machine. The nepal control "corners 0.1 higher" was rejected with p up to 8e-5 against a limit of 1e-4, so D2 can only just see an
 error of that size there.
 
@@ -104,7 +110,7 @@ Best of three, one core of a busy laptop, the three laws in turn. Differences of
 | nepal bed: microseconds a catalogue | 12.5 | 9.26 | 7.12 |
 | nepal bed: seconds a calculation | 0.187 | 0.214 | 0.187 |
 
-A magnitude costs 26 to 33 ns more than under the other laws, against microseconds for a catalogue. The table takes 0.15 s once for each law and
+A magnitude costs 25 to 33 ns more than under the other laws, against microseconds for a catalogue. The table takes 0.15 s once for each law and
 `β`. The judged simulations made 87 million events in 75 s.
 
 ## What still stops stage 3 of the inference work

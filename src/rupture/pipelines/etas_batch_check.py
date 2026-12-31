@@ -388,7 +388,7 @@ class Mutant:
 
 def _relaw(**changes: Callable[[sim.EtasLaw], float]) -> Transform:
     def apply(problem: sim.ContinuationProblem) -> sim.ContinuationProblem:
-        new = {name: change(problem.law) for name, change in changes.items()}
+        new: dict[str, Any] = {name: change(problem.law) for name, change in changes.items()}
         return replace(problem, law=replace(problem.law, **new))
 
     return apply

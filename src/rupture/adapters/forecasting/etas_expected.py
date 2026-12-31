@@ -724,7 +724,7 @@ class ExpectedDiagnostics:
     resolution: Resolution
     not_covered_by_rtol: str = FROZEN_EAST_WEST_SCALE
     background_parents: str | None = None  # "uniform", "smoothed", or None: no background
-    magnitude_tail: str | None = None  # a tapered magnitude law in words (ADR-0100)
+    magnitude_tail: str | None = None  # a tapered magnitude law (ADR-0100), as its own JSON
     regional_tail_index: float | None = None
     largest_source_magnitude: float | None = None
     branching_share_above_largest_source: float | None = None
@@ -1579,7 +1579,7 @@ def expected_triggered_counts(
         refinement_max_cell_change=max_change,
         resolution=used,
         background_parents=placement,
-        magnitude_tail=None if magnitude_tail is None else magnitude_tail.describe(),
+        magnitude_tail=None if magnitude_tail is None else magnitude_tail.canonical_json(),
         regional_tail_index=law.regional_tail_index,
         largest_source_magnitude=sources.largest_magnitude,
         branching_share_above_largest_source=(

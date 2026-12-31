@@ -22,14 +22,17 @@ from rupture.adapters.forecasting import etas_batch as sim
 from rupture.adapters.forecasting import etas_expected as ee
 from rupture.adapters.forecasting.etas_bounded import BoundedETAS
 from rupture.adapters.forecasting.etas_mizrahi import CalculatedCounts, MizrahiETAS
+from rupture.adapters.forecasting.grid import build_lattice
 from rupture.domain import HELMSTETTER_2006, Catalog, FitResult, Region
 from rupture.domain.magnitude_law import MagnitudeLaw
 from rupture.pipelines import etas_batch_check as base
 from rupture.pipelines import etas_tail_check as check
+from rupture.pipelines.calculated_comparison import ComparisonRefusedError, CountRule, issue
 from rupture.pipelines.run_forecast import NEW_FORECASTS, issue_forecast
 from tests.unit.forecasting.conftest import FIT_CUTOFF, HORIZON
 
 EVIDENCE = Path("docs/evidence/magnitude_taper_synthetic.json")
+UNCHANGED = Path("docs/evidence/magnitude_taper_unchanged.json")
 LOW = check.taper((0.5, 6.5), (0.5, 7.5))
 OTHERS = (
     MagnitudeLaw(label="none", kind="unbounded"),
@@ -122,7 +125,8 @@ def test_alpha_above_beta_is_calculated_only_under_a_taper() -> None:
 
 def test_the_record_names_the_taper() -> None:
     d = check.expected(check.problem_of("low")).diagnostics
-    assert d.magnitude_tail == "synthetic: tapered, corner (weight) 6.5 (0.5000), 7.5 (0.5000)"
+    assert d.magnitude_tail is not None
+    assert MagnitudeLaw.model_validate_json(d.magnitude_tail) == LOW
     assert d.m_max_upper is None
     assert check.expected(base._sequence()).diagnostics.magnitude_tail is None
 
@@ -156,6 +160,42 @@ def test_the_fingerprint_knows_the_taper_and_is_unchanged_without_one() -> None:
     assert base._sequence().fingerprint() == before
 
 
+def test_one_taper_written_three_ways_is_one_law() -> None:
+    low = check.problem_of("low")
+    written = (
+        LOW,
+        check.taper((0.5, 7.5), (0.5, 6.5), label="another name"),
+        check.taper((0.25, 7.5), (0.5, 6.5), (0.25, 7.5)),
+    )
+    problems = [replace(low, law=replace(low.law, magnitude_tail=tail)) for tail in written]
+    assert len({p.fingerprint() for p in problems}) == 1
+
+
+@pytest.mark.parametrize("bed", check.BEDS)
+def test_both_programs_have_the_same_branching(bed: str) -> None:
+    """A taper dropped on the way into either one would show here."""
+    law = check.problem_of(bed).law
+    built = sim.EtasLaw.from_parameters(
+        check.parameters_of(law),
+        m_ref=law.m0 + 0.05,
+        delta_m=0.1,
+        m_max=None,
+        magnitude_tail=check.tail_of(bed),
+    )
+    assert built.magnitude_tail == check.tail_of(bed)
+    calculated = check.triggering_law(law)
+    within = calculated.branching_ratio * float(1.0 - calculated.survival(30.0))
+    assert built.branching_in_window(30.0) == pytest.approx(within, rel=1e-6)
+
+
+def test_small_beta_gives_finite_magnitudes() -> None:
+    u = np.concatenate([np.linspace(0.0, 0.999, 1000), 1.0 - 10.0 ** np.linspace(-15, -3, 1000)])
+    law = replace(check.problem_of("low").law, beta=0.05)
+    drawn = sim._magnitude(law, u)
+    assert np.all(np.isfinite(drawn))
+    assert np.all((drawn >= law.m0) & (drawn < 9.0))
+
+
 # ------------------------------------------------------------------ what is refused
 @pytest.mark.parametrize("tail", OTHERS)
 def test_only_a_taper_is_accepted(tail: MagnitudeLaw) -> None:
@@ -163,9 +203,11 @@ def test_only_a_taper_is_accepted(tail: MagnitudeLaw) -> None:
         replace(law_of("low"), magnitude_tail=tail)
     with pytest.raises(ValueError, match="not a taper"):
         replace(check.problem_of("low").law, magnitude_tail=tail)
+    with pytest.raises(ValueError, match="not a taper"):
+        MizrahiETAS(magnitude_tail=tail)
 
 
-@pytest.mark.parametrize("corner", [4.0, 4.25])
+@pytest.mark.parametrize("corner", [4.0, 4.25, 300.0])
 def test_a_corner_at_or_below_the_smallest_magnitude(corner: float) -> None:
     tail = check.taper((0.9, 7.0), (0.1, corner))
     with pytest.raises(ee.UnsupportedTailError, match=r"above 4\.25"):
@@ -217,8 +259,10 @@ def test_a_forecast_under_a_taper(
     under.load_fit(committed_fit, region)
     grid = issue_forecast(under, fixture_catalog, FIT_CUTOFF, HORIZON, calculated=NEW_FORECASTS)
     plain = issue_forecast(model, fixture_catalog, FIT_CUTOFF, HORIZON, calculated=NEW_FORECASTS)
-    tag = f"tapered-{tail.content_hash()[:8]}"
-    assert grid.id == f"{plain.id}-{tag}"
+    tag = grid.id.removeprefix(f"{plain.id}-")
+    assert tag.startswith("tapered-")
+    assert "tapered GR" in (grid.notes or "")
+    assert "analytic GR" not in (grid.notes or "")
     assert grid.model_version == f"{plain.model_version}+{tag}"
     assert "8.01 (1.0000)" in (grid.notes or "")
     assert 0.9 < grid.total_expected() / plain.total_expected() < 1.0
@@ -235,6 +279,20 @@ def test_a_forecast_under_a_taper(
     history = fixture_catalog.earthquakes().before(FIT_CUTOFF).at_least(committed_fit.mc)
     with pytest.raises(ValueError, match="needs calculated counts"):
         under.forecast(history, FIT_CUTOFF, HORIZON, n_simulations=2, seed=1)
+    # no comparison rule can declare a taper, so none may be compared
+    with pytest.raises(ComparisonRefusedError, match="tapered"):
+        issue(under, history, FIT_CUTOFF, HORIZON, CountRule("smoothed", None, 1.0, 1.0))
+    # the route from a fitted model to the simulator keeps the law
+    problem = sim.ContinuationProblem.from_issuance(
+        under.issuance_state(under._inside_region(history, region), FIT_CUTOFF),
+        region,
+        build_lattice(region),
+        FIT_CUTOFF,
+        HORIZON,
+        m_max=None,
+        magnitude_tail=tail,
+    )
+    assert problem.law.magnitude_tail == tail
 
 
 def test_nothing_uses_the_taper_unless_asked() -> None:
@@ -260,6 +318,12 @@ def test_the_committed_evidence_is_the_declared_run() -> None:
     assert {b: r["catalogues"] for b, r in found["S1"].items()} == {
         b: n for b, (n, _) in check.S1_PARTS.items()
     }
+    assert all(
+        len(found[f"D3-{bed}"]["controls"]) == len(check.wrong_tails(bed)) for bed in check.BEDS
+    )
+    unchanged = json.loads(UNCHANGED.read_text(encoding="utf-8"))
+    assert len(unchanged["before"]) == 42 + 3 * 4
+    assert unchanged["before"] == unchanged["after"]
     for bed, result in found["S1"].items():
         smallest = min(2.0 * _tail(abs(row["z"])) for row in result["right"]["rows"])
         assert (smallest >= check.P_LIMIT) == result["passed"], bed

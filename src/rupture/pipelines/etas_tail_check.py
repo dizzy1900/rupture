@@ -633,9 +633,8 @@ def wrong_tails(bed: str) -> dict[str, MagnitudeLaw | None]:
     pairs = pairs_of(tail_of(bed))
     out: dict[str, MagnitudeLaw | None] = {
         "corners 0.1 higher": taper(*((w, c + 0.1) for w, c in pairs)),
+        "unbounded": None,
     }
-    if bed != "above":
-        out["unbounded"] = None
     if bed in ("turkiye", "low"):
         out["largest corner alone"] = taper((1.0, max(c for _, c in pairs)))
     return out
@@ -823,7 +822,17 @@ def collect(folder: Path) -> dict[str, Any]:
         "plan": "experiments/_drafts/magnitude-taper-synthetic-plan.md",
         "seeds": {"simulations": SEED, "draws": DRAW_SEED, "controls": list(POWER_SEEDS)},
         "marks": dict(sorted(marks.items())),
-        "not_in_this_file": "U1 and U2 compare two versions of the code; ADR-0100 reports them",
+        "not_in_this_file": "U1 and U2: magnitude_taper_unchanged.json",
+        "first_run_of_I2": {
+            "passed": False,
+            "why": "the second route integrated over cells 0.04 degrees from those it was given",
+            "largest_cell_gap": {
+                p.stem.partition("-")[2]: json.loads(p.read_text(encoding="utf-8"))[
+                    "largest_cell_gap"
+                ]
+                for p in sorted((folder / "first-i2").glob("I2-*.json"))
+            },
+        },
         "S1": {
             bed: {**r, "simulation_seconds": sum(p["seconds"] for p in sizes[bed]),
                   "events": sum(p["events"] for p in sizes[bed])}

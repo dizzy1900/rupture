@@ -43,7 +43,17 @@
   "S2": true,
   "S3": true
  },
- "not_in_this_file": "U1 and U2 compare two versions of the code; ADR-0100 reports them",
+ "not_in_this_file": "U1 and U2: magnitude_taper_unchanged.json",
+ "first_run_of_I2": {
+  "passed": false,
+  "why": "the second route integrated over cells 0.04 degrees from those it was given",
+  "largest_cell_gap": {
+   "above": 0.8195813294603589,
+   "low": 0.7941038025679938,
+   "nepal": 0.4075084177643624,
+   "turkiye": 0.7219526906275608
+  }
+ },
  "S1": {
   "turkiye": {
    "catalogues": 300000,
@@ -799,6 +809,11 @@
   "passed": true,
   "controls": {
    "corners 0.1 higher": {
+    "rejected": 20,
+    "of": 20,
+    "largest_p": 0.0
+   },
+   "unbounded": {
     "rejected": 20,
     "of": 20,
     "largest_p": 0.0
