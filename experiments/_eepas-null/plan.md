@@ -1,0 +1,87 @@
+# Plan: how much EEPAS gain appears when only ETAS clustering is there?
+
+Written 2026-12-31, before any code of this experiment. **SYNTHETIC throughout.** Inputs: published parameters and totals ([literature.md](literature.md)). No earthquake row is
+read. Outcomes of reserved windows (California from 2007, Nepal, Türkiye) enter only inside published global totals; no choice below rests on which earthquakes those totals contain.
+[derivation.md](derivation.md) predicts that most of a false gain comes from the map.
+
+## 1. The world
+
+- A sphere of radius 6371 km. Every distance `r` is the **chord**, so `dA = π d(r²)` and every kernel integral is exact. The paper uses the arc; at 500 km they differ by 0.03 %.
+- **Clock** (days, 365.25 a year): simulation starts 100 years before 1964 and that part is discarded. Catalogue from 1964 (t0 = 0); fit window years 30 to 50 (1994-2013); test from year 50; end at year 66. The paper's test is years 50 to 56.
+- **Zones** (Kagan et al. 2010, Tables 1 and 2: shares of 7,720 events, corners): trench 0.650, 8.75; continent and interior 0.166, 7.59; slow ridge 0.076, 7.38; fast ridge 0.108, 6.79. One `β = 0.671 × 1.5 × ln 10` (b = 1.0065).
+  Magnitudes: `MagnitudeLaw` tapered with the zone's corner. Offspring inherit the zone.
+- **Background places.** Trench: 40 great-circle arcs of 1,280 km (Bird 2003: 51,310 km in all). Continent: 40 arcs of 1,500 km, but a fifth of its events uniform on the sphere. Slow and fast ridges: 40 and 30 arcs of 1,500 km. Arc centres and directions are uniform.
+  Each arc is cut into 20 km pieces; blocks of 5 pieces have rates `exp(s Z)`, `Z` normal. A place is the piece's centre plus a normal scatter with sd `w` on each axis (in chord: `r² = -2w² ln U`). Arcs are drawn afresh for each world.
+- **Geography** is `(w, s)`, chosen from `w` in 25, 50, 100 km and `s` in 0, 1, 1.5, 2 **by the smoothed map alone, before any EEPAS code sees a world**: 20 worlds of law C each; the pair with the smallest
+  `((G_fit - 1.67)/0.2)² + ((G_test - 1.22)/0.3)²`, where `G` is the mean gain of PPE over SUP, published as 1.67 and 1.22. Two neighbours, for sensitivity: the same `s` with `w` halved and doubled.
+- **Rates.** Simulated from the law's own reference magnitude `m0`, then events below 5.95 are thrown away. The background rate is scaled so that 4.0 events a year of M ≥ 7.45 are expected (published: 104 in 26 years), from a pilot of 40 worlds.
+
+## 2. The laws
+
+Rate of direct offspring of a parent `m`: `A e^{α(m-m0)} · g(t) · k(r)`, with `g` an Omori density `(p-1) c^{p-1} (t+c)^{-p}` and `k = (q-1)/(π z²) (1+r²/z²)^{-q}`, `z = z0 e^{γ(m-m0)}`. `n` is the mean number of direct offspring with trench magnitudes.
+
+| Law | m0 | α | c (days) | p | z0 (km) | γ | q | A | Source, and what is changed |
+|---|---|---|---|---|---|---|---|---|---|
+| P | 5.95 | | | | | | | 0 | no triggering at all |
+| A | 5.0 | 0.942 | 0.0408 | 1.25 | 11.87 | 0.471 | 1.95 | n = 0.559 | Chu et al. 2011, trench |
+| B | 5.1 | 1.70 | 0.0083 | 1.06 | 9.2 | 0.50 | 2.03 | n = 0.73 | arXiv 2310.02560, global; long memory |
+| C | 5.5 | 1.2652 | 0.141 | 1.2062 | 19.187 | 0 | 1.6021 | 0.14902 | arXiv 2611.12890, eight margins; cut at 3,650 days and 400 km (A then counts the uncut kernel) |
+| D | 5.5 | 2.3 | 0.03 | 1.21 | 4.85 | 0.805 | 1.68 | n = 0.80 | stress test after Zhang et al. 2020: α almost β. Not called plausible |
+
+A, B and C are the **plausible** laws. `A` is set so that `n` is as given under the trench's taper.
+
+**EEPAS-true worlds.** History from law C to year 30. From then on events of M < 7.45 stay law C's, and all events of M ≥ 7.45 are removed and drawn from the EEPAS rate of section 3 with the published global parameters
+(a 0.45, d 45.5, s 5.61e-13, aM 1.45, bM 1, σM 0.32, aT 1.20, bT 0.40, σT 0.23, σA 4.45, bA 0.43, b 1.13, bEEP 0.93), the published sum over past events, and the lag. Drawn in steps of 50 days, inside which the rate depends only on
+earlier steps, so the draw is exact. **E1**: μ = 0.26, as published. **E2**: μ = 0.63, half the precursory share. The drawn events have no aftershocks, which is a limit.
+
+## 3. The models, all with a 50-day lag
+
+- **SUP**: uniform, constant rate from the count of M ≥ 7.45 in years 0 to 50, b by maximum likelihood on the same events.
+- **PPE** as published: past events of M ≥ 7.45, weight `a(m - 7.45)`, kernel `1/(π(d²+r²))`, floor `s` for each event, divided by elapsed time; `a, d, s` by maximum likelihood on the fit window's targets.
+- **EEPAS**: `μ PPE + Σ η f g h / Δ` over M ≥ 5.95, equal weights (the paper down-weights aftershocks by parameters it does not print). bM, σM, bT, σT fixed as published; aM in [1, 1.5], aT in [1, 2], σA in [0.1, 10], bA in [0.2, 0.6], μ in [0, 1] fitted together with PPE held, by downhill simplex from two starts.
+  bEEP from the ratio of counts at 7.45 and 5.95 in years 0 to 50. Δ by the printed formula.
+- **EEPAS-W**, on the first 50 worlds of each law: the same with aftershocks down-weighted by Rhoades and Evison's rule and the Italian values (ν 0.61, κ 0.13, p 1.2, c 0.03, δ 0.7, σU 0.006).
+- **PPE-all**: PPE's form summed over M ≥ 5.95 with weight `a(m - 5.95)`.
+- **SMAP**, a sharp static map: every past M ≥ 5.95 counts the same, kernel `k` with q = 1.5 and fitted scale, cut at 500 km and renormalised, plus a uniform floor, over elapsed time; fitted to all M ≥ 5.95 of the fit window.
+- **LETAS**, the lagged ETAS: SMAP's form plus `Σ κ e^{α(m-5.95)} g(t) k(r)` over events older than the lag, `c` = 0.03 days, γ = 0.5, q = 1.5 fixed (cut at 500 km); the map's three numbers, κ, α, p and z0 fitted together to the same events. Magnitudes by bEEP. It does not integrate over events hidden by the lag: κ takes up their average.
+- **EEPAS-S**: EEPAS with SMAP in place of PPE, its five numbers fitted again. It isolates the transient part.
+
+Fits see years 0 to 50 only; parameters are then frozen. Models see events older than the lag at each instant, as the paper's do.
+
+## 4. Scores
+
+`G(X, Y) = [ln L_X - ln L_Y] / N`, with the integral term, for targets M ≥ 7.45: on the fit window, and on years 50 to 56 (published: 0.54 and 0.81 for EEPAS over PPE).
+For comparisons with LETAS, `T_n = ln L_X - ln L_LETAS` from year 50 to the time of the n-th target, n = 10, 19 and 40. The stopping rule uses nothing but the count.
+
+## 5. Runs
+
+Seeds: `SeedSequence([20270401, law, geography, world])`, laws P A B C D E1 E2 = 0 to 6. 200 worlds for each at the chosen geography; 100 each for P and C at the two neighbours. All worlds are kept; a failed fit is counted and reported.
+**Ceiling: 4 processor hours for judged runs.** After timing 5 worlds, if more would be needed, every count is multiplied by one common factor, not below 0.5; if that is still too much, D and the neighbours go to 50.
+
+## 6. Marks, fixed now
+
+| Mark | Passes if |
+|---|---|
+| K1 slow reference, written by another agent from this file | log rates at targets and integrals of all models agree within 1e-8 relative on 3 worlds |
+| K2 simulator | for A to D: mean direct offspring, delays and distances against theory, each p ≥ 1e-4 |
+| K3 rates | M ≥ 7.45 a year within 5 % of 4.0 for each law |
+| K4 EEPAS draws | total drawn against total expected in E1 and E2: absolute z < 4 |
+| K5 optimiser | in at least 98 % of E1 worlds the fitted likelihood is not below that at the true parameters by more than 0.05 |
+| K6 geography | the chosen pair's mean PPE gain within 0.25 of 1.67 and 0.35 of 1.22 |
+| **R recovery** | on E1, medians within 0.10 of aM, 0.15 of aT, 0.10 of μ, and log10 of the spatial sd at M 6.5 within 0.10 |
+
+**F, the false gain.** For each law: mean, 2.5 and 97.5 % points of `G(EEPAS, PPE)` in the fit and the test, and the share of worlds reaching 0.54, 0.81, and both.
+- If the share reaching **both** is above 2.5 % (95 % exact lower limit) under any of A, B, C: *the published gain is not evidence of anything beyond ordinary clustering and a coarse map.*
+- If its 95 % exact upper limit is below 2.5 % under all three: *they do not explain it here.* Otherwise: *undecided*.
+- **The part due to clustering** is mean `G` under the law less mean `G` under P. It is reported with its standard error, whatever its size, as is `G(EEPAS, SMAP)`.
+
+**W, power of the comparison with ETAS**, for EEPAS and EEPAS-S, n = 10, 19, 40. Critical value: the largest over A, B, C of the 97.5 % point of `T_n` (the order statistic that keeps the level at or below 2.5 %). Power: share of E1, and of E2, above it.
+- *Could settle it* if the 95 % exact lower limit of power in E1 is above 80 %; *could not* if the upper limit is below 80 %; else *undecided*.
+- Reported beside it: the level under D, and under C and P at the neighbouring geographies.
+
+**A draft of a real test** is written only if F does not close the idea or W says 19 could settle it, and only if R passes. If R fails, W is reported and called unreliable.
+
+## 7. What this cannot say
+
+It cannot show that EEPAS is wrong, only what its published comparison could not exclude. The strain-rate models are not simulated, so 0.37 to 0.43 is discussed and not tested. One target count, one threshold, no location or magnitude error, no missing events, no depth.
+Law D and the geography are choices; nobody outside the project has reviewed them.
