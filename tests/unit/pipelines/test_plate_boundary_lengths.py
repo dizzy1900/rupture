@@ -189,6 +189,88 @@ def test_lengths_add_up_by_class_and_the_midpoint_rule_differs() -> None:
     assert whole.km == {(TectonicClass.CTF, 0): 160.0}
 
 
+@pytest.mark.parametrize("turn", [-360.0, 0.0, 360.0])
+def test_a_region_on_the_date_line_finds_its_steps(turn: float) -> None:
+    region = box(179.0 + turn, -1.0, 181.0 + turn, 1.0)
+    whole, crossing = _step((-179.8, 0.0), (-179.4, 0.0)), _step((-179.2, 0.0), (-178.8, 0.0))
+    over = _step((179.8, 0.0), (-179.8, 0.0))
+    assert pbl.fraction_inside(whole, region) == pytest.approx(1.0)
+    assert pbl.fraction_inside(over, region) == pytest.approx(1.0)
+    assert pbl.fraction_inside(crossing, region) == pytest.approx(0.5)
+    assert pbl.midpoint_inside(whole, region)
+
+
+# --------------------------------------------------------------------------- weights and report
+def _somewhere_else() -> list[pb.PlateStep]:
+    """One SYNTHETIC step of 100 km for every class and band, far from every region."""
+    speeds = [(k, 20.0) for k in TectonicClass if k is not TectonicClass.OTF]
+    speeds += [(TectonicClass.OTF, v) for v in (20.0, 39.7, 50.0, 80.0)]
+    return [
+        _step((0.0, -50.0 + i), (1.0, -50.0 + i), kind=k, velocity=v, length=100.0, number=100 + i)
+        for i, (k, v) in enumerate(speeds)
+    ]
+
+
+def test_the_three_weightings_by_hand() -> None:
+    lengths = pbl.gather(
+        [
+            (_step((0, 0), (1, 0), kind=TectonicClass.CCB, length=60.0, velocity=40.0), 1.0),
+            (_step((0, 0), (1, 0), kind=TectonicClass.CTF, length=40.0, velocity=10.0), 1.0),
+            (_step((0, 0), (1, 0), kind=TectonicClass.OSR, length=90.0), 1.0),
+        ]
+    ).class_lengths()
+    mean = {(TectonicClass.CCB, 0): 20.0, (TectonicClass.CTF, 0): 20.0}
+    ccb, ctf = 259.4 / 12516, 198.5 / 19375  # Table 5; both counts share one threshold
+    want = {
+        "length": 60.0 / 100.0,
+        "event-rate": 60 * ccb / (60 * ccb + 40 * ctf),
+        "velocity-scaled-event-rate": 120 * ccb / (120 * ccb + 20 * ctf),
+    }
+    found = pbl.raw_weights(lengths, mean)
+    assert set(found) == set(want)
+    for rule, weighted in found.items():
+        law = pbl.law_from(rule, weighted)
+        assert {c.corner for c in law.components} == {8.46, 8.01}
+        share = next(c.weight for c in law.components if c.corner == 8.46)
+        assert share == pytest.approx(want[rule])
+
+
+def test_the_world_total_leaves_orogens_out_and_the_trace_moves_the_bands() -> None:
+    steps = [*_somewhere_else(), _step((0, 0), (1, 0), length=30.0, orogen=True)]
+    assert pbl.outside_orogens(steps).km[TectonicClass.CTF, 0] == 100.0
+    assert pbl.outside_orogens(steps).km[TectonicClass.OTF, 1] == 200.0  # 39.7 is over 39.5
+    trace = pbl.table5_trace(steps)
+    assert trace["CTF"]["km_file"] == 100.0
+    assert trace["OTF under 40 mm/a"]["km_file"] == 200.0  # and under 40
+
+
+def test_a_wrong_length_fails_its_check_and_a_shift_moves_the_answer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    corridor = [
+        _step((37.0, 37.2), (37.6, 37.6), length=70.0, kind=TectonicClass.CCB, number=3444),
+        _step((41.0, 38.2), (41.6, 38.5), length=60.0, number=9999),
+    ]
+    monkeypatch.setattr(pbl, "load_steps", lambda _: (*_somewhere_else(), *corridor, *_others()))
+    found = pbl.compute(REPO)["regions"]["turkiye-eaf"]
+    assert found["steps_missing_from_the_registry"] == [9999]
+    assert 3445 in found["steps_in_the_registry_but_outside"]
+    km = {row["what"]: row for row in found["checks"]}["km CCB"]
+    assert km["found"] == pytest.approx(70.0)
+    assert km["within"] is False
+    whole = found["clipped"]["km"]["CTF"]
+    assert found["shifted"]["E 0.5"]["km"]["CTF"] > whole + 1.0
+    assert found["shift_ranges"]["length: ccb_weight"]["within"] is False
+
+
+def _others() -> list[pb.PlateStep]:
+    """Something SYNTHETIC inside the other two regions, which the report also needs."""
+    return [
+        _step((84.0, 28.0), (84.4, 28.0), kind=TectonicClass.CCB, length=40.0),
+        _step((-120.0, 37.0), (-119.6, 37.0), kind=TectonicClass.CTF, length=40.0),
+    ]
+
+
 # --------------------------------------------------------------------------- the committed numbers
 @pytest.mark.parametrize("region_id", pbl.REGIONS)
 def test_the_registry_agrees_with_the_original_file(region_id: str) -> None:
@@ -214,9 +296,10 @@ def test_the_differences_that_were_found_are_still_the_ones_reported() -> None:
         k
         for k, v in trace.items()
         if abs(v["km_table"] - v["km_file"]) <= 0.55
+        and v["mm_a_table"] is not None
         and v["mm_a_table"] == pytest.approx(v["mm_a_file"], abs=0.0051)
     }
-    assert set(trace) - exact == {"OCB", "OTF from 69 mm/a"}
+    assert set(trace) - exact == {"OCB", "OSR", "OTF from 69 mm/a"}
 
 
 def test_the_evidence_holds_lengths_and_counts_and_no_rows_of_the_file() -> None:
@@ -231,6 +314,7 @@ def test_velocity_scaled_weights_are_equation_3_of_the_2004_paper() -> None:
     for name in ("CCB", "CTF", "CRB"):
         events = CLASS_EVENTS[TectonicClass(name)]
         length, velocity = pbl.TABLE5[name]
+        assert velocity is not None
         count = events.events * (events.threshold_nm / COMMON_THRESHOLD_NM) ** events.beta
         speed = found["mean_velocity_mm_a"][name]
         raw[name] = count * found["km"][name] * speed / (length * velocity)

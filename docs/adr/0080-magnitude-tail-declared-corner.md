@@ -320,8 +320,10 @@ All on 2026-12-24.
 
 The status stays *proposed*. No law, registry value, forecast or published number changed. No earthquake was read, fitted or scored.
 
-**In short.** The lengths and weights behind the rule are right and can now be repeated. The choice of weights matters little next to the corner
-values. The owner can decide now, on the terms under "What acceptance would mean". A seismologist's answer would change values, not the rule.
+**In short.** The lengths and weights behind the rule are right and can now be repeated. For Nepal the choice of weights changes nothing. For
+Türkiye it changes expected counts by about 1 % and the expected number of magnitude 7.8 or more by 11 to 13 %, less than the doubt about one
+corner value. For California it matters more. The owner can decide now, on the terms under "What acceptance would mean". A seismologist's answer
+could change values, but not the rule.
 
 ### Item 1: the plate-boundary file
 
@@ -329,18 +331,24 @@ values. The owner can decide now, on the terms under "What acceptance would mean
 sha256 `bb3f7222…9180`).
 
 - **It is not in git.** The author offers the file for download. Neither the site nor its
-  [readme](http://peterbird.name/oldFTP/PB2002/2001GC000252_readme.txt) states a licence, and the publisher's record links to its general terms only.
-  The mirror's open licence is the mirror's own statement. Nobody was asked. So a
-  loader (`rupture.adapters.sources.plate_boundaries`) puts the file in git-ignored `data/raw`, checks its sha256 and refuses anything else.
+  [readme](http://peterbird.name/oldFTP/PB2002/2001GC000252_readme.txt) states a licence, and the publisher's record links to its general terms
+  only. The mirror's open licence is the mirror's own statement. Nobody was asked. So a loader (`rupture.adapters.sources.plate_boundaries`) puts
+  the file in git-ignored `data/raw`, checks its sha256 and refuses anything else. **Its own download has not worked yet**: the server reset the
+  connection for the client it used, and the file came through `curl`. The loader then accepted it.
 - **The mirror was the same file.** Without its Windows line endings, the author's file has the mirror's git hash (`b48506d7…`). The mirror's
   "very minor updates" are not in this file.
-- **It is the model the 2004 paper used, as far as the paper lets one check.** Outside orogens, six of the eight
-  class lengths *and* mean velocities compared with its Table 5 agree to the last printed digit. Every class found in our regions is among the six.
-- **The date stays 2014-07-01.** The bytes are known to be unchanged since June 2014, not since 2003. An earlier date
-  would only open cutoffs from 2005 to 2014, because the corner paper is usable from 2005-01-01. A cutoff in 1998 (track T5) is refused either way.
+- **It agrees with the 2004 paper for every class found in our regions, but it is probably not exactly the version used there.** My mark, 0.1 % on
+  each class length outside orogens, **failed for four of eight classes**: oceanic convergent, and all three oceanic transform bands. Moving the
+  two breaks between those bands to 40 and 69 mm/a, *after seeing this*, repairs two. Then six lengths and mean velocities agree to the last
+  printed digit or within 1 km. Three do not: convergent −55 km, fastest transforms +100, and ridges −53 (added after a review). They nearly
+  cancel, as if a few steps had been classified again.
+- **The date stays 2014-07-01.** The bytes are known to be unchanged since June 2014, not since 2003. An earlier date would only open cutoffs from
+  2005 to 2014, because the corner paper is usable from 2005-01-01. A cutoff in 1998 (track T5) is refused either way.
 
-**The lengths repeat.** Expected values and tolerances were [committed](../../experiments/_drafts/plate-boundary-lengths-plan.md) before
-the code ran (`d4a7faa`). [Results](../evidence/plate_boundary_lengths.json), made by `rupture.pipelines.plate_boundary_lengths`:
+**The regional lengths repeat.** Expected values and tolerances were [committed](../../experiments/_drafts/plate-boundary-lengths-plan.md) and
+pushed with the code (`d4a7faa`) before it ran on the file; that order is my statement, git only fits it. Later changes to the code added the
+trace, a filter for speed and the date line, and moved no number. [Results](../evidence/plate_boundary_lengths.json), made by
+`rupture.pipelines.plate_boundary_lengths`:
 
 | | Recorded | Found | Tolerance |
 |---|---|---|---|
@@ -360,36 +368,39 @@ Diagonal shifts, which this ADR did not mention, widen the Türkiye ranges to 0.
 | Recorded | Found | Effect |
 |---|---|---|
 | California uses steps 2695–2706 | 2702 lies 0.01° outside the polygon | none; its length was never counted. Correct list: 2695–2701, 2703–2706 |
-| Oceanic transform bands break at 39.5 and 68.5 mm/a | 40 and 69: with these the lengths and velocities of the first two bands match Table 5 exactly | none here (California's step moves at 55.5). It matters to a region with a step at 39.5 to 39.9 or 68.5 to 68.9 |
-| — | OCB is 55 km (0.4 %) shorter than in Table 5, and the fastest transforms 100 km (1.6 %) longer | not explained. No region holds either. Ridges, which get no corner, are 53 km (0.1 %) shorter |
+| Oceanic transform bands break at 39.5 and 68.5 mm/a | 40 and 69: found after the run: with these the first two bands match Table 5 | none here (California's step moves at 55.5). It matters to a region with a step at 39.6 to 39.9 or 68.6 to 68.9 |
+| — | OCB is 55 km (0.4 %) shorter than in Table 5, and the fastest transforms 100 km (1.6 %) longer | not explained. No region holds either |
 
 ### Item 2: length or event rate
 
-**Not decided here.** There is a third candidate, and it is the better form of the second. The event-rate law declared above multiplies length by
-the class's
-mean number of events per km. The paper's own rule (its equation 3) also multiplies by the *plate velocity of the stretch over the class mean*. The
-declared alternative leaves that out, and names it only as a caveat.
+**Not decided here.** There is a third candidate. The event-rate law declared above multiplies length by the class's mean number of events per km.
+Equation 3 of the paper also multiplies by the *plate velocity of the stretch over the class mean*. The paper uses that product to assign
+earthquakes to steps, not to mix magnitude laws, so using it here is my adaptation. It calls proportionality to velocity "a reasonable
+assumption", supported for subduction and continental transforms; it names no evidence for continental convergence, the class that matters most
+here.
 
-| | Weights | Branching ratio | P(M ≥ 7.8), of unbounded |
-|---|---|---|---|
-| **Türkiye**, 2022 fit | | unbounded 1.0438 | |
-| length (primary) | CCB 0.486, CTF 0.407, CRB 0.106 | 0.888 | 0.71 |
-| event rate (declared) | 0.669, 0.277, 0.054 | 0.896 | 0.78 |
-| event rate × velocity (paper) | 0.690, 0.261, 0.049 | 0.896 | 0.79 |
-| **Nepal**, 2022 fit | CCB 1.000 under all three | 0.682 (unbounded 0.689) | 0.90 |
-| **California** | | no published fit | |
-| length (primary) | CTF 0.645, CCB 0.175, SUB 0.121, OTF 0.033, CRB 0.026 | | 0.68 |
-| event rate (declared) | 0.373, 0.205, **0.359**, 0.052, 0.011 | | 0.78 |
-| event rate × velocity (paper) | 0.502, 0.324, 0.126, 0.033, 0.016 | | 0.73 |
+*Changed since the plan:* the plan called this third weighting a sensitivity and "not proposed as a law". I propose it as an alternative after
+finding equation 3 and seeing the numbers.
+
+| | Weights | Branching ratio | P(M ≥ 7.8), of unbounded | P(M ≥ 8.5), of unbounded |
+|---|---|---|---|---|
+| **Türkiye**, 2022 fit | | unbounded 1.0438 | | |
+| length (primary) | CCB 0.486, CTF 0.407, CRB 0.106 | 0.888 | 0.71 | 0.16 |
+| event rate (declared) | 0.669, 0.277, 0.054 | 0.896 | 0.78 | 0.21 |
+| event rate × velocity (adapted) | 0.690, 0.261, 0.049 | 0.896 | 0.79 | 0.22 |
+| **Nepal**, 2022 fit | CCB 1.000 under all three | 0.682 (unbounded 0.689) | 0.90 | 0.32 |
+| **California** | | no published fit | | |
+| length (primary) | CTF 0.645, CCB 0.175, SUB 0.121, OTF 0.033, CRB 0.026 | | 0.68 | 0.18 |
+| event rate (declared) | 0.373, 0.205, **0.359**, 0.052, 0.011 | | 0.78 | 0.42 |
+| event rate × velocity (adapted) | 0.502, 0.324, 0.126, 0.033, 0.016 | | 0.73 | 0.23 |
 
 For California the three rules move the branching ratio by at most 0.3 % of itself up to α/β = 0.7, by 0.9 % at 0.8 and by 2.5 % at 0.9 (assumed
 values; b and Mc from the region file).
 
 **Expected events in the region**, all magnitudes of the model, published parameters, **SYNTHETIC histories**
-([numbers](../evidence/magnitude_tail_weights.json), [script](../evidence/magnitude_tail_weights.py), run on the code of
-[pull request 51](https://github.com/dizzy1900/rupture/pull/51) at `46976c1`). *Sequence* has an invented magnitude 7.8 half a day before the issue.
-These are not
-forecasts.
+([numbers](../evidence/magnitude_tail_weights.json), [script](../evidence/magnitude_tail_weights.py), run on the code of [pull request
+51](https://github.com/dizzy1900/rupture/pull/51) at `46976c1`). *Sequence* has an invented magnitude 7.8 half a day before the issue. These are
+not forecasts.
 
 | Fit of 2022 | Türkiye, quiet, 30 days | 365 days | Türkiye, sequence, 30 days | 365 days | Nepal, quiet, 30 days | 365 days |
 |---|---|---|---|---|---|---|
@@ -401,35 +412,40 @@ forecasts.
 
 With the Türkiye fits of 2024 to 2026 every law lowers the total by 1.7 to 5.1 %; the evidence file has all ten fits.
 
-**How much rests on this choice.** For the 2022 Türkiye fit, going from length to event rate × velocity raises the branching ratio by 0.008, the
-expected events by 0.7 % (30
-days) and 1.4 to 1.5 % (365), and the expected events of M ≥ 7.8 by 13 to 14 %. The CCB corner 0.5 lower takes 24 to 26 % off that last number for
-Türkiye and 38 % for Nepal. One
-standard error of β moves the branching ratio between 0.801 and 0.998. So the weights are the smallest of the three doubts.
+**How much rests on this choice.**
+
+- *Nepal:* nothing. The corner decides: 0.5 lower takes 38 % off the expected events of M ≥ 7.8.
+- *Türkiye, 2022 fit:* from length to event rate × velocity, the branching ratio rises by 0.008, all expected events by 0.7 % (30 days) and 1.4 %
+  (365), and those of M ≥ 7.8 by 13 %. The CCB corner 0.5 lower takes 24 to 26 % off the last. One standard error of β moves the branching ratio
+  between 0.801 and 0.998.
+- *California:* more than that corner. P(M ≥ 7.8) goes from 0.68 to 0.73 (or 0.78 under the declared event rate), against 0.62 with the CCB corner
+  0.5 lower.
+- *Above M 8.5* the weights matter much more: the declared event rate multiplies California's probability by 2.4, and rate × velocity raises
+  Türkiye's by about 40 %.
 
 | For length | For an event rate |
 |---|---|
-| Fixed first, in `37c76c4`, before the other numbers were known | A mixture of magnitude laws is a mixture over *events*. Length is right only if every class has the same rate per km, and Table 5 says rates differ up to seven times |
-| Changing to a rate raises P(M ≥ 7.8) in Türkiye, the direction hindsight would push | The rule was printed in 2004, by the authors of the corners |
-| The published rates leave out orogens. All of Nepal, 97 % of California and 27 % of Türkiye lie in one, where the paper trusts neither its rates nor its velocities | Length also ignores orogens; it only hides the assumption |
+| Fixed first, in `37c76c4`, before the other numbers were known. A change made after seeing which way it moves the result cannot be told from hindsight | A mixture of magnitude laws is a mixture over *events*. Length is right only if every class has the same rate per km, and Table 5 says rates differ up to seven times |
+| The published rates leave out orogens. All of Nepal, 97 % of California and 27 % of Türkiye lie in one, where the paper gives no rates and calls its plate model inaccurate | Length does not escape this: it assumes equal rates there without saying so |
+| The velocity factor is untested for continental convergence | The rates and the velocity factor were printed in 2004, by the authors of the corners |
 | Simple, and needs no second table | |
 
-**Recommendation: keep length as the primary law, and add event rate × velocity to the declared alternatives.** The two give the same numbers in
-Nepal and close ones in Türkiye, so there is little to gain by reopening a choice that was fixed first, with both mainshocks known to whoever
-reopens it. If a seismologist says the weights
-must be event shares, take the version with velocity and not the one declared above, which gives California 36 % subduction
-where the paper's rule gives 13 %.
+**Recommendation: keep length as the primary law, and add event rate × velocity to the declared alternatives.** The physical argument favours
+event shares. But the rates it needs are unknown inside orogens, which hold all of Nepal's boundary and nearly all of California's, and the change
+is nil for Nepal and small for Türkiye. The case for length is weaker for Türkiye, where 73 % lies outside orogens, and for California, where the
+choice moves more; no published California fit waits for it. If a seismologist says the weights must be event shares, take the version with
+velocity: the one declared above gives California 36 % subduction, against 13 % with velocity and 12 % by length.
 
-None of this rests on how either weighting would have forecast any earthquake. That was not calculated, and must not be before the choice.
+No score or forecast of any earthquake was calculated for this. The known outcome enters in one place: both mainshocks were 7.8, so whoever
+changes the weights now knows which direction would look better. That is a reason to distrust a change, and says nothing about which weighting is
+right.
 
 **The question for a seismologist:**
 
 > In the East Anatolian corridor, what share of earthquakes above about magnitude 5.7 belongs to a population whose corner is 8.46? PB2002 labels
-> seven of the
-> twelve Anatolia-Arabia steps "continental convergent", though the fault is mostly strike-slip. That label gives the 8.46 corner 49 % of the law by
-> length and
-> 69 % by rate × velocity. And is 8.46 itself right for the Himalaya and for Anatolia, when the paper says it would be about 0.5 lower without Assam
-> 1950?
+> seven of the twelve Anatolia-Arabia steps "continental convergent", though the fault is mostly strike-slip. That label gives the 8.46 corner 49
+> % of the law by length and 69 % by rate × velocity. And is 8.46 itself right for the Himalaya and for Anatolia, when the paper says it would be
+> about 0.5 lower without Assam 1950?
 
 It covers the weights and the corner together, because the label decides both.
 
@@ -439,37 +455,36 @@ Item 3 is built in pull request 51 (ADR-0100, proposed, open), which was read an
 
 | Item | To accept the decision | Before a first real forecast with it |
 |---|---|---|
-| 1. Step file and clipping code | **done**, except that the file cannot be vendored; a loader and committed lengths replace that | — |
+| 1. Step file and clipping code | **done as far as the terms allow**: the file cannot be vendored, so a loader and committed lengths stand in. The owner may ask the author for permission | — |
 | 2. Weights | **the owner's choice**; recommendation above | — |
-| 3. Adapter change | no | **yes**: pull requests 50 and 51 merged. They cover the calculated counts, the analytic distribution and the branching ratio. The package's own simulator is not needed: new forecasts are calculated (ADR-0096), and that path refuses a taper |
+| 3. Adapter change | no | **yes**: pull requests 50 and 51 merged, **and** a way to score it. The comparison runner refuses a taper, because no registration can declare one yet, while this ADR wants every scored forecast scored under `none` too. The two pull requests cover the calculated counts, the analytic distribution and the branching ratio. The package's own simulator is not needed: new forecasts are calculated (ADR-0096), and that path refuses a taper |
 | 4. Pre-registration of tail, cut alignment and training start | no | **yes, before a forecast that will be scored**. It must name the weights |
 | 5. Where the declaration is stored | no | **yes**; proposal below |
 
 Items 3 to 5 say how the law is used. None could show that the law is wrong, so holding the decision for them gains nothing. Accepting it would
-still change no
-forecast: nothing sets the option.
+still change no forecast: nothing sets the option.
 
 **Item 5, proposed answer: neither a sidecar nor a new contract version. Store the declaration inside the forecast's own zarr store**, as one JSON
-attribute beside the
-calculation record that pull request 50 puts there.
+attribute beside the calculation record that pull request 50 puts there.
 
-- *Why:* a sidecar can be separated from its grid or left over from another one. `forecast-grid.v0` is a promise to outside readers, none
-  of whom has asked for this, and readers ignore an extra attribute.
+- *Why:* a sidecar can be separated from its grid or left over from another one. `forecast-grid.v0` is a promise to outside readers, none of whom
+  has asked for this, and readers ignore an extra attribute.
 - *What:* the whole `TailDeclaration` (every law, class weights, dropped share, dated sources, cutoff) and its `sensitivity` rows.
-- *Still to build:* pull request 51 stores the law used and its hash. It does not store the alternatives, sources or sensitivity rows that this ADR
-  says
-  must go with every forecast. That is a small change after it is merged.
+- *Still to build:* pull request 51 stores the law used and its hash. It does not store the alternatives, sources or sensitivity rows that this
+  ADR says must go with every forecast. That is a small change after it is merged.
+- *Not covered:* the prospective ledger (ADR-0081, not operating) seals its own bytes and would drop an attribute of the store. If it is ever used
+  with this law, the declaration has to go into the sealed record itself. Loading a grid does not return the attribute either; it needs its own
+  reader, as the calculation record has.
 - *When to revisit:* a new contract version once somebody outside this repository needs to read it.
 
 ### What acceptance would mean
 
 1. The form (a taper), the source of the corners and the rule are fixed. Length is the primary weight unless the owner names another.
 2. The law with the CCB corner 0.5 lower and the other alternatives stay mandatory beside every forecast; event rate × velocity joins them.
-3. The two corrections above go into the registry, in a change of their own.
+3. The two corrections above (step 2702, the band breaks) go into the registry, in a change of their own.
 4. No forecast uses the law until the last column of the table is met.
 
 It would **not** say that 8.46 is right, or that the taper forecasts better than the unbounded law. The second is untested.
 
 **One omission in this ADR's history.** Commit `14ce739` changed California's *primary* law on the day it was first written: the oceanic transform
-step had been dropped (3.3 % of
-the length) and now takes its own corner. Nothing had been scored. This ADR did not say so.
+step had been dropped (3.3 % of the length) and now takes its own corner. Nothing had been scored. This ADR did not say so.

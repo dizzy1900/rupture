@@ -86,7 +86,8 @@ SHIFT_TOLERANCE = {"ccb_weight": 0.006, "branching_ratio": 0.0006, "p78_of_unbou
 TABLE5_TOLERANCE = 0.001
 
 # Bird & Kagan (2004), Table 5: length (km) and mean velocity (mm/a) outside orogens.
-TABLE5: dict[str, tuple[float, float]] = {
+# Ridges have two velocities there, one for each kind of faulting, so none is compared.
+TABLE5: dict[str, tuple[float, float | None]] = {
     "CRB": (18126, 18.95),
     "CTF": (19375, 21.54),
     "CCB": (12516, 18.16),
@@ -95,6 +96,7 @@ TABLE5: dict[str, tuple[float, float]] = {
     "OTF from 69 mm/a": (6331, 97.11),
     "OCB": (13236, 19.22),
     "SUB": (38990, 61.48),
+    "OSR": (61807, None),
 }
 
 Key = tuple[TectonicClass, int]  # class, and the velocity band of an oceanic transform (else 0)
@@ -138,11 +140,18 @@ def _far(step: PlateStep, polygon: Polygon) -> bool:
     return not (west - lon <= x <= east + lon and south - lat <= y <= north + lat)
 
 
+def _in_frame(arc: FloatArray, polygon: Polygon) -> FloatArray:
+    """The arc with its longitudes moved by whole turns to where the polygon is."""
+    west, _, east, _ = polygon.bounds
+    turns = round(((west + east) / 2.0 - float(arc[:, 0].mean())) / 360.0)
+    return np.asarray(arc + np.array([360.0 * turns, 0.0]), dtype=np.float64)
+
+
 def fraction_inside(step: PlateStep, polygon: Polygon) -> float:
     """Share of the step's arc that lies in ``polygon``."""
     if _far(step, polygon):
         return 0.0
-    arc = great_circle(step.start, step.end)
+    arc = _in_frame(great_circle(step.start, step.end), polygon)
     line = LineString(arc)
     if not line.intersects(polygon):
         return 0.0
@@ -154,7 +163,9 @@ def fraction_inside(step: PlateStep, polygon: Polygon) -> float:
 
 
 def midpoint_inside(step: PlateStep, polygon: Polygon) -> bool:
-    return bool(polygon.contains(Point(great_circle(step.start, step.end, 2)[1])))
+    return bool(
+        polygon.contains(Point(_in_frame(great_circle(step.start, step.end, 2), polygon)[1]))
+    )
 
 
 # --------------------------------------------------------------------------- lengths and laws
@@ -214,17 +225,18 @@ def outside_orogens(steps: Iterable[PlateStep]) -> Clipped:
     return gather((s, 1.0) for s in steps if not s.in_orogen)
 
 
-def table5_trace(steps: Iterable[PlateStep]) -> dict[str, dict[str, float]]:
+def table5_trace(steps: Iterable[PlateStep]) -> dict[str, dict[str, float | None]]:
     """Lengths and mean velocities with the oceanic transform bands cut at 40 and 69 mm/a.
 
     Written after the first run, to trace a difference: with the registry's breaks (39.5 and 68.5)
     the three oceanic transform lengths missed the table, and with these two of them meet it.
+    Ridges were added after a review.
     """
     names = [n for n in TABLE5 if n.startswith("OTF")]
     km: dict[str, float] = defaultdict(float)
     moving: dict[str, float] = defaultdict(float)
     for s in steps:
-        if s.in_orogen or s.tectonic_class is TectonicClass.OSR:
+        if s.in_orogen:
             continue
         name = s.tectonic_class.value
         if s.tectonic_class is TectonicClass.OTF:
@@ -236,7 +248,7 @@ def table5_trace(steps: Iterable[PlateStep]) -> dict[str, dict[str, float]]:
             "km_table": length,
             "km_file": round(km[n], 1),
             "mm_a_table": velocity,
-            "mm_a_file": round(moving[n] / km[n], 2),
+            "mm_a_file": round(moving[n] / km[n], 2) if km[n] else None,
         }
         for n, (length, velocity) in TABLE5.items()
     }
@@ -249,7 +261,8 @@ def raw_weights(
 
     ``event-rate`` is ADR-0080's alternative: length times the class's events per km.
     ``velocity-scaled-event-rate`` is not declared there. It multiplies that by the stretch's
-    velocity over the class's mean outside orogens: equation 3 of Bird & Kagan (2004).
+    velocity over the class's mean outside orogens, adapted from equation 3 of Bird & Kagan (2004),
+    who use that product to assign earthquakes to steps and not to mix magnitude laws.
     """
     assigned = [x for x in lengths if corner_of(x) is not None]
     out: dict[str, list[tuple[ClassLength, float]]] = {
@@ -335,6 +348,7 @@ def _summary(region_id: str, found: Clipped, class_velocity: Mapping[Key, float]
             "weights": {_of_length(x): round(w / total, 4) for x, w in weighted},
             "branching_ratio": None if ratio is None else round(ratio, 5),
             "p78_of_unbounded": round(share_of_unbounded(law, 7.8, m_lower), 4),
+            "p85_of_unbounded": round(share_of_unbounded(law, 8.5, m_lower), 4),
         }
     return {
         "km": {_name(k): round(v, 2) for k, v in sorted(found.km.items(), key=lambda i: -i[1])},
