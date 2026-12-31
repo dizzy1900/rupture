@@ -152,6 +152,9 @@ def test_what_changed_after_the_registration_is_refused(
         ({}, {"magnitude_min": 3.0}, "magnitude_min"),
         ({}, {"region_id": "california"}, "region_id"),
         ({}, {"scoring_rule": "A less B"}, "does not name the sha256"),
+        ({}, {"horizon": "1d"}, "horizon"),
+        ({}, {"primary_metric": "information_gain_per_event"}, "primary_metric"),
+        ({}, {"as_of": "1985-01-01T00:00:00Z"}, "as_of"),
     ],
 )
 def test_a_registration_of_something_else_is_refused(
@@ -210,6 +213,44 @@ def test_plain_etas_against_itself_is_nought() -> None:
         assert run.over_e0(t, t, run.Adaptation((1.3, 0.8, 1.2), 0.9, 0.1)) - b == pytest.approx(
             float(got.gain[0]), abs=1e-9
         )
+
+
+def test_a_result_that_git_has_seen_is_not_made_again(repository: Path) -> None:
+    _register(repository)
+    result = repository / "experiments" / NAME / "result.json"
+    result.write_text("{}")
+    _register(repository)
+    result.unlink()
+    _refused(repository, "overwritten")
+
+
+def test_what_the_base_is_fitted_on_does_not_see_the_scored_years() -> None:
+    """The law, the levels and the targets, with the made-up rows after the split altered."""
+    rng = np.random.default_rng(7)
+    days = np.sort(rng.random(4000) * 9800.0)
+    bins = np.minimum(rng.geometric(0.2, 4000) - 1, 40)
+    split = 6940.0  # 1990-01-01 in days from 1971-01-01
+
+    def fitted(keep: Any, more: int) -> Any:
+        b = np.where(days >= split, bins + more, bins)[keep]
+        rows = RecordedRows(
+            dataset="SYNTHETIC-calendar", origin=None, days=days[keep],
+            longitudes=np.full(b.size, -120.0), latitudes=np.full(b.size, 36.0),
+            magnitudes=2.5 + 0.1 * b, bin_index=b,
+        )  # fmt: skip
+        # A calendar is given to made-up rows here, so that the split by date can be seen to work.
+        object.__setattr__(rows, "origin", datetime(1971, 1, 1, tzinfo=UTC))
+        object.__setattr__(rows, "dataset", run.DATASET)
+        return run.rows_to_fit(rows)
+
+    whole = fitted(slice(None), 0)
+    assert whole.law.fitted_before == run.FIT_END
+    for other in (fitted(days < split, 0), fitted(slice(None), 9)):
+        assert np.array_equal(whole.law.probabilities(), other.law.probabilities())
+        assert np.array_equal(whole.catalogue.days, other.catalogue.days)
+        assert np.array_equal(whole.catalogue.level, other.catalogue.level)
+        assert np.array_equal(whole.steps.edges, other.steps.edges)
+        assert np.array_equal(whole.steps.level, other.steps.level)
 
 
 def test_a_row_at_the_read_end_is_refused() -> None:

@@ -19,6 +19,7 @@ import numpy.typing as npt
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
+from rupture.pipelines.sequence_check import code
 from rupture.pipelines.sequence_worlds import WORLDS, Drawn, Planted, box, draw
 from rupture.scoring.recorded_event.geometry import haversine_km
 from rupture.scoring.recorded_event.model import IntensityModel, recorded_event_etas_i
@@ -241,9 +242,30 @@ def no_look_ahead(looks: int = LOOKS) -> dict[str, Any]:
     }
 
 
+def targets_do_not_see_themselves(catalogues: int = 10) -> dict[str, Any]:
+    """K3's gap: ``m`` and ``R`` at the last target do not move with that row's own magnitude."""
+    moved = tried = 0
+    for index in range(catalogues):
+        drawn = small(index)
+        made = followed(drawn, drawn.end)
+        for t in made.tracks:
+            row = int(t.target_row[-1]) if t.target_row.size else -1
+            if row < 0 or row == t.sequence.row:
+                continue
+            bins = drawn.bins.copy()
+            bins[row] = bins[row] + 7
+            other = followed(replace(drawn, bins=bins, planted_rows=()), drawn.end)
+            again = next(o for o in other.tracks if o.sequence.row == t.sequence.row)
+            k = int(np.flatnonzero(again.target_row == row)[0])
+            here, there = honest(DECLARED)(t)[0][-1], honest(DECLARED)(again)[0][k]
+            tried += 1
+            moved += bool(here != there or t.rate[-1] != again.rate[k])
+    return {"targets": tried, "moved": moved, "passed": moved == 0 and tried > 0}
+
+
 def nesting_and_owners(catalogues: int = 10) -> tuple[dict[str, Any], dict[str, Any]]:
     """K1: B is A at ``c = 1, psi = 0``. K5: one owner to a target; no overlap."""
-    largest, twice, worst, pairs = 0.0, 0, 0.0, 0
+    nought, twice, overlap, pairs = [0.0], 0, [0.0], 0
     for index in range(catalogues):
         drawn = small(index)
         rows, steps = drawn.seen()
@@ -253,7 +275,7 @@ def nesting_and_owners(catalogues: int = 10) -> tuple[dict[str, Any], dict[str, 
         for t in made.tracks:
             for h in (None, highest, 0.0):
                 got = apply(t, Adaptation((1.3, 0.8, 1.2), 1.0, 0.0, h))
-                largest = max(largest, *(abs(float(v[0])) for v in (got.gain, got.in_time)))
+                nought += [abs(float(v[0])) for v in (got.gain, got.in_time)]
         owned = np.concatenate([t.target_row for t in made.tracks])
         twice += owned.size - np.unique(owned).size
         zones = [z for held in made.zones.values() for z in held if len(z.corners) >= 3]
@@ -263,14 +285,14 @@ def nesting_and_owners(catalogues: int = 10) -> tuple[dict[str, Any], dict[str, 
             ]
             area = sum(p.area for p in open_now)
             pairs += len(open_now) > 1
-            worst = max(worst, abs(area / unary_union(open_now).area - 1.0))
+            overlap.append(abs(area / unary_union(open_now).area - 1.0))
     return (
-        {"largest": largest, "passed": largest == 0.0},
+        {"largest": float(np.max(nought)), "passed": bool(np.all(np.asarray(nought) == 0.0))},
         {
             "targets_owned_twice": twice,
-            "largest_overlap": worst,
+            "largest_overlap": float(np.max(overlap)),
             "times_with_two_zones": pairs,
-            "passed": twice == 0 and worst < 1e-6 and pairs > 0,
+            "passed": bool(twice == 0 and np.all(np.asarray(overlap) < 1e-6) and pairs > 0),
         },
     )
 
@@ -441,8 +463,10 @@ def wrong_versions(catalogues: int = CATALOGUES, instants: int = INSTANTS) -> di
 def all_marks() -> dict[str, Any]:
     nested, owners = nesting_and_owners()
     return {
+        "code": code(),
         "K1": nested,
         "K3": no_look_ahead(),
+        "K3_a_target_and_itself": targets_do_not_see_themselves(),
         "K4": wrong_versions(),
         "K5": owners,
     }

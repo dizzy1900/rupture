@@ -42,8 +42,9 @@ reference_baseline: >
 as_of: "<<OWNER: the snapshot date>>"
 data_vintage: >
   ComCat_25 at the pinned EarthquakeNPP commit (ADR-0075), read only through load_before_cut, which stops at 1998-01-01. The rows
-  predate any registration, so the registration is weak (ADR-0056 decision 6). The completeness curve was fitted on 1981-1990 and
-  checked on 1990-1998 before this file.
+  predate any registration, so the registration is weak (ADR-0056 decision 6). The completeness curve that would run is the
+  published constant of 2006 (M - 4.5 - 0.75 log10 days), as in ADR-0097: later sequences than the fitted span may have shaped it.
+  "<<OWNER: that curve, or the one fitted on 1981-1990 (completeness_curve_comcat25.json), which lies 0.9 higher at one day>>"
 statistical_power:
   alpha: 0.025
   target_power: 0.8

@@ -26,6 +26,7 @@ import sys
 import time
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +36,7 @@ import numpy.typing as npt
 from rupture.adapters.catalogs.earthquakenpp import DATASETS, LOCAL_DIR
 from rupture.domain import HELMSTETTER_2006
 from rupture.domain.common import sha256_hex
+from rupture.domain.preregistration import PrimaryMetric
 from rupture.domain.recorded_events import WORKFLOW_READ_END, BinnedMagnitudeLaw, CompletenessCurve
 from rupture.pipelines.calculated_comparison import ComparisonRefusedError, git
 from rupture.pipelines.first_fit_order import ORDER, RUN_AT_LEAST, next_start
@@ -131,6 +133,7 @@ def settings_of(limit: str) -> dict[str, Any]:
         "not_beside_it": ["C1", "C3"],
         "starts": {m: list(ORDER[m]) for m in FITTED},
         "curve": [HELMSTETTER_2006.offset, HELMSTETTER_2006.decay],
+        "curve_is": "a published constant of 2006, not fitted on the fitted span (ADR-0106)",
         "maximum_magnitude": M_TOP,
         "rule": json.loads(json.dumps(asdict(SequenceRule()))),
         "scales": list(SCALES),
@@ -188,11 +191,19 @@ def check_ready(root: Path, experiment: str) -> Ready:
         ("region_id", record.region_id, region.id),
         ("magnitude_min", record.magnitude_min, region.target_min_magnitude),
         ("magnitude_max", record.magnitude_max, M_TOP),
+        ("horizon", record.horizon, timedelta(days=SequenceRule().days)),
+        ("primary_metric", record.primary_metric, PrimaryMetric.NO_SKILL_CLAIM),
+        ("alarm_run", record.alarm_run, None),
+        ("rate_run", record.rate_run, None),
+        ("recipe_run", record.recipe_run, None),
     ):
         if given != wanted:
             problems.append(f"{name}: registered {given!r}, would run {wanted!r}")
-    if (folder / RESULT_FILENAME).exists():
-        problems.append("it already has a result, which is never overwritten")
+    if record.as_of < WORKFLOW_READ_END:
+        problems.append(f"as_of {record.as_of} is before the last row that would be scored")
+    result = folder / RESULT_FILENAME
+    if result.exists() or git(root, "log", "--all", "--format=%H", "--", _git_path(root, result)):
+        problems.append("it already has a result, here or in git, which is never overwritten")
     if changed := git(root, "status", "--porcelain", "--", *COMMITTED):
         problems.append(f"uncommitted code:\n{changed}")
     if not _runs_from(root):
@@ -208,9 +219,10 @@ def _git_path(root: Path, path: Path) -> str:
 
 
 # ------------------------------------------------------------------ the rows
-def load_rows(benchmark: Path) -> RecordedRows:
-    """Every row before 1998-01-01, in days from 1971-01-01."""
-    catalog = load_before_cut(DATASET, before=WORKFLOW_READ_END, local_root=benchmark)
+def load_rows(ready: Ready, benchmark: Path) -> RecordedRows:
+    """Every row before 1998-01-01, in days from 1971-01-01, for a run that may start."""
+    end = min(datetime.fromisoformat(ready.settings["scored_on"][1]), WORKFLOW_READ_END)
+    catalog = load_before_cut(DATASET, before=end, local_root=benchmark)
     return to_rows(catalog, benchmark_region(DATASET), DATASET, DATASETS[DATASET].auxiliary_start)
 
 
@@ -259,6 +271,11 @@ def measure(
     the rows.
     """
     since, split, end = days
+    if rows.origin is not None and (
+        law.fitted_before is None or rows.day_of(law.fitted_before) > split
+    ):
+        msg = "the magnitude law was not fitted on rows before the split alone"
+        raise ValueError(msg)
     e0, e1 = models
     curve = CompletenessCurve(coefficients=HELMSTETTER_2006, sigma=0.0)
     given = scoring_inputs(
@@ -325,7 +342,7 @@ def run(root: Path, experiment: str, benchmark: Path, budget_seconds: float | No
     folder = root / WORK / experiment
     folder.mkdir(parents=True, exist_ok=True)
     stages = Stages(folder, binding, CEILING_HOURS)
-    rows = load_rows(benchmark)
+    rows = load_rows(ready, benchmark)
     scored = rows_to_fit(rows)
     fits = fit_models(scored, stages, Limits(Budget(budget_seconds, time.monotonic())))
     told = {m: describe_fit(m, f, scored) for m, f in fits.items()}
@@ -337,12 +354,15 @@ def run(root: Path, experiment: str, benchmark: Path, budget_seconds: float | No
         "ancestry": str(registration.ancestry),
         "code_commit": git(root, "rev-parse", "HEAD"),
         "settings": ready.settings,
+        "registered_scoring_rule": registration.record.scoring_rule,
+        "registered_baseline": registration.record.reference_baseline,
         "models": told,
         "measurement": None,
         "stopped": None,
         "note": (
             "Rupture research output, not an operational alert. A description, not a verdict: no "
-            "rule supports calling either model better (ADR-0102)."
+            "rule supports calling either model better (ADR-0102). Where the registration's words "
+            "and the settings differ, the settings are what ran."
         ),
     }
     unsettled = [m for m in FITTED if told[m]["state"] != SETTLED]

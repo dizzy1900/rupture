@@ -119,6 +119,11 @@ def test_no_number_before_an_instant_moves_when_the_rows_after_it_do() -> None:
     assert made["numbers_compared"] > 1000
 
 
+def test_a_target_does_not_move_its_own_rate() -> None:
+    made = marks.targets_do_not_see_themselves(2)
+    assert made["passed"], made
+
+
 def test_a_version_that_looks_ahead_is_caught_in_rates_and_in_expected_counts() -> None:
     made = marks.wrong_versions(2, 3)
     for name in ("a day late", "opens early", "largest first"):
