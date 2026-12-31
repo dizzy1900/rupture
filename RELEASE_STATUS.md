@@ -1004,6 +1004,9 @@ a likelihood, and nothing in the forecasting pipeline calls it.
   starts did not see, the declared starts of E0, E1 and E2 missed the best known score on none. **With places rounded to 0.01°, on more clustered catalogues, two starts of E2 agreed up to 39 nats too low**, so E2 runs all five.
   The 24 have 600 to 1,000 targets and E2's own form; the real rows hold 23,170 and follow no such form. The score has no upper limit as the kernel's `d` goes to 0 where epicentres coincide, so `d` gets a floor of 0.1 km² and
   E2's `σ` one of 2 km. Three of the four marks on the floors passed. **B3 failed**: without floors `σ` collapsed on 8 of 8 catalogues, but `d` on only 4.
+- **The gates of the T5 forecaster cannot be passed as written** (ADR-0101, proposed, 2026-12-31; SYNTHETIC numbers and published values, no row read). Gate S2(a) stops the chain whatever the
+  gain is, and so, nearly always, does the rule of no tolerance over 18 consistency comparisons (0.8 % pass, under an assumed 1 % of days on which two models disagree). Without those two, a gain has to be 0.042 nats an
+  event to pass half the time at a standard error of 0.013; the published exponents allow 0.014 to 0.022. No threshold was changed, and nobody has decided what to do about it.
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
 - The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit

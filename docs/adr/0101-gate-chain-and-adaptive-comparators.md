@@ -23,7 +23,7 @@ With a true gain of zero the three reads alone passed in 2 of 400,000 draws at t
 
 **All five marks passed**, among them: § 8.3's own table comes out again within 0.01 (M1), and § 3.1's nine ceilings (M2).
 
-**What § 8.3's table leaves out.** It has three gates. S2(a), Part C's rule that the oracle gains at least 0.02, A2, and condition (2) are not in it. Part C alone passes a true gain of 0.02 only 53 % of the time, because the threshold is the gain itself.
+**What § 8.3's table leaves out.** It has three gates, and says itself that the ceiling gate, Part A, the oracle test and the consistency tests are missing. This run adds all of them but Part A's A1 and A3. Part C alone passes a true gain of 0.02 only 53 % of the time, because the threshold is the gain itself.
 
 **The simulated sequences agree with the normal arithmetic.** For the three published rows, 2,000 worlds each, the three reads alone need 0.054 to 0.056 at a validation standard error of 0.013. This is more than the table's 0.041, because the widest of six intervals is used.
 With no noise but the mechanism's own (median standard error 0.002 to 0.003), three reads and Part C need 0.019 to 0.020. So even a forecaster with nothing to estimate would be at the ceiling.

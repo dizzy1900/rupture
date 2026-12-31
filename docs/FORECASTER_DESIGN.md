@@ -1071,6 +1071,11 @@ is near 0.05, and then about half the time. A null bounds the gain below the 0.0
 if `s < 0.078` on ComCat_25 [arith: 0.02 √58.7 / 1.96]. At `s = 0.10` a null says "below 0.026",
 which does not exclude a relevant effect.
 
+**Simulated 2026-12-31 on SYNTHETIC numbers and published exponents, no row read** ([ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md), proposed).
+**The chain cannot succeed as written.** S2(a) stops it whatever the gain is (chance about 10⁻⁹, at true parameters). § 12's condition (2) alone lets through 0.8 % of
+equally good models if two models disagree on 1 % of days (assumed; 0.1 to 64 % over the assumptions tried). With both set aside, the gain that passes half the time is 0.023, 0.042 and 0.083
+for the three rows above, against ceilings of 0.014 to 0.022 (§ 3.1). This is not the measurement that the next paragraph asks of S2: that needs real per-window series. No threshold was changed.
+
 **What S2 replaces this with.** The table is a normal approximation with an assumed `s`, because the
 per-window series do not exist before S2. Stage S2 measures the per-window series of the comparator
 contrasts on D-score and reruns the chain by simulation, with **whole sequences as the resampling
