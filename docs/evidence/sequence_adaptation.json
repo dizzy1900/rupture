@@ -1,0 +1,3334 @@
+{
+ "synthetic": true,
+ "code": "17bc0b8b1b18a31e24d8984ba771d8ce214ff393973de320cec42b7bec7e6613",
+ "marks": {
+  "K1": {
+   "ratio": 0.9982012969505824,
+   "z": -1.211841540347961,
+   "passed": true
+  },
+  "K2": {
+   "mean": 0.9845240635301427,
+   "z": -1.0489566665457355,
+   "passed": true
+  },
+  "K3": {
+   "largest": 0.0,
+   "passed": true
+  },
+  "K4": {
+   "largest": 6.872093746101982e-05,
+   "gains": [
+    -0.1747,
+    0.9312,
+    2.6325,
+    0.1103,
+    0.0349,
+    -0.5683,
+    0.3598,
+    -0.9367,
+    0.1957,
+    1.9076,
+    -1.0195,
+    1.9065,
+    -0.6146,
+    -1.9315,
+    -2.3212,
+    -0.9401,
+    3.0835,
+    -0.5443,
+    -1.0935,
+    -1.3783
+   ],
+   "passed": true
+  }
+ },
+ "worlds": {
+  "R41": {
+   "P": {
+    "programmes": 400,
+    "seconds": 14.0,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 1,
+      "0.01": 10,
+      "0.03": 134,
+      "0.1": 251,
+      "0.3": 4,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 0,
+      "0.01": 1,
+      "0.03": 92,
+      "0.1": 307,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     1.0,
+     1.0119999647140503,
+     1.0199999809265137
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 344,
+       "L2": 278,
+       "SEQ-BET": 18
+      },
+      "mean_gain_per_sequence": 0.27346951228000893,
+      "its_standard_error": 0.010464159211666994,
+      "mean_gain_per_event": 0.009447454768165572,
+      "median_total": 9.663389755412936,
+      "total_quantiles": [
+       -0.743,
+       2.311,
+       9.663,
+       22.861,
+       32.453
+      ],
+      "mean_targets": 1215.7475,
+      "median_share_of_largest": 0.09581892192240939
+     },
+     "V24": {
+      "claims": {
+       "L1": 224,
+       "L2": 103,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.20245505457588175,
+      "its_standard_error": 0.010908470028442465,
+      "mean_gain_per_event": 0.007664276400809442,
+      "median_total": 4.387512049637735,
+      "total_quantiles": [
+       -2.396,
+       -0.56,
+       4.388,
+       10.619,
+       18.552
+      ],
+      "mean_targets": 633.97,
+      "median_share_of_largest": 0.1275746714456392
+     },
+     "X35": {
+      "claims": {
+       "L1": 273,
+       "L2": 179,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.2004974110470669,
+      "its_standard_error": 0.008499686584376907,
+      "mean_gain_per_event": 0.007512904200961237,
+      "median_total": 6.238555314019322,
+      "total_quantiles": [
+       -2.11,
+       0.709,
+       6.239,
+       14.51,
+       21.688
+      ],
+      "mean_targets": 934.0475,
+      "median_share_of_largest": 0.10153383664568671
+     },
+     "VX59": {
+      "claims": {
+       "L1": 357,
+       "L2": 297,
+       "SEQ-BET": 17
+      },
+      "mean_gain_per_sequence": 0.20129374061811023,
+      "its_standard_error": 0.006370439939993285,
+      "mean_gain_per_event": 0.007574105962764129,
+      "median_total": 11.00130855012685,
+      "total_quantiles": [
+       -0.457,
+       3.218,
+       11.001,
+       21.221,
+       27.573
+      ],
+      "mean_targets": 1568.0175,
+      "median_share_of_largest": 0.06983461636639662
+     }
+    }
+   }
+  },
+  "R44": {
+   "P": {
+    "programmes": 400,
+    "seconds": 11.7,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 1,
+      "0.01": 3,
+      "0.03": 57,
+      "0.1": 312,
+      "0.3": 27,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 0,
+      "0.01": 1,
+      "0.03": 17,
+      "0.1": 374,
+      "0.3": 8,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     1.0,
+     1.0240000486373901,
+     1.0269999504089355
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 356,
+       "L2": 294,
+       "SEQ-BET": 33
+      },
+      "mean_gain_per_sequence": 0.33195591965583693,
+      "its_standard_error": 0.012450089743302337,
+      "mean_gain_per_event": 0.013717861588571998,
+      "median_total": 12.316413584630936,
+      "total_quantiles": [
+       0.045,
+       3.529,
+       12.316,
+       24.425,
+       35.908
+      ],
+      "mean_targets": 1016.35,
+      "median_share_of_largest": 0.09059690249078262
+     },
+     "V24": {
+      "claims": {
+       "L1": 252,
+       "L2": 131,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.2715595832220627,
+      "its_standard_error": 0.014665070569739848,
+      "mean_gain_per_event": 0.012205553651788256,
+      "median_total": 5.186294757761061,
+      "total_quantiles": [
+       -1.85,
+       0.162,
+       5.186,
+       14.599,
+       24.16
+      ],
+      "mean_targets": 533.9725,
+      "median_share_of_largest": 0.12841144362883494
+     },
+     "X35": {
+      "claims": {
+       "L1": 310,
+       "L2": 221,
+       "SEQ-BET": 6
+      },
+      "mean_gain_per_sequence": 0.2634038448672106,
+      "its_standard_error": 0.011339649625838031,
+      "mean_gain_per_event": 0.011725039277293793,
+      "median_total": 7.953818906098604,
+      "total_quantiles": [
+       -0.913,
+       1.179,
+       7.954,
+       17.872,
+       28.143
+      ],
+      "mean_targets": 786.2775,
+      "median_share_of_largest": 0.1010241007984763
+     },
+     "VX59": {
+      "claims": {
+       "L1": 366,
+       "L2": 332,
+       "SEQ-BET": 39
+      },
+      "mean_gain_per_sequence": 0.26672143335054027,
+      "its_standard_error": 0.008956802476221038,
+      "mean_gain_per_event": 0.01191938236522013,
+      "median_total": 14.052996408194304,
+      "total_quantiles": [
+       1.036,
+       4.437,
+       14.053,
+       27.433,
+       47.621
+      ],
+      "mean_targets": 1320.25,
+      "median_share_of_largest": 0.07125763760427654
+     }
+    }
+   },
+   "N0": {
+    "programmes": 1000,
+    "seconds": 27.4,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 643,
+      "0.01": 261,
+      "0.03": 88,
+      "0.1": 8,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 616,
+      "0.01": 295,
+      "0.03": 84,
+      "0.1": 5,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     1.0,
+     1.0010000467300415,
+     0.996999979019165
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 15,
+       "L2": 5,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.00456081462555782,
+      "its_standard_error": 0.0025010567592394844,
+      "mean_gain_per_event": 0.00018772591959512506,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.017,
+       -0.657,
+       0.0,
+       0.494,
+       2.158
+      ],
+      "mean_targets": 1020.393,
+      "median_share_of_largest": 0.06358070061789914
+     },
+     "V24": {
+      "claims": {
+       "L1": 8,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.0020988992374204067,
+      "its_standard_error": 0.002294198417395801,
+      "mean_gain_per_event": 9.474666745304339e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.136,
+       -0.488,
+       0.0,
+       0.235,
+       1.176
+      ],
+      "mean_targets": 531.666,
+      "median_share_of_largest": 0.09619238476953908
+     },
+     "X35": {
+      "claims": {
+       "L1": 11,
+       "L2": 0,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.001136928604912779,
+      "its_standard_error": 0.0012362570243555071,
+      "mean_gain_per_event": 5.063715733556017e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.528,
+       -0.655,
+       0.0,
+       0.3,
+       1.771
+      ],
+      "mean_targets": 785.836,
+      "median_share_of_largest": 0.0709642203127201
+     },
+     "VX59": {
+      "claims": {
+       "L1": 19,
+       "L2": 4,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.001528238692712492,
+      "its_standard_error": 0.0012119992098306137,
+      "mean_gain_per_event": 6.843715066089997e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.207,
+       -0.904,
+       0.0,
+       0.485,
+       2.721
+      ],
+      "mean_targets": 1317.502,
+      "median_share_of_largest": 0.04676873105996424
+     }
+    }
+   },
+   "N1": {
+    "programmes": 1000,
+    "seconds": 29.6,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 613,
+      "0.01": 208,
+      "0.03": 146,
+      "0.1": 32,
+      "0.3": 1,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 577,
+      "0.01": 272,
+      "0.03": 140,
+      "0.1": 11,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.7990000247955322,
+     0.796999990940094,
+     0.7979999780654907
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 18,
+       "L2": 2,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.002740958111207116,
+      "its_standard_error": 0.0022001681763061114,
+      "mean_gain_per_event": 0.00015374641333111485,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.749,
+       -0.648,
+       0.0,
+       0.254,
+       2.292
+      ],
+      "mean_targets": 748.767,
+      "median_share_of_largest": 0.058823529411764705
+     },
+     "V24": {
+      "claims": {
+       "L1": 3,
+       "L2": 0,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.0002533688135227787,
+      "its_standard_error": 0.0007044199565907667,
+      "mean_gain_per_event": 1.533489062696971e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -0.817,
+       -0.321,
+       0.0,
+       0.247,
+       1.01
+      ],
+      "mean_targets": 396.537,
+      "median_share_of_largest": 0.09066972070750408
+     },
+     "X35": {
+      "claims": {
+       "L1": 7,
+       "L2": 0,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.00026876429498417045,
+      "its_standard_error": 0.0010333519361855447,
+      "mean_gain_per_event": 1.6054392716614554e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.378,
+       -0.51,
+       0.0,
+       0.249,
+       1.323
+      ],
+      "mean_targets": 585.93,
+      "median_share_of_largest": 0.06619519624488165
+     },
+     "VX59": {
+      "claims": {
+       "L1": 10,
+       "L2": 2,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.0002625017262541128,
+      "its_standard_error": 0.0007145191939430761,
+      "mean_gain_per_event": 1.5763991919313984e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.964,
+       -0.593,
+       0.0,
+       0.421,
+       1.83
+      ],
+      "mean_targets": 982.467,
+      "median_share_of_largest": 0.04307348512273837
+     }
+    }
+   },
+   "N2": {
+    "programmes": 400,
+    "seconds": 14.4,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 271,
+      "0.01": 116,
+      "0.03": 12,
+      "0.1": 1,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 258,
+      "0.01": 131,
+      "0.03": 11,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     1.399999976158142,
+     1.253999948501587,
+     1.2059999704360962
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 7,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.0023754912669132215,
+      "its_standard_error": 0.003164208288779723,
+      "mean_gain_per_event": 6.370154461720275e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.522,
+       -1.199,
+       0.0,
+       0.651,
+       2.817
+      ],
+      "mean_targets": 1566.22,
+      "median_share_of_largest": 0.07323306702011462
+     },
+     "V24": {
+      "claims": {
+       "L1": 0,
+       "L2": 0,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": -0.0031063388600280936,
+      "its_standard_error": 0.0012781803997197365,
+      "mean_gain_per_event": -9.258058054084418e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.221,
+       -0.734,
+       0.0,
+       0.233,
+       1.31
+      ],
+      "mean_targets": 805.2675,
+      "median_share_of_largest": 0.10547293746715712
+     },
+     "X35": {
+      "claims": {
+       "L1": 4,
+       "L2": 0,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.0014551296141094587,
+      "its_standard_error": 0.0019872116108241075,
+      "mean_gain_per_event": 4.284554599025476e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.714,
+       -0.856,
+       0.0,
+       0.715,
+       2.108
+      ],
+      "mean_targets": 1188.6775,
+      "median_share_of_largest": 0.08055565837528378
+     },
+     "VX59": {
+      "claims": {
+       "L1": 4,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": -0.0004003829855397151,
+      "its_standard_error": 0.0013820582878162594,
+      "mean_gain_per_event": -1.1847165366568883e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.489,
+       -1.375,
+       0.0,
+       0.633,
+       2.434
+      ],
+      "mean_targets": 1993.945,
+      "median_share_of_largest": 0.053192732753602257
+     }
+    }
+   },
+   "N3": {
+    "programmes": 1000,
+    "seconds": 29.1,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 602,
+      "0.01": 291,
+      "0.03": 100,
+      "0.1": 7,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 547,
+      "0.01": 348,
+      "0.03": 103,
+      "0.1": 2,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.8529999852180481,
+     1.00600004196167,
+     1.0099999904632568
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 14,
+       "L2": 0,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.005607493214357592,
+      "its_standard_error": 0.0034837071689301892,
+      "mean_gain_per_event": 0.00024394622849861655,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.954,
+       -0.617,
+       0.0,
+       0.736,
+       2.672
+      ],
+      "mean_targets": 965.437,
+      "median_share_of_largest": 0.06503254699430983
+     },
+     "V24": {
+      "claims": {
+       "L1": 6,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.002430468830363907,
+      "its_standard_error": 0.0018936191561152247,
+      "mean_gain_per_event": 0.00011530695529106576,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.109,
+       -0.478,
+       0.0,
+       0.354,
+       1.468
+      ],
+      "mean_targets": 505.878,
+      "median_share_of_largest": 0.09693269569989416
+     },
+     "X35": {
+      "claims": {
+       "L1": 9,
+       "L2": 0,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.005722750931931845,
+      "its_standard_error": 0.003933754978825637,
+      "mean_gain_per_event": 0.0002695835746363509,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.4,
+       -0.556,
+       0.0,
+       0.505,
+       1.531
+      ],
+      "mean_targets": 742.984,
+      "median_share_of_largest": 0.07241630740035535
+     },
+     "VX59": {
+      "claims": {
+       "L1": 16,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.00438351753468387,
+      "its_standard_error": 0.002459388049543242,
+      "mean_gain_per_event": 0.00020709056288552966,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.955,
+       -0.762,
+       0.0,
+       0.675,
+       2.446
+      ],
+      "mean_targets": 1248.862,
+      "median_share_of_largest": 0.04738344239903777
+     }
+    }
+   },
+   "N4": {
+    "programmes": 400,
+    "seconds": 12.5,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 80,
+      "0.01": 123,
+      "0.03": 147,
+      "0.1": 50,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 31,
+      "0.01": 123,
+      "0.03": 213,
+      "0.1": 33,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.8519999980926514,
+     0.9480000138282776,
+     0.9539999961853027
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 46,
+       "L2": 10,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.03686013331435001,
+      "its_standard_error": 0.009735796427782077,
+      "mean_gain_per_event": 0.0017330701838749114,
+      "median_total": 0.5626251008652616,
+      "total_quantiles": [
+       -2.285,
+       -0.643,
+       0.563,
+       3.979,
+       8.145
+      ],
+      "mean_targets": 893.285,
+      "median_share_of_largest": 0.0695226316388036
+     },
+     "V24": {
+      "claims": {
+       "L1": 8,
+       "L2": 0,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.021920171376707646,
+      "its_standard_error": 0.0036448011986670793,
+      "mean_gain_per_event": 0.0011195184564202067,
+      "median_total": 0.2416725275106728,
+      "total_quantiles": [
+       -1.564,
+       -0.755,
+       0.242,
+       2.161,
+       3.475
+      ],
+      "mean_targets": 469.92,
+      "median_share_of_largest": 0.09981203007518796
+     },
+     "X35": {
+      "claims": {
+       "L1": 22,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.024548114070639712,
+      "its_standard_error": 0.004065247762395599,
+      "mean_gain_per_event": 0.0012441168589118698,
+      "median_total": 0.34512278449255973,
+      "total_quantiles": [
+       -2.166,
+       -0.804,
+       0.345,
+       2.741,
+       4.927
+      ],
+      "mean_targets": 690.5975,
+      "median_share_of_largest": 0.0767578682932567
+     },
+     "VX59": {
+      "claims": {
+       "L1": 50,
+       "L2": 5,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.02347912043243006,
+      "its_standard_error": 0.0028139085493800045,
+      "mean_gain_per_event": 0.0011936641244215391,
+      "median_total": 0.9624321848968975,
+      "total_quantiles": [
+       -2.605,
+       -0.74,
+       0.962,
+       3.946,
+       6.154
+      ],
+      "mean_targets": 1160.5175,
+      "median_share_of_largest": 0.050477948346566964
+     }
+    }
+   },
+   "N5": {
+    "programmes": 400,
+    "seconds": 13.3,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 232,
+      "0.01": 105,
+      "0.03": 59,
+      "0.1": 4,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 225,
+      "0.01": 123,
+      "0.03": 49,
+      "0.1": 3,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.949999988079071,
+     1.0069999694824219,
+     1.0099999904632568
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 10,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.007185163127874554,
+      "its_standard_error": 0.0037567725923107957,
+      "mean_gain_per_event": 0.0003015604817250935,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.24,
+       -0.913,
+       0.0,
+       0.804,
+       3.494
+      ],
+      "mean_targets": 1000.7175,
+      "median_share_of_largest": 0.06007628886650403
+     },
+     "V24": {
+      "claims": {
+       "L1": 1,
+       "L2": 0,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": -0.0024758803726452547,
+      "its_standard_error": 0.001275104998119091,
+      "mean_gain_per_event": -0.00011329855937667168,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.579,
+       -0.599,
+       0.0,
+       0.24,
+       1.131
+      ],
+      "mean_targets": 524.465,
+      "median_share_of_largest": 0.09237019077548682
+     },
+     "X35": {
+      "claims": {
+       "L1": 7,
+       "L2": 0,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.0034569022056719924,
+      "its_standard_error": 0.0030597821375332643,
+      "mean_gain_per_event": 0.00015565471476670397,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.401,
+       -0.646,
+       0.0,
+       0.559,
+       1.948
+      ],
+      "mean_targets": 777.3075,
+      "median_share_of_largest": 0.06956521739130435
+     },
+     "VX59": {
+      "claims": {
+       "L1": 5,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.001043566919576841,
+      "its_standard_error": 0.0018591074421991972,
+      "mean_gain_per_event": 4.729739509402267e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.125,
+       -0.849,
+       0.0,
+       0.539,
+       2.25
+      ],
+      "mean_targets": 1301.7725,
+      "median_share_of_largest": 0.04535144714854723
+     }
+    }
+   },
+   "S0.1": {
+    "programmes": 400,
+    "seconds": 12.7,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 195,
+      "0.01": 139,
+      "0.03": 59,
+      "0.1": 6,
+      "0.3": 1,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 183,
+      "0.01": 159,
+      "0.03": 57,
+      "0.1": 1,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.9789999723434448,
+     0.9810000061988831,
+     0.9850000143051147
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 11,
+       "L2": 2,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.011958033783225476,
+      "its_standard_error": 0.0066153954979253715,
+      "mean_gain_per_event": 0.0005064727976659515,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.865,
+       -0.883,
+       0.0,
+       1.293,
+       4.536
+      ],
+      "mean_targets": 991.6375,
+      "median_share_of_largest": 0.06585917571038762
+     },
+     "V24": {
+      "claims": {
+       "L1": 5,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.004855844444883625,
+      "its_standard_error": 0.003186782190543484,
+      "mean_gain_per_event": 0.00022466784586596303,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.33,
+       -0.582,
+       0.0,
+       0.489,
+       1.603
+      ],
+      "mean_targets": 518.7225,
+      "median_share_of_largest": 0.09678266349250805
+     },
+     "X35": {
+      "claims": {
+       "L1": 3,
+       "L2": 1,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.005487821756828583,
+      "its_standard_error": 0.003353705786061438,
+      "mean_gain_per_event": 0.00025185212187715176,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.584,
+       -0.638,
+       0.0,
+       0.881,
+       2.301
+      ],
+      "mean_targets": 762.645,
+      "median_share_of_largest": 0.07197076717334389
+     },
+     "VX59": {
+      "claims": {
+       "L1": 7,
+       "L2": 1,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.00523074624010521,
+      "its_standard_error": 0.002835011920105108,
+      "mean_gain_per_event": 0.00024084739792932738,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.442,
+       -0.86,
+       0.0,
+       1.32,
+       3.284
+      ],
+      "mean_targets": 1281.3675,
+      "median_share_of_largest": 0.04826357026893485
+     }
+    }
+   },
+   "S0.2": {
+    "programmes": 400,
+    "seconds": 13.1,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 133,
+      "0.01": 156,
+      "0.03": 99,
+      "0.1": 12,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 86,
+      "0.01": 192,
+      "0.03": 116,
+      "0.1": 6,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.9430000185966492,
+     0.9459999799728394,
+     0.9589999914169312
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 26,
+       "L2": 3,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.03418711944400684,
+      "its_standard_error": 0.012577593889393779,
+      "mean_gain_per_event": 0.0015198939533277802,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.466,
+       -0.818,
+       0.0,
+       2.859,
+       8.135
+      ],
+      "mean_targets": 944.71,
+      "median_share_of_largest": 0.0671297921982661
+     },
+     "V24": {
+      "claims": {
+       "L1": 6,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.014226622412984209,
+      "its_standard_error": 0.003952218338924412,
+      "mean_gain_per_event": 0.0006910635232562118,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.457,
+       -0.492,
+       0.0,
+       1.307,
+       2.59
+      ],
+      "mean_targets": 494.0775,
+      "median_share_of_largest": 0.0987334537390549
+     },
+     "X35": {
+      "claims": {
+       "L1": 15,
+       "L2": 3,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.013525564497703922,
+      "its_standard_error": 0.003464825047315014,
+      "mean_gain_per_event": 0.0006563077185909292,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.569,
+       -0.818,
+       0.0,
+       1.707,
+       5.067
+      ],
+      "mean_targets": 721.3,
+      "median_share_of_largest": 0.0716467389279994
+     },
+     "VX59": {
+      "claims": {
+       "L1": 24,
+       "L2": 4,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.013810740598834885,
+      "its_standard_error": 0.0025822990314291693,
+      "mean_gain_per_event": 0.000670436712322927,
+      "median_total": 0.06321929930709302,
+      "total_quantiles": [
+       -2.194,
+       -0.789,
+       0.063,
+       2.505,
+       6.44
+      ],
+      "mean_targets": 1215.3775,
+      "median_share_of_largest": 0.04790419925087139
+     }
+    }
+   },
+   "S0.35": {
+    "programmes": 400,
+    "seconds": 12.0,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 51,
+      "0.01": 89,
+      "0.03": 186,
+      "0.1": 73,
+      "0.3": 1,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 12,
+      "0.01": 79,
+      "0.03": 254,
+      "0.1": 55,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.9039999842643738,
+     0.9110000133514404,
+     0.925000011920929
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 68,
+       "L2": 13,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.04402689409918296,
+      "its_standard_error": 0.00662758498264489,
+      "mean_gain_per_event": 0.002082687314310781,
+      "median_total": 0.9378162117209285,
+      "total_quantiles": [
+       -3.724,
+       -0.985,
+       0.938,
+       5.108,
+       9.652
+      ],
+      "mean_targets": 887.8575,
+      "median_share_of_largest": 0.06986757453626055
+     },
+     "V24": {
+      "claims": {
+       "L1": 23,
+       "L2": 3,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.043208885777189066,
+      "its_standard_error": 0.014570052323965086,
+      "mean_gain_per_event": 0.0022379930803358835,
+      "median_total": 0.41504064737819135,
+      "total_quantiles": [
+       -2.088,
+       -0.789,
+       0.415,
+       2.732,
+       4.985
+      ],
+      "mean_targets": 463.3675,
+      "median_share_of_largest": 0.10379136992040218
+     },
+     "X35": {
+      "claims": {
+       "L1": 40,
+       "L2": 5,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.035149462546373925,
+      "its_standard_error": 0.004054976000634575,
+      "mean_gain_per_event": 0.0017983667015646322,
+      "median_total": 0.7715537829790264,
+      "total_quantiles": [
+       -3.1,
+       -0.848,
+       0.772,
+       3.7,
+       6.291
+      ],
+      "mean_targets": 684.0825,
+      "median_share_of_largest": 0.07933838469262572
+     },
+     "VX59": {
+      "claims": {
+       "L1": 76,
+       "L2": 21,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.03842787199619703,
+      "its_standard_error": 0.006555488715497728,
+      "mean_gain_per_event": 0.0019758982507086364,
+      "median_total": 1.3944700338033726,
+      "total_quantiles": [
+       -3.513,
+       -0.847,
+       1.394,
+       5.44,
+       9.084
+      ],
+      "mean_targets": 1147.45,
+      "median_share_of_largest": 0.05212080335731415
+     }
+    }
+   },
+   "S0.5": {
+    "programmes": 400,
+    "seconds": 10.2,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 11,
+      "0.01": 33,
+      "0.03": 150,
+      "0.1": 203,
+      "0.3": 3,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 1,
+      "0.01": 14,
+      "0.03": 158,
+      "0.1": 227,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.847000002861023,
+     0.878000020980835,
+     0.8880000114440918
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 152,
+       "L2": 67,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.08461370206675546,
+      "its_standard_error": 0.004998733359567512,
+      "mean_gain_per_event": 0.004299658796532143,
+      "median_total": 2.8824325505411252,
+      "total_quantiles": [
+       -2.573,
+       -0.566,
+       2.882,
+       8.844,
+       13.602
+      ],
+      "mean_targets": 826.525,
+      "median_share_of_largest": 0.07213731198447355
+     },
+     "V24": {
+      "claims": {
+       "L1": 49,
+       "L2": 13,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.0631391550537963,
+      "its_standard_error": 0.00722769985031018,
+      "mean_gain_per_event": 0.003507000211278001,
+      "median_total": 1.0167093744967133,
+      "total_quantiles": [
+       -2.42,
+       -1.181,
+       1.017,
+       4.44,
+       7.45
+      ],
+      "mean_targets": 432.09,
+      "median_share_of_largest": 0.10466853408029879
+     },
+     "X35": {
+      "claims": {
+       "L1": 116,
+       "L2": 40,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.07573995620333412,
+      "its_standard_error": 0.006058552270985298,
+      "mean_gain_per_event": 0.004141058294332101,
+      "median_total": 1.9598289863206446,
+      "total_quantiles": [
+       -3.317,
+       -0.894,
+       1.96,
+       6.538,
+       11.739
+      ],
+      "mean_targets": 640.15,
+      "median_share_of_largest": 0.08209473504022693
+     },
+     "VX59": {
+      "claims": {
+       "L1": 186,
+       "L2": 80,
+       "SEQ-BET": 2
+      },
+      "mean_gain_per_sequence": 0.07061420658318315,
+      "its_standard_error": 0.004644865729530188,
+      "mean_gain_per_event": 0.003885546322099349,
+      "median_total": 3.386400400660932,
+      "total_quantiles": [
+       -2.767,
+       -0.262,
+       3.386,
+       9.167,
+       14.63
+      ],
+      "mean_targets": 1072.24,
+      "median_share_of_largest": 0.05313883019111703
+     }
+    }
+   },
+   "S0.8": {
+    "programmes": 400,
+    "seconds": 10.2,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 0,
+      "0.01": 5,
+      "0.03": 16,
+      "0.1": 237,
+      "0.3": 142,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 0,
+      "0.01": 0,
+      "0.03": 3,
+      "0.1": 256,
+      "0.3": 141,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.7620000243186951,
+     0.8019999861717224,
+     0.8230000138282776
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 337,
+       "L2": 261,
+       "SEQ-BET": 16
+      },
+      "mean_gain_per_sequence": 0.22859572588543306,
+      "its_standard_error": 0.008802566879803343,
+      "mean_gain_per_event": 0.013036672589830696,
+      "median_total": 8.852972491877154,
+      "total_quantiles": [
+       -0.533,
+       2.251,
+       8.853,
+       16.18,
+       25.563
+      ],
+      "mean_targets": 736.4625,
+      "median_share_of_largest": 0.0781754117846833
+     },
+     "V24": {
+      "claims": {
+       "L1": 206,
+       "L2": 106,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.1773856626555456,
+      "its_standard_error": 0.007924361035160836,
+      "mean_gain_per_event": 0.010931456936020269,
+      "median_total": 3.845121568068862,
+      "total_quantiles": [
+       -2.436,
+       0.086,
+       3.845,
+       8.623,
+       12.998
+      ],
+      "mean_targets": 389.45,
+      "median_share_of_largest": 0.1125851087195256
+     },
+     "X35": {
+      "claims": {
+       "L1": 287,
+       "L2": 186,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.18685808288562736,
+      "its_standard_error": 0.006804942271330399,
+      "mean_gain_per_event": 0.011536280716510482,
+      "median_total": 5.932366570690647,
+      "total_quantiles": [
+       -1.282,
+       1.212,
+       5.932,
+       12.728,
+       17.659
+      ],
+      "mean_targets": 566.91,
+      "median_share_of_largest": 0.08535661319465582
+     },
+     "VX59": {
+      "claims": {
+       "L1": 358,
+       "L2": 308,
+       "SEQ-BET": 34
+      },
+      "mean_gain_per_sequence": 0.1830048949954246,
+      "its_standard_error": 0.005018357251717048,
+      "mean_gain_per_event": 0.011289983693096795,
+      "median_total": 10.103513666894287,
+      "total_quantiles": [
+       0.584,
+       3.615,
+       10.104,
+       18.881,
+       22.175
+      ],
+      "mean_targets": 956.36,
+      "median_share_of_largest": 0.05635171573659645
+     }
+    }
+   }
+  },
+  "R46": {
+   "P": {
+    "programmes": 400,
+    "seconds": 10.7,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 0,
+      "0.01": 1,
+      "0.03": 28,
+      "0.1": 319,
+      "0.3": 52,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 0,
+      "0.01": 0,
+      "0.03": 4,
+      "0.1": 362,
+      "0.3": 34,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     1.00600004196167,
+     1.0149999856948853,
+     1.024999976158142
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 387,
+       "L2": 350,
+       "SEQ-BET": 60
+      },
+      "mean_gain_per_sequence": 0.4748273143212379,
+      "its_standard_error": 0.015837107119011935,
+      "mean_gain_per_event": 0.01839651971910151,
+      "median_total": 17.707164706196636,
+      "total_quantiles": [
+       2.626,
+       7.487,
+       17.707,
+       34.904,
+       52.451
+      ],
+      "mean_targets": 1084.05,
+      "median_share_of_largest": 0.09830246801725076
+     },
+     "V24": {
+      "claims": {
+       "L1": 303,
+       "L2": 182,
+       "SEQ-BET": 4
+      },
+      "mean_gain_per_sequence": 0.3487897051145607,
+      "its_standard_error": 0.017506859058869863,
+      "mean_gain_per_event": 0.015020618112856161,
+      "median_total": 7.15698616206646,
+      "total_quantiles": [
+       -1.457,
+       0.946,
+       7.157,
+       16.403,
+       23.893
+      ],
+      "mean_targets": 557.2975,
+      "median_share_of_largest": 0.13320248823547504
+     },
+     "X35": {
+      "claims": {
+       "L1": 345,
+       "L2": 283,
+       "SEQ-BET": 16
+      },
+      "mean_gain_per_sequence": 0.3719078335178863,
+      "its_standard_error": 0.014060582173497082,
+      "mean_gain_per_event": 0.015644033090313224,
+      "median_total": 11.399804478511214,
+      "total_quantiles": [
+       -0.249,
+       2.925,
+       11.4,
+       24.521,
+       37.565
+      ],
+      "mean_targets": 832.06,
+      "median_share_of_largest": 0.10216544633120424
+     },
+     "VX59": {
+      "claims": {
+       "L1": 391,
+       "L2": 366,
+       "SEQ-BET": 72
+      },
+      "mean_gain_per_sequence": 0.3625038490826353,
+      "its_standard_error": 0.010749114426502265,
+      "mean_gain_per_event": 0.015393969583692808,
+      "median_total": 19.30373493116349,
+      "total_quantiles": [
+       4.661,
+       8.221,
+       19.304,
+       37.327,
+       53.444
+      ],
+      "mean_targets": 1389.3575,
+      "median_share_of_largest": 0.07328037620820499
+     }
+    }
+   }
+  },
+  "R78": {
+   "P": {
+    "programmes": 400,
+    "seconds": 91.2,
+    "cut_short": 1,
+    "psi_chosen": {
+     "47": {
+      "0.0": 0,
+      "0.01": 0,
+      "0.03": 0,
+      "0.1": 239,
+      "0.3": 161,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 0,
+      "0.01": 0,
+      "0.03": 0,
+      "0.1": 238,
+      "0.3": 162,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.9879999756813049,
+     0.9829999804496765,
+     1.0019999742507935
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 400,
+       "L2": 400,
+       "SEQ-BET": 312
+      },
+      "mean_gain_per_sequence": 5.478200917854757,
+      "its_standard_error": 0.14702370065073433,
+      "mean_gain_per_event": 0.0600710506486989,
+      "median_total": 197.97207372263074,
+      "total_quantiles": [
+       85.238,
+       115.872,
+       197.972,
+       381.787,
+       526.386
+      ],
+      "mean_targets": 3830.205,
+      "median_share_of_largest": 0.20639274977536898
+     },
+     "V24": {
+      "claims": {
+       "L1": 399,
+       "L2": 397,
+       "SEQ-BET": 168
+      },
+      "mean_gain_per_sequence": 3.719530522226969,
+      "its_standard_error": 0.1307948865250025,
+      "mean_gain_per_event": 0.05584880664004458,
+      "median_total": 72.55688251927495,
+      "total_quantiles": [
+       24.936,
+       39.34,
+       72.557,
+       153.752,
+       226.731
+      ],
+      "mean_targets": 1598.4,
+      "median_share_of_largest": 0.23123488690112126
+     },
+     "X35": {
+      "claims": {
+       "L1": 400,
+       "L2": 400,
+       "SEQ-BET": 242
+      },
+      "mean_gain_per_sequence": 4.136473933184632,
+      "its_standard_error": 0.15978158577069385,
+      "mean_gain_per_event": 0.05719794862472083,
+      "median_total": 118.44725803844631,
+      "total_quantiles": [
+       35.219,
+       57.844,
+       118.447,
+       245.791,
+       434.991
+      ],
+      "mean_targets": 2531.15,
+      "median_share_of_largest": 0.20335800999863501
+     },
+     "VX59": {
+      "claims": {
+       "L1": 400,
+       "L2": 400,
+       "SEQ-BET": 347
+      },
+      "mean_gain_per_sequence": 3.966869833812023,
+      "its_standard_error": 0.10889930147731612,
+      "mean_gain_per_event": 0.05667574437769475,
+      "median_total": 206.1363705843687,
+      "total_quantiles": [
+       88.722,
+       120.669,
+       206.136,
+       363.002,
+       593.886
+      ],
+      "mean_targets": 4129.55,
+      "median_share_of_largest": 0.1672358526846593
+     }
+    }
+   },
+   "N0": {
+    "programmes": 1000,
+    "seconds": 153.1,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 834,
+      "0.01": 161,
+      "0.03": 5,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 822,
+      "0.01": 175,
+      "0.03": 3,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     1.0019999742507935,
+     1.003000020980835,
+     1.0019999742507935
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 29,
+       "L2": 8,
+       "SEQ-BET": 4
+      },
+      "mean_gain_per_sequence": 0.02524252570001322,
+      "its_standard_error": 0.01202380055407482,
+      "mean_gain_per_event": 0.0002635571583483125,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -4.124,
+       -0.55,
+       0.0,
+       0.0,
+       5.415
+      ],
+      "mean_targets": 4022.604,
+      "median_share_of_largest": 0.17583794610736292
+     },
+     "V24": {
+      "claims": {
+       "L1": 21,
+       "L2": 12,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.007287719119860829,
+      "its_standard_error": 0.0036518551219487366,
+      "mean_gain_per_event": 0.00010814344427234752,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.997,
+       -0.473,
+       0.0,
+       0.0,
+       2.009
+      ],
+      "mean_targets": 1617.345,
+      "median_share_of_largest": 0.21453295927506966
+     },
+     "X35": {
+      "claims": {
+       "L1": 25,
+       "L2": 12,
+       "SEQ-BET": 2
+      },
+      "mean_gain_per_sequence": 0.0066841713763517744,
+      "its_standard_error": 0.003005575372941422,
+      "mean_gain_per_event": 9.353380235196342e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.616,
+       -0.784,
+       0.0,
+       0.0,
+       3.662
+      ],
+      "mean_targets": 2501.192,
+      "median_share_of_largest": 0.17993553061372902
+     },
+     "VX59": {
+      "claims": {
+       "L1": 31,
+       "L2": 18,
+       "SEQ-BET": 4
+      },
+      "mean_gain_per_sequence": 0.006929682322863932,
+      "its_standard_error": 0.0028410921902210663,
+      "mean_gain_per_event": 9.927099284259726e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -4.033,
+       -1.05,
+       0.0,
+       0.0,
+       7.625
+      ],
+      "mean_targets": 4118.537,
+      "median_share_of_largest": 0.1457909605235274
+     }
+    }
+   },
+   "N1": {
+    "programmes": 1000,
+    "seconds": 85.1,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 827,
+      "0.01": 165,
+      "0.03": 8,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 804,
+      "0.01": 189,
+      "0.03": 7,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.8009999990463257,
+     0.8009999990463257,
+     0.8009999990463257
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 28,
+       "L2": 10,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.007983864287822924,
+      "its_standard_error": 0.0037270720239283954,
+      "mean_gain_per_event": 0.0001257227924008055,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.628,
+       -0.127,
+       0.0,
+       0.0,
+       4.225
+      ],
+      "mean_targets": 2667.156,
+      "median_share_of_largest": 0.16290896520796036
+     },
+     "V24": {
+      "claims": {
+       "L1": 13,
+       "L2": 3,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.0026959916294952866,
+      "its_standard_error": 0.0016772096666876955,
+      "mean_gain_per_event": 5.9332923536444396e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.388,
+       -0.433,
+       0.0,
+       0.0,
+       1.58
+      ],
+      "mean_targets": 1090.521,
+      "median_share_of_largest": 0.19769515714964087
+     },
+     "X35": {
+      "claims": {
+       "L1": 18,
+       "L2": 6,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.00839885872369553,
+      "its_standard_error": 0.0063674091217375064,
+      "mean_gain_per_event": 0.0001741746055234738,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -1.946,
+       -0.601,
+       0.0,
+       0.0,
+       2.235
+      ],
+      "mean_targets": 1687.732,
+      "median_share_of_largest": 0.16026932397354193
+     },
+     "VX59": {
+      "claims": {
+       "L1": 26,
+       "L2": 13,
+       "SEQ-BET": 3
+      },
+      "mean_gain_per_sequence": 0.00607904838029204,
+      "its_standard_error": 0.003905412601035497,
+      "mean_gain_per_event": 0.0001290969016994602,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.882,
+       -0.801,
+       0.0,
+       0.0,
+       4.262
+      ],
+      "mean_targets": 2778.253,
+      "median_share_of_largest": 0.12448339216136724
+     }
+    }
+   },
+   "N2": {
+    "programmes": 400,
+    "seconds": 114.2,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 346,
+      "0.01": 54,
+      "0.03": 0,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 345,
+      "0.01": 55,
+      "0.03": 0,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     1.2960000038146973,
+     1.1770000457763672,
+     1.0920000076293945
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 17,
+       "L2": 7,
+       "SEQ-BET": 2
+      },
+      "mean_gain_per_sequence": 0.017758696111270095,
+      "its_standard_error": 0.007906984549241164,
+      "mean_gain_per_event": 0.0001331653117873655,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -5.218,
+       0.0,
+       0.0,
+       0.0,
+       9.577
+      ],
+      "mean_targets": 5601.0475,
+      "median_share_of_largest": 0.18240630343671416
+     },
+     "V24": {
+      "claims": {
+       "L1": 4,
+       "L2": 1,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": -0.002036276740929376,
+      "its_standard_error": 0.002685695934888038,
+      "mean_gain_per_event": -2.1616334684895315e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.367,
+       -0.001,
+       0.0,
+       0.0,
+       0.529
+      ],
+      "mean_targets": 2260.82,
+      "median_share_of_largest": 0.22437906678826358
+     },
+     "X35": {
+      "claims": {
+       "L1": 8,
+       "L2": 2,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.0015065766534207796,
+      "its_standard_error": 0.0024805690844349245,
+      "mean_gain_per_event": 1.5058054659071686e-05,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.622,
+       0.0,
+       0.0,
+       0.0,
+       2.928
+      ],
+      "mean_targets": 3501.7925,
+      "median_share_of_largest": 0.18771011448760672
+     },
+     "VX59": {
+      "claims": {
+       "L1": 7,
+       "L2": 3,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 6.541595063427556e-05,
+      "its_standard_error": 0.0021571858173268935,
+      "mean_gain_per_event": 6.69755442938816e-07,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -4.145,
+       0.0,
+       0.0,
+       0.0,
+       3.204
+      ],
+      "mean_targets": 5762.6125,
+      "median_share_of_largest": 0.15157862179388787
+     }
+    }
+   },
+   "N3": {
+    "programmes": 1000,
+    "seconds": 160.8,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 337,
+      "0.01": 649,
+      "0.03": 14,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 167,
+      "0.01": 831,
+      "0.03": 2,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.9259999990463257,
+     1.059000015258789,
+     1.0809999704360962
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 376,
+       "L2": 166,
+       "SEQ-BET": 5
+      },
+      "mean_gain_per_sequence": 0.21094373265434674,
+      "its_standard_error": 0.0267599884531193,
+      "mean_gain_per_event": 0.0021362209597625475,
+      "median_total": 0.7630100874812342,
+      "total_quantiles": [
+       -3.13,
+       -0.385,
+       0.763,
+       22.826,
+       59.408
+      ],
+      "mean_targets": 4147.341,
+      "median_share_of_largest": 0.18334696299242062
+     },
+     "V24": {
+      "claims": {
+       "L1": 222,
+       "L2": 28,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.1372679660599378,
+      "its_standard_error": 0.013319584948759471,
+      "mean_gain_per_event": 0.001923064817854322,
+      "median_total": 0.17107478063553572,
+      "total_quantiles": [
+       -2.226,
+       -1.426,
+       0.171,
+       9.517,
+       30.756
+      ],
+      "mean_targets": 1713.115,
+      "median_share_of_largest": 0.22669701833709885
+     },
+     "X35": {
+      "claims": {
+       "L1": 280,
+       "L2": 74,
+       "SEQ-BET": 2
+      },
+      "mean_gain_per_sequence": 0.11045250972589661,
+      "its_standard_error": 0.008513045627565396,
+      "mean_gain_per_event": 0.0015388048407936447,
+      "median_total": 0.37530072999652475,
+      "total_quantiles": [
+       -2.968,
+       -1.88,
+       0.375,
+       12.713,
+       28.824
+      ],
+      "mean_targets": 2512.234,
+      "median_share_of_largest": 0.17581651357733966
+     },
+     "VX59": {
+      "claims": {
+       "L1": 424,
+       "L2": 142,
+       "SEQ-BET": 4
+      },
+      "mean_gain_per_sequence": 0.12136049196347268,
+      "its_standard_error": 0.007525192907642384,
+      "mean_gain_per_event": 0.0016945982511373352,
+      "median_total": 2.182706542313099,
+      "total_quantiles": [
+       -3.713,
+       -1.583,
+       2.183,
+       21.752,
+       45.749
+      ],
+      "mean_targets": 4225.349,
+      "median_share_of_largest": 0.1457844873323981
+     }
+    }
+   },
+   "N4": {
+    "programmes": 400,
+    "seconds": 66.7,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 0,
+      "0.01": 19,
+      "0.03": 207,
+      "0.1": 174,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 0,
+      "0.01": 3,
+      "0.03": 213,
+      "0.1": 184,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.9150000214576721,
+     1.0110000371932983,
+     1.0390000343322754
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 390,
+       "L2": 360,
+       "SEQ-BET": 58
+      },
+      "mean_gain_per_sequence": 1.4321081909292719,
+      "its_standard_error": 0.06853027970092146,
+      "mean_gain_per_event": 0.015442422380123702,
+      "median_total": 45.389584082062356,
+      "total_quantiles": [
+       4.203,
+       14.317,
+       45.39,
+       116.667,
+       209.723
+      ],
+      "mean_targets": 3895.02,
+      "median_share_of_largest": 0.18497983270822171
+     },
+     "V24": {
+      "claims": {
+       "L1": 331,
+       "L2": 221,
+       "SEQ-BET": 5
+      },
+      "mean_gain_per_sequence": 0.7633660018040693,
+      "its_standard_error": 0.04523321460689889,
+      "mean_gain_per_event": 0.011651552123390294,
+      "median_total": 12.697457828558981,
+      "total_quantiles": [
+       -5.428,
+       1.156,
+       12.697,
+       38.59,
+       78.425
+      ],
+      "mean_targets": 1572.39,
+      "median_share_of_largest": 0.22298137752096636
+     },
+     "X35": {
+      "claims": {
+       "L1": 365,
+       "L2": 290,
+       "SEQ-BET": 12
+      },
+      "mean_gain_per_sequence": 0.896921618935641,
+      "its_standard_error": 0.05055742154367404,
+      "mean_gain_per_event": 0.012777142266343945,
+      "median_total": 22.231939909397624,
+      "total_quantiles": [
+       0.026,
+       4.785,
+       22.232,
+       67.421,
+       119.447
+      ],
+      "mean_targets": 2456.9075,
+      "median_share_of_largest": 0.18234409244869498
+     },
+     "VX59": {
+      "claims": {
+       "L1": 392,
+       "L2": 370,
+       "SEQ-BET": 54
+      },
+      "mean_gain_per_sequence": 0.8425939102719509,
+      "its_standard_error": 0.03714971008665546,
+      "mean_gain_per_event": 0.012337892822767519,
+      "median_total": 38.56041062751319,
+      "total_quantiles": [
+       5.496,
+       12.856,
+       38.56,
+       98.321,
+       162.04
+      ],
+      "mean_targets": 4029.2975,
+      "median_share_of_largest": 0.15301331920931993
+     }
+    }
+   },
+   "N5": {
+    "programmes": 400,
+    "seconds": 46.4,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 169,
+      "0.01": 221,
+      "0.03": 10,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 139,
+      "0.01": 259,
+      "0.03": 2,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.8740000128746033,
+     0.9649999737739563,
+     1.0019999742507935
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 122,
+       "L2": 62,
+       "SEQ-BET": 17
+      },
+      "mean_gain_per_sequence": 0.1828551150135811,
+      "its_standard_error": 0.026269669840316583,
+      "mean_gain_per_event": 0.002100548413479053,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -4.056,
+       -1.344,
+       0.0,
+       22.967,
+       61.752
+      ],
+      "mean_targets": 3656.1475,
+      "median_share_of_largest": 0.15489861916354006
+     },
+     "V24": {
+      "claims": {
+       "L1": 72,
+       "L2": 32,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.06921731096651626,
+      "its_standard_error": 0.011006622620166195,
+      "mean_gain_per_event": 0.001044904604718375,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -2.525,
+       -1.664,
+       0.0,
+       6.275,
+       11.704
+      ],
+      "mean_targets": 1589.825,
+      "median_share_of_largest": 0.20519826858456014
+     },
+     "X35": {
+      "claims": {
+       "L1": 99,
+       "L2": 51,
+       "SEQ-BET": 4
+      },
+      "mean_gain_per_sequence": 0.15495845972952652,
+      "its_standard_error": 0.03364748042320201,
+      "mean_gain_per_event": 0.0022804249625398877,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -3.046,
+       -1.616,
+       0.0,
+       10.333,
+       43.348
+      ],
+      "mean_targets": 2378.305,
+      "median_share_of_largest": 0.16563903153274087
+     },
+     "VX59": {
+      "claims": {
+       "L1": 118,
+       "L2": 85,
+       "SEQ-BET": 15
+      },
+      "mean_gain_per_sequence": 0.1200807043005054,
+      "its_standard_error": 0.020539709085481653,
+      "mean_gain_per_event": 0.0017854156879260048,
+      "median_total": 0.0,
+      "total_quantiles": [
+       -4.514,
+       -1.924,
+       0.0,
+       17.501,
+       49.521
+      ],
+      "mean_targets": 3968.13,
+      "median_share_of_largest": 0.1278333460311932
+     }
+    }
+   },
+   "S0.1": {
+    "programmes": 400,
+    "seconds": 63.3,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 40,
+      "0.01": 334,
+      "0.03": 26,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 8,
+      "0.01": 381,
+      "0.03": 11,
+      "0.1": 0,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     1.0069999694824219,
+     1.0099999904632568,
+     1.0140000581741333
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 264,
+       "L2": 150,
+       "SEQ-BET": 1
+      },
+      "mean_gain_per_sequence": 0.2956271372309502,
+      "its_standard_error": 0.026899432716335023,
+      "mean_gain_per_event": 0.003022251806540749,
+      "median_total": 6.759835099976044,
+      "total_quantiles": [
+       -1.651,
+       0.0,
+       6.76,
+       27.462,
+       59.216
+      ],
+      "mean_targets": 4108.3075,
+      "median_share_of_largest": 0.17393549456011487
+     },
+     "V24": {
+      "claims": {
+       "L1": 128,
+       "L2": 27,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.2147868287061908,
+      "its_standard_error": 0.05524934622111993,
+      "mean_gain_per_event": 0.0030658603196765635,
+      "median_total": 1.5956753089558333,
+      "total_quantiles": [
+       -2.202,
+       -1.172,
+       1.596,
+       10.34,
+       22.735
+      ],
+      "mean_targets": 1681.3825,
+      "median_share_of_largest": 0.21434285714285714
+     },
+     "X35": {
+      "claims": {
+       "L1": 192,
+       "L2": 57,
+       "SEQ-BET": 0
+      },
+      "mean_gain_per_sequence": 0.15960448244142922,
+      "its_standard_error": 0.012080299839277222,
+      "mean_gain_per_event": 0.002209259521558075,
+      "median_total": 3.3477394494693726,
+      "total_quantiles": [
+       -2.196,
+       -0.823,
+       3.348,
+       13.419,
+       26.759
+      ],
+      "mean_targets": 2528.52,
+      "median_share_of_largest": 0.1887951928009954
+     },
+     "VX59": {
+      "claims": {
+       "L1": 266,
+       "L2": 146,
+       "SEQ-BET": 2
+      },
+      "mean_gain_per_sequence": 0.18205153854912887,
+      "its_standard_error": 0.023817287856172056,
+      "mean_gain_per_event": 0.0025513751860995835,
+      "median_total": 6.367512574244756,
+      "total_quantiles": [
+       -2.52,
+       0.0,
+       6.368,
+       22.197,
+       39.303
+      ],
+      "mean_targets": 4209.9025,
+      "median_share_of_largest": 0.13953828323564077
+     }
+    }
+   },
+   "S0.2": {
+    "programmes": 400,
+    "seconds": 63.8,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 2,
+      "0.01": 48,
+      "0.03": 346,
+      "0.1": 4,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 0,
+      "0.01": 17,
+      "0.03": 380,
+      "0.1": 3,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.9990000128746033,
+     1.0069999694824219,
+     1.0169999599456787
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 393,
+       "L2": 370,
+       "SEQ-BET": 67
+      },
+      "mean_gain_per_sequence": 0.9599208419254076,
+      "its_standard_error": 0.04786055952061503,
+      "mean_gain_per_event": 0.009876261056804727,
+      "median_total": 30.784660211531445,
+      "total_quantiles": [
+       4.695,
+       10.854,
+       30.785,
+       74.976,
+       144.73
+      ],
+      "mean_targets": 4082.18,
+      "median_share_of_largest": 0.1833973189339554
+     },
+     "V24": {
+      "claims": {
+       "L1": 305,
+       "L2": 179,
+       "SEQ-BET": 2
+      },
+      "mean_gain_per_sequence": 0.5222870480134543,
+      "its_standard_error": 0.034291761606508514,
+      "mean_gain_per_event": 0.007441819508202046,
+      "median_total": 8.648715810384601,
+      "total_quantiles": [
+       -2.093,
+       0.954,
+       8.649,
+       27.105,
+       52.015
+      ],
+      "mean_targets": 1684.385,
+      "median_share_of_largest": 0.22006249700684832
+     },
+     "X35": {
+      "claims": {
+       "L1": 348,
+       "L2": 259,
+       "SEQ-BET": 9
+      },
+      "mean_gain_per_sequence": 0.5236958426185078,
+      "its_standard_error": 0.02798088904867204,
+      "mean_gain_per_event": 0.00725010560751845,
+      "median_total": 13.315451781265438,
+      "total_quantiles": [
+       -0.424,
+       2.673,
+       13.315,
+       36.988,
+       66.383
+      ],
+      "mean_targets": 2528.15,
+      "median_share_of_largest": 0.1817752458954783
+     },
+     "VX59": {
+      "claims": {
+       "L1": 391,
+       "L2": 351,
+       "SEQ-BET": 57
+      },
+      "mean_gain_per_sequence": 0.5231227736266216,
+      "its_standard_error": 0.022275530060380338,
+      "mean_gain_per_event": 0.007326762541787944,
+      "median_total": 23.67914537107572,
+      "total_quantiles": [
+       4.087,
+       8.348,
+       23.679,
+       58.873,
+       109.284
+      ],
+      "mean_targets": 4212.535,
+      "median_share_of_largest": 0.14197059039759327
+     }
+    }
+   },
+   "S0.35": {
+    "programmes": 400,
+    "seconds": 62.8,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 0,
+      "0.01": 0,
+      "0.03": 116,
+      "0.1": 284,
+      "0.3": 0,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 0,
+      "0.01": 0,
+      "0.03": 83,
+      "0.1": 317,
+      "0.3": 0,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.972000002861023,
+     0.9980000257492065,
+     1.0190000534057617
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 400,
+       "L2": 399,
+       "SEQ-BET": 158
+      },
+      "mean_gain_per_sequence": 1.945149316346822,
+      "its_standard_error": 0.06357903746332479,
+      "mean_gain_per_event": 0.020402199214358742,
+      "median_total": 70.55732120480388,
+      "total_quantiles": [
+       21.54,
+       32.624,
+       70.557,
+       144.294,
+       211.687
+      ],
+      "mean_targets": 4004.2875,
+      "median_share_of_largest": 0.19379137598895346
+     },
+     "V24": {
+      "claims": {
+       "L1": 385,
+       "L2": 323,
+       "SEQ-BET": 15
+      },
+      "mean_gain_per_sequence": 1.1129031035945687,
+      "its_standard_error": 0.05576768614144506,
+      "mean_gain_per_event": 0.016805460416882207,
+      "median_total": 20.082048896700144,
+      "total_quantiles": [
+       1.937,
+       7.07,
+       20.082,
+       48.057,
+       110.519
+      ],
+      "mean_targets": 1589.345,
+      "median_share_of_largest": 0.21916900073985718
+     },
+     "X35": {
+      "claims": {
+       "L1": 390,
+       "L2": 369,
+       "SEQ-BET": 62
+      },
+      "mean_gain_per_sequence": 1.1716521092059398,
+      "its_standard_error": 0.05645969280631637,
+      "mean_gain_per_event": 0.01631569372620443,
+      "median_total": 30.95828314870596,
+      "total_quantiles": [
+       4.58,
+       13.377,
+       30.958,
+       78.964,
+       136.013
+      ],
+      "mean_targets": 2513.3975,
+      "median_share_of_largest": 0.17864529257039444
+     },
+     "VX59": {
+      "claims": {
+       "L1": 400,
+       "L2": 398,
+       "SEQ-BET": 161
+      },
+      "mean_gain_per_sequence": 1.1477542086182635,
+      "its_standard_error": 0.04123485489836688,
+      "mean_gain_per_event": 0.01650542248471054,
+      "median_total": 55.80850230716169,
+      "total_quantiles": [
+       18.546,
+       27.67,
+       55.809,
+       120.819,
+       200.505
+      ],
+      "mean_targets": 4102.7425,
+      "median_share_of_largest": 0.14486184035370264
+     }
+    }
+   },
+   "S0.5": {
+    "programmes": 400,
+    "seconds": 61.6,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 0,
+      "0.01": 0,
+      "0.03": 3,
+      "0.1": 361,
+      "0.3": 36,
+      "1.0": 0
+     },
+     "89": {
+      "0.0": 0,
+      "0.01": 0,
+      "0.03": 0,
+      "0.1": 383,
+      "0.3": 17,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.9200000166893005,
+     0.9599999785423279,
+     0.9980000257492065
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 400,
+       "L2": 400,
+       "SEQ-BET": 280
+      },
+      "mean_gain_per_sequence": 3.0229156295453437,
+      "its_standard_error": 0.09187253913381756,
+      "mean_gain_per_event": 0.03502398098791437,
+      "median_total": 108.61169550736668,
+      "total_quantiles": [
+       40.541,
+       55.616,
+       108.612,
+       222.324,
+       282.778
+      ],
+      "mean_targets": 3625.015,
+      "median_share_of_largest": 0.19309596103865606
+     },
+     "V24": {
+      "claims": {
+       "L1": 398,
+       "L2": 381,
+       "SEQ-BET": 73
+      },
+      "mean_gain_per_sequence": 1.7169221490280469,
+      "its_standard_error": 0.07515396639274247,
+      "mean_gain_per_event": 0.026866307248535448,
+      "median_total": 31.646789189893752,
+      "total_quantiles": [
+       6.566,
+       13.835,
+       31.647,
+       73.243,
+       118.22
+      ],
+      "mean_targets": 1533.7475,
+      "median_share_of_largest": 0.23004232625779042
+     },
+     "X35": {
+      "claims": {
+       "L1": 400,
+       "L2": 396,
+       "SEQ-BET": 184
+      },
+      "mean_gain_per_sequence": 1.8713003977704294,
+      "its_standard_error": 0.06033878387893434,
+      "mean_gain_per_event": 0.02871171525758037,
+      "median_total": 53.921621106565,
+      "total_quantiles": [
+       18.263,
+       26.773,
+       53.922,
+       122.502,
+       165.582
+      ],
+      "mean_targets": 2281.1425,
+      "median_share_of_largest": 0.17969032484218836
+     },
+     "VX59": {
+      "claims": {
+       "L1": 400,
+       "L2": 400,
+       "SEQ-BET": 318
+      },
+      "mean_gain_per_sequence": 1.8085024660786129,
+      "its_standard_error": 0.04939618435797861,
+      "mean_gain_per_event": 0.02796978300780315,
+      "median_total": 92.84997492539696,
+      "total_quantiles": [
+       38.334,
+       51.711,
+       92.85,
+       176.067,
+       246.339
+      ],
+      "mean_targets": 3814.89,
+      "median_share_of_largest": 0.15108993467312115
+     }
+    }
+   },
+   "S0.8": {
+    "programmes": 400,
+    "seconds": 45.0,
+    "cut_short": 0,
+    "psi_chosen": {
+     "47": {
+      "0.0": 0,
+      "0.01": 0,
+      "0.03": 0,
+      "0.1": 24,
+      "0.3": 375,
+      "1.0": 1
+     },
+     "89": {
+      "0.0": 0,
+      "0.01": 0,
+      "0.03": 0,
+      "0.1": 11,
+      "0.3": 389,
+      "1.0": 0
+     }
+    },
+    "median_factors": [
+     0.8370000123977661,
+     0.8939999938011169,
+     0.9369999766349792
+    ],
+    "reads": {
+     "S42": {
+      "claims": {
+       "L1": 400,
+       "L2": 400,
+       "SEQ-BET": 353
+      },
+      "mean_gain_per_sequence": 4.9945926680259936,
+      "its_standard_error": 0.11382969765245939,
+      "mean_gain_per_event": 0.06597736635367141,
+      "median_total": 192.37619572505355,
+      "total_quantiles": [
+       80.703,
+       111.432,
+       192.376,
+       332.447,
+       431.682
+      ],
+      "mean_targets": 3179.4675,
+      "median_share_of_largest": 0.20094314147159786
+     },
+     "V24": {
+      "claims": {
+       "L1": 400,
+       "L2": 398,
+       "SEQ-BET": 158
+      },
+      "mean_gain_per_sequence": 3.1957628462225256,
+      "its_standard_error": 0.11447173825880928,
+      "mean_gain_per_event": 0.05703366942745009,
+      "median_total": 64.08140344917774,
+      "total_quantiles": [
+       23.482,
+       34.861,
+       64.081,
+       130.536,
+       208.675
+      ],
+      "mean_targets": 1344.79,
+      "median_share_of_largest": 0.23478453808001806
+     },
+     "X35": {
+      "claims": {
+       "L1": 400,
+       "L2": 400,
+       "SEQ-BET": 303
+      },
+      "mean_gain_per_sequence": 3.2787205924396567,
+      "its_standard_error": 0.08849267059537633,
+      "mean_gain_per_event": 0.060261737105566406,
+      "median_total": 99.96919894963503,
+      "total_quantiles": [
+       42.031,
+       53.965,
+       99.969,
+       197.384,
+       284.953
+      ],
+      "mean_targets": 1904.28,
+      "median_share_of_largest": 0.19471533218537002
+     },
+     "VX59": {
+      "claims": {
+       "L1": 400,
+       "L2": 400,
+       "SEQ-BET": 375
+      },
+      "mean_gain_per_sequence": 3.244975068554722,
+      "its_standard_error": 0.07018234554236835,
+      "mean_gain_per_event": 0.058925639966122184,
+      "median_total": 173.79383870773017,
+      "total_quantiles": [
+       87.025,
+       109.611,
+       173.794,
+       292.639,
+       393.884
+      ],
+      "mean_targets": 3249.07,
+      "median_share_of_largest": 0.17054414240331012
+     }
+    }
+   }
+  }
+ },
+ "plan": "f899dd077781abb7bc62330393e3bf5b2e814ad0f68dd54465d068f0d581c1c2",
+ "level": {
+  "L1": {
+   "most_claims": 424,
+   "limit": 35,
+   "passed": false
+  },
+  "L2": {
+   "most_claims": 166,
+   "limit": 35,
+   "passed": false
+  },
+  "SEQ-BET": {
+   "most_claims": 5,
+   "limit": 35,
+   "passed": true
+  }
+ },
+ "power_P": {
+  "L1": {
+   "S42": {
+    "R41": 0.86,
+    "R44": 0.89,
+    "R46": 0.9675,
+    "R78": 1.0
+   },
+   "V24": {
+    "R41": 0.56,
+    "R44": 0.63,
+    "R46": 0.7575,
+    "R78": 0.9975
+   },
+   "X35": {
+    "R41": 0.6825,
+    "R44": 0.775,
+    "R46": 0.8625,
+    "R78": 1.0
+   },
+   "VX59": {
+    "R41": 0.8925,
+    "R44": 0.915,
+    "R46": 0.9775,
+    "R78": 1.0
+   }
+  },
+  "L2": {
+   "S42": {
+    "R41": 0.695,
+    "R44": 0.735,
+    "R46": 0.875,
+    "R78": 1.0
+   },
+   "V24": {
+    "R41": 0.2575,
+    "R44": 0.3275,
+    "R46": 0.455,
+    "R78": 0.9925
+   },
+   "X35": {
+    "R41": 0.4475,
+    "R44": 0.5525,
+    "R46": 0.7075,
+    "R78": 1.0
+   },
+   "VX59": {
+    "R41": 0.7425,
+    "R44": 0.83,
+    "R46": 0.915,
+    "R78": 1.0
+   }
+  },
+  "SEQ-BET": {
+   "S42": {
+    "R41": 0.045,
+    "R44": 0.0825,
+    "R46": 0.15,
+    "R78": 0.78
+   },
+   "V24": {
+    "R41": 0.0,
+    "R44": 0.0,
+    "R46": 0.01,
+    "R78": 0.42
+   },
+   "X35": {
+    "R41": 0.0025,
+    "R44": 0.015,
+    "R46": 0.04,
+    "R78": 0.605
+   },
+   "VX59": {
+    "R41": 0.0425,
+    "R44": 0.0975,
+    "R46": 0.18,
+    "R78": 0.8675
+   }
+  }
+ },
+ "smallest": {
+  "R44 L1 S42": {
+   "chance": [
+    0.015,
+    0.0275,
+    0.065,
+    0.17,
+    0.38,
+    0.8425
+   ],
+   "sigma": 0.7724324324324325,
+   "per_sequence": 0.2153649453183113,
+   "per_event": 0.012233811862878939
+  },
+  "R44 L1 V24": {
+   "chance": [
+    0.008,
+    0.0125,
+    0.015,
+    0.0575,
+    0.1225,
+    0.515
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R44 L1 X35": {
+   "chance": [
+    0.011,
+    0.0075,
+    0.0375,
+    0.1,
+    0.29,
+    0.7175
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R44 L1 VX59": {
+   "chance": [
+    0.019,
+    0.0175,
+    0.06,
+    0.19,
+    0.465,
+    0.895
+   ],
+   "sigma": 0.7337209302325582,
+   "per_sequence": 0.1581743940671387,
+   "per_event": 0.00965411962276015
+  },
+  "R44 L2 S42": {
+   "chance": [
+    0.005,
+    0.005,
+    0.0075,
+    0.0325,
+    0.1675,
+    0.6525
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R44 L2 V24": {
+   "chance": [
+    0.001,
+    0.0025,
+    0.0025,
+    0.0075,
+    0.0325,
+    0.265
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R44 L2 X35": {
+   "chance": [
+    0.0,
+    0.0025,
+    0.0075,
+    0.0125,
+    0.1,
+    0.465
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R44 L2 VX59": {
+   "chance": [
+    0.004,
+    0.0025,
+    0.01,
+    0.0525,
+    0.2,
+    0.77
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R44 SEQ-BET S42": {
+   "chance": [
+    0.001,
+    0.0025,
+    0.0,
+    0.0025,
+    0.0,
+    0.04
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R44 SEQ-BET V24": {
+   "chance": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R44 SEQ-BET X35": {
+   "chance": [
+    0.0,
+    0.0025,
+    0.0,
+    0.0,
+    0.0025,
+    0.0025
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R44 SEQ-BET VX59": {
+   "chance": [
+    0.0,
+    0.0025,
+    0.0,
+    0.0,
+    0.005,
+    0.085
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R78 L1 S42": {
+   "chance": [
+    0.029,
+    0.66,
+    0.9825,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sigma": 0.1434108527131783,
+   "per_sequence": 0.5840026989587768,
+   "per_event": 0.005997635667120461
+  },
+  "R78 L1 V24": {
+   "chance": [
+    0.021,
+    0.32,
+    0.7625,
+    0.9625,
+    0.995,
+    1.0
+   ],
+   "sigma": 0.22812500000000005,
+   "per_sequence": 0.6330275584349134,
+   "per_event": 0.00919750217857958
+  },
+  "R78 L1 X35": {
+   "chance": [
+    0.025,
+    0.48,
+    0.87,
+    0.975,
+    1.0,
+    1.0
+   ],
+   "sigma": 0.18205128205128207,
+   "per_sequence": 0.45834611130467323,
+   "per_event": 0.006345338361320436
+  },
+  "R78 L1 VX59": {
+   "chance": [
+    0.031,
+    0.665,
+    0.9775,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "sigma": 0.1432,
+   "per_sequence": 0.3293943121026057,
+   "per_event": 0.004614342523756955
+  },
+  "R78 L2 S42": {
+   "chance": [
+    0.008,
+    0.375,
+    0.925,
+    0.9975,
+    1.0,
+    1.0
+   ],
+   "sigma": 0.1772727272727273,
+   "per_sequence": 0.8089449999493945,
+   "per_event": 0.008318531681744732
+  },
+  "R78 L2 V24": {
+   "chance": [
+    0.012,
+    0.0675,
+    0.4475,
+    0.8075,
+    0.9525,
+    0.995
+   ],
+   "sigma": 0.346875,
+   "per_sequence": 1.1005986024366288,
+   "per_event": 0.01661038456461804
+  },
+  "R78 L2 X35": {
+   "chance": [
+    0.012,
+    0.1425,
+    0.6475,
+    0.9225,
+    0.99,
+    1.0
+   ],
+   "sigma": 0.2831818181818182,
+   "per_sequence": 0.8830170449988111,
+   "per_event": 0.012277386291517041
+  },
+  "R78 L2 VX59": {
+   "chance": [
+    0.018,
+    0.365,
+    0.8775,
+    0.995,
+    1.0,
+    1.0
+   ],
+   "sigma": 0.18487804878048786,
+   "per_sequence": 0.47154614783441545,
+   "per_event": 0.006604630795317998
+  },
+  "R78 SEQ-BET S42": {
+   "chance": [
+    0.004,
+    0.0025,
+    0.1675,
+    0.395,
+    0.7,
+    0.8825
+   ],
+   "sigma": 0.6643835616438358,
+   "per_sequence": 4.103286609534742,
+   "per_event": 0.051984740092438794
+  },
+  "R78 SEQ-BET V24": {
+   "chance": [
+    0.0,
+    0.0,
+    0.005,
+    0.0375,
+    0.1825,
+    0.395
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R78 SEQ-BET X35": {
+   "chance": [
+    0.002,
+    0.0,
+    0.0225,
+    0.155,
+    0.46,
+    0.7575
+   ],
+   "sigma": null,
+   "per_sequence": null,
+   "per_event": null
+  },
+  "R78 SEQ-BET VX59": {
+   "chance": [
+    0.004,
+    0.005,
+    0.1425,
+    0.4025,
+    0.795,
+    0.9375
+   ],
+   "sigma": 0.5105263157894737,
+   "per_sequence": 1.858905013533915,
+   "per_event": 0.02905595342739329
+  }
+ },
+ "can_succeed": {
+  "L1": [],
+  "L2": [],
+  "SEQ-BET": []
+ },
+ "processor_hours": 0.34
+}
