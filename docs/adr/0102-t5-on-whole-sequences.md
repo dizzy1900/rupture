@@ -3,13 +3,15 @@
 - **Status:** proposed. It adopts nothing and registers nothing
 - **Date:** 2026-12-31 (UTC)
 - **Design:** [FORECASTER_DESIGN_2](../FORECASTER_DESIGN_2.md), beside [FORECASTER_DESIGN](../FORECASTER_DESIGN.md), which is unchanged
-- **Follows:** [ADR-0101](0101-gate-chain-and-adaptive-comparators.md) (the present gates cannot be passed), ADR-0099 (places can seldom be judged; on its own branch when this was written), [ADR-0082](0082-inference-under-clustering.md) (intervals suspended)
+- **Follows:** [ADR-0101](0101-gate-chain-and-adaptive-comparators.md) (with the present gates T5 could seldom succeed), ADR-0099 (places can seldom be judged; on its own branch when this was written), [ADR-0082](0082-inference-under-clustering.md) (intervals suspended)
 - **Evidence:** [`sequence_adaptation.json`](../evidence/sequence_adaptation.json), judged by [`plan.md`](../../experiments/_forecaster-redesign/plan.md), committed before its code. **SYNTHETIC; no earthquake row was read**
 - **Code:** `src/rupture/pipelines/sequence_adaptation.py`
 
 ## Context
 
-T5's chain of gates cannot be passed. ADR-0101 suggested asking first whether an ETAS-I that adapts beats one that does not. This record asks whether that question can be answered with the sequences the project may use:
+With its present gates T5 could seldom succeed, whatever the gain: one gate is very unlikely to pass on synthetic catalogues, and those behind it ask for more than published exponents allow (ADR-0101).
+ADR-0101 suggested asking first whether an ETAS-I that adapts beats one that does not, because there is more signal. **This record keeps that order and corrects the reason**: the gain to expect is 0.009 to 0.018 nats an event, not
+the 0.15 of all parents together. It comes first because it is cheap and because any later model has to beat it. This record asks whether that question can be answered with the sequences the project may use:
 about 42 in 1990 to 1998, 24 in 1998 to 2007 (committed counts), and an assumed 35 after 2007.
 
 ## Finding
@@ -53,7 +55,7 @@ The published scatter gives a gain of 0.009 to 0.018 nats an event on the 42 seq
 
 ## Limits
 
-Times only. The arms know the kernel and exponents. The even split of the 89 training sequences is an assumption. The published exponents and the scatter come partly from data after 2007.
+Times only. The arms know the kernel and exponents. The multiplier had no upper limit; C2 and C3 have one, which at published parameters makes C3 a one-sided correction (ADR-0101). The even split of the 89 training sequences is an assumption. The published exponents and the scatter come partly from data after 2007.
 
 ## Review
 
@@ -61,3 +63,5 @@ An agent that did not write this built its own simulator from the plan before re
 0.0137 and 0.0119; and false claims in N0 of 1.7 and 1.4 % against 1.5 and 1.9 %. It recounted every world from the stored programmes without a mismatch, and found no look-ahead. Of its twelve findings four were major: the fault of L1 above, the cap that hid N3 in
 R44, the lopsided scatter behind the smallest-effect table, and a sequence rule that could score an event twice. All twelve are answered. **An earlier version of this record offered L1 as an option; it no longer does.** The frozen plan
 keeps the words "in the direction of A", which ADR-0082 does not allow; no result uses them. R41, R46 and R78 were recounted from stored numbers only. No statistician or seismologist has reviewed this.
+
+On 2026-12-31 the text was brought into line with the final ADR-0101. No mark, seed or result changed.

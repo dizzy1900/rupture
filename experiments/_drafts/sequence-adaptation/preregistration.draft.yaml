@@ -28,6 +28,8 @@ scoring_rule: >
   fitted on the same sequences on the declared grid. Reported: the total, per sequence, per event, the largest sequence's share,
   the range with one sequence left out, times and places separately, each number against E0, C1 and C3, and the gain again
   for sequences of M < 6 alone and for the time after the completeness curve is back at the reference magnitude.
+  At published parameters C3 can hardly raise productivity (ADR-0101), so a gain over it is a gain over a one-sided correction.
+multiplier_limit: "<<OWNER: none, as simulated, or a branching ratio of at most 0.98, as in C2 and C3; to be settled by the SYNTHETIC check>>"
 base_model: "<<OWNER: E1, as simulated, or E2>>"
 reference_baseline: >
   B as above. Reported beside it: plain ETAS (E0), which scored above ETAS-I on SYNTHETIC catalogues (ADR-0078).

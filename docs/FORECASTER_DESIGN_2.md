@@ -19,10 +19,14 @@ A *nat* is the unit of the score: 0.01 nats an event means about 1 % more probab
 | **L2**: the same without the largest sequence | 74, 83 and 92 % | The same, less often (up to 17 %); and 74 % is below the 80 % asked |
 | **SEQ-BET**: one limited vote for each sequence | 4, 10 and 18 % | Far too weak, though it seldom claims falsely |
 
+**How this fits with pull request 54 (ADR-0101).** That record suggests asking this question *first*, on the ground that it has more signal. **We agree with the order and not with that reason.** Its 0.15 nats an event is for knowing every
+earthquake's own productivity. A correction shared by a whole sequence is expected to gain about a tenth of that (0.009 to 0.018), about as little as the per-earthquake filter could at best (0.014 to 0.022, counted differently). The question still comes first, because it is
+cheap, needs no filter, and any later model has to beat this simple correction. So there is **one recommendation**: ask it first (after the first fit, decision 4), expect a small number, and do not expect a win. Saying yes to 54's fourth suggestion and yes to decisions 1 and 2 below is the same choice.
+
 **What changes from the present design.** One simple correction with one new number replaces the per-earthquake filter, its ceiling gate and the chain of three reads. The unit of evidence is the whole
 sequence. The product is a measured gain, not a win.
 
-**What it costs.** About 1 to 1.5 processor hours on real earthquakes with the simpler ETAS-I, 3 to 4 with the fuller one, and about 2.7 more to show the regional version (C3) beside it [arith]. Before that, up to 4 hours of synthetic checks and the code of § 7. No money and no large download.
+**What it costs.** About 1 to 1.5 processor hours on real earthquakes with the simpler ETAS-I, 3 to 4 with the fuller one, and about 2.9 more to show the regional version (C3) beside it [arith]. Before that, up to 4 hours of synthetic checks and the code of § 7. No money and no large download.
 
 **What it could show.** How much adapting adds in California from 1990 to 1998. At the published parameters we expect **0.009 to 0.018 nats an event, below the 0.02 this project proposed as worth acting on**. It would be about 0.06 only
 if large earthquakes are much more productive than those published fits say.
@@ -55,9 +59,13 @@ at most 2.8 %. But A **is** a familiar thing: `G` is the mean of a gamma prior u
 
 **What was not simulated: C2 and C3 as built** (ADR-0101). C2 has one state for all California and C3 fixes each source's factor at its birth. The device here is C2 with a state for each sequence. It is
 the simplest one aimed at the question. How C2 and C3 compare with it is untested. In ADR-0101's own SYNTHETIC
-worlds, made to suit them, they gained 0.007 to 0.018 nats an event over a base that does not adapt: again below 0.02.
+worlds each gained 0.007 to 0.018 nats an event over a base that does not adapt where the world suited it, and 0.004 to 0.005 where productivity rose: again below 0.02.
 
-**A correction to a hope in ADR-0101.** Its fourth suggestion is that C2 and C3 pool over parents, where § 3.1 puts 0.15 nats an event. That figure is for learning every parent's *own* productivity. If parents scatter independently, pooling averages the
+**An upper limit the simulation left out.** C2 and C3 may not push the branching ratio above 0.98. At the published 0.93 to 0.95 that lets C3 raise productivity by only 3 to 5 %, and lower it freely, so ADR-0101 calls it
+**a one-sided correction**. A gain over C3 is therefore partly a gain over a rule that cannot follow productive sequences. Our `G` had no such limit. With one, it would be nearly one-sided too and its gain would differ;
+how much is untested. Step 3 of § 7 must declare which is used.
+
+**Why 54's reason does not hold.** Its fourth suggestion notes that C2 and C3 pool over parents, and that § 3.1 of the present design puts 0.15 nats an event on all parents together. That figure is for learning every parent's *own* productivity. If parents scatter independently, pooling averages the
 scatter away. In world P, which has exactly that scatter, the pooled device gained 0.008 to 0.018 in the published rows. The two figures are not alike: the first is for each event of a whole catalogue with every parent known, the second
 for each scored event inside a sequence and for our device. Pooling reaches more only if neighbours share a productivity, and nobody has measured that here.
 
@@ -173,13 +181,13 @@ Magnitudes stop at 8.0, and a sequence at 20,000 events (this cut one sequence o
 |---|---|---|
 | 1. The first fit (ADR-0097), already planned | 4 to 7 | a fit does not settle |
 | 2. Code: the forward sequence rule, a state per sequence, the compensator inside a sequence's zone, a runner that refuses without a registration | 0 | |
-| 3. The device in the real engine on SYNTHETIC catalogues with places, elongated ruptures and missing events; marks declared first | up to 4 | ETAS-I exactly true, with missing events and M ≥ 7 sequences, or elongated zones alone, give a gain comparable with the 0.009 to 0.018 expected |
+| 3. The device in the real engine on SYNTHETIC catalogues with places, elongated ruptures and missing events; marks declared first, among them that a version made to look ahead is caught in its expected counts as well as its rates (ADR-0101's mark F2 failed on that: C3 looking a day ahead was caught in its totals 3 times in 100, where 10 were asked) | up to 4 | ETAS-I exactly true, with missing events and M ≥ 7 sequences, or elongated zones alone, give a gain comparable with the 0.009 to 0.018 expected |
 | 4. Register. Count the sequences of 1990 to 1998, and nothing else, after that | 0 | fewer than 30 sequences: report as a description only |
 | 5. Fit E1 on 1981 to 1990 (100 to 163 passes of about 31 s), then the factors and `ψ` | 0.9 to 1.4 | the fitted `ψ` is 0: publish that; scoring would give zero by construction |
 | 6. Score 1990 to 1998 once | under 0.1 | |
 
-Step 5 is [arith] from ADR-0088's 22 s a pass, ADR-0091's factor 1.43 and ADR-0097's pass counts. With E2 it is about 3 to 4 hours. Reporting C3 beside it adds about 2.7 hours
-(445 passes, ADR-0101); C1 and C2 add almost nothing. Ceiling proposed for 5 and 6 together: 6 hours, or 8 for E2 with C3.
+Step 5 is [arith] from ADR-0088's 22 s a pass, ADR-0091's factor 1.43 and ADR-0097's pass counts. With E2 it is about 3 to 4 hours. Reporting C3 beside it adds about 2.9 hours
+(142 evaluations, 140 ns a pair, ADR-0101, on the 5.2 × 10⁸ pairs of 1981 to 1990; the number of evaluations is from SYNTHETIC catalogues); C1 and C2 add almost nothing. Ceiling proposed for 5 and 6 together: 6 hours, or 8 for E2 with C3.
 
 ## 8. What each outcome would mean
 
@@ -192,7 +200,7 @@ Step 5 is [arith] from ADR-0088's 22 s a pass, ADR-0091's factor 1.43 and ADR-00
 
 ## 9. Other questions considered
 
-- **The per-parent filter (present design).** Its room is 0.014 to 0.022 and its gates cannot be passed (ADR-0101). Not better.
+- **The per-parent filter (present design).** Its room is 0.014 to 0.022 at published exponents, and with its present gates it could seldom succeed (ADR-0101). Not better.
 - **A single read of 59 sequences.** One to three points more power for L1 than 1990 to 1998, at the price of every unread Californian year. Not worth it for this question.
 - **A lower mainshock magnitude, such as 4.5.** About three times the sequences, each with less in it. Untested; no committed count exists.
 - **Do sequences differ at all, without a forecast?** Comparing totals with B's simulated spread would answer it more directly, but it needs B's clustering to be right. It could be added to the same read as a description.
