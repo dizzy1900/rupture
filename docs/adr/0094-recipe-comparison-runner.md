@@ -60,8 +60,8 @@ Version 2's five fits add about two minutes: the same fits of version 1 took 99 
 
 - Real data. The registered hashes, the committed fits against the real catalogue (G1 to G3) and the real cost are met for the first time in the real run.
 - **G2 and G4 are not equally strict, and G4 can stop a run that G2 passed.** G2 allows the refitted parameters to differ from version 1's by 1e-6. G4 allows 1e-9 in the background total, which a difference of about 4e-10 in `log10_mu`
-  exceeds, and under smoothed parents it asks for equal parameters. On SYNTHETIC catalogues, fitted twice on one machine, the difference was exactly 0. The committed fits may come from another machine or library version. If the run stops there, that
-  is a numerical difference between two fits and not a fault of the design. The marks were not changed.
+  exceeds, and under smoothed parents it asks for equal parameters. On SYNTHETIC catalogues, fitted twice on one machine, the difference was exactly 0. The committed fits may come from another machine or library version. If the run stops there and the
+  gap is of the size G2 allows, it is probably a numerical difference between two fits. The owner judges that, as the design draft says. The marks were not changed.
 - The recount shares `expected_triggered_counts`, the region's lattice and its polygon with the runner. The first has its own checks (ADR-0077).
 - The processor ceiling is checked before each fit and window, so the last one can overrun it. Its counter is a plain file in the work directory, and deleting that resets it.
 - Earthquakes without an Mw are counted in the result and not scored.

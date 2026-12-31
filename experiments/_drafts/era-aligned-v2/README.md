@@ -5,7 +5,7 @@ and the words for reading the result are in [era-aligned-v2-exploratory.md](../e
 [ADR-0094](../../../docs/adr/0094-recipe-comparison-runner.md) (proposed).
 
 In `recipe_run`, the catalogue's event hash, the parts, the arms, the fits, the pairs and the numerical settings are what the runner runs, and it refuses any other value. A test holds the drafts to that. So are the region, the magnitudes of the targets and
-the horizon outside it. **The tails, the ceilings and the prose are choices.** Any legal value there is run or copied as declared, so check them by eye: `maximum_magnitude` 8.5 for Nepal and 8.0 for Türkiye first, then `unbounded`, and `max_horizon_branching_ratio` 1.0.
+the horizon outside it. `as_of` only has to be no earlier than the end of the last window, and `test_data_paths` and `statistical_power` are not compared with the run. **The tails, the ceilings and the prose are choices.** Any legal value there is run or copied as declared, so check them by eye: `maximum_magnitude` 8.5 for Nepal and 8.0 for Türkiye first, then `unbounded`, and `max_horizon_branching_ratio` 1.0.
 
 ## Open fields, for the owner
 
