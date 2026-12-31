@@ -686,9 +686,10 @@ disagree, so a gate cannot be registered and then quietly never run. A gate must
 skip with a **printed** reason; a silent skip is a bug. `GateStatus` is one of `PASSED`, `FAILED`,
 `SKIPPED`, `NOT_IMPLEMENTED`.
 
-**What CI runs, and when.** The **offline job** runs on every push, on any branch, and on every
-pull request: ruff, `mypy --strict`, import-linter, the offline suite, the twelve offline gates and
-`make underwriting-check`. A feature branch pushed before its pull request exists gets the same
+**What CI runs, and when.** Two jobs run on every push, on any branch, and on every pull request.
+The **offline job** runs ruff, `mypy --strict`, import-linter, the twelve offline gates and
+`make underwriting-check`. The **tests job** runs the offline suite in three parts at once, which
+together hold every test; `pytest --shard K/3` runs one of them locally. A feature branch pushed before its pull request exists gets the same
 signal as one pushed after; the concurrency group cancels superseded runs. The
 **`hazard-integration` job** pulls the pinned `openquake/engine:3.26.2` image and runs
 `make validate-hazard` plus the Docker integration tests, on pushes to `main` and on manual
