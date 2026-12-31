@@ -33,7 +33,10 @@ The simulator's checks use synthetic catalogues; it needs a maximum magnitude th
 **2026-12-30: one background law, as an opt-in** (ADR-0087, proposed). The calculated ETAS forecast can place the
 parents of background aftershocks by the same smoothed law as the background itself. It is off by default, the
 default is unchanged, and it agrees with the batched simulator on SYNTHETIC catalogues. **No forecast beyond the
-committed test fixture was made with it and nothing was scored**, so whether it forecasts better is untested. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
+committed test fixture was made with it and nothing was scored**, so whether it forecasts better is untested.
+**2026-12-31: new forecasts are calculated, with that one law** (ADR-0096, the owner's decision). It covers `rupture forecast
+issue` only. Published forecasts and scores are unchanged, `rupture evaluate schedule` and the aftershock service still simulate, and
+nothing new was scored. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
 each and what to do next.
 
 ## The re-aim (2026-09-04)

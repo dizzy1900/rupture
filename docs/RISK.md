@@ -486,8 +486,12 @@ clone:
 uv run rupture catalog build --region nepal-himalaya --from 1976-01-01 --to 2026-08-01
 uv run rupture forecast fit --model etas --region nepal-himalaya --cutoff 2022-01-01T00:00:00Z
 uv run rupture forecast issue --model etas --region nepal-himalaya --horizon 1y \
-    --issue 2026-08-01T00:00:00Z
+    --issue 2026-08-01T00:00:00Z --counts simulated
 ```
+
+`--counts simulated` is how the grid behind these figures was issued. Without it the command issues a calculated grid
+with another `id` ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)), and § 6b has not been priced on one.
+The committed slice records 100 continuations and no seed, so a re-issued grid will be close to that one and not equal.
 
 The **offline** tests run instead on a committed **real slice** of that same grid — the 156 cells
 around the corridor, counts carried through unchanged, under
@@ -529,7 +533,7 @@ uv run rupture risk run --portfolio my_portfolio.parquet \
     --scenario gorkha-2015-repeat --interventions measures.json --json
 
 # a forecast: expected ANNUAL loss from a stochastic event set (§ 6b)
-# needs the grid to have been issued first; data/forecasts/ is DVC-tracked and empty in a clone
+# needs the grid to have been issued first (§ 6b); data/forecasts/ is DVC-tracked and empty in a clone
 uv run rupture risk run --forecast etas-mizrahi-nepal-himalaya-20260801T000000Z-365d
 
 uv run rupture risk scenarios

@@ -57,7 +57,7 @@ that the published figures and the registrations used.
 | 21 | ComCat's past states since March 2013 (ADR-0072) | Both replays are inconclusive |
 | 22 | A sealed record of forecasts made in advance (ADR-0081) | Built and rehearsed on past data. **NOT operating. Do not switch it on**; see below |
 | 23 | A score for incomplete catalogues (ADR-0078, ADR-0079) | On synthetic catalogues ETAS-I scores below plain ETAS. Gate S2(a) is not met; S1(c) and S1(f) were met later by the fast pass (ADR-0088). No model fitted, nothing real scored |
-| 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Only the audit (30) calls it. 30 also extended it to fits with 0 ≤ ω < 1 |
+| 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Used by the audit (30), the comparison runners (39) and, since 2026-12-31, new forecasts (ADR-0096). 30 also extended it to fits with 0 ≤ ω < 1 |
 | 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Only the audit's later check calls it. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
 | 26 | A repaired recipe for the Nepal and Türkiye baselines (ADR-0084) | Not for adoption as designed: worse in Nepal on 2015 to 2021, and it makes b worse when completeness improves five years before the cutoff. A second version needs its own name and declaration before its first real run |
 | 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted |
@@ -101,12 +101,14 @@ None of these is started.
    - the owner has to choose how the result is judged (item 14 below). The bootstrap interval the drafts once named
      is suspended, and **nothing has been adopted to replace it**. Until then a result can only be described;
    - the ETAS-I ones need the private catalogues.
-5. **Issue forecasts from the calculated count** (item 1 of the owner's list).
+5. **Calculated counts in the aftershock service and the challengers' ETAS part.** `rupture forecast issue` has them since
+   2026-12-31 ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)). The service's committed checks would have to be run again, and an
+   ensemble has to carry the background law in its `id` first.
 6. **Connect the batched simulator (25) to a forecast**, once its magnitude tail is settled (item 11).
 7. **Design stage 3 of the inference work (32)**: check the rank tests with the real simulator. It waits for item 12
    ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 16). Its first step is to settle whether the simulator and the issued grid place
    background events by the same density. They do not by default; [ADR-0087](adr/0087-one-background-law.md) built the
-   choice that makes them, and it waits for item 15.
+   choice that makes them, and new forecasts use it since 2026-12-31 (item 15).
 
 - **The forecast ledger (22) is off on purpose. Do not switch it on.** A launch would need the owner's
   agreement, somebody to run it for about three years, an independent observer with a complete listing of
@@ -149,9 +151,9 @@ Commit the batches with the result when they hold no restricted rows.
 
 ## Waiting for the owner
 
-1. **Whether issued forecasts should use the calculated count** instead of simulations (ADR-0077, ADR-0085).
-   Until then, no gain over a simulated forecast should be believed without a check of its simulation error.
-   Any new experiment on real test data still needs a yes.
+1. **Decided 2026-12-31: new forecasts use the calculated count** instead of simulations
+   ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)). Published ones are simulated: no gain over one of those should be
+   believed without a check of its simulation error. Any new experiment on real test data still needs a yes.
 2. **T5's success criterion.** "5 of the 7 datasets" cannot be met honestly
    ([ROADMAP](ROADMAP.md) § 5, T5).
 3. **Which design governs the word "beats"**: ADR-0082 or the forecaster design
@@ -185,12 +187,12 @@ Commit the batches with the result when they hold no restricted rows.
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
     choice is to report the experiment as a description only, or to wait for a method that passes.
-15. **Which background law ETAS uses** ([ADR-0087](adr/0087-one-background-law.md)). Today the background follows a map of
-    past events and the parents of its aftershocks are spread evenly. The recommendation is the map for both, for new
-    forecasts only, decided together with item 1. It is built, off, and has scored nothing.
+15. **Decided 2026-12-31: the smoothed background law, for the background and for the parents of its aftershocks**, in new forecasts
+    only ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md), [ADR-0087](adr/0087-one-background-law.md)). An experiment still names its
+    law in its registration.
 16. **Whether to make one exploratory run of `era-aligned-v2`** ([ADR-0090](adr/0090-era-aligned-v2.md); the draft is
-    `experiments/_drafts/era-aligned-v2-exploratory.md`). It can stop version 2 but cannot adopt it. Decide the background law
-    (item 15) first.
+    `experiments/_drafts/era-aligned-v2-exploratory.md`). It can stop version 2 but cannot adopt it. The background law is
+    now decided (item 15), and the draft still names the old one.
 
 ## Loose ends
 

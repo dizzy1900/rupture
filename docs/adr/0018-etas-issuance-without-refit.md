@@ -1,6 +1,6 @@
 # ADR-0018 — Issuing ETAS forecasts from a stored fit without refitting
 
-- **Status:** accepted
+- **Status:** accepted (amended 2026-12-31)
 - **Date:** 2026-09-03
 
 ## Context
@@ -103,3 +103,10 @@ package's random draw, so a refit on the same data reproduces `parameter_snapsho
 - **Pure simulation counts with a uniform floor.** Rejected: the floor would be an invented model
   component; the analytic background term is the fitted model's own.
 - **Refit before every window.** Not rejected as a variant (ADR-0015) but not the default.
+
+## Amendment, 2026-12-31
+
+[ADR-0096](0096-new-forecasts-calculated-one-law.md): new forecasts are calculated, and the parents of background aftershocks follow
+the smoothed law too. The text above describes every forecast published before that, and `--counts simulated` still does it.
+"Second order" above was too strong: [ADR-0087](0087-one-background-law.md) found 11 % of the expected events in a different place on the
+California fixture.

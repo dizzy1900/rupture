@@ -161,6 +161,7 @@ def test_the_judging_rule_is_read_and_a_run_block_fixes_the_metric() -> None:
         ("reports/replay/comcat-coverage.json", '{"test_acc": 0.99}'),
         ("reports/deep.json", "[" * 100_000 + "]" * 100_000),
     ],
+    ids=lambda value: value if value.startswith("reports/") else "",  # git inherits the test's id
 )
 def test_a_published_report_with_a_refused_metric_fails(
     tmp_path: Path, where: str, text: str
