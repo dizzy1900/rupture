@@ -18,6 +18,7 @@ from rupture.models.eepas.fit import (
     etas_objective,
     fit_etas,
     fit_magnitudes,
+    fit_mixture,
     fit_ppe,
     fit_transient,
 )
@@ -231,3 +232,18 @@ def test_the_eepas_fit_is_no_worse_than_its_starts_and_stays_in_range(world: Cat
 def test_a_catalogue_out_of_order_is_refused() -> None:
     with pytest.raises(ValueError, match="order of time"):
         Catalog(np.array([2.0, 1.0]), np.array([6.0, 6.0]), np.eye(3)[:2] * RADIUS)
+
+
+def test_the_mixture_is_at_its_maximum() -> None:
+    rng = np.random.default_rng(8)
+    a, b = rng.lognormal(size=60), rng.lognormal(size=60)
+
+    def likelihood(u: float, v: float) -> float:
+        return float(np.log(u * a + v * b).sum()) - 50.0 * u - 70.0 * v
+
+    u, v = fit_mixture((a, b), (50.0, 70.0))
+    best = likelihood(u, v)
+    assert 50.0 * u + 70.0 * v == pytest.approx(60.0, rel=1e-6)
+    for step in (-0.01, 0.01):
+        assert likelihood(u + step, v) < best + 1e-6
+        assert likelihood(u, v + step) < best + 1e-6

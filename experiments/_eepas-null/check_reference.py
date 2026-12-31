@@ -27,8 +27,8 @@ START, SPLIT, PAPER = (null.YEAR * y for y in (null.FIT_FROM, null.FIT_TO, null.
 
 def one(name: str, world: int, settings: dict[str, Any]) -> dict[str, float]:
     geography = Geography(*settings["geographies"][0])
-    rate = settings["background_a_year"]["0"][name]
-    c = simulate(null.generator(400, world), LAWS[name], geography, rate).catalog
+    rate, keep = settings["background_a_year"][name], settings["keep_small"][name]
+    c = simulate(null.generator(400, world), LAWS[name], geography, rate, keep).catalog
     models, weights = null.fit_models(c, weighted=True)
     targets, arms = null.arms(c, models, weights, SPLIT, PAPER)
     b, be = models.beta, models.beta_eep

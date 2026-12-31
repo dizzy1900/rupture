@@ -104,6 +104,27 @@ Made after the author of the slow reference read the plan. By then the lead had 
 5. Taking `h`'s integral as 1 is wrong by up to 4 % at the corner of the allowed ranges for M 9, slightly against EEPAS; 1 to machine precision at the published values.
 6. The numbers of worlds are written to `settings.json`, with the calibration, before the judged run.
 
+## 6b. Amendments after a hostile review, before any calibration, check or judged run
+
+The reviewer ran 1 to 12 throwaway worlds of a kind, with other seeds. **So these changes were made knowing some outcomes**: EEPAS gained 0.9 to 1.8 over PPE in the fit window, without clustering too, against 0.54 published;
+and EEPAS beat LETAS by 14 to 22 in a world with **no** precursors, because its background there was drawn from PPE's very wide kernel. Where this section differs from sections 1 to 6a, this section holds.
+
+1. **Inputs.** Events of 5.95 ≤ M < 7.45 are kept at random with one probability for all, so that inputs outnumber targets by the published `10^(0.93 × 1.5)` = 24.8 (before: 42.9). K3 also asks for inputs within 5 % of 99.2 a year. The truth in E1 then has bEEP 0.93, as published.
+2. **Precursors in an otherwise ordinary world.** E1, drawn wholly from EEPAS, now serves K4, K5 and R only. Power is measured in **H1** and **H2**: law C's world, where each event of M ≥ 7.45 after year 30 is kept with probability μ (0.26; 0.63) and the published transient with `1 - μ` is added.
+   Law C itself is the same world without precursors. Index 6 is H1, 7 is H2.
+3. **A stronger rival.** `LETAS-M = u PPE + v LETAS`, `u, v ≥ 0` fitted to the same targets as EEPAS. It, not LETAS, is the rival in W; LETAS is reported beside it.
+4. **Geographies.** `w` in 25, 50, 100, 200 km and `s` in 0, 1, 2. The distance is `((G_fit - 1.67)/0.2)² + ((G_test - 1.22)/0.45)²`, since the test figure rests on 19 events. For each `w` the best `s` is kept: four geographies. The best of all is the main one.
+   All laws run there; P, C and H1 also run at the other three. A geography is **admissible** if the mean fit gain of PPE over SUP in its judged law C worlds is within 0.25 of 1.67. K6: the main one is admissible. The pilot for rates has 200 worlds.
+5. **F again.** For law A, B or C at an admissible geography, let `r` be the share of worlds reaching both published gains. In order:
+   - *can produce it*: somewhere `r` is above 2.5 % (lower limit), so is `r` for EEPAS-W in the first 50 worlds there, and 0.54 lies between the 2.5 and 97.5 % points of the fit gain;
+   - *these worlds give EEPAS more than was published*: `r` is above 2.5 % somewhere, but 0.54 is always below the 2.5 % point. Then a gain of that sign and at least that size needs no precursors, but the worlds are sharper than the Earth and do not reproduce the result;
+   - *do not explain it*: `r` is below 5 % (upper limit) everywhere; else *undecided*. The share under P, without any clustering, is given beside each.
+6. **W again**, against LETAS-M, critical value from A, B, C at the main geography, power in H1. The interval comes from 2,000 joint resamplings of null and H1 worlds. *Could settle* needs its lower end above 80 %, and is an upper bound on what a real test has, because the fitted family is the truth.
+   At each other geography the critical value comes from its own law C worlds. Worlds with too few targets count as not above, and are reported.
+7. **Consequences.** A failed K1 to K6 withholds F and W. A failed R marks W unreliable.
+8. **Reported besides**: share of EEPAS fits with aM, aT, σA, bA or μ within 1 % of a limit; medians; the gain without each world's worst target; unconverged fits. A score that is not finite is a failure, and is counted.
+9. **Counts**: P, A, B, C, H1 200; E1 and H2 100; D 60; P, C, H1 100 at each other geography; EEPAS-W on the first 50 of P, A, B, C at every geography. If 4 hours will not do, D, H2 and the other geographies' H1 are cut first, to half; then all others by one factor, never below 150 for P, A, B, C and H1.
+
 ## 7. What this cannot say
 
 It cannot show that EEPAS is wrong, only what its published comparison could not exclude. The strain-rate models are not simulated, so 0.37 to 0.43 is discussed and not tested. One target count, one threshold, no location or magnitude error, no missing events, no depth.

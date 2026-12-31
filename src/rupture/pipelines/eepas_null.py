@@ -6,10 +6,9 @@ this code::
     python -m rupture.pipelines.eepas_null calibrate --out experiments/_eepas-null/settings.json
     python -m rupture.pipelines.eepas_null check --out DIR/check.json
     python -m rupture.pipelines.eepas_null run --work DIR --seconds 540
-    python -m rupture.pipelines.eepas_null judge --work DIR --check DIR/check.json --out FILE
 
 ``run`` exits 3 while batches remain. A finished batch is not made again, and one made by other
-code is refused.
+code is refused. :mod:`rupture.pipelines.eepas_null_judge` reads the batches.
 """
 
 from __future__ import annotations
@@ -26,6 +25,7 @@ from typing import Any
 import numpy as np
 from scipy import stats
 
+from rupture.domain import magnitude_law
 from rupture.domain.common import sha256_hex
 from rupture.models.eepas import fit, rates
 from rupture.models.eepas.fit import (
@@ -33,6 +33,7 @@ from rupture.models.eepas.fit import (
     above_target,
     fit_etas,
     fit_magnitudes,
+    fit_mixture,
     fit_ppe,
     fit_transient,
 )
@@ -66,14 +67,18 @@ from rupture.pipelines.eepas_worlds import (
 )
 
 SEED = 20270401
-INDEX = {"P": 0, "A": 1, "B": 2, "C": 3, "D": 4, "E1": 5, "E2": 6}
-MU = {"E1": 0.26, "E2": 0.63}
-WIDTHS, SPREADS = (25.0, 50.0, 100.0), (0.0, 1.0, 1.5, 2.0)
+INDEX = {"P": 0, "A": 1, "B": 2, "C": 3, "D": 4, "E1": 5, "H1": 6, "H2": 7}
+MU = {"E1": 0.26, "H1": 0.26, "H2": 0.63}
+WIDTHS, SPREADS = (25.0, 50.0, 100.0, 200.0), (0.0, 1.0, 2.0)
+COUNTS = {
+    "0": {"P": 200, "A": 200, "B": 200, "C": 200, "H1": 200, "E1": 100, "H2": 100, "D": 60},
+    **{str(g): {"P": 100, "C": 100, "H1": 100} for g in (1, 2, 3)},
+}
+PILOT_WORLDS = 200
 PUBLISHED_MAP_FIT, PUBLISHED_MAP_TEST = 1.67, 1.22
-PUBLISHED_FIT, PUBLISHED_TEST = 0.54, 0.81
 REACHES = (10, 19, 40)
 BATCH = 10
-WEIGHTED_WORLDS = 50
+WEIGHTED_WORLDS, WEIGHTED_LAWS = 50, ("P", "A", "B", "C")
 SETTINGS = Path("experiments/_eepas-null/settings.json")
 
 
@@ -82,7 +87,7 @@ def generator(*key: int) -> np.random.Generator:
 
 
 def code_hash() -> str:
-    files = (fit.__file__, rates.__file__, worlds.__file__, __file__)
+    files = (fit.__file__, rates.__file__, worlds.__file__, magnitude_law.__file__, __file__)
     return sha256_hex(b"".join(Path(str(f)).read_bytes() for f in files))[:16]
 
 
@@ -107,6 +112,7 @@ class Models:
     ppe_all: Ppe
     static: LaggedEtas
     etas: LaggedEtas
+    mixed: tuple[float, float]  # factors of PPE and the lagged ETAS in LETAS-M
     eepas: Transient
     eepas_static: Transient
     eepas_weighted: Transient | None
@@ -134,19 +140,24 @@ def fit_models(catalog: Catalog, *, weighted: bool) -> tuple[Models, FloatArray 
         end,
         sizes.beta_eep,
     )
+    share = above_target(sizes.beta_eep)
+    mixed = fit_mixture(
+        (problem.background, _etas_density(etas.model, known, targets, sizes.beta_eep)),
+        (problem.background_count, share * etas.model.count(known, start, end)),
+    )
     eepas = fit_transient(problem)
     on_static = fit_transient(
         replace(
             problem,
             background=_etas_density(static.model, known, targets, sizes.beta_eep),
-            background_count=static.model.count(known, start, end) * above_target(sizes.beta_eep),
+            background_count=share * static.model.count(known, start, end),
         )
     )
     weights, light = None, None
     if weighted:
         weights = aftershock_weights(catalog, ppe.model, beta=sizes.beta, beta_eep=sizes.beta_eep)
         light = fit_transient(replace(problem, weights=weights[: known.t.size]))
-    found = {
+    found: dict[str, fit.Fitted[Any]] = {
         "ppe": ppe,
         "ppe_all": ppe_all,
         "static": static,
@@ -154,6 +165,8 @@ def fit_models(catalog: Catalog, *, weighted: bool) -> tuple[Models, FloatArray 
         "eepas": eepas,
         "eepas_static": on_static,
     }
+    if light is not None:
+        found["eepas_weighted"] = light
     return (
         Models(
             sizes.beta,
@@ -163,6 +176,7 @@ def fit_models(catalog: Catalog, *, weighted: bool) -> tuple[Models, FloatArray 
             ppe_all.model,
             static.model,
             etas.model,
+            mixed,
             eepas.model,
             on_static.model,
             None if light is None else light.model,
@@ -202,6 +216,12 @@ def arms(
     def count_static(until: float) -> float:
         return share * models.static.count(catalog, start, until)
 
+    def count_etas(until: float) -> float:
+        return share * models.etas.count(catalog, start, until)
+
+    etas = _etas_density(models.etas, catalog, targets, models.beta_eep)
+    u, v = models.mixed
+
     def mixture(model: Transient, background: FloatArray, count: Any) -> Arm:
         rate = model.mu * background + model.density(catalog, targets, every)
         with np.errstate(divide="ignore"):
@@ -219,9 +239,10 @@ def arms(
             lambda until: models.ppe_all.count(catalog, start, until),
         ),
         "SMAP": Arm(np.log(static), count_static),
-        "LETAS": Arm(
-            np.log(_etas_density(models.etas, catalog, targets, models.beta_eep)),
-            lambda until: share * models.etas.count(catalog, start, until),
+        "LETAS": Arm(np.log(etas), count_etas),
+        "LETAS-M": Arm(
+            np.log(u * ppe + v * etas),
+            lambda until: u * count_ppe(until) + v * count_etas(until),
         ),
         "EEPAS": mixture(models.eepas, ppe, count_ppe),
         "EEPAS-S": mixture(models.eepas_static, static, count_static),
@@ -232,7 +253,7 @@ def arms(
 
 
 def _truth_shortfall(catalog: Catalog, mu: float, models: Models) -> float:
-    """Fitted less true log likelihood in the fit window, true map and b-values on both sides."""
+    """Fitted less true shape in the fit window's log likelihood; map and b as fitted in both."""
     start, end = FIT_FROM * YEAR, FIT_TO * YEAR
     known = catalog.window(0.0, end, M_INPUT)
     targets = known.window(start, end, M_TARGET)
@@ -261,6 +282,11 @@ def score_world(catalog: Catalog, *, weighted: bool) -> tuple[dict[str, Any], Mo
     record["n_test"] = int(np.count_nonzero(targets.t < paper))
     record["test"] = {k: a.log_likelihood(targets.t, paper) for k, a in out.items()}
     record["expected"] = {k: float(a.count_to(paper)) for k, a in out.items()}
+    worst = {}
+    for k, a in out.items():
+        each = (a.log_rate - out["PPE"].log_rate)[targets.t < paper]
+        worst[k] = float(each.min()) if each.size else 0.0
+    record["worst_target_over_ppe"] = worst
     record["reach"] = {}
     for n in REACHES:
         if targets.t.size >= n:
@@ -282,7 +308,13 @@ def score_world(catalog: Catalog, *, weighted: bool) -> tuple[dict[str, Any], Mo
         record["parameters"][name] = {
             "a_m": m.a_m, "a_t": m.a_t, "sigma_a": m.sigma_a, "b_a": m.b_a, "mu": m.mu,
         }  # fmt: skip
+    record["mixed"] = list(models.mixed)
     record["b"] = [models.beta / rates.LN10, models.beta_eep / rates.LN10]
+    numbers = [*record["fit"].values(), *record["test"].values()]
+    numbers += [v for row in record["reach"].values() for v in row.values()]
+    if not np.all(np.isfinite(numbers)):
+        msg = "a score is not finite"
+        raise FloatingPointError(msg)
     return record, models
 
 
@@ -295,18 +327,21 @@ def make_world(name: str, geography: int, world: int, settings: dict[str, Any]) 
         rng,
         LAWS[base],
         Geography(width, spread),
-        settings["background_a_year"][str(geography)][base],
+        settings["background_a_year"][base],
+        settings["keep_small"][base],
     )
     catalog, extra = made.catalog, {}
     if name in MU:
-        draw = draw_eepas(rng, catalog, MU[name])
+        draw = draw_eepas(rng, catalog, MU[name], hybrid=name != "E1")
         catalog, extra = draw.catalog, {"drawn": draw.drawn, "drawn_expected": draw.expected}
     record: dict[str, Any] = {"law": name, "geography": geography, "world": world, **extra}
     record["targets_a_year"] = float(np.count_nonzero(catalog.m >= M_TARGET)) / END
     record["inputs_a_year"] = catalog.t.size / END
     try:
-        scored, models = score_world(catalog, weighted=world < WEIGHTED_WORLDS and geography == 0)
-        if name in MU:
+        scored, models = score_world(
+            catalog, weighted=world < WEIGHTED_WORLDS and name in WEIGHTED_LAWS
+        )
+        if name == "E1":
             scored["over_truth"] = _truth_shortfall(catalog, MU[name], models)
         record |= scored
     except (ValueError, FloatingPointError, np.linalg.LinAlgError) as error:
@@ -316,29 +351,35 @@ def make_world(name: str, geography: int, world: int, settings: dict[str, Any]) 
 
 
 # --------------------------------------------------------------------------- calibration
-def background_rates(geography: Geography, laws: tuple[str, ...], where: int) -> dict[str, float]:
-    """Background events a year that give ``TARGETS_A_YEAR``, from a pilot of 40 worlds."""
-    out = {}
+def pilot(laws: tuple[str, ...]) -> tuple[dict[str, float], dict[str, float]]:
+    """For each law: background events a year that give ``TARGETS_A_YEAR``, and the share of
+    smaller events to keep so that inputs outnumber targets as published."""
+    background, keep = {}, {}
+    # the count does not depend on where events are, so one pilot serves every geography
+    geography, trial = Geography(50.0, 0.0), 100.0
     for name in laws:
-        trial = 100.0
-        total = sum(
-            simulate(
-                generator(100 + INDEX[name], where, k), LAWS[name], geography, trial
-            ).expected_targets
-            for k in range(40)
-        )
-        out[name] = trial * TARGETS_A_YEAR * 40 * END / total
-    return out
+        made = [
+            simulate(generator(100 + INDEX[name], k), LAWS[name], geography, trial)
+            for k in range(PILOT_WORLDS)
+        ]
+        large = sum(w.expected_targets for w in made)
+        small = sum(w.expected_small for w in made)
+        background[name] = trial * TARGETS_A_YEAR * PILOT_WORLDS * END / large
+        keep[name] = (worlds.INPUTS_PER_TARGET - 1.0) * large / small
+    return background, keep
 
 
-def map_gain(geography: Geography, background: float, where: int) -> tuple[float, float]:
+def map_gain(
+    geography: Geography, background: float, keep: float, where: int
+) -> tuple[float, float]:
     """Mean gain of PPE over SUP, fit window and years 50 to 56, over 20 worlds of law C."""
     start, end, paper = FIT_FROM * YEAR, FIT_TO * YEAR, PAPER_TO * YEAR
     gains = []
     for k in range(20):
-        catalog = simulate(generator(200, where, k), LAWS["C"], geography, background).catalog
-        sizes = fit_magnitudes(catalog, end)
-        ppe = fit_ppe(catalog, start, end, beta=sizes.beta).model
+        rng = generator(200, where, k)
+        catalog = simulate(rng, LAWS["C"], geography, background, keep).catalog
+        beta = fit_magnitudes(catalog, end).beta
+        ppe = fit_ppe(catalog, start, end, beta=beta).model
         rate = catalog.window(start, end, M_TARGET).t.size / (end - start)
         row = []
         for a, b in ((start, end), (end, paper)):
@@ -346,28 +387,29 @@ def map_gain(geography: Geography, background: float, where: int) -> tuple[float
             place = ppe.place_rate(catalog, pairs_all(catalog, targets, m_min=M_TARGET))
             log_ratio = float(np.log(place * AREA / rate).sum())
             count = ppe.count(catalog, a, b) - rate * (b - a)
-            row.append((log_ratio - count) / targets.t.size)
+            row.append((log_ratio - count) / max(1, targets.t.size))
         gains.append(row)
     mean = np.mean(gains, axis=0)
     return float(mean[0]), float(mean[1])
 
 
 def calibrate() -> dict[str, Any]:
+    background, keep = pilot(("P", "A", "B", "C", "D"))
     grid, table = [Geography(w, s) for w in WIDTHS for s in SPREADS], []
-    # the count does not depend on where events are, so one pilot serves every geography
-    background = background_rates(grid[0], ("P", "A", "B", "C", "D"), 0)
     for k, geography in enumerate(grid):
-        in_fit, in_test = map_gain(geography, background["C"], k)
+        in_fit, in_test = map_gain(geography, background["C"], keep["C"], k)
         distance = ((in_fit - PUBLISHED_MAP_FIT) / 0.2) ** 2
-        distance += ((in_test - PUBLISHED_MAP_TEST) / 0.3) ** 2
+        distance += ((in_test - PUBLISHED_MAP_TEST) / 0.45) ** 2
         table.append([geography.width, geography.spread, in_fit, in_test, distance])
-    width, spread, in_fit, in_test, _ = min(table, key=lambda row: row[4])
+    best = [min((r for r in table if r[0] == w), key=lambda r: r[4]) for w in WIDTHS]
+    best.sort(key=lambda r: r[4])
     return {
         "columns": ["width_km", "spread", "ppe_over_sup_fit", "ppe_over_sup_test", "distance"],
         "grid": table,
-        "geographies": [[width, spread], [width / 2.0, spread], [width * 2.0, spread]],
-        "chosen_gains": [in_fit, in_test],
-        "background_a_year": {str(k): background for k in range(3)},
+        "geographies": [r[:2] for r in best],
+        "background_a_year": background,
+        "keep_small": keep,
+        "counts": COUNTS,
         "code": code_hash(),
     }
 
@@ -414,247 +456,51 @@ def check_simulator() -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- the run
-def programme(counts: dict[str, int]) -> list[tuple[str, int, int]]:
-    """(law, geography, first world) of every batch, a round of every arm at a time."""
-    arms_ = [(name, 0, counts["main"]) for name in INDEX if name != "D"]
-    arms_ += [("D", 0, counts["stress"])]
-    arms_ += [(name, g, counts["neighbour"]) for g in (1, 2) for name in ("P", "C")]
-    top = max(counts.values())
-    return [(name, g, first) for first in range(0, top, BATCH) for name, g, n in arms_ if first < n]
+def programme(counts: dict[str, dict[str, int]]) -> list[tuple[str, int, int, int]]:
+    """(law, geography, first world, number) of every batch, a round of every arm at a time."""
+    every = [(name, int(g), n) for g, row in counts.items() for name, n in row.items()]
+    top = max(n for *_, n in every)
+    return [
+        (name, g, first, min(BATCH, n - first))
+        for first in range(0, top, BATCH)
+        for name, g, n in every
+        if first < n
+    ]
+
+
+def stamp(settings: dict[str, Any]) -> dict[str, str]:
+    """What a batch must share with every other: the code and the settings, but for the counts."""
+    kept = {k: v for k, v in settings.items() if k != "counts"}
+    text = json.dumps(kept, sort_keys=True).encode()
+    return {"code": code_hash(), "settings": sha256_hex(text)[:16]}
 
 
 def run(work: Path, seconds: float, settings: dict[str, Any]) -> bool:
     """Make batches until the time is up. True when none is left."""
     work.mkdir(parents=True, exist_ok=True)
-    code, began = code_hash(), time.monotonic()
-    for name, geography, first in programme(settings["counts"]):
+    mine, began = stamp(settings), time.monotonic()
+    for name, geography, first, number in programme(settings["counts"]):
         path = work / f"{name}-{geography}-{first:04d}.json"
         if path.exists():
-            if json.loads(path.read_text())["code"] != code:
-                msg = f"{path} was made by other code; use another directory"
+            if json.loads(path.read_text())["stamp"] != mine:
+                msg = f"{path} was made by other code or settings; use another directory"
                 raise RuntimeError(msg)
             continue
         if time.monotonic() - began > seconds:
             return False
-        records = [make_world(name, geography, first + k, settings) for k in range(BATCH)]
+        records = [make_world(name, geography, first + k, settings) for k in range(number)]
         partial = path.with_suffix(".part")
-        partial.write_text(json.dumps({"code": code, "worlds": records}))
+        partial.write_text(json.dumps({"stamp": mine, "worlds": records}))
         partial.rename(path)
     return True
-
-
-# --------------------------------------------------------------------------- the verdict
-def exact_interval(hits: int, n: int) -> tuple[float, float]:
-    low = 0.0 if hits == 0 else float(stats.beta.ppf(0.025, hits, n - hits + 1))
-    high = 1.0 if hits == n else float(stats.beta.ppf(0.975, hits + 1, n - hits))
-    return low, high
-
-
-def critical_value(values: FloatArray, level: float = 0.025) -> float:
-    """The order statistic whose exceedance rate in a new draw is at most ``level``."""
-    ordered = np.sort(values)
-    k = math.ceil((1.0 - level) * (values.size + 1)) - 1
-    return float(ordered[k]) if k < values.size else math.inf
-
-
-def _summary(values: FloatArray) -> dict[str, float]:
-    low, middle, high = np.percentile(values, [2.5, 50.0, 97.5])
-    return {
-        "mean": float(values.mean()),
-        "se": float(values.std(ddof=1) / math.sqrt(values.size)),
-        "p2.5": float(low),
-        "median": float(middle),
-        "p97.5": float(high),
-    }
-
-
-def load(work: Path) -> dict[tuple[str, int], list[dict[str, Any]]]:
-    out: dict[tuple[str, int], list[dict[str, Any]]] = {}
-    for path in sorted(work.glob("*-*-*.json")):
-        for record in json.loads(path.read_text())["worlds"]:
-            out.setdefault((record["law"], record["geography"]), []).append(record)
-    return out
-
-
-def gain(records: list[dict[str, Any]], over: str, of: str, window: str) -> FloatArray:
-    size = "n_fit" if window == "fit" else "n_test"
-    return np.asarray([(r[window][of] - r[window][over]) / r[size] for r in records])
-
-
-def reach(records: list[dict[str, Any]], of: str, n: int) -> FloatArray:
-    return np.asarray(
-        [
-            r["reach"][str(n)][of] - r["reach"][str(n)]["LETAS"]
-            for r in records
-            if str(n) in r["reach"]
-        ]
-    )
-
-
-COMPARISONS = (
-    ("PPE", "SUP"), ("EEPAS", "PPE"), ("EEPAS", "SUP"), ("PPE-all", "PPE"), ("SMAP", "PPE"),
-    ("LETAS", "PPE"), ("LETAS", "SMAP"), ("EEPAS", "SMAP"), ("EEPAS-S", "SMAP"),
-    ("EEPAS", "LETAS"), ("EEPAS-S", "LETAS"),
-)  # fmt: skip
-
-
-def judge(work: Path, settings: dict[str, Any], check: dict[str, Any]) -> dict[str, Any]:
-    every = load(work)
-    failed = {f"{k[0]}-{k[1]}": sum("failed" in r for r in v) for k, v in every.items()}
-    good = {k: [r for r in v if "failed" not in r and r["n_test"]] for k, v in every.items()}
-    result: dict[str, Any] = {
-        "synthetic": True,
-        "plan": "experiments/_eepas-null/plan.md",
-        "code": code_hash(),
-        "settings": settings,
-        "worlds": {f"{k[0]}-{k[1]}": len(v) for k, v in good.items()},
-        "failed": failed,
-        "processor_hours": sum(r["seconds"] for v in every.values() for r in v) / 3600.0,
-    }
-    gains: dict[str, Any] = {}
-    for key, records in good.items():
-        rows: dict[str, Any] = {}
-        for of, over in COMPARISONS:
-            rows[f"{of} over {over}"] = {
-                w: _summary(gain(records, over, of, w)) for w in ("fit", "test")
-            }
-        in_fit, in_test = (gain(records, "PPE", "EEPAS", w) for w in ("fit", "test"))
-        n = len(records)
-        for label, hit in (
-            ("fit", in_fit >= PUBLISHED_FIT),
-            ("test", in_test >= PUBLISHED_TEST),
-            ("both", (in_fit >= PUBLISHED_FIT) & (in_test >= PUBLISHED_TEST)),
-        ):
-            count = int(hit.sum())
-            rows[f"share reaching published, {label}"] = [count, n, *exact_interval(count, n)]
-        light = [r for r in records if "EEPAS-W" in r["fit"]]
-        if light:
-            rows["first worlds, with and without aftershock weights"] = {
-                name: {w: _summary(gain(light, "PPE", name, w)) for w in ("fit", "test")}
-                for name in ("EEPAS", "EEPAS-W")
-            }
-        gains[f"{key[0]}-{key[1]}"] = rows
-    result["gains"] = gains
-    result["clustering_part"] = _clustering_part(good)
-    result["power"] = _power(good)
-    result["marks"] = _marks(every, good, settings, check)
-    result["verdicts"] = _verdicts(result)
-    return result
-
-
-def _clustering_part(good: dict[tuple[str, int], list[dict[str, Any]]]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for (law, geography), records in good.items():
-        if law in ("P", *MU) or ("P", geography) not in good:
-            continue
-        row = {}
-        for w in ("fit", "test"):
-            a = gain(records, "PPE", "EEPAS", w)
-            b = gain(good["P", geography], "PPE", "EEPAS", w)
-            error = math.sqrt(a.var(ddof=1) / a.size + b.var(ddof=1) / b.size)
-            row[w] = {"difference": float(a.mean() - b.mean()), "se": error}
-        out[f"{law}-{geography}"] = row
-    return out
-
-
-def _power(good: dict[tuple[str, int], list[dict[str, Any]]]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for of in ("EEPAS", "EEPAS-S"):
-        for n in REACHES:
-            cuts = {law: critical_value(reach(good[law, 0], of, n)) for law in "ABC"}
-            cut = max(cuts.values())
-            shares = {}
-            for (law, geography), records in good.items():
-                values = reach(records, of, n)
-                hits = int((values > cut).sum())
-                shares[f"{law}-{geography}"] = {
-                    "above": [hits, int(values.size), *exact_interval(hits, values.size)],
-                    "total": _summary(values),
-                }
-            out[f"{of}, {n} targets"] = {"critical": cuts, "used": cut, "worlds": shares}
-    return out
-
-
-def _marks(
-    every: dict[tuple[str, int], list[dict[str, Any]]],
-    good: dict[tuple[str, int], list[dict[str, Any]]],
-    settings: dict[str, Any],
-    check: dict[str, Any],
-) -> dict[str, Any]:
-    smallest = min(
-        row[k]
-        for rows in check.values()
-        for row in rows
-        for k in ("p_count", "p_delay", "p_distance")
-    )
-    yearly = {k: float(np.mean([r["targets_a_year"] for r in every[k, 0]])) for k in "PABCD"}
-    draws = {}
-    for law in MU:
-        seen = sum(r["drawn"] for r in every[law, 0])
-        expected = sum(r["drawn_expected"] for r in every[law, 0])
-        draws[law] = [seen, expected, (seen - expected) / math.sqrt(expected)]
-    truth = np.asarray([r["over_truth"] for r in good["E1", 0]])
-    found = {k: _recovered(good[k, 0]) for k in MU}
-    one, (in_fit, in_test) = found["E1"], settings["chosen_gains"]
-    recovery = (
-        abs(one["a_m"]["median"] - 1.45) <= 0.10
-        and abs(one["a_t"]["median"] - 1.20) <= 0.15
-        and abs(one["mu"]["median"] - 0.26) <= 0.10
-        and abs(one["log10_sd_at_6.5"]["median"] - TRUE_SD) <= 0.10
-    )
-    return {
-        "K2": {"smallest_p": smallest, "passed": smallest >= 1e-4},
-        "K3": {
-            "a_year": yearly,
-            "passed": all(abs(v / 4.0 - 1.0) <= 0.05 for v in yearly.values()),
-        },
-        "K4": {"drawn": draws, "passed": all(abs(v[2]) < 4.0 for v in draws.values())},
-        "K5": {
-            "share_not_below_truth": float((truth >= -0.05).mean()),
-            "worst": float(truth.min()),
-            "passed": bool((truth >= -0.05).mean() >= 0.98),
-        },
-        "K6": {
-            "gains": [in_fit, in_test],
-            "passed": abs(in_fit - 1.67) <= 0.25 and abs(in_test - 1.22) <= 0.35,
-        },
-        "R": {"estimates": found, "log10_sd_at_6.5_true": TRUE_SD, "passed": recovery},
-    }
-
-
-TRUE_SD = math.log10(4.45) + 0.43 * 6.5 / 2.0
-
-
-def _recovered(records: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
-    rows = [r["parameters"]["EEPAS"] for r in records]
-    columns = {k: np.asarray([r[k] for r in rows]) for k in ("a_m", "a_t", "mu", "sigma_a", "b_a")}
-    columns["log10_sd_at_6.5"] = np.log10(columns["sigma_a"]) + columns["b_a"] * 3.25
-    return {k: _summary(v) for k, v in columns.items()}
-
-
-def _verdicts(result: dict[str, Any]) -> dict[str, str]:
-    shares = [result["gains"][f"{law}-0"]["share reaching published, both"] for law in "ABC"]
-    if any(low > 0.025 for _, _, low, _ in shares):
-        false_gain = "ordinary clustering and a coarse map can produce the published gain"
-    elif all(high < 0.025 for *_, high in shares):
-        false_gain = "ordinary clustering and a coarse map do not explain it here"
-    else:
-        false_gain = "undecided"
-    out = {"F": false_gain}
-    for name, block in result["power"].items():
-        _, _, low, high = block["worlds"]["E1-0"]["above"]
-        verdict = "could settle it" if low > 0.8 else "could not settle it"
-        out[f"W, {name}"] = "undecided" if low <= 0.8 <= high else verdict
-    return out
 
 
 # --------------------------------------------------------------------------- command line
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("step", choices=("calibrate", "check", "run", "judge"))
+    parser.add_argument("step", choices=("calibrate", "check", "run"))
     parser.add_argument("--settings", type=Path, default=SETTINGS)
     parser.add_argument("--work", type=Path)
-    parser.add_argument("--check", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--seconds", type=float, default=540.0)
     args = parser.parse_args(argv)
@@ -664,15 +510,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if run(args.work, args.seconds, json.loads(args.settings.read_text())) else 3
     if args.out is None:
         parser.error(f"{args.step} needs --out")
-    if args.step == "calibrate":
-        result = calibrate()
-    elif args.step == "check":
-        result = check_simulator()
-    else:
-        if args.work is None or args.check is None:
-            parser.error("judge needs --work and --check")
-        settings = json.loads(args.settings.read_text())
-        result = judge(args.work, settings, json.loads(args.check.read_text()))
+    result = calibrate() if args.step == "calibrate" else check_simulator()
     args.out.write_text(json.dumps(result, indent=1) + "\n")
     return 0
 

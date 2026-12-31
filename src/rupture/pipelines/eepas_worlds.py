@@ -100,22 +100,12 @@ LAWS: dict[str, Law] = {
 }
 
 
-def _input_beta() -> float:
-    """``beta_eep`` of the simulated magnitudes: the ratio of counts at the two thresholds."""
+INPUTS_PER_TARGET = 10.0 ** (0.93 * (M_TARGET - M_INPUT))
+"""Published, and imposed on every world by thinning the smaller events (plan, section 6b)."""
 
-    def above(m: float) -> float:
-        return sum(
-            float(w) * float(tail.survival(m, beta=BETA, m_lower=5.5))
-            for w, tail in zip(SHARES, TAILS, strict=True)
-        )
-
-    return math.log(above(M_INPUT) / above(M_TARGET)) / (M_TARGET - M_INPUT)
-
-
-# Published shapes; ``a`` and ``beta_eep`` set so that these worlds hold about 4 targets a year
-# (plan, section 6a).
+# Published shapes; ``a`` set so that each past event adds 1/t to the map (plan, section 6a).
 TRUE_PPE = Ppe(a=0.2302, d=45.5, s=5.61e-13)
-TRUE_BETA, TRUE_BETA_EEP = 1.13 * LN10, _input_beta()
+TRUE_BETA, TRUE_BETA_EEP = 1.13 * LN10, 0.93 * LN10
 
 
 def true_transient(mu: float) -> Transient:
@@ -187,6 +177,7 @@ class Places:
 class World:
     catalog: Catalog  # M >= 5.95 from year 0 to END
     expected_targets: float  # sum over all simulated events of P(M >= 7.45): for the rate
+    expected_small: float  # the same for 5.95 <= M < 7.45, before thinning
 
 
 def _magnitudes(rng: np.random.Generator, law: Law, zone: IntArray) -> FloatArray:
@@ -218,21 +209,34 @@ def offspring(
 
 
 def simulate(
-    rng: np.random.Generator, law: Law, geography: Geography, background_a_year: float
+    rng: np.random.Generator,
+    law: Law,
+    geography: Geography,
+    background_a_year: float,
+    keep_small: float = 1.0,
 ) -> World:
-    """One world: the background and all its descendants, then only what a catalogue would hold."""
+    """One world: the background and all its descendants, then only what a catalogue would hold.
+
+    Events below ``M_TARGET`` are recorded with probability ``keep_small``.
+    """
     places = Places.draw(rng, geography)
     start, end = -BURN_IN * YEAR, END * YEAR
     n = int(rng.poisson(background_a_year * (BURN_IN + END)))
     t = np.sort(rng.uniform(start, end, n))
     zone = rng.choice(len(SHARES), size=n, p=SHARES).astype(np.int64)
     m, xyz = _magnitudes(rng, law, zone), places.sample(rng, zone)
-    kept, large = [], 0.0
-    share = [float(tail.survival(M_TARGET, beta=BETA, m_lower=law.m0)) for tail in TAILS]
+    kept, large, small = [], 0.0, 0.0
+    above = [float(tail.survival(M_TARGET, beta=BETA, m_lower=law.m0)) for tail in TAILS]
+    between = [
+        float(tail.survival(M_INPUT, beta=BETA, m_lower=law.m0)) - share
+        for tail, share in zip(TAILS, above, strict=True)
+    ]
     while t.size:
         inside = t >= 0.0
-        large += float(np.asarray(share)[zone[inside]].sum())
+        large += float(np.asarray(above)[zone[inside]].sum())
+        small += float(np.asarray(between)[zone[inside]].sum())
         keep = inside & (m >= M_INPUT)
+        keep &= (m >= M_TARGET) | (rng.random(m.size) < keep_small)
         kept.append((t[keep], m[keep], xyz[keep]))
         parent, t, places_of = offspring(rng, law, (t, m, xyz), end)
         zone, xyz = zone[parent], places_of
@@ -244,7 +248,7 @@ def simulate(
         np.concatenate([k[1] for k in kept])[order],
         np.concatenate([k[2] for k in kept])[order],
     )
-    return World(catalog, large)
+    return World(catalog, large, small)
 
 
 # --------------------------------------------------------------------------- EEPAS-true worlds
@@ -255,20 +259,29 @@ class EepasDraw:
     expected: float
 
 
-def draw_eepas(rng: np.random.Generator, history: Catalog, mu: float) -> EepasDraw:
+def draw_eepas(
+    rng: np.random.Generator, history: Catalog, mu: float, *, hybrid: bool = False
+) -> EepasDraw:
     """Replace the large events after ``FIT_FROM`` by a draw from the published EEPAS rate.
 
+    ``hybrid`` keeps each of them with probability ``mu`` in place of drawing the map's share.
     Steps are as long as the lag, so what an event adds to the rate starts after its own step ends.
     """
     model = true_transient(mu)
     begin, stop = FIT_FROM * YEAR, END * YEAR
-    current = history.select((history.t < begin) | (history.m < M_TARGET))
+    fixed = (history.t < begin) | (history.m < M_TARGET)
+    if hybrid:
+        fixed |= rng.random(history.t.size) < mu
+    current = history.select(fixed)
     drawn, expected = 0, 0.0
     edges = np.append(np.arange(begin, stop, LAG), stop)
     for start, end in pairwise(edges):
         past = current.select(current.t < start)
-        new = [_draw_map(rng, past, mu, start, end), _draw_transient(rng, past, model, start, end)]
-        expected += mu * TRUE_PPE.count(past, start, end) + model.count(past, start, end)
+        new = [_draw_transient(rng, past, model, start, end)]
+        expected += model.count(past, start, end)
+        if not hybrid:
+            new.append(_draw_map(rng, past, mu, start, end))
+            expected += mu * TRUE_PPE.count(past, start, end)
         t = np.concatenate([part[0] for part in new])
         if t.size == 0:
             continue

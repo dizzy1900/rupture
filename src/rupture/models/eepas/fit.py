@@ -289,3 +289,22 @@ def fit_etas(
 def above_target(beta_eep: float) -> float:
     """Share of events above ``M_INPUT`` that are above ``M_TARGET``, by Gutenberg-Richter."""
     return math.exp(-beta_eep * (M_TARGET - M_INPUT))
+
+
+def fit_mixture(
+    rates: tuple[FloatArray, FloatArray], counts: tuple[float, float]
+) -> tuple[float, float]:
+    """Factors ``u, v >= 0`` that maximise the likelihood of ``u rates[0] + v rates[1]``.
+
+    The likelihood is concave, and the expectation-maximisation steps used here climb it.
+    """
+    n = rates[0].size
+    u, v = 0.5 * n / counts[0], 0.5 * n / counts[1]
+    for _ in range(2000):
+        share = u * rates[0] / (u * rates[0] + v * rates[1])
+        new = float(share.sum()) / counts[0], float((1.0 - share).sum()) / counts[1]
+        done = abs(new[0] - u) * counts[0] < 1e-6 * n
+        u, v = new
+        if done:
+            break
+    return u, v
