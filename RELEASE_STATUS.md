@@ -862,7 +862,9 @@ measured.**
 > paired difference and no interval, p-value or verdict (ADR-0082).
 >
 > **Later the same day (ADR-0093, proposed).** ETAS and ETAS-I can be fitted and issued with one declared maximum magnitude, as
-> models of their own, and the runner can use them for both arms. SYNTHETIC checks only: @@RESULT@@ No real catalogue was fitted. By arithmetic on the committed fit, Türkiye's branching ratio at 2022-01-01 becomes
+> models of their own, and the runner can use them for both arms. SYNTHETIC checks only, against marks declared first. Recovery of the branching ratio and the background rate passes in both test beds.
+> **Not everything passed:** `beta` recovery is unresolved in both beds, the brute-force weight check fails on its own standard error, and in the
+> bed with `alpha` above `beta` one per-cell check fails (1.82 against 1.8) and one total is unresolved. No real catalogue was fitted. By arithmetic on the committed fit, Türkiye's branching ratio at 2022-01-01 becomes
 > 0.842 to 0.947 for maxima from 7.8 to 9.5. No maximum has been chosen, and later ETAS-I fits do not exist.
 
 **What a comparison here could show is limited in advance.** No Türkiye training event before 2022

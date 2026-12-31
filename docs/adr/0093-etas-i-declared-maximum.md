@@ -76,7 +76,54 @@ The beds, rules and marks were committed in `2fa0f8c` before any of the code, in
 generator shares no code with the package. Bed `below` has `alpha / beta` 0.79, as in Türkiye, and a maximum of 6.5; bed `above` has 1.10 and
 6.0. About a quarter of the events are missed, far more than in a real network.
 
-@@EVIDENCE@@
+**As declared:**
+
+| Mark | What | `below` | `above`, or both |
+|---|---|---|---|
+| W1 | Weight, brute force, 30 cases | both beds | **fail**: 7 standard errors are above 0.005 (largest 0.0059). No case is off, largest abs(z) 1.98 |
+| W2 | Source weight in the process, over the truth | 0.997 ± 0.002, pass | 0.999 ± 0.002, pass |
+| W2 | Target weight, the same | 1.000 ± 0.002, pass | 1.000 ± 0.003, pass |
+| W2 control | The unbounded source weight | 0.940 ± 0.002, rejected | 0.782 ± 0.001, rejected |
+| R1 | `beta` against the truth, tolerance 2 % | +0.4 % ± 0.8 %, **unresolved** | +0.7 % ± 0.7 %, **unresolved** |
+| R2 | ln branching ratio, against a fit that saw every event, tolerance 0.10 | +0.021 ± 0.019, pass | −0.014 ± 0.019, pass |
+| R3 | ln `mu`, the same | +0.004 ± 0.003, pass | +0.004 ± 0.002, pass |
+| R4 | Usable bounded fits | 24 of 24, pass | 23 of 24, pass |
+| R5 | Error of R2, bounded against unbounded | 0.095 against 0.109, pass | 0.107 against 0.105, pass, **on 3 catalogues only** |
+| C1 | Calculated against simulated total | z = −0.87, pass | z = 1.62, standard error 1.58 %, **unresolved** |
+| C2 | The same per cell, mean squared t | 1.56, pass | 1.82, limit 1.8, **fail** |
+| C3 | Control: unbounded source weights | z = 3.97, pass | z = 3.99, pass |
+| L1 | Fits as the maximum grows | both beds | largest parameter gap 2.0e-6 at maximum 25, pass |
+| L2 | Total as the maximum grows | both beds | gap 15 % at 7, 3.5 % at 10, 6.6e-11 at 40, shrinking at each step, pass |
+
+L1 and L2 were declared for bed `below` only.
+
+- **R1 is too weak to decide.** With 24 catalogues the noise of `beta` itself is 0.8 %. The fit that saw every event is off by as much (+0.4 % and
+  +1.0 %), and the bounded fit differs from it by 0.0 % ± 0.3 % and −0.4 % ± 0.4 %.
+- **R5 says almost nothing in `above`.** Unbounded ETAS-I is refused at `alpha >= beta` by design, so 21 of its 24 fits are unusable, and the
+  three left are those with a low `alpha`. The comparison also needs the fit that saw every event, which the plan did not say.
+- **In `below` the unbounded ETAS-I recovers nearly as well** (+0.034 ± 0.022 against +0.021 ± 0.019). There the maximum matters for the
+  branching ratio and the forecast, not for whether parameters are recovered. What matters far more is correcting for missed events at all: plain ETAS is
+  off by −0.164 ± 0.006 and −0.243 ± 0.015.
+
+**Follow-ups, added after those failures.** They do not replace the verdicts above.
+
+@@FOLLOWUP@@
+
+**A wrong maximum** (no mark; 6 catalogues a bed, fitted and issued with it; geometric means over the usable fits). Expected events in the 30 days after the last day:
+
+| Maximum too high by | `below`: ETAS-I | `below`: ETAS | `above`: ETAS-I | `above`: ETAS |
+|---|---:|---:|---:|---:|
+| 0.5 | +6 % | +1 % | +23 % | +6 % |
+| 1.0 | +12 % | +2 % | +70 % | +13 % |
+| 2.0 | +30 % | +4 % | 40 times as many | +30 % |
+
+**The declared maximum does not cancel in the comparison.** It moves ETAS-I more than ETAS, because it also sets how much the missed events are
+thought to have triggered. At `alpha` well below `beta` the effect is moderate; at or above `beta` it decides the result. Set 0.5 too low, the maximum was
+contradicted by an event, and refused, in 2 and 3 of the 6 catalogues. About a quarter of the events are missed here, so these figures are not Türkiye's.
+
+**Code versions.** W1, W2, C1 to C3, L1, L2 and the first recovery fit ran before `main` was merged (`df77a8c`), the rest after. The merge changed the
+synthetic generator. All 48 recovery catalogues are the same bytes before and after, and W2 and the first fit, run again on the merged code, gave
+identical files.
 
 **Exact checks (unit suite).**
 
@@ -122,7 +169,8 @@ arithmetic (`etas_i_bounded_check.bounded_reading`). For plain ETAS the same hol
 
 **1. Accept or reject this ADR.**
 
-**2. Which maximum, if any, the Türkiye comparison declares.** Nothing here chooses one.
+**2. Which maximum, if any, the Türkiye comparison declares.** Nothing here chooses one. The choice affects ETAS-I more than ETAS (above), so it is
+part of what is compared. Türkiye's `alpha / beta` is 0.79 at 2022-01-01, like bed `below`.
 
 | Choice | For | Against |
 |---|---|---|

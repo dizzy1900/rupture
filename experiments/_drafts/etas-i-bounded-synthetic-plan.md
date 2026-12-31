@@ -71,3 +71,9 @@ after the cutoff changes no bit of a bounded fit, nor of a bounded forecast at i
 It is reported as failed, here and in the ADR, and the mark stays. A defect found in the code is fixed, said so, and the whole
 check is run again. ADR-0073 already warns that the package's inversion under incompleteness has not been shown to be unbiased, so R2
 and R3 can fail with the weights right.
+
+## Outcome (added after the runs; no mark was changed)
+
+**Failed:** W1, on its standard error in 7 of 30 cases, none of them off; and C2 in `above`, 1.82 against 1.8. **Unresolved:** R1 in both beds, and
+C1 in `above`. R5 in `above` passes on 3 catalogues only. Everything else passed. Follow-ups with more draws and more continuations are reported apart.
+Numbers are in [ADR-0093](../../docs/adr/0093-etas-i-declared-maximum.md) § Evidence.

@@ -105,14 +105,16 @@ def test_every_verdict_follows_from_its_numbers_and_the_declared_mark(
     assert limits["L2"] == _pass(bool(np.all(np.diff(away) < 0.0)) and away[-1] <= 1e-4)
 
 
-def test_the_adr_reports_every_verdict_that_is_not_a_pass(evidence: dict[str, Any]) -> None:
-    table = ADR[ADR.index("## Evidence") : ADR.index("## What stays approximate")]
+def test_the_adr_gives_every_verdict_as_declared(evidence: dict[str, Any]) -> None:
+    table = ADR[ADR.index("**As declared:**") : ADR.index("**Follow-ups")]
     for mark, verdict in _verdicts(evidence).items():
-        name, *where = mark.split()
-        row = next(line for line in table.splitlines() if line.startswith(f"| {name} |"))
-        bed = where[-1] if where else None
-        cell = row.split("|")[{None: 4, "below": 3, "above": 4}[bed]]
+        name, *rest = mark.split()
+        lines = [x for x in table.splitlines() if x.startswith(f"| {name} |")]
+        kind = rest[0] if len(rest) == 2 else ""
+        row = next(x for x in lines if kind in x.lower())
+        cell = row.split("|")[3 if rest and rest[-1] == "below" else 4]
         assert verdict in cell, (mark, verdict, row)
+        assert ("fail" in cell or "unresolved" in cell) == (verdict != "pass"), (mark, cell)
 
 
 def test_the_turkiye_table_is_arithmetic_on_the_committed_fits() -> None:
