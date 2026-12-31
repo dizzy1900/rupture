@@ -125,8 +125,13 @@ def test_a_calculation_is_stored_with_its_grid_and_never_outlives_it(
     )
     assert plain.attrs.items() <= beside.attrs.items()
     xr.testing.assert_identical(plain["expected_counts"], beside["expected_counts"])
+    # another record for the same id replaces the first one whole, its optional part included
+    other = _calculation(cell_error=None, background=(3.0, 2.0, 1.0))
+    store.save(grid, other)
+    assert store.load_calculation(grid.id) == other
     # the same id saved without one, as a simulated forecast is: the old record is gone
     store.save(grid)
+    assert not [p.name for p in path.iterdir() if p.name.startswith("calculation")]
     assert store.load_calculation(grid.id) is None
     assert store.load(grid.id) == grid
 

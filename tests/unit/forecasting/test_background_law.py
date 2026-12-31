@@ -27,7 +27,8 @@ from rupture.adapters.forecasting.etas_mizrahi import (
 from rupture.adapters.forecasting.grid import build_lattice, region_polygon
 from rupture.adapters.forecasting.leakage import LeakageError
 from rupture.adapters.storage.zarr_store import ZarrGridStore
-from rupture.domain import Catalog, FitResult, ForecastGrid, Region
+from rupture.commands.forecast import _describe
+from rupture.domain import Catalog, FitResult, ForecastCalculation, ForecastGrid, Region
 from rupture.pipelines import background_law_check as check
 from tests.unit.forecasting.conftest import FIT_CUTOFF, HORIZON
 from tests.unit.forecasting.test_etas_expected import (
@@ -417,3 +418,87 @@ def test_a_law_with_no_mass_in_any_cell_is_refused() -> None:
     far = ee.SmoothedParents(np.array([0.0]), np.array([0.0]), np.array([1.0]), 0.1, 1.0e4)
     with pytest.raises(ee.ExpectedRateError, match="no mass"):
         descendants(far)
+
+
+# ------------------------------------------------------------------ the record kept with a forecast
+def test_every_part_of_the_record_is_the_calculations_own(
+    fitted: MizrahiETAS, history: Catalog, smoothed_grid: ForecastGrid, region: Region
+) -> None:
+    """Part by part: a sum over the parts, or the record against itself, hides two swapped ones."""
+    fit = fitted.fit_result
+    assert fit is not None
+    grid, record = fitted.forecast_with_calculation(history, FIT_CUTOFF, HORIZON, SMOOTHED)
+    assert np.array_equal(grid.counts(), smoothed_grid.counts())
+    state = fitted.issuance_state(fitted._inside_region(history, region), FIT_CUTOFF)
+    counts = fitted._expected_counts(state, FIT_CUTOFF, HORIZON, SMOOTHED)
+    parts = ("first_generation", "later_generations", "background_descendants", "cell_error")
+    for name in parts:
+        assert np.array_equal(getattr(record, name), getattr(counts, name)), name
+    d = record.diagnostics
+    assert d == {
+        **counts.diagnostics.as_dict(),
+        "magnitude_from": fit.mc - region.magnitude_bin_width / 2.0,
+        "lattice_total_background": d["lattice_total_background"],
+    }
+    mass = smoothed_background_mass(
+        build_lattice(region),
+        state.background_lats,
+        state.background_lons,
+        state.background_weights,
+        fitted.gaussian_scale,
+    )
+    background = 10.0 ** fit.parameters["log10_mu"] * state.area_km2 * 30.0 * mass
+    assert record.background == pytest.approx(background, rel=1e-12)
+    for total, part in (
+        ("lattice_total_background", record.background),
+        ("lattice_total_first_generation", record.first_generation),
+        ("lattice_total_later_generations", record.later_generations),
+        ("lattice_total_background_descendants", record.background_descendants),
+    ):
+        assert d[total] == pytest.approx(math.fsum(part), rel=1e-12), total
+    assert d["largest_source_magnitude"] == state.sources["magnitude"].max()
+    assert d["largest_source_magnitude"] > state.sources["magnitude"].min()
+
+
+def test_the_printed_figures_are_under_their_own_names() -> None:
+    """Whole lines, from a made-up record in which every number is different."""
+    record = ForecastCalculation(
+        diagnostics={
+            "magnitude_from": 2.75,
+            "lattice_total_background": 11.0,
+            "lattice_total_first_generation": 12.0,
+            "lattice_total_later_generations": 13.0,
+            "lattice_total_background_descendants": 14.0,
+            "branching_ratio": 0.81,
+            "horizon_branching_ratio": 0.62,
+            "mean_progeny": 1.7,
+            "growth_rate_per_day": None,
+            "m_max_upper": 8.05,
+            "largest_source_magnitude": 6.4,
+            "branching_share_above_largest_source": 0.123,
+            "productivity_tail_index": 1.9,
+            "regional_tail_index": 3.1,
+            "refinement_relative_total_change": 2.5e-6,
+            "not_covered_by_rtol": "the approximation",
+        },
+        background=(1.0,),
+        first_generation=(1.0,),
+        later_generations=(1.0,),
+        background_descendants=(1.0,),
+        cell_error=None,
+    )
+    assert _describe(record) == [
+        "in the region, M >= 2.75: 11 background, 12 direct aftershocks of past events, 13 later "
+        "aftershocks of past events, 14 aftershocks of new background events",
+        "direct offspring of a new event: 0.81 on average, 0.62 within the horizon; all its "
+        "descendants within the horizon, itself included: 1.7; growth rate per day: none "
+        "(none: that number is not above 1)",
+        "largest magnitude allowed (upper edge of its bin): 8.05; share of offspring owed to new "
+        "events larger than any past one used here (M 6.4): 12.3%",
+        "tail index of an event's offspring: 1.9 everywhere, 3.1 inside the region (2 or less: the "
+        "count has no variance; none: every moment is finite)",
+        "change of the triggered total under a finer calculation: 2.5e-06. Not in it: the "
+        "approximation",
+        "this is a mean. Its median, quantiles, chance of no event, and value under another "
+        "maximum magnitude are not calculated (ADR-0077)",
+    ]

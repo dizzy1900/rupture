@@ -314,7 +314,8 @@ class TriggeringLaw:
             return 0.0
         if abs(delta) < 1e-12:
             return 1.0 - x / self.x_max
-        return math.expm1(-delta * (self.x_max - x)) / math.expm1(-delta * self.x_max)
+        rest = math.expm1(-delta * (self.x_max - x)) / math.expm1(-delta * self.x_max)
+        return math.exp(-delta * x) * rest
 
     @property
     def productivity_tail_index(self) -> float | None:

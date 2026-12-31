@@ -77,7 +77,7 @@ the uncapped case are kept apart throughout, because they fail differently.
   (`docs/ETAS_BASELINE.md` parameter table: `α = a - ρ·γ`). Saichev, Helmstetter & Sornette
   derive that for a tail index below 2 the fertility has infinite variance and the total
   progeny a heavier tail still [S1]. *Uncapped*, a window count has no variance (on the whole plane; inside
-  a region this holds for the Türkiye fits of 2022 and 2023 only, corrected 2026-12-31,
+  a region this holds, of the ten published refits, for Türkiye 2022 and 2023 only, corrected 2026-12-31,
   [ADR-0077](adr/0077-etas-expected-counts.md)). *Capped*, the
   variance is finite and every moment exists, and what remains is slow convergence: a count far
   more dispersed than a Poisson count with the same mean.
