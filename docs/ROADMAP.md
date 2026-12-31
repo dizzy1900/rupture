@@ -225,6 +225,10 @@ ambition; it is the ambition. The review's clearest practical finding is that th
 machinery, not the modelling, is what an open project can contribute and what buys the credibility
 that makes a later claim survive. Ship the scoring function before the first model.
 
+> **Note, 2026-12-31 ([ADR-0104](adr/0104-programme-order-by-power.md), proposed).** [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) asks, for every track, what effect is plausible and
+> what could be detected. It finds no line of work on real earthquakes that is a go today. It proposes to stop T1's replays as evidence, T6 and T7 as forecasts and T5's
+> filter for each earthquake; T2, T3, T4, T8 and T9 wait for a named thing; T5's adapting to each sequence is only a description. **None of this is decided**, and the text of every track is unchanged.
+
 Be honest about the cost of that ordering: **for roughly the first year Rupture will publish
 infrastructure and negative results and no prediction claims at all.** A contributor who wants to
 train a model in month two can do so — T5 is open from the start — but the scored, publishable
@@ -772,6 +776,11 @@ migrating foreshocks), Tohoku 2011 (migrating repeaters), Kamchatka 2025 (foresh
 roughly 7 km/day at a locking boundary), Hyuga-nada 2024 (slow-slip recurrence shortening from about
 2 years to 1). **Nobody has run the two censuses against each other.**
 
+> **Correction, 2026-12-31.** The paragraph above leaves out the control. The same authors (Koyama & Nishikawa 2025, `preprint`, and a 2026 abstract)
+> find acceleration beyond cascades before 9 of 240 large earthquakes and also before 144 of 7,200 ordinary ones, and say it is not unique to large ones. That ratio, 1.9, would need about
+> 750 large earthquakes to confirm, some 78 years of them, 25 already used. The study counts M ≥ 4.5 only, so a signal in smaller events, and the question of slow slip, stay open. [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) proposes to stop T6 as a forecasting track ([ADR-0104](adr/0104-programme-order-by-power.md), proposed).
+> The authors of the waveform index named below do not say how many foreshocks they left out, so how many unseen ones remain is not known (§ 3 there).
+
 **Who came closest, and where they stopped.** Trugman & Ross (2019) [`contested`] found widespread
 foreshocks; van den Ende & Ampuero (2020) and Moutote et al. (2021) established the ETAS-null
 methodology that cut the number down — these must be cited together, never separately.
@@ -1185,6 +1194,9 @@ T2 ──► T8 reanalysis ─────────────────�
 ```
 
 **What unblocks what, in words.**
+
+> **Note, 2026-12-31.** [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4 proposes three next steps in place of parallel building: a check of T5's device on SYNTHETIC catalogues, a reading and a count for the
+> 45-minute waveform index, and T5's measurement on 1990 to 1998, which it advises not to approve yet. Proposed, not decided.
 
 *T1, T2 and T3 have no upstream dependencies and can run in parallel from day one.* They want
 different contributor profiles (infrastructure, seismology, statistics respectively), which makes
