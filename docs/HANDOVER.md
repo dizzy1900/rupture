@@ -86,7 +86,7 @@ that the published figures and the registrations used.
 | 55 | Whether forecasts that differ in where they put events can be judged (ADR-0099) | SYNTHETIC. On quiet, six-a-window and concentrated schedules no test can reliably show that ETAS-I has the larger gain in place over ETAS, as fitted for Nepal. One method failed; one is not ruled out, is weak and is not adopted. See item 14 |
 | 57 | **Telling the fit about missing events helps; ETAS-I's source weight does not** (ADR-0103) | SYNTHETIC. Fitted, ETAS-I beats plain ETAS that takes the catalogue as complete by 0.017 and 0.022 nats an event in the two worlds tried. Plain ETAS whose fit is told the completeness curve beats ETAS-I by 0.005 and 0.010, and by 0.15 to 0.17 when the curve is 0.3 too high, where ETAS-I also loses to the first plain ETAS. Gate S2(a) is clearly not met against either |
 | branch `claude/programme-review` | A power-first review of the whole programme (ADR-0104) | Arithmetic on committed counts and published values. Proposes verdicts, three next steps and a stop list. Two of five marks on its arithmetic failed: a rounded input, and two figures a second program did not confirm (corrected). No expert has read it |
-| branch `claude/predictability-budget` | **Whether the predictability budget can be measured** (ADR-0105) | SYNTHETIC. How predictable ETAS's own events are: yes, from about 300 events. What is left beyond ETAS: no; a richer law worth 0.09 nats an event was flagged in 1 of 40 catalogues. The first run ended in "no verdict" and a declared repair followed |
+| branch `claude/predictability-budget` | **Whether the predictability budget can be measured** (ADR-0105) | SYNTHETIC. How predictable ETAS's own events are: yes, if ETAS is right, from about 300 events with two of three methods. What is left beyond ETAS: no way was found; a richer law worth 0.09 nats an event was flagged in 1 of 40 catalogues of 1,000. The first run ended in "no verdict" and a declared repair followed |
 
 Every ADR in rows 37 to 57 is proposed, except ADR-0096, which is accepted. So are ADR-0104 and ADR-0105. Open branches already use numbers above 0102: look at the open pull requests before taking one.
 
@@ -253,8 +253,8 @@ Commit the batches with the result when they hold no restricted rows.
     to fetch, in a browser, the supplement of Lippiello et al. (2025, doi 10.1029/2025GL115466): the publisher's site refused us. It lists 68 earthquakes with their outcomes, some in reserved periods.
 20. **Whether to look for outside experts, and whom.** *Added 2026-12-31:* [expert-questions](expert-questions/README.md) holds six short briefs that need no knowledge of this repository, the questions that turned
     out to need no expert, and [a page for you](expert-questions/for-the-owner.md) with whom to look for, in what order, and a message to adapt. Nobody has been contacted. If you send one, send brief 1.
-21. **Whether to stop asking what share of the remaining predictability a gain takes** ([ADR-0105](adr/0105-predictability-budget.md), added 2026-12-31, SYNTHETIC). We advise yes: nothing we tried can see what is left beyond ETAS, so gains would be
-    reported in pairs alone. [The first page](PREDICTABILITY_BUDGET.md) is written for you. No run on real earthquakes is proposed.
+21. **Whether to stop asking what share of the remaining predictability a gain takes** ([ADR-0105](adr/0105-predictability-budget.md), added 2026-12-31, SYNTHETIC). We advise yes: we found no way to measure what is left beyond ETAS, so gains would be
+    reported in pairs alone, and the table of budgets for 5 to 10 regions would go. [The first page](PREDICTABILITY_BUDGET.md) is written for you. No run on real earthquakes is proposed.
 
 ## Loose ends
 

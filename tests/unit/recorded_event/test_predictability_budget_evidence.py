@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from statistics import fmean, stdev
 from typing import Any
 
 import pytest
@@ -57,3 +58,18 @@ def test_the_failed_marks_are_reported_as_failed() -> None:
     flags = [part["world_H"][s]["flags"] for s in ("1000", "3000")]
     assert [(f["flagged"], f["catalogues"]) for f in flags] == [(1, 40), (0, 12)]
     assert len(re.findall(r"\*\*failed\*\*", PAGE)) == 3
+
+
+@pytest.mark.parametrize(
+    ("cell", "shown"),
+    [("fit-C-300", "0.125 ± 0.030 (0.187)"), ("fit-C-1000", "0.043 ± 0.017 (0.111)"),
+     ("fit-C-3000", "0.012 ± 0.018 (0.070)"), ("fit-H-1000", "0.100 ± 0.019 (0.122)"),
+     ("fit-H-3000", "0.088 ± 0.017 (0.058)"), ("half-C-1000", "2.38 ± 0.03 (0.153)")],
+)  # fmt: skip
+def test_realised_less_own_synthetics_is_shown_beside_the_true_gap(cell: str, shown: str) -> None:
+    rows = [u for k, u in FIRST["per_catalogue"].items() if k.rsplit("-", 1)[0] == cell]
+    over = [u["E0"]["gain"]["total"] - fmean(u["own"]["total"]) for u in rows]
+    places = 2 if cell.startswith("half") else 3
+    found = f"{fmean(over):.{places}f} ± {stdev(over) / len(over) ** 0.5:.{places}f}"
+    assert f"{found} ({stdev(over):.3f})" == shown
+    assert shown in PAGE

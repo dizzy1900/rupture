@@ -154,3 +154,8 @@ The fits, own synthetics and Part C never used Route 2 and are kept as they are.
 **Known before the repair is run:** A4 will pass for the distance step. Of the first run's results I have seen all. **B0 will probably fail for law C**: the first run's catalogues gave 4.595 ± 0.018, which is 3.3 % above the repaired truth. The cause would be the one mean kept share of a square (above), not the mesh. B0 has no line in the verdict table, so a second rule is added that can only make the answer stricter: **B1 must hold against Route 2's truth for the square and also against the mean of the fresh catalogues at true parameters**, at 300, 1,000 and 3,000.
 
 Ceiling: what is left of the 4 hours, 5,000 processor seconds. If A2 fails again, the answer is "no verdict" and there is no third look.
+
+## Notes after review (nothing above is changed)
+
+- Three agents who did not write this read it after the repaired run. **"Realised less own synthetics" (C4) is not an estimate of the gap `Δ`.** C4 stands as declared, and as failed; its design was wrong. `docs/PREDICTABILITY_BUDGET.md` § 4 has the numbers.
+- The error 0.014 quoted above for the first run of law C is 0.013.

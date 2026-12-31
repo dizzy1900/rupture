@@ -111,4 +111,4 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0102](0102-t5-on-whole-sequences.md) | T5 asks whether adapting to each sequence pays, and may end in a measurement, not a win | proposed |
 | [0103](0103-fitted-etas-i-and-missing-events.md) | Telling the fit about missing events helps and ETAS-I's source weight does not; what gate S2(a) could ask instead | proposed |
 | [0104](0104-programme-order-by-power.md) | The programme is ordered by what can be detected, and a claim needs an exact test or stays a description | proposed |
-| [0105](0105-predictability-budget.md) | The predictability budget describes ETAS; what is left beyond it cannot be measured, so gains are reported in pairs alone | proposed |
+| [0105](0105-predictability-budget.md) | The predictability budget describes ETAS; no way was found to measure what is left beyond it, so gains are reported in pairs alone | proposed |
