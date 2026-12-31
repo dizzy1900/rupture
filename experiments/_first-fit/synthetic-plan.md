@@ -77,3 +77,17 @@ One trial of part B ran on catalogue 901, which no mark uses. The last two decad
 On that catalogue the rise is exact to four digits from 1e-6 km and from 1e-11 km² down. So the ladders of B1 and B2 now end at **1e-9 km** and **1e-16 km²** instead of 1e-6 and 1e-10. The threshold of 1 % and the rest stand.
 The trial also showed that, as `d` falls from 0.1 km², the score first drops by about 700 nats and passes its starting value only near 1e-13 km².
 One fit of E0 was tried, on catalogue 900, to time it. No start was compared with another.
+
+## Added after the selection and before the first confirmation catalogue
+
+`chosen-starts.json` holds the choice by the rule above: E0 `gp`, E1 `gm`, E2 `ag`. The rule looks at cost and misses only. E2's two starts agreed on just 18 of the 24 catalogues, so on real rows
+one fit in four would end "not settled". So **more starts are run when the two best disagree**, one at a time, until two agree within 0.01 nats or none is left:
+
+| Model | Order |
+|---|---|
+| E0 | `g` `p`, then `m` |
+| E1 | `g` `m`, then `p` |
+| E2 | `a` `g`, then `b`, `m`, `p` |
+
+**A4, catalogues 24 to 47:** with this order, for each model, the best start run misses at most 1 of 24, by less than 0.5 nats, and at most 1 ends with no two in agreement. Marks A2 and A3 still judge the chosen
+recipes alone. If A4 fails for a model, all its starts are run. The order was written after seeing catalogues 0 to 23, so its numbers there are no evidence.
