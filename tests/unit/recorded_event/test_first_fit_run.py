@@ -270,6 +270,7 @@ def test_values_the_agreeing_starts_do_not_share_are_named(scored: Scored) -> No
     said = run.describe("E1", {"g": one, "m": two, "p": _made(1.0)}, scored)
     assert said["not_to_be_read"] == ["ln_mu", "ln_tau"]
     assert (said["starts_that_agree"], said["starts_that_found_no_taper"]) == (2, 2)
+    assert said["breaks_the_design_limit_on_branching"]  # kappa0 is 1 at x = 0
 
 
 def test_a_score_that_is_not_a_number_is_a_failure() -> None:

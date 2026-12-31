@@ -109,6 +109,8 @@ NO_TAPER = "ln_tau"
 NO_TAPER_SPANS = 100.0
 """A ``tau`` over this many times the span of the rows is no taper either: it changes no rate in the
 span by more than 1 %. L-BFGS often stops at such a value, short of the bound."""
+DESIGN_BRANCHING = 0.98
+"""The design's limit on the branching ratio (its section 6). Reported here, not imposed."""
 SPREAD_READ = 0.1
 """A parameter is read only if the starts that agree in score also agree in it, to this much in
 ``x``: a tenth of its value where ``x`` is a logarithm."""
@@ -394,8 +396,11 @@ def describe(model: str, fits: Mapping[str, Mapping[str, Any]], scored: Scored) 
     unread = [n for n, s in zip(names, spread, strict=True) if s > SPREAD_READ]
     if any(endless) and NO_TAPER not in unread:
         unread.append(NO_TAPER)
+    values = in_units(np.asarray(top["x"], dtype=np.float64), scored.law)
+    branching = values["branching_ratio_under_this_magnitude_law"]
     return out | {
-        "parameters": in_units(np.asarray(top["x"], dtype=np.float64), scored.law),
+        "breaks_the_design_limit_on_branching": branching > DESIGN_BRANCHING,
+        "parameters": values,
         "starts_that_found_no_taper": sum(endless),
         "starts_that_agree": len(together),
         "spread_in_x_between_them": dict(zip(names, spread.tolist(), strict=True)),
