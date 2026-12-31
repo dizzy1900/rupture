@@ -6,7 +6,7 @@ needs the DVC pipeline (catalogue build, ETAS fit, issue) and therefore network:
     uv run rupture catalog build --region nepal-himalaya --from 1976-01-01 --to 2026-08-01
     uv run rupture forecast fit --model etas --region nepal-himalaya --cutoff 2022-01-01T00:00:00Z
     uv run rupture forecast issue --model etas --region nepal-himalaya --horizon 1y \\
-        --issue 2026-08-01T00:00:00Z
+        --issue 2026-08-01T00:00:00Z --counts simulated
     uv run python tests/fixtures/risk/forecast/refresh.py
 
 **The fixture is a real slice, never a synthesised grid.** It is the cells of a real issued

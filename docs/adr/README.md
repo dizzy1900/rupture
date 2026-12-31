@@ -30,7 +30,7 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0015](0015-pseudo-prospective-evaluation.md) | Pseudo-prospective evaluation with a hard 2022-01-01 cutoff | accepted (amended 2026-09-04) |
 | [0016](0016-deployment-docker-image-and-job-manifests.md) | Deployment unit is a plain Docker image; portable job manifests with `aws:` annotations | accepted |
 | [0017](0017-catalogue-homogenisation-rules.md) | Catalogue homogenisation rules: precedence, association windows, magnitude conversions | accepted |
-| [0018](0018-etas-issuance-without-refit.md) | Issuing ETAS forecasts from a stored fit without refitting | accepted |
+| [0018](0018-etas-issuance-without-refit.md) | Issuing ETAS forecasts from a stored fit without refitting | accepted (amended 2026-12-31) |
 | [0019](0019-target-thresholds-and-california-magnitude-policy.md) | Target thresholds follow the published Mc; California magnitude policy | accepted (amended 2026-09-04) |
 | [0020](0020-ground-motion-two-adapters.md) | A `GroundMotionEngine` port with two adapters | accepted |
 | [0021](0021-avoided-loss-v1-serac-reconciliation.md) | Avoided loss v1 — reconciliation with the sibling `serac` | accepted |
@@ -83,7 +83,7 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0074](0074-catalogue-derived-completeness-field.md) | A completeness field estimated from the catalogue, and what it could not show | accepted |
 | [0075](0075-earthquakenpp-adapter-and-split-policy.md) | EarthquakeNPP is read at a pinned commit; its split dates are kept, its counts are not | proposed (item 10 accepted) |
 | [0076](0076-geodetic-detectability-harness.md) | A geodetic detectability harness: linear, held out, and calibrated on its own noise | proposed |
-| [0077](0077-etas-expected-counts.md) | The ETAS expected count is calculated, not simulated | proposed |
+| [0077](0077-etas-expected-counts.md) | The ETAS expected count is calculated, not simulated | proposed; in use for new forecasts (0096) |
 | [0078](0078-recorded-event-log-score.md) | The recorded-event log score: what is scored where a catalogue is incomplete, and what it is not | proposed |
 | [0079](0079-magnitude-cap-and-source-weight.md) | Source weights come from a bounded magnitude law, and α ≥ β is admitted under one | proposed |
 | [0080](0080-magnitude-tail-declared-corner.md) | The magnitude tail: a declared, dated corner by plate-boundary class, tapered and not truncated | proposed |
@@ -93,8 +93,9 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0084](0084-era-aligned-baseline-recipe.md) | A regional ETAS recipe that decides its own inputs before the cutoff | proposed (not for adoption as designed) |
 | [0085](0085-simulation-noise-audit.md) | The published ETAS scores are audited for simulation noise, and are not replaced | proposed |
 | [0086](0086-models-do-not-import-pipelines.md) | Models do not import pipelines, without exceptions | proposed |
-| [0087](0087-one-background-law.md) | One background law for the background and for the parents of its descendants, as an opt-in | proposed |
+| [0087](0087-one-background-law.md) | One background law for the background and for the parents of its descendants, as an opt-in | proposed; in use for new forecasts (0096) |
 | [0088](0088-fast-recorded-event-score.md) | A fast pass for the recorded-event score, held to the exact one | proposed |
 | [0089](0089-calculated-comparison-runs.md) | Comparisons of ETAS forecasts can run on calculated counts, declared field by field, and are described and not judged | proposed |
 | [0090](0090-era-aligned-v2.md) | `era-aligned-v2`: the early years leave the rate and stay in the map, and nothing else changes | proposed |
 | [0091](0091-recorded-event-gradients.md) | Analytic derivatives of the recorded-event score | proposed |
+| [0096](0096-new-forecasts-calculated-one-law.md) | New ETAS forecasts are calculated, with one smoothed background law | accepted |
