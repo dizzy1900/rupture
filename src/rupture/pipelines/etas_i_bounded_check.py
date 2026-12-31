@@ -17,7 +17,8 @@ keep one file per step in ``--work`` and go on where they stopped::
     python -m rupture.pipelines.etas_i_bounded_check limits --work DIR
     python -m rupture.pipelines.etas_i_bounded_check fits --work DIR --bed below --count 24
     python -m rupture.pipelines.etas_i_bounded_check wrong --work DIR --bed below
-    (issue, shards, fits and wrong also with --bed above)
+    python -m rupture.pipelines.etas_i_bounded_check batched --work DIR
+    (issue, batched, shards, fits and wrong also with --bed above)
     python -m rupture.pipelines.etas_i_bounded_check summarise --work DIR --out FILE
 """
 
@@ -37,6 +38,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
+from rupture.adapters.forecasting.etas_batch import ContinuationProblem, iter_batches
 from rupture.adapters.forecasting.etas_bounded import (
     BoundedETAS,
     bounded_beta,
@@ -89,6 +91,7 @@ ISSUE_SHARDS = 4
 WRONG_BY = (-0.5, 0.5, 1.0, 2.0)
 LIMIT_MAXIMA = (7.0, 8.0, 10.0, 12.0, 16.0, 25.0)
 BATCHES, SUPERPOSE = 60, 100
+BATCHED_CONTINUATIONS, BATCHED_SIZE = 1_000_000, 10_000
 LOGS = ("log10_mu", "log10_k0", "log10_c", "log10_tau", "log10_d")
 
 
@@ -471,6 +474,62 @@ def issue_shard(bed: str, shard: int) -> dict[str, Any]:
     }
 
 
+def issue_batched(bed: str) -> dict[str, Any]:
+    """The same case against a million continuations of the batched simulator (ADR-0083).
+
+    Added after the shards: in `above` their mean squared t (1.79) hardly passed and one nearly
+    empty cell was 4.7 standard errors low. Such cells depend on rare large clusters, so a small
+    sample is usually low *and* understates its error; a wrong calculation would look the same.
+    The two part here: errors are about 6.5 times smaller, so that cell's gap of a third would show
+    as some 30 standard errors. **Declared before the first run:** the calculation holds if the
+    total is within 3 standard errors, the mean squared t is at most 1.3 and no cell is off by
+    more than 4.5. The simulator is separate code from both the package and the calculation.
+    """
+    model, state, at, _, calculated, _, _ = _issue_case(bed)
+    _, where, lattice = model._require_fit()
+    problem = ContinuationProblem.from_issuance(
+        state, where, lattice, at, HORIZON, m_max=BEDS[bed][1]
+    )
+    means = []
+    for part in iter_batches(
+        problem,
+        n_catalogs=BATCHED_CONTINUATIONS,
+        seed=SEED,
+        max_events_per_catalog=None,
+        batch_size=BATCHED_SIZE,
+        keep_events=True,
+        acknowledge_infinite_variance=True,  # with a maximum it is finite; harmless otherwise
+    ):
+        table = part.table
+        if table is None or part.n_censored:
+            msg = "the batched simulator returned no events or a censored catalogue"
+            raise RuntimeError(msg)
+        cells = table.cell[(~table.is_background) & (table.cell >= 0)]
+        means.append(np.bincount(cells, minlength=lattice.n_cells) / part.n_catalogs)
+    batches = np.asarray(means)
+    n = len(batches)
+    error = batches.std(axis=0, ddof=1) / math.sqrt(n)
+    t = (batches.mean(axis=0) - calculated) / error
+    totals = batches.sum(axis=1)
+    total_error = float(totals.std(ddof=1) / math.sqrt(n))
+    z = (float(totals.mean()) - float(calculated.sum())) / total_error
+    squared, largest = float(np.mean(t**2)), float(np.abs(t).max())
+    return {
+        "added": "after the follow-up on fresh seeds; its rule was committed before it ran",
+        "continuations": BATCHED_CONTINUATIONS,
+        "batches": n,
+        "calculated": float(calculated.sum()),
+        "simulated": float(totals.mean()),
+        "standard_error": total_error,
+        "z": z,
+        "cells_judged": int(t.size),
+        "mean_squared_t": squared,
+        "largest_t": largest,
+        "largest_cell_error": float((error / calculated).max()),
+        "verdict": "pass" if abs(z) <= 3.0 and squared <= 1.3 and largest <= 4.5 else "fail",
+    }
+
+
 def pooled_shards(shards: list[dict[str, Any]]) -> dict[str, Any]:
     """C1 and C2 again on the fresh shards, added after C2 failed and C1 was unresolved in `above`.
 
@@ -662,7 +721,7 @@ def _limit_marks(found: dict[str, Any]) -> dict[str, Any]:
         if k != "unbounded"
     }
     away = {k: abs(v / totals["unbounded"] - 1.0) for k, v in totals.items() if k != "unbounded"}
-    steps = list(away.values())
+    steps = [away[k] for k in sorted(away, key=float)]  # the file sorts its keys as text
     falling = all(b < a for a, b in pairwise(steps))
     return {
         "largest_parameter_gap": gaps,
@@ -750,6 +809,7 @@ def summarise(work: Path) -> dict[str, Any]:
         "issue_with_more_continuations": {
             b: pooled_shards(rows("shards", b, ISSUE_SHARDS)) for b in BEDS
         },
+        "issue_batched": {b: read(f"batched-{b}.json") for b in BEDS},
         "limits": {**_limit_marks(found), **found},
         "wrong_maximum": {b: _wrong_table(rows("wrong", b, WRONG_CATALOGUES)) for b in BEDS},
     }
@@ -762,6 +822,7 @@ def main() -> None:
         "weights-more",
         "process",
         "issue",
+        "batched",
         "limits",
         "shards",
         "fits",
@@ -787,6 +848,8 @@ def main() -> None:
             kept(work / args.part / f"{bed}-{i:02d}.json", lambda i=i: make(bed, i))  # type: ignore[misc]
             sys.stdout.write(f"{args.part} {bed} {i}\n")
             sys.stdout.flush()
+    elif args.part == "batched":
+        kept(work / f"batched-{bed}.json", lambda: issue_batched(bed))
     elif args.part == "issue":
         kept(work / f"issue-{bed}.json", lambda: issue(bed))
     else:
