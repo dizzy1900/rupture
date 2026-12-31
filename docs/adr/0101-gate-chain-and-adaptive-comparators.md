@@ -12,7 +12,7 @@
 
 ## Part A: can the programme find a gain as written?
 
-**No.** One gate stops it whatever the true gain is, as far as SYNTHETIC catalogues can say. The gates behind it would stop most of what got past.
+**No.** One gate stops it whatever the true gain is, as far as SYNTHETIC catalogues can say. The gates behind it would stop most of what got past. In the words the plan fixed beforehand: **the programme could seldom succeed as written.**
 
 | Gate | Finding |
 |---|---|
@@ -39,7 +39,7 @@ Over all the assumptions tried, a model that wins three disagreements in four in
 
 **What § 8.3's table leaves out.** It has three gates, and says itself that the ceiling gate, Part A, the oracle test and the consistency tests are missing. This run adds the oracle test, A2 and the consistency tests to the chain, and computes the ceiling gate beside it. Part C alone passes a true gain of 0.02 only 53 % of the time, because the threshold is the gain itself.
 
-**The simulated sequences agree with the normal arithmetic.** For the three published rows, 2,000 worlds each, the three reads alone need 0.054 to 0.056 at a validation standard error of 0.013. This is more than the table's 0.041. Taking the widest of six intervals explains about half of the difference (the review's check on 300 worlds); the rest is not explained.
+**On simulated sequences the gates ask for more, not less, than the normal arithmetic.** For the three published rows, 2,000 worlds each, the three reads alone need 0.054 to 0.056 at a validation standard error of 0.013. This is more than the table's 0.041. Taking the widest of six intervals explains about half of the difference (the review's check on 300 worlds); the rest is not explained.
 With no noise but the mechanism's own (median standard error 0.002 to 0.003), three reads and Part C need 0.019 to 0.020. So even a forecaster with nothing to estimate would be at the ceiling.
 
 **Not in the chain, and so counted as passed:** S2(a) and S2(b), which are given above; A1, A2's time-rescaling rule, the profile at `ψ = 0`, both shuffles, S4(b), S5(a) to (d). The figures for the three reads are therefore upper limits. The whole chain with condition (2) is not one, because that condition may be easier than assumed.
