@@ -139,7 +139,11 @@ def schedule(  # noqa: PLR0917 - typer options
     plots: Annotated[bool, typer.Option("--plots", help="Write plot bundles per window.")] = False,
     auxiliary_years: Annotated[float, typer.Option("--auxiliary-years")] = 2.0,
 ) -> None:
-    """Rolling pseudo-prospective issue-and-evaluate; aggregates pass rates per test."""
+    """Rolling pseudo-prospective issue-and-evaluate; aggregates pass rates per test.
+
+    Simulates its forecasts, as the published schedules did (ADR-0096). To score calculated ones,
+    use a registered comparison: `rupture evaluate etas-i` or `rupture evaluate replay`.
+    """
     if model not in MODEL_NAMES:
         typer.echo(f"rupture evaluate schedule: model {model!r} not available", err=True)
         raise typer.Exit(EXIT_NOT_IMPLEMENTED)

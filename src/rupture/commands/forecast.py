@@ -7,11 +7,14 @@ the issue time. Any other input raises ``LeakageError`` and exits non-zero.
 
 from __future__ import annotations
 
+from dataclasses import replace
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
+from rupture.adapters.forecasting.etas_expected import ExpectedRateError
 from rupture.adapters.forecasting.etas_mizrahi import (
     MODEL_NAMES,
     MizrahiETAS,
@@ -24,9 +27,18 @@ from rupture.commands._stub import EXIT_NOT_IMPLEMENTED
 from rupture.domain import parse_horizon
 from rupture.pipelines import io
 from rupture.pipelines.fit_etas import fit_etas
-from rupture.pipelines.run_forecast import issue_forecast
+from rupture.pipelines.run_forecast import NEW_FORECASTS, issue_forecast
 
 app = typer.Typer(help="Fit models and issue forecasts.", no_args_is_help=True)
+
+PUBLISHED_SIMULATIONS = 100
+
+
+class Counts(StrEnum):
+    """Where a forecast's expected counts come from (ADR-0096)."""
+
+    calculated = "calculated"
+    simulated = "simulated"
 
 
 def _model(
@@ -124,16 +136,55 @@ def issue(  # noqa: PLR0917 - typer options
     horizon: Annotated[str, typer.Option("--horizon", help="Horizon, e.g. 30d, 7d, 1d.")] = "30d",
     model: Annotated[str, typer.Option("--model", help="Model: etas or etas-i.")] = "etas",
     catalog: Annotated[Path | None, typer.Option("--catalog", help="Catalogue dir.")] = None,
+    counts: Annotated[
+        Counts,
+        typer.Option(
+            "--counts",
+            help="calculated: the exact mean, with one smoothed background law. simulated: how "
+            "every published forecast was made; use it to reproduce one.",
+        ),
+    ] = Counts.calculated,
+    max_branching: Annotated[
+        float | None,
+        typer.Option(
+            "--max-horizon-branching-ratio",
+            help="calculated only: refuse a fit whose events have more direct offspring than this, "
+            f"on average, inside the horizon. Default {NEW_FORECASTS.max_horizon_branching_ratio}.",
+        ),
+    ] = None,
     n_simulations: Annotated[
-        int, typer.Option("--n-simulations", help="Stochastic continuations to average.")
-    ] = 100,
-    seed: Annotated[int | None, typer.Option("--seed", help="numpy global seed.")] = None,
+        int | None,
+        typer.Option(
+            "--n-simulations",
+            help=f"simulated only: continuations to average. Default {PUBLISHED_SIMULATIONS}.",
+        ),
+    ] = None,
+    seed: Annotated[
+        int | None, typer.Option("--seed", help="simulated only: numpy global seed.")
+    ] = None,
     data_dir: Annotated[Path, typer.Option("--data-dir", help="Data root.")] = Path("data"),
     baselines: Annotated[Path, typer.Option("--baselines", help="Baselines root.")] = Path(
         "baselines"
     ),
 ) -> None:
     """Issue a ForecastGrid at --issue from the persisted fit; store it as zarr + STAC."""
+    unused = (
+        {"--n-simulations": n_simulations, "--seed": seed}
+        if counts is Counts.calculated
+        else {"--max-horizon-branching-ratio": max_branching}
+    )
+    given = [name for name, value in unused.items() if value is not None]
+    if given:
+        typer.echo(
+            f"rupture forecast issue: {', '.join(given)} does nothing with --counts {counts}",
+            err=True,
+        )
+        raise typer.Exit(1)
+    calculated = None
+    if counts is Counts.calculated:
+        calculated = NEW_FORECASTS
+        if max_branching is not None:
+            calculated = replace(calculated, max_horizon_branching_ratio=max_branching)
     issue_time = io.parse_utc(issue)
     region_obj = io.load_region(data_dir / "regions" / region)
     cat = io.load_catalog(_catalog_path(catalog, data_dir, region))
@@ -141,16 +192,21 @@ def issue(  # noqa: PLR0917 - typer options
     m.load_fit(load_fit(baselines, region, m.model_id), region_obj)
     store = ZarrGridStore(data_dir / "forecasts")
     tracker = JsonlTracker(JsonlTracker.default_path(data_dir, region))
-    grid = issue_forecast(
-        m,
-        cat,
-        issue_time,
-        parse_horizon(horizon),
-        n_simulations=n_simulations,
-        seed=seed,
-        store=store,
-        tracker=tracker,
-    )
+    try:
+        grid = issue_forecast(
+            m,
+            cat,
+            issue_time,
+            parse_horizon(horizon),
+            n_simulations=PUBLISHED_SIMULATIONS if n_simulations is None else n_simulations,
+            seed=seed,
+            calculated=calculated,
+            store=store,
+            tracker=tracker,
+        )
+    except ExpectedRateError as exc:
+        typer.echo(f"rupture forecast issue: refused, nothing issued: {exc}", err=True)
+        raise typer.Exit(1) from exc
     typer.echo(
         f"issued {grid.id}: {len(grid.cell_origins)} cells x {len(grid.magnitude_bin_edges)} "
         f"bins, total expected {grid.total_expected():.4f} events "

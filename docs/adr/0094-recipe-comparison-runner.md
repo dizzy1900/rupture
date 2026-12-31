@@ -73,4 +73,4 @@ Version 2's five fits add about two minutes: the same fits of version 1 took 99 
 
 - **Extend `repaired_compare`.** It simulates, and its windows end in 2021 on purpose. Its published results rest on it as it is.
 - **Report a refused arm as null and go on.** Which arm is refused depends on its parameters, and the table would then compare what is left. ADR-0089 stops for the same reason.
-- **Default to today's background law.** The choice changes every arm, and the owner has not made it.
+- **Default to a background law.** The choice changes every arm. The owner adopted the smoothed law for new forecasts only ([ADR-0096](0096-new-forecasts-calculated-one-law.md)), and says there that a score on real windows names its law in its registration.

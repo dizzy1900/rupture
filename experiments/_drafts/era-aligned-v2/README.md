@@ -11,7 +11,7 @@ the horizon outside it. `as_of` only has to be no earlier than the end of the la
 
 | Field | What to decide |
 |---|---|
-| `background_parents` | `uniform` (today's law, which the design draft assumes) or `smoothed` (ADR-0087, recommended there). Decide this first: it changes every arm |
+| `background_parents` | `uniform` (the law of the published scores, which the design draft names) or `smoothed` (ADR-0087; the owner adopted it on 2026-12-31 for new forecasts only, ADR-0096). An experiment has to name its own. Decide this first: it changes every arm |
 | `max_branching_ratio`, one for each tail | A fit whose ratio is not below it stops the whole run. See the table |
 | `max_processor_hours`, one for each region | The run stops for good when it is spent. The design draft says 6 for everything; the estimate is in ADR-0094 |
 | `judging_rule` | How the result will be read, or that it is a description only. It is copied into the result and never applied by the code |
