@@ -324,6 +324,10 @@ beyond a common shift enters through the noise null, not the formula.
   published reply calls its own check on this indecisive. Any verdict, for or against, therefore needs
   an independent solution processed only from data before the origin. None has been named, so **no
   verdict in either direction is available yet**. (G7)
+  *Added 2026-12-31:* the leak through the clocks is now reported for Tohoku (Freymueller, Peidou & Ries 2026, doi
+  10.1007/1345_2026_426, abstract only), and steps at midnight are reported to imitate the signal (Wang et al. 2026).
+  A second solution should also process days as one and list the reference stations each earthquake moved.
+  See [brief 4](expert-questions/4-geodesist-second-gnss-solution.md).
 
 ### 4.5 One event must not decide
 
