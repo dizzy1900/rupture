@@ -148,8 +148,12 @@ def scored() -> Scored:
 
 
 def _made(score: float, on: tuple[str, ...] = (), failure: str | None = None) -> dict[str, Any]:
+    """A fit at ``x`` = 0. ``ln_tau`` in ``on`` is the upper bound, the only one that is excused."""
+    x = [0.0] * 10
+    if "ln_tau" in on:
+        x[TAU] = run.FIT_BOX[TAU][1]
     return {
-        "x": [0.0] * 10,
+        "x": x,
         "score": score,
         "on_the_box": list(on),
         "failure": failure,
