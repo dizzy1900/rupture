@@ -46,7 +46,10 @@ def _sources(catalog: Catalog, region: Region, at: datetime, mc: float, aligned:
         enough = _tenth(e.mw) >= round(mc * 10) if aligned else e.mw >= mc
         inside = west <= e.longitude <= east and south <= e.latitude <= north
         if e.origin_time < at and enough and inside:
-            out.append(Source(e.origin_time, e.latitude, e.longitude, _tenth(e.mw) / 10))
+            # the published recipe leaves rounding to the package, whose floating-point division
+            # puts some magnitudes on a bin's edge (4.35) in the bin below (ADR-0084, repair A)
+            tenth = _tenth(e.mw) if aligned else math.floor(e.mw / 0.1 + 0.5)
+            out.append(Source(e.origin_time, e.latitude, e.longitude, tenth / 10))
     return sorted(out, key=lambda s: s.time)
 
 
@@ -126,7 +129,9 @@ def cell_rates(
     return triggered + 10 ** p["log10_mu"] * fit["area_km2"] * days * mass / mass.sum()
 
 
-def bin_share(j: int, lowest: float, beta: float, mc: float, m_max: float | None, top: int):
+def bin_share(  # noqa: PLR0917
+    j: int, lowest: float, beta: float, mc: float, m_max: float | None, top: int
+):
     """Share of the magnitude law that starts at ``mc - 0.05`` in target bin ``j``; ``top`` open."""
 
     def above(m: float) -> float:
@@ -139,7 +144,7 @@ def bin_share(j: int, lowest: float, beta: float, mc: float, m_max: float | None
     return above(low) - (0.0 if j == top else above(low + 0.1))
 
 
-def score(
+def score(  # noqa: PLR0917
     rates: np.ndarray,
     catalog: Catalog,
     region: Region,

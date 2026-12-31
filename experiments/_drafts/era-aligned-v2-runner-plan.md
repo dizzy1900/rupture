@@ -42,4 +42,6 @@ Anything changed in this file after a result has been seen is listed below.
 
 ## Changes after the first commit
 
-None.
+- **T1 failed at its first run**, by 0.0012 nats on the first difference it compared, version 2 minus the published recipe. The recount was wrong and the runner was not: the
+  published recipe leaves binning to the package, whose floating-point division puts a magnitude of 4.35 in the bin 4.3 (one of 184 SYNTHETIC sources differed). The
+  repaired recipes' sources and background weights agreed to 1e-14. The recount now bins as the package does for the published arm. The tolerance is unchanged.

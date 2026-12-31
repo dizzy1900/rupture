@@ -22,8 +22,16 @@ from rupture.pipelines import recipe_comparison_run as run
 from rupture.pipelines.baseline_recipe import AS_PUBLISHED, FULL_REPAIR, decide
 from rupture.pipelines.calculated_comparison import catalogue_content_hash
 from rupture.pipelines.recipe_comparison import committed_fit
-from rupture.pipelines.repaired_recovery import BEDS, EAST, NORTH, RECORD_START, SOUTH, WEST
-from rupture.pipelines.repaired_recovery import bed_region, catalogues
+from rupture.pipelines.repaired_recovery import (
+    BEDS,
+    EAST,
+    NORTH,
+    RECORD_START,
+    SOUTH,
+    WEST,
+    bed_region,
+    catalogues,
+)
 from rupture.pipelines.repaired_v2 import decide_v2
 
 BED = BEDS["turkiye-2022-like"]

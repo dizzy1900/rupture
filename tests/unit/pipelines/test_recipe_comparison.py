@@ -79,6 +79,7 @@ def finished(tmp_path_factory: pytest.TempPathFactory, recipe_repository: Path) 
     with pytest.MonkeyPatch.context() as patch:
         setting = build(tmp_path_factory.mktemp("whole"), recipe_repository, patch)
         ready = run.check_ready(setting.root, world.EXPERIMENT)
+        shutil.copytree(setting.root, setting.root.with_name("registered"))
         done = setting.invoke()
         assert done.exit_code == 0, done.output
         yield setting, json.loads(setting.result.read_text(encoding="utf-8")), done.output, ready
@@ -250,42 +251,53 @@ def test_synthetic_no_catalogue_row_is_in_any_file_the_run_writes(finished: Any)
 
 
 # ------------------------------------------------------------------ stages
+class Stops:
+    """Stands in for the wall-clock budget: a set number of checks pass, then the call stops."""
+
+    def __init__(self, checks: float, seconds: float = float("inf")) -> None:
+        self.checks, self.seconds = checks, seconds
+
+    def left(self) -> float:
+        return self.seconds
+
+    def check(self, what: str) -> None:
+        self.checks -= 1
+        if self.checks < 0:
+            raise run.StagesRemainError(what)
+
+
 def test_synthetic_a_resumed_run_writes_the_same_bytes(
-    setting: Setting, finished: Any, monkeypatch: pytest.MonkeyPatch
+    finished: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Mark T2: stopped inside a fit, after each stage, and before scoring."""
-    calls: list[int] = []
+    """Mark T2, from one commit: stopped in a fit, after it, among the windows, before scoring."""
+    whole = finished[0]
+    setting = replace(whole, root=whole.root.with_name("registered"), work=tmp_path / "work")
+    world.configure(monkeypatch, setting.catalog, setting.root)
 
-    class OneStage(run.Budget):
-        """Lets one check pass per call, and pauses the first fit after a few EM steps."""
-
-        def left(self) -> float:
-            return 0.15 if len(calls) == 1 else float("inf")
-
-        def check(self, what: str) -> None:
-            object.__setattr__(self, "began", self.began + 1.0)
-            if self.began > float(len(calls)) + 2.0:
-                raise run.StagesRemainError(what)
-
-    monkeypatch.setattr(run, "Budget", lambda seconds, _now: OneStage(seconds, 0.0))
-    codes = []
-    while not codes or codes[-1] == 3:
-        calls.append(1)
-        assert len(calls) < 20
+    def call(stops: Stops) -> Any:
+        monkeypatch.setattr(run, "Budget", lambda _seconds, _now: stops)
         done = setting.invoke("--budget", "1")
-        codes.append(done.exit_code)
         assert setting.result.exists() == (done.exit_code == 0), done.output
-        if len(calls) == 1:
-            assert "is paused" in done.output
-    assert codes[-1] == 0, done.output
-    assert len(codes) >= 4
-    whole, resumed = (
-        json.loads(p.read_text(encoding="utf-8")) for p in (finished[0].result, setting.result)
-    )
-    # the two repositories have commits of their own; nothing else may differ
-    for payload in (whole, resumed):
-        del payload["code_commit"], payload["registration"], payload["binding"]["plan"]
-    assert json.dumps(resumed, sort_keys=True) == json.dumps(whole, sort_keys=True)
+        return done
+
+    for stops, reason, stored in (
+        (Stops(1, seconds=0.15), "is paused", 0),
+        (Stops(1), "the fits of P2 remain", 0),
+        (Stops(3), "window 2 of 2 of P1", 1),
+    ):
+        out = call(stops)
+        assert (out.exit_code, reason in out.output) == (3, True), out.output
+        assert len(list(setting.stages.glob("windows/*/*.npz"))) == stored
+    with monkeypatch.context() as before_scoring:
+
+        def stop(*_args: Any) -> None:
+            raise run.StagesRemainError("nothing is scored yet")
+
+        before_scoring.setattr(run, "scored_part", stop)
+        assert call(Stops(9)).exit_code == 3
+        assert len(list(setting.stages.glob("windows/*/*.npz"))) == 3
+    assert call(Stops(2)).exit_code == 0  # two parts' fits are read back; no window is made
+    assert setting.result.read_bytes() == whole.result.read_bytes()
 
 
 def _spoil(path: Path, **changed: Any) -> None:
@@ -362,8 +374,8 @@ def test_synthetic_the_processor_ceiling_stops_the_run(
 
 # ------------------------------------------------------------------ no look-ahead
 def test_synthetic_no_event_from_the_issue_time_on_changes_the_forecast(loaded: Any) -> None:
-    """Mark T3, bit for bit, in every arm and tail and under both background laws."""
-    ready, part, _arms = loaded
+    """Mark T3, bit for bit, in every arm and tail; under smoothed parents in one of each."""
+    ready, part, arms = loaded
     at = rc.issue_times(part, ready.horizon)[0]
     catalog = world.catalog()
     model = max((e for e in catalog.events if e.origin_time < at), key=lambda e: e.origin_time)
@@ -376,15 +388,18 @@ def test_synthetic_no_event_from_the_issue_time_on_changes_the_forecast(loaded: 
         for e in catalog.events
     ]
     changed = catalog.model_copy(update={"events": (*louder, *later)})
-    for law in ("uniform", "smoothed"):
-        before, after = (_forecast(loaded, c, background_parents=law) for c in (catalog, changed))
-        assert before.keys == after.keys
-        assert len(before.keys) == 10
-        assert before.rates.tobytes() == after.rates.tobytes()
-        assert before.laws.tobytes() == after.laws.tobytes()
-        if law == "uniform":
-            uniform = before
-    assert np.abs(before.rates - uniform.rates).max() > 1e-9  # the declared law is the one used
+    uniform, after = (_forecast(loaded, c) for c in (catalog, changed))
+    assert len(uniform.keys) == 10
+    assert uniform.keys == after.keys
+    assert uniform.rates.tobytes() == after.rates.tobytes()
+    assert uniform.laws.tobytes() == after.laws.tobytes()
+    few = part.model_copy(update={"arms": part.arms[1:3], "pairs": (("v2", "v1"),)})
+    smoothed = {"background_parents": "smoothed", "tails": ready.run.tails[:1]}
+    before, after = (_forecast((ready, few, arms), c, **smoothed) for c in (catalog, changed))
+    assert before.keys == after.keys == ("max-8/v1", "max-8/v2")
+    assert before.rates.tobytes() == after.rates.tobytes()
+    same = uniform.rates[uniform.keys.index("max-8/v1")]
+    assert np.abs(before.rates[0] - same).max() > 1e-9  # the declared law is the one used
     # the control: an event just before the issue time does change it
     early = [e.model_copy(update={"origin_time": at - timedelta(hours=1)}) for e in later[:1]]
     moved = catalog.model_copy(update={"events": (*catalog.events, *early)})

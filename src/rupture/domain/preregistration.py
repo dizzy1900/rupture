@@ -113,7 +113,7 @@ class RateRun(RuptureModel):
     background_parents: Literal["uniform", "smoothed"] = Field(
         description="Where the parents of background descendants are placed (ADR-0087, proposed)."
     )
-    maximum_magnitude: float | Literal["unbounded"] = Field(
+    maximum_magnitude: Annotated[float, Field(allow_inf_nan=False)] | Literal["unbounded"] = Field(
         description="Largest magnitude in the law, as a bin centre, or the word 'unbounded'."
     )
     max_branching_ratio: float = Field(
@@ -184,7 +184,7 @@ class RecipePart(RuptureModel):
 class MagnitudeTail(RuptureModel):
     """One upper end of the magnitude law, with the ceilings its laws must stay below."""
 
-    maximum_magnitude: float | Literal["unbounded"] = Field(
+    maximum_magnitude: Annotated[float, Field(allow_inf_nan=False)] | Literal["unbounded"] = Field(
         description="Largest magnitude in the law, as a bin centre, or the word 'unbounded'."
     )
     max_branching_ratio: float = Field(gt=0.0, allow_inf_nan=False)

@@ -248,6 +248,14 @@ def check_ready(root: Path, experiment: str) -> Ready:
                 twin(part, arm)
     for tail in run.tails:
         count_rule(run, tail).settings()
+        largest = tail.maximum_magnitude
+        if largest != "unbounded" and (
+            largest <= TARGET_EDGES[region_id] or abs(largest * 10 - round(largest * 10)) > 1e-9
+        ):
+            problems.append(
+                f"maximum magnitude {largest} is not the centre of a 0.1 bin above the target edge "
+                f"{TARGET_EDGES[region_id]}"
+            )
     if (root / EXPERIMENTS_DIRNAME / experiment / RESULT_FILENAME).exists():
         problems.append("it already has a result, which is never overwritten")
     fits, unsafe = _committed_inputs(root, region_id, run)
