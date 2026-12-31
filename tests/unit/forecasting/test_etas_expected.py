@@ -853,6 +853,31 @@ def test_share_of_branching_from_unobserved_magnitudes() -> None:
     assert law.productivity_tail_index == pytest.approx(law.beta / law.alpha)
 
 
+@pytest.mark.parametrize("alpha", [1.8, 2.3, 2.5])
+@pytest.mark.parametrize("m_max", [6.95, None])
+def test_share_of_branching_above_a_magnitude_against_quadrature(
+    alpha: float, m_max: float | None
+) -> None:
+    """Productivity times magnitude density, integrated. The second is ``alpha = beta``."""
+    par = synthetic_parameters(n=0.9, alpha=1.8)
+    par["beta"] = 2.3
+    par["a"] = alpha + par["rho"] * par["gamma"]
+    if m_max is None and alpha >= par["beta"]:
+        return
+    law = ee.TriggeringLaw.from_fit(par, m_ref=M_REF, delta_m=DELTA_M, m_max=m_max)
+    top = 80.0 if law.x_max is None else law.x_max
+
+    def above(x: float) -> float:
+        value, _ = integrate.quad(
+            lambda y: math.exp((law.alpha - law.beta) * y), x, top, epsabs=0.0, limit=400
+        )
+        return float(value)
+
+    for x in (0.0, 0.3, 1.0, 2.0, 2.4):
+        want = above(x) / above(0.0)
+        assert law.branching_share_above(law.m0 + x) == pytest.approx(want, rel=1e-8), x
+
+
 def test_kernel_branches_that_were_not_derived_are_refused() -> None:
     par = synthetic_parameters(n=0.9)
     for change in ({"omega": 1.0}, {"omega": 1.4}, {"log10_tau": math.inf}):

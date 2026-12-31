@@ -443,11 +443,14 @@ simulated and calculated, both background laws, two issue times, 1, 30 and 365 d
 **1. Decisions 5 and 6 were not carried out by `rupture forecast issue`.** It kept `n`, `n_H`, `M` and β/α in a sentence of the notes,
 dropped the rest and printed one total. Now:
 
-- *Stored with every calculated grid* (`ForecastCalculation`; `ZarrGridStore.load_calculation(id)`): all of decision 5, the east-west
+- *Stored with every grid that command calculates* (`ForecastCalculation`; `ZarrGridStore.load_calculation(id)`): all of decision 5, the east-west
   approximation that no check sees, the largest past magnitude and the share of offspring owed to new events above it, and per cell the
   background, the three triggered parts and the numerical error. It lies in the grid's own zarr store, so the `forecast-grid.v0` contract did not
   change, a grid stored earlier still loads (its record is `None`), and saving a grid again replaces both.
-- *Printed*: the split, the branching figures, the largest magnitude allowed, which moments exist, the numerical error and what it leaves out.
+- *Printed*: the split, the branching figures, the largest magnitude allowed, which moments exist, the change under a finer calculation and what
+  that leaves out.
+- `branching_share_above` was wrong under a maximum magnitude (a factor `exp(−(β − α)x)` was missing: 98 % instead of 3.6 % above M 5.3 for
+  the committed California fit cut at 8.0). Only a unit test had called it, so no published number changes. A review of this change found it.
 
 **Not built**, so decision 6 and "What is reported beside the mean" are met only in part. The command says so with every forecast:
 
@@ -476,8 +479,9 @@ offspring on the ten published fits; no simulation was made.
 | Türkiye, 2022 and 2023 | 0.57, 0.55 | infinite | M 19.1, 18.6 |
 | Türkiye, 2024 to 2026 | 0.04 | finite | M 10.5 |
 
-**Finite is not small, and the warning stands.** The kernel outgrows the region only at the magnitudes in the last column, which no simulation of
-practical size draws. Up to there the count behaves as this ADR says. For direct offspring of an event at the centre of a disc as large
+**Finite is not small, and the warning stands.** The kernel outgrows the region only at the magnitudes in the last column. One simulated event in
+3 × 10⁸ or more is that large for Nepal and one in 10¹² or more for Türkiye 2022 and 2023, which no simulation of practical size draws; for Türkiye
+2024 to 2026 it is one in 1.6 million, so a large run meets a few. Well below those magnitudes the count behaves as this ADR says. For direct offspring of an event at the centre of a disc as large
 as the region, 59 % or more of the finite second moments comes from parents above M 8.5. The rates `N^−0.21` and `N^−0.44`
 are likewise whole-plane rates: they describe simulations of practical size and are not the limit for a region.
 
@@ -490,7 +494,7 @@ them for claims. Print the per-window differences and the largest window's share
   schedule. `rupture forecast issue` calculates since ADR-0096.
 - Decision 1's "the simulator's law as the adapter calls it" holds for uniform background parents. New forecasts place them by the smoothed
   law, which that simulator never draws. ADR-0087 built and measured it, so the last item of "Not done" is done.
-- The unit suite holds 83 tests, not 67.
+- The unit suite holds 89 tests, not 67.
 
 **5. The mean is not exact in a single cell.** The command's help called it "the exact mean". From the second generation on a cell can be off
 by about 0.3 % inside the Türkiye and Nepal regions, because of the frozen east-west scale. Totals over the region are not affected to

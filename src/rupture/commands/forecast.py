@@ -77,9 +77,10 @@ def _describe(calculation: ForecastCalculation) -> list[str]:
         f"direct offspring of a new event: {show('branching_ratio')} on average, "
         f"{show('horizon_branching_ratio')} within the horizon; all its descendants within the "
         f"horizon, itself included: {show('mean_progeny')}; growth rate per day: "
-        f"{show('growth_rate_per_day')}",
-        f"largest magnitude allowed: {show('m_max_upper')}; share of offspring owed to new events "
-        "larger than any past one here"
+        f"{show('growth_rate_per_day')}"
+        + (" (none: that number is not above 1)" if d["growth_rate_per_day"] is None else ""),
+        f"largest magnitude allowed (upper edge of its bin): {show('m_max_upper')}; share of "
+        "offspring owed to new events larger than any past one used here"
         + (
             ": unknown"
             if share is None
@@ -88,11 +89,11 @@ def _describe(calculation: ForecastCalculation) -> list[str]:
         f"tail index of an event's offspring: {show('productivity_tail_index')} everywhere, "
         f"{show('regional_tail_index')} inside the region (2 or less: the count has no variance; "
         "none: every moment is finite)",
-        "numerical error of the total: "
+        "change of the triggered total under a finer calculation: "
         + ("unknown" if error is None else f"{error:.1e}")
         + f". Not in it: {d['not_covered_by_rtol']}",
-        "this is a mean. Its median, quantiles, chance of no event, and value under a maximum "
-        "magnitude are not calculated (ADR-0077)",
+        "this is a mean. Its median, quantiles, chance of no event, and value under another "
+        "maximum magnitude are not calculated (ADR-0077)",
     ]
 
 
