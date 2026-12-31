@@ -18,6 +18,7 @@ a dated ledger, so an older paragraph in it describes the day it was written.
   Published numbers were kept, with dated notes.
 - What each other piece still needs is under "What to do next".
 - No model has been shown to beat ETAS here.
+- **A review of every track by what it could detect (2026-12-31, proposed)** finds no experiment on real earthquakes that is a go today: [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md), first page. It would change the order below; the owner decides (item 19).
 - The significance tests stay suspended. Both calibration stages have run, on synthetic catalogues. No preference
   rule passed. One cautious bound is not ruled out. The new rank tests hold for schedules fixed in advance, but they reject a
   correct model far too often on a schedule known to hold a very large earthquake.
@@ -83,12 +84,16 @@ that the published figures and the registrations used.
 | 52 | The protocol for the first fit of E0, E1 and E2 to real rows, and a runner that refuses to start without the owner's committed yes (ADR-0097) | SYNTHETIC catalogues only; **no real fit has been made**. The declared starts passed their marks, but on clustered catalogues with rounded places two starts of E2 agreed up to 39 nats too low, so E2 runs five. The score has no upper limit as the kernel's `d` goes to 0, in all three models, so `d` needs a floor as well as E2's `σ`. One of the marks on the floors, B3, failed |
 | 54 | **The T5 gates cannot be passed as written**, shown by simulation; and the comparators C1, C2 and C3 with their fits (ADR-0101) | SYNTHETIC and published numbers only. Gate S2(a) stops the chain whatever the gain is, on synthetic catalogues; the three reads behind it need 0.042 nats an event at the middle standard error, where the published exponents allow 0.014 to 0.022 |
 | 55 | Whether forecasts that differ in where they put events can be judged (ADR-0099) | SYNTHETIC. On quiet, six-a-window and concentrated schedules no test can reliably show that ETAS-I has the larger gain in place over ETAS, as fitted for Nepal. One method failed; one is not ruled out, is weak and is not adopted. See item 14 |
+| branch `claude/programme-review` | A power-first review of the whole programme (ADR-0104) | Arithmetic on committed counts and published values. Proposes verdicts, three next steps and a stop list. One mark on its arithmetic failed, from a rounded input. No expert has read it |
 
-Every ADR in rows 37 to 55 is proposed, except ADR-0096, which is accepted. Open branches already use numbers above 0102: look at the open pull requests before taking one.
+Every ADR in rows 37 to 55 is proposed, except ADR-0096, which is accepted. So is ADR-0104. Open branches already use numbers above 0102: look at the open pull requests before taking one.
 
 ## What to do next
 
 Items 1 and 2 have nothing left that is free to start, so item 3 is what is.
+
+**Proposed 2026-12-31, not decided** ([ADR-0104](adr/0104-programme-order-by-power.md)): first the check of T5's device on SYNTHETIC catalogues ([FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 7 step 3), which needs nobody's yes.
+Then whether the 45-minute waveform index can be checked at all. The review advises against item 4 below, and against approving the first fit (item 18) until the synthetic check is done.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
@@ -194,7 +199,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095 and 0097 to 0102. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095, 0097 to 0102 and 0104. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
    stay refused everywhere, since track T7 may want MAE for a duration. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
@@ -238,7 +243,9 @@ Commit the batches with the result when they hold no restricted rows.
     § For the owner gives the trade-offs). The ceilings on the branching ratio are chosen with it.
 18. **Whether to make the first fit of E0, E1 and E2 to real rows** ([ADR-0097](adr/0097-first-fit-protocol.md)): 23,170 targets of SCEDC_20, 1985 to
     1989. Estimated cost 4 to 7 processor hours, ceiling 10. The yes is a file, `experiments/_first-fit/owner-approval.json`, that the owner commits.
-    ADR-0097 § The runner says what goes in it. No agent writes it. **Take the plan's hash last**: it covers every file of the package, so any merge changes it.
+    ADR-0097 § The runner says what goes in it. No agent writes it. **The review of 2026-12-31 advises waiting** (item 19). **Take the plan's hash last**: it covers every file of the package, so any merge changes it.
+19. **Whether to accept [ADR-0104](adr/0104-programme-order-by-power.md)**, the order and stop list of [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md). Its § 8 has five questions. The most useful small thing is
+    to fetch, in a browser, the supplement of Lippiello et al. (2025, doi 10.1029/2025GL115466): the publisher's site refused us.
 
 ## Loose ends
 

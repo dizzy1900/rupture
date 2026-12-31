@@ -110,6 +110,14 @@
     0.1
    ]
   },
+  "Q_yield": {
+   "foreshocks": 11,
+   "years": 14
+  },
+  "non_seismic": {
+   "gain": 2.0,
+   "alarm_share": 0.05
+  },
   "repeaters": {
    "nats": 34.5,
    "forecasts": 365,
@@ -219,6 +227,26 @@
     "hit rate 0.30": 26
    }
   },
+  "Q_yield": {
+   "foreshocks_a_year": 0.7857142857142857,
+   "years_for": {
+    "3": 3.8181818181818183,
+    "8": 10.181818181818182,
+    "10": 12.727272727272728,
+    "20": 25.454545454545457,
+    "26": 33.09090909090909
+   },
+   "hit_rate_95pc": [
+    0.5872200830116173,
+    0.9977010277861857
+   ],
+   "false_alarms_95pc": [
+    0.01945042069470925,
+    0.17003981995864137
+   ],
+   "upper_hit_rate_if_1_of_8": 0.5265096708752065
+  },
+  "non_seismic_targets_needed": 230,
   "repeaters": {
    "nats_per_forecast": 0.09452054794520548,
    "smallest_if_all_independent": 0.010751890047053549,

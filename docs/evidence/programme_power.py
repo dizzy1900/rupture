@@ -167,6 +167,11 @@ INPUTS: dict[str, Any] = {
     "T9": {"sequences": [20, 40], "background": 1000},
     # Lippiello et al. 2025 abstract: 10 of 11 foreshocks and 4 of 57 others flagged
     "Q": {"hit": [10, 11], "false": [4, 57], "share_foreshocks": [0.05, 0.10]},
+    # Added after the orderings were judged, from the open full text on HAL (hal-05773262):
+    # 11 foreshocks kept from a worldwide search of 2011 to 2024
+    "Q_yield": {"foreshocks": 11, "years": 14},
+    # RESEARCH_LANDSCAPE 3.10, Nakatani 2020: probability gain mostly about 2, p near 0.05
+    "non_seismic": {"gain": 2.0, "alarm_share": 0.05},
     # Okada, Uchida & Aoki 2012 table: nats over Poisson, forecasts, mean CV; Rubinstein CV
     "repeaters": {"nats": 34.5, "forecasts": 365, "cv": [0.30, 0.47]},
     # McGuire 2008: CV and pairs; repeats since 2008 are a judgement, not a count
@@ -263,6 +268,23 @@ def results() -> dict[str, Any]:
         out["Q"][f"foreshocks_needed_if_{share:.0%}_are"] = {
             f"hit rate {h:.2f}": cases_for_fisher(h, false, share) for h in (hit, 0.5, 0.3)
         }
+    y = i["Q_yield"]
+    per_year = y["foreshocks"] / y["years"]
+    out["Q_yield"] = {
+        "foreshocks_a_year": per_year,
+        "years_for": {str(n): n / per_year for n in (3, 8, 10, 20, 26)},
+        "hit_rate_95pc": [
+            float(stats.beta.ppf(0.025, 10, 2)),
+            float(stats.beta.ppf(0.975, 11, 1)),
+        ],
+        "false_alarms_95pc": [
+            float(stats.beta.ppf(0.025, 4, 54)),
+            float(stats.beta.ppf(0.975, 5, 53)),
+        ],
+        "upper_hit_rate_if_1_of_8": float(stats.beta.ppf(0.975, 2, 7)),
+    }
+    ns = i["non_seismic"]
+    out["non_seismic_targets_needed"] = events_for_ratio(ns["alarm_share"], ns["gain"])
     r = i["repeaters"]
     out["repeaters"] = {
         "nats_per_forecast": r["nats"] / r["forecasts"],
