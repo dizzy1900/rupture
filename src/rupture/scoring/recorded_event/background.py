@@ -300,6 +300,11 @@ def background_factor(
     own = np.where(inside, held.weight[place], 0.0)
     whole = float(np.sum(held.weight * mass)) - own * mass[place]
     whole_slope = float(np.sum(held.weight * mass_slope)) - own * mass_slope[place]
+    # An event with most of the weight takes the digits with it when it is subtracted: sum anew.
+    parts = held.weight * mass
+    for k in np.flatnonzero(parts > 0.5 * parts.sum()):
+        whole[place == k] = np.sum(np.delete(parts, k))
+        whole_slope[place == k] = np.sum(np.delete(held.weight * mass_slope, k))
     if not np.all(whole > 0.0):
         msg = "a background map has no mass left in the region without one of its events"
         raise ValueError(msg)

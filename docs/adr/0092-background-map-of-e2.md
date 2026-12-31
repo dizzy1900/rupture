@@ -74,12 +74,20 @@ intensity with `η` = 0.7. The clustered background is 60 % Gaussian of 10 km ab
 **Cost**, SCEDC_20 before 1998-01-01, E2 at declared parameters, `w_b` 0.5 and `σ` 20 km, fast: **under 120 s** of processor time and 8 GB for a pass, and
 **at most twice that pass** with all twelve derivatives. No score or derivative of real rows is printed.
 
-### Added before the run, after three trial fits
+### Changed before the judged run, after trial fits and a review
 
-Seen on `own` catalogues 0 and 100 (the second is outside the study) and `known` catalogue 0. No mark above changed.
+No mark or tolerance above changed. An earlier version had fitted seven catalogues, of which three were looked at: two of `own` and one of `known`. The judged run draws **new
+catalogues** from another random stream, so none of them had been seen.
 
-- On a clustered background E1 is the wrong model: its `τ` ran to the edge of the box, 1e8 days. That is still E1's maximum, so the recipe goes on from
-  it. How often it happens is reported.
-- E2 started from there keeps that `τ` and ends below its best score, by 11 and 4 nats. The declared starts agree with each other, so the
-  declared rule does not see it. One start more is made wherever E1's `τ` exceeds the length of the fitting window: the first declared start with `τ` set to 365 days. It
-  is reported beside the declared starts and judged by nothing.
+1. **A failure rule of the code was relaxed.** As first committed (`7d0f12a`) the code failed every start of a catalogue whose E1 ended on its box; the text above did
+   not say what happens then. On a clustered background E1 is the wrong model, and its `τ` ran to the edge, 1e8 days. That is still E1's maximum, so the
+   recipe now goes on from it. Only that one ending is let through; how often it happens is reported.
+2. **A start was added and is judged by nothing.** From such an E1, E2 keeps the endless `τ` and ended 11 and 4 nats below its best score. The two declared starts
+   differ in `w_b` and `σ` only, so they agree with each other and the 90 % mark cannot see it. Where E1's `τ` exceeds the length of the fitting
+   window, the first declared start is repeated with `τ` at 365 days and reported beside the others.
+3. **A departure from the design was corrected.** The first version fitted E1 with `η` free. The design's E1 has `η` = 1 and frees it with the map, for E2. The
+   run was stopped, and all three arms start again.
+
+Two choices the text above left out: E1 is started once, from the true parameters; and E2's starts are displaced about `w_b` 0.5 and `σ` 15 km, which is not far from the
+answer. The linearity check takes `Λ(1) − Λ(0)` with aftershocks switched off, since they are the same at both ends and swamp the difference; with them in, its rounding
+was 1.6e-9.

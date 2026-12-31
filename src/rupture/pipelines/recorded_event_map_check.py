@@ -71,6 +71,9 @@ from rupture.scoring.recorded_event.background import (
 )
 from rupture.scoring.recorded_event.geometry import RegionGeometry, haversine_km
 from rupture.scoring.recorded_event.gradient import (
+    ETA as ETA_ENTRY,
+)
+from rupture.scoring.recorded_event.gradient import (
     MAP_SLOPES,
     SHARE,
     SIGMA,
@@ -140,11 +143,13 @@ CENTRES, CENTRE_SPREAD = 12, 10.0
 MAP_BOX: tuple[tuple[float, float], ...] = (*BOX, (-12.0, 12.0), (math.log(0.1), math.log(1e4)))
 MAP_DISPLACEMENT = np.array([1.0, 0.7])
 START_SHARE, START_SIGMA = 0.5, 15.0
+E1_WITHOUT_TAPER = "on the box: ['ln_tau']"
 RESET_TAU_DAYS = 365.0
 """Added after two catalogues were seen and before the run (ADR-0092 § Added before the run)."""
 SHARE_BIAS, LOG_SIGMA_BIAS = 0.1, 0.25
 SUCCESS_SHARE, BIAS_LIMIT, SAME_MAXIMUM = 0.9, 4.0, 0.01
 SEED = 20261231
+PASS_SECONDS, SLOPES_RATIO, MEMORY_GB = 120.0, 2.0, 8.0
 
 FAST_LARGE = EngineOptions(method="fast")
 NO_ROW = -1
@@ -588,9 +593,10 @@ def map_leakage(
         for key, value in counts.items():
             honest[key] = honest.get(key, 0) + value
 
-        # The map's window ends where the altered rows' level function does: past the instant.
-        def ahead(m: IntensityModel, rows: RecordedCatalogue, steps: LevelSteps) -> IntensityModel:
-            return recipe(steps.window[1])(m, rows, steps)
+        # The same map window for the altered rows as for the unaltered, so that only the rows
+        # differ: to the end of the catalogue, past every instant.
+        def ahead(m: IntensityModel, rows: RecordedCatalogue, _: LevelSteps) -> IntensityModel:
+            return recipe(hi)(m, rows, make_steps(rows.days, rows.bin_index, (0.0, hi)))
 
         seen = check(
             instants=5,
@@ -736,7 +742,7 @@ def known_catalogue(
 
 def fit_catalogue(arm: str, index: int) -> dict[str, Any]:
     """Every start on one catalogue."""
-    rng = np.random.default_rng([SEED, 2, ARMS.index(arm), index])
+    rng = np.random.default_rng([SEED, 3, ARMS.index(arm), index])  # 2 was the trials
     end = KNOWN_END if arm == "known" else HELD_OUT_END
     setup = _setup(end)
     p, law, geometry = setup.parameters, setup.law, setup.geometry
@@ -754,11 +760,14 @@ def fit_catalogue(arm: str, index: int) -> dict[str, Any]:
         where = place if arm == "own" else None
         cat = simulate_recorded_event_etas_i(rng, setup, weight_exponent=ETA, place=where)
         fitted = (AUXILIARY_END, FIT_END)
-        before = fit(e1, truth, cat, range(len(SLOPES)), window=fitted, limits=MAP_BOX)
+        # E1 as the design defines it: eta is 1, and is freed with the map, for E2.
+        plain_e1 = to_unconstrained(p)
+        before = fit(e1, plain_e1, cat, range(ETA_ENTRY), window=fitted, limits=MAP_BOX)
         out["e1"] = before
         # On a clustered background E1 is the wrong model and may end on its box, with tau without
-        # limit. That is still E1's best fit, and the recipe goes on from it; it is reported.
-        if "x" not in before:
+        # limit. That is still E1's best fit, and the recipe goes on from it; it is reported. Any
+        # other failure of E1 fails every start.
+        if before["failure"] not in {None, E1_WITHOUT_TAPER}:
             return out | {"fits": []}
         given = (cat.as_recorded(), law, cat.steps(), geometry)
         held = training_map(model_at(e1, before["x"]), *given, fitted, options=FAST_LARGE)
@@ -919,7 +928,7 @@ def summarise(catalogues: Sequence[dict[str, Any]]) -> dict[str, Any]:
         failures = _failures(arm, mine)
         starts = CATALOGUES * STARTS[arm]
         if not all(any("score" in f for f in c["fits"]) for c in mine):
-            out[arm] = {"failures": failures, "passed": False}
+            out[arm] = {"starts": starts, "failures": failures, "passed": False}
             continue
         best = [_best(c) for c in mine]
         share = 1.0 - len(failures) / starts
@@ -940,7 +949,7 @@ def summarise(catalogues: Sequence[dict[str, Any]]) -> dict[str, Any]:
         numbers = _recipe_numbers(mine, best, "gain")
         better = [_best(c, reset=True) for c in mine]
         part |= numbers | {
-            "e1_ended_on_the_box": sum(c["e1"]["failure"] is not None for c in mine),
+            "e1_ended_without_a_taper": sum(c["e1"]["failure"] is not None for c in mine),
             "with_reset": _recipe_numbers(mine, better, "gain_with_reset")
             | {
                 "catalogues_with_a_reset_start": sum("reset" in c for c in mine),
@@ -967,7 +976,7 @@ def summarise(catalogues: Sequence[dict[str, Any]]) -> dict[str, Any]:
 
 # --------------------------------------------------------------------------- the command
 def combine(paths: Sequence[Path]) -> dict[str, Any]:
-    """One evidence file. Fits are pooled and judged; timings are kept as they are."""
+    """One evidence file, judged. Fits are pooled; what is missing is named and fails it."""
     out: dict[str, Any] = {}
     fits: list[dict[str, Any]] = []
     timings: list[dict[str, Any]] = []
@@ -983,7 +992,31 @@ def combine(paths: Sequence[Path]) -> dict[str, Any]:
         out |= given
     if fits:
         out |= {"recovery": summarise(fits), "fits": fits}
-    return out | ({"timings": timings} if timings else {})
+    out |= {"timings": timings, "cost": judge_cost(timings)}
+    missing = sorted({*PARTS, "recovery"} - set(out))
+    return out | {"complete": {"missing": missing, "passed": not missing}}
+
+
+def judge_cost(timings: Sequence[dict[str, Any]]) -> dict[str, Any]:
+    """ADR-0092's limits, on every E2 pass over the whole of SCEDC_20's training period."""
+    whole = [
+        t for t in timings
+        if (t["dataset"], t["fold"], t["model"], t["method"])
+        == ("SCEDC_20", "training", "E2", "fast")
+    ]  # fmt: skip
+    plain = [t["processor_seconds"] for t in whole if not t["gradients"]]
+    slopes = [t["processor_seconds"] for t in whole if t["gradients"]]
+    if not plain or not slopes:
+        return {"passes": len(whole), "passed": False}
+    ratio = max(slopes) / min(plain)
+    memory = max(t["peak_memory_gb"] for t in whole)
+    return {
+        "passes": len(whole),
+        "slowest_pass_seconds": max(plain),
+        "largest_ratio_with_derivatives": ratio,
+        "peak_memory_gb": memory,
+        "passed": bool(max(plain) < PASS_SECONDS and ratio <= SLOPES_RATIO and memory < MEMORY_GB),
+    }
 
 
 PARTS: dict[str, Callable[[], dict[str, Any]]] = {

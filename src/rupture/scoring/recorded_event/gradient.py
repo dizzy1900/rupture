@@ -323,20 +323,24 @@ def _swept_slopes(  # noqa: PLR0917 - the arguments of swept_masses, then two mo
 # --------------------------------------------------------------------------- the same, directly
 PANEL = 0.5
 """Width in ``ln(u + c)`` of a panel of the direct quadrature, twelve Gauss-Legendre nodes each."""
-TAPERED_AWAY = 745.0
-"""Delays, in ``tau``, beyond which ``exp(-u / tau)`` is zero in double precision."""
+PANEL_IN_TAU = 4.0
+"""The most a panel may average in units of ``tau``."""
+TAPERED_AWAY = 60.0
+"""An interval is cut this many ``tau`` after it begins: what follows is below 1e-26 of it."""
 
 
 def omori_integrals(p: EtasParameters, a: FloatArray, b: FloatArray) -> FloatArray:
     """``integral_a^b h(u) f(u) du`` for ``f`` of 1, ``c / (u + c)``, ``ln(u + c)`` and ``u / tau``,
-    one row each, for ``0 <= a <= b``. No mixture, no incomplete gamma function."""
+    one row each, for ``0 <= a <= b``. No mixture; the incomplete gamma function only in ``I``."""
     x, w = np.polynomial.legendre.leggauss(12)
     log_i, c, tau = math.log(omori_normaliser(p)), p.c, p.tau
 
     def panels(lo: FloatArray, hi: FloatArray) -> FloatArray:
-        hi = np.maximum(np.minimum(hi, TAPERED_AWAY * tau), lo)
+        hi = np.maximum(np.minimum(hi, lo + TAPERED_AWAY * tau), lo)
         begin, length = np.log(lo + c), np.log1p((hi - lo) / (lo + c))
-        count = max(1, math.ceil(float(length.max()) / PANEL))
+        # Even steps in y are too long for the taper where c is many times tau.
+        tapers = float(((hi - lo) / tau).max()) / PANEL_IN_TAU
+        count = max(1, math.ceil(float(length.max()) / PANEL), math.ceil(tapers))
         half = 0.5 * length / count
         out = np.zeros((4, lo.size), dtype=np.float64)
         for panel in range(count):

@@ -15,7 +15,7 @@ import pytest
 from rupture.domain.recorded_events import CompletenessCurve
 from rupture.pipelines import recorded_event_gradient_check as slopes_check
 from rupture.pipelines import recorded_event_map_check as check
-from rupture.scoring.recorded_event import background, gradient, kernels, synthetic
+from rupture.scoring.recorded_event import background, fast, gradient, kernels, synthetic
 from rupture.scoring.recorded_event.background import BackgroundMap, SmoothedBackground
 from rupture.scoring.recorded_event.geometry import RegionGeometry, haversine_km
 from rupture.scoring.recorded_event.model import (
@@ -146,6 +146,8 @@ def test_the_declared_protocol() -> None:
     assert (check.SUCCESS_SHARE, check.BIAS_LIMIT, check.SAME_MAXIMUM) == (0.9, 4.0, 0.01)
     assert check.MAP_BOX[:10] == slopes_check.BOX
     assert check.MAP_BOX[10:] == ((-12.0, 12.0), (math.log(0.1), math.log(1e4)))
+    assert (check.START_SHARE, check.START_SIGMA) == (0.5, 15.0)
+    assert (check.PASS_SECONDS, check.SLOPES_RATIO, check.MEMORY_GB) == (120.0, 2.0, 8.0)
     assert check.MAP_DISPLACEMENT.tolist() == [1.0, 0.7]
 
 
@@ -239,6 +241,28 @@ def test_the_exact_derivatives_of_e0_and_e1_agree_with_the_fast_ones(
         assert np.max(np.abs(slow.exposure_by_level - fast.exposure_by_level)) < 1e-8
 
 
+@pytest.mark.parametrize("omega", [-0.85, 0.3, 0.95])
+@pytest.mark.parametrize(("c", "tau"), [(100.0, 1.0), (1e-5, 1e6), (1.0, 1.0), (100.0, 1e8)])
+def test_the_direct_quadrature_over_the_whole_box(omega: float, c: float, tau: float) -> None:
+    """Against the closed form for ``h`` and the mixture for the rest."""
+    p = check.BASE.replaced(omega=omega, log10_c=math.log10(c), log10_tau=math.log10(tau))
+    a, b = np.array([0.0, 0.0, 0.5, 3.0, 900.0]), np.array([1e-4, 2000.0, 0.6, 40.0, 1000.0])
+    found = gradient.omori_integrals(p, a, b)
+    assert found[0] == pytest.approx(kernels.omori_mass(p, a, b), abs=1e-11)
+    direct, mixed = gradient.normaliser_slopes(p), gradient.omori_slopes(p, fast.omori_modes(p))
+    assert direct.ln_i_omega == pytest.approx(mixed.ln_i_omega, abs=1e-9)
+
+
+def test_one_event_with_nearly_all_the_weight_costs_no_digits() -> None:
+    lon, lat = np.array([1.0, 2.0, 2.2, 3.0]), np.array([2.0, 3.0, 3.1, 4.0])
+    region = RegionGeometry(((0.0, 1.0), (4.0, 1.0), (4.0, 5.0), (0.0, 5.0)))
+    weight = np.array([1.0, 1e-14, 2e-14, 1e-14])
+    held = BackgroundMap(np.arange(4), np.arange(4.0), lon, lat, weight, 4.0)
+    left = check.relative_density(held, 90.0, region, lon, lat, held.row)
+    alone = check.relative_density(check.without(held, 0), 90.0, region, lon[:1], lat[:1])
+    assert left[0] == pytest.approx(alone[0], rel=1e-13)
+
+
 def test_the_map_moves_no_compensator(small: SyntheticCatalogue) -> None:
     e2 = check.e2_of(small, check.SMALL_CUTOFF)
     given = check._given(small)
@@ -320,8 +344,8 @@ def test_leaving_one_out_is_taking_it_away(small: SyntheticCatalogue) -> None:
     assert e2.background is not None
     held, region = e2.background.map, small.setup.geometry
     here = held.lon, held.lat
-    for fast in (False, True):
-        left = check.relative_density(held, 20.0, region, *here, held.row, fast=fast)
+    for quick in (False, True):
+        left = check.relative_density(held, 20.0, region, *here, held.row, fast=quick)
         for place in (0, 7, len(held) - 1):
             removed = check.relative_density(
                 check.without(held, place), 20.0, region, here[0][[place]], here[1][[place]]
@@ -451,6 +475,29 @@ def test_the_marks_can_fail(
         check.summarise(pool[1:])
     worse = [c | {"e1": c["e1"] | {"score": 11.0}} for c in pool]
     assert check.summarise(worse)["uniform"]["passed"] is False
+
+
+def test_a_failed_e1_fails_its_starts_and_a_missing_part_the_whole(tmp_path: Path) -> None:
+    pool = [_fake(arm, i, 0.0) for arm in check.ARMS for i in range(12)]
+    pool[12] |= {"fits": [], "e1": {"failure": "not converged"}}
+    found = check.summarise(pool)["own"]
+    assert (len(found["failures"]), found["passed"]) == (2, False)
+
+    part = tmp_path / "integral.json"
+    part.write_text('{"integral": {"passed": true}}')
+    assert check.main(["--combine", str(part), "--out", str(tmp_path / "all.json")]) == 1
+    one = {"dataset": "SCEDC_20", "fold": "training", "model": "E2", "method": "fast"}
+    one |= {"peak_memory_gb": 1.0}
+    plain, slopes = one | {"gradients": False}, one | {"gradients": True}
+
+    def judged(a: float, b: float) -> bool:
+        pair = [plain | {"processor_seconds": a}, slopes | {"processor_seconds": b}]
+        return bool(check.judge_cost(pair)["passed"])
+
+    assert judged(60.0, 100.0)
+    assert not judged(121.0, 130.0)
+    assert not judged(50.0, 101.0)
+    assert check.judge_cost([plain | {"processor_seconds": 1.0}])["passed"] is False
 
 
 def test_a_strengthened_model_keeps_e1s_sources() -> None:
