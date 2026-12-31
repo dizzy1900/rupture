@@ -81,9 +81,10 @@ that the published figures and the registrations used.
 | 50 | A calculated forecast keeps its diagnostics (ADR-0077, amended) | No rate changed. "The count has no variance" holds on the whole plane; inside a region, of the ten published fits, for Türkiye 2022 and 2023 only. The median, quantiles and chance of no event are not built |
 | 51 | Tapered magnitudes in the calculated counts and the batched simulator, as an option (ADR-0100) | Nothing uses it, and ADR-0080, which proposes the law, is not accepted. SYNTHETIC checks only: all 15 marks pass, one after its check was corrected |
 | 52 | The protocol for the first fit of E0, E1 and E2 to real rows, and a runner that refuses to start without the owner's committed yes (ADR-0097) | SYNTHETIC catalogues only; **no real fit has been made**. The declared starts passed their marks, but on clustered catalogues with rounded places two starts of E2 agreed up to 39 nats too low, so E2 runs five. The score has no upper limit as the kernel's `d` goes to 0, in all three models, so `d` needs a floor as well as E2's `σ`. One of the marks on the floors, B3, failed |
+| 54 | **The T5 gates cannot be passed as written**, shown by simulation; and the comparators C1, C2 and C3 with their fits (ADR-0101) | SYNTHETIC and published numbers only. Gate S2(a) stops the chain whatever the gain is, on synthetic catalogues; the three reads behind it need 0.042 nats an event at the middle standard error, where the published exponents allow 0.014 to 0.022 |
 | 55 | Whether forecasts that differ in where they put events can be judged (ADR-0099) | SYNTHETIC. On quiet, six-a-window and concentrated schedules no test can reliably show that ETAS-I has the larger gain in place over ETAS, as fitted for Nepal. One method failed; one is not ruled out, is weak and is not adopted. See item 14 |
 
-Every ADR in rows 37 to 55 is proposed, except ADR-0096, which is accepted. Open branches already use numbers above 0100: look at the open pull requests before taking one.
+Every ADR in rows 37 to 55 is proposed, except ADR-0096, which is accepted. Open branches already use numbers above 0101: look at the open pull requests before taking one.
 
 ## What to do next
 
@@ -193,7 +194,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095 and 0097 to 0100. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095 and 0097 to 0101. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
    stay refused everywhere, since track T7 may want MAE for a duration. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
@@ -209,7 +210,8 @@ Commit the batches with the result when they hold no restricted rows.
     storage are proposed as conditions for a first real forecast, not for the decision.
 13. **What gate S2(a) should ask for** ([ADR-0078](adr/0078-recorded-event-log-score.md)). Recovering half of
     plain ETAS's loss is out of reach on its synthetic catalogues: at most about 34 % at true
-    parameters. ADR-0078 asks that fitted comparisons wait for this.
+    parameters. ADR-0078 asks that fitted comparisons wait for this. **Simulated 2026-12-31: with this gate T5 cannot be expected to succeed whatever the gain is**, and the gates behind it
+    ask for more than published exponents allow. [ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md) lists four changes to choose from.
 14. **How an experiment on real data is judged while every interval is suspended** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md)
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
@@ -231,7 +233,7 @@ Commit the batches with the result when they hold no restricted rows.
     § For the owner gives the trade-offs). The ceilings on the branching ratio are chosen with it.
 18. **Whether to make the first fit of E0, E1 and E2 to real rows** ([ADR-0097](adr/0097-first-fit-protocol.md)): 23,170 targets of SCEDC_20, 1985 to
     1989. Estimated cost 4 to 7 processor hours, ceiling 10. The yes is a file, `experiments/_first-fit/owner-approval.json`, that the owner commits.
-    ADR-0097 § The runner says what goes in it. No agent writes it.
+    ADR-0097 § The runner says what goes in it. No agent writes it. **Take the plan's hash last**: it covers every file of the package, so any merge changes it.
 
 ## Loose ends
 

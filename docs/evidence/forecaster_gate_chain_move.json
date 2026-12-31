@@ -1,0 +1,38 @@
+{
+ "label": "SYNTHETIC. The moved code against the code that made forecaster_gate_chain.json",
+ "made_by": {
+  "commit": "b03e2cb",
+  "path": "src/rupture_stage2/gate_chain.py",
+  "sha256": "6e7d9266a517e952c580eaa298f7301d16332f74382fc990212c1c90ee2be89d"
+ },
+ "moved_to": {
+  "path": "src/rupture/pipelines/gate_chain.py",
+  "sha256": "df4bd60ad126716daeeeb9f9d982bcfe961b66413f5a58b2aa6025d1ee0ffe62"
+ },
+ "batches": [
+  {
+   "batch": "R41-00000.npz",
+   "worlds": 50,
+   "arrays_identical": true
+  },
+  {
+   "batch": "R44-00700.npz",
+   "worlds": 50,
+   "arrays_identical": true
+  },
+  {
+   "batch": "R46-01250.npz",
+   "worlds": 50,
+   "arrays_identical": true
+  },
+  {
+   "batch": "R78-01950.npz",
+   "worlds": 50,
+   "arrays_identical": true
+  }
+ ],
+ "worlds_judged_alike_by_both": 20,
+ "part_1_identical": true,
+ "part_3_identical": true,
+ "all_identical": true
+}
