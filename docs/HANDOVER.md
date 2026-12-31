@@ -72,11 +72,11 @@ None of these is started.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
-1. **E2's background map in the recorded-event score (23).** The fast pass ([ADR-0088](adr/0088-fast-recorded-event-score.md)) and its derivatives
-   ([ADR-0091](adr/0091-recorded-event-gradients.md), proposed, to be accepted or not with those of item 10) are done for E0 and E1: 1.4 to 1.7 times a pass, checked on synthetic catalogues, 72 of 72
-   synthetic fits converged. The engine has a uniform background only, so E2's `w_b` and `σ` (design § 4.3) are the next piece: the map, its derivatives
-   and the same checks on synthetic catalogues. A first fit to real rows is a separate step, with its own declaration. Time a pass with
-   `uv run python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20 --method fast --gradients`.
+1. **The protocol for a first fit of E0, E1 and E2 to real rows (23).** Writing it needs nobody's yes; running it needs the owner's. The engine is ready: the fast pass
+   ([ADR-0088](adr/0088-fast-recorded-event-score.md)), its derivatives ([ADR-0091](adr/0091-recorded-event-gradients.md)) and E2's background map
+   ([ADR-0092](adr/0092-background-map-of-e2.md)), all proposed and checked on synthetic catalogues only. ADR-0092 § Consequences lists what the
+   protocol must settle: E2 started from E1's optimum stopped below its best score on 11 of 12 clustered synthetic catalogues, so a second start is needed, and even that leaves the aftershock parameters biased. Time a pass with
+   `uv run python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20 --method fast --model E2 --gradients`.
    - Get the rows with `uv run rupture catalog fetch-earthquakenpp SCEDC_20` (12 MB). Never commit them.
    - **Read rows only through `rupture.pipelines.recorded_event_data.load_before_cut`, which stops at 1998-01-01.**
      The years 1998 to 2006 are the validation period, read once and later. Compare no models.
@@ -86,8 +86,7 @@ None of these is started.
    ([ADR-0090](adr/0090-era-aligned-v2.md), proposed): the early years stay in the background map, and nothing else changes. The code is
    `src/rupture/pipelines/repaired_v2.py`. Two other repairs failed their marks on synthetic catalogues. What is left is a runner that uses
    calculated counts, tested on synthetic catalogues. The real run needs the private catalogues and the owner's yes (last item of the owner's list below).
-3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Make the
-   harness refuse a bad metric", "Write a null, not an opinion" (a null *model* for a published claim), and "Build
+3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim), and "Build
    the Docker image" (needs Docker; it has never been built). Adding sequences to the
    one-neuron comparator, scheduling snapshots and registering with CSEP need the owner's yes.
 
@@ -125,8 +124,8 @@ None of these is started.
 1. Branch from `main` and open a pull request. One at a time.
 2. Have a person or agent who did not write it try to break it. Give them the diff and the claim, not your reasons
    for believing it. A new result is recounted without the code that judged it. Fix or answer every finding.
-3. Merge `main` into the branch and wait for CI on that exact commit. The offline job takes 11 to 19 minutes. A branch
-   with an open pull request gets two runs of it.
+3. Merge `main` into the branch and wait for CI on that exact commit. The offline tests run in three parts beside
+   the gates. A branch with an open pull request gets two runs of everything.
 4. Merge with a merge commit, only as the owner or with the owner's yes. Then delete the branch on GitHub.
 5. Look at CI on `main` too: it adds the OpenQuake job, which pull requests skip, and takes up to about 27 minutes.
    It serves as the full check after each merge that [CLAUDE.md](../CLAUDE.md) and
@@ -175,7 +174,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**, 0073, 0075 to 0091 and 0093. Several need a seismologist, a geodesist or a
+10. **Acceptance of the proposed ADRs**, 0073, 0075 to 0093 and 0095 (which metrics a claim may rest on). Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it

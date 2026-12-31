@@ -11,6 +11,11 @@ commit and by sha256. A result with no registration beside it, or with another f
 so does one whose run differs from the ``alarm_run`` or ``rate_run`` its registration declares. The
 vintage replays write to ``reports/replay/<id>.json`` instead, and those are held to the same rule.
 
+A metric that a forecast without skill can score well on is refused where it is named (ADR-0095): in
+a registration, by :func:`rupture.preregistration.check.metric_problems`; as a key or a label in a
+result or any JSON under ``reports/``; and beside a number in any Markdown there. An alarm's result
+may hold the scorer's own fields and no others.
+
 A shallow clone **errors**, it does not skip. CI checks out with ``fetch-depth: 0`` (a
 blobless filter clone is fine; depth 1 is not); reverting that makes the gate fail, which is
 the intended failure rather than a silent skip.
@@ -26,6 +31,9 @@ import json
 from pathlib import Path
 from typing import Any
 
+from rupture.domain.alarm import AlarmScore, ReferenceKind
+from rupture.domain.hypothesis import HypothesisArm
+from rupture.domain.preregistration import PrimaryMetric
 from rupture.preregistration.ancestry import SHALLOW_REMEDY, GitError, is_shallow_repository
 from rupture.preregistration.check import RegistrationCheck, check_registration
 from rupture.preregistration.load import (
@@ -35,7 +43,19 @@ from rupture.preregistration.load import (
     RESULT_FILENAME,
     discover,
 )
+from rupture.scoring.refusals import (
+    USE_INSTEAD,
+    metrics_claimed_in_text,
+    metrics_in_payload,
+    reason_for,
+)
 from rupture.validation.result import GateResult, GateStatus
+
+NOT_A_SCORE = frozenset({("reports/COMPLETENESS_FIELD.json", "mae")})
+"""A refused name that is something else there: the error of an estimated Mc, in magnitudes."""
+ALARM_RESULT_KEYS = frozenset(
+    {"experiment_id", "registration", "alarm_run", "primary_metric", "score", "uniform_contrast"}
+)
 
 
 def run(repo_root: Path) -> GateResult:
@@ -82,11 +102,71 @@ def run(repo_root: Path) -> GateResult:
         else:
             failures.append(f"{path.relative_to(repo_root).as_posix()}: {problem}")
 
+    n_read, refused = _refused_metrics(repo_root)
+    findings.append(f"metrics: {n_read} published files read, {len(refused)} refused metric(s)")
+    failures.extend(refused)
+
     return GateResult(
         name="validate-prereg",
         status=GateStatus.FAILED if failures else GateStatus.PASSED,
         findings=[*findings, *failures],
     )
+
+
+def _refused_metrics(repo_root: Path) -> tuple[int, list[str]]:
+    """Every refused metric in a published result or report, with the reason and what to use."""
+    results = sorted((repo_root / EXPERIMENTS_DIRNAME).glob(f"*/{RESULT_FILENAME}"))
+    scores = sorted((repo_root / "reports").rglob("*.json"))
+    pages = sorted((repo_root / "reports").rglob("*.md"))
+    problems: list[str] = []
+    for path in (*results, *scores, *pages):
+        rel = path.relative_to(repo_root).as_posix()
+        try:
+            text = path.read_text(encoding="utf-8")
+            found = (
+                metrics_claimed_in_text(text)
+                if path.suffix == ".md"
+                else metrics_in_payload(json.loads(text))
+            )
+            problems.extend(
+                f"{rel}: {where!r} reports the refused metric {name!r}: {reason_for(name)} "
+                f"{USE_INSTEAD}"
+                for where, name in found
+                if (rel, name) not in NOT_A_SCORE
+            )
+        except (OSError, ValueError, RecursionError) as exc:
+            problems.append(f"{rel}: cannot be read, so its metrics cannot be checked ({exc!r})")
+    return len(results) + len(scores) + len(pages), problems
+
+
+def _metric_problem(payload: dict[str, Any], check: RegistrationCheck) -> str | None:
+    """A result reports the metric it was registered under, or is the alarm scorer's own."""
+    record = check.record
+    if record is None:
+        return None
+    declared = record.primary_metric
+    if declared is not None and payload.get("primary_metric") != declared.value:
+        return f"does not name the registered primary_metric {declared.value!r}"
+    if record.arm is not HypothesisArm.ALARM_SET or declared is PrimaryMetric.NO_SKILL_CLAIM:
+        return None
+    return _alarm_result_problem(payload)
+
+
+def _alarm_result_problem(payload: dict[str, Any]) -> str | None:
+    """An alarm's result is what the scorer wrote: its fields, against a reference that varies."""
+    extra = payload.keys() - ALARM_RESULT_KEYS
+    contrast = payload.get("uniform_contrast")
+    if isinstance(contrast, dict):
+        extra |= contrast.keys() - AlarmScore.model_fields.keys()
+    if extra:
+        return f"holds {', '.join(sorted(extra))}, which the alarm scorer does not compute"
+    try:
+        score = AlarmScore.model_validate(payload.get("score"))
+    except ValueError as exc:
+        return f"its score is not one the alarm scorer writes: {exc}"
+    if score.reference_kind is ReferenceKind.SPATIALLY_UNIFORM:
+        return "is scored against a uniform reference, which is a contrast and not a baseline"
+    return None
 
 
 def _replay_problem(path: Path, check: RegistrationCheck | None) -> str | None:
@@ -139,4 +219,4 @@ def _result_problem(path: Path, check: RegistrationCheck | None) -> str | None:
     declared = None if check.record is None else check.record.alarm_run
     if declared is not None and payload.get("alarm_run") != json.loads(declared.model_dump_json()):
         return "was not scored with the registered alarm_run"
-    return _rate_run_problem(payload, check)
+    return _metric_problem(payload, check) or _rate_run_problem(payload, check)

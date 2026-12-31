@@ -42,10 +42,11 @@ from rupture.scoring.recorded_event.fast import omori_modes
 from rupture.scoring.recorded_event.geometry import kernel_mass_in_region
 from rupture.scoring.recorded_event.gradient import (
     KAPPA0,
+    MAP_SLOPES,
     OMEGA,
     SLOPES,
     C,
-    from_unconstrained,
+    model_at,
     negative_score_per_target,
     omori_slopes,
     score_with_slopes,
@@ -145,11 +146,6 @@ def small_catalogue() -> SyntheticCatalogue:
     raise RuntimeError(msg)
 
 
-def _at(model: IntensityModel, x: FloatArray) -> IntensityModel:
-    p, eta = from_unconstrained(x)
-    return dataclasses.replace(model, parameters=p, weight_exponent=eta)
-
-
 def edge_point(name: str, value: float) -> FloatArray:
     """``x`` at :data:`BASE` with one parameter moved; ``kappa0`` and ``alpha`` stay put."""
     x = to_unconstrained(BASE, ETA)
@@ -164,17 +160,24 @@ def edge_point(name: str, value: float) -> FloatArray:
 Slopes = dict[str, FloatArray]
 
 
-def analytic(model: IntensityModel, x: FloatArray, cat: SyntheticCatalogue) -> Slopes:
+def names_of(model: IntensityModel) -> tuple[str, ...]:
+    """What the entries of ``x`` stand for."""
+    return SLOPES if model.background is None else SLOPES + MAP_SLOPES
+
+
+def analytic(
+    model: IntensityModel, x: FloatArray, cat: SyntheticCatalogue, options: EngineOptions = FAST
+) -> Slopes:
     """The derivatives in ``x`` of the terms compared, parameter last."""
-    s, at = cat.setup, _at(model, x)
+    s, at = cat.setup, model_at(model, x)
     given = (cat.as_recorded(), s.law, cat.steps(), s.geometry, windows_of(cat))
-    table, slopes = score_with_slopes(at, *given, options=FAST)
+    table, slopes = score_with_slopes(at, *given, options=options, in_sample=True)
     n = table.n_targets
-    p = at.parameters
+    p, share = at.parameters, None if at.background is None else at.background.share
     return {
-        "log_rate": slopes_in_x(slopes.log_rate, p),
-        "compensator": slopes_in_x(slopes.compensator_by_level(), p) / n,
-        "total": slopes_in_x(slopes.total(), p) / n,
+        "log_rate": slopes_in_x(slopes.log_rate, p, share),
+        "compensator": slopes_in_x(slopes.compensator_by_level(), p, share) / n,
+        "total": slopes_in_x(slopes.total(), p, share) / n,
     }
 
 
@@ -194,7 +197,7 @@ def differences(
     def table(shift: float) -> ScoreTable:
         moved = x.copy()
         moved[parameter] += shift
-        return evaluate(_at(model, moved), *given, options=EXACT)
+        return evaluate(model_at(model, moved), *given, options=EXACT, in_sample=True)
 
     out = []
     for h in STEPS:
@@ -234,12 +237,14 @@ def judge(error: dict[str, list[float]]) -> bool:
     return _close(error) and (coarse < ALREADY_SMALL or finer * FALL <= coarse)
 
 
-def mass_errors(x: FloatArray, cat: SyntheticCatalogue) -> dict[str, list[float]]:
+def mass_errors(
+    x: FloatArray, cat: SyntheticCatalogue, options: EngineOptions = FAST
+) -> dict[str, list[float]]:
     """The kernel mass's derivatives at every source, worst source at each step."""
     s, rec = cat.setup, cat.as_recorded()
-    model = _at(plain_etas(BASE), x)
+    model = model_at(plain_etas(BASE), x[: len(SLOPES)])
     given = (rec, s.law, cat.steps(), s.geometry, windows_of(cat))
-    claimed = score_with_slopes(model, *given, options=FAST)[1].kernel_mass
+    claimed = score_with_slopes(model, *given, options=options)[1].kernel_mass
     p = model.parameters
     delta = spatial_scale(p, rec.bin_index, s.law.delta_m)
 
@@ -256,15 +261,26 @@ def mass_errors(x: FloatArray, cat: SyntheticCatalogue) -> dict[str, list[float]
     return out
 
 
-def check_point(model: IntensityModel, x: FloatArray, cat: SyntheticCatalogue) -> dict[str, Any]:
-    """Every parameter and term at one point."""
-    claimed = analytic(model, x, cat)
+def check_point(
+    model: IntensityModel,
+    x: FloatArray,
+    cat: SyntheticCatalogue,
+    options: EngineOptions = FAST,
+    measured: dict[int, list[Slopes]] | None = None,
+) -> dict[str, Any]:
+    """Every parameter and term at one point; ``options`` chooses whose derivatives are judged.
+
+    ``measured`` keeps the differences, for a second call at the same point with other options."""
+    measured = {} if measured is None else measured
+    claimed = analytic(model, x, cat, options)
     per: dict[str, dict[str, list[float]]] = {}
-    for k, name in enumerate(SLOPES):
+    for k, name in enumerate(names_of(model)):
         if name == "eta" and model.name == "E0":
             continue
-        per[name] = errors(differences(model, x, cat, k), claimed, k)
-    mass = mass_errors(x, cat)
+        if k not in measured:
+            measured[k] = differences(model, x, cat, k)
+        per[name] = errors(measured[k], claimed, k)
+    mass = mass_errors(x, cat, options)
     passed = all(judge(e) for e in per.values()) and _close(mass)
     best = {t: float(np.max([np.min(e[t]) for e in per.values()])) for t in TERMS}
     best["kernel_mass"] = float(np.max([np.min(steps) for steps in mass.values()]))
@@ -320,14 +336,22 @@ def difference_check(cases: Sequence[str] | None = None) -> dict[str, Any]:
 
 # --------------------------------------------------------------------------- fits
 def fit(
-    model: IntensityModel, x0: FloatArray, cat: SyntheticCatalogue, free: Sequence[int]
+    model: IntensityModel,
+    x0: FloatArray,
+    cat: SyntheticCatalogue,
+    free: Sequence[int],
+    *,
+    window: tuple[float, float] | None = None,
+    limits: Sequence[tuple[float, float]] = BOX,
 ) -> dict[str, Any]:
-    """One L-BFGS run from ``x0`` over the entries ``free``; the others stay at ``x0``."""
+    """One L-BFGS run from ``x0`` over the entries ``free``; the others stay at ``x0``. It is fitted
+    on ``window``, by default the catalogue's own, inside the box ``limits``."""
     rec, s = cat.as_recorded(), cat.setup
     if not rec.synthetic:
         msg = "only SYNTHETIC catalogues are fitted here"
         raise ValueError(msg)
-    given = (model, rec, s.law, cat.steps(), s.geometry, [s.window])
+    lo, hi = window or s.window
+    given = (model, rec, s.law, cat.steps(), s.geometry, [(lo, hi)])
     index = np.asarray(free, dtype=np.int64)
     evaluations = 0
 
@@ -340,7 +364,7 @@ def fit(
         return value, slope[index]
 
     started = time.process_time()
-    box = [BOX[k] for k in free]
+    box = [limits[k] for k in free]
     result: dict[str, Any] = {"start": x0.tolist()}
     try:
         found = minimize(
@@ -361,13 +385,14 @@ def fit(
         return result | {"failure": f"refused: {error}", "evaluations": evaluations}
     x = x0.copy()
     x[index] = found.x
-    on_box = [SLOPES[k] for k, (lo, hi) in zip(free, box, strict=True) if not lo < x[k] < hi]
+    names = names_of(model)
+    on_box = [names[k] for k, (a, b) in zip(free, box, strict=True) if not a < x[k] < b]
     failure = None
     if not found.success:
         failure = f"not converged: {found.message}"
     elif on_box:
         failure = f"on the box: {on_box}"
-    n = int(np.sum(rec.in_domain() & (rec.days >= s.auxiliary_days)))
+    n = int(np.sum(rec.in_domain() & (rec.days >= lo) & (rec.days < hi)))
     return result | {
         "x": x.tolist(),
         "score": -float(found.fun) * n,
