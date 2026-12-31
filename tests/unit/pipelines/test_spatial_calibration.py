@@ -49,6 +49,17 @@ def test_the_fast_forecast_is_close_to_the_exact_one_and_reads_no_later_event(
     assert np.array_equal(fast, nepal.true.window(_cut(events, issue), 3))
 
 
+def test_past_events_sit_where_they_were_and_not_anywhere_in_their_cell(
+    engine: units.Engine,
+) -> None:
+    """The defect that failed IMP-GRID on 2026-12-31: medians up to 0.0017 on these Türkiye fits."""
+    where = engine.bed_s("turkiye/aftershock_1h")
+    events = sizes.schedules(where.truth, "aftershock_1h", 1, seed=13)[0]
+    for w in (10, 40):
+        exact = sizes.cell_rates(where.truth, events, w)
+        assert bed_s.divergence(exact / exact.sum(), where.true.window(events, w)[0]) < 0.0007
+
+
 def test_every_pair_is_two_probabilities_and_the_ties_tie(nepal: bed_s.BedS) -> None:
     events = sizes.schedules(nepal.truth, "quiet", 1, seed=12)[0]
     rng = np.random.default_rng(0)

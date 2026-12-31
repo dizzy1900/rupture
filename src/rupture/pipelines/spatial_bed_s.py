@@ -46,8 +46,10 @@ PAIRS = (*RIVALS, *TIES)
 
 _MARGIN = 20  # cells around the region's box in which past events still count
 _CLASS = 0.25  # of magnitude, for the kernels
-_NEAR = 5  # cells around a strong source in which its own place and width are used
-_STRONG = 40  # sources of each window treated so; the rest sit anywhere in their cell
+_TIERS = ((0, 40, 6), (40, 500, 2))
+"""Sources by rank of strength, and the cells around each in which its own place and width are used.
+The rest sit anywhere in their cell. With 40 sources in all, IMP-GRID failed on 2026-12-31."""
+_NEAR = max(near for _, _, near in _TIERS)
 _NODES = (np.arange(4) + 0.5) / 4.0 - 0.5  # along each side of a cell
 _KM_PER_DEGREE = 2.0 * math.pi * EARTH_RADIUS_KM / 360.0
 _OLDEST = BURN_IN_DAYS + N_WINDOWS * WINDOW_DAYS
@@ -216,7 +218,8 @@ class FastForecast:
         column, row = grid.place(events.longitude[past], events.latitude[past])
         inside = (column >= 0) & (row >= 0) & (column < grid.shape[1]) & (row < grid.shape[0])
         column, row, magnitude, on_grid = (x[inside] for x in (column, row, magnitude, direct))
-        strong = np.argsort(on_grid)[-_STRONG:]
+        ranked = np.argsort(-on_grid)
+        east = grid.km[1] * np.cos(np.radians(events.latitude[past][inside]))
 
         klass = np.minimum(((magnitude - law.m0) / _CLASS).astype(np.int64), self._middle.size - 1)
         used, slot = np.unique(klass, return_inverse=True)
@@ -232,33 +235,45 @@ class FastForecast:
         for k, factor in enumerate(self.widths):
             first = fft.irfft2((weights * self._kernels[k, used]).sum(axis=0), s=grid.padded)
             first = first[: grid.shape[0], : grid.shape[1]]
-            width = factor * law.d * np.exp(law.gamma * (magnitude[strong] - law.m0))
-            change = self._own_places(column[strong], row[strong], width)
-            change = (change - self._patches[k, klass[strong]]) * on_grid[strong, None, None]
-            first = self._add_patches(first, column[strong], row[strong], change)
+            for start, stop, near in _TIERS:
+                one = ranked[start:stop]
+                width = factor * law.d * np.exp(law.gamma * (magnitude[one] - law.m0))
+                own = self._own_places((column[one], row[one], east[one]), width, near)
+                cut = slice(_NEAR - near, _NEAR + near + 1)
+                change = (own - self._patches[k][klass[one], cut, cut]) * on_grid[one, None, None]
+                first = self._add_patches(first, column[one], row[one], change)
             later = self._descendants(first, progeny, k) + self._descendants(background, births, k)
             rate = grid.region(background + first + later)
             out.append(rate / rate.sum())
         return np.stack(out)
 
-    def _own_places(self, column: FloatArray, row: FloatArray, width: FloatArray) -> FloatArray:
-        """``(sources, cells, cells)``: each source's kernel integrated over the cells near it."""
-        cells = np.arange(-_NEAR, _NEAR + 1)[:, None] + 0.5 + _NODES
-        x = (cells - (column % 1.0)[:, None, None]) * self.grid.km[0]
+    def _own_places(
+        self, place: tuple[FloatArray, FloatArray, FloatArray], width: FloatArray, near: int
+    ) -> FloatArray:
+        """``(sources, cells, cells)``: each source's kernel integrated over the cells near it.
+
+        ``place`` is its column, its row and the width of a cell in km at its own latitude, which
+        is what the simulator uses.
+        """
+        column, row, east = place
+        cells = np.arange(-near, near + 1)[:, None] + 0.5 + _NODES
+        x = (cells - (column % 1.0)[:, None, None]) * east[:, None, None]
         y = (cells - (row % 1.0)[:, None, None]) * self.grid.km[1]
         square = x[:, None, :, None, :] ** 2 + y[:, :, None, :, None] ** 2
-        fine = _density(square, width[:, None, None, None, None], self.law.rho)
-        return np.asarray(fine.mean(axis=(3, 4)) * self.grid.km[0] * self.grid.km[1])
+        fine = _density(square, width[:, None, None, None, None], self.law.rho).mean(axis=(3, 4))
+        return np.asarray(fine * (east * self.grid.km[1])[:, None, None])
 
     def _add_patches(
         self, field: FloatArray, column: FloatArray, row: FloatArray, patches: FloatArray
     ) -> FloatArray:
         """``field`` plus one patch centred on the cell of each source, cut at the edges."""
-        out = np.pad(field, _NEAR)
+        side = patches.shape[1]
+        near = side // 2
+        out = np.pad(field, near)
         for c, r, patch in zip(column.astype(int), row.astype(int), patches, strict=True):
-            out[r : r + 2 * _NEAR + 1, c : c + 2 * _NEAR + 1] += patch
+            out[r : r + side, c : c + side] += patch
         # a kernel integrated on few nodes may fall a hair below what it replaces
-        return np.maximum(out[_NEAR:-_NEAR, _NEAR:-_NEAR], 0.0)
+        return np.maximum(out[near:-near, near:-near], 0.0)
 
     def _descendants(self, parents: FloatArray, progeny: float, k: int) -> FloatArray:
         """All later generations of ``parents``, of whom each has ``progeny`` events with itself."""
