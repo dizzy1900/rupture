@@ -1,0 +1,140 @@
+{
+ "synthetic": true,
+ "after_the_result": true,
+ "code": "17bc0b8b1b18a31e24d8984ba771d8ce214ff393973de320cec42b7bec7e6613",
+ "one_sequence_when_etas_i_is_true": {
+  "R44 M6.5 thinned": {
+   "sequences": 1500,
+   "share_at_ln40": 0.006666666666666667,
+   "standard_error": 0.0021011460717462777,
+   "largest": 28.547062177737143,
+   "mean": -0.1897222062790176
+  },
+  "R44 M6.5 all recorded": {
+   "sequences": 1500,
+   "share_at_ln40": 0.0,
+   "standard_error": 0.0,
+   "largest": 3.5419611952864174,
+   "mean": -0.33530399142860295
+  },
+  "R44 M7.3 thinned": {
+   "sequences": 1500,
+   "share_at_ln40": 0.02666666666666667,
+   "standard_error": 0.004159772073528033,
+   "largest": 268.9332451300677,
+   "mean": 0.21663534764389628
+  },
+  "R44 M7.3 all recorded": {
+   "sequences": 1500,
+   "share_at_ln40": 0.0026666666666666666,
+   "standard_error": 0.0013315543687874847,
+   "largest": 6.4450797785992675,
+   "mean": -0.5575661323388367
+  },
+  "R78 M6.5 thinned": {
+   "sequences": 300,
+   "share_at_ln40": 0.006666666666666667,
+   "standard_error": 0.0046983054470813275,
+   "largest": 6.663591328714244,
+   "mean": -0.9546426325707966
+  },
+  "R78 M6.5 all recorded": {
+   "sequences": 300,
+   "share_at_ln40": 0.006666666666666667,
+   "standard_error": 0.0046983054470813275,
+   "largest": 5.584789289666219,
+   "mean": -0.9089331184555279
+  },
+  "R78 M7.3 thinned": {
+   "sequences": 300,
+   "share_at_ln40": 0.06,
+   "standard_error": 0.013711309200802086,
+   "largest": 172.47100569820523,
+   "mean": 0.8339477239797444
+  },
+  "R78 M7.3 all recorded": {
+   "sequences": 300,
+   "share_at_ln40": 0.006666666666666667,
+   "standard_error": 0.0046983054470813275,
+   "largest": 5.984194111222477,
+   "mean": -1.0628313111919654
+  }
+ },
+ "n3_r44_factor_up_to_1.7": {
+  "programmes": 400,
+  "S42": {
+   "L1": 315,
+   "L2": 216,
+   "SEQ-BET": 9,
+   "mean_gain_per_sequence": 0.25173013277252854
+  },
+  "V24": {
+   "L1": 184,
+   "L2": 67,
+   "SEQ-BET": 0,
+   "mean_gain_per_sequence": 0.17155924250192356
+  },
+  "X35": {
+   "L1": 233,
+   "L2": 120,
+   "SEQ-BET": 0,
+   "mean_gain_per_sequence": 0.21076998118967094
+  },
+  "VX59": {
+   "L1": 315,
+   "L2": 231,
+   "SEQ-BET": 10,
+   "mean_gain_per_sequence": 0.1948198501980449
+  }
+ },
+ "clipped_factor": {
+  "R44 sigma 0.14": {
+   "highest": 1.0425531914893618,
+   "mean": 0.9616501235052565,
+   "sd_of_log": 0.09846417010330763,
+   "share_at_highest": 0.35545
+  },
+  "R44 sigma 0.5": {
+   "highest": 1.0425531914893618,
+   "mean": 0.8187432568620142,
+   "sd_of_log": 0.342905567086428,
+   "share_at_highest": 0.3681575
+  },
+  "R44 sigma 0.73": {
+   "highest": 1.0425531914893618,
+   "mean": 0.7330405682151887,
+   "sd_of_log": 0.47669428106785566,
+   "share_at_highest": 0.3350725
+  },
+  "R44 sigma 0.77": {
+   "highest": 1.0425531914893618,
+   "mean": 0.7191795862174366,
+   "sd_of_log": 0.49433473140391687,
+   "share_at_highest": 0.328805
+  },
+  "R78 sigma 0.14": {
+   "highest": 1.2249999999999999,
+   "mean": 0.9946763796119861,
+   "sd_of_log": 0.13208177892160608,
+   "share_at_highest": 0.0639325
+  },
+  "R78 sigma 0.5": {
+   "highest": 1.2249999999999999,
+   "mean": 0.8750247493658063,
+   "sd_of_log": 0.38984762552795277,
+   "share_at_highest": 0.25516
+  },
+  "R78 sigma 0.73": {
+   "highest": 1.2249999999999999,
+   "mean": 0.7869223670119373,
+   "sd_of_log": 0.5249071705546955,
+   "share_at_highest": 0.259215
+  },
+  "R78 sigma 0.77": {
+   "highest": 1.2249999999999999,
+   "mean": 0.7723608755313519,
+   "sd_of_log": 0.5427944080497895,
+   "share_at_highest": 0.2574975
+  }
+ }
+}

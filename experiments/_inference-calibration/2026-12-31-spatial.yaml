@@ -1,0 +1,302 @@
+# SYNTHETIC. Frozen calibration file for comparisons of forecasts that differ in WHERE they put events.
+# It follows 2026-12-24-stage-1.yaml and 2026-12-26-stage-2.yaml, which stand as they were judged.
+#
+# Committed before any code that is judged by it. After the commit that adds it, it is never edited: git
+# ancestry is the timestamp (ADR-0056). A different bed, mark or method is a NEW dated file beside this
+# one, and both results are kept. Code reads its constants from the keys here.
+
+file_id: inference-calibration-spatial-2026-12-31
+label: SYNTHETIC
+design: docs/INFERENCE_DESIGN.md sections 5, 11, 12, 15 and 19 item 8 ("a shape dimension for the comparison")
+adr: docs/adr/0099-judging-spatial-comparisons.md (to be written with the result, status proposed)
+result_file: experiments/_inference-calibration/2026-12-31-spatial.result.json
+questions:
+  - Could ANY test tell the better of two forecasts that differ only in where they put events, on 55 or 110 windows?
+  - If not, how long would the schedule have to be?
+  - Where there is room, does a bounded vote per cluster, or per window, hold its level and find the difference?
+
+provenance_and_scope:
+  reads: >
+    Published fitted parameters and region polygons (through src/rupture/pipelines/spatial_sizes.py, whose
+    output was committed before this file), and the constants of the stage 2 file. No earthquake row, no
+    published score, no real window.
+  known_when_written: >
+    All of stages 1 and 2. The sizes in `sizes` below. Closed-form arithmetic: for a small difference of
+    delta nats per cluster the best test needs about 2 (1.96 + 0.84)^2 = 15.7 nats of summed gain over
+    independent clusters; CLUSTER-BET at its constants needs about 28. That a z-test on cluster votes must
+    fail where a rare place is badly missed: at 25 clusters and a place of probability 0.03 it sees no such
+    cluster in 47 % of schedules and then calls the tie a win. That is why it is a control and no candidate.
+  not_run_before_freezing: >
+    No cell, candidate, error rate or power of this file. The size program and the timing of the calculated
+    counts (ADR-0077) and of the batched simulator (ADR-0083) were run.
+  predictions:   # they decide nothing
+    - "CEIL-S: closed for ETAS-I against ETAS (Nepal) on every bed at 55 and at 110 windows, from the visible clusters."
+    - "LEVEL-I and TRUTH-S: both candidates pass; both are conservative."
+    - "CLUSTER-BET is the more likely of the two to fail, on schedules with a very large event inside a window."
+    - "Both candidates are uninformative on quiet schedules for every pair but, perhaps, the forecasts without memory."
+  cannot_show:
+    - "Anything about real data, a region, a model or a published result."
+    - "Anything about two background maps that differ. Both forecasts of a pair share a uniform one."
+    - "Anything about missed small events, location error or catalogue revision."
+    - "That a forecast is better in total, or in magnitude. Every score here is of places alone."
+  a_pass_means: '"Not ruled out on these beds". Nothing is adopted. That is the owner''s decision.'
+  not_proposed: >
+    Methods that read window counts alone (closed by stage 2); the eight intervals of stage 1; a bound on the
+    whole gain theta. A cluster's share of theta is its number of events times a log ratio, which is
+    unbounded in the direction of the forecast that is wrong there, so one unseen large cluster can carry any
+    amount. That is the failure stages 1 and 2 found, and space does not remove it.
+
+sizes:
+  source: >
+    reports/inference/spatial-comparison-sizes/, committed before this file. Nats per event, both forecasts
+    rescaled to one total, over 5 synthetic schedules of 55 windows drawn from the forecast called right.
+  pairs:
+    nepal_etas_i: "ETAS-I against plain ETAS, Nepal fits at 2022-01-01: the project's drafted real experiment. The Türkiye fits at that date are one and the same model (ADR-0073), so there is nothing to compare there"
+    turkiye_refit: "the Türkiye plain ETAS fits at 2024-01-01 against 2022-01-01: the largest change of kernel between published fits of one model"
+    nepal_no_memory: "plain ETAS, Nepal 2022-01-01, against its uniform background alone"
+    turkiye_no_memory: "the same for Türkiye"
+  why_these: >
+    The first is the question the owner has to answer. The second is a large difference between two real fits.
+    The last two are about as large as a difference can be between a forecast that uses history and one that
+    does not, so a rung closed there is closed for practical purposes everywhere.
+
+# ------------------------------------------------------------------------------------------------
+scores:
+  places: >
+    a_w(c) and b_w(c) are the two forecasts' cell rates in window w, each divided by its own sum over the
+    region's cells. r_w(c) = log(a_w(c) / b_w(c)). Totals play no part.
+  clip: 2.0          # s = min(2, max(-2, r))
+  bet: 0.4           # lambda; a factor is 1 + 0.4 s, between 0.2 and 1.8
+  level: 0.025       # one side of a 95 % statement, as in stage 2
+  threshold: 40.0    # 1 / level
+  constants_decision: >
+    Not tuned. Clipping at any value of 1 or more keeps the score honest: clip(r) >= 1 - exp(-r) for every r,
+    so its mean under a itself is never negative. 2 lets the bet lie near 1/2, where the bet against a true a
+    grows fastest for a small difference (gain lambda delta - lambda^2 delta). At the difference that is only
+    just detectable the best bet is about 0.36, whatever the difference is. 0.4 is the round number between.
+
+candidates:
+  CLUSTER-BET:
+    unit: "one vote per new cluster"
+    procedure: >
+      Take the window's target events in time order. An earlier target event of magnitude m in the same window
+      closes every cell whose centre lies within R(m) km of it, R(m) = 10^(0.1238 m + 0.983). An event votes
+      if the centre of its cell is not closed. Its score is r recomputed from a and b restricted to the cells
+      still open and rescaled to sum to 1 there, then clipped. E_A = product over all votes of all windows of
+      (1 + 0.4 s). "A" is claimed if E_A >= 40. For "B", the same with -s.
+    claims: >
+      "Given everything before it, the place of each new cluster was more probable under A than under B, on
+      average over the new clusters of this schedule" (one-sided, 97.5 %).
+    why_it_holds: >
+      Given the past, a vote with mean m has E(1 + 0.4 s) = 1 + 0.4 m <= exp(0.4 m). So E_A exp(-0.4 sum m) is
+      a non-negative supermartingale from 1, and if sum m <= 0, E_A reaches 40 with probability at most 1/40
+      (Markov). No Poisson law, tail, independence or fitted parameter is assumed. The derivation is ours. It
+      is the betting argument of design section 5.5, applied to places. Rescaling on the open cells matters:
+      without it, closing a busy place would leave only votes from quiet places, and the true forecast would lose.
+    assumes: "that both grids were fixed at the issue time, and nothing about the Earth"
+    what_breaks_it: >
+      Not the inequality, but what it is about. Aftershocks of a large event inside the window that fall beyond
+      R(m) vote as new clusters. They are one another's echoes, and all favour whichever forecast happened to
+      be higher there. The claim about "new clusters" is then about one sequence. TRUTH-S looks for this.
+    radius_source: >
+      The usual fit to Gardner and Knopoff's (1974) windows, written from memory; no source was opened. It is
+      a declared constant here. Their time window exceeds 30 days at every target magnitude.
+  WINDOW-BET:
+    unit: "one vote per window"
+    procedure: >
+      A window with target events has one vote v = the mean over them of clip(r_w). An empty window has none.
+      E_A = product over windows of (1 + 0.4 v); "A" is claimed if E_A >= 40. For "B", the same with -v.
+    claims: >
+      "Averaged over the windows of this schedule, and given the history at each issue, the window's targets
+      fell where A gave the higher probability" (one-sided, 97.5 %).
+    why_it_holds: >
+      The same inequality with one bounded vote per window. Whatever happens inside a window, any clustering or
+      dependence, is inside one vote.
+    assumes: "that both grids were fixed at the issue time, and nothing about the Earth"
+    what_breaks_it: >
+      At most W votes, so it is weak by design. And every window weighs the same: a forecast better in many
+      quiet windows and worse in the one that holds most events can win. ORDER-I measures how often.
+  third_candidate: >
+    None. A z- or t-test on votes is the obvious one. It is run as the control PC-Z because its failure can be
+    shown on paper.
+  a_claim_never_means:
+    - '"A has the larger information gain", per event or in total'
+    - '"A''s law is right"'
+    - '"A will be better on the next sequence", or beyond this schedule'
+    - "that no claim shows the forecasts to be equal"
+    - 'the words "preferred", "better" or "beats" without the sentence given under `claims`'
+
+# ------------------------------------------------------------------------------------------------
+beds:
+  bed_IS:
+    what: >
+      Bed I of the stage 2 file with places. A window's roots, their yields and the exponent sets are exactly
+      stage 2's count law. A root with at least one target is a visible cluster. Its place is one draw from a
+      location law, independent of everything, and all its targets share it. No two clusters are near one another.
+    exponents: [turkiye, nepal]
+    W: [55, 110]
+    means: {quiet: 0.9, mean6: 6.0, active: 30.0}
+    concentrated: >
+      As in stage 2 at 55 windows (0.9 in 49 windows; 60, 20, 10, 6, 4, 3 in windows 26 to 31). At 110, the
+      same followed by 55 windows of 0.9.
+    clusterings: [base, yield_x0.5, yield_x2, cap_plus_1.5]
+    kindness: >
+      No merging, no splitting, no cluster straddling two cells. That favours CLUSTER-BET. Bed S does not.
+  location_laws:
+    what: "a list of (r, probability under a). Probability under b is that times exp(-r)"
+    pairs: "`log_ratio_under_right` of the 8 size files: 4 pairs x {quiet, aftershock_1h}, named <pair>/<variant>. A file's probabilities under b are rescaled to sum to 1 by shifting r"
+    ladder: "normal/<delta>, delta in ladder_nats: r normal with mean delta and variance 2 delta, on 201 equal steps over +-6 standard deviations, shifted so that b sums to 1"
+    ladder_nats: [0.003, 0.01, 0.03, 0.1, 0.3, 1.0]
+    hole_probabilities: [0.01, 0.03, 0.1]
+    holes: "hole/<e>: a tie in which A misses a rare place. r = -2 with probability e and 2 e / (1 - e) otherwise. Exchanging A and B gives the spike"
+    tie_of_a_pair: "the law proportional to a exp(-t s), s clipped, with t such that s has mean 0"
+  bed_S:
+    what: >
+      The batched ETAS simulator with its space, all generations, history carried across 55 windows: `schedules`
+      of src/rupture/pipelines/spatial_sizes.py. Burn-in 7 305 days, maximum magnitude 8.46, uniform background.
+    configurations: [nepal/quiet, turkiye/quiet, nepal/aftershock_1h, turkiye/aftershock_1h]
+    truth: "the published plain ETAS fits at 2022-01-01 (nepal_etas, turkiye_2022), the truths of Bed T"
+    targets: "events in a cell of the region with magnitude at or above the target edge (4.65 Nepal, 4.55 Türkiye)"
+    planted: "as in stage 2: an event 3.2 above the target threshold, 0.05 days before the first issue, at the polygon's centroid. Its simulator seed is the history seed plus 1, modulo 2^64"
+    forecasts: >
+      Calculating every grid exactly (ADR-0077) would take more than the budget. The forecasts here are a fast
+      version: background plus every past event's direct rate over the window, on the cell grid by Fourier
+      transform with one kernel per 0.25 of magnitude, then all later generations with the mean kernel and one
+      effective branching number. IMP-GRID holds it to the exact one. `true` is that forecast at the truth's parameters.
+    rivals:   # the other forecast; `true` is right and each of these is wrong
+      refit: "the fast forecast at the other published parameters: nepal_etas_i, turkiye_2024"
+      uniform: "every cell alike"
+      narrow: "d divided by 10"
+      wide: "d multiplied by 10"
+      block: "0.9 true + 0.1 uniform on a block"
+    ties:   # both forecasts are wrong, equally so in every window: the clipped score has mean 0 under `true`
+      tie_width: "A = narrow; B = (1 - t) true + t uniform"
+      tie_block: "A = 0.9 true + 0.1 uniform on block 1; B = (1 - t) true + t uniform on block 2"
+    tie_rule: "t in [0, 1] by bisection, in every window. If no t gives 0, t = 1, and the number of such windows is published"
+    block: "the 5 % of the region's cells nearest to a cell drawn uniformly; drawn per schedule, fixed through it"
+
+# ------------------------------------------------------------------------------------------------
+limits:   # taken from the stage 2 file, judging_rules.limits
+  level: {n10000: 310, n4000: 139}
+  detection: {n10000: 8124, n4000: 3278}
+  ceiling: {world0: 200000, critical_high: 5209, critical_low: 4791, world1: 20000, closed_at_most: 15823}
+  rule: "Counts decide. A row fails if any judged cell fails. No row is re-run. A cell not finished is `not_run` and so is what depends on it"
+  bugs: >
+    As in stage 2. Code changes after a run only for a defect shown by something other than a merit result:
+    IMP-GRID, a unit test, or a disagreement with this file. The fix comes with a test, the affected rows are
+    run again in full from the same seeds, and superseded counts are kept with the reason.
+
+rows:
+  CEIL-S:
+    kind: limit of the data, no candidate is judged
+    set_up: >
+      World 1: places drawn from a (A is right). World 0: from the tie nearest to a, proportional to
+      a exp(-t r), r not clipped, mean of r equal to 0; the same t in every window. Both worlds have the same
+      clusters in number and size, so only the places tell them apart. The test is told both laws, which event
+      belongs to which cluster, and everything else. By Neyman and Pearson no procedure that claims "A" in at
+      most 2.5 % of world 0's schedules claims it in world 1 more often than the likelihood-ratio test does.
+    statistic: "sum over visible clusters of log(a / tie), in integer multiples of 2^-30, critical values as in stage 2's CEIL-I"
+    cells: "2 exponents x {quiet, mean6, active, concentrated} x W {55, 110} x (8 pair laws + 6 rungs of the ladder)"
+    clustering: base
+    reading: "CLOSED if the upper count is at most 15 823 of 20 000, NOT CLOSED otherwise. NOT CLOSED is no evidence that a valid method exists"
+    decisive: "nepal_etas_i, both variants, every bed, W 55 and 110, both exponent sets"
+    if_closed: >
+      Published for that bed and length: "On a schedule like this one, no procedure that reads the target events
+      can show, with 97.5 % confidence, that ETAS-I places them better than plain ETAS as often as four times in
+      five, even if ETAS-I is exactly right, both laws are known and every cluster is known". Where that holds
+      at both exponent sets and both variants, no later file proposes a method for forecasts this close at that
+      bed and length. If it holds on every bed at a length, the drafted ETAS-I comparison is to be read as a
+      description at that length, and no method is waited for.
+    also_reported: >
+      The same test told the place of every root, those without a target included (a reader of smaller events
+      could know more than the visible clusters say). And the schedule length at which the test reaches 0.8 on
+      each homogeneous bed, by the normal approximation to the two sums, in windows and in years.
+  IMP-GRID:
+    kind: implementation check, blocking for TRUTH-S
+    cells: "each configuration, both parameter sets, schedules 0 and 1 of batch 0, windows 1, 6, 11, ..., 51"
+    compares: "the fast forecast with the exact one (spatial_sizes.cell_rates), as the Kullback-Leibler divergence of the fast from the exact cell probabilities"
+    pass_if: {median_at_most: 0.001, largest_at_most: 0.02}
+    if_it_fails: the fast forecast is wrong; TRUTH-S is not interpreted until it is found
+  LEVEL-I:
+    kind: merit test on Bed IS
+    question: how often is a claim made, for either forecast, when the two tie
+    laws: "the ties of turkiye_refit/aftershock_1h, nepal_no_memory/aftershock_1h and turkiye_no_memory/quiet; the ties of normal/0.1 and normal/1.0; the three holes"
+    cells: "2 exponents x 4 beds x (W 55 with 4 clusterings, W 110 with base) x 8 laws x 2 candidates x 2 directions = 1280"
+    replicates: 10000
+    pass_if: {max_count: 310}
+    if_it_fails: the candidate is not adopted, at any length
+  TRUTH-S:
+    kind: merit test on Bed S, W 55
+    question: >
+      (a) With `true` against each rival, how often is the rival claimed? (b) In each tie, how often is either
+      forecast claimed?
+    replicates: 4000
+    cells: "4 configurations x (5 rivals x 1 direction + 2 ties x 2 directions) x 2 candidates = 72"
+    pass_if: {max_count: 139}
+    why_every_tie_claim_counts: >
+      The ties hold for the fast forecast's idea of the truth and not exactly for the truth, so a claim in a tie
+      may be right. It is counted against the candidate all the same.
+    not_empty: >
+      Published beside each tie cell: the mean over schedules of (sum of votes) / sqrt(sum of squared votes).
+      If it lies beyond +-0.5, the cell is called "leaning" and its easier direction is not counted as a pass
+      but as `not_judged`. The harder direction is judged.
+    if_it_fails: >
+      The candidate is not adopted at 55 windows. If CLUSTER-BET fails only here, its inequality stands and what
+      it calls a new cluster does not.
+    also_reported: >
+      How often `true` is claimed over each rival, with 3 278 of 4 000 as the mark for "informative". And
+      DOM-S: every count of this row among the quiet schedules with an event at least 3.2 above the target
+      threshold inside the 55 windows, with exact 99.8 % intervals, if at least 100 qualify; else "not measured".
+    dom_consequence: >
+      Where DOM-S's lower limit for a judged count is above 0.025, a claim of that kind on a real schedule that
+      holds an event that large is printed with the measured rate and is no condition in any rule, unless the
+      schedule was fixed before its period began. As in stage 2.
+  POWER-I:
+    kind: reported on Bed IS; it labels and does not admit
+    set_up: "A is right. The CEIL-S cells at base clustering, 10 000 schedules"
+    informative_if: {min_count: 8124}
+    label: '"uninformative at this difference", per bed, length and law, wherever a candidate is below the mark at either exponent set'
+    also_reported: "the length at which each candidate reaches 0.8 on each homogeneous bed, by the normal approximation to log E"
+    crosscheck: "a detection rate above CEIL-S's upper rate by more than three standard errors means a bug or a broken level, and is published as such"
+  ORDER-I:
+    kind: reported, Bed IS concentrated, W 55
+    question: does a claim for A mean that A has the larger gain?
+    set_up: >
+      Law normal/0.3. A is right in the windows of mean 0.9 and B is right in the six busy windows. The expected
+      gain per event over the schedule then favours B. Reported: how often each candidate claims A, and claims B.
+    replicates: 10000
+
+positive_controls:
+  rule: "No control decides a candidate. One that does not fire is recorded; the bed is not altered"
+  PC-E: {procedure: "events as units: claims A if sum over target events of r > 1.96 sqrt(sum of r^2)", bed: "Bed IS, turkiye, concentrated, W 55, base", law: "tie of normal/0.1", replicates: 10000, fires_if_count_at_least: 500}
+  PC-Z: {procedure: "clusters as units: claims A if sum over visible clusters of s > 1.96 sqrt(sum of s^2)", bed: "Bed IS, turkiye, quiet, W 55, base", law: "hole/0.03", replicates: 10000, fires_if_count_at_least: 1000}
+
+outcomes:
+  candidate_passes: "LEVEL-I and TRUTH-S both pass: 'not ruled out at 55 windows'. LEVEL-I alone at 110: 'not ruled out on Bed IS at 110 windows', which licenses nothing"
+  neither_passes: "design section 5.1 and 5.3 stand: a comparison of places is described and not judged"
+  either_way: "the wording under `claims` is the only wording, and one candidate is named in a registration before any target is read"
+
+seeds:
+  rule: >
+    Stage 2's: SHA-256 of "<blob>|<row>|<config>|<batch>|<purpose>", <blob> the git blob hash of THIS file as
+    committed. numpy gets the whole digest as one big-endian integer through SeedSequence and PCG64; the batched
+    simulator gets its first 8 bytes.
+  rows: [SP-CEIL-S, SP-BED-IS, SP-BED-S]
+  config: '"<exponents>/<bed>/W<W>/<clustering>" on Bed IS, "<region>/<variant>" on Bed S'
+  purposes:
+    SP-CEIL-S: "<law>:world0, <law>:world1, each with :roots added for the every-root version"
+    SP-BED-IS: "tie:<law>, right:<law>, order"
+    SP-BED-S: "history, blocks"
+  batch: {SP-CEIL-S: 1, SP-BED-IS: 10000, SP-BED-S: 50}   # CEIL-S and Bed IS draw a cell in one batch, number 0
+
+execution:
+  order: [CEIL-S, LEVEL-I, POWER-I, ORDER-I, controls, IMP-GRID, TRUTH-S]
+  runs_whatever_ceil_s_says: >
+    The candidates are judged for the larger differences whatever CEIL-S says of ETAS-I, because CEIL-S is
+    expected to leave room for some of them and the runs are cheap.
+  chunks: "Resumable: one file per configuration on Bed IS, one per batch on Bed S, each with this file's blob hash and the hash of the code it used. Nothing but times is printed before the result is assembled"
+  budget_cpu_hours: 6
+  budget_rule: >
+    One Bed S batch of each configuration is timed first and kept. If the projection exceeds the budget, the
+    last configurations are published as `not_run`; no replicate count is cut. At most two processes, niced.
+    Below 4 GB of free disk nothing is computed.

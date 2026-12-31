@@ -37,6 +37,7 @@ from rupture.domain.evaluation import EvaluationResult, TestName
 from rupture.domain.event import Event, EventType, MagnitudeRecord, MagnitudeType
 from rupture.domain.forecast import (
     FitResult,
+    ForecastCalculation,
     ForecastGrid,
     format_horizon,
     parse_horizon,
@@ -105,6 +106,7 @@ __all__ = [
     "ExposedSlopeUnit",
     "ExposurePortfolio",
     "FitResult",
+    "ForecastCalculation",
     "ForecastGrid",
     "FragilityFunction",
     "FragilityModel",
