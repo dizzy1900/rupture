@@ -185,6 +185,7 @@ def brute_force_kernel_mass(
 IntArray = npt.NDArray[np.int64]
 Relevel = Callable[[FloatArray, IntArray], tuple[IntArray, FloatArray]]
 MakeSteps = Callable[[FloatArray, IntArray, tuple[float, float]], LevelSteps]
+Rebuild = Callable[[IntensityModel, RecordedCatalogue, LevelSteps], IntensityModel]
 
 
 def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and how to level it
@@ -201,6 +202,8 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
     detection: Detection | None = None,
     options: EngineOptions | None = None,
     slopes: bool = False,
+    rebuild: Rebuild | None = None,
+    in_sample: bool = False,
 ) -> dict[str, int]:
     """Change the catalogue at or after random instants and count what moves before them.
 
@@ -214,7 +217,9 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
 
     ``relevel(days, bins)`` returns the level and raw curve of every row, and ``make_steps`` the
     level function, so that the curve stays whatever the caller declared. With ``slopes`` the
-    derivatives of :mod:`rupture.scoring.recorded_event.gradient` are compared as well.
+    derivatives of :mod:`rupture.scoring.recorded_event.gradient` are compared as well. ``rebuild``
+    makes each model anew from the altered rows, for a model that is itself made of rows: E2's map.
+    ``in_sample`` is the engine's, and only a check that wants a leak found sets it.
     """
     if not bool(np.all(catalogue.recorded_rows())):
         msg = "the leakage check takes a catalogue of recorded rows only"
@@ -233,10 +238,12 @@ def leakage_mismatches(  # noqa: PLR0915, PLR0917 - one recipe; a catalogue and 
     def scored(
         m: IntensityModel, rows: RecordedCatalogue, steps: LevelSteps, windows: Any
     ) -> tuple[ScoreTable, ScoreSlopes | None]:
-        given = (m, rows, law, steps, geometry, windows)
+        made = m if rebuild is None else rebuild(m, rows, steps)
+        given = (made, rows, law, steps, geometry, windows)
         if slopes:
-            return score_with_slopes(*given, options=opt)
-        return evaluate(*given, detection=detection, options=opt), None
+            return score_with_slopes(*given, options=opt, in_sample=in_sample)
+        table = evaluate(*given, detection=detection, options=opt, in_sample=in_sample)
+        return table, None
 
     base = {m.name: scored(m, catalogue, base_steps, [*base_windows, last_window]) for m in models}
     out = dict.fromkeys(

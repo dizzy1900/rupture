@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   offline:
-    name: lint · typecheck · offline tests · every offline gate
+    name: lint · typecheck · every offline gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -33,8 +33,6 @@ jobs:
         run: make lint
       - name: Typecheck (mypy --strict)
         run: make typecheck
-      - name: Offline tests (sockets disabled)
-        run: make test
       - name: Contract drift
         run: make schema-check
       # The brief's acceptance criterion is that a fresh clone validates offline, so CI runs the
@@ -108,16 +106,40 @@ jobs:
           print(f"all {len(GATES)} registered gates are wired into CI")
           PY
 
+  # The suite is a job of its own, in parts, because with the gates it had come to fill the 30
+  # minutes: two runs on 2026-12-31 were cut off there after every test had passed. The parts are
+  # disjoint and complete (tests/conftest.py), and tests/unit/architecture/test_ci_shards.py fails
+  # if one of them is missing here.
+  tests:
+    name: offline tests, part ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/3", "2/3", "3/3"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Sync locked environment
+        run: uv sync --locked
+      - name: Offline tests (sockets disabled)
+        run: make test PYTEST_ARGS="-n auto --shard ${{ matrix.shard }}"
+
   hazard-integration:
     name: OpenQuake demo in pinned Docker image
     # Docker is available on ubuntu runners; it is not assumed on developer machines.
     # Runs on manual dispatch and on pushes to main (Phase 2C, ADR-0030). Pull requests and
-    # feature-branch pushes keep the offline job only; `make validate-hazard` skips with a printed
+    # feature-branch pushes keep the offline jobs only; `make validate-hazard` skips with a printed
     # reason where Docker is absent.
     runs-on: ubuntu-latest
     timeout-minutes: 60
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
-    needs: offline
+    needs: [offline, tests]
     env:
       RUPTURE_HAZARD_WORK_DIR: ${{ github.workspace }}/.hazard-work
       # A skip is not acceptable in this job: the gate and the integration fixture FAIL instead.

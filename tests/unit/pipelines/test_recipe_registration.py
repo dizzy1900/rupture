@@ -17,7 +17,7 @@ import yaml
 from pydantic import ValidationError
 
 from rupture.domain import Catalog
-from rupture.domain.preregistration import Preregistration, RecipeRun
+from rupture.domain.preregistration import Preregistration, PrimaryMetric, RecipeRun
 from rupture.pipelines import io
 from rupture.pipelines import recipe_comparison as rc
 from rupture.pipelines import recipe_comparison_run as run
@@ -28,7 +28,11 @@ from rupture.pipelines.calculated_comparison import (
     catalogue_content_hash,
     window_problems,
 )
-from rupture.preregistration.check import RegistrationRefusedError
+from rupture.preregistration.check import (
+    FROZEN_WITHOUT_A_METRIC,
+    RegistrationRefusedError,
+    metric_problems,
+)
 from rupture.preregistration.load import parse_preregistration_yaml
 from rupture.validation.prereg import run as prereg_gate
 from rupture.validation.result import GateStatus
@@ -37,6 +41,7 @@ from tests.unit.preregistration.test_gate import _commit, _run_git
 
 ROOT = Path(__file__).resolve().parents[3]
 DRAFTS = ROOT / "experiments" / "_drafts" / "era-aligned-v2"
+DRAFT_REGIONS = dict(run.EXPERIMENTS)  # before a test replaces it
 
 
 @pytest.fixture(scope="module")
@@ -113,7 +118,7 @@ ARM = f"{BLOCK}/parts/0/arms"
 @pytest.mark.parametrize(
     ("where", "value", "reason"),
     [
-        (BLOCK, ..., "no recipe_run block"),
+        (BLOCK, ..., "no primary_metric"),
         ("magnitude_min", 4.65, "minimum magnitude"),
         ("magnitude_max", 8.0, "maximum magnitude of 8.0"),
         ("horizon", "7d", "horizon"),
@@ -158,6 +163,15 @@ def test_a_field_that_is_not_what_runs_is_refused(  # noqa: PLR0917
         _run(root, tmp_path)
     assert not result.exists()
     assert not (tmp_path / "work").exists(), "nothing may be computed for a refused run"
+
+
+def test_a_named_metric_does_not_stand_in_for_the_block(root: Path, record: dict[str, Any]) -> None:
+    """Such a registration is valid, and does not say how to run this comparison."""
+    named = _change(record, BLOCK, ...) | {"primary_metric": "information_gain_per_event"}
+    _register(root, named)
+    assert prereg_gate(root).status is GateStatus.PASSED
+    with pytest.raises(ComparisonRefusedError, match="no recipe_run block"):
+        run.check_ready(root, world.EXPERIMENT)
 
 
 def _fields(value: Any, where: str = "") -> list[str]:
@@ -324,10 +338,10 @@ def test_version_2_needs_a_version_1_arm_at_its_mc(root: Path, record: dict[str,
 
 
 # ------------------------------------------------------------------ the gate
-def test_the_gate_refuses_a_result_made_otherwise(root: Path, record: dict[str, Any]) -> None:
-    result = _register(root, record)
+def _named_result(root: Path) -> dict[str, Any]:
+    """The part of a result that says what it was scored under."""
     ready = run.check_ready(root, world.EXPERIMENT)
-    payload = {
+    return {
         "registration": {
             "registration_commit": ready.registration.registration_commit,
             "sha256": ready.registration.sha256,
@@ -335,6 +349,11 @@ def test_the_gate_refuses_a_result_made_otherwise(root: Path, record: dict[str, 
         "recipe_run": ready.run.model_dump(mode="json"),
         "counts": {"method": "calculated", "background_parents": "uniform"},
     }
+
+
+def test_the_gate_refuses_a_result_made_otherwise(root: Path, record: dict[str, Any]) -> None:
+    result = _register(root, record)
+    payload = _named_result(root)
     result.write_text(json.dumps(payload), encoding="utf-8")
     assert prereg_gate(root).status is GateStatus.PASSED
     for where, value, reason in (
@@ -346,6 +365,54 @@ def test_the_gate_refuses_a_result_made_otherwise(root: Path, record: dict[str, 
         gate = prereg_gate(root)
         assert gate.status is GateStatus.FAILED
         assert any(reason in f for f in gate.findings)
+
+
+# ------------------------------------------------------------------ ADR-0095 on this block
+@pytest.mark.parametrize(
+    ("where", "value", "reason"),
+    [
+        (f"{BLOCK}/judging_rule", "the higher AUC", "recipe_run.judging_rule names the refused"),
+        ("scoring_rule", "accuracy over cells", "scoring_rule names the refused"),
+        ("failure_criterion", "RMSE above 0.3", "failure_criterion names the refused"),
+        ("reference_baseline", "none", "is no baseline"),
+    ],
+)
+def test_a_metric_that_rewards_no_skill_stops_the_run_and_the_gate(  # noqa: PLR0917
+    root: Path, record: dict[str, Any], tmp_path: Path, where: str, value: str, reason: str
+) -> None:
+    result = _register(root, _change(record, where, value))
+    with pytest.raises(RegistrationRefusedError, match=re.escape(reason)):
+        _run(root, tmp_path)
+    assert not result.exists()
+    gate = prereg_gate(root)
+    assert gate.status is GateStatus.FAILED
+    assert any(reason in f for f in gate.findings)
+
+
+def test_the_block_fixes_the_metric_and_nothing_else_may_name_one(record: dict[str, Any]) -> None:
+    assert metric_problems(parse_preregistration_yaml(yaml.safe_dump(record))) == []
+    without = yaml.safe_dump(_change(record, BLOCK, ...))
+    assert any(
+        "no primary_metric" in p for p in metric_problems(parse_preregistration_yaml(without))
+    )
+    for metric in PrimaryMetric:
+        with pytest.raises(ValueError, match="leave primary_metric out"):
+            parse_preregistration_yaml(yaml.safe_dump({**record, "primary_metric": metric.value}))
+    assert not FROZEN_WITHOUT_A_METRIC & {world.EXPERIMENT, *DRAFT_REGIONS}
+
+
+def test_a_refused_metric_in_a_result_under_this_block_fails_the_gate(
+    root: Path, record: dict[str, Any]
+) -> None:
+    result = _register(root, record)
+    payload = _named_result(root)
+    result.write_text(json.dumps(payload), encoding="utf-8")
+    assert prereg_gate(root).status is GateStatus.PASSED
+    for extra in ({"parts": {"P1": {"roc_auc": 0.97}}}, {"metric": "accuracy"}):
+        result.write_text(json.dumps({**payload, **extra}), encoding="utf-8")
+        gate = prereg_gate(root)
+        assert gate.status is GateStatus.FAILED
+        assert any("reports the refused metric" in f for f in gate.findings)
 
 
 # ------------------------------------------------------------------ before registering
@@ -380,7 +447,7 @@ def test_synthetic_the_inputs_command_gives_what_the_registration_needs(
         run.registration_inputs(root, world.region().id, catalogs)
 
 
-OPEN = {"catalog_content_hash", "background_parents", "max_processor_hours", "judging_rule"}
+OPEN = {"catalog_content_hash", "max_processor_hours", "judging_rule"}
 
 
 @pytest.mark.parametrize("experiment", run.EXPERIMENTS)
@@ -404,13 +471,14 @@ def test_a_draft_is_open_where_its_readme_says_and_otherwise_what_runs(experimen
     raw["failure_criterion"] = "a test's words"
     block |= {
         "catalog_content_hash": "0" * 64,
-        "background_parents": "uniform",
         "max_processor_hours": 1.0,
         "judging_rule": "a test's words",
     }
     assert "<<" not in json.dumps(raw)
     record: Preregistration = parse_preregistration_yaml(yaml.safe_dump(raw))
     assert record.recipe_run is not None
+    assert metric_problems(record) == []
+    assert record.recipe_run.background_parents == "smoothed"  # ADR-0096
     region_id = run.EXPERIMENTS[experiment]
     declared = record.recipe_run.model_dump(mode="json")
     assert run.differences(declared, run.fixed_run(ROOT, region_id), BLOCK) == []

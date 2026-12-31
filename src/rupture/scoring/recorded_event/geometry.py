@@ -227,9 +227,27 @@ def kernel_mass_in_region(
     if np.any(dl <= 0.0):
         msg = "delta must be positive"
         raise ValueError(msg)
+    masses = exact_kernel_masses(
+        xs, ys, dl, rho, geometry, nodes=nodes, max_edge=max_edge, radial=MASS_ONLY
+    )
+    return np.asarray(masses[0], dtype=np.float64)
+
+
+def exact_kernel_masses(
+    xs: FloatArray,
+    ys: FloatArray,
+    dl: FloatArray,
+    rho: float,
+    geometry: RegionGeometry,
+    *,
+    nodes: int = DEFAULT_NODES,
+    max_edge: float = DEFAULT_MAX_EDGE_DEG,
+    radial: RadialRule = MASS_ONLY,
+) -> FloatArray:
+    """:func:`kernel_mass_in_region` for every output of ``radial``, one row each."""
     starts, mids = geometry.boundary(max_edge)
     glx, glw = np.polynomial.legendre.leggauss(nodes)
-    out = np.empty(xs.size, dtype=np.float64)
+    out = np.empty((radial.outputs, xs.size), dtype=np.float64)
     for first in range(0, xs.size, _SOURCE_CHUNK):
         # Always _SOURCE_CHUNK sources, a short chunk filled up with copies of its first one, so
         # that a source's mass has the same bits whatever rows follow it.
@@ -245,8 +263,9 @@ def kernel_mass_in_region(
             geometry=geometry,
             glx=glx,
             glw=glw,
+            radial=radial,
         )
-        out[first : first + _SOURCE_CHUNK] = mass[: xs.size - first]
+        out[:, first : first + _SOURCE_CHUNK] = mass[:, : xs.size - first]
     return out
 
 
@@ -261,6 +280,7 @@ def _mass_chunk(
     geometry: RegionGeometry,
     glx: FloatArray,
     glw: FloatArray,
+    radial: RadialRule,
 ) -> FloatArray:
     radius = geometry.earth_radius_km
     ax, ay = _local_plane(lon, lat, starts, radius)
@@ -276,9 +296,12 @@ def _mass_chunk(
         radius,
         glx=glx,
         glw=glw,
+        radial=radial,
     )
-    total = np.bincount(edge_of // n_edges, weights=per_panel_sum[0], minlength=n_sources)
-    return np.asarray(total / (2.0 * math.pi), dtype=np.float64)
+    totals = [
+        np.bincount(edge_of // n_edges, weights=row, minlength=n_sources) for row in per_panel_sum
+    ]
+    return np.asarray(np.stack(totals) / (2.0 * math.pi), dtype=np.float64)
 
 
 def edge_panels(  # noqa: PLR0917 - three points per sub-edge, then the kernel

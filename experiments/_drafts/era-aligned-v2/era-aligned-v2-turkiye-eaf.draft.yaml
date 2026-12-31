@@ -3,7 +3,7 @@
 # It refuses until this file is complete and committed, once, as experiments/era-aligned-v2-turkiye-eaf/preregistration.yaml.
 # <<OWNER: ...>> is a choice nobody has made. <<COMPUTE: ...>> needs the private catalogue. The README explains both.
 # The runner refuses another catalogue hash, part, arm, numerical setting, region, target magnitude, lead time or horizon.
-# The tails, the ceilings and the prose are choices: a legal value is run or copied as declared, so check them by eye.
+# The tails, the ceilings, the background law and the prose are choices: a legal value is run or copied as declared, so check them by eye.
 experiment_id: era-aligned-v2-turkiye-eaf
 hypothesis: >-
   Exploratory, on windows that have been read before: putting the early years back into the background map, and changing nothing
@@ -80,7 +80,7 @@ recipe_run:
     max_branching_ratio: "<<OWNER: a law not below this stops the run; see the README>>"
     max_horizon_branching_ratio: 1.0
   count_method: calculated
-  background_parents: "<<OWNER: uniform or smoothed (ADR-0087); decide this first>>"
+  background_parents: smoothed
   numerics:
     count_rtol: 0.0001
     nodes_per_efold: 24

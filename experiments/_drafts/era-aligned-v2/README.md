@@ -5,17 +5,19 @@ and the words for reading the result are in [era-aligned-v2-exploratory.md](../e
 [ADR-0094](../../../docs/adr/0094-recipe-comparison-runner.md) (proposed).
 
 In `recipe_run`, the catalogue's event hash, the parts, the arms, the fits, the pairs and the numerical settings are what the runner runs, and it refuses any other value. A test holds the drafts to that. So are the region, the magnitudes of the targets and
-the horizon outside it. `as_of` only has to be no earlier than the end of the last window, and `test_data_paths` and `statistical_power` are not compared with the run. **The tails, the ceilings and the prose are choices.** Any legal value there is run or copied as declared, so check them by eye: `maximum_magnitude` 8.5 for Nepal and 8.0 for Türkiye first, then `unbounded`, and `max_horizon_branching_ratio` 1.0.
+the horizon outside it. `as_of` only has to be no earlier than the end of the last window, and `test_data_paths` and `statistical_power` are not compared with the run. **The tails, the ceilings, the background law and the prose are choices.** Any legal value there is run or copied as declared, so check them by eye: `maximum_magnitude` 8.5 for Nepal and 8.0 for Türkiye first, then `unbounded`, and `max_horizon_branching_ratio` 1.0.
 
 ## Open fields, for the owner
 
 | Field | What to decide |
 |---|---|
-| `background_parents` | `uniform` (the law of the published scores, which the design draft names) or `smoothed` (ADR-0087; the owner adopted it on 2026-12-31 for new forecasts only, ADR-0096). An experiment has to name its own. For `smoothed`, the design draft has to be changed and approved with it, by its own rule. Decide this first: it changes every arm |
 | `max_branching_ratio`, one for each tail | A fit whose ratio is not below it stops the whole run. See the table |
 | `max_processor_hours`, one for each region | The run stops for good when it is spent. The design draft says 6 for everything; the estimate is in ADR-0094 |
 | `judging_rule` | How the result will be read, or that it is a description only. It is copied into the result and never applied by the code |
 | `failure_criterion` | The words of the design draft, or others |
+
+**`background_parents` is filled in: `smoothed`**, the law the owner adopted for new forecasts on 2026-12-31 (ADR-0096). That decision does not cover scored experiments, so the owner approves it with this registration. It has no default in the
+runner. Another law means changing the design draft too, and approving it again, before the run.
 
 Branching ratios of the committed fits, from their parameters alone (version 2's are version 1's):
 

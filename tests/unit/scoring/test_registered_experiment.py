@@ -16,6 +16,7 @@ from typer.testing import CliRunner
 
 from rupture.commands.alarm import app
 from rupture.pipelines import experiment, one_neuron
+from rupture.preregistration import check
 from rupture.preregistration.check import RegistrationRefusedError, require_passing
 from rupture.validation.prereg import run as prereg_gate
 from rupture.validation.result import GateStatus
@@ -245,8 +246,9 @@ def test_the_scored_catalogue_counts_towards_the_label_when_it_is_not_declared(
 
 
 def test_a_registration_without_the_run_needs_a_transcription_and_cannot_be_contradicted(
-    repo: Path, inputs: dict[str, Any]
+    repo: Path, inputs: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setattr(check, "FROZEN_WITHOUT_A_METRIC", {ID})  # as the one-neuron files are
     run = require_passing(repo, ID).record.alarm_run
     assert run is not None
     with pytest.raises(RegistrationRefusedError, match="not the registered alarm_run"):

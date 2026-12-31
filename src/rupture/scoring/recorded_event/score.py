@@ -56,6 +56,7 @@ from rupture.domain.recorded_events import (
     LevelSteps,
     snapped_levels,
 )
+from rupture.scoring.recorded_event.background import BackgroundMap, background_factor
 from rupture.scoring.recorded_event.fast import (
     DEFAULT_OMORI_STEP,
     fast_kernel_mass_in_region,
@@ -780,6 +781,53 @@ def _source_weights(
     return chosen, np.where(chosen, override, 0.0)
 
 
+def _check_background(
+    model: IntensityModel,
+    catalogue: RecordedCatalogue,
+    windows: FloatArray,
+    *,
+    mode: str,
+    in_sample: bool,
+) -> None:
+    """A map has to be made of this catalogue's rows, and end before what is scored begins."""
+    if model.background is None:
+        return
+    if mode == "package-equivalence":
+        msg = "the package has no smoothed background to be compared with"
+        raise ValueError(msg)
+    held = model.background.map
+    held.check_rows(catalogue.days, catalogue.lon, catalogue.lat)
+    if windows[0, 0] < held.cutoff_days and not in_sample:
+        msg = (
+            f"{model.name}: the background map holds events up to day {held.cutoff_days}, inside "
+            "the windows; that is a fit and no forecast, and has to be asked for: in_sample=True"
+        )
+        raise ValueError(msg)
+
+
+def _background_at(
+    model: IntensityModel,
+    catalogue: RecordedCatalogue,
+    targets: IntArray,
+    geometry: RegionGeometry,
+    options: EngineOptions,
+) -> tuple[FloatArray, FloatArray] | None:
+    """The background at each target over ``mu``, and its derivatives; None where it is uniform."""
+    if model.background is None:
+        return None
+    held = model.background.map
+    return background_factor(
+        model.background,
+        targets,
+        _positions(catalogue.lon[targets], catalogue.lat[targets], geometry),
+        _positions(held.lon, held.lat, geometry),
+        geometry,
+        nodes=options.mass_nodes,
+        max_edge=options.max_edge,
+        fast=options.method == "fast",
+    )
+
+
 def _check_mode(mode: str) -> None:
     if mode not in {"exact", "package-equivalence"}:
         msg = f"unknown mode {mode!r}"
@@ -843,6 +891,7 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     options: EngineOptions | None = None,
     checkpoint: Checkpoint | None = None,
     compensator_only: bool = False,
+    in_sample: bool = False,
 ) -> ScoreTable:
     """Score one model on the recorded events of ``windows``.
 
@@ -869,9 +918,11 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     (shuffled or inverted weights). ``kernel_mass`` passes in ``P_j`` computed earlier by
     :func:`source_kernel_mass` for the same ``d``, ``gamma`` and ``rho``. ``compensator_only``
     skips the pair pass and leaves the per-target rates as NaN, for checks that need expected
-    counts and nothing else. With a ``checkpoint`` a long evaluation raises
-    :class:`EvaluationPaused` when its budget is spent; calling again with the same arguments
-    continues from the partial sums and returns the same table an uninterrupted call returns.
+    counts and nothing else. ``in_sample`` says that this is a fit, and lets a window begin before
+    the cutoff of the model's background map; a target that is in the map is then left out of it.
+    With a ``checkpoint`` a long evaluation raises :class:`EvaluationPaused` when its budget is
+    spent; calling again with the same arguments continues from the partial sums and returns the
+    same table an uninterrupted call returns.
     """
     started = time.monotonic()
     opt = options or EngineOptions()
@@ -879,6 +930,7 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
     w = _check_windows(windows, steps)
     _check_read_limit(catalogue, w)
     _check_rows(catalogue, law, steps, geometry, float(w[-1, 1]))
+    _check_background(model, catalogue, w, mode=mode, in_sample=in_sample)
     p = model.parameters
     thinning = law.tail()
     pmf = law.probabilities()
@@ -996,7 +1048,10 @@ def evaluate(  # noqa: PLR0915, PLR0917 - one linear recipe; the published signa
         pair_sums = runner.run(
             "pairs", pairs, n_items=targets.size, block=opt.target_block, width=2
         )
-    rate = p.mu + pair_sums[:, 0]
+    smoothed = (
+        None if compensator_only else _background_at(model, catalogue, targets, geometry, opt)
+    )
+    rate = (p.mu if smoothed is None else p.mu * smoothed[0]) + pair_sums[:, 0]
     temporal_rate = p.mu * area + pair_sums[:, 1]
 
     # ---- compensator
@@ -1100,6 +1155,35 @@ def _check_levels_agree(catalogue: RecordedCatalogue, steps: LevelSteps, end: fl
             "curve"
         )
         raise ValueError(msg)
+
+
+def training_map(  # noqa: PLR0917 - mirrors :func:`evaluate`
+    model: IntensityModel,
+    catalogue: RecordedCatalogue,
+    law: BinnedMagnitudeLaw,
+    steps: LevelSteps,
+    geometry: RegionGeometry,
+    window: tuple[float, float],
+    *,
+    options: EngineOptions | None = None,
+) -> BackgroundMap:
+    """E2's map: the targets of the training ``window``, each weighted by the probability
+    ``mu / Lambda(t, x)`` that ``model`` gives it of being background. ``model`` is E1 as fitted on
+    that window. The window's end is the map's cutoff: no row at or after it is used."""
+    if model.background is not None:
+        msg = "the map is weighted under E1, whose background is uniform"
+        raise ValueError(msg)
+    table = evaluate(model, catalogue, law, steps, geometry, [window], options=options)
+    log_mu = math.log(model.parameters.mu)
+    rows = table.target_row
+    return BackgroundMap(
+        row=rows,
+        days=catalogue.days[rows],
+        lon=catalogue.lon[rows],
+        lat=catalogue.lat[rows],
+        weight=np.minimum(in_fixed_blocks(np.exp, log_mu - table.log_rate), 1.0),
+        cutoff_days=float(window[1]),
+    )
 
 
 recorded_event_log_score = evaluate

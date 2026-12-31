@@ -19,9 +19,11 @@
    simulation. Only one thing is reported as null: a target where a forecast's rate is zero. That window is named, and every total that holds it is null.
 3. **No target is read until every forecast of the run is stored.** Each difference is split into a count and a conditional term, and the latter into place and magnitude. Each total is given again without its largest
    window and without its largest sequence block, by absolute size. There is no interval, p-value or verdict: these fields are null. The judging rule is copied and not applied.
-4. **Both alarms of ADR-0090 stand with every fit and every pair.** An absent alarm is worded as weak evidence.
-5. **Stages carry hashes** of the code (the whole package and its numerical libraries), the plan and the inputs, and of their own name, record and arrays. A stage from another code, plan or input is refused. So is one that was altered, or put in another's place. The result is written once.
-6. **Version 1's classes refuse a version 2 recipe**, which closes the gap ADR-0090 names. `switches` moved from the shared base class to version 1's recipe, and reading it from a version 2 recipe raises an error.
+4. **The checks of [ADR-0095](0095-refuse-metrics-that-reward-no-skill.md) apply to this block as to the others.** The block fixes the scorer, so `primary_metric` is refused beside it. Its judging rule is read for refused metrics like the other prose, a missing
+   baseline is refused, and so is a refused metric in the result. No name was added to `FROZEN_WITHOUT_A_METRIC`.
+5. **Both alarms of ADR-0090 stand with every fit and every pair.** An absent alarm is worded as weak evidence.
+6. **Stages carry hashes** of the code (the whole package and its numerical libraries), the plan and the inputs, and of their own name, record and arrays. A stage from another code, plan or input is refused. So is one that was altered, or put in another's place. The result is written once.
+7. **Version 1's classes refuse a version 2 recipe**, which closes the gap ADR-0090 names. `switches` moved from the shared base class to version 1's recipe, and reading it from a version 2 recipe raises an error.
    This changes the hash of a version 2 recipe. None was stored anywhere.
 
 ## What was checked
@@ -54,13 +56,13 @@ Version 2's five fits add about two minutes: the same fits of version 1 took 99 
 ## For the owner to decide
 
 - **The unbounded tail refuses the Türkiye run at a ceiling of 1.0**: the published 2022 fit has a branching ratio of 1.044 there, and 0.853 at a largest magnitude of 8.0. Leave the tail out for Türkiye, or declare a higher ceiling for it.
-- The other open fields of [the two drafts](../../experiments/_drafts/era-aligned-v2/README.md), the background law first.
+- The other open fields of [the two drafts](../../experiments/_drafts/era-aligned-v2/README.md). The drafts name the smoothed background law, after ADR-0096, and are not approved.
 
 ## Not covered
 
 - Real data. The registered hashes, the committed fits against the real catalogue (G1 to G3) and the real cost are met for the first time in the real run.
 - **G2 and G4 are not equally strict, and G4 can stop a run that G2 passed.** G2 allows the refitted parameters to differ from version 1's by 1e-6. G4 allows 1e-9 in the background total, which a difference of about 4e-10 in `log10_mu`
-  exceeds, and under smoothed parents it asks for equal parameters. On SYNTHETIC catalogues, fitted twice on one machine, the difference was exactly 0. The committed fits may come from another machine or library version. If the run stops there and the
+  exceeds, and **under smoothed parents, which the drafts name, it asks for equal parameters**. On SYNTHETIC catalogues, fitted twice on one machine, the difference was exactly 0. The committed fits used the same form of the EM steps (`optimisation_step` in each file), but may come from another machine or library version. If the run stops there and the
   gap is of the size G2 allows, it is probably a numerical difference between two fits. The owner judges that, as the design draft says. The marks were not changed.
 - The recount shares `expected_triggered_counts`, the region's lattice and its polygon with the runner. The first has its own checks (ADR-0077).
 - The processor ceiling is checked before each fit and window, so the last one can overrun it. Its counter is a plain file in the work directory, and deleting that resets it.
