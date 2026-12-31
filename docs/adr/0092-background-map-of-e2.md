@@ -3,12 +3,13 @@
 - **Status:** proposed
 - **Date:** 2026-12-30 (UTC)
 - **Extends:** [ADR-0091](0091-recorded-event-gradients.md), [ADR-0088](0088-fast-recorded-event-score.md) and [ADR-0078](0078-recorded-event-log-score.md). E0 and E1 are unchanged
+- **Evidence:** `docs/evidence/recorded_event_background_map.json`
 - **Implements:** `docs/FORECASTER_DESIGN.md` § 4.3, the background of E2
 
 ## Context
 
 E2 is E1 with a background that follows a map of past events, `μ(x) = μ0 [(1 − w_b)/|A| + w_b K_σ(x)]`, and with the exponent `η` on the
-source weight, which ADR-0091 covers. The engine has a uniform background only. Track T5 judges every new model against E2.
+source weight, which ADR-0091 covers. The engine had a uniform background only. E2 is the first of the comparators that track T5 judges a new model against.
 
 ## The readings chosen
 
@@ -16,8 +17,8 @@ The design defines `K_σ` in one sentence: "a Gaussian kernel density over **tra
 under E1, normalised on `A`, leave-one-out during fitting". Where that leaves a choice, this is the reading, and why.
 
 1. **Normalised on `A` as a whole.** `K_σ(x) = Σ_j π_j g_σ(x, x_j) / Σ_j π_j P_j(σ)`, with `P_j(σ)` the mass of kernel `j` inside the polygon.
-   The words describe the density, not each kernel. It is also ADR-0087's law, "the part outside is shared over the whole law in
-   proportion", and it treats an event near the edge as the triggering kernel does. The other reading divides each kernel by its own `P_j`.
+   The words describe the density, not each kernel. ADR-0087 does the same on its cells: what falls outside
+   is shared over the whole law in proportion. It treats an event near the edge as the triggering kernel does. The other reading divides each kernel by its own `P_j`.
 2. **Training-period events are E1's targets in the training window**: recorded, at or above the curve, from its start up to the cutoff, strictly. These are
    the events that have a background probability under E1. § 4.2 excludes rows below the curve as targets and as sources; § 8.1 lists
    the auxiliary period apart from training.
@@ -91,3 +92,98 @@ catalogues** from another random stream, so none of them had been seen.
 Two choices the text above left out: E1 is started once, from the true parameters; and E2's starts are displaced about `w_b` 0.5 and `σ` 15 km, which is not far from the
 answer. The linearity check takes `Λ(1) − Λ(0)` with aftershocks switched off, since they are the same at both ends and swamp the difference; with them in, its rounding
 was 1.6e-9.
+
+## Decision
+
+1. `BackgroundMap` holds the events, their weights and the cutoff, and refuses an event at or after it. `SmoothedBackground` adds `w_b` and `σ`;
+   `strengthened_etas_i` makes E2; `training_map` makes the map from an E1 pass. All are in `rupture.scoring.recorded_event`.
+2. `score_with_slopes` returns E2's twelve derivatives, by the exact and the fast method. The exact method had none before, and E0 and E1 gain them too. Its compensator derivatives
+   come from direct quadrature, for small catalogues only.
+3. No fit or score of real rows, and no change to the design's decisions.
+
+## Evidence
+
+The SYNTHETIC checks and the timings ran at `af72976`. Every declared mark is met.
+
+| Check | Result | Limit |
+|---|---|---|
+| Integral over the region, `σ` 1 km | 2.0e-7 from 1, set by the check's own cubature | 1e-6 |
+| The same, `σ` 5 to 3,000 km; 16 of 40 events within 5 km of the edge | at most 5e-13 | 1e-6 |
+| Brute force, `ln Λ` at 137 targets, 82 of them in the map | 2.4e-13 | 1e-10 |
+| Fast against exact: `ln Λ`; compensator per target; derivatives | 1.8e-15; 3.5e-14; 8.9e-13 | 1e-9; 1e-9; 1e-7 |
+| Finite differences, 6 points by 2 methods: `ln Λ`; total; compensator; kernel mass | 4.6e-09; 1.5e-10; 8.8e-12; 1.2e-10 | 1e-6 |
+| Wrong derivatives refused | 4 of 4, by each method | all |
+| `Λ` linear in `w_b` | 1.2e-14 | 1e-9 |
+| `w_b` = 0 against E1 | no bit differs | none |
+| `σ` of 1e4, 1e5, 1e6 km against E1 | 1.2e-4, 1.2e-6, 1.2e-8 | 50-fold a decade, 1e-6 at the last |
+| Rows after 200 instants past the cutoff changed | 0 of 10,868 rates; no compensator or derivative | none |
+| Rows from the cutoff on changed, 40 times | 0 of 90,880 values | none |
+| A map running past the cutoff | found: 1,076 of 1,076 rates differ | found |
+
+**E0 and E1**: a test loads the engine as it stood at `f3f587a` from git and compares the scores by both methods, the fast derivatives and the generator's draws, bit for bit.
+
+**Recovery, `known`**: 36 of 36 starts succeeded, and all 12 best scores were at least the truth's. Errors are fitted minus true:
+
+| Parameter | Bias | Scatter | In standard errors |
+|---|---|---|---|
+| `alpha` | +0.001 | 0.072 | +0.0 |
+| `eta` | −0.072 | 0.160 | −1.6 |
+| `gamma` | +0.046 | 0.115 | +1.4 |
+| `ln_c` | −0.043 | 0.249 | −0.6 |
+| `ln_d` | −0.051 | 0.126 | −1.4 |
+| `ln_kappa0` | +0.031 | 0.050 | +2.2 |
+| `ln_mu` | −0.021 | 0.022 | −3.4 |
+| `ln_rho` | −0.017 | 0.079 | −0.7 |
+| `ln_sigma` | +0.005 | 0.062 | +0.3 |
+| `ln_tau` | +0.111 | 0.333 | +1.2 |
+| `logit_omega` | +0.005 | 0.058 | +0.3 |
+| `logit_w_b` | −0.043 | 0.169 | −0.9 |
+
+`ln_mu` is off by 3.4 standard errors, inside the declared 4 but not comfortably: 2 % low. ADR-0091 saw −3.1 for E0. A small-sample
+bias of the estimator is likely and was not separated from chance.
+
+**Recovery, `own`**, the design's recipe on a clustered background: 24 of 24 starts succeeded. `w_b` averages 0.863 against the oracle's 0.873 (error −0.010 ± 0.010), `σ` 9.6 km
+against 9.0 (error in `ln σ` +0.068 ± 0.022); the marks are 0.1 and 0.25. Held out, E2 gains 0.210 ± 0.012 nats per target over E1.
+
+**That pass hides a failure of the recipe.** E1 lost its taper (`τ` on the edge of the box) on 9 of 12 catalogues, and had it longer than the fitting window on 11. On all 11, E2 started again
+with `τ` at 365 days ended **1.3 to 12.9 nats higher** than from E1's optimum. The declared starts agree with each other at the lower point. `w_b` and `σ` hardly
+move (mean errors −0.008 and +0.061), but the aftershock parameters do: the mean error of `ln κ0` falls from +0.20 to +0.03 and of `ω` from +0.07 to −0.02.
+
+**Where the background is truly uniform**, E2 is never below E1, which was the only mark, and does not find that the map is useless. `w_b` averages 0.21 and runs from 0.00002 to 1.0; `σ` averages (in logarithm) 188 km and
+reached its edge on two catalogues. E2 gains 3.6 nats in the fit (0.3 to 10.1) for three more parameters, one of them `η`, whose true value is 0.7 while E1 holds it at 1. Held
+out it gains −0.0004 ± 0.0011 nats per target: nothing. 22 of 24 starts reached the best score; the other two ended 0.8 and 0.02 nats below. A fitted `w_b` of 0.2 is therefore no evidence of a clustered background.
+
+## Cost
+
+SCEDC_20 before 1998: 73,776 rows, 59,035 map events. One thread on a shared, busy Mac mini M4, load 7 to 11, `w_b` 0.5, `σ` 20 km, no score printed.
+
+| E2 pass, processor time | Without | With all twelve | Ratio |
+|---|---|---|---|
+| First pair | 86.4 s | 100.1 s | 1.16 |
+| Second pair | 89.9 s | 126.8 s | 1.41 |
+
+The slowest with derivatives over the fastest without is 1.47, against a limit of 2. Peak memory 0.51 GB. The map takes about 33 s of a pass: 20 s for 1.74e9 pairs and 13 s for
+the masses inside the polygon. Making the map takes one E1 pass first, 49 to 54 s. Design §§ 9 and 11 are re-costed from this.
+
+## Consequences
+
+A protocol for a first fit of real rows has to settle three things that this work found and did not decide:
+
+1. **E2 needs more than E1's optimum as a start.** At least one start should reset `τ`, and starts should differ in every parameter.
+2. **`σ` needs a floor tied to location precision.** Two events at the same recorded epicentre, common where coordinates are rounded, see each other at distance zero. As `σ` goes to 0 their
+   leave-one-out density grows without limit, and the score with it. This is an argument, not a run: the synthetic places are never equal.
+3. **A fitted `w_b` is judged held out**, against E1 with `η` free, not by its size.
+
+## Limits
+
+- Everything about accuracy and recovery is SYNTHETIC, on catalogues of 1,090 to 1,650 targets in a 4° box. How many passes a fit of real rows takes is unmeasured; here the median was 35 to 45.
+- **Scores inside training are fits.** The map there holds later events, so E2's in-sample gain over E1 is no forecast skill.
+- The integral at `σ` = 1 km is verified only as far as the check's cubature reaches, 2e-7.
+- The reviewer found the exact method's compensator derivatives wrong by up to 3e-4 where `c` is about 100 times `τ`. They are repaired and tested there.
+- `omori_normaliser` still loses digits for `ω` near 0 (ADR-0091, Limits), and both methods share it.
+
+## Alternatives considered
+
+- **Each kernel divided by its own mass inside `A`.** Also integrates to one. It gives an event near the edge full weight on less ground, and differs from the triggering kernel's treatment.
+- **Refitting the weights with E2, as the package's own inversion does.** The design says "under E1"; it would also give the weights derivatives.
+- **Cutting the sum at a few `σ`.** The fast sum skips blocks beyond 10 `σ` only, where a term is below 2e-22 of its peak, so nothing measurable is lost.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+import json
 import math
 from collections.abc import Iterator
 from dataclasses import replace
@@ -505,3 +506,21 @@ def test_a_strengthened_model_keeps_e1s_sources() -> None:
     e2 = strengthened_etas_i(check.BASE, SmoothedBackground(held, 0.2, 5.0), eta=0.7)
     e1 = replace(recorded_event_etas_i(check.BASE), weight_exponent=0.7, name="E2")
     assert replace(e2, background=None) == e1
+
+
+# ----------------------------------------------------------------- the evidence
+def test_the_evidence_is_complete_recounted_and_synthetic_but_for_its_timings() -> None:
+    path = REPO / "docs/evidence/recorded_event_background_map.json"
+    whole = json.loads(path.read_text())
+    assert whole["complete"] == {"missing": [], "passed": True}
+    for part in (*check.PARTS, "recovery"):
+        assert whole[part]["label"] == "SYNTHETIC"
+        assert whole[part]["passed"] is True, part
+    assert whole["cost"] == check.judge_cost(whole["timings"])
+    assert whole["cost"]["passed"] is True
+    recounted = json.loads(json.dumps(check.summarise(whole["fits"])))
+    for arm in check.ARMS:
+        assert recounted[arm]["failures"] == whole["recovery"][arm]["failures"]
+        assert recounted[arm]["passed"] == whole["recovery"][arm]["passed"]
+    assert all(t["read_before"] <= "1998-01-01T00:00:00+00:00" for t in whole["timings"])
+    assert "log_rate" not in path.read_text()

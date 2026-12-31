@@ -98,3 +98,4 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0089](0089-calculated-comparison-runs.md) | Comparisons of ETAS forecasts can run on calculated counts, declared field by field, and are described and not judged | proposed |
 | [0090](0090-era-aligned-v2.md) | `era-aligned-v2`: the early years leave the rate and stay in the map, and nothing else changes | proposed |
 | [0091](0091-recorded-event-gradients.md) | Analytic derivatives of the recorded-event score | proposed |
+| [0092](0092-background-map-of-e2.md) | The background map of E2 in the recorded-event score | proposed |
