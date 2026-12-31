@@ -36,7 +36,10 @@ docker run --rm rupture:dev rupture region list
 docker run --rm rupture:dev rupture validate risk
 ```
 
-@@RECORD@@
+**First built and run on 2026-12-31**, on a GitHub runner ([run 53038493882](https://github.com/dizzy1900/rupture/actions/runs/53038493882), commit `cadbc5b`):
+linux/amd64, 331 s to build without a cache, 3.5 GB compressed and 6.8 GB unpacked. PyTorch and the CUDA
+libraries its Linux wheel pulls in are 4.4 GB of that, and nothing CI runs in the image uses a GPU. It has not been
+built on arm64 or run anywhere else. A build one commit earlier had failed to start any `rupture` command.
 
 - Build context is the repository root; `infra/docker/Dockerfile.dockerignore` (read by BuildKit
   for this Dockerfile) keeps it to `pyproject.toml`, `uv.lock`, `README.md`, `LICENSE`, `src/`,

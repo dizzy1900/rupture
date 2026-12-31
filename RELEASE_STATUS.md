@@ -1066,7 +1066,7 @@ committed files pass unedited. A renamed metric in a report still gets through; 
 | ETAS baseline | validated | converged fits for all three regions at cutoff 2022-01-01; parameters published in `docs/ETAS_BASELINE.md` |
 | CSEP harness + pseudo-prospective schedule | validated | 116 scored windows; every leakage assertion held; four injected violations correctly refused |
 | OpenQuake adapter | validated (CI only) | the bundled demo runs in the pinned container in CI with `RUPTURE_HAZARD_REQUIRE=1` so a skip fails the job. **Never completed on this machine** — see gaps |
-| Docker image, job manifests | scaffold | manifests schema-validated; **the image has never been built or run anywhere** |
+| Docker image, job manifests | image working (CI only, amd64); manifests scaffold | manifests schema-validated, none run in the image. **The image was first built and run on 2026-12-31**, in GitHub Actions ([run 53038493882](https://github.com/dizzy1900/rupture/actions/runs/53038493882), commit `cadbc5b`): 331 s, 6.8 GB unpacked; `rupture region list`, the schema and risk gates without a network, and the API's `/health` passed. Until then no `rupture` command could start in it. Never deployed, never built on arm64, no forecast or loss request made in it |
 
 Baseline scores (`docs/BASELINE_RESULTS.md`): Nepal N 0.93 / M 0.95 / S 0.73 / L 0.77 / CL 0.86 over
 55 windows; Türkiye 0.91 / 0.93 / 0.69 / 0.90 / 0.86 over 55; California 6 windows, all passed.
