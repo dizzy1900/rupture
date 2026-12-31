@@ -881,7 +881,7 @@ the Nepal and Türkiye ETAS fits. **The published fits, their numbers and the de
   with a completeness step five years before the cutoff it makes b worse than the published recipe does.
 - **A second version is designed and has not run on real data** (2026-12-30, ADR-0090, proposed). It keeps the early years in the
   background map and changes nothing else. That passed its marks on SYNTHETIC catalogues; two other repairs failed theirs and
-  were dropped, so both faults above remain. Details of version 1: [ETAS_BASELINE_REPAIRED.md](docs/ETAS_BASELINE_REPAIRED.md).
+  were dropped, so both faults above remain. Its comparison runner (ADR-0094, proposed) has run on SYNTHETIC catalogues only. Details of version 1: [ETAS_BASELINE_REPAIRED.md](docs/ETAS_BASELINE_REPAIRED.md).
 
 ## Inference calibration, stage 1 (2026-12-25)
 

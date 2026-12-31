@@ -82,10 +82,10 @@ None of these is started.
      The years 1998 to 2006 are the validation period, read once and later. Compare no models.
    - The engine may import only `rupture.domain`, numpy, scipy and pydantic; a test checks it. Another dependency is a decision
      for an ADR.
-2. **The runner for the second version of the repaired baselines (26).** The design is done
+2. **The second version of the repaired baselines (26): nothing left that needs nobody's yes.** The design is done
    ([ADR-0090](adr/0090-era-aligned-v2.md), proposed): the early years stay in the background map, and nothing else changes. The code is
-   `src/rupture/pipelines/repaired_v2.py`. Two other repairs failed their marks on synthetic catalogues. What is left is a runner that uses
-   calculated counts, tested on synthetic catalogues. The real run needs the private catalogues and the owner's yes (last item of the owner's list below).
+   `src/rupture/pipelines/repaired_v2.py`. Two other repairs failed their marks on synthetic catalogues. The runner
+   exists (`rupture evaluate recipes`, [ADR-0094](adr/0094-recipe-comparison-runner.md), proposed) and has run on SYNTHETIC catalogues only. The real run needs the private catalogues and the owner's yes (item 16).
 3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Make the
    harness refuse a bad metric", "Write a null, not an opinion" (a null *model* for a published claim), and "Build
    the Docker image" (needs Docker; it has never been built). Adding sequences to the
@@ -171,7 +171,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**, 0073 and 0075 to 0091. Several need a seismologist, a geodesist or a
+10. **Acceptance of the proposed ADRs**, 0073, 0075 to 0091 and 0094. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it
@@ -191,7 +191,8 @@ Commit the batches with the result when they hold no restricted rows.
     forecasts only, decided together with item 1. It is built, off, and has scored nothing.
 16. **Whether to make one exploratory run of `era-aligned-v2`** ([ADR-0090](adr/0090-era-aligned-v2.md); the draft is
     `experiments/_drafts/era-aligned-v2-exploratory.md`). It can stop version 2 but cannot adopt it. Decide the background law
-    (item 15) first.
+    (item 15) first. The open fields are in `experiments/_drafts/era-aligned-v2/README.md`. At a ceiling of 1.0 the Türkiye run is refused in its unbounded tail.
+    Estimated cost: 0.9 processor hours, or 3.9 with the map for both.
 
 ## Loose ends
 

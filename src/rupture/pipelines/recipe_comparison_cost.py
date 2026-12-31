@@ -42,12 +42,12 @@ from rupture.pipelines import recipe_comparison_run as run
 from rupture.pipelines.recipe_comparison import (
     V2,
     Recipe,
-    alarms_at,
     committed_fit,
     forecast_window,
     ready_arm,
 )
 from rupture.pipelines.repaired_baseline import M_MAX, say, write_json
+from rupture.pipelines.repaired_v2 import alarms_at
 
 LABEL = (
     "SYNTHETIC: invented histories of a stated size, under the committed fits' "
@@ -197,7 +197,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=OUT)
     args = parser.parse_args()
     row = measure(Path(), args.region, args.part, args.parents, args.events)
-    held = (
+    held: dict[str, Any] = (
         json.loads(args.out.read_text(encoding="utf-8"))
         if args.out.exists()
         else {"label": LABEL, "windows": []}

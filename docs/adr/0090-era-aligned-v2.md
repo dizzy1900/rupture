@@ -134,7 +134,7 @@ places parents by the same weights that version 2 widens. The dependence is this
 3. **The background law** (ADR-0087), or a yes to running under today's.
 4. **A yes to calculated counts** for it (ADR-0077, proposed).
 5. **Agreement that the result is a description.** No interval has passed calibration (ADR-0082).
-6. A runner, which is not written. It needs no permission, but has to be committed and tested on synthetic catalogues first.
+6. A runner, which is not written. It needs no permission, but has to be committed and tested on synthetic catalogues first. *Note, 2026-12-30: written and tested on synthetic catalogues, [ADR-0094](0094-recipe-comparison-runner.md).*
 
 ## Not tested
 
@@ -152,6 +152,6 @@ places parents by the same weights that version 2 widens. The dependence is this
 ## Consequences
 
 - The model class sits in `pipelines` and not beside version 1's in `adapters/forecasting`, because that package was being changed on another branch. It can move later without changing a result.
-- mypy refuses a version 2 recipe in version 1's classes. At run time `model_for` would still accept one and label the fit as version 1; the recipe name and hash stored in the fit would then give it away. Closing that needs an edit to the adapter, which was off limits here.
+- mypy refuses a version 2 recipe in version 1's classes. At run time `model_for` would still accept one and label the fit as version 1; the recipe name and hash stored in the fit would then give it away. Closing that needs an edit to the adapter, which was off limits here. *Note, 2026-12-30: closed by [ADR-0094](0094-recipe-comparison-runner.md) in the domain types; version 1's classes now refuse such a recipe.*
 - A grid's id holds the model, region, time and horizon only. Forecasts of one model with different largest magnitudes, or with Mc raised by different amounts, share an id and have to be stored apart. This was so before.
 - `repaired_rule_check.run_bed` and `repaired_recovery.simulate` gained an optional argument each. Their defaults are what version 1 used.

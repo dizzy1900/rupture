@@ -66,7 +66,7 @@ Every setting not listed is version 1's.
 | Events outside every cell | counted and reported, not scored |
 | Sequence block | the window of an M 6 or larger event and the five after it, as `repaired_compare.sequence_blocks` builds it: an event inside a block adds no new one, so blocks do not overlap. The function is extended to these windows and otherwise unchanged |
 | Largest window, largest block | the one with the largest **absolute** difference between the two arms compared. A region without a block uses the window only |
-| Storage | one folder for each arm, tail and region. Grid ids do not tell tails or raised arms apart |
+| Storage | one file for each window, its arrays named by tail and arm. Grid ids do not tell tails or raised arms apart |
 
 Reported for each part, region, tail and pair of arms: total; per target event; every window; the largest window and the largest block, and
 what is left without each; forecast and observed totals; both alarms.
@@ -140,10 +140,13 @@ every number. It is scored all the same.
   the other two. The recent-step alarm has never been run on real data.
 - The people who designed both versions had seen these catalogues.
 
-## Cost, and what is not built
+## Cost, and the runner
 
-One forecast takes 1.5 to 4 s of calculation with one invented source on the development machine. P1 needs 1,100 of them (2 regions, 55 windows, 5 arms, 2 tails) and P2 510
-(85 windows, 3 arms, 2 tails), so about 0.7 to 1.8 hours, more with real histories. Ceiling: 6 hours of processor time, in resumable batches.
+P1 is 1,100 forecasts (2 regions, 55 windows, 5 arms, 2 tails) and P2 is 510 (85 windows, 3 arms, 2 tails). Measured on **invented** histories with the real regions and committed parameters,
+the whole run takes about 0.9 processor hours under uniform parents and 3.9 under smoothed ones, with 0.4 GB of memory ([ADR-0094](../../docs/adr/0094-recipe-comparison-runner.md)). Ceiling: 6 hours of
+processor time for both regions together, in resumable stages. The ceiling is registered for each region.
 
-**The runner is not written.** Version 1's (`repaired_compare`) simulates, and drops everything from 2022 on. The new one must be committed with these marks as code, tested on SYNTHETIC
-catalogues, before the catalogues are opened. A calculated-comparison runner is being built on another branch and should be reused if it has landed.
+The runner is `rupture evaluate recipes`. It carries these marks as code and has run on SYNTHETIC catalogues only. The two registrations, with the fields still open, are in [era-aligned-v2](era-aligned-v2/README.md).
+
+**One mark cannot be met as this draft stands.** With no largest magnitude, the published Türkiye 2022 fit has a branching ratio of 1.044. A ceiling of 1.0 refuses it, G6 fails, and the Türkiye run stops. The owner has
+to leave that tail out for Türkiye or declare a higher ceiling.
