@@ -10,13 +10,13 @@ else. Decisions: ADR-0016 (image + manifests), ADR-0011 and ADR-0030 (OpenQuake 
 |---|---|
 | `infra/docker/Dockerfile` (+ `Dockerfile.dockerignore`) | multi-stage build of the locked `uv` environment and the `rupture` CLI on `python:3.12-slim`; non-root user; OCI labels with the git sha. Two targets: `runtime` (default, the CLI) and `api` (the HTTP service) |
 | `infra/docker/compose.yml` | local development: `rupture` (`src/`, `contracts/`, `data/` mounted into `/app`), `api` (the service on 127.0.0.1:8000) and `openquake/engine:3.26.2` (named volume `oqdata`, WebUI on 127.0.0.1:8800). **Unexercised**: never brought up (no Docker here) |
-| `infra/jobs/*.yaml` + `schema.json` + `README.md` | nine portable job manifests with `aws:` annotations, each carrying a core-hour estimate and the basis for it, validated in the unit suite |
+| `infra/jobs/*.yaml` + `schema.json` + `README.md` | portable job manifests with `aws:` annotations, each carrying a core-hour estimate and the basis for it, validated in the unit suite |
 | `infra/jobs/examples/turkiye-eaf-classical.json` | example `ClassicalPSHAJob` input (not run) |
 
 ## What is not provided
 
 - No Terraform, CDK, CloudFormation or Kubernetes manifests; no hosted platform of any kind
-  (non-negotiable 6). The `aws:` blocks are annotations a deployer reads, not infrastructure code.
+  (CLAUDE.md principle 8). The `aws:` blocks are annotations a deployer reads, not infrastructure code.
 - No scheduler implementation; `docs/SCHEDULER.md` (Phase 2B) describes the intended daily run.
   The aftershock refit schedule is a command (`rupture aftershock refit`, ADR-0045) meant to be
   run by whatever the deployment already schedules; rupture ships no scheduler and no live
@@ -140,28 +140,26 @@ See `infra/jobs/README.md` for field semantics. In one sentence: `image` + `comm
 `inputs`/`outputs` are DVC paths with `${RUPTURE_DVC_REMOTE_URL}/...` URIs, `resources` and
 `schedule` are sizing and cadence, `env` lists variable names, and `aws:` is an annotation.
 
-Nine manifests: the five Prompt 1 jobs (catalogue, ETAS fit, issuance, the pseudo-prospective
+The manifests are the five Prompt 1 jobs (catalogue, ETAS fit, issuance, the pseudo-prospective
 schedule, classical PSHA) plus full training of the Prompt 2 learned challengers
 (`select-ntpp`, `train-ntpp`, `run-ensemble-protocol`) and the 10^4-event stochastic event set
-that would bridge the forecasting layer to event-based loss (`stochastic-event-set`).
+that would bridge the forecasting layer to event-based loss (`stochastic-event-set`), and the catalogue snapshots (`snapshot-catalogs`, drafted, never
+scheduled).
 
 ### What one run costs
 
 Every manifest carries `resources.core_hours_estimate` — expected CPU-core-hours for **one**
 invocation, `(user + system CPU seconds) / 3600` — next to `core_hours_basis`
 (`measured` / `extrapolated` / `guess`) and a `core_hours_note` that says which run the figure came
-from. This is the number to confirm against before a paid run (non-negotiable 7). It is not the
+from. This is the number to confirm against before a paid run (CLAUDE.md principle 9). It is not the
 same as `cpu × timeout_minutes`, which is the ceiling the job is killed at; the two differ by one
 or two orders of magnitude on most of these jobs, and the estimate is required to sit below it.
 
-One estimate is `measured` (`evaluate-schedule`, from the timed Türkiye and Nepal schedule runs
-under `reports/protocol/`), four are `extrapolated` and three are `guess`. `infra/jobs/README.md`
-gives the arithmetic for each. Nothing in this repository persists elapsed time — the ensemble
-protocol runner prints fit durations to stdout and drops them, and no committed report carries a
-duration — so recording `elapsed_seconds` in the schedule reports and in the `Tracker` records
-(ADR-0023) is what would turn the extrapolations into measurements on the next run.
+Only `evaluate-schedule` is `measured`; `infra/jobs/README.md` tabulates the rest and gives the
+arithmetic. The schedule reports carry no elapsed time; adding it would turn extrapolations into
+measurements on the next run.
 
-### Two manifests do not start with `rupture`
+### Three manifests do not start with `rupture`
 
 `select-ntpp` and `train-ntpp` invoke `python -m rupture.commands.challenger ntpp ...`, written
 before `src/rupture/cli.py` mounted the challenger sub-app (`rupture challenger ntpp ...` now works
@@ -277,7 +275,8 @@ The compose file mounts only `src/`, `contracts/` and `data/` (mounting the whol
 
 ## CI
 
-`.github/workflows/ci.yml`: the `offline` job on every push and pull request; `hazard-integration`
+`.github/workflows/ci.yml`: the `offline` job (lint, types, gates) and the `tests` job (the suite, in three
+parts) on every push and pull request; `hazard-integration`
 (pull the pinned engine image, `rupture hazard check`, `make validate-hazard`, `pytest
 tests/integration/hazard -m integration`, upload the work directory on failure) on manual dispatch
 and on pushes to `main`. That job sets `RUPTURE_HAZARD_REQUIRE=1`, so a Docker-unavailable skip

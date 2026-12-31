@@ -7,8 +7,8 @@
 
 | File | What it is |
 |---|---|
-| [`try_a_method.py`](try_a_method.py) | Draws the counts, runs methods on them, says which pass. It needs Python 3.10 or later, numpy and scipy, and nothing else from this repository |
-| [`counts-heavy-quiet-55.csv`](counts-heavy-quiet-55.csv) | The hardest setting as plain numbers: 2,000 rows (experiments) of 55 counts (windows). For R or any other tool. `--write` saves the other nine beside the script |
+| [`try_a_method.py`](try_a_method.py) | Draws the counts, runs methods on them, says which pass. It needs Python 3.10 or later and nothing else from this repository: download it, then `python3 -m pip install numpy scipy` |
+| [`counts-heavy-quiet-55.csv`](counts-heavy-quiet-55.csv) | The hardest setting as plain numbers: 2,000 rows (experiments) of 55 counts (windows), no header row. For R or any other tool. `--write` saves all ten settings beside the script |
 | [`expected-output.txt`](expected-output.txt) | What `python try_a_method.py --ours` printed for us, with numpy 2 |
 
 `python try_a_method.py` takes about 4 seconds of processor time, `--ours` about 40.

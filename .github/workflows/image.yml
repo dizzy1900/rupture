@@ -26,7 +26,7 @@ jobs:
   image:
     name: build the image, run it, ask the API for /health
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     env:
       # On a pull request github.sha is a merge commit nobody can look up later.
       SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -40,41 +40,44 @@ jobs:
       - name: Build both targets
         run: |
           start=$SECONDS
-          docker build -f infra/docker/Dockerfile --build-arg GIT_SHA="$SHA" \
-            --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" -t rupture:ci .
+          docker build -f infra/docker/Dockerfile --build-arg GIT_SHA="$SHA" -t rupture:dev .
           echo "BUILD_SECONDS=$((SECONDS - start))" >> "$GITHUB_ENV"
           docker build -f infra/docker/Dockerfile --target api --build-arg GIT_SHA="$SHA" \
-            -t rupture-api:ci .
+            -t rupture-api:dev .
       - name: What was built
         if: always()
         run: |
+          docker history rupture:dev
+          df -h /
           {
             echo "commit: $SHA"
-            echo "platform: $(docker image inspect rupture:ci --format '{{.Os}}/{{.Architecture}}')"
-            echo "bytes: $(docker image inspect rupture:ci --format '{{.Size}}')"
+            echo "platform: $(docker image inspect rupture:dev --format '{{.Os}}/{{.Architecture}}')"
+            echo "compressed bytes: $(docker image inspect rupture:dev --format '{{.Size}}')"
+            echo "unpacked megabytes: $($OFFLINE -u 0 rupture:dev du -xsm / | cut -f1)"
+            echo "of which torch and its CUDA libraries: $($OFFLINE rupture:dev sh -c \
+              'cd .venv/lib/python3.12/site-packages && du -csm torch nvidia* cuda* | tail -1' | cut -f1)"
             echo "build seconds (default target): $BUILD_SECONDS"
           } | tee -a "$GITHUB_STEP_SUMMARY"
-          docker history rupture:ci
-          df -h /
       - name: rupture --help
-        run: $OFFLINE rupture:ci
+        timeout-minutes: 3
+        run: $OFFLINE rupture:dev | grep -A3 Usage
       - name: rupture region list
-        run: $OFFLINE rupture:ci rupture region list
+        run: $OFFLINE rupture:dev rupture region list
       - name: Contract gate, no network
-        run: $OFFLINE rupture:ci rupture validate schema
+        run: $OFFLINE rupture:dev rupture validate schema
       - name: Risk gate, no network
         if: always()
-        run: $OFFLINE rupture:ci rupture validate risk
+        run: $OFFLINE rupture:dev rupture validate risk
       # Jobs write here. A named volume takes its owner from the image.
       - name: The image's user can write to the three volumes
         if: always()
         run: |
-          $OFFLINE -v outputs:/app/reports rupture:ci \
+          $OFFLINE -v outputs:/app/reports rupture:dev \
             sh -c 'id && touch /app/data/x /app/baselines/x /app/reports/x'
       - name: The API answers /health, refuses without a key, and serves with one
         if: always()
         run: |
-          docker run -d --name api -p 127.0.0.1:8000:8000 -e RUPTURE_API_KEYS=throwaway rupture-api:ci
+          docker run -d --name api -p 127.0.0.1:8000:8000 -e RUPTURE_API_KEYS=throwaway rupture-api:dev
           curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors \
             localhost:8000/health | tee health.json
           python3 - <<'PY'
@@ -99,3 +102,14 @@ jobs:
       - name: Service log
         if: always()
         run: docker logs api
+      # The compose file tags its images as above, so this starts them without a second build.
+      - name: The compose file starts both services
+        env:
+          COMPOSE_FILE: infra/docker/compose.yml
+          RUPTURE_API_KEYS: throwaway
+        run: |
+          docker rm -f api
+          docker compose run --rm rupture rupture --version
+          docker compose up -d --no-build --wait api
+          curl --silent --show-error --fail localhost:8000/health
+          docker compose exec -T api touch /app/reports/grids/x

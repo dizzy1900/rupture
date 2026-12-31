@@ -47,6 +47,8 @@ If you are a seismologist or geodesist, the two things that will look like paran
 Rupture is not on PyPI. There is no `pip install rupture`; the review that shaped this document
 recommended one, and it does not exist yet.
 
+Needs git, make and [uv](https://docs.astral.sh/uv/getting-started/installation/), which fetches Python 3.12 itself.
+
 ```bash
 git clone https://github.com/dizzy1900/rupture && cd rupture
 make setup                # uv sync — the locked environment, dev group included
@@ -97,13 +99,12 @@ thing that will decide whether your model is real.
 1. `make setup && make validate-rupture`.
 2. Read `reports/CHALLENGER_EVALUATION.md`, then redraw its figures from the committed evidence
    with `uv run python -m rupture.reporting.challenger_plots`. That command loads no model and
-   issues no forecast; it reads the schedule JSON under `reports/protocol/` and draws. If a figure
-   changes, the evidence changed.
-3. Look at what leakage buys. `uv run python -m rupture.commands.challenger ntpp ablate` runs the
-   deliberately leaky variants — it comes after `select` and `fit`, so if you would rather not
-   spend the compute on a first weekend, the committed output is in
-   `reports/protocol/<region>/eval/ablations-<region>-ntpp.json`. The fit leak is worth +0.31 to
-   +2.16 nats/event. As a fraction of apparent skill, the leakage controls removed 9 %, 63 %,
+   issues no forecast; it reads the schedule JSON under `reports/protocol/` and
+   `reports/challenger/` and draws.
+3. Look at what leakage buys. The output of the deliberately leaky variants is committed:
+   `reports/protocol/<region>/eval/ablations-<region>-ntpp.json` for the neural point process, and
+   under `leaky_ablation` in `reports/challenger/<region>/schedule-<region>-challengers.json` for the
+   gridded model. Over both, the fit leak is worth +0.31 to +2.16 nats/event. As a fraction of apparent skill, the leakage controls removed 9 %, 63 %,
    97 % and 181 % in the four cases where a leaked model had any advantage over ETAS to lose. The
    181 % is a sign flip. This is the single most useful hour you can spend in this repository.
 
@@ -219,12 +220,20 @@ statistician, seismologist or geodesist stand alone in
    was committed before any model in this repository was fitted (protocol 02:43, first ETAS
    adapter 03:26, both on 2026-09-03). If a rule in it is wrong, say so — see *How disagreement is
    resolved* below. Changing one requires an ADR that states what was known at the time.
-2. `uv run rupture region show california` (also `nepal-himalaya`, `turkiye-eaf`) and check the
-   fitted Mc against your own judgement. Rupture sets `Region.mc` only when maximum-curvature
+2. `uv run rupture region list`, then `uv run rupture region show nepal-himalaya` for every Mc
+   estimate (the polygon comes first), and check the fitted Mc against your own judgement. Rupture sets `Region.mc` only when maximum-curvature
    b ≥ 0.7 and Mw coverage at the target is ≥ 80 %, and otherwise leaves it null and prints why.
-   Nepal's and Türkiye's target thresholds rose from provisional 4.5 and 4.0 to published 4.7 and
-   4.6 under ADR-0019 as a result. If that rule is wrong for a region you know, that is a finding.
-3. `uv run rupture catalog inspect <dir>` on a built catalogue, and read the homogenisation log.
+   The maximum-curvature Mc is 4.4 in Nepal and 4.3 in Türkiye; b-value stability gave 4.7 and 4.6, and
+   those are the scoring thresholds (ADR-0019). If that rule is wrong for a region you know, that is a finding.
+3. A clone holds no built catalogue, so build a small one from the committed fixtures and read its
+   `homogenisation_log.jsonl`:
+
+   ```bash
+   uv run rupture catalog build --region nepal-himalaya --from 2015-04-25T00:00:00Z \
+       --to 2015-05-25T00:00:00Z --offline-fixtures --out /tmp/nepal-gorkha
+   uv run rupture catalog inspect /tmp/nepal-gorkha
+   ```
+
    ADR-0017 fixes the source precedence, association windows and magnitude conversions. Magnitude
    inconsistency between catalogues is one of the three causes Mancini et al. (2022) diagnose for
    why denser ML catalogues produced *no* significant M3+ information gain and information *loss*
@@ -240,17 +249,18 @@ statistician, seismologist or geodesist stand alone in
   apparent skill vanished when the reference moved from uniform Poisson to spatially varying
   Poisson. Nakatani's (2020) review puts every non-triggering phenomenon at probability gain
   G < 20 and mostly around 2, which is the effect size any such experiment must be powered to
-  detect. A null written this way is a merged contribution whether or not code follows it.
-- **Extend the rebuttal ledger.** These six are recorded, in `docs/RESEARCH_LANDSCAPE.md`; what is
-  open is the next one you can document. The closed cases should be recorded once, with their evidence
+  detect. A null written this way is a merged contribution whether or not code follows it. Send it as an
+  issue, or as a Markdown file in `experiments/_drafts/`.
+- **Extend the rebuttal ledger**, the table in `docs/RESEARCH_LANDSCAPE.md` § 4.3 (rules in its § 10).
+  These six are recorded; what is open is the next one you can document. The closed cases should be recorded once, with their evidence
   status, so that nobody re-litigates them without new data: Corralitos ULF (a sensor
   malfunction), acceleration of moment release (a fitting artefact reproducible in synthetic
   catalogues), VAN (failed the 1996 tests), Heki-type TEC enhancement (comparable enhancements
   occur at random comparably often), the 72 % foreshock prevalence (18–33 % under ETAS nulls; 3 of
   53 mainshock-specific), and the Norcia animal-behaviour study (whose own authors conceded no
-  predictions are possible). `docs/RESEARCH_LANDSCAPE.md` is where CLAUDE.md says this lives.
-- **Review an Mc estimate or add a region.** `uv run rupture region init` writes the three default
-  region files and refuses to overwrite a fitted `mc` without `--force`. A fourth region needs a
+  predictions are possible).
+- **Review an Mc estimate or add a region.** A fourth region is a new
+  `data/regions/<id>/region.json` (copy one of the three). It needs a
   polygon, a threshold, a magnitude policy and provenance for each — and a defensible answer to
   whether the b ≥ 0.7 rule holds there.
 
@@ -303,9 +313,8 @@ the entire review sits.
 3. Read `mk/README.md` and `mk/cascade.mk`. A gate registers itself by dropping a one-line
    fragment; nobody edits the `Makefile`. This is the mechanism that lets several worktrees add
    gates without merge conflicts, and it is the pattern any new gate follows.
-4. Build the Docker image. `RELEASE_STATUS.md` says of it: "**the image has never been built or
-   run anywhere**". Build it, then run `rupture --help`, `rupture region list` and the `api` target's
-   `/health`, as [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) shows. It holds no `make`, development tools or
+4. Build the Docker image and run it, as [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) shows. CI does so on
+   amd64 (`.github/workflows/image.yml`); nobody has on arm64. It holds no `make`, development tools or
    test suite, so `make validate-rupture` cannot run inside it.
 
 **First tasks.**
@@ -361,7 +370,7 @@ redirects in a browser. Rupture is Apache-2.0 and every dependency must be compa
 ## What a model submission is
 
 A model submission is not a pull request containing a notebook and a number. It is four artefacts,
-in this order, and the order is enforced.
+in this order. The tooling enforces the order for the runners named under § 2, not yet for a challenger.
 
 ### 1. The interface
 
@@ -408,8 +417,10 @@ lead time, alarm rate (where applicable), scoring rule, the baseline you are cla
 and the history is public, so anyone can verify that the hypothesis preceded the result. This is
 the one thing an open project can do that a closed laboratory cannot easily do.
 
-The mechanism already exists in miniature. The challenger pipeline runs in a fixed order and each
-verb refuses to skip a step:
+The challenger pipeline runs in a fixed order. Every verb needs options, listed with the full commands
+in [docs/CHALLENGER_NTPP.md](docs/CHALLENGER_NTPP.md) § 10, and all of them need a catalogue and an ETAS
+fit, which a clone does not have and `dvc pull` cannot fetch: build them with the commands in `dvc.yaml`
+(network; hours for California).
 
 ```
 uv run python -m rupture.commands.challenger ntpp select | fit | issue | schedule | ablate
@@ -440,6 +451,11 @@ ETAS, so the two are directly comparable under pycsep: 0.1° cells, 0.1-wide mag
 30-day protocol horizon, N/M/S/L/CL consistency tests at α = 0.05 with 1000 simulations, and
 paired T- and W-tests against the baseline.
 
+**No command scores a new model yet.** `ntpp_schedule.py` and `challenger protocol run` build their own
+models. Copy the first, add a sub-application in `src/rupture/commands/challenger.py`, and write to
+`--reports-dir reports/protocol/<region>`, the only place the gate reads. That runner also expects a
+`fit_result` attribute and `n_simulations` and `seed` arguments to `forecast`, which the port does not name.
+
 The promotion rule is encoded exactly once, in `src/rupture/models/promotion.py`, and
 `make validate-challengers` recomputes every published verdict from that module over the committed
 evidence — so no promotion claim in this repository can be editorial. Three conditions:
@@ -468,10 +484,10 @@ published there, which is why that work is listed above as wanted rather than as
 
 - A **model card** in `reports/MODEL_CARD_<name>.md`, following the existing ones, whose promotion
   row is machine-read by `make validate-challengers` and fails the gate if the card and the
-  recomputed rule disagree (ADR-0040).
+  recomputed rule disagree (ADR-0040). Add your model to `MODEL_CARDS` in
+  `src/rupture/validation/challengers.py`, or its card is not read.
 - **Per-window information gain**, CSEP pass rates and the paired-test outcome, in
-  `reports/protocol/<region>/eval/`, redrawable from committed evidence by
-  `python -m rupture.reporting.challenger_plots`. Git ignores everything under `reports/` that is not
+  `reports/protocol/<region>/eval/`. Git ignores everything under `reports/` that is not
   listed in `.gitignore`, and `git status` will not show it: a report at a new path needs its own `!`
   line there.
 - A **verdict** computed by the rule, not by the author.
@@ -479,7 +495,7 @@ published there, which is why that work is listed above as wanted rather than as
 
 And if it loses, you get a published negative result with your name on it. That is not a
 consolation prize here; see principle 7 and the process below. The honest precedent is the whole
-of Prompt 2: three challenger models and an ensemble, each run over the full 55-window
+of Prompt 2: two challenger models and an ensemble, each run over the full 55-window
 pseudo-prospective schedule in two regions, and **no challenger promoted**. The one metric ever
 beaten — Türkiye ensemble information gain, +0.335 nats/event — held in one
 region of three and rests on an interval that assumes independent events. That is the published
@@ -651,13 +667,17 @@ contribution to this repository and to the field. That needs mechanism, so:
    sensitivity, with the protocol that establishes it.
 3. **It ships with the same care as a positive.** A model card, the committed evidence, the
    figures redrawable from that evidence, and a row in `RELEASE_STATUS.md`. `reports/CHALLENGER_EVALUATION.md`
-   is the existing worked example: four models, none promoted, six figures, and a table of what
-   fraction of each model's apparent skill was leakage.
+   is the existing worked example: three models, none promoted, six figures, and a table of how much
+   apparent skill was leakage in the two that were leaked.
 4. **It is not quietly downgraded later.** A negative result is superseded by a new experiment
    with its own pre-registration, not by a subsequent positive result that did not run the same
    protocol.
 
 ## Practical matters
+
+**Sending a change.** Fork, branch from `main`, open one pull request. CI runs on it, somebody who did not
+write it reviews it, and the owner merges, with a merge commit. For a question, or an answer to one of ours,
+open an issue.
 
 **Setup and gates.** `make setup` (`uv sync`), then `make validate-rupture`. That aggregate is
 `lint typecheck test` plus `$(VALIDATE_GATES)`.
