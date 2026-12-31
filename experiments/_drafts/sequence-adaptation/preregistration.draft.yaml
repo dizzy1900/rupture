@@ -1,0 +1,57 @@
+# UNREGISTERED DRAFT. Not a registration. Nothing has been scored and no earthquake row was read to write it.
+# The gate ignores experiments/_drafts/. Every "<<OWNER: ...>>" is a choice nobody has made.
+# DO NOT REGISTER BEFORE: the first fit (ADR-0097) has run, the device exists in the recorded-event engine, and its
+# SYNTHETIC check with places has passed marks declared beforehand (docs/FORECASTER_DESIGN_2.md section 7).
+# By the frozen marks of experiments/_forecaster-redesign/plan.md no rule supports a "beats" claim. This draft makes none.
+experiment_id: sequence-adaptation-comcat25-1990-1998
+hypothesis: >
+  On sequences after M >= 5.0 earthquakes in ComCat_25 that start from 1990-01-01 to 1997-12-01, recorded-event ETAS-I
+  whose productivity is updated from the sequence so far has a higher recorded-event log score, from 1 hour to 30 days after
+  the first event, than the same ETAS-I with its level refitted on earlier sequences and then frozen.
+arm: "<<OWNER: no arm exists for a continuous-time log score; a scorer registration (ADR-0055 decision 2) must come first>>"
+region_id: "<<OWNER: no region record exists for the EarthquakeNPP California polygon>>"
+magnitude_min: 2.5
+magnitude_max: "<<OWNER: the maximum magnitude of both models; the simulation used 8.0>>"
+magnitude_scale: "<<OWNER: the benchmark publishes no magnitude type (ADR-0075 decision 4)>>"
+lead_time: 0d
+horizon: 30d  # one-step-ahead inside the window, not a 30-day forecast issued at its start
+primary_metric: information_gain_per_event
+sequence_rule: >
+  Forward in time. A sequence opens at an event of M >= 5.0 that lies within 100 km of no open sequence's first event, and
+  closes 30 days later. A larger event inside it does not open another. Targets are recorded events in its zone.
+scoring_rule: >
+  Paired recorded-event log-score gain (ADR-0078), compensators included, summed over each sequence from day 0.04 to day 30.
+  B: E1, all parameters fitted on 1981-1990, with three factors on its triggered rate (ages under 1 day, 1 to 7, over 7),
+  fitted on the sequences of 1981-1990. A: B times c and G = (1 + psi N) / (1 + psi L), restarted at each sequence, (c, psi)
+  fitted on the same sequences on the declared grid. Reported: the total, per sequence, per event, the largest sequence's share,
+  the range with one sequence left out, times and places separately, and each number against E0, C1 and C3.
+base_model: "<<OWNER: E1, as simulated, or E2>>"
+reference_baseline: >
+  B as above. Reported beside it: plain ETAS (E0), which scored above ETAS-I on SYNTHETIC catalogues (ADR-0078).
+judging_rule: "<<OWNER: description only (recommended until a statistician has advised), or L1: the total gain is at least ln 40, worded as in ADR-0102 decision 3>>"
+relevance_threshold: "<<OWNER: 0.02 nats an event is proposed in FORECASTER_DESIGN section 8.3 and has not been confirmed>>"
+as_of: "<<OWNER: the snapshot date>>"
+data_vintage: >
+  ComCat_25 at the pinned EarthquakeNPP commit (ADR-0075), read only through load_before_cut, which stops at 1998-01-01. The rows
+  predate any registration, so the registration is weak (ADR-0056 decision 6). The completeness curve was fitted on 1981-1990 and
+  checked on 1990-1998 before this file.
+statistical_power:
+  alpha: 0.025
+  target_power: 0.8
+  effect: >
+    SYNTHETIC, times only, about 42 sequences: L1 finds a productivity scatter of 1.05 for each event in 86, 89 and 97 % of runs
+    on the published California exponents. The mean gain is then 0.009 to 0.018 nats an event. Smallest gain found four times in
+    five when a sequence shares one factor: 0.012 (alpha/beta 0.44) or 0.006 (0.78). The number of sequences is assumed, not counted.
+failure_criterion: >
+  "<<OWNER: what counts against the hypothesis. Proposed: a total gain at or below zero, or a fitted psi of zero>>".
+  Neither would show that the models are equal. A claim by L1 would show that B's fitted law does not describe these sequences, and not why:
+  missing early events and productivity that changes within a sequence can produce it too.
+stops:
+  - fewer than 30 sequences by the rule above (description only)
+  - the E1 fit does not settle (ADR-0097)
+  - 6 processor hours
+never:
+  - an event at or after 1998-01-01
+  - a second read of 1990 to 1998 for this question
+  - the words "beats", "better" or "preferred"
+test_data_paths: []  # "<<OWNER: a pointer, committed after this file>>"

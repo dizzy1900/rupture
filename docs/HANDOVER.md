@@ -203,6 +203,8 @@ Commit the batches with the result when they hold no restricted rows.
     plain ETAS's loss is out of reach on its synthetic catalogues: at most about 34 % at true
     parameters. ADR-0078 asks that fitted comparisons wait for this. **Since 2026-12-31 this is one of two gates that stop T5 whatever the gain is**; the other
     is § 12's condition (2), which allows no tolerance over up to 18 comparisons. [ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md) lists four changes to choose from.
+    **Added 2026-12-31** (branch `claude/forecaster-redesign`, [ADR-0102](adr/0102-t5-on-whole-sequences.md), proposed, SYNTHETIC): the fourth, asking whether adapting pays, cannot support a "beats" claim either: no rule
+    tried passed its marks. [FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 1 is a five-minute page on what is left, a measurement on 1990 to 1998, and what to decide.
 14. **How an experiment on real data is judged while every interval is suspended** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md)
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
