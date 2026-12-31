@@ -212,6 +212,10 @@ Commit the batches with the result when they hold no restricted rows.
 12. **What doubled clustering means for a full ETAS law** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) §§ 7 and 19,
     item 1, which proposes an answer). It also needs ADR-0077 and ADR-0080 accepted. The other questions of that
     list were decided on 2026-12-26 and stage 2 has run on them.
+    *Note on items 10 and 11, 2026-12-31:* **ADR-0080 is ready for a decision** ([its amendment](adr/0080-magnitude-tail-declared-corner.md#amendment-2026-12-31-what-the-owner-needs-to-decide)).
+    The plate-boundary lengths repeat from the author's file, which has no licence and so stays out of git (the loader's own download failed; `curl` worked). What is left is the owner's: accept or refuse, and
+    length (recommended) or event rate as the weight. One question goes to a seismologist. The adapter change, the registration and the place of
+    storage are proposed as conditions for a first real forecast, not for the decision.
 13. **What gate S2(a) should ask for** ([ADR-0078](adr/0078-recorded-event-log-score.md)). Recovering half of
     plain ETAS's loss is out of reach on its synthetic catalogues: at most about 34 % at true
     parameters. ADR-0078 asks that fitted comparisons wait for this.
