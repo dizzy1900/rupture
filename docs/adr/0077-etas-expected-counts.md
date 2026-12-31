@@ -421,6 +421,7 @@ cost. No real California issue was run because California's fit and catalogue ar
 - **The tapered magnitude law of ADR-0080 is not supported.** Magnitudes here are exponential, or
   exponential cut at `m_max`. A taper changes `n`, `Z(p)` and the magnitude bins together, so a
   forecast that declares one must not use this calculation until all three are derived for it.
+  *Note, 2026-12-31:* they are, and the taper is an option ([ADR-0100](0100-tapered-magnitudes-in-the-programs.md), proposed); no default uses it.
 - The smoothed background law for the parents of background descendants (a model change).
 
 ## Amendment, 2026-12-26 (ADR-0085)
