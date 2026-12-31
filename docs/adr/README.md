@@ -105,4 +105,5 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0096](0096-new-forecasts-calculated-one-law.md) | New ETAS forecasts are calculated, with one smoothed background law | accepted |
 | [0097](0097-first-fit-protocol.md) | The protocol for the first fit of E0, E1 and E2 to real rows: starts, floors, stops, and what it may not be used to claim | proposed |
 | [0098](0098-omori-integral-at-small-omega.md) | The Omori integral is extrapolated, not divided, where omega is just above zero | proposed |
+| [0099](0099-judging-spatial-comparisons.md) | Judging forecasts that differ in where they put events: out of reach for ETAS-I on quiet schedules; one method fails, one is not ruled out | proposed |
 | [0100](0100-tapered-magnitudes-in-the-programs.md) | Tapered magnitudes in the calculated counts and the batched simulator, as an option | proposed |

@@ -2,6 +2,20 @@
 
 SYNTHETIC throughout. One frozen file per stage; neither is edited once committed.
 
+## Comparisons of places: run (2026-12-31)
+
+`2026-12-31-spatial-v2.yaml` froze the plan before the code it judges, and must not be edited. `2026-12-31-spatial-v2.result.json` is the
+result. It asks whether any test could tell apart two forecasts that differ in where they put events, and tries two methods.
+[ADR-0099](../../docs/adr/0099-judging-spatial-comparisons.md) says what it does and does not show. Nothing is adopted by it.
+
+- `2026-12-31-spatial.yaml` is a first plan with a false statement in it. It was replaced before any judged code existed and governs nothing.
+- `2026-12-31-spatial-v2.superseded-1.*` is a first run whose accuracy check failed. The code was repaired and every row run again.
+- `spatial-v2-chunks.tar.gz` holds the counts behind the result. `tests/unit/pipelines/test_spatial_evidence.py` judges them again.
+
+To recompute them (3.3 CPU-hours), repeat this from a clean commit until it exits 0, then run `assemble` with the same `--chunks`:
+
+    uv run python -m rupture.pipelines.spatial_calibration run --chunks data/interim/spatial/chunks --seconds 400
+
 ## Stage 2: run
 
 `2026-12-26-stage-2.yaml` froze stage 2 before any code for it existed, and must not be edited.

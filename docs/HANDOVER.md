@@ -81,8 +81,9 @@ that the published figures and the registrations used.
 | 50 | A calculated forecast keeps its diagnostics (ADR-0077, amended) | No rate changed. "The count has no variance" holds on the whole plane; inside a region, of the ten published fits, for Türkiye 2022 and 2023 only. The median, quantiles and chance of no event are not built |
 | 51 | Tapered magnitudes in the calculated counts and the batched simulator, as an option (ADR-0100) | Nothing uses it, and ADR-0080, which proposes the law, is not accepted. SYNTHETIC checks only: all 15 marks pass, one after its check was corrected |
 | 52 | The protocol for the first fit of E0, E1 and E2 to real rows, and a runner that refuses to start without the owner's committed yes (ADR-0097) | SYNTHETIC catalogues only; **no real fit has been made**. The declared starts passed their marks, but on clustered catalogues with rounded places two starts of E2 agreed up to 39 nats too low, so E2 runs five. The score has no upper limit as the kernel's `d` goes to 0, in all three models, so `d` needs a floor as well as E2's `σ`. One of the marks on the floors, B3, failed |
+| 55 | Whether forecasts that differ in where they put events can be judged (ADR-0099) | SYNTHETIC. On quiet, six-a-window and concentrated schedules no test can reliably show that ETAS-I has the larger gain in place over ETAS, as fitted for Nepal. One method failed; one is not ruled out, is weak and is not adopted. See item 14 |
 
-Every ADR in rows 37 to 52 is proposed, except ADR-0096, which is accepted. ADR-0099 is reserved for an open branch, and other branches may take later numbers: look at the open pull requests before taking one.
+Every ADR in rows 37 to 55 is proposed, except ADR-0096, which is accepted. Open branches already use numbers above 0100: look at the open pull requests before taking one.
 
 ## What to do next
 
@@ -192,7 +193,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095, 0097, 0098 and 0100. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095 and 0097 to 0100. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
    stay refused everywhere, since track T7 may want MAE for a duration. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
@@ -213,6 +214,10 @@ Commit the batches with the result when they hold no restricted rows.
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
     choice is to report the experiment as a description only, or to wait for a method that passes.
+    **Added 2026-12-31** ([ADR-0099](adr/0099-judging-spatial-comparisons.md), proposed, SYNTHETIC): waiting is not likely to help a comparison of *where* ETAS-I and ETAS put events
+    in Nepal. On the drafted schedule's 66 events even the best possible test would find a correct ETAS-I in at most about 14 % of cases. That is for known parameters, the 2022-01-01 fits and
+    ETAS-I without its weights on past events, and it says nothing about totals. We recommend a description; that is our judgement, not the frozen rule's. Also to decide: whether `WINDOW-BET`, which was not
+    ruled out for larger differences and does not measure gain, may be named in a registration. We recommend asking a statistician first.
 15. **Decided 2026-12-31: the smoothed background law, for the background and for the parents of its aftershocks**, in new forecasts
     only ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md), [ADR-0087](adr/0087-one-background-law.md)). An experiment still names its
     law in its registration.

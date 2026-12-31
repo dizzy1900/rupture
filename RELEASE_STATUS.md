@@ -978,6 +978,25 @@ own Bed T simulator. One INT-TS cell, 321 against 310, was partly unlucky; the o
 detection rates with `CEIL-I`'s ceiling uses three standard errors, our choice, because the file names none; no rate was
 above its ceiling. No statistician has reviewed any of it.
 
+## Judging comparisons of places (2026-12-31, SYNTHETIC)
+
+**Nothing is adopted, and no real score was read.** The plan was frozen before the code it judges
+(`experiments/_inference-calibration/2026-12-31-spatial-v2.yaml`; [ADR-0099](docs/adr/0099-judging-spatial-comparisons.md), proposed).
+
+- **Where ETAS-I and ETAS, as fitted for Nepal, put events cannot be told apart on quiet schedules** (`CEIL-S`; each cluster is one place drawn from the map). At 0.9 target events a window, the best possible test at 97.5 %
+  confidence finds a correct ETAS-I in 4 to 10 % of 55-window schedules and 5 to 14 % of 110-window ones. With the size
+  measured in an ordinary period it needs about 600 to 710 years to reach 80 %. It is also out of reach at 6 events a window and on concentrated
+  schedules, and at the drafted experiment's 66 events even if every event is counted as independent evidence (6 to 14 %). At 30 a window the larger size measured is within reach.
+- **`CLUSTER-BET` (one vote per new cluster) fails**: in 320 of 4,000 simulated schedules it claimed one of two forecasts that tie over all
+  events, against a limit of 139.
+- **`WINDOW-BET` (one vote per window) is not ruled out at 55 windows, and is weak.** At most 62 such claims in 4,000. It never found a correct ETAS-I. Its claim
+  is not about information gain, and it leans the same way as `CLUSTER-BET` in the setting that broke that one.
+- **The first run failed its accuracy check.** The code was repaired as the plan allows, with the first counts in view, and every row was run again. The verdicts on
+  the methods' error counts were the same both times.
+
+Limits: places only, not how many events occur; known parameters, one flat background for both forecasts, ETAS-I without its weights on past events, five schedules behind each size. An
+independent agent recounted every row and simulated the main ones again with its own program. No statistician has reviewed it.
+
 ## The recorded-event score (2026-12-26)
 
 A score for catalogues that miss small events after large ones (ADR-0078 and ADR-0079, both proposed).
