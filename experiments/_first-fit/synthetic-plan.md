@@ -91,3 +91,18 @@ one fit in four would end "not settled". So **more starts are run when the two b
 
 **A4, catalogues 24 to 47:** with this order, for each model, the best start run misses at most 1 of 24, by less than 0.5 nats, and at most 1 ends with no two in agreement. Marks A2 and A3 still judge the chosen
 recipes alone. If A4 fails for a model, all its starts are run. The order was written after seeing catalogues 0 to 23, so its numbers there are no evidence.
+
+## Added on 2026-12-31, when `main` changed the engine
+
+The runs stopped at 54 of 58 because the disk was nearly full. Meanwhile `main` took ADR-0098, which repairs the Omori integral for `ω` between 0 and 1e-4 and no longer sets `|ω|` below 1e-9 to 0 in a fit. Start `g` has
+`ω` = 0, so its path can change. The units are bound to the code and are refused under the new engine. That stays so.
+
+The four missing units are made with the engine of the other 54, and the marks are judged on that one version, at `9b4c70c`'s code. Then `main` is merged, and this is checked with the new engine:
+
+| Mark | Threshold |
+|---|---|
+| R1, every final point of every fit in all 58 units is scored again | each score within 1e-6 nats of the stored one |
+| R2, catalogues 0 to 3, 24 to 27, and 100 to 101 are run again whole | every start ends within 0.001 nats of its stored score with the same bounds and failures, fits without floors aside; `misses`, agreement and starts run in order are the same |
+
+If either fails, every unit is run again with the new engine and the marks are judged on those, with the old verdicts reported beside them. How many final points have `ω` between 0 and 1e-4 is reported. The rerun has its own
+ceiling of 2 processor hours. No verdict on A2 to A4 had been computed when this was written.
