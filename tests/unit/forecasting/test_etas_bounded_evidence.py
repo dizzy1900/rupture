@@ -1,5 +1,7 @@
-"""The committed SYNTHETIC evidence of ADR-0093 against the marks its plan declared, and the ADR's own
-figures for Türkiye against the committed fits. Nothing is simulated or fitted here."""
+"""The committed SYNTHETIC evidence of ADR-0093 against its plan's marks, and the ADR's figures.
+
+Those for Türkiye are checked against the committed fits. Nothing is simulated or fitted here.
+"""
 
 from __future__ import annotations
 
@@ -26,6 +28,10 @@ def evidence() -> dict[str, Any]:
     text = (ROOT / "docs/evidence/etas_i_bounded_synthetic.json").read_text(encoding="utf-8")
     found: dict[str, Any] = json.loads(text)
     return found
+
+
+def _pass(held: bool) -> str:
+    return "pass" if held else "fail"
 
 
 def _verdicts(e: dict[str, Any]) -> dict[str, str]:
@@ -61,18 +67,42 @@ def test_every_verdict_follows_from_its_numbers_and_the_declared_mark(
         now = float(completeness_factor(rate, c["above"], c["span"]))
         assert now == pytest.approx(c["weight"], rel=1e-9)
     for bed in check.BEDS:
-        control = evidence["W2"][bed]["rows"]["source, unbounded weight, up to 1"]
-        assert control["verdict"] == "fail"
+        rows = evidence["W2"][bed]["rows"]
+        for kind in ("source", "target", "source, unbounded weight"):
+            row = rows[f"{kind}, up to 1"]
+            assert row["verdict"] == check.ratio_verdict(row)
+            assert row["z"] == pytest.approx((row["ratio"] - 1.0) / row["standard_error"])
+        assert rows["source, unbounded weight, up to 1"]["verdict"] == "fail"  # the control
+        recovered = evidence["recovery"][bed]
         for mark, tolerance in (("R1", 0.02), ("R2", 0.10), ("R3", 0.10)):
-            r = evidence["recovery"][bed][mark]
+            r = recovered[mark]
             assert r["tolerance"] == tolerance
             low, high = (abs(r["mean"]) + s * 2 * r["standard_error"] for s in (-1, 1))
             expected = "pass" if high <= tolerance else "fail" if low > tolerance else "unresolved"
             assert r["verdict"] == expected
+        assert recovered["R4"]["verdict"] == _pass(recovered["R4"]["usable"] >= 22)
+        r5 = recovered["R5"]
+        if r5["catalogues"]:
+            assert r5["verdict"] == _pass(r5["rms_bounded"] <= 1.10 * r5["rms_unbounded"])
+        else:
+            assert r5["verdict"] == "unresolved"
         issued = evidence["issue"][bed]
-        assert issued["C2"] == ("pass" if issued["mean_squared_t"] <= 1.8 else "fail")
-    away = np.asarray([evidence["limits"]["relative_total_gap"][k] for k in ("7", "25", "40")])
-    assert np.all(np.diff(away) < 0.0)
+        more = evidence["issue_with_more_continuations"][bed]
+        for r, suffix in ((issued, ""), (more, "_follow_up")):
+            error = r["standard_error"]
+            z = (r["simulated"] - r["calculated"]) / error
+            assert z == pytest.approx(r["z"])
+            tight = error <= 0.015 * r["simulated"]
+            assert r[f"C1{suffix}"] == (_pass(abs(z) <= 3.0) if tight else "unresolved")
+            assert r[f"C2{suffix}"] == _pass(r["mean_squared_t"] <= 1.8)
+        control = (issued["simulated"] - issued["control_unbounded_weights"]) / issued[
+            "standard_error"
+        ]
+        assert issued["C3"] == _pass(abs(control) > 3.0)
+    limits = evidence["limits"]
+    assert limits["L1"] == _pass(limits["largest_parameter_gap"]["25"] <= 1e-3)
+    away = [limits["relative_total_gap"][k] for k in ("7", "8", "10", "12", "16", "25", "40")]
+    assert limits["L2"] == _pass(bool(np.all(np.diff(away) < 0.0)) and away[-1] <= 1e-4)
 
 
 def test_the_adr_reports_every_verdict_that_is_not_a_pass(evidence: dict[str, Any]) -> None:

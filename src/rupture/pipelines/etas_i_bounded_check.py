@@ -477,7 +477,8 @@ def pooled_shards(shards: list[dict[str, Any]]) -> dict[str, Any]:
     An error in the calculation makes the mean squared t grow with the number of continuations;
     chance does not. ``cross_product`` says the same without the noise: the product of the
     deviations of two independent halves, in standard errors of the whole, has mean zero if the
-    calculation is exact.
+    calculation is exact. It is descriptive: it has no standard error and no mark. The declared
+    verdicts stay those of :func:`issue`.
     """
     calculated = np.asarray(shards[0]["calculated"])
     means = np.asarray([r["cell_mean"] for r in shards])
@@ -504,10 +505,10 @@ def pooled_shards(shards: list[dict[str, Any]]) -> dict[str, Any]:
         "mean_squared_t_by_shard": [_shard_t(r, calculated) for r in shards],
         "largest_t": float(np.abs(t).max()),
         "cross_product": float(np.mean(a[enough] * b[enough] / error[enough] ** 2)),
-        "C1": ("pass" if abs(z) <= 3.0 else "fail")
+        "C1_follow_up": ("pass" if abs(z) <= 3.0 else "fail")
         if total_error <= 0.015 * total
         else "unresolved",
-        "C2": "pass" if float(np.mean(t**2)) <= 1.8 else "fail",
+        "C2_follow_up": "pass" if float(np.mean(t**2)) <= 1.8 else "fail",
     }
 
 
@@ -674,17 +675,24 @@ def _limit_marks(found: dict[str, Any]) -> dict[str, Any]:
 def _wrong_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     for k, shift in enumerate((0.0, *WRONG_BY)):
-        held = [r["rows"][k] for r in rows if "refused" not in r["rows"][k]]
-        line: dict[str, Any] = {"shift": shift, "refused": len(rows) - len(held)}
+        fitted = [r["rows"] for r in rows if "refused" not in r["rows"][k]]
+        # averages are over catalogues whose ETAS-I fit is usable at this maximum and at the true one
+        kept_rows = [r for r in fitted if _usable(r[k]["etas_i"]) and _usable(r[0]["etas_i"])]
+        held = [r[k] for r in kept_rows]
+        line: dict[str, Any] = {
+            "shift": shift,
+            "refused": len(rows) - len(fitted),
+            "usable": sum(_usable(r[k]["etas_i"]) for r in fitted),
+            "averaged_over": len(held),
+        }
         if held:
-            same = [r["rows"][0] for r in rows if "refused" not in r["rows"][k]]
+            same = [r[0] for r in kept_rows]
             pairs = list(zip(held, same, strict=True))
 
             def mean(of: Callable[[dict[str, Any]], float], pairs: Any = pairs) -> float:
                 return float(np.mean([of(a) - of(b) for a, b in pairs]))
 
             line |= {
-                "usable": sum(_usable(r["etas_i"]) for r in held),
                 "etas_i_branching_ratio": float(
                     np.mean([r["etas_i"]["branching_ratio"] for r in held])
                 ),

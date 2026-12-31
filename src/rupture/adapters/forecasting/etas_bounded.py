@@ -241,7 +241,7 @@ class BoundedETAS(MizrahiETAS):
         """The package's inputs, after checking the catalogue against the declared maximum."""
         largest, width = self.maximum, region.magnitude_bin_width
         above = (largest - mc) / width
-        if above < 1.0 or abs(above - round(above)) > MC_TOLERANCE:
+        if above < 1.0 - MC_TOLERANCE or abs(above - round(above)) > MC_TOLERANCE:
             msg = (
                 f"maximum magnitude {largest} must lie a whole number of {width} bins above "
                 f"the reference magnitude {mc}"

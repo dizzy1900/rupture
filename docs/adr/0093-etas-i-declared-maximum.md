@@ -31,13 +31,14 @@ It is the integral of `e^{-rx}` over `[0, X]` divided by the one over `[D, X]`. 
 | Source weight `xi + 1`: all triggering over that of events reaching `Mc(t)`. Expectation step, issuance | `e^{(beta - alpha) D}` | `F(beta - alpha, D)` |
 | Target weight `zeta + 1`: one over the probability of being recorded. Expectation step, hence `mu`, the aftershock counts, and the background map | `e^{beta D}` | `F(beta, D)` |
 | `beta` | Tinti & Mulargia (1987), closed form | maximum likelihood for bins cut off at both ends, solved numerically |
-| Convergence check | refuses `alpha >= beta` | no such limit |
+| Convergence check (rupture's, ADR-0073; the package has none) | refuses `alpha >= beta` | no such limit |
 | Branching ratio | infinite for `alpha >= beta`; the package's own `dm_max` form leaves out the factor `1 / (1 - e^{-beta X})` | `TriggeringLaw` with the maximum, as ADR-0077 has it |
 
 - **ADR-0089's formula is right, and it is not the whole change.** The target weight and `beta` need the maximum too.
 - The maximisation step has no magnitude law in it. The forecast's own magnitudes and aftershock generations already took a maximum.
 - **Plain ETAS with a constant `Mc` has both weights equal to 1.** A maximum then moves only `beta`; its other nine parameters stay the same bits.
-- As `X` grows every row returns to the package's.
+- As `X` grows, `beta` and the target weight return to the package's. So do the source weight and the branching ratio if `alpha < beta`; otherwise
+  the package's factor is not a limit of anything and the branching ratio grows without bound.
 
 **At and above `alpha = beta`.** Without a maximum the largest events do most of the triggering and both integrals diverge. With one, the
 weight at equality is `X / (X - D)`. Above it, the weight lies between 1 and that: large events do most of the triggering, and they are
@@ -128,7 +129,7 @@ arithmetic (`etas_i_bounded_check.bounded_reading`). For plain ETAS the same hol
 | No maximum, and a ceiling above 1.044 | Uses the models as published. The mean over 30 days is still finite | The law is supercritical: over a long enough time it predicts unlimited aftershocks. Later ETAS-I fits may be higher |
 | 7.8 | Smallest that the run accepts | It is the size of the February 2023 mainshock, which is in the scored period. Choosing it for that reason is the leakage ADR-0080 describes |
 | 8.0 to 8.5 | Lowest branching ratios after that. The corner magnitudes ADR-0080 lists for the region's plate-boundary classes are 7.64, 8.01 and 8.46 | A corner is where rates fall off, not a maximum. A source has to be named, and dated before 2022 |
-| 9.0 | Nearly the top of the region's magnitude grid (8.95) and the bound of the aftershock service. Leaves more room under 1.0 than 9.5 and assumes less than 8.5 | A grid convention, not a statement about the Earth |
+| 9.0 | Nearly the top of the region's magnitude grid (8.95). Leaves more room under 1.0 than 9.5 and assumes less than 8.5 | A grid convention, not a statement about the Earth |
 | 9.5 | Weakest claim | 0.947 leaves the least room under a ceiling of 1.0 |
 | Wait for the taper of ADR-0080 | No magnitude is impossible | ETAS-I does not support it yet |
 
