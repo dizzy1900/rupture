@@ -28,7 +28,12 @@ from rupture.preregistration.load import (
     file_sha256,
     parse_preregistration_yaml,
 )
-from rupture.scoring.refusals import USE_INSTEAD, metrics_named, names_no_baseline, reason_for
+from rupture.scoring.refusals import (
+    USE_INSTEAD,
+    metrics_named_in_registration,
+    names_no_baseline,
+    reason_for,
+)
 
 FROZEN_WITHOUT_A_METRIC = frozenset(
     {
@@ -148,7 +153,7 @@ def metric_problems(record: Preregistration) -> list[str]:
         problems.extend(
             f"{field} names the refused metric {name!r}: {reason_for(name)} {USE_INSTEAD} "
             "(To say that it is not used, write a YAML comment.)"
-            for name in metrics_named(text, bare_f1=True)
+            for name in metrics_named_in_registration(text)
         )
     claims_skill = record.primary_metric is not PrimaryMetric.NO_SKILL_CLAIM
     if claims_skill and names_no_baseline(record.reference_baseline):

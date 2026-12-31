@@ -82,16 +82,17 @@ _NAMES: dict[str, re.Pattern[str]] = {
     "mae": re.compile(r"\b(?:n?maes?|mean abs(?:olute)? errors?)\b"),
     "parimutuel": re.compile(r"\bparimutuel\b"),
     "random_split": re.compile(
-        r"\b(?:random(?:ly)? (?:(?:train|test|validation|and|\d+) ){0,3}?"
+        r"\b(?:random(?:ly)? (?:(?:train|test|validation|and|stratified"
+        r"|event|level|cells?|\d+) ){0,3}?"
         r"(?:splits?|folds?|hold ?outs?|held out)"
         r"|shuffled? (?:\w+ )?(?:splits?|folds?)|split (?:\w+ ){0,2}?(?:at random|randomly)"
         r"|k ?folds?|\d+ folds? cross)\b"
     ),
 }
-_BARE_F1 = re.compile(
-    r"(?<!layer )\bf ?1\b(?! (?:layer|rate|forecast|baseline|challenger|model|product))"
-)
-"""Refused in a key and in a registration. Elsewhere "F1" is this repository's forecast layer."""
+_F1_KEY = re.compile(r"\bf ?1\b")
+_F1_CLAIM = re.compile(r"(?<!layer )\bf ?1\b(?! (?:layer|(?:rate )?forecast))")
+"""Alone, "F1" is refused in any key, and in a registration unless it is plainly the forecast layer.
+In a report's prose or labels it is taken for that layer."""
 _LABEL_LENGTH = 80
 """A string in a payload up to this long may be a metric's name; a longer one is prose."""
 _NUMBER = re.compile(r"(?<![\w.])\.?\d")
@@ -184,17 +185,22 @@ def _words(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", plain))
 
 
-def metrics_named(text: str, *, bare_f1: bool = False) -> tuple[str, ...]:
+def metrics_named(text: str, *, bare_f1: re.Pattern[str] | None = None) -> tuple[str, ...]:
     """The refused metrics ``text`` names, for or against: a mention is enough.
 
-    ``bare_f1`` also refuses "F1" standing alone, unless it is plainly the forecast layer.
+    ``bare_f1`` is the rule for an "F1" standing alone, which is not refused without one.
     """
     words = _words(text)
     return tuple(
         name
         for name, pattern in _NAMES.items()
-        if pattern.search(words) or (bare_f1 and name == "f1" and _BARE_F1.search(words))
+        if pattern.search(words) or (bare_f1 and name == "f1" and bare_f1.search(words))
     )
+
+
+def metrics_named_in_registration(text: str) -> tuple[str, ...]:
+    """As :func:`metrics_named`, and "F1" alone is a metric unless it is the forecast layer."""
+    return metrics_named(text, bare_f1=_F1_CLAIM)
 
 
 def metrics_in_payload(payload: Any, at: str = "") -> Iterator[tuple[str, str]]:
@@ -202,7 +208,7 @@ def metrics_in_payload(payload: Any, at: str = "") -> Iterator[tuple[str, str]]:
     if isinstance(payload, dict):
         for key, value in payload.items():
             here = f"{at}.{key}".lstrip(".")
-            for name in metrics_named(str(key), bare_f1=True):
+            for name in metrics_named(str(key), bare_f1=_F1_KEY):
                 yield here, name
             yield from metrics_in_payload(value, here)
     elif isinstance(payload, list):

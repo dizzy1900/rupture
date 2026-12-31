@@ -97,7 +97,7 @@ The unregistered draft `experiments/_drafts/gnss-precursor-stack` would be refus
 
 ## What still gets through
 
-- **A renamed or unlisted metric in a report.** Files are read by name, and the list of spellings is finite. A bare `F1` in a
+- **A renamed or unlisted metric, or an unlisted way to say "random split", in a report or in a registration's prose.** Both are read by name, and the list of spellings is finite. A bare `F1` in a
   report is taken for the forecast layer except as a JSON key. `cell_concordance: 0.98` in a challenger report, or a sentence
   saying "right in 98 % of places", passes. Only alarm results and the primary metric are closed lists.
 - **A false label.** A registration without a run block may declare `information_gain_per_event` and its author may write

@@ -13,6 +13,7 @@ from rupture.scoring.refusals import (
     metrics_claimed_in_text,
     metrics_in_payload,
     metrics_named,
+    metrics_named_in_registration,
     names_no_baseline,
 )
 
@@ -65,6 +66,8 @@ ALLOWED = {
         ("RMSEs", "rmse"),
         ("rms_error", "rmse"),
         ("random 80/20 split", "random_split"),
+        ("random stratified split", "random_split"),
+        ("random cells held out", "random_split"),
         ("split at random", "random_split"),
         ("random hold-out", "random_split"),
         ("5-fold cross-validation", "random_split"),
@@ -107,9 +110,10 @@ def test_legitimate_scores_and_ordinary_words_are_not_refused(text: str) -> None
 
 def test_a_bare_f1_is_a_metric_as_a_key_and_the_forecast_layer_as_a_label() -> None:
     assert list(metrics_in_payload({"f1": 0.8})) == [("f1", "f1")]
+    assert list(metrics_in_payload({"f1_baseline": 0.7})) == [("f1_baseline", "f1")]
     assert list(metrics_in_payload({"layer": "F1"})) == []
-    assert metrics_named("F1 over grid cells", bare_f1=True) == ("f1",)
-    assert metrics_named("improves the F1 rate forecast", bare_f1=True) == ()
+    assert metrics_named_in_registration("the F1 model score is 0.8") == ("f1",)
+    assert metrics_named_in_registration("improves the F1 rate forecast") == ()
 
 
 def test_a_payload_is_searched_at_any_depth_in_keys_and_labels() -> None:
