@@ -103,4 +103,5 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0094](0094-recipe-comparison-runner.md) | A runner that compares baseline recipes on calculated counts, and refuses what was not registered | proposed |
 | [0095](0095-refuse-metrics-that-reward-no-skill.md) | A metric is refused when a forecast with no skill can score well on it | proposed |
 | [0096](0096-new-forecasts-calculated-one-law.md) | New ETAS forecasts are calculated, with one smoothed background law | accepted |
+| [0097](0097-first-fit-protocol.md) | The protocol for the first fit of E0, E1 and E2 to real rows: starts, floors, stops, and what it may not be used to claim | proposed |
 | [0098](0098-omori-integral-at-small-omega.md) | The Omori integral is extrapolated, not divided, where omega is just above zero | proposed |

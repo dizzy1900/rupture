@@ -3,7 +3,7 @@
 - **Status:** proposed
 - **Date:** 2026-12-31 (UTC)
 - **For:** [the forecaster design](../FORECASTER_DESIGN.md) § 6, and what [ADR-0092](0092-background-map-of-e2.md) left open: the starts and a floor for `σ`
-- **Uses:** [ADR-0078](0078-recorded-event-score.md) and [ADR-0079](0079-recorded-event-score-engine.md) (the score), [ADR-0088](0088-fast-recorded-event-pass.md) (the fast pass), [ADR-0091](0091-recorded-event-gradients.md) (derivatives)
+- **Uses:** [ADR-0078](0078-recorded-event-log-score.md) and [ADR-0079](0079-magnitude-cap-and-source-weight.md) (the score and its source weight), [ADR-0088](0088-fast-recorded-event-score.md) (the fast pass), [ADR-0091](0091-recorded-event-gradients.md) (derivatives)
 - **Code:** `src/rupture/pipelines/recorded_event_fit.py` (starts, bounds, climb), `first_fit_check.py` and `first_fit_order.py` (the synthetic check), `first_fit_run.py` (the runner)
 - **Evidence:** [`first_fit_synthetic.json`](../evidence/first_fit_synthetic.json), made by the plan and marks of [`synthetic-plan.md`](../../experiments/_first-fit/synthetic-plan.md). **All SYNTHETIC**
 - **What has run:** SYNTHETIC catalogues only. **No model has been fitted to real rows.** Real rows were read to time single passes and to count rows and near-coincident epicentres. No score, derivative or fitted value of them was printed.
@@ -73,11 +73,36 @@ SCEDC_20 has no exactly coincident rows from 1985 to 1989, because of that step.
 
 `g`, `p` and `m` use only the number of targets and the magnitude law. `p` and `m` move every parameter of `g`, in opposite directions. `a` is E1's best fit with a map added. `b` is `a` with `τ` set back to 365 days.
 
-**Not finished.** The confirmation runs (catalogues 46 and 47) are missing, so marks A2 to A4 are not judged.
+**Marks**, judged on 24 catalogues that the choice did not see (24 to 47). A start "misses" if it ends more than 0.01 nats below the best score known, a start from the truth included.
+
+| Model | Chosen (A1) | A2: misses | A3: misses where the two agree | Two agree | Order run | A4: misses | A4: no two agree |
+|---|---|---|---|---|---|---|---|
+| E0 | `g` `p` | 0 of 24, **passed** | 0, **passed** | 24 | `g` `p` `m` | 0, **passed** | 0 |
+| E1 | `g` `m` | 0 of 24, **passed** | 0, **passed** | 24 | `g` `m` `p` | 0, **passed** | 0 |
+| E2 | `a` `g` | 0 of 24, **passed** | 0, **passed** | **18** | `a` `g` `b` `m` `p` | 0, **passed** | 0 |
+
+- **For E0 and E1 the start hardly matters here.** All four starts ended together on all 48 catalogues.
+- **For E2 it does.** `a`, the design's recipe, stopped too low on 10 of 48, by up to 4.2 nats. Setting `τ` back (`b`) missed 1 of 48.
+- **Agreement is not proof.** On catalogue 42 three starts, the one from the truth among them, agreed 0.45 nats below the best. The declared order was not caught there, but the recipe `g` `m` would have been.
+- The order was declared after the selection and before the confirmation, because two starts of E2 often disagree. The plan has the account.
+- **Many fits have no taper.** `τ` ended on its upper bound in about half the fits of E0 and E1 and a third of E2's. The true `τ` was 100 to 3,000 days, in a window of 1,200.
+
+**Larger catalogues, no mark.** On two, of 3,850 and 3,315 targets, every start of every model ended within 0.01 nats of the others, in 25 to 61 passes. The plan said about 6,000 targets; the draws gave fewer.
+Real rows have 23,170, so the passes needed there are a guess.
 
 ## Cost
 
-**Not finished.** The two size runs are missing.
+One pass with derivatives on the 23,170 targets takes 23.0 s (E0), 29.2 s (E1) and 32.6 s (E2) of processor time on this busy Mac mini, one thread, at most 0.34 GB.
+
+| Model | Mean passes in the declared order | Most on one catalogue | Processor hours, mean | Processor hours, most |
+|---|---|---|---|---|
+| E0 | 104 | 209 | 0.7 | 1.3 |
+| E1 | 102 | 163 | 0.8 | 1.3 |
+| E2 | 122 | 182 | 1.1 | 1.6 |
+| **All** | | | **2.6** | **4.3** |
+
+Making E2's map adds 16 s per session that needs it. **The ceiling is 8 processor hours.** If it is reached, what is finished is kept and nothing is read as a result; a higher ceiling is a new plan and needs a new yes.
+The synthetic check itself took 4.1 of its 8 processor hours.
 
 ## The runner
 
