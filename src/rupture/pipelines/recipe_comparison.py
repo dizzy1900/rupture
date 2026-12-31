@@ -235,7 +235,7 @@ def ready_arm(  # noqa: PLR0917 - everything one arm needs
     if isinstance(recipe, BaselineRecipeV2) and alarms != (
         recipe.lowest_bin_alarm,
         recipe.recent_step_alarm,
-    ):  # pragma: no cover - the same function writes both
+    ):
         msg = f"{arm.name}: its alarms are not the ones in its recipe"
         raise refuse(msg)
     return ReadyArm(arm, recipe, fit, models, alarms, laws)
@@ -312,7 +312,10 @@ def _hold_to_twin(name: str, new: _Issued, old: _Issued, *, uniform: bool) -> tu
     total = float(old.background.sum())
     background_gap = abs(float(new.background.sum()) - total) / total
     if not background_gap <= COUNT_TOLERANCE:
-        msg = f"G4: {name} expects another number of background events ({background_gap:.3g})"
+        msg = (
+            f"G4: {name} expects another number of background events ({background_gap:.3g}). "
+            "A parameter difference that G2 allows can cause this"
+        )
         raise refuse(msg)
     if not new.sources.equals(old.sources):
         msg = f"G4: {name} has other sources than version 1"
@@ -375,27 +378,35 @@ class WindowTargets:
     cells: npt.NDArray[np.int64]
     bins: npt.NDArray[np.int64]
     outside: int
+    unsized: int = 0
 
 
 def window_targets(
     catalog: Catalog, region: Region, at: datetime, horizon: timedelta
 ) -> WindowTargets:
-    """Cell and magnitude bin of each target. Events in no cell are counted and not scored."""
+    """Cell and magnitude bin of each target.
+
+    Events in no cell, and earthquakes without an Mw, are counted and not scored.
+    """
     lowest = region.target_min_magnitude
-    kept = [
-        (e.longitude, e.latitude, round(e.mw, 6))
+    seen = [
+        e
         for e in catalog.between(at, at + horizon).events
         if e.event_type == EventType.EARTHQUAKE
-        and e.mw is not None
-        and round(e.mw, 6) >= lowest - 1e-9
         and (e.depth_km is None or region.depth_min_km <= e.depth_km <= region.depth_max_km)
+    ]
+    kept = [
+        (e.longitude, e.latitude, round(e.mw, 6))
+        for e in seen
+        if e.mw is not None and round(e.mw, 6) >= lowest - 1e-9
     ]
     table = np.asarray(kept, dtype=np.float64).reshape(-1, 3)
     cells = build_lattice(region).cell_indices(table[:, 0], table[:, 1])
     inside = cells >= 0
     edges = region.magnitude_bin_edges()
     bins = magnitude_bin_indices(table[inside, 2], edges, region.magnitude_bin_width)
-    return WindowTargets(cells[inside], bins, int((~inside).sum()))
+    unsized = sum(e.mw is None for e in seen)
+    return WindowTargets(cells[inside], bins, int((~inside).sum()), unsized)
 
 
 def _logs(values: FloatArray) -> FloatArray:

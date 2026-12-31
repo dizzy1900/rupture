@@ -2,7 +2,8 @@
 # Runner: `rupture evaluate recipes --experiment era-aligned-v2-turkiye-eaf --work-dir <dir>` (ADR-0094, proposed).
 # It refuses until this file is complete and committed, once, as experiments/era-aligned-v2-turkiye-eaf/preregistration.yaml.
 # <<OWNER: ...>> is a choice nobody has made. <<COMPUTE: ...>> needs the private catalogue. The README explains both.
-# Every other field is what the runner runs; changing one makes it refuse.
+# The runner refuses another catalogue hash, part, arm, numerical setting, region, target magnitude, lead time or horizon.
+# The tails, the ceilings and the prose are choices: a legal value is run or copied as declared, so check them by eye.
 experiment_id: era-aligned-v2-turkiye-eaf
 hypothesis: >-
   Exploratory, on windows that have been read before: putting the early years back into the background map, and changing nothing

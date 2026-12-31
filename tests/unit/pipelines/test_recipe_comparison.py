@@ -16,11 +16,14 @@ import numpy as np
 import pytest
 from typer.testing import CliRunner
 
+from rupture.adapters.forecasting.etas_expected import ToleranceError
+from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS
 from rupture.adapters.forecasting.leakage import LeakageError
 from rupture.cli import app
 from rupture.domain import Catalog, FitResult
 from rupture.pipelines import recipe_comparison as rc
 from rupture.pipelines import recipe_comparison_run as run
+from rupture.pipelines.baseline_recipe import RecipeRefusedError
 from rupture.pipelines.calculated_comparison import (
     ComparisonRefusedError,
     exact_log_rates,
@@ -36,6 +39,7 @@ from tests.unit.preregistration.test_gate import _commit, _run_git
 
 RECOUNT_TOLERANCE = 1e-7  # nats, mark T1
 TAILS = {"max-8": 8.0, "unbounded": None}
+KEYS = tuple(f"{t}/{a}" for t in TAILS for a in ("published", "v1", "v2", "v1+0.1", "v2+0.1"))
 
 
 @dataclass(frozen=True)
@@ -332,8 +336,30 @@ def test_synthetic_a_stage_made_from_anything_else_is_refused(
             stages.read(name)
         (work / name).write_bytes(keep)
     _spoil(work / name, rates=lambda held: held * 1.0000001)
-    with pytest.raises(ComparisonRefusedError, match="does not hold the arrays"):
+    with pytest.raises(ComparisonRefusedError, match="moved or altered"):
         stages.read(name)
+    # another window's file in this one's place, and the same arrays under other names
+    (work / name).write_bytes((work / "windows/P1/001.npz").read_bytes())
+    with pytest.raises(ComparisonRefusedError, match="moved or altered"):
+        stages.read(name)
+    (work / name).write_bytes(keep)
+    with np.load(work / name) as held:
+        stated = json.loads(str(held["stated"]))
+        arrays = {k: held[k] for k in held.files if k != "stated"}
+    stated["record"]["keys"].reverse()
+    with (work / name).open("wb") as file:
+        np.savez_compressed(file, stated=np.array(json.dumps(stated)), **arrays)
+    with pytest.raises(ComparisonRefusedError, match="moved or altered"):
+        stages.read(name)
+    (work / name).write_bytes(keep)
+    # a sound file is still held to the plan's issue time, tails and arms
+    part = ready.run.parts[0]
+    first, second = rc.issue_times(part, ready.horizon)
+    made = run.stored_window(stages, part, 0, first, KEYS)
+    assert made is not None
+    for at, keys in ((second, KEYS), (first, KEYS[::-1])):
+        with pytest.raises(ComparisonRefusedError, match="another window, tail or arm"):
+            run.stored_window(stages, part, 0, at, keys)
     (work / name).write_bytes(keep[: len(keep) // 2])
     with pytest.raises(ComparisonRefusedError, match="cannot be read"):
         stages.read(name)
@@ -485,9 +511,11 @@ def test_synthetic_targets_outside_every_cell_are_counted_and_not_scored(loaded:
     small = inwindow.model_copy(update={"id": "small", "mw": 4.74})
     edge = inwindow.model_copy(update={"id": "edge", "mw": 4.75})
     deep = inwindow.model_copy(update={"id": "deep", "depth_km": 500.0})
-    more = catalog.model_copy(update={"events": (*catalog.events, out, small, edge, deep)})
+    unsized = inwindow.model_copy(update={"id": "unsized", "mw": None})
+    more = catalog.model_copy(update={"events": (*catalog.events, out, small, edge, deep, unsized)})
     found = rc.window_targets(more, ready.region, at, ready.horizon)
     assert (inside.outside, found.outside) == (0, 1)
+    assert (inside.unsized, found.unsized) == (0, 1)
     assert found.cells.size == inside.cells.size + 1
     assert found.bins.min() == 0
 
@@ -573,8 +601,6 @@ def test_synthetic_a_refused_law_stops_the_run(
 def test_synthetic_a_simulated_grid_is_refused(
     loaded: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from rupture.adapters.forecasting.etas_mizrahi import MizrahiETAS  # noqa: PLC0415
-
     real = MizrahiETAS.forecast
 
     def simulated(self: Any, *args: Any, **kwargs: Any) -> Any:
@@ -583,6 +609,150 @@ def test_synthetic_a_simulated_grid_is_refused(
     monkeypatch.setattr(MizrahiETAS, "forecast", simulated)
     with pytest.raises(ComparisonRefusedError, match="was simulated"):
         _forecast(loaded, world.catalog())
+
+
+def test_synthetic_a_window_the_calculation_refuses_stops_the_run(
+    tmp_path: Path, recipe_repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """In the second window, after the first is stored. No window is dropped to go on."""
+    ceilings = {"max_branching_ratio": 0.99, "max_horizon_branching_ratio": 0.98}
+    tails = [{"maximum_magnitude": 8.0, **ceilings}]
+    setting = build(tmp_path, recipe_repository, monkeypatch, tails=tails)
+    real, calls = MizrahiETAS.forecast, []
+
+    def refusing(self: Any, *args: Any, **kwargs: Any) -> Any:
+        calls.append(1)
+        if len(calls) == 7:
+            raise ToleranceError("a test's refusal")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(MizrahiETAS, "forecast", refusing)
+    out = setting.invoke()
+    assert out.exit_code == 1
+    assert "cannot be calculated: a test's refusal" in out.output
+    assert not setting.result.exists()
+    assert [p.name for p in setting.stages.glob("windows/*/*")] == ["000.npz"]
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        "load_registered",
+        "decided_recipe",
+        "read_committed",
+        "refuse_other_decisions",
+        "refuse_other_fit",
+        "ready_arm",
+        "stored_window",
+        "forecast_window",
+    ],
+)
+def test_synthetic_a_refusal_in_any_step_leaves_no_result(
+    setting: Setting, monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    """The refusals tested below on one function reach the command through these steps."""
+
+    def refusing(*_args: Any, **_kwargs: Any) -> Any:
+        raise ComparisonRefusedError("a test's refusal")
+
+    monkeypatch.setattr(run, step, refusing)
+    out = setting.invoke()
+    assert (out.exit_code, "a test's refusal" in out.output) == (1, True)
+    assert not setting.result.exists()
+
+
+def test_synthetic_an_arm_that_is_not_the_registered_one_is_refused(
+    loaded: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ready, part, arms = loaded
+    catalog, arm, held = world.catalog(), part.arms[2], arms["v2"]
+
+    def make(fit: Any = held.fit, recipe: Any = held.recipe, plan: Any = ready.run) -> Any:
+        return rc.ready_arm(arm, recipe, fit, catalog, ready.region, plan, ready.horizon)
+
+    assert make().laws == held.laws
+    smoother = ready.run.numerics.model_copy(update={"map_jitter_deg": 0.2})
+    alarmed = held.recipe.model_copy(update={"lowest_bin_alarm": world.EARLY})
+    told = {**held.fit.diagnostics, "recipe_hash": alarmed.content_hash()}
+    refitted = held.fit.model_copy(update={"diagnostics": told})
+    for changed, reason in (
+        ({"fit": held.fit.model_copy(update={"model_id": "other"})}, "the fit is other"),
+        ({"recipe": held.recipe.model_copy(update={"law_edge": 5.0})}, "above the lowest target"),
+        ({"plan": ready.run.model_copy(update={"numerics": smoother})}, "not as registered"),
+        ({"recipe": alarmed, "fit": refitted}, "alarms are not the ones"),
+    ):
+        with pytest.raises(ComparisonRefusedError, match=reason):
+            make(**changed)
+
+    def refusing(*_args: Any, **_kwargs: Any) -> Any:
+        raise RecipeRefusedError("a query floor")
+
+    monkeypatch.setattr(rc, "decide_v2", refusing)
+    with pytest.raises(ComparisonRefusedError, match="the rule refuses this catalogue"):
+        rc.decided_recipe(arm, catalog, ready.region, part.fit_cutoff)
+
+
+def test_synthetic_a_grid_of_another_shape_is_refused(
+    loaded: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = rc.issue
+
+    def altered(*args: Any) -> Any:
+        grid = real(*args)
+        if what == "cells":
+            return grid.model_copy(update={"cell_origins": grid.cell_origins[::-1]})
+        counts = [list(row) for row in grid.expected_counts]
+        counts[0][0] += 1e-3
+        return grid.model_copy(update={"expected_counts": tuple(tuple(r) for r in counts)})
+
+    monkeypatch.setattr(rc, "issue", altered)
+    for what, reason in (("cells", "not on the region's cells"), ("law", "not a rate per cell")):  # noqa: B007
+        with pytest.raises(ComparisonRefusedError, match=reason):
+            _forecast(loaded, world.catalog())
+
+
+def test_synthetic_smoothed_parents_need_version_1s_parameters_exactly(loaded: Any) -> None:
+    ready, part, arms = loaded
+    fit = arms["v2"].fit
+    near = {**fit.parameters, "a": fit.parameters["a"] + 1e-9}
+    other = {**arms, "v2": replace(arms["v2"], fit=fit.model_copy(update={"parameters": near}))}
+    few = part.model_copy(update={"arms": part.arms[1:3], "pairs": (("v2", "v1"),)})
+    plan = {"background_parents": "smoothed", "tails": ready.run.tails[:1]}
+    with pytest.raises(ComparisonRefusedError, match="version 1's parameters exactly"):
+        _forecast((ready, few, other), world.catalog(), **plan)
+
+
+def test_synthetic_a_stored_fit_that_does_not_hold_up_is_refused(
+    finished: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    setting, _payload, _output, ready = finished
+    work = tmp_path / "work"
+    shutil.copytree(setting.stages, work)
+    part, name = ready.run.parts[1], "fits/P2-v2.npz"
+    stages, budget = run.Stages(work, ready.binding, 1.0), run.Budget(None, 0.0)
+
+    def again() -> Any:
+        return run.ready_part(ready, part, setting.catalog, stages, budget)
+
+    arms, _gap = again()
+    record, _arrays = stages.read(name) or ({}, {})
+    moved = {**record["parameters"], "a": record["parameters"]["a"] + 1e-12}
+    stages.write(name, {**record, "parameters": moved})
+    with pytest.raises(ComparisonRefusedError, match="no longer gives the fit"):
+        again()
+    (work / name).unlink()
+    (work / "fits/P2-v2.started.npz").unlink()
+    with pytest.raises(ComparisonRefusedError, match="does not say what it was made from"):
+        again()
+    (work / "fits/P2-v2.em.json").unlink()
+
+    def refusing(*_args: Any, **_kwargs: Any) -> Any:
+        raise ValueError("too few events")
+
+    monkeypatch.setattr(EraAlignedV2ETAS, "fit_recipe", refusing)
+    with pytest.raises(ComparisonRefusedError, match="cannot be fitted: too few events"):
+        again()
+    assert arms["v2"].fit.converged
 
 
 def test_synthetic_an_alarm_is_shown_beside_the_fit(loaded: Any) -> None:

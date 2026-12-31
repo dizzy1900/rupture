@@ -3,7 +3,8 @@
 Written from the definitions in ADR-0084, ADR-0087 and ADR-0090 with plain loops. It takes the
 catalogue, the fitted parameters and the declared settings, and shares with the runner only
 ``expected_triggered_counts``, which has its own checks (ADR-0077) and is fed a source table built
-here. It imports none of the runner's modules and none of the model classes.
+here, and the region's lattice and polygon. It imports none of the runner's modules and none of the
+model classes.
 """
 
 from __future__ import annotations

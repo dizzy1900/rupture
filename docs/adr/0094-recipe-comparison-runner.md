@@ -13,13 +13,14 @@
 
 1. **A registration declares the run in a block, `recipe_run`**: catalogue hashes; for each part its cutoff, windows and pairs; for each arm its recipe, recipe hash, Mc, T0 and committed fit;
    for each magnitude tail the largest magnitude and both branching ceilings; the background law; every numerical setting; a processor ceiling; the judging rule. **No field has a default.** The
-   runner compares each with what it would run, and refuses any other value.
+   runner compares each with what it would run, and refuses any other value. **The tails, the ceilings, the background law, the processor ceiling and the prose are the owner's choices:** a legal value there is run or copied as
+   declared, so a wrong one is not caught. A tail's largest magnitude has to be the centre of a 0.1 bin above the lowest target.
 2. **A refusal stops the whole run and writes no result.** This covers a law at or above its ceiling, a window the calculation refuses, and any failed mark G1 to G6. No window is dropped and nothing falls back to
    simulation. Only one thing is reported as null: a target where a forecast's rate is zero. That window is named, and every total that holds it is null.
 3. **No target is read until every forecast of the run is stored.** Each difference is split into a count and a conditional term, and the latter into place and magnitude. Each total is given again without its largest
    window and without its largest sequence block, by absolute size. There is no interval, p-value or verdict: these fields are null. The judging rule is copied and not applied.
 4. **Both alarms of ADR-0090 stand with every fit and every pair.** An absent alarm is worded as weak evidence.
-5. **Stages carry hashes** of the code (the whole package and its numerical libraries), the plan and the inputs, and of their own arrays. A stage from another code, plan or input is refused. So is one that was altered. The result is written once.
+5. **Stages carry hashes** of the code (the whole package and its numerical libraries), the plan and the inputs, and of their own name, record and arrays. A stage from another code, plan or input is refused. So is one that was altered, or put in another's place. The result is written once.
 6. **Version 1's classes refuse a version 2 recipe**, which closes the gap ADR-0090 names. `switches` moved from the shared base class to version 1's recipe, and reading it from a version 2 recipe raises an error.
    This changes the hash of a version 2 recipe. None was stored anywhere.
 
@@ -31,7 +32,7 @@
 | T2 a resumed run | the same bytes, after stops inside a fit, after it, among the windows and before scoring |
 | T3 no look-ahead | bit-identical in all five arms and both tails under uniform parents, and in one tail of versions 1 and 2 under smoothed ones |
 | T4 version 1 | recipes, fits, calculated and simulated grids and sequence blocks bit-identical to `763c47d`, also on the committed California slice |
-| T5 refusals | each fires in a test, and those that stop a run leave no result |
+| T5 refusals | each refusal of the two runner modules fires in a test, except one that cannot be reached. Some are fired on the function that holds them; a test then shows for each step of a run that a refusal there ends the command and leaves no result |
 | T6 no rows | no event id, origin time or coordinate in any file written |
 
 In these runs version 2's parameters equalled version 1's exactly, and the background totals and triggered counts agreed to 5e-16.
@@ -48,7 +49,7 @@ history grows a lot in 2023; by how much was not looked up. Its cost rose from 1
 | Türkiye P1 | 55 | 22.2 s each, 0.34 h | 70.6 s each, 1.08 h |
 | **All** | | **0.9 processor hours** | **3.9 processor hours** |
 
-Version 2's five fits add about two minutes, going by version 1's. Memory peaked at 0.3 to 0.4 GB. Wall time was 1.1 to 1.4 times processor time on this busy machine. One window was timed once in each cell, so allow for a factor of about 1.5.
+Version 2's five fits add about two minutes: the same fits of version 1 took 99 s together (`runtime_s` in their committed `fit_result.json`). Memory peaked at 0.3 to 0.4 GB. Wall time was 1.1 to 1.4 times processor time on this busy machine. One window was timed once in each cell, so allow for a factor of about 1.5.
 
 ## For the owner to decide
 
@@ -58,7 +59,12 @@ Version 2's five fits add about two minutes, going by version 1's. Memory peaked
 ## Not covered
 
 - Real data. The registered hashes, the committed fits against the real catalogue (G1 to G3) and the real cost are met for the first time in the real run.
-- The recount shares `expected_triggered_counts` with the runner. That function has its own checks (ADR-0077).
+- **G2 and G4 are not equally strict, and G4 can stop a run that G2 passed.** G2 allows the refitted parameters to differ from version 1's by 1e-6. G4 allows 1e-9 in the background total, which a difference of about 4e-10 in `log10_mu`
+  exceeds, and under smoothed parents it asks for equal parameters. On SYNTHETIC catalogues, fitted twice on one machine, the difference was exactly 0. The committed fits may come from another machine or library version. If the run stops there, that
+  is a numerical difference between two fits and not a fault of the design. The marks were not changed.
+- The recount shares `expected_triggered_counts`, the region's lattice and its polygon with the runner. The first has its own checks (ADR-0077).
+- The processor ceiling is checked before each fit and window, so the last one can overrun it. Its counter is a plain file in the work directory, and deleting that resets it.
+- Earthquakes without an Mw are counted in the result and not scored.
 - The recount and the resume check ran under uniform parents. Under smoothed ones, triggered counts may differ between versions 1 and 2 by design, so the runner holds only sources, parameters and the background total equal.
 - The runner does not know whether a declared ceiling, law or judging rule is wise.
 - Moving a half-finished run. Hashes bind it to one machine type and one set of library versions.

@@ -21,6 +21,7 @@ from rupture.domain.preregistration import Preregistration, RecipeRun
 from rupture.pipelines import io
 from rupture.pipelines import recipe_comparison as rc
 from rupture.pipelines import recipe_comparison_run as run
+from rupture.pipelines.baseline_recipe import RecipeRefusedError
 from rupture.pipelines.calculated_comparison import (
     ComparisonRefusedError,
     CountRule,
@@ -349,7 +350,11 @@ def test_the_gate_refuses_a_result_made_otherwise(root: Path, record: dict[str, 
 
 # ------------------------------------------------------------------ before registering
 def test_synthetic_the_inputs_command_gives_what_the_registration_needs(
-    root: Path, record: dict[str, Any], events: Catalog, tmp_path: Path
+    root: Path,
+    record: dict[str, Any],
+    events: Catalog,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     catalogs = world.save_catalog(events, tmp_path / "catalogs")
     found = run.registration_inputs(root, world.region().id, catalogs)
@@ -362,6 +367,14 @@ def test_synthetic_the_inputs_command_gives_what_the_registration_needs(
     }
     assert {k: v["recipe_hash"] for k, v in found["version_2_recipes"].items()} == declared
     assert all(v["same_mc_and_start_as_version_1"] for v in found["version_2_recipes"].values())
+
+    def refusing(*_args: Any, **_kwargs: Any) -> Any:
+        raise RecipeRefusedError("a query floor")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(run, "decide_v2", refusing)
+        with pytest.raises(ComparisonRefusedError, match="a query floor"):
+            run.registration_inputs(root, world.region().id, catalogs)
     world.save_catalog(events.model_copy(update={"events": events.events[1:]}), catalogs)
     with pytest.raises(ComparisonRefusedError, match="not the published one"):
         run.registration_inputs(root, world.region().id, catalogs)

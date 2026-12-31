@@ -328,6 +328,15 @@ def package_hash() -> str:
 
 
 # ------------------------------------------------------------------ stages on disk
+def _stage_hash(name: str, record: Any, arrays: Mapping[str, Any]) -> str:
+    """Over the stage's own name, its record, and each array's bytes, shape and type."""
+    held = {
+        k: [sha256_hex(np.ascontiguousarray(v).tobytes()), list(v.shape), str(v.dtype)]
+        for k, v in arrays.items()
+    }
+    return sha256_hex(json.dumps([name, record, held], sort_keys=True))
+
+
 class Stages:
     """Files under one experiment's work directory, each bound to code, plan and inputs."""
 
@@ -348,11 +357,8 @@ class Stages:
     def write(self, name: str, record: Mapping[str, Any], **arrays: Any) -> None:
         path = self.folder / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        stated = {
-            "binding": self.binding,
-            "record": record,
-            "arrays": {k: sha256_hex(np.ascontiguousarray(v).tobytes()) for k, v in arrays.items()},
-        }
+        stated = {"binding": self.binding, "record": record}
+        stated["sha256"] = _stage_hash(name, record, arrays)
         temporary = path.with_name(f".{path.name}")
         with temporary.open("wb") as file:
             np.savez_compressed(file, stated=np.array(json.dumps(stated, sort_keys=True)), **arrays)
@@ -371,9 +377,8 @@ class Stages:
             msg = f"{path} cannot be read ({exc!r}). Move it away"
             raise refuse(msg) from exc
         self._refuse_other(path, stated.get("binding"))
-        found = {k: sha256_hex(np.ascontiguousarray(v).tobytes()) for k, v in arrays.items()}
-        if found != stated["arrays"]:
-            msg = f"{path} does not hold the arrays it was written with. Move it away"
+        if stated.get("sha256") != _stage_hash(name, stated.get("record"), arrays):
+            msg = f"{path} is not stage {name} as it was written: moved or altered. Move it away"
             raise refuse(msg)
         return stated["record"], arrays
 
@@ -515,11 +520,17 @@ def _window_stage(part: RecipePart, k: int) -> str:
     return f"windows/{part.name}/{k:03d}.npz"
 
 
-def stored_window(stages: Stages, part: RecipePart, k: int) -> WindowForecast | None:
+def stored_window(
+    stages: Stages, part: RecipePart, k: int, at: datetime, keys: tuple[str, ...]
+) -> WindowForecast | None:
+    """A finished window, if it is the one issued at ``at`` for the plan's tails and arms."""
     held = stages.read(_window_stage(part, k))
     if held is None:
         return None
     record, arrays = held
+    if record["issue_time"] != at.isoformat() or tuple(record["keys"]) != keys:
+        msg = f"{_window_stage(part, k)} holds another window, tail or arm than the plan's"
+        raise refuse(msg)
     return WindowForecast(
         keys=tuple(record["keys"]),
         rates=arrays["rates"],
@@ -555,8 +566,9 @@ def run_comparison(
     forecasts: dict[str, list[WindowForecast]] = {}
     for part in run.parts:
         forecasts[part.name] = []
+        keys = tuple(f"{tail_name(t)}/{a.name}" for t in run.tails for a in part.arms)
         for k, at in enumerate(issue_times(part, ready.horizon)):
-            made = stored_window(stages, part, k)
+            made = stored_window(stages, part, k, at, keys)
             if made is None:
                 budget.check(f"window {k + 1} of {part.n_windows} of {part.name} is next")
                 with stages.timed():
@@ -660,6 +672,7 @@ def scored_part(
         "windows": part.n_windows,
         "target_events": int(sum(t.cells.size for t in targets)),
         "events_outside_every_cell": int(sum(t.outside for t in targets)),
+        "events_without_mw": int(sum(t.unsized for t in targets)),
         "sequence_blocks": [[times[w].isoformat() for w in b] for b in blocks],
         "fits": {a.name: fit_record(arms[a.name]) for a in part.arms},
         "tails": tails,
