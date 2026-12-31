@@ -19,16 +19,19 @@ primary_metric: information_gain_per_event
 sequence_rule: >
   Forward in time. A sequence opens at an event of M >= 5.0 that lies within 100 km of no open sequence's first event, and
   closes 30 days later. A larger event inside it does not open another. Targets are recorded events in its zone.
+  Where zones overlap, a target and its part of the compensator belong to one sequence: the one whose first event is nearest.
+  Sequences used for fitting start from 1981-01-01 to 1989-12-02.
 scoring_rule: >
   Paired recorded-event log-score gain (ADR-0078), compensators included, summed over each sequence from day 0.04 to day 30.
   B: E1, all parameters fitted on 1981-1990, with three factors on its triggered rate (ages under 1 day, 1 to 7, over 7),
   fitted on the sequences of 1981-1990. A: B times c and G = (1 + psi N) / (1 + psi L), restarted at each sequence, (c, psi)
   fitted on the same sequences on the declared grid. Reported: the total, per sequence, per event, the largest sequence's share,
-  the range with one sequence left out, times and places separately, and each number against E0, C1 and C3.
+  the range with one sequence left out, times and places separately, each number against E0, C1 and C3, and the gain again
+  for sequences of M < 6 alone and for the time after the completeness curve is back at the reference magnitude.
 base_model: "<<OWNER: E1, as simulated, or E2>>"
 reference_baseline: >
   B as above. Reported beside it: plain ETAS (E0), which scored above ETAS-I on SYNTHETIC catalogues (ADR-0078).
-judging_rule: "<<OWNER: description only (recommended until a statistician has advised), or L1: the total gain is at least ln 40, worded as in ADR-0102 decision 3>>"
+judging_rule: "<<OWNER: confirm that this is a description only. No rule tried passed (ADR-0102)>>"
 relevance_threshold: "<<OWNER: 0.02 nats an event is proposed in FORECASTER_DESIGN section 8.3 and has not been confirmed>>"
 as_of: "<<OWNER: the snapshot date>>"
 data_vintage: >
@@ -39,13 +42,14 @@ statistical_power:
   alpha: 0.025
   target_power: 0.8
   effect: >
-    SYNTHETIC, times only, about 42 sequences: L1 finds a productivity scatter of 1.05 for each event in 86, 89 and 97 % of runs
+    No test is used, and alpha and target_power stand only because the format needs them. SYNTHETIC, times only, about 42
+    sequences, for a rule that was rejected for other reasons (L1): it finds a productivity scatter of 1.05 for each event in 86, 89 and 97 % of runs
     on the published California exponents. The mean gain is then 0.009 to 0.018 nats an event. Smallest gain found four times in
     five when a sequence shares one factor: 0.012 (alpha/beta 0.44) or 0.006 (0.78). The number of sequences is assumed, not counted.
 failure_criterion: >
   "<<OWNER: what counts against the hypothesis. Proposed: a total gain at or below zero, or a fitted psi of zero>>".
-  Neither would show that the models are equal. A claim by L1 would show that B's fitted law does not describe these sequences, and not why:
-  missing early events and productivity that changes within a sequence can produce it too.
+  Neither would show that the models are equal. A gain would not show why: missing early events, and productivity that
+  changes within a sequence, can produce one too.
 stops:
   - fewer than 30 sequences by the rule above (description only)
   - the E1 fit does not settle (ADR-0097)

@@ -87,3 +87,12 @@ def test_the_evidence_is_judged_again_from_the_stored_programmes() -> None:
     assert not made["level"]["L2"]["passed"]
     assert made["level"]["SEQ-BET"]["passed"]
     assert made["can_succeed"] == {"L1": [], "L2": [], "SEQ-BET": []}
+
+
+def test_the_checks_made_after_the_result_come_from_the_same_code() -> None:
+    path = Path("docs/evidence/sequence_adaptation_review.json")
+    made = json.loads(path.read_text(encoding="utf-8"))
+    assert made["synthetic"] and made["after_the_result"]
+    assert made["code"] == sa.code_hash()
+    alone = made["one_sequence_when_etas_i_is_true"]
+    assert alone["R78 M7.3 thinned"]["share_at_ln40"] > 0.025

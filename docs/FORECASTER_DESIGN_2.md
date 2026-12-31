@@ -6,38 +6,38 @@
 ## 1. The five-minute page, for the owner
 
 **The question.** After a large earthquake, does an ETAS-I that corrects its aftershock productivity from what the sequence has done so far score better than one that keeps
-the value fitted on earlier sequences?
+the value learned from earlier sequences?
 
-**The answer to "can T5 succeed?"** Not as a claim that one model *beats* another. By the marks frozen before the run, **none of the three rules tried is
-good enough on the data this project may use.** Something smaller is possible: to measure the gain, and to test whether the non-adapting model's law can be true.
+**Can T5 succeed?** Not as a claim that one model *beats* another. **None of the three rules tried is good enough on the data this project may use**, by marks fixed before the run. What is possible is to *measure* how
+much adapting gains, once, and publish it without a verdict.
 
-| Rule | What a "yes" would say | Finds the published effect, 59 sequences | Fails because |
-|---|---|---|---|
-| **L1** total gain ≥ ln 40 (3.69 nats) | "The non-adapting law, as fitted, is rejected" | 89, 92 and 98 % on the three published rows | it also says yes in up to 42 % of runs where productivity turns over after a day, which the plan had called false |
-| **L2** the same without the largest sequence | the same, and not one sequence's doing | 74, 83 and 92 % | the same world (up to 17 %), and 74 % is below the 80 % asked |
-| **SEQ-BET** one bounded vote per sequence | "The average clipped gain is above zero" | 4, 10 and 18 % | far too weak. Its false claims are rare (at most 5 in 1,000) |
+A *nat* is the unit of the score: 0.01 nats an event means about 1 % more probability given to each earthquake that happened.
 
-**What changes from the present design.** One device with one new number (`ψ`) replaces the filter, the ceiling gate and the chain of three reads. The unit is the sequence.
-The result is a measured gain and one test of a law, not a win.
+| Rule tried | Finds an effect of the published size, 59 sequences | Why it fails |
+|---|---|---|
+| **L1**: the total gain passes a fixed bar (3.69 nats) | 89, 92 and 98 % of the time, on three published sets of California parameters | It also says yes when the reason is something else: productivity that changes within a sequence (up to 42 %), or missing early events |
+| **L2**: the same without the largest sequence | 74, 83 and 92 % | The same, less often (up to 17 %); and 74 % is below the 80 % asked |
+| **SEQ-BET**: one limited vote for each sequence | 4, 10 and 18 % | Far too weak, though it seldom claims falsely |
 
-**What it costs.** About 1 to 1.5 processor hours on real rows for an E1 base, 3 to 4 for E2 [arith], after an engine check on synthetic catalogues with places (up to 4 hours) and
-the code of § 7. No download over 5 GB and no money.
+**What changes from the present design.** One simple correction with one new number replaces the per-earthquake filter, its ceiling gate and the chain of three reads. The unit of evidence is the whole
+sequence. The product is a measured gain, not a win.
 
-**What it could show.** That sequences differ enough for adapting to matter, and by how much. The expected gain is **0.008 to 0.018 nats an event** at the published California
-exponents, **below the 0.02 this project proposed as worth acting on**; it is 0.06 only if productivity rises with magnitude as steeply as in the ADR-0066 fixture.
+**What it costs.** About 1 to 1.5 processor hours on real earthquakes with the simpler ETAS-I, 3 to 4 with the fuller one [arith]. Before that, up to 4 hours of synthetic checks and the code of § 7. No money and no large download.
 
-**The strongest argument against it.** Nobody believes every sequence has the same productivity. USGS forecasts already update it as a sequence unfolds. Rejecting a law that is known to
-be wrong is close to a foregone conclusion, and a rejection cannot say *why* it was wrong.
+**What it could show.** How much adapting adds in California from 1990 to 1998. At the published parameters we expect **0.009 to 0.018 nats an event, below the 0.02 this project proposed as worth acting on**. It would be about 0.06 only
+if large earthquakes are much more productive than those published fits say.
+
+**The strongest argument against it.** Nobody believes that every sequence is equally productive, and USGS forecasts already update productivity as a sequence unfolds. The likely answer is "yes, a little". A gain also
+cannot say *why*: adapting partly repairs ETAS-I's own guess about missing early events, and in the simulation it gained from that after M 7.3 earthquakes even when all sequences were alike.
 
 **What you have to decide.**
 
-1. Whether T5 may end in **a measured gain and a test of a law**, instead of "beats ETAS-I". Without that, our advice is to close T5's claim on Californian catalogues.
-2. Whether L1 may be used at all. INFERENCE_DESIGN § 5.5 lets this statistic decide nothing today. We advise asking a statistician.
-3. Which sequences: **we recommend 1990 to 1998 only** (about 42). They need no new permission to open later years and leave everything from 1998 on unread.
-4. Whether 0.02 nats an event still marks what is worth acting on. If it does, the likely result is "real and too small".
-5. The first fit of E0, E1 and E2 (ADR-0097) comes first in any case.
+1. Whether T5 may end in **a measured gain with no verdict**, instead of "beats ETAS-I". If not, our advice is to close T5's claim on Californian catalogues.
+2. Whether to spend 1990 to 1998 on it (about 42 sequences). It needs no permission to open later years. The present design meant to choose its filter on those years.
+3. Whether 0.02 nats an event still marks what is worth acting on.
+4. The first fit of E0, E1 and E2 (ADR-0097) has to come first in any case.
 
-**Our recommendation.** Do 1990 to 1998 once, as a measurement with L1 beside it if a statistician agrees. Do not spend the 1998 to 2020 data on this question unless that gain is at least 0.02.
+**Our recommendation.** Make the measurement once on 1990 to 1998, as a description. Do not use L1. Do not spend the years from 1998 on for this question unless the measured gain is at least 0.02.
 
 ## 2. The contrast
 
@@ -50,14 +50,15 @@ Sequences start with an M ≥ 5.0 earthquake (2.5 above `m_ref`) and are scored 
 `D_s` is A's score minus B's over sequence `s`, compensators included. Reported: `Σ D_s`, per sequence and per event; the largest sequence's share; the range when one sequence is left out;
 the fitted `ψ`; times and places separately; and the same against E0, C1 and C3.
 
-**Is A only a refit under another name?** Not of the kind B is. When productivity is 20 % lower everywhere, B absorbs it, the fit chooses `ψ = 0` in 58 to 80 % of runs and L1 claims in
+**Is A only a refit under another name?** Not of the kind B is. When productivity is 20 % lower everywhere, B absorbs it, the fit chooses `ψ = 0` in 58 to 83 % of fits and L1 claims in
 at most 2.8 %. But A **is** a familiar thing: `G` is the mean of a gamma prior updated by Poisson counts, which is the Bayesian updating of productivity that others describe (§ 3).
 
 **What was not simulated: C2 and C3 as built** (ADR-0101). C2 has one state for all California and C3 fixes each source's factor at its birth. The device here is C2 with a state for each sequence. It is
 the simplest one aimed at the question. How C2 and C3 compare with it is untested.
 
 **A correction to a hope in ADR-0101.** Its fourth suggestion is that C2 and C3 pool over parents, where § 3.1 puts 0.15 nats an event. That figure is for learning every parent's *own* productivity. If parents scatter independently, pooling averages the
-scatter away. In world P, which has exactly that scatter, the pooled device gained 0.008 to 0.018 an event in the published rows. Pooling reaches more only if neighbours share a productivity, and nobody has measured that here.
+scatter away. In world P, which has exactly that scatter, the pooled device gained 0.008 to 0.018 in the published rows. The two figures are not alike: the first is for each event of a whole catalogue with every parent known, the second
+for each scored event inside a sequence and for our device. Pooling reaches more only if neighbours share a productivity, and nobody has measured that here.
 
 ## 3. How much is already known
 
@@ -73,7 +74,8 @@ Opened on 2026-12-31 through a summarising fetch; abstracts only, except the USG
 | [Schneider et al., SSA abstract](https://seismosoc.secure-platform.com/a/gallery/rounds/43/details/12304) | USGS is building an evaluation of an ETAS system with Bayesian updating; the abstract gives first findings on simulated forecasts and no comparison | claim; `unverified` |
 
 **Not opened today:** Han, Mizrahi & Wiemer (EGU26-12197, `unverified`), which FORECASTER_DESIGN § 1.2 quotes as finding a "modest positive information gain" from updating
-productivity; it is the nearest prior art. Omi et al. (2015) on Bayesian aftershock forecasts could not be reached either.
+productivity; it is the nearest prior art. Omi et al. (2015) on Bayesian aftershock forecasts could not be reached either, nor
+EGU23-17634, on updating an ETAS during the 2023 Türkiye sequence (known to us from a search summary only; it touches a test window of this project and set nothing here).
 
 So the *practice* is old. We found **no scored test over many sequences against ETAS, and none against ETAS-I**, no replication and no rebuttal. That is a short search, not a review. ETAS already adapts in part, because each
 aftershock raises its rate. The open part is how much is left after that.
@@ -93,9 +95,11 @@ From committed counts (`evidence/dense_benchmark_discrimination.json`, ComCat_25
 | **VX59** | 1981 to 1998 | V24 and X35 in one read | both |
 
 - Rows only through the loader that stops at 1998-01-01. For S42 a sequence must start by 1997-12-01, so that its 30 days end before the limit.
+  A sequence used for fitting must start by 1989-12-02, so that it ends before scoring begins.
 - **Each period is read once for this question.** S42 is also the present design's D-score period, where its filter was to be chosen. Using it here spends it. The completeness curve was already checked on it.
 - SCEDC holds mostly the same earthquakes: a sensitivity check, never a second result. No row is committed (ADR-0075).
-- The committed rule picks the largest event first, which looks ahead. A real run needs a forward rule: a sequence opens at any M ≥ 5 that no open sequence covers, and closes after 30 days. Its count will differ.
+- The years from 1998 on are *unscored*, not unseen: counts, detection shares and b-values of 1998 to 2007 are already committed.
+- The committed rule picks the largest event first, which looks ahead. A real run needs a forward rule: a sequence opens at any M ≥ 5 that no open sequence covers, and closes after 30 days. Its count will differ. Where two zones overlap, each event and its share of the expected count belong to one sequence only.
 - Nepal and Türkiye are left out: their catalogues start near M 4.4, so a sequence holds too few aftershocks to learn from [judgement].
 
 **What later earthquakes may have influenced.** The published exponents come from fits to 1970 to 2019, and the period behind the 1.05 is not known. One abstract we read is about a Californian earthquake of 2014. None of it set a
@@ -123,12 +127,18 @@ the whole programme per world, all fits included, 0.34 processor hours. The four
 | N1: productivity 20 % lower everywhere | 28 | 13 | 3 |
 | N3: productivity turns over after day 1 | **424** | **166** | 5 |
 
-- **N3 fails L1 and L2, and that stands.** All of it is in R78 (R44: at most 16). *Seen afterwards:* adapting really does gain there, +0.12 nats a sequence, because each phase lasts long enough to learn. The plan was wrong to call that world false. The mark is not
+- **N3 fails L1 and L2, and that stands.** In the declared run all of it is in R78 (R44: at most 16). *Seen afterwards:* adapting really does gain there, +0.12 nats a sequence, because each phase lasts long enough to learn. The plan was wrong to call that world false. The mark is not
   moved. The lesson is real: **a claim by L1 does not mean that sequences keep one productivity.**
+- **R44 passed N3 only because the plan capped the factor**, at 1.04 there, so that productivity hardly turned over. With a cap of 1.7, L1 claims in 79 % of runs on S42 and on VX59 and L2 in 54 and 58 %
+  ([`sequence_adaptation_review.json`](evidence/sequence_adaptation_review.json), made after the result). A turnover triggers L1 and L2 in either row.
+- **L1 can reject B when ETAS-I is exactly true.** B replaces the events nobody recorded by an average, so it is not the exact law of the recorded ones (ADR-0078). With nothing fitted and `ψ` = 0.1, a single M 7.3 sequence passes ln 40 by itself in
+  2.7 ± 0.4 % (R44) and 6.0 ± 1.4 % (R78) of cases, once by 269 nats, and adapting then gains 0.2 and 0.8 nats on average. With every event recorded it is 0.3 and 0.7 %, and the average is a loss. N0 stayed under its limit because such
+  sequences are rare and the fit mostly chose `ψ = 0`. **This touches the measurement too, not only L1.**
 - **Missing events can produce the claim.** If the true completeness curve is 0.3 above the declared one and sequences do not differ, L1 claims in 0 to 2.5 % (R44) and 18 to 31 % (R78) of runs.
 - A wrong Omori shape did not: at most 4.3 %. The three age factors absorb it.
 
-**Smallest effect L1 finds four times in five**, when all events of a sequence share one factor. σ is the scatter of its logarithm before clipping; the last two are the mean gains:
+**Smallest effect L1 finds four times in five**, when all events of a sequence share one factor. σ is the scatter of its logarithm before clipping; the last two are the mean gains.
+The clip matters: in R44 at σ 0.73 a third of the sequences sit at the highest factor, the mean factor is 0.73 and not 1, and the scatter left is 0.48. So the R44 lines describe sequences that are *less* productive than usual, not more:
 
 | Row | Read | σ | Nats a sequence | Nats an event |
 |---|---|---|---|---|
@@ -139,19 +149,21 @@ the whole programme per world, all fits included, 0.34 processor hours. The four
 
 R44 on V24 or X35 alone does not get there at any σ tried (up to 0.8). SEQ-BET gets there only in R78, at a gain of about 0.05 (S42) or 0.03 (VX59) an event.
 
-**What "no claim" would bound.** An effect of the size above would have been found four times in five *under these laws*. That is a statement about the design. It is not a confidence limit on the gain, and none is offered.
+**What "no claim" would bound.** An effect of the size above would have been found four times in five *under these laws and that lopsided scatter*. That is a statement about the design. It is not a confidence limit on the gain, and none is offered.
 
 **Limits.** Times only, no places. Both arms know the row's kernel and exponents and fit only the factors, `c` and `ψ`; a real fit is less certain and may be wrong in more ways. The two arms see a completeness curve from the mainshock alone.
-Magnitudes stop at 8.0. Sequences are independent and events from outside arrive at a known 0.2 a day.
+Magnitudes stop at 8.0, and a sequence at 20,000 events (this cut one sequence of world P in R78; the plan does not mention it). Sequences are independent and events from outside arrive at a known 0.2 a day.
 
 ## 6. How it would be judged
 
 - **Intervals are suspended** (ADR-0082). None is proposed. The gain is described, with its leave-one-out range.
-- **L1 needs no interval and no simulation.** If B's fitted law were exactly true, `exp(Σ D_s)` would exceed 40 with probability at most 1 in 40, however heavy the tail. The inequality is Ville's; it also covers places, and it stays valid if sequences are added later.
-  In the simulation, with fitted factors, B was rejected when true in at most 3.1 %, against the nominal 2.5 % and a limit of 3.5 %.
-- **A rejection means**: B's law, as fitted, does not describe these sequences. **It does not mean** that A is true, that A's expected gain is positive elsewhere, that sequences differ in productivity, or that A "beats" B.
-- **No rejection** does not mean the models are equal.
-- **ADR-0082 set this statistic aside as a decision rule** because one window can make it arbitrarily large. L2 was meant to answer that and failed its mark. So L1 would always be printed with the largest sequence's share.
+- **So the proposal is a description**: the gain, the largest sequence's share, the leave-one-out range, and the same for sequences of M < 6 alone and for the days after the completeness curve is back at `m_ref`, where the repair of missing events matters less. It does not vanish: events missed early stay unknown parents afterwards.
+- **What L1 would mean, had it passed.** If B were exactly the law of the *recorded* events, and its parameters were fixed beforehand, `exp(Σ D_s)` would pass 40 with probability at most 1 in 40, however heavy the tail (Ville). A rejection would say that B's
+  fitted law does not describe these sequences. It would **not** say that A is true, that sequences differ, that the gain is positive elsewhere, or that A "beats" B. **ETAS-I can be true and L1 still reject** (§ 5). The error rates of § 5, at most 3.1 % in N0, are
+  measured for that mixture of sequences and are not guaranteed.
+- **A reference simulated from thinned ETAS-I**, with the fits repeated in every simulation, could repair that fault, and not the one shown by N3. Not tried.
+- ADR-0082 also set this statistic aside because one window can make it arbitrarily large. L2 was meant to answer that and failed.
+- A gain near zero does not mean the models are equal.
 - **Places** (ADR-0099): the part of the gain that comes from places is a description. That record allows judgement only on busy schedules, for differences known beforehand; a sequence has 22 to 29 scored events on average in the published rows, so few are busy.
 
 ## 7. Work, cost and what stops it
@@ -160,7 +172,7 @@ Magnitudes stop at 8.0. Sequences are independent and events from outside arrive
 |---|---|---|
 | 1. The first fit (ADR-0097), already planned | 4 to 7 | a fit does not settle |
 | 2. Code: the forward sequence rule, a state per sequence, the compensator inside a sequence's zone, a runner that refuses without a registration | 0 | |
-| 3. The device in the real engine on SYNTHETIC catalogues with places, elongated ruptures and missing events; marks declared first | up to 4 | B true is rejected more often than the mark allows, or elongated zones alone produce the claim |
+| 3. The device in the real engine on SYNTHETIC catalogues with places, elongated ruptures and missing events; marks declared first | up to 4 | ETAS-I exactly true, with missing events and M ≥ 7 sequences, or elongated zones alone, give a gain comparable with the 0.009 to 0.018 expected |
 | 4. Register. Count the sequences of 1990 to 1998, and nothing else, after that | 0 | fewer than 30 sequences: report as a description only |
 | 5. Fit E1 on 1981 to 1990 (100 to 163 passes of about 31 s), then the factors and `ψ` | 0.9 to 1.4 | the fitted `ψ` is 0: publish that; scoring would give zero by construction |
 | 6. Score 1990 to 1998 once | under 0.1 | |
@@ -171,15 +183,15 @@ Step 5 is [arith] from ADR-0088's 22 s a pass, ADR-0091's factor 1.43 and ADR-00
 
 | Outcome | Say | Then |
 |---|---|---|
-| L1 claims, gain ≥ 0.02 | The non-adapting law is rejected; adapting scored this much higher on these sequences | Adopt A as a comparator. Consider an ADR to open 1998 to 2020 for a replication |
-| L1 claims, gain < 0.02 (**expected**) | The same, and smaller than what was called worth acting on | Publish. Do not build the per-parent filter for gains of this kind. Keep 1998 on unread |
-| No claim | An effect of § 5's size was not seen | Publish with § 5's table |
-| Gain below zero | Adapting scored lower on these sequences | Publish as a negative result |
+| Gain ≥ 0.02 | Adapting scored this much higher on these sequences | Consider, by a new ADR, adding A to the comparators and opening later years for a replication |
+| Gain above 0 and below 0.02 (**expected**) | The same, and smaller than what was called worth acting on | Publish. Keep the years from 1998 on unscored |
+| The gain is gone in the M < 6 sequences or after the curve is back | The gain is where events are missing | Publish as a probable repair of ETAS-I's guess, not as differing sequences |
+| Gain at or below 0, or a fitted `ψ` of 0 | No gain on these sequences | Publish as a negative result. It does not show that the models are equal |
 
 ## 9. Other questions considered
 
 - **The per-parent filter (present design).** Its room is 0.014 to 0.022 and its gates cannot be passed (ADR-0101). Not better.
-- **A single read of 59 sequences.** Three to six points more power than 1990 to 1998, at the price of every unread Californian year. Not worth it for this question.
+- **A single read of 59 sequences.** One to three points more power for L1 than 1990 to 1998, at the price of every unread Californian year. Not worth it for this question.
 - **A lower mainshock magnitude, such as 4.5.** About three times the sequences, each with less in it. Untested; no committed count exists.
 - **Do sequences differ at all, without a forecast?** Comparing totals with B's simulated spread would answer it more directly, but it needs B's clustering to be right. It could be added to the same read as a description.
-- **Forecasts made in advance** (the ledger, ADR-0081) are the only answer to objection (1)'s cousin, that all these earthquakes are already known. At 2.7 to 5.2 sequences a year in California, 42 take 8 to 16 years.
+- **Forecasts made in advance** (the ledger, ADR-0081) are the only answer to the objection that all these earthquakes are already known. At 2.7 to 5.2 sequences a year in California, 42 take 8 to 16 years.
