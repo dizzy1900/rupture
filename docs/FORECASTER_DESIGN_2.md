@@ -22,7 +22,7 @@ A *nat* is the unit of the score: 0.01 nats an event means about 1 % more probab
 **What changes from the present design.** One simple correction with one new number replaces the per-earthquake filter, its ceiling gate and the chain of three reads. The unit of evidence is the whole
 sequence. The product is a measured gain, not a win.
 
-**What it costs.** About 1 to 1.5 processor hours on real earthquakes with the simpler ETAS-I, 3 to 4 with the fuller one [arith]. Before that, up to 4 hours of synthetic checks and the code of § 7. No money and no large download.
+**What it costs.** About 1 to 1.5 processor hours on real earthquakes with the simpler ETAS-I, 3 to 4 with the fuller one, and about 2.7 more to show the regional version (C3) beside it [arith]. Before that, up to 4 hours of synthetic checks and the code of § 7. No money and no large download.
 
 **What it could show.** How much adapting adds in California from 1990 to 1998. At the published parameters we expect **0.009 to 0.018 nats an event, below the 0.02 this project proposed as worth acting on**. It would be about 0.06 only
 if large earthquakes are much more productive than those published fits say.
@@ -54,7 +54,8 @@ the fitted `ψ`; times and places separately; and the same against E0, C1 and C3
 at most 2.8 %. But A **is** a familiar thing: `G` is the mean of a gamma prior updated by Poisson counts, which is the Bayesian updating of productivity that others describe (§ 3).
 
 **What was not simulated: C2 and C3 as built** (ADR-0101). C2 has one state for all California and C3 fixes each source's factor at its birth. The device here is C2 with a state for each sequence. It is
-the simplest one aimed at the question. How C2 and C3 compare with it is untested.
+the simplest one aimed at the question. How C2 and C3 compare with it is untested. In ADR-0101's own SYNTHETIC
+worlds, made to suit them, they gained 0.007 to 0.018 nats an event over a base that does not adapt: again below 0.02.
 
 **A correction to a hope in ADR-0101.** Its fourth suggestion is that C2 and C3 pool over parents, where § 3.1 puts 0.15 nats an event. That figure is for learning every parent's *own* productivity. If parents scatter independently, pooling averages the
 scatter away. In world P, which has exactly that scatter, the pooled device gained 0.008 to 0.018 in the published rows. The two figures are not alike: the first is for each event of a whole catalogue with every parent known, the second
@@ -177,7 +178,8 @@ Magnitudes stop at 8.0, and a sequence at 20,000 events (this cut one sequence o
 | 5. Fit E1 on 1981 to 1990 (100 to 163 passes of about 31 s), then the factors and `ψ` | 0.9 to 1.4 | the fitted `ψ` is 0: publish that; scoring would give zero by construction |
 | 6. Score 1990 to 1998 once | under 0.1 | |
 
-Step 5 is [arith] from ADR-0088's 22 s a pass, ADR-0091's factor 1.43 and ADR-0097's pass counts. With E2 it is about 3 to 4 hours. Ceiling proposed for 5 and 6 together: 6.
+Step 5 is [arith] from ADR-0088's 22 s a pass, ADR-0091's factor 1.43 and ADR-0097's pass counts. With E2 it is about 3 to 4 hours. Reporting C3 beside it adds about 2.7 hours
+(445 passes, ADR-0101); C1 and C2 add almost nothing. Ceiling proposed for 5 and 6 together: 6 hours, or 8 for E2 with C3.
 
 ## 8. What each outcome would mean
 
