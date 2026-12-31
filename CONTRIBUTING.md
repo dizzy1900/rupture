@@ -718,7 +718,8 @@ together hold every test; `pytest --shard K/3` runs one of them locally. A featu
 signal as one pushed after; the concurrency group cancels superseded runs. The
 **`hazard-integration` job** pulls the pinned `openquake/engine:3.26.2` image and runs
 `make validate-hazard` plus the Docker integration tests, on pushes to `main` and on manual
-dispatch. It sets `RUPTURE_HAZARD_REQUIRE=1`, so a skip there is a failure. Locally,
+dispatch. It sets `RUPTURE_HAZARD_REQUIRE=1`, so a skip there is a failure. The **`image` workflow** builds
+and runs the Docker image on pushes to `main` and on pull requests that touch what it is built from. Locally,
 `make validate-hazard` skips with a printed reason where Docker is absent or the host is arm64.
 
 **Architecture.** Hexagonal, and enforced. `src/rupture/domain/` holds pure pydantic v2 models and
@@ -789,7 +790,8 @@ or that it could not verify:
   value* rather than prose: `reports/PROMPT2_SUMMARY.md`, `reports/MODEL_CARD_ntpp.md`,
   `reports/MODEL_CARD_aftershock.md` and `reports/MODEL_CARD_risk.md`. These are committed evidence
   and changing them changes an artefact, so this is not a find-and-replace.
-- **The contributor pathways are untested.** No external contributor has yet walked any of these
-  three paths. The weekend tasks are sized by inspection of the code, not by measurement, and the
-  first person to try one should record how long it actually took — including where it went wrong,
-  which is the more useful half.
+- **The contributor pathways are untested by people.** On 2026-12-31 AI agents that had not seen the project
+  read Paths A and B as a stranger would, and their setup and offline commands were run in a fresh clone; what
+  stopped them was fixed. No external contributor has walked any path. The weekend tasks are sized by
+  inspection, not by measurement, and the first person to try one should record how long it took and where it
+  went wrong.

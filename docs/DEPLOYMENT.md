@@ -8,8 +8,8 @@ else. Decisions: ADR-0016 (image + manifests), ADR-0011 and ADR-0030 (OpenQuake 
 
 | Artifact | Purpose |
 |---|---|
-| `infra/docker/Dockerfile` (+ `Dockerfile.dockerignore`) | multi-stage build of the locked `uv` environment and the `rupture` CLI on `python:3.12-slim`; non-root user; OCI labels with the git sha. Two targets: `runtime` (default, the CLI) and `api` (the HTTP service) |
-| `infra/docker/compose.yml` | local development: `rupture` (`src/`, `contracts/`, `data/` mounted into `/app`), `api` (the service on 127.0.0.1:8000) and `openquake/engine:3.26.2` (named volume `oqdata`, WebUI on 127.0.0.1:8800). **Unexercised**: never brought up (no Docker here) |
+| `infra/docker/Dockerfile` (+ `Dockerfile.dockerignore`) | multi-stage build of the locked `uv` environment and the `rupture` CLI on `python:3.12-slim`; non-root user; OCI labels with the git sha. The CLI by default; `--target api` for the HTTP service |
+| `infra/docker/compose.yml` | local development: `rupture` (`src/`, `contracts/`, `data/` mounted into `/app`), `api` (the service on 127.0.0.1:8000) and `openquake/engine:3.26.2` (named volume `oqdata`, WebUI on 127.0.0.1:8800; the only one of the three CI does not start) |
 | `infra/jobs/*.yaml` + `schema.json` + `README.md` | portable job manifests with `aws:` annotations, each carrying a core-hour estimate and the basis for it, validated in the unit suite |
 | `infra/jobs/examples/turkiye-eaf-classical.json` | example `ClassicalPSHAJob` input (not run) |
 
@@ -21,8 +21,7 @@ else. Decisions: ADR-0016 (image + manifests), ADR-0011 and ADR-0030 (OpenQuake 
   The aftershock refit schedule is a command (`rupture aftershock refit`, ADR-0045) meant to be
   run by whatever the deployment already schedules; rupture ships no scheduler and no live
   catalogue feed to point one at.
-- No registry, no published image. The image has **not been built** on the development machine
-  (no Docker); it was reviewed by hand and the CI does not build it yet.
+- No registry, no published image: build it yourself.
 - No docker CLI inside the rupture image: `rupture hazard ...` requires a host with Docker.
 - No `dvc` inside the rupture image (dev-group dependency; the image is built `--no-dev`). DVC
   transfer is the deployer's init step or sidecar, outside the job container, and is unverified.
@@ -31,15 +30,13 @@ else. Decisions: ADR-0016 (image + manifests), ADR-0011 and ADR-0030 (OpenQuake 
 
 ```bash
 docker build -f infra/docker/Dockerfile \
-  --build-arg GIT_SHA=$(git rev-parse HEAD) \
-  --build-arg BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
-  -t rupture:$(git rev-parse --short HEAD) .
-docker run --rm rupture:<sha> rupture --help
-docker run --rm -v "$PWD/data:/app/data" rupture:<sha> rupture region list
+  --build-arg GIT_SHA=$(git rev-parse HEAD) -t rupture:dev .
+docker run --rm rupture:dev rupture --help
+docker run --rm rupture:dev rupture region list
+docker run --rm rupture:dev rupture validate risk
 ```
 
-The image has **not been built anywhere yet** (no Docker on the development machine; the CI does
-not build it): the Dockerfile was reviewed by hand only.
+@@RECORD@@
 
 - Build context is the repository root; `infra/docker/Dockerfile.dockerignore` (read by BuildKit
   for this Dockerfile) keeps it to `pyproject.toml`, `uv.lock`, `README.md`, `LICENSE`, `src/`,
@@ -48,15 +45,14 @@ not build it): the Dockerfile was reviewed by hand only.
   service).
 - Stage 1 installs `uv` from `ghcr.io/astral-sh/uv:0.11.7`, syncs dependencies from the lock
   (`--locked --no-dev`, `git` present for the pinned ETAS dependency), then installs the project.
-  Stage 2 (`runtime`) copies the venv, `src/`, `contracts/`, `data/regions/` (tracked via
-  `data/regions/.gitkeep` until Phase 2A populates it) and the committed runtime inputs, sets
+  Stage 2 (`runtime`) copies the venv, `src/`, `contracts/`, `data/regions/` and the committed runtime inputs, sets
   `RUPTURE_REPO_ROOT=/app`, and runs as `rupture` (uid 10001). There is **no `ENTRYPOINT`**: the
   container command is the full argv (`rupture ...`), exactly as the job manifests' `command`
-  lists it; the default `CMD` is `rupture --help`. Stage 3 (`api`, built with `--target api`) adds
+  lists it; the default `CMD` is `rupture --help`. The `api` stage (`--target api`) adds
   `EXPOSE 8000`, a `HEALTHCHECK` and the uvicorn command — no extra packages: `fastapi` and
-  `uvicorn` are project dependencies already in the venv.
+  `uvicorn` are project dependencies already in the venv. A last, empty stage makes the CLI what a build without a target gives.
 - Inputs and outputs live on volumes (`/app/data`, `/app/baselines`, `/app/reports`) or come and
-  go through DVC; the image contains no data and no credentials. Configuration is environment
+  go through DVC. A host directory mounted there must be writable by uid 10001; the image contains no catalogues and no credentials. Configuration is environment
   variables named in `.env.example` (`docs/CREDENTIALS.md`).
 - Labels: `org.opencontainers.image.revision=<GIT_SHA>`, `...created`, `...source`, `...licenses`.
 
@@ -71,10 +67,10 @@ the aftershock forecast (`docs/AFTERSHOCK.md`), with one health endpoint, one Op
 
 ```bash
 docker build -f infra/docker/Dockerfile --target api \
-  --build-arg GIT_SHA=$(git rev-parse HEAD) -t rupture-api:$(git rev-parse --short HEAD) .
-docker run --rm -p 8000:8000 -e RUPTURE_API_KEYS=change-me rupture-api:<sha>
+  --build-arg GIT_SHA=$(git rev-parse HEAD) -t rupture-api:dev .
+docker run --rm -p 8000:8000 -e RUPTURE_API_KEYS=change-me rupture-api:dev
 
-curl -s localhost:8000/health
+curl -s localhost:8000/health        # in another terminal
 curl -s -H "X-API-Key: change-me" localhost:8000/v1/scenarios
 ```
 
@@ -120,12 +116,9 @@ Without a container: `RUPTURE_API_KEYS=change-me uv run uvicorn rupture.services
 - **Health check**: the image's `HEALTHCHECK` polls `/health`. It reports liveness, not that a
   calculation would succeed — read `surfaces.*.status` for that.
 
-**Not verified.** The image has never been built or run (no Docker here; CI does not build it), so
-none of the above has been exercised against a running container. What is checked offline is that
-every path the service reads at run time is copied into the image and not excluded from the build
-context, and that the served factory imports
-(`tests/unit/aftershock/test_deployment_image.py`). A CI job that builds the `api` target and
-curls `/health` is the missing piece.
+**What CI exercises.** `/health` with both surfaces loaded, a refusal without a key, `GET /v1/scenarios`
+with one, and the `HEALTHCHECK`. Not exercised in a container: a loss request, a forecast, load, or
+anything on arm64.
 
 **A known wart.** The image copies `tests/fixtures/risk/` and `tests/fixtures/aftershock/` into
 `/app` because that is where the committed runtime inputs live (the Gorkha FSP, the HAZUS and GSIM
@@ -265,13 +258,13 @@ dvc push
 docker compose -f infra/docker/compose.yml build
 docker compose -f infra/docker/compose.yml run --rm rupture rupture --version
 RUPTURE_API_KEYS=dev-key docker compose -f infra/docker/compose.yml up -d api
-curl -s localhost:8000/health | python -m json.tool
+curl -s localhost:8000/health | python3 -m json.tool
 docker compose -f infra/docker/compose.yml up -d openquake      # WebUI http://127.0.0.1:8800
 uv run rupture hazard demo                                       # from the host, uses docker run
 ```
 
 The compose file mounts only `src/`, `contracts/` and `data/` (mounting the whole checkout over
-`/app` would hide the image's venv at `/app/.venv`). It has not been brought up anywhere yet.
+`/app` would hide the image's venv at `/app/.venv`).
 
 ## CI
 
@@ -282,8 +275,7 @@ tests/integration/hazard -m integration`, upload the work directory on failure) 
 and on pushes to `main`. That job sets `RUPTURE_HAZARD_REQUIRE=1`, so a Docker-unavailable skip
 fails it instead of passing silently.
 
-Building the rupture image in CI is **not wired yet**, and neither is the smoke test that would
-prove the `api` target serves: build `--target api`, run it with a throwaway `RUPTURE_API_KEYS`,
-curl `/health` and one authenticated route on each surface. Until that exists, the image's
-servability is a hand review plus the static checks in
-`tests/unit/aftershock/test_deployment_image.py`.
+`.github/workflows/image.yml` builds both images, runs the CLI and two gates in them without a network, asks the
+API for `/health`, and starts the compose file's two services. It runs on every push to `main`, by hand, and
+on a pull request that touches `infra/docker/`, `pyproject.toml`, `uv.lock` or the workflow itself; a change to
+`src/` alone does not trigger it before the merge. It pushes no image and uses no secret.

@@ -1,8 +1,9 @@
 """The image can actually serve the service it claims to package.
 
 **None of this builds or runs an image**: ``.github/workflows/image.yml`` does. These tests are the
-quick part, run on every push: the runtime paths the code reads are asserted against the Dockerfile's ``COPY`` lines and the
-context's ignore file, and the served module path is asserted by importing it.
+quick part, run on every push: the runtime paths the code reads are asserted against the
+Dockerfile's ``COPY`` lines and the context's ignore file, and the served module path is asserted
+by importing it.
 """
 
 from __future__ import annotations
