@@ -38,7 +38,10 @@ from scipy.special import ndtr
 from shapely.geometry import Point, Polygon
 
 from rupture.adapters.forecasting.etas_expected import (
+    WEIGHTS_UNDER_A_TAPER,
     BackgroundParents,
+    ExpectedCounts,
+    ExpectedDiagnostics,
     SmoothedParents,
     SourceTable,
     expected_triggered_counts,
@@ -58,6 +61,7 @@ from rupture.domain import (
     HELMSTETTER_2006,
     Catalog,
     FitResult,
+    ForecastCalculation,
     ForecastGrid,
     Region,
     StaiCoefficients,
@@ -66,6 +70,8 @@ from rupture.domain import (
     stai_mc_current,
     utc_now,
 )
+from rupture.domain.common import sha256_hex
+from rupture.domain.magnitude_law import MagnitudeLaw
 
 log = logging.getLogger(__name__)
 
@@ -435,6 +441,34 @@ class CalculatedCounts:
             raise ValueError(msg)
 
 
+def _calculation_note(d: ExpectedDiagnostics) -> str:
+    return (
+        f"calculated mean (ADR-0077), n={d.branching_ratio:.4f}, "
+        f"n_H={d.horizon_branching_ratio:.4f}, M={d.mean_progeny:.4f}, "
+        f"beta/alpha={d.productivity_tail_index}"
+    )
+
+
+def _calculation_record(
+    counts: ExpectedCounts, background: npt.NDArray[np.float64], magnitude_from: float
+) -> ForecastCalculation:
+    def cells(values: npt.NDArray[np.float64]) -> tuple[float, ...]:
+        return tuple(float(v) for v in values)
+
+    return ForecastCalculation(
+        diagnostics={
+            **counts.diagnostics.as_dict(),
+            "magnitude_from": magnitude_from,
+            "lattice_total_background": float(background.sum()),
+        },
+        background=cells(background),
+        first_generation=cells(counts.first_generation),
+        later_generations=cells(counts.later_generations),
+        background_descendants=cells(counts.background_descendants),
+        cell_error=None if counts.cell_error is None else cells(counts.cell_error),
+    )
+
+
 @dataclass(frozen=True)
 class IssuanceState:
     """Everything the simulation needs at an issue time, with parameters fixed from the fit."""
@@ -464,6 +498,10 @@ class MizrahiETAS:
         Smoothing (degrees) of the background-location law (the package's ``gaussian_scale``).
     m_max:
         Optional upper magnitude bound for simulated events (``None`` = unbounded, as upstream).
+    magnitude_tail:
+        Optional tapered law for the magnitudes of simulated events, in place of ``m_max``
+        (ADR-0100, proposed). It changes calculated forecasts only, and never a fit: the
+        simulated path refuses it. Not available with ``incompleteness``.
     theta_0:
         EM starting point; defaults to :data:`DEFAULT_THETA_0` so fits are reproducible.
     max_iterations, max_seconds:
@@ -494,6 +532,7 @@ class MizrahiETAS:
         max_iterations: int = 200,
         max_seconds: float = 1800.0,
         incompleteness: StaiCoefficients | None = None,
+        magnitude_tail: MagnitudeLaw | None = None,
     ) -> None:
         if auxiliary_years <= 0:
             msg = "auxiliary_years must be positive"
@@ -501,6 +540,16 @@ class MizrahiETAS:
         if max_iterations < 1 or max_seconds <= 0:
             msg = "max_iterations must be >= 1 and max_seconds positive"
             raise ValueError(msg)
+        if magnitude_tail is not None:
+            if magnitude_tail.kind != "tapered":
+                msg = f"law {magnitude_tail.label!r} is {magnitude_tail.kind}, not a taper"
+                raise ValueError(msg)
+            if m_max is not None:
+                msg = "a tapered magnitude law and a maximum magnitude are two laws; give one"
+                raise ValueError(msg)
+            if incompleteness is not None:
+                raise ValueError(WEIGHTS_UNDER_A_TAPER)
+        self.magnitude_tail = magnitude_tail
         self.incompleteness = incompleteness
         self.model_id = MODEL_ID if incompleteness is None else MODEL_ID_INCOMPLETE
         self.max_iterations = max_iterations
@@ -791,6 +840,47 @@ class MizrahiETAS:
         subset of it. The counts are therefore of events that *occur*; a target window containing
         its own large mainshock will record fewer.
         """
+        return self._issue(
+            history,
+            issue_time,
+            horizon,
+            n_simulations=n_simulations,
+            seed=seed,
+            superpose=superpose,
+            calculated=calculated,
+        )[0]
+
+    def forecast_with_calculation(
+        self,
+        history: Catalog,
+        issue_time: datetime,
+        horizon: timedelta,
+        calculated: CalculatedCounts,
+    ) -> tuple[ForecastGrid, ForecastCalculation]:
+        """The grid :meth:`forecast` gives for ``calculated``, and what the calculation knows."""
+        grid, record = self._issue(history, issue_time, horizon, calculated=calculated)
+        if record is None:  # pragma: no cover - _issue makes one whenever it calculates
+            msg = "the calculation left no record"
+            raise RuntimeError(msg)
+        return grid, record
+
+    def _issue(
+        self,
+        history: Catalog,
+        issue_time: datetime,
+        horizon: timedelta,
+        *,
+        n_simulations: int = 100,
+        seed: int | None = None,
+        superpose: int = 1,
+        calculated: CalculatedCounts | None = None,
+    ) -> tuple[ForecastGrid, ForecastCalculation | None]:
+        if self.magnitude_tail is not None and calculated is None:
+            msg = (
+                "a tapered magnitude law needs calculated counts: the package's simulator is not "
+                "handed one here (ADR-0100)"
+            )
+            raise ValueError(msg)
         fit, region, lattice = self._require_fit()
         _check_draws(n_simulations, superpose, horizon)
         assert_issue_after_fit(issue_time, fit.fit_cutoff)
@@ -802,6 +892,7 @@ class MizrahiETAS:
         delta_m = region.magnitude_bin_width
         mc_lower = float(state.calc.m_ref) - delta_m / 2.0
         horizon_days = horizon.total_seconds() / 86400.0
+        counts: ExpectedCounts | None = None
         if calculated is None:
             triggered, how = self._simulated_triggered(
                 state,
@@ -812,7 +903,8 @@ class MizrahiETAS:
                 superpose=superpose,
             )
         else:
-            triggered, how = self._calculated_triggered(state, issue_time, horizon, calculated)
+            counts = self._expected_counts(state, issue_time, horizon, calculated)
+            triggered, how = counts.triggered, _calculation_note(counts.diagnostics)
 
         mu = 10.0 ** fit.parameters["log10_mu"]
         background_total = mu * state.area_km2 * horizon_days
@@ -824,12 +916,17 @@ class MizrahiETAS:
             self.gaussian_scale,
         )
         edges = region.magnitude_bin_edges()
-        pmf = gr_bin_probabilities(
-            fit.parameters["beta"],
-            mc_lower,
-            edges,
-            (self.m_max + delta_m / 2.0) if self.m_max is not None else None,
-        )
+        if self.magnitude_tail is None:
+            pmf = gr_bin_probabilities(
+                fit.parameters["beta"],
+                mc_lower,
+                edges,
+                (self.m_max + delta_m / 2.0) if self.m_max is not None else None,
+            )
+        else:
+            pmf = self.magnitude_tail.bin_probabilities(
+                edges, beta=fit.parameters["beta"], m_lower=mc_lower
+            )
         expected = np.outer(triggered + background, pmf)
         expected = np.where(np.isfinite(expected) & (expected > 0.0), expected, 0.0)
 
@@ -837,7 +934,8 @@ class MizrahiETAS:
             f"triggered: {how}; "
             f"background: {background_total:.4f} expected events (m >= {mc_lower:.2f}) placed by "
             f"the smoothed law over {len(state.background_weights)} past background events; "
-            f"magnitudes: analytic GR with beta={fit.parameters['beta']:.4f}; "
+            f"magnitudes: {'analytic' if self.magnitude_tail is None else 'tapered'} GR with "
+            f"beta={fit.parameters['beta']:.4f}; "
             f"history: {len(spatial)} events inside the region; "
             f"seed={seed if calculated is None else None}"
         )
@@ -857,7 +955,16 @@ class MizrahiETAS:
                 "; background descendants: parents placed by the same smoothed law as the "
                 "background, not uniformly (ADR-0087, proposed)"
             )
-        return ForecastGrid(
+        if self.magnitude_tail is not None:
+            key = repr(self.magnitude_tail.taper_key())
+            tag = f"tapered-{sha256_hex(key)[:8]}"
+            grid_id += f"-{tag}"
+            model_version += f"+{tag}"
+            notes += (
+                "; magnitudes of simulated events and of the bins follow a taper, not the "
+                f"unbounded law (ADR-0100, proposed): {self.magnitude_tail.describe()}"
+            )
+        grid = ForecastGrid(
             id=grid_id,
             region_id=region.id,
             model_id=self.model_id,
@@ -876,6 +983,7 @@ class MizrahiETAS:
             created_at=utc_now(),
             notes=notes,
         )
+        return grid, None if counts is None else _calculation_record(counts, background, mc_lower)
 
     def _simulated_triggered(
         self,
@@ -950,6 +1058,16 @@ class MizrahiETAS:
         settings: CalculatedCounts,
     ) -> tuple[npt.NDArray[np.float64], str]:
         """Triggered events per cell: the calculated mean of the same procedure (ADR-0077)."""
+        counts = self._expected_counts(state, issue_time, horizon, settings)
+        return counts.triggered, _calculation_note(counts.diagnostics)
+
+    def _expected_counts(
+        self,
+        state: IssuanceState,
+        issue_time: datetime,
+        horizon: timedelta,
+        settings: CalculatedCounts,
+    ) -> ExpectedCounts:
         fit, region, lattice = self._require_fit()
         parents: BackgroundParents | SmoothedParents
         if settings.background_parents == "smoothed":
@@ -962,7 +1080,7 @@ class MizrahiETAS:
             )
         else:
             parents = BackgroundParents(region_polygon(region), state.area_km2)
-        result = expected_triggered_counts(
+        return expected_triggered_counts(
             fit.parameters,
             SourceTable.from_frame(state.sources),
             lattice,
@@ -971,16 +1089,10 @@ class MizrahiETAS:
             m_ref=float(state.calc.m_ref),
             delta_m=region.magnitude_bin_width,
             m_max=self.m_max,
+            magnitude_tail=self.magnitude_tail,
             background=parents,
             max_horizon_branching_ratio=settings.max_horizon_branching_ratio,
         )
-        d = result.diagnostics
-        how = (
-            f"calculated mean (ADR-0077), n={d.branching_ratio:.4f}, "
-            f"n_H={d.horizon_branching_ratio:.4f}, M={d.mean_progeny:.4f}, "
-            f"beta/alpha={d.productivity_tail_index}"
-        )
-        return result.triggered, how
 
     # ------------------------------------------------------------------ log-likelihood
     def log_likelihood(self, catalog: Catalog) -> LogLikelihood:
