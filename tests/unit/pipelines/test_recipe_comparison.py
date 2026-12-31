@@ -230,6 +230,43 @@ def test_synthetic_an_independent_recount_gives_the_same_differences(finished: A
     assert checked == 2 * 2 * 3 + 1 * 2 * 2
 
 
+def test_synthetic_the_recount_agrees_under_the_smoothed_law_too(loaded: Any) -> None:
+    """Mark T1 again, on one window and tail, under the law the drafts of the real run name."""
+    ready, part, arms = loaded
+    at, catalog = rc.issue_times(part, ready.horizon)[0], world.catalog()
+    few = part.model_copy(update={"arms": part.arms[:3]})
+    plan = {"background_parents": "smoothed", "tails": ready.run.tails[:1]}
+    made = _forecast((ready, few, arms), catalog, **plan)
+    targets = rc.window_targets(catalog, ready.region, at, ready.horizon)
+    scores = {}
+    for arm in few.arms:
+        fit = arms[arm.name].fit
+        held = {"parameters": fit.parameters, "mc": arm.mc}
+        rates = recount.cell_rates(
+            catalog,
+            ready.region,
+            at,
+            30.0,
+            {**held, "area_km2": fit.diagnostics["area_km2"]},
+            aligned=arm.recipe != "published-recipe",
+            targets_from=arm.era_start,
+            every_year=arm.recipe == rc.V2,
+            m_max=8.0,
+            smoothed=True,
+        )
+        law = (fit.parameters["beta"], arm.mc, 8.0, world.EDGE)
+        scores[arm.name] = recount.score(rates, catalog, ready.region, at, 30.0, *law)
+    for a, b in (("v2", "v1"), ("v2", "published")):
+        row = rc.score_pair(at, made, targets, f"max-8/{a}", f"max-8/{b}")
+        (log_a, total_a, n), (log_b, total_b, _) = scores[a], scores[b]
+        nats = log_a - log_b - (total_a - total_b)
+        count = n * np.log(total_a / total_b) - (total_a - total_b)
+        assert row["n_targets"] == n == 3
+        assert abs(row["nats"]) > 1e-3
+        assert row["nats"] == pytest.approx(nats, abs=RECOUNT_TOLERANCE)
+        assert row["count_term"] == pytest.approx(count, abs=RECOUNT_TOLERANCE)
+
+
 def test_synthetic_no_catalogue_row_is_in_any_file_the_run_writes(finished: Any) -> None:
     """Mark T6: neither ids nor times nor coordinates, in text or in arrays."""
     setting = finished[0]

@@ -30,7 +30,7 @@
 
 | Mark | Result (SYNTHETIC unless said) |
 |---|---|
-| T1 recount by another route, within 1e-7 nats | holds for all 16 pair, tail and window differences. It first failed by 0.0012 nats because of an error in the recount; the plan has the account |
+| T1 recount by another route, within 1e-7 nats | holds for all 16 pair, tail and window differences under uniform parents, and for 2 under smoothed ones. It first failed by 0.0012 nats because of an error in the recount; the plan has the account |
 | T2 a resumed run | the same bytes, after stops inside a fit, after it, among the windows and before scoring |
 | T3 no look-ahead | bit-identical in all five arms and both tails under uniform parents, and in one tail of versions 1 and 2 under smoothed ones |
 | T4 version 1 | recipes, fits, calculated and simulated grids and sequence blocks bit-identical to `763c47d`, also on the committed California slice |
@@ -67,7 +67,7 @@ Version 2's five fits add about two minutes: the same fits of version 1 took 99 
 - The recount shares `expected_triggered_counts`, the region's lattice and its polygon with the runner. The first has its own checks (ADR-0077).
 - The processor ceiling is checked before each fit and window, so the last one can overrun it. Its counter is a plain file in the work directory, and deleting that resets it.
 - Earthquakes without an Mw are counted in the result and not scored.
-- The recount and the resume check ran under uniform parents. Under smoothed ones, triggered counts may differ between versions 1 and 2 by design, so the runner holds only sources, parameters and the background total equal.
+- The recount ran on every window under uniform parents, and on one window and tail under smoothed ones. The resume check ran under uniform ones. Under smoothed ones, triggered counts may differ between versions 1 and 2 by design, so the runner holds only sources, parameters and the background total equal.
 - The runner does not know whether a declared ceiling, law or judging rule is wise.
 - Moving a half-finished run. Hashes bind it to one machine type and one set of library versions.
 

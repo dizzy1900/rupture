@@ -18,6 +18,7 @@ import numpy as np
 
 from rupture.adapters.forecasting.etas_expected import (
     BackgroundParents,
+    SmoothedParents,
     SourceTable,
     expected_triggered_counts,
 )
@@ -97,6 +98,7 @@ def cell_rates(
     targets_from: datetime | None,
     every_year: bool,
     m_max: float | None,
+    smoothed: bool = False,
 ) -> np.ndarray:
     """Expected events per cell above ``mc - 0.05``. ``targets_from`` None: two years after start"""
     p, mc = fit["parameters"], fit["mc"]
@@ -105,12 +107,18 @@ def cell_rates(
     mapped = [i for i, e in enumerate(events) if every_year or e.time > start]
     lattice, size = build_lattice(region), region.cell_size_deg
     mass = np.zeros(lattice.n_cells)
-    for i in mapped:
-        w = _background_chance(events, i, p, mc - 0.05)
+    weights = [_background_chance(events, i, p, mc - 0.05) for i in mapped]
+    for i, w in zip(mapped, weights, strict=True):
         for k, (lon, lat) in enumerate(lattice.origins):
             east = _phi((lon + size - events[i].lon) / 0.1) - _phi((lon - events[i].lon) / 0.1)
             north = _phi((lat + size - events[i].lat) / 0.1) - _phi((lat - events[i].lat) / 0.1)
             mass[k] += w * east * north
+    parents: BackgroundParents | SmoothedParents
+    if smoothed:
+        lats, lons = (np.array([getattr(events[i], k) for i in mapped]) for k in ("lat", "lon"))
+        parents = SmoothedParents(lats, lons, np.array(weights), 0.1, fit["area_km2"])
+    else:
+        parents = BackgroundParents(region_polygon(region), fit["area_km2"])
     triggered = expected_triggered_counts(
         p,
         SourceTable.from_columns(
@@ -125,7 +133,7 @@ def cell_rates(
         m_ref=mc,
         delta_m=0.1,
         m_max=m_max,
-        background=BackgroundParents(region_polygon(region), fit["area_km2"]),
+        background=parents,
     ).triggered
     return triggered + 10 ** p["log10_mu"] * fit["area_km2"] * days * mass / mass.sum()
 
