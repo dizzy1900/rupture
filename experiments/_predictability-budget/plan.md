@@ -133,3 +133,24 @@ The first run was stopped after 316 processor seconds of Part A and its units ar
 - Known and left: the kept share is one mean number for a whole square, so the squares of law C hold more targets than declared (12 % at size 300, 7 % at 1,000 in the reader's draws) and their truth is about 0.8 % off at 300. Part A's torus counts the nearest image only (under 0.5 %).
 - B2 needs all three estimates to spread, so it is hard to meet; the spread of each is reported beside it.
 - Catalogues in Part A, not stated above: 600 (A1: N, T), 400 (A1: C, M), 80 (A2: N), 60 (A2: C).
+
+## Repair, declared after the first judged run was read
+
+**The first run's answer stands in the record: "no verdict".** A2 failed for law C (Route 2 4.486, simulation 4.431 ± 0.014, 4.0 standard errors) and A4 failed (halving the mesh moved law C by 0.77 %, limit 0.5 %). A1 failed for law T, whose two routes agree within one standard error, because that error was 3.5 % and the limit is 3 %. Evidence: `docs/evidence/predictability_budget.json`, commit of the run `3700bc4`.
+
+**Cause**, found by refining one step at a time with no simulation: the step in distance alone. Law C gives 4.4856, 4.4511, 4.4483 at steps 0.2, 0.1, 0.05; law N 2.9025, 2.8878, 2.8868. The steps in age and in the transform move nothing in the fourth decimal.
+
+**The repair:** the step in distance becomes 0.1. No mark, threshold, law, fit or verdict rule changes. This is a second look, so it uses new simulations wherever a simulation is compared with Route 2, with indices from 1,000 on, never drawn before:
+
+| What | Fresh |
+|---|---|
+| A2 | 300 catalogues of law C, 200 of law N |
+| A1 for law T | 1,800 catalogues, so that the error can meet its limit |
+| B0 | 400 catalogues each of N and C at size 1,000, and as a description at 300 (400 each) and 3,000 (100 each) |
+| A4 | the new steps against all of them halved |
+
+The fits, own synthetics and Part C never used Route 2 and are kept as they are. The *calculated* estimate is made again from each fit's stored parameters (N and C), and the truth of each square with the new step.
+
+**Known before the repair is run:** A4 will pass for the distance step. Of the first run's results I have seen all. **B0 will probably fail for law C**: the first run's catalogues gave 4.595 ± 0.018, which is 3.3 % above the repaired truth. The cause would be the one mean kept share of a square (above), not the mesh. B0 has no line in the verdict table, so a second rule is added that can only make the answer stricter: **B1 must hold against Route 2's truth for the square and also against the mean of the fresh catalogues at true parameters**, at 300, 1,000 and 3,000.
+
+Ceiling: what is left of the 4 hours, 5,000 processor seconds. If A2 fails again, the answer is "no verdict" and there is no third look.
