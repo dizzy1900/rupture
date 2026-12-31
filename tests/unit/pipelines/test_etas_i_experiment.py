@@ -11,6 +11,7 @@ import re
 from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -37,6 +38,7 @@ from rupture.validation.result import GateStatus
 from tests.unit.pipelines.synthetic_catalogue import (
     ORIGIN,
     synthetic_catalog,
+    synthetic_event,
     synthetic_region,
 )
 from tests.unit.preregistration.test_gate import _commit, _init_repo, _run_git
@@ -58,6 +60,13 @@ PLAN = pair.ComparisonPlan(
     incompleteness=s.SYNTHETIC_STAI,
     counts=RULE,
 )
+
+
+BOUNDED: dict[str, Any] = {
+    "model_id": "etas-i-mizrahi-bounded",
+    "reference_model_id": "etas-mizrahi-bounded",
+    "maximum_magnitude": 7.5,
+}
 
 
 @pytest.fixture(scope="module")
@@ -189,6 +198,52 @@ def test_from_registration_to_a_result_the_gate_accepts(
     _check_the_fits_left_behind(repo, tmp_path, catalog, reference["parameter_snapshot_hash"])
 
 
+def test_with_a_maximum_both_arms_declare_it_and_differ_in_etas_i_alone(
+    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    catalog = synthetic_catalog(5, 240.0)
+    early = ORIGIN + timedelta(days=200)
+    plan = replace(PLAN, fit_cutoff=early, first_issue=early)
+    monkeypatch.setattr(
+        pair, "CATALOGUES", {REGION.id: SimpleNamespace(catalog_event_hash=catalog.event_hash())}
+    )
+    monkeypatch.setattr(pair, "plan_for", lambda _r, counts: replace(plan, counts=counts))
+    when = {"fit_cutoff": early.isoformat(), "first_issue": early.isoformat()}
+    result = _register(repo, _registration(catalog, **when, **BOUNDED))
+    io.save_catalog(catalog, tmp_path / "catalogs" / REGION.id)
+    done = _invoke(repo, tmp_path)
+    assert done.exit_code == 0, done.output
+
+    payload = json.loads(result.read_text(encoding="utf-8"))
+    assert payload["counts"]["maximum_magnitude"] == 7.5
+    candidate, reference = payload["fits"]
+    assert candidate["model_id"] == "etas-i-mizrahi-bounded"
+    assert reference["model_id"] == "etas-mizrahi-bounded"
+    assert candidate["model_version"] == reference["model_version"]
+    assert candidate["maximum_magnitude"] == reference["maximum_magnitude"] == 7.5
+    assert candidate["training_catalog_hash"] == reference["training_catalog_hash"]
+    calculation = payload["windows"][0]["calculation"]
+    assert all("maximum magnitude 7.5 in the fit" in notes for notes in calculation.values())
+
+    # the fits are used again under the same maximum only, in both arms, and never mixed
+    region = io.load_region(repo / "data" / "regions" / REGION.id)
+    bounded = replace(plan, counts=replace(RULE, maximum_magnitude=7.5))
+    work = tmp_path / "work"
+    arms = [pair.fit_arm(catalog, region, bounded, work, incomplete=i) for i in (True, False)]
+    higher = replace(plan, counts=replace(RULE, maximum_magnitude=8.0))
+    with pytest.raises(ComparisonRefusedError, match="maximum_magnitude"):
+        pair.fit_arm(catalog, region, higher, work, incomplete=True)
+    for other, said in ((higher, "7.5 in its fit, declared 8.0"), (plan, "declared none")):
+        with pytest.raises(ComparisonRefusedError, match=said):
+            pair.compare(catalog, region, other, *arms)
+
+    # an event above the maximum refuses the run, also when it comes after every fit
+    giant = synthetic_event(9999, 210.0, 7.6, 2.0, 3.0)
+    contradicted = catalog.model_copy(update={"events": (*catalog.events, giant)})
+    with pytest.raises(ComparisonRefusedError, match=r"1 event.* above the maximum 7\.5"):
+        pair.compare(contradicted, region, bounded, *arms)
+
+
 def _check_the_fits_left_behind(
     repo: Path, tmp_path: Path, catalog: Catalog, snapshot: str
 ) -> None:
@@ -228,7 +283,12 @@ def _check_the_fits_left_behind(
 @pytest.mark.parametrize(
     ("changed", "reason"),
     [
-        ({"maximum_magnitude": 9.0}, "ETAS-I cannot be calculated with a maximum magnitude"),
+        ({"maximum_magnitude": 9.0}, "rate_run.model_id is etas-i-mizrahi, runs etas-i-mizrahi-b"),
+        ({**BOUNDED, "maximum_magnitude": "unbounded"}, "runs etas-i-mizrahi;"),
+        ({**BOUNDED, "reference_model_id": "etas-mizrahi"}, "reference_model_id"),
+        ({**BOUNDED, "maximum_magnitude": 7.55}, "not the centre of a 0.1 bin"),
+        ({**BOUNDED, "maximum_magnitude": 3.4}, "below the smallest target"),
+        ({**BOUNDED, "maximum_magnitude": float("nan")}, "finite"),
         ({"background_parents": "smoothed"}, "ADR-0087"),
         ({"n_windows": 2}, "n_windows"),
         ({"mc": 3.1}, "mc"),
@@ -353,7 +413,7 @@ def test_a_draft_is_open_where_the_readme_says_and_otherwise_what_the_runner_run
     if etas_i:
         region_id = pair.EXPERIMENTS[record.experiment_id]
         plan = pair.plan_for(region_id, CountRule.declared(run))
-        pair.check_support(plan)
+        pair.check_support(plan, io.load_region(ROOT / "data" / "regions" / region_id))
         fixed: dict[str, Any] = {
             "fit_cutoff": plan.fit_cutoff,
             "refit": plan.refit,

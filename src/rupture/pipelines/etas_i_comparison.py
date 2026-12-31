@@ -5,19 +5,21 @@ same cutoffs to the same training events, issue every window from the same histo
 :class:`~rupture.pipelines.calculated_comparison.CountRule`, and are scored on the same targets.
 ETAS-I (ADR-0073) differs in one thing: the declared ``Mc(t)`` and the source weights it implies.
 
-**What the calculation supports.** An ETAS-I fit under an *unbounded* magnitude law: the weight
-``xi + 1`` enters the calculated mean as a factor on each observed source. **It does not support
-ETAS-I with a maximum magnitude**, and :func:`check_support` refuses the pair. The adapter's
-weight, ``exp((beta - alpha) (Mc(t) - m_ref))``, is the ratio of two integrals up to infinity.
-Under a law that stops at a maximum both integrals stop there, the ratio is larger, and the
-inversion that produced the parameters used the unbounded one. Supporting it means changing the
-adapter's weight and refitting. The plain arm alone could be bounded, but then the two arms would
-not share a law.
+**Without a maximum magnitude** the arms are ``etas-i-mizrahi`` and ``etas-mizrahi``. The weight
+``xi + 1`` enters the calculated mean as a factor on each observed source.
+
+**With one**, both arms are the models of ADR-0093 (proposed), ``etas-i-mizrahi-bounded`` and
+``etas-mizrahi-bounded``: one declared maximum in both fits and both forecasts, so that the arms
+still differ in ETAS-I alone. The registration has to name those models. Plain ETAS bounded in the
+forecast only, which the replays use, is not an arm here: its ``beta`` is estimated for magnitudes
+without a limit, and the other arm's is not.
 
 **What is refused**, before any window is scored: a fit that did not converge, a law that needs a
-maximum magnitude, a law not below its declared ceilings, two fits that do not share their training
-events and settings, a catalogue that is not the registered one or ends before the schedule does,
-and an experiment without a committed registration. No result is written when a run is refused.
+maximum magnitude and has none, a law not below its declared ceilings, a maximum off the magnitude
+grid or below the smallest target, an event above it, a fit made with another maximum than the
+declared one, two fits that do not share their training events and settings, a catalogue that is not
+the registered one or ends before the schedule does, and an experiment without a committed
+registration. No result is written when a run is refused.
 
 **What the registration check does not cover.** ``as_of`` is only required not to precede the end of
 the schedule. The prose fields are for a reader. The EM's starting point and its limits (200
@@ -30,16 +32,16 @@ The result holds totals, log rates, scores, counts and fitted values. It holds n
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from rupture.adapters.forecasting.etas_bounded import BoundedETAS
 from rupture.adapters.forecasting.etas_mizrahi import (
     FIT_RESULT_FILE,
-    MODEL_ID,
-    MODEL_ID_INCOMPLETE,
     MizrahiETAS,
     archive_dir,
 )
@@ -119,12 +121,18 @@ class ComparisonPlan:
 
     def model(self, *, incomplete: bool) -> MizrahiETAS:
         """An unfitted arm. The declared ``Mc(t)`` is the only setting the two do not share."""
-        return MizrahiETAS(
-            auxiliary_years=self.auxiliary_years,
-            max_seconds=self.max_seconds,
-            m_max=self.counts.maximum_magnitude,
-            incompleteness=self.incompleteness if incomplete else None,
-        )
+        settings: dict[str, Any] = {
+            "auxiliary_years": self.auxiliary_years,
+            "max_seconds": self.max_seconds,
+            "incompleteness": self.incompleteness if incomplete else None,
+        }
+        largest = self.counts.maximum_magnitude
+        if largest is None:
+            return MizrahiETAS(**settings)
+        try:
+            return BoundedETAS(m_max=largest, **settings)
+        except ValueError as exc:
+            raise ComparisonRefusedError(str(exc)) from exc
 
     def record(self) -> dict[str, Any]:
         return {
@@ -141,16 +149,33 @@ class ComparisonPlan:
 
 
 # ---------------------------------------------------------------------------- refusals
-def check_support(plan: ComparisonPlan) -> None:
-    """Refuse the one combination the calculation has no correct ETAS-I weight for."""
-    if plan.counts.maximum_magnitude is not None:
-        msg = (
-            "ETAS-I cannot be calculated with a maximum magnitude "
-            f"({plan.counts.maximum_magnitude}): its source weight is derived, and its parameters "
-            "are fitted, for an unbounded magnitude law (ADR-0073 decision 4). Neither arm is run"
-        )
-        raise ComparisonRefusedError(msg)
+def check_support(plan: ComparisonPlan, region: Region) -> None:
+    """Refuse a declared maximum that neither arm could use. Reads no catalogue."""
+    largest = plan.counts.maximum_magnitude
+    if largest is not None:
+        width = region.magnitude_bin_width
+        bins = (largest - plan.mc) / width
+        if not math.isfinite(largest) or abs(bins - round(bins)) > 1e-6:
+            msg = f"maximum magnitude {largest} is not the centre of a {width} bin above {plan.mc}"
+            raise ComparisonRefusedError(msg)
+        smallest = region.target_min_magnitude
+        if largest < max(smallest, plan.mc + width):
+            msg = f"maximum magnitude {largest} is below the smallest target {smallest} or the cut"
+            raise ComparisonRefusedError(msg)
     plan.counts.settings()
+
+
+def refuse_events_above(catalog: Catalog, region: Region, plan: ComparisonPlan) -> None:
+    """An event above the declared maximum, target or not, refuses the run before any fit."""
+    largest = plan.counts.maximum_magnitude
+    if largest is None:
+        return
+    edge = largest + region.magnitude_bin_width / 2
+    inside = MizrahiETAS.training_slice(catalog, region, plan.end, plan.mc)
+    n = sum(e.mw is not None and e.mw >= edge for e in inside.events)
+    if n:
+        msg = f"{n} event(s) before {plan.end.isoformat()} lie above the maximum {largest}"
+        raise ComparisonRefusedError(msg)
 
 
 _SHARED = (
@@ -161,6 +186,7 @@ _SHARED = (
     "coppersmith_multiplier",
     "theta_0",
     "beta_fixed",
+    "maximum_magnitude",
 )
 
 
@@ -244,6 +270,7 @@ def _fit_inputs(
         "max_iterations": model.max_iterations,
         "max_seconds": model.max_seconds,
         "incompleteness": None if law is None else law.model_dump(mode="json"),
+        "maximum_magnitude": model.m_max,
     }
     out: dict[str, Any] = json.loads(json.dumps(inputs))
     return out
@@ -271,6 +298,7 @@ def _refuse_swapped_fit(
             (said.get("incompleteness") or {}).get("coefficients"),
             inputs["incompleteness"],
         ),
+        "maximum_magnitude": (said.get("maximum_magnitude"), inputs["maximum_magnitude"]),
     }
     wrong = [name for name, (held, needed) in pairs.items() if held != needed]
     if wrong:
@@ -306,6 +334,7 @@ def _fit_row(fit: FitResult, law: Mapping[str, Any]) -> dict[str, Any]:
         "law": dict(law),
         "iterations": fit.diagnostics.get("iterations"),
         "at_bound": fit.diagnostics.get("at_bound"),
+        "maximum_magnitude": fit.diagnostics.get("maximum_magnitude"),
         "n_events_above_background_mc": incompleteness.get("n_events_above_background_mc"),
         "n_events_below_their_mc_current": incompleteness.get("n_events_below_their_mc_current"),
     }
@@ -326,8 +355,9 @@ def compare(
     Every fit's law is checked before the first window is issued, so a refusal never depends on how
     the scores were turning out.
     """
-    plan.counts.settings()
+    check_support(plan, region)
     _refuse_short_catalogue(catalog, plan)
+    refuse_events_above(catalog, region, plan)
     cutoffs = plan.cutoffs()
     fits: list[dict[str, Any]] = []
     for cutoff in cutoffs:
@@ -338,6 +368,7 @@ def compare(
                 msg = f"an arm holds no fit at the cutoff {cutoff.isoformat()}"
                 raise ComparisonRefusedError(msg)
             check_fit_training(fit)
+            _refuse_other_maximum(fit, plan)
             fits.append(_fit_row(fit, check_law(fit, region, plan.counts, plan.horizon)))
             pair.append(fit)
         refuse_different_fits(*pair)
@@ -355,6 +386,16 @@ def compare(
         "summary": describe(windows, judging_rule=judging_rule),
         "windows": windows,
     }
+
+
+def _refuse_other_maximum(fit: FitResult, plan: ComparisonPlan) -> None:
+    fitted, declared = fit.diagnostics.get("maximum_magnitude"), plan.counts.maximum_magnitude
+    if fitted != declared:
+        msg = (
+            f"{fit.model_id} fitted at {fit.fit_cutoff.isoformat()} has maximum magnitude "
+            f"{fitted or 'none'} in its fit, declared {declared or 'none'}"
+        )
+        raise ComparisonRefusedError(msg)
 
 
 def _window(  # noqa: PLR0917 - internal
@@ -428,8 +469,8 @@ def check_ready(root: Path, experiment: str) -> tuple[PassedRegistration, Compar
     problems += run_problems(
         run,
         {
-            "model_id": MODEL_ID_INCOMPLETE,
-            "reference_model_id": MODEL_ID,
+            "model_id": plan.model(incomplete=True).model_id,
+            "reference_model_id": plan.model(incomplete=False).model_id,
             "fit_cutoff": plan.fit_cutoff,
             "refit": plan.refit,
             "first_issue": plan.first_issue,
@@ -448,7 +489,7 @@ def check_ready(root: Path, experiment: str) -> tuple[PassedRegistration, Compar
     if problems:
         msg = f"{experiment}: this is not the registered comparison: " + "; ".join(problems)
         raise ComparisonRefusedError(msg)
-    check_support(plan)
+    check_support(plan, region)
     refuse_other_mc(region, plan.mc)
     return registration, plan, region
 
@@ -467,6 +508,7 @@ def run_comparison(root: Path, experiment: str, *, catalogs_dir: Path, work_dir:
             f"{catalog.event_hash()}, content hash {found}"
         )
         raise ComparisonRefusedError(msg)
+    refuse_events_above(catalog, region, plan)
     commit = git(root, "rev-parse", "HEAD")
     candidate = fit_arm(catalog, region, plan, work_dir, incomplete=True)
     reference = fit_arm(catalog, region, plan, work_dir, incomplete=False)
