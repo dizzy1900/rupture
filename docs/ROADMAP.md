@@ -727,6 +727,9 @@ sequences where the off-the-shelf models collapsed.
 > **None is adopted here**, and the text above is unchanged. Until the owner decides, T5 has a goal
 > but no usable success criterion. The "95 % interval excluding zero" also relies on an interval
 > that ADR-0082 suspends.
+>
+> **Added 2026-12-31:** a second design ([FORECASTER_DESIGN_2.md](FORECASTER_DESIGN_2.md), proposed) finds, on SYNTHETIC
+> catalogues, that no rule tried supports "beats" on the sequences this project may use, and proposes that T5 end in a measured gain.
 
 **Failure criterion (abandon).** If gains over plain ETAS are **fully absorbed by ETAS-I on every
 dataset**, the small-event machine-learning result is an artefact of baseline choice. Publish that

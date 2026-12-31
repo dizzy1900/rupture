@@ -84,7 +84,7 @@ that the published figures and the registrations used.
 | 54 | **The T5 gates cannot be passed as written**, shown by simulation; and the comparators C1, C2 and C3 with their fits (ADR-0101) | SYNTHETIC and published numbers only. Gate S2(a) stops the chain whatever the gain is, on synthetic catalogues; the three reads behind it need 0.042 nats an event at the middle standard error, where the published exponents allow 0.014 to 0.022 |
 | 55 | Whether forecasts that differ in where they put events can be judged (ADR-0099) | SYNTHETIC. On quiet, six-a-window and concentrated schedules no test can reliably show that ETAS-I has the larger gain in place over ETAS, as fitted for Nepal. One method failed; one is not ruled out, is weak and is not adopted. See item 14 |
 
-Every ADR in rows 37 to 55 is proposed, except ADR-0096, which is accepted. Open branches already use numbers above 0101: look at the open pull requests before taking one.
+Every ADR in rows 37 to 55 is proposed, except ADR-0096, which is accepted. Open branches already use numbers above 0102: look at the open pull requests before taking one.
 
 ## What to do next
 
@@ -194,7 +194,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095 and 0097 to 0101. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095 and 0097 to 0102. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
    stay refused everywhere, since track T7 may want MAE for a duration. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
@@ -211,7 +211,12 @@ Commit the batches with the result when they hold no restricted rows.
 13. **What gate S2(a) should ask for** ([ADR-0078](adr/0078-recorded-event-log-score.md)). Recovering half of
     plain ETAS's loss is out of reach on its synthetic catalogues: at most about 34 % at true
     parameters. ADR-0078 asks that fitted comparisons wait for this. **Simulated 2026-12-31: with this gate T5 cannot be expected to succeed whatever the gain is**, and the gates behind it
-    ask for more than published exponents allow. [ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md) lists four changes to choose from.
+    ask for more than published exponents allow. § 12's condition (2), which allows no tolerance over up to 18 comparisons, may stop a good model too; how often is not known (0.1 to 91 % pass,
+    by assumption). [ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md) lists four changes to choose from.
+    **Added 2026-12-31** (branch `claude/forecaster-redesign`, [ADR-0102](adr/0102-t5-on-whole-sequences.md), proposed, SYNTHETIC): the fourth, asking first whether adapting pays, is still the one to take first,
+    because it is cheap and not because the gain is large: expect 0.009 to 0.018 nats an event. It cannot support a "beats" claim: no rule tried passed its marks.
+    The other three can wait unless the per-parent filter is taken up again, but a yes has to say that this description may go ahead while S2(a) is undecided.
+    [FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 1 is a five-minute page on what is left, a measurement on 1990 to 1998, and what to decide.
 14. **How an experiment on real data is judged while every interval is suspended** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md)
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
