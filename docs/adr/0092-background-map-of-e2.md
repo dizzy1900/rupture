@@ -194,7 +194,7 @@ A protocol for a first fit of real rows has to settle three things that this wor
 - **Scores inside training are fits.** The map there holds later events, so E2's in-sample gain over E1 is no forecast skill.
 - The integral at `σ` = 1 km is verified only as far as the check's cubature reaches, 2e-7.
 - The reviewer found the exact method's compensator derivatives wrong by up to 3e-4 where `c` is about 100 times `τ`. They are repaired and tested there.
-- `omori_normaliser` still loses digits for `ω` near 0 (ADR-0091, Limits), and both methods share it.
+- `omori_normaliser` still loses digits for `ω` near 0 (ADR-0091, Limits), and both methods share it. *Repaired 2026-12-31 by [ADR-0098](0098-omori-integral-at-small-omega.md).*
 
 ## Alternatives considered
 
