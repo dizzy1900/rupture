@@ -155,6 +155,69 @@ class MagnitudeLaw(RuptureModel):
         """False only when the law gives ``magnitude`` zero probability (above a hard bound)."""
         return self.m_max is None or magnitude <= self.m_max
 
+    # ------------------------------------------------------------------ the taper, for ETAS code
+    # In the excess ``x = m - m_lower``. Logarithms throughout: the survival function itself
+    # underflows about 1.9 units above the largest corner.
+    def require_taper_above(self, m_lower: float) -> None:
+        """Refuse anything but a taper whose every corner lies above ``m_lower``, within reach."""
+        if self.kind != "tapered":
+            msg = f"law {self.label!r} is {self.kind}, not a taper"
+            raise ValueError(msg)
+        low = [c.corner for c in self.components if not 0.0 < c.corner - m_lower <= 100.0]
+        if low:
+            msg = (
+                f"corner(s) {low} of law {self.label!r} must be above {m_lower:g} and at most 100 "
+                "units above it; for no taper at all use the unbounded law"
+            )
+            raise ValueError(msg)
+
+    def exponent(self, excess: npt.ArrayLike, *, beta: float, m_lower: float) -> FloatArray:
+        """``-ln P(M >= m_lower + excess)`` of a taper; it grows without bound."""
+        x = np.asarray(excess, dtype=np.float64)
+        eps = 10.0 ** (
+            MOMENT_EXPONENT * (m_lower - np.asarray([c.corner for c in self.components]))
+        )
+        # expm1, not a difference of powers: near x = 0 the two terms agree to many digits
+        growth = np.expm1(MOMENT_EXPONENT * math.log(10.0) * x)
+        logs = np.log([c.weight for c in self.components]) - growth[..., None] * eps
+        largest = logs.max(axis=-1)
+        rest = np.log(np.exp(logs - largest[..., None]).sum(axis=-1))
+        return np.asarray(beta * x - largest - rest, dtype=np.float64)
+
+    def hazard(self, excess: npt.ArrayLike, *, beta: float, m_lower: float) -> FloatArray:
+        """The derivative of :meth:`exponent`: density over survival function."""
+        x = np.asarray(excess, dtype=np.float64)
+        return np.asarray(
+            beta + self._taper_hazard(x.ravel(), m_lower).reshape(x.shape), dtype=np.float64
+        )
+
+    def excess_at(self, exponent: npt.ArrayLike, *, beta: float, m_lower: float) -> FloatArray:
+        """The inverse of :meth:`exponent`, by bisection to the last digit or so."""
+        target = np.asarray(exponent, dtype=np.float64)
+        # The taper only adds to beta * x. The second bound is far beyond any use and keeps the
+        # powers of ten finite where beta is small.
+        furthest = max(c.corner for c in self.components) - m_lower + 100.0
+        low, high = np.zeros_like(target), np.minimum(target / beta, furthest)
+        for _ in range(64):
+            middle = 0.5 * (low + high)
+            above = self.exponent(middle, beta=beta, m_lower=m_lower) > target
+            low, high = np.where(above, low, middle), np.where(above, middle, high)
+        return np.asarray(0.5 * (low + high), dtype=np.float64)
+
+    def taper_key(self) -> tuple[tuple[float, float], ...]:
+        """(corner, weight) pairs in order of corner: the same for one taper however written."""
+        weights: dict[float, float] = {}
+        for c in sorted(self.components, key=lambda c: (c.corner, c.weight)):
+            weights[c.corner] = weights.get(c.corner, 0.0) + c.weight
+        return tuple(weights.items())
+
+    def describe(self) -> str:
+        """The law in a few words, for a record or a note."""
+        if self.kind == "tapered":
+            parts = ", ".join(f"{c.corner:g} ({c.weight:.4f})" for c in self.components)
+            return f"{self.label}: tapered, corner (weight) {parts}"
+        return f"{self.label}: {self.kind}" + ("" if self.m_max is None else f" at {self.m_max:g}")
+
     # ------------------------------------------------------------------ what it does to ETAS
     def productivity_factor(self, alpha: float, *, beta: float, m_lower: float) -> float:
         """E[exp(alpha (M - m_lower))] under the law; ``inf`` where it diverges.

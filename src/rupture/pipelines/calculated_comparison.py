@@ -178,6 +178,12 @@ def issue(
     if model.m_max != rule.maximum_magnitude:
         msg = f"the model has maximum magnitude {model.m_max}, declared {rule.maximum_magnitude}"
         raise ComparisonRefusedError(msg)
+    if model.magnitude_tail is not None:
+        msg = (
+            "the model has a tapered magnitude law, which no comparison rule can declare yet: its "
+            "ceilings would be judged on the untapered law (ADR-0100)"
+        )
+        raise ComparisonRefusedError(msg)
     try:
         grid = model.forecast(history, issue_time, horizon, calculated=rule.settings())
     except ExpectedRateError as exc:

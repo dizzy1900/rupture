@@ -143,6 +143,7 @@ def calculate(
         m_ref=law.m0 + 0.05,
         delta_m=0.1,
         m_max=None if law.m_upper is None else law.m_upper - 0.05,
+        magnitude_tail=law.magnitude_tail,
         background=parents,
     )
 

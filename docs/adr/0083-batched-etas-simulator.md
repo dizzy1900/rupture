@@ -7,7 +7,8 @@
   [ADR-0073](0073-etas-i-issuance-and-likelihood.md) (per-source weights; its decision 4 is in tension
   with this one, see below)
 - **Leaves open:** the magnitude tail. [ADR-0080](0080-magnitude-tail-declared-corner.md) (proposed)
-  declares a taper and no maximum, and this simulator can draw only a hard maximum (see Consequences)
+  declares a taper and no maximum, and this simulator can draw only a hard maximum (see Consequences;
+  *note, 2026-12-31:* since [ADR-0100](0100-tapered-magnitudes-in-the-programs.md) it can draw the taper if asked)
 
 ## Context
 
@@ -257,6 +258,8 @@ passed. The script now refuses to judge a load without a limit.
   which no magnitude is impossible, and rejects a hard maximum. This simulator draws from a truncated
   exponential only. Until it can draw the tapered law, or ADR-0080 is changed, 8.5 stays a placeholder
   that every count and timing here depends on, and nothing should call this simulator for a forecast.
+  *Note, 2026-12-31:* it can draw the tapered law now, if the caller asks for it ([ADR-0100](0100-tapered-magnitudes-in-the-programs.md), proposed). ADR-0080 is not
+  accepted, so 8.5 stays the placeholder of the numbers in this ADR.
 - **ADR-0073 decision 4 stands in the way of ETAS-I.** It refuses `m_max` where a source has a weight above
   1, and this simulator refuses these fits without it unless the caller acknowledges the infinite variance.
   The simulator itself accepts weights together with a maximum. Which rule gives way is a decision for the
@@ -268,7 +271,7 @@ passed. The script now refuses to judge a load without a limit.
 
 ## Not built
 
-The tapered magnitude law of ADR-0080; a caller in `MizrahiETAS` or on the command line; a `make` gate;
+The tapered magnitude law of ADR-0080 (built since: [ADR-0100](0100-tapered-magnitudes-in-the-programs.md)); a caller in `MizrahiETAS` or on the command line; a `make` gate;
 weights that vary between catalogues; time-varying completeness in the output; more than one process.
 
 ## Alternatives considered
