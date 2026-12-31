@@ -21,7 +21,7 @@ from rupture.pipelines import predictability_budget_check as check
 from rupture.pipelines import predictability_budget_judge as judge
 from rupture.pipelines.predictability_budget_check import DO, LAWS, Unit, path_of, setup_for, units
 from rupture.scoring.predictability_budget import BranchingError
-from rupture.scoring.recorded_event.models import from_unconstrained
+from rupture.scoring.recorded_event.gradient import from_unconstrained
 
 FIRST_CODE = "170c3fdfaf49d584c1ff28e3679dc2ee5ff53b68f22c0fb6a42de91ec88af3e6"
 CEILING_SECONDS = 5000.0

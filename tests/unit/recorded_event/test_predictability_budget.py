@@ -10,6 +10,7 @@ import pytest
 from rupture.domain.recorded_events import BinnedMagnitudeLaw, LevelSteps
 from rupture.pipelines import predictability_budget_check as check
 from rupture.pipelines import predictability_budget_judge as judge
+from rupture.pipelines import predictability_budget_repair as repair
 from rupture.pipelines.predictability_budget_check import with_branching
 from rupture.scoring.predictability_budget import (
     BranchingError,
@@ -211,3 +212,10 @@ def test_a_summary_counts_what_is_missing() -> None:
 def test_a_ratio_and_its_error() -> None:
     top, bottom = np.array([2.0, 4.0, 6.0]), np.array([1.0, 2.0, 3.0])
     assert judge.ratio_with_error(top, bottom) == pytest.approx((2.0, 0.0))
+
+
+def test_the_repair_draws_only_catalogues_the_first_run_never_drew() -> None:
+    first, second = set(check.units()), repair.fresh_units()
+    assert not first & {u for u in second if u[0] != "route2"}
+    assert all(u[3] >= repair.FRESH for u in second if u[0] in {"A1", "A2", "truth"})
+    assert {("fit", *u[1:]) for u in second if u[0] == "again"} == set(repair.refits())
