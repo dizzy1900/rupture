@@ -149,7 +149,7 @@ identical files.
 
 - Unbounded ETAS and ETAS-I give the same fit and the same forecast as the code at `66da50e`, field by field, on a synthetic catalogue and on the
   committed California fixture. Simulated and calculated forecasts are both compared. The fits on the fixture stop after three iterations, to save time in CI.
-- Where nothing is missed both weights are exactly 1. The first CI run found that they were not on one processor, where two library functions
+- At `D = 0`, where nothing is missed, both weights are exactly 1. The first CI run found that they were not on one processor, where two library functions
   round differently, so a maximum moved the last digits of every parameter of plain ETAS. It is fixed. On the machine that made the evidence
   the weight was already exactly 1 in 200,000 random cases, so the evidence was not run again.
 - Changing, adding or removing events at or after the cutoff changes no bit of a bounded fit or forecast.
