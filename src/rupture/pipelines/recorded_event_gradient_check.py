@@ -343,9 +343,11 @@ def fit(
     *,
     window: tuple[float, float] | None = None,
     limits: Sequence[tuple[float, float]] = BOX,
+    path: list[FloatArray] | None = None,
 ) -> dict[str, Any]:
     """One L-BFGS run from ``x0`` over the entries ``free``; the others stay at ``x0``. It is fitted
-    on ``window``, by default the catalogue's own, inside the box ``limits``."""
+    on ``window``, by default the catalogue's own, inside the box ``limits``. Every ``x`` evaluated
+    is appended to ``path``."""
     rec, s = cat.as_recorded(), cat.setup
     if not rec.synthetic:
         msg = "only SYNTHETIC catalogues are fitted here"
@@ -360,6 +362,8 @@ def fit(
         evaluations += 1
         x = x0.copy()
         x[index] = moved
+        if path is not None:
+            path.append(x)
         value, slope = negative_score_per_target(x, *given)
         return value, slope[index]
 
