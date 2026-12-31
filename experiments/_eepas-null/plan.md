@@ -93,6 +93,17 @@ Seeds: `SeedSequence([20270401, law, geography, world])`, laws P A B C D E1 E2 =
 
 **A draft of a real test** is written only if F does not close the idea or W says 19 could settle it, and only if R passes. If R fails, W is reported and called unreliable.
 
+## 6a. Amendments, before any calibration, check or judged run
+
+Made after the author of the slow reference read the plan. By then the lead had tried the code on two throwaway worlds (laws P and C, geography 50 km and 1.0, a seed not used here) and had seen that EEPAS beat PPE in both.
+1. **EEPAS-true worlds.** With the published `a` and bEEP they would hold 7 to 10 large events a year, because this input has a ratio of counts of 42.9 (b = 1.088), not that of b = 0.93, and because each past event adds 1.9/t and not 1/t to the map.
+   That would flatter the power. So the truth there uses bEEP = the input's own ratio, and `a` = 0.2302, which makes each past event add 1/t. Shape parameters stay as published. K3 is for laws P, A, B, C and D.
+2. **K5** compares with the five true shape numbers, everything else as fitted.
+3. **Weights**: "such a parent" is any earlier event at least δ larger, at any distance. `λ0` keeps the lag, the sum over parents has none.
+4. **Fit limits**: PPE: ln a in (-14, 5), ln d in (0, 7), ln s in (-45, -14). Map: ln A in [-12, 3], D in [3, 400] km, ln S in [-60, -14]. LETAS: ln κ in [-12, 3], α in [0, 3], p - 1 in [0.005, 2], z0 in [2, 200] km; gradient method from two starts.
+5. Taking `h`'s integral as 1 is wrong by up to 4 % at the corner of the allowed ranges for M 9, slightly against EEPAS; 1 to machine precision at the published values.
+6. The numbers of worlds are written to `settings.json`, with the calibration, before the judged run.
+
 ## 7. What this cannot say
 
 It cannot show that EEPAS is wrong, only what its published comparison could not exclude. The strain-rate models are not simulated, so 0.37 to 0.43 is discussed and not tested. One target count, one threshold, no location or magnitude error, no missing events, no depth.
