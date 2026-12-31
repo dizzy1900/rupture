@@ -117,7 +117,7 @@ The synthetic check itself took 4.1 of its 8 processor hours.
 
 ## The engine changed after these runs
 
-[ADR-0098](0098-omori-integral-at-small-omega.md) then repaired the Omori integral for `ω` between 0 and 1e-4. Start `g` has `ω` = 0, so its path could change. The 58 catalogues are bound to the engine that made them and
+[ADR-0098](0098-omori-integral-at-small-omega.md) then repaired the Omori integral for `ω` between 0 and 1e-4. Start `g` has `ω` = 0, which is now computed as 2e-16 and no longer set to 0, so its path could change. The 58 catalogues are bound to the engine that made them and
 were judged on it. The new engine still refuses them. Two marks, committed before looking, ask whether the change matters ([evidence](../evidence/first_fit_engine_change.json)):
 
 | Mark | Result |

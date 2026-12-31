@@ -79,7 +79,7 @@ that the published figures and the registrations used.
 | 49 | A repair for `ω` just above 0, in the recorded-event engine and in the calculated counts (ADR-0098) | Both were off by up to about 20 % near 1e-16. No committed fit is in that range. One declared accuracy mark failed elsewhere, at `ω` = -0.89 |
 | 52 | The protocol for the first fit of E0, E1 and E2 to real rows, and a runner that refuses to start without the owner's committed yes (ADR-0097) | SYNTHETIC catalogues only; **no real fit has been made**. The declared starts passed their marks, but on clustered catalogues with rounded places two starts of E2 agreed up to 39 nats too low, so E2 runs five. The score has no upper limit as the kernel's `d` goes to 0, in all three models, so `d` needs a floor as well as E2's `σ`. One of the marks on the floors, B3, failed |
 
-Every ADR in rows 37 to 52 is proposed, except ADR-0096, which is accepted. The next free ADR number is 0099.
+Every ADR in rows 37 to 52 is proposed, except ADR-0096, which is accepted. Open branches already use numbers above 0098: look at the open pull requests before taking one.
 
 ## What to do next
 

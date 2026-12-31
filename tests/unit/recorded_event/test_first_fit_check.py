@@ -39,7 +39,7 @@ def test_starts_lie_inside_the_box_and_say_what_they_say() -> None:
             assert all(a < v < b for v, (a, b) in zip(x, fit.FIT_BOX, strict=False))
     p = model_at(recorded_event_etas_i(TRUE_PARAMETERS), _start("g", "E1")).parameters
     assert p.tau == pytest.approx(365.0)
-    assert p.omega == 0.0
+    assert p.omega == pytest.approx(0.0, abs=1e-12)  # 2e-16 since ADR-0098, which made that safe
     assert p.mu == pytest.approx(0.5 * 1000 / (1200.0 * 2e5))
     kappa0 = math.exp(_start("g", "E1")[1])
     assert kappa0 * fit.mean_productivity(1.1, LAW) == pytest.approx(0.5)
