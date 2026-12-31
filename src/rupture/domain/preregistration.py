@@ -135,6 +135,107 @@ class RateRun(RuptureModel):
     )
 
 
+Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+class RecipeArm(RuptureModel):
+    """One baseline fit of a recipe comparison, named so that no other fit can stand in for it."""
+
+    name: str = Field(min_length=1, pattern=r"^[A-Za-z0-9.+-]+$")
+    recipe: Literal["published-recipe", "era-aligned-v1", "era-aligned-v2"]
+    model_id: str = Field(min_length=1)
+    mc_shift: float = Field(ge=0.0, le=1.0, description="Added to the rule's Mc by this arm.")
+    mc: float = Field(ge=-2.0, le=10.0)
+    era_start: UTCDatetime | None = Field(description="T0; null when every year is a target.")
+    recipe_hash: Sha256 = Field(description="Hash of the decided recipe, without its tail.")
+    parameter_snapshot_hash: Sha256 = Field(
+        description="The committed fit. A version 2 arm names the version 1 fit it must equal."
+    )
+
+
+class RecipePart(RuptureModel):
+    """One fit cutoff and the back-to-back windows issued from it, without a refit."""
+
+    name: str = Field(min_length=1, pattern=r"^[A-Za-z0-9-]+$")
+    fit_cutoff: UTCDatetime
+    first_issue: UTCDatetime
+    n_windows: int = Field(ge=1)
+    refit: Literal["none"]
+    arms: tuple[RecipeArm, ...] = Field(min_length=2)
+    pairs: tuple[tuple[str, str], ...] = Field(
+        min_length=1, description="Arm names: the first one's score minus the second one's."
+    )
+
+    @model_validator(mode="after")
+    def _names_agree(self) -> Self:
+        names = [a.name for a in self.arms]
+        if len(set(names)) != len(names) or len(set(self.pairs)) != len(self.pairs):
+            msg = f"part {self.name}: an arm or a pair is listed twice"
+            raise ValueError(msg)
+        if any(a == b or a not in names or b not in names for a, b in self.pairs):
+            msg = f"part {self.name}: a pair must name two different arms of the part"
+            raise ValueError(msg)
+        if self.first_issue < self.fit_cutoff:
+            msg = f"part {self.name}: a window is issued before the fit cutoff"
+            raise ValueError(msg)
+        return self
+
+
+class MagnitudeTail(RuptureModel):
+    """One upper end of the magnitude law, with the ceilings its laws must stay below."""
+
+    maximum_magnitude: float | Literal["unbounded"] = Field(
+        description="Largest magnitude in the law, as a bin centre, or the word 'unbounded'."
+    )
+    max_branching_ratio: float = Field(gt=0.0, allow_inf_nan=False)
+    max_horizon_branching_ratio: float = Field(gt=0.0, allow_inf_nan=False)
+
+
+class NumericalSettings(RuptureModel):
+    """What the calculation and the fit were run at. All stated, so a changed default is seen."""
+
+    count_rtol: float = Field(gt=0.0, lt=1.0)
+    nodes_per_efold: int
+    log_variance_step: float
+    talbot_nodes: int
+    variance_max_km2: float
+    strips_per_cell: int
+    parent_boxes_per_cell: int
+    map_jitter_deg: float = Field(gt=0.0, description="Smoothing of the background map.")
+    em_tolerance: float = Field(gt=0.0)
+    em_max_iterations: int = Field(ge=1)
+
+
+class RecipeRun(RuptureModel):
+    """Baseline recipes compared on calculated counts, in fields a program can compare (ADR-0094).
+
+    No field has a default. The runner refuses to start unless each one is what it runs.
+    """
+
+    catalog_event_hash: Sha256 = Field(description="Covers event ids and times.")
+    catalog_content_hash: Sha256 = Field(description="Covers places, magnitudes and types too.")
+    parts: tuple[RecipePart, ...] = Field(min_length=1)
+    tails: tuple[MagnitudeTail, ...] = Field(min_length=1, description="The first is primary.")
+    count_method: Literal["calculated"]
+    background_parents: Literal["uniform", "smoothed"] = Field(
+        description="Where the parents of background descendants are placed (ADR-0087, proposed)."
+    )
+    numerics: NumericalSettings
+    max_processor_hours: float = Field(gt=0.0, allow_inf_nan=False)
+    judging_rule: str = Field(
+        min_length=1, description="Copied into the result and never applied by the code."
+    )
+
+    @model_validator(mode="after")
+    def _nothing_twice(self) -> Self:
+        parts = [p.name for p in self.parts]
+        tails = [t.maximum_magnitude for t in self.tails]
+        if len(set(parts)) != len(parts) or len(set(tails)) != len(tails):
+            msg = "a part or a magnitude tail is listed twice"
+            raise ValueError(msg)
+        return self
+
+
 class Preregistration(RuptureModel):
     """Committed experiment declaration (ADR-0056 decision 1). Frozen; extra fields forbidden."""
 
@@ -173,6 +274,13 @@ class Preregistration(RuptureModel):
         description=(
             "The paired run of a rate_forecast in comparable fields. Absent if frozen before "
             "2026-12-30; a comparison with calculated counts is refused without it."
+        ),
+    )
+    recipe_run: RecipeRun | None = Field(
+        default=None,
+        description=(
+            "A comparison of baseline recipes in comparable fields (ADR-0094). `rupture evaluate "
+            "recipes` refuses a registration without it."
         ),
     )
     scoring_rule: str = Field(min_length=1)
@@ -225,6 +333,11 @@ class Preregistration(RuptureModel):
             raise ValueError(msg)
         if self.rate_run is not None and self.arm is not HypothesisArm.RATE_FORECAST:
             msg = "rate_run is only meaningful when arm is rate_forecast"
+            raise ValueError(msg)
+        if self.recipe_run is not None and (
+            self.arm is not HypothesisArm.RATE_FORECAST or self.rate_run is not None
+        ):
+            msg = "recipe_run needs arm rate_forecast, and no rate_run beside it"
             raise ValueError(msg)
         if OPEN_FIELD in self.model_dump_json():
             msg = f"a field still holds an open choice, marked {OPEN_FIELD!r}"

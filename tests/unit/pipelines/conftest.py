@@ -75,3 +75,18 @@ def catalog(tmp_path_factory: pytest.TempPathFactory) -> Catalog:
 def rows(catalog: Catalog) -> red.RecordedRows:
     """The same rows as arrays. They carry the dataset's name so that the calendar guard acts."""
     return red.to_rows(catalog, red.benchmark_region("ComCat_25"), "ComCat_25", ORIGIN)
+
+
+@pytest.fixture(scope="session")
+def recipe_repository(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A committed repository of the SYNTHETIC recipe comparison, without its registration."""
+    from tests.unit.pipelines import synthetic_recipes  # noqa: PLC0415
+    from tests.unit.preregistration.test_gate import _commit, _init_repo, _run_git  # noqa: PLC0415
+
+    root = tmp_path_factory.mktemp("recipes") / "repo"
+    root.mkdir()
+    synthetic_recipes.write_repository(root, synthetic_recipes.catalog())
+    _init_repo(root)
+    _run_git(root, "add", ".")
+    _commit(root, "synthetic region and fits")
+    return root

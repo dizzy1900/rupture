@@ -7,7 +7,7 @@ bytes, which is what lets a test assert that nothing at or after the cutoff can 
 
 from __future__ import annotations
 
-from typing import Literal, Self
+from typing import Literal, NoReturn, Self
 
 from pydantic import Field, model_validator
 
@@ -80,7 +80,6 @@ class DecidedInputs(RuptureModel):
 
     region_id: str
     design_cutoff: UTCDatetime
-    switches: RecipeSwitches
     constants: RuleConstants = RuleConstants()
 
     mc: float = Field(description="Completeness magnitude, as a bin centre.")
@@ -126,20 +125,27 @@ class DecidedInputs(RuptureModel):
         if self.era_start is not None and self.era_start >= self.design_cutoff:
             msg = "the era start must precede the design cutoff"
             raise ValueError(msg)
-        aligned = abs(self.cut_edge - self.law_edge) < 1e-9
-        if aligned != self.switches.aligned:
+        return self
+
+    def _refuse_edges_unless(self, aligned: bool) -> None:
+        if (abs(self.cut_edge - self.law_edge) < 1e-9) != aligned:
             msg = (
                 f"cut edge {self.cut_edge} and law edge {self.law_edge} contradict "
-                f"aligned={self.switches.aligned}"
+                f"aligned={aligned}"
             )
             raise ValueError(msg)
-        return self
 
 
 class BaselineRecipe(DecidedInputs):
     """Version 1 (ADR-0084)."""
 
     name: Literal["era-aligned-v1"] = "era-aligned-v1"
+    switches: RecipeSwitches
+
+    @model_validator(mode="after")
+    def _edges_follow_the_switch(self) -> Self:
+        self._refuse_edges_unless(self.switches.aligned)
+        return self
 
 
 class BaselineRecipeV2(DecidedInputs):
@@ -147,6 +153,10 @@ class BaselineRecipeV2(DecidedInputs):
 
     A type and a name of its own, so neither version's recipe can be read as the other's. The two
     alarms repair nothing and change no number: they name what the rule is known to miss.
+
+    It has no switches: version 2 is the full repair or nothing. Version 1's classes choose their
+    behaviour by ``switches``, so handing them this recipe raises instead of issuing version 1's
+    map under version 1's id (ADR-0094).
     """
 
     name: Literal["era-aligned-v2"] = "era-aligned-v2"
@@ -163,9 +173,12 @@ class BaselineRecipeV2(DecidedInputs):
         "recipe's."
     )
 
+    @property
+    def switches(self) -> NoReturn:
+        msg = "a version 2 recipe has no switches and no version 1 model: use EraAlignedV2ETAS"
+        raise TypeError(msg)
+
     @model_validator(mode="after")
     def _is_the_full_repair(self) -> Self:
-        if self.switches.label != "EVA":
-            msg = f"version 2 has no switches; got {self.switches.label}"
-            raise ValueError(msg)
+        self._refuse_edges_unless(aligned=True)
         return self

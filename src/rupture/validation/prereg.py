@@ -8,7 +8,8 @@ records the file's sha256, requires a unique add-commit C_P, refuses in-place am
 
 A committed ``experiments/<id>/result.json`` must name the registration it was scored under, by
 commit and by sha256. A result with no registration beside it, or with another file's, fails, and
-so does one whose run differs from the ``alarm_run`` or ``rate_run`` its registration declares. The
+so does one whose run differs from the ``alarm_run``, ``rate_run`` or ``recipe_run`` its
+registration declares. The
 vintage replays write to ``reports/replay/<id>.json`` instead, and those are held to the same rule.
 
 A shallow clone **errors**, it does not skip. CI checks out with ``fetch-depth: 0`` (a
@@ -139,4 +140,21 @@ def _result_problem(path: Path, check: RegistrationCheck | None) -> str | None:
     declared = None if check.record is None else check.record.alarm_run
     if declared is not None and payload.get("alarm_run") != json.loads(declared.model_dump_json()):
         return "was not scored with the registered alarm_run"
-    return _rate_run_problem(payload, check)
+    return _recipe_run_problem(payload, check) or _rate_run_problem(payload, check)
+
+
+def _recipe_run_problem(payload: dict[str, Any], check: RegistrationCheck) -> str | None:
+    """A result scored under a registered ``recipe_run`` must carry that very block (ADR-0094)."""
+    declared = None if check.record is None else check.record.recipe_run
+    if declared is None:
+        return None
+    if payload.get("recipe_run") != declared.model_dump(mode="json"):
+        return "was not scored with the registered recipe_run"
+    counts = payload.get("counts", {})
+    for name, value in (
+        ("method", declared.count_method),
+        ("background_parents", declared.background_parents),
+    ):
+        if counts.get(name) != value:
+            return f"made its counts with {name} {counts.get(name)!r}, registered {value!r}"
+    return None
