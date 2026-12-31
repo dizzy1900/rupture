@@ -676,7 +676,7 @@ def _wrong_table(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     for k, shift in enumerate((0.0, *WRONG_BY)):
         fitted = [r["rows"] for r in rows if "refused" not in r["rows"][k]]
-        # averages are over catalogues whose ETAS-I fit is usable at this maximum and at the true one
+        # averages need a usable ETAS-I fit at this maximum and at the true one
         kept_rows = [r for r in fitted if _usable(r[k]["etas_i"]) and _usable(r[0]["etas_i"])]
         held = [r[k] for r in kept_rows]
         line: dict[str, Any] = {
