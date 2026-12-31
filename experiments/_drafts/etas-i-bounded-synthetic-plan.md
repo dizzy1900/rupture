@@ -75,5 +75,6 @@ and R3 can fail with the weights right.
 ## Outcome (added after the runs; no mark was changed)
 
 **Failed:** W1, on its standard error in 7 of 30 cases, none of them off; and C2 in `above`, 1.82 against 1.8. **Unresolved:** R1 in both beds, and
-C1 in `above`. R5 in `above` passes on 3 catalogues only. Everything else passed. Follow-ups with more draws and more continuations are reported apart.
+C1 in `above`. R5 in `above` passes on 3 catalogues only. Everything else passed. Follow-ups with more draws and more continuations
+hold, and are reported apart.
 Numbers are in [ADR-0093](../../docs/adr/0093-etas-i-declared-maximum.md) § Evidence.

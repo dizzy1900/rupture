@@ -107,7 +107,15 @@ L1 and L2 were declared for bed `below` only.
 
 **Follow-ups, added after those failures.** They do not replace the verdicts above.
 
-@@FOLLOWUP@@
+| Follow-up | Rule | `below` | `above` |
+|---|---|---|---|
+| W1 with 16 million draws a case, fresh stream | as W1 | both beds | 30 of 30 cases hold, largest abs(z) 2.80, largest standard error 0.0029 |
+| C1 and C2 with 24,000 continuations, fresh seeds | as C1 and C2 | z = −0.54, mean t² 0.92 | z = −0.05, mean t² 1.79: holds, barely, with one cell 4.7 standard errors low |
+| The same against 1,000,000 continuations of the batched simulator (ADR-0083), which is separate code | committed before it ran: total within 3 standard errors, mean t² at most 1.3, no cell beyond 4.5 | z = 1.71, mean t² 1.20, largest 3.2 | z = 1.03, mean t² 0.73, largest 2.4 |
+
+So the C2 failure is noise of the small sample, not an error of the calculation. Nearly empty cells depend on rare large clusters: a small sample
+usually misses them and then also understates its own error. The gap of a third in the worst cell would have been some 30 standard errors in the
+last row. There a cell is resolved to 2.6 % or better, so a smaller error would not show.
 
 **A wrong maximum** (no mark; 6 catalogues a bed, fitted and issued with it; geometric means over the usable fits). Expected events in the 30 days after the last day:
 

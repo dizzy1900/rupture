@@ -99,6 +99,12 @@ def test_every_verdict_follows_from_its_numbers_and_the_declared_mark(
             "standard_error"
         ]
         assert issued["C3"] == _pass(abs(control) > 3.0)
+        million = evidence["issue_batched"][bed]
+        z = (million["simulated"] - million["calculated"]) / million["standard_error"]
+        assert z == pytest.approx(million["z"])
+        assert million["calculated"] == issued["calculated"]
+        close = million["mean_squared_t"] <= 1.3 and million["largest_t"] <= 4.5
+        assert million["verdict"] == _pass(abs(z) <= 3.0 and close)
     limits = evidence["limits"]
     assert limits["L1"] == _pass(limits["largest_parameter_gap"]["25"] <= 1e-3)
     away = [limits["relative_total_gap"][k] for k in ("7", "8", "10", "12", "16", "25", "40")]
