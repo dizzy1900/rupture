@@ -31,8 +31,9 @@ from __future__ import annotations
 
 import heapq
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Literal
+from typing import Any, Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -61,6 +62,8 @@ IntArray = npt.NDArray[np.int64]
 BoolArray = npt.NDArray[np.bool_]
 
 Thinning = Literal["hard", "soft", "none"]
+Placement = Callable[[np.random.Generator, int], tuple[FloatArray, FloatArray]]
+"""Longitudes and latitudes of that many background events, drawn independently."""
 
 SYNTHETIC_CURVE = StaiCoefficients(
     offset=2.0,
@@ -204,6 +207,36 @@ def _uniform_in_region(
         ok = geometry.contains(x, y)
         lon, lat = np.concatenate((lon, x[ok])), np.concatenate((lat, y[ok]))
     return lon[:n], lat[:n]
+
+
+def smoothed_places(  # noqa: PLR0917 - the generator and region, then the map
+    rng: np.random.Generator,
+    geometry: RegionGeometry,
+    n: int,
+    lon: FloatArray,
+    lat: FloatArray,
+    weight: FloatArray,
+    *,
+    sigma: float,
+    share: float,
+) -> tuple[FloatArray, FloatArray]:
+    """Points from ``(1 - share) / |A| + share * K``, with ``K`` the Gaussian map of ADR-0092.
+
+    A centre is drawn by weight, then a displacement, and both are drawn again when the point falls
+    outside. That is ``K``'s normalisation: over the region as a whole, not kernel by kernel."""
+    smooth = int(rng.binomial(n, share))
+    x, y = _uniform_in_region(rng, geometry, n - smooth)
+    chance, radius = weight / weight.sum(), geometry.earth_radius_km
+    while x.size < n:
+        m = max(64, 2 * (n - x.size))
+        j = rng.choice(lon.size, size=m, p=chance)
+        distance = sigma * np.sqrt(-2.0 * np.log1p(-rng.random(m)))
+        px, py = _displace(lon[j], lat[j], distance, rng.random(m) * 2.0 * math.pi, radius)
+        keep = geometry.contains(px, py)
+        if radius is not None:  # the ring's true circumference, as for the aftershocks below
+            keep &= rng.random(m) < np.sinc(np.minimum(distance / radius / math.pi, 1.0))
+        x, y = np.concatenate((x, px[keep])), np.concatenate((y, py[keep]))
+    return x[:n], y[:n]
 
 
 def _displace(
@@ -351,7 +384,12 @@ def simulate(rng: np.random.Generator, setup: SyntheticSetup) -> SyntheticCatalo
 
 
 def simulate_recorded_event_etas_i(
-    rng: np.random.Generator, setup: SyntheticSetup, *, weight_exponent: float = 1.0
+    rng: np.random.Generator,
+    setup: SyntheticSetup,
+    *,
+    weight_exponent: float = 1.0,
+    place: Placement | None = None,
+    history: SyntheticCatalogue | None = None,
 ) -> SyntheticCatalogue:
     """One SYNTHETIC catalogue drawn from E1's own intensity, for which E1 is exactly right.
 
@@ -359,6 +397,10 @@ def simulate_recorded_event_etas_i(
     left. Here a recorded event at level ``l`` has ``w_l**eta * kappa_k`` aftershocks of any
     magnitude in the mean, and one that falls below the level at its instant leaves no trace: it
     is no row and has no aftershocks. That is ``q_l(t) * Lambda_E1(t, x)`` with the law's marks.
+
+    ``place`` puts the background elsewhere than evenly, which makes it E2's intensity where the
+    background is E2's. ``history`` is a catalogue of the same process that this one continues from
+    its end: its rows come first, and their aftershocks go on.
     """
     if setup.thinning != "hard":
         msg = "E1's own process has the hard detection law"
@@ -367,13 +409,30 @@ def simulate_recorded_event_etas_i(
     grid, cdf = _delays(setup)
     pmf, floor = law.probabilities(), law.m_ref - RAW_CURVE_FLOOR_BELOW_REFERENCE
     weight = np.power(law.source_weight(p.alpha), weight_exponent)
-    n = int(rng.poisson(p.mu * geometry.area_km2() * setup.end_days))
-    waiting = list(
-        zip(rng.random(n) * setup.end_days, *_uniform_in_region(rng, geometry, n), strict=True)
-    )
-    heapq.heapify(waiting)
+    begin = 0.0 if history is None else history.setup.end_days
+    span = setup.end_days - begin
+    n = int(rng.poisson(p.mu * geometry.area_km2() * span))
+    at_days = begin + rng.random(n) * span
+    where = _uniform_in_region(rng, geometry, n) if place is None else place(rng, n)
+    waiting = list(zip(at_days, *where, strict=True))
     rows: list[tuple[float, float, float, int, int, float]] = []
-    days, magnitudes = np.empty(0), np.empty(0)
+    days: FloatArray = np.empty(0)
+    magnitudes: FloatArray = np.empty(0)
+
+    def aftershocks(t: float, x: float, y: float, k: int, level: int) -> list[tuple[Any, ...]]:
+        many = int(rng.poisson(weight[level] * float(kappa(p, k, law.delta_m))))
+        at = [np.full(many, v) for v in (t, x, y)]
+        drawn = _children(rng, setup, at[0], at[1], at[2], np.full(many, k), grid, cdf)
+        return list(zip(*drawn, strict=True))
+
+    if history is not None:
+        old = (history.days, history.lon, history.lat, history.bin_index, history.level)
+        rows = list(zip(*(c.tolist() for c in (*old, history.raw_curve)), strict=True))
+        days = history.days
+        magnitudes = np.asarray(law.m_ref + law.delta_m * history.bin_index, dtype=np.float64)
+        for row in rows:
+            waiting += [child for child in aftershocks(*row[:5]) if child[0] >= begin]
+    heapq.heapify(waiting)
     while waiting:
         t, x, y = heapq.heappop(waiting)
         earlier = days < t
@@ -390,12 +449,7 @@ def simulate_recorded_event_etas_i(
         rows.append((t, x, y, k, level, raw))
         days = np.append(days, t)
         magnitudes = np.append(magnitudes, law.m_ref + law.delta_m * k)
-        children = int(rng.poisson(weight[level] * float(kappa(p, k, law.delta_m))))
-        at = [np.full(children, v) for v in (t, x, y)]
-        for child in zip(
-            *_children(rng, setup, at[0], at[1], at[2], np.full(children, k), grid, cdf),
-            strict=True,
-        ):
+        for child in aftershocks(t, x, y, k, level):
             heapq.heappush(waiting, child)
     columns = list(zip(*rows, strict=True)) or [()] * 6
     return SyntheticCatalogue(
@@ -413,9 +467,11 @@ def simulate_recorded_event_etas_i(
 __all__ = [
     "SYNTHETIC_CURVE",
     "TRUE_PARAMETERS",
+    "Placement",
     "SyntheticCatalogue",
     "SyntheticSetup",
     "default_setup",
     "simulate",
     "simulate_recorded_event_etas_i",
+    "smoothed_places",
 ]

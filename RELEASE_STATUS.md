@@ -980,7 +980,12 @@ a likelihood, and nothing in the forecasting pipeline calls it.
   with them costs 1.41 to 1.44 times one without for E1 on SCEDC_20 before 1998, and 1.70 for E0. On SYNTHETIC catalogues they match
   finite differences to 1e-8, 72 of 72 fits converged, each to its catalogue's best score, and over 12 catalogues an arm no parameter's mean error passed
   the declared 4 standard errors (3.1 at worst). **No model has been fitted to real
-  rows with them.** E2's background map and the adaptive models have none.
+  rows with them.** The adaptive models have none.
+- **E2's background map exists since 2026-12-30** (ADR-0092, proposed), with derivatives in its two parameters. On SCEDC_20 before 1998 an E2 pass takes 86 to
+  90 s of processor time, and 100 to 127 s with all twelve derivatives. On 12 SYNTHETIC catalogues with a clustered background the fits recover the map
+  as closely as declared, but **the design's recipe, E2 started from E1's optimum, stopped 1 to 13 nats below a better score on 11 of the 12**.
+  A better start leaves biases in the aftershock parameters (the kernel's `d`, an area, 18 % low, which is 9 % in distance; 5 standard errors).
+  Where the background is truly uniform, E2 does not find that out: `w_b` averages 0.21, and it gains nothing held out. No real row has been fitted.
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
 - The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit

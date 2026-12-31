@@ -18,6 +18,9 @@ and differs only in the source set and the weight ``omega_j``:
     exp(alpha * k * delta_m)``, where ``pi_k(t)`` is the probability, under a soft detection law,
     that an event in bin ``k`` at ``t`` is recorded. It keeps the rows E1 discards. With a hard
     law, ``pi_k = 1{k >= l}``, it is E1 exactly.
+``E2`` strengthened recorded-event ETAS-I
+    E1 with its weight raised to a power ``eta`` and, in place of the constant ``mu0``, a background
+    that partly follows a map of training events (:mod:`.background`, ADR-0092).
 
 **Why one weight per instant and not one per magnitude.** ``pi_k(t)`` depends only on rows
 recorded strictly before ``t`` and magnitudes are independent of the past, so for an event at
@@ -35,8 +38,8 @@ events they stand for, so the weighted sum is not unbiased for the spatial densi
 of E1 and E1s alike.
 
 ``weight_exponent`` raises the weight to a power (1 is the model as derived, 0 switches it off);
-``weight_clip`` caps it. Both exist for sensitivity runs and negative controls. Neither is used in
-a model of record.
+``weight_clip`` caps it. Both exist for sensitivity runs and negative controls. E2 is the one model
+of record that uses the first; none uses the second.
 """
 
 from __future__ import annotations
@@ -51,6 +54,7 @@ from scipy.special import ndtr
 
 from rupture.domain.fixed_blocks import in_fixed_blocks
 from rupture.domain.recorded_events import BinnedMagnitudeLaw, CompletenessCurve
+from rupture.scoring.recorded_event.background import SmoothedBackground
 from rupture.scoring.recorded_event.kernels import EtasParameters
 
 FloatArray = npt.NDArray[np.float64]
@@ -90,6 +94,8 @@ class IntensityModel:
     weights: WeightRule = WeightRule.UNIT
     weight_exponent: float = 1.0
     weight_clip: float | None = None
+    background: SmoothedBackground | None = None
+    """None is the uniform background."""
 
     def __post_init__(self) -> None:
         if not self.name:
@@ -120,6 +126,24 @@ def recorded_event_etas_i(parameters: EtasParameters, name: str = "E1") -> Inten
     """E1: in-domain rows as sources, at the capped level weight."""
     return IntensityModel(
         name=name, parameters=parameters, sources=SourceRule.IN_DOMAIN, weights=WeightRule.LEVEL
+    )
+
+
+def strengthened_etas_i(
+    parameters: EtasParameters,
+    background: SmoothedBackground,
+    *,
+    eta: float = 1.0,
+    name: str = "E2",
+) -> IntensityModel:
+    """E2: E1 with a smoothed background and the exponent ``eta`` on the source weight."""
+    return IntensityModel(
+        name=name,
+        parameters=parameters,
+        sources=SourceRule.IN_DOMAIN,
+        weights=WeightRule.LEVEL,
+        weight_exponent=eta,
+        background=background,
     )
 
 
