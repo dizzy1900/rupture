@@ -61,8 +61,14 @@ Below ``MIDPOINT_BELOW`` the midpoint rule's relative error is under ``x**2 / 4 
 difference of two of those loses about ``1 / x`` of its sixteen digits, which is why it is not
 used for short intervals."""
 
+EXTRAPOLATE_BELOW = 1e-4
+"""For ``omega`` between zero and this, :func:`upper_gamma` extrapolates instead of dividing a
+difference by ``omega`` (ADR-0098). No committed fit has an ``omega`` in there."""
+
 _GAUSS3_X = np.array([-math.sqrt(0.6), 0.0, math.sqrt(0.6)])
 _GAUSS3_W = np.array([5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0])
+_UNDERFLOWS_BELOW = 1e-100
+_SMALLEST_NORMAL = float(np.finfo(np.float64).tiny)
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,15 +144,30 @@ def upper_gamma(a: float, x: npt.ArrayLike) -> FloatArray:
     ``gammaincc`` for ``a > 0``, ``exp1`` at ``a = 0``, and one step of the recurrence
     ``Gamma(a, x) = (Gamma(a + 1, x) - x**a * exp(-x)) / a`` below zero. The package's
     ``upper_gamma_ext`` does the same.
+
+    That step divides a rounding error by ``a``, so just below zero the value is extrapolated from
+    ``a = 0`` and four points above it, where nothing cancels. ``Gamma(a, x)`` is entire in ``a``:
+    the error is ``a**5`` times a mean of ``ln(t)**5``, under 3e-12 of the value for ``x > 1e-30``.
     """
     xs = np.asarray(x, dtype=np.float64)
     if a > 0.0:
-        return np.asarray(gammaincc(a, xs) * gamma_function(a), dtype=np.float64)
+        with np.errstate(invalid="ignore"):  # 0 * inf, replaced below
+            share = gammaincc(a, xs)
+            value = np.asarray(share * gamma_function(a), dtype=np.float64)
+        if a < _UNDERFLOWS_BELOW:  # E1 is the same number there, and the product may be lost
+            lost = (share < _SMALLEST_NORMAL) | (a < _SMALLEST_NORMAL)
+            value = np.where(lost, exp1(xs), value)
+        return value
     if a == 0.0:
         return np.asarray(exp1(xs), dtype=np.float64)
     if a <= -1.0:
         msg = f"upper_gamma is implemented for a > -1, got {a}"
         raise ValueError(msg)
+    if a > -EXTRAPOLATE_BELOW:
+        out = 5.0 * upper_gamma(0.0, xs)
+        for k, factor in ((1, -10.0), (2, 10.0), (3, -5.0), (4, 1.0)):
+            out = out + factor * upper_gamma(-k * a, xs)
+        return np.asarray(out, dtype=np.float64)
     above = gammaincc(a + 1.0, xs) * gamma_function(a + 1.0)
     return np.asarray((above - np.power(xs, a) * np.exp(-xs)) / a, dtype=np.float64)
 

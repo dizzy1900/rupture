@@ -76,21 +76,19 @@ that the published figures and the registrations used.
 | 42 | The pre-registration gate refuses metrics that pay a forecast with no skill, such as accuracy and AUC (ADR-0095) | It works by name, so a renamed metric still gets through |
 | 45 | ETAS and ETAS-I with one declared maximum magnitude (ADR-0093) | Two declared SYNTHETIC checks failed and three are unresolved; larger follow-ups support the calculation. A maximum set too high moves ETAS-I more than ETAS |
 | 47 | CI runs the offline tests in three parts beside the gates | The single job had reached its 30-minute limit |
+| 49 | A repair for `ω` just above 0, in the recorded-event engine and in the calculated counts (ADR-0098) | Both were off by up to about 20 % near 1e-16. No committed fit is in that range. One declared accuracy mark failed elsewhere, at `ω` = -0.89 |
 
-Every ADR in rows 37 to 47 is proposed, except ADR-0096, which is accepted.
+Every ADR in rows 37 to 49 is proposed, except ADR-0096, which is accepted.
 
 ## In progress on 2026-12-31
 
-Two branches are on GitHub and have no pull request yet. Both started from `main` before this page was last edited. Look for their pull
-requests before starting either task again, and remove this section when both are merged.
+One branch is on GitHub and had no pull request when this was written. Look for its pull request before starting the task again, and
+remove this section when it is merged.
 
 - `claude/first-fit-protocol` (ADR-0097 is reserved for it): item 1 below. Its plan, marks, start recipes and check are committed; the runs on
   synthetic catalogues, the ADR and perhaps a runner remain.
-- `claude/omori-small-omega` (ADR-0098 is reserved for it): a repair for `ω` just above 0. Until it is merged, two functions divide a rounding
-  error by `ω`: `omori_normaliser` in the recorded-event engine (ADR-0091, Limits) and `_upper_gamma` in the calculated counts, which new
-  forecasts use. Both are off by about 1e-8 at `ω` = 1e-9 and by up to about 20 % near 1e-16. No committed fit comes closer to 0 than 0.0029.
 
-An agent was working on each when this was written. If a branch has had no commit for two days and has no pull request, take it over from its last
+An agent was working on it when this was written. If the branch has had no commit for two days and has no pull request, take it over from its last
 commit. The next free ADR number is 0099.
 
 ## What to do next
@@ -203,7 +201,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**: 0073 and 0075 to 0095. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095 and 0098. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
    stay refused everywhere, since track T7 may want MAE for a duration. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.

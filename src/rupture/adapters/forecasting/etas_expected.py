@@ -57,7 +57,7 @@ import pandas as pd
 import shapely
 from scipy.optimize import brentq
 from scipy.signal import fftconvolve
-from scipy.special import exp1, gammaincc, gammaln, kve, ndtr
+from scipy.special import exp1, gamma, gammaincc, gammaln, kve, ndtr
 from shapely.geometry import Polygon
 
 from rupture.adapters.forecasting.grid import Lattice
@@ -134,11 +134,17 @@ def _upper_gamma(shape: float, x: npt.ArrayLike) -> FloatArray:
 
     A fit with ``omega >= 0`` needs it: ``gammaincc`` stops at positive shapes. One step of
     ``Gamma(a + 1, x) = a Gamma(a, x) + x**a exp(-x)``, and ``E1`` at zero. The subtraction loses
-    about ``log10(1 / |shape|)`` digits near zero shape and ``log10(x)`` for large ``x``.
+    about ``log10(1 / |shape|)`` digits near zero shape and ``log10(x)`` for large ``x``, so above
+    -1e-4 the value is extrapolated from the shapes 0 to ``4 |shape|`` instead (ADR-0098).
     """
     at = np.asarray(x, dtype=np.float64)
-    if shape == 0.0:
+    if shape > -1e-20:  # E1 to the last digit
         return np.asarray(exp1(at), dtype=np.float64)
+    if shape > -1e-4:
+        near: FloatArray = 5.0 * exp1(at)
+        for k, factor in ((1, -10.0), (2, 10.0), (3, -5.0), (4, 1.0)):
+            near = near + factor * gammaincc(-k * shape, at) * gamma(-k * shape)
+        return near
     above = gammaincc(shape + 1.0, at) * math.exp(float(gammaln(shape + 1.0)))
     out: FloatArray = (above - np.power(at, shape) * np.exp(-at)) / shape
     return out
