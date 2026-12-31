@@ -54,8 +54,8 @@ make validate-rupture     # everything, offline: lint, mypy --strict, tests, and
 ```
 
 `make validate-rupture` runs `lint typecheck test` plus `$(VALIDATE_GATES)`. Allow about
-20 minutes, plus the first install: the CI job that runs the same checks except `validate-hazard` took
-11 to 19 minutes in nine runs on 2026-12-27. (`RELEASE_STATUS.md` records 1 min 38 s to 2 min 51 s on
+half an hour, plus the first install: as one CI job the same checks except `validate-hazard` took 11 to 30
+minutes on 2026-12-30, and three runs were cut off at 30. CI has run the tests in three parts since 2026-12-31. (`RELEASE_STATUS.md` records 1 min 38 s to 2 min 51 s on
 an arm64 laptop, when there were ten gates and fewer tests; it has not been re-timed.) On an arm64
 machine `validate-hazard` is **skipped for a printed reason** — the pinned OpenQuake image is
 amd64-only.
@@ -424,7 +424,8 @@ The ancestry check is built (ADR-0056). Put the registration at
 `git merge-base --is-ancestor <pre-registration commit> <commit introducing the test data>`.
 Registration first is **strong**; data already in the tree is labelled **weak (data predates
 registration)**; an in-place edit after the add-commit fails, because amendments are new files.
-The runners for the alarm arm, the vintage replays and the simulation-noise audit refuse an experiment whose registration does
+The runners for the alarm arm, the vintage replays, the simulation-noise audit and the two comparisons on calculated counts
+(`rupture evaluate etas-i` and `rupture evaluate recipes`) refuse an experiment whose registration does
 not pass that check, and the gate fails a result that does not name its registration. The other
 rate-forecast schedules and the challenger runs are not covered.
 
@@ -747,9 +748,9 @@ or that it could not verify:
   schema in `contracts/` and no standing review board — the sign-off described above is a norm this
   document is establishing, not a mechanism the tooling enforces. The alarm scorer is built
   (ADR-0063); no external claim has been scored with it.
-- **Pre-registration is required for the alarm arm, the vintage replays and the simulation-noise audit only.**
+- **Pre-registration is required for the alarm arm, the vintage replays, the simulation-noise audit and the comparisons on calculated counts only.**
   `make validate-prereg` enforces ADR-0056 on every `experiments/<id>/preregistration.yaml`, and
-  `rupture alarm score`, `rupture alarm one-neuron`, `rupture evaluate replay` and
+  `rupture alarm score`, `rupture alarm one-neuron`, `rupture evaluate replay`, `rupture evaluate etas-i`, `rupture evaluate recipes` and
   `rupture evaluate simulation-noise` refuse to run without a passing one. The other rate-forecast schedules, the challenger runs and a direct call to `rupture.scoring` do not.
 - **ETAS-I is not a scored baseline here.** `--model etas-i` fits and issues a form with a declared
   `Mc(t)` (ADR-0073), but its parameters are not validated, it has no log-likelihood, and nothing has

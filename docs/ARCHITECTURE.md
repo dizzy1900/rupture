@@ -1162,7 +1162,7 @@ flowchart TB
   VS["vintage store<br/>daily snapshots + revision diffs<br/>(Part I; not built)"]
   RE["replay harness<br/>as_of clock · FeatureBuilder cache<br/>(partly built: ETAS on ComCat history)"]
   SR["scorer registry<br/>rate · simulated · alarm · hazard fn · state<br/>(partly built: alarm arm only)"]
-  PR["pre-registration runner<br/>git ancestry check<br/>(partly built: alarm arm, vintage replays<br/>and simulation-noise audit)"]
+  PR["pre-registration runner<br/>git ancestry check<br/>(partly built: alarm arm, vintage replays,<br/>simulation-noise audit, calculated comparisons)"]
 
   CLI --> P --> A
   CLI --> L --> A
@@ -1197,7 +1197,7 @@ flowchart TB
 | **Vintage store** | daily snapshots per source with derived revision diffs | **not built** (§ 3.1) |
 | **Replay harness** | the `as_of` clock, the causal feature cache, the replay-delta report | **partly built** (§ 3): a paired replay of plain ETAS on ComCat's stored history, with its delta report (`pipelines/replay.py`, ADR-0072); no feature cache |
 | **Scorer registry** | one scorer per hypothesis arm, with mandatory baselines and power | **partly built** (§ 4): the alarm arm only (`scoring/registry.py`, ADR-0063) |
-| **Pre-registration runner** | the git-ancestry gate on scoring | **partly built** (§ 5): enforced for the alarm arm, the vintage replays and the simulation-noise audit (`preregistration/`, ADR-0056) |
+| **Pre-registration runner** | the git-ancestry gate on scoring | **partly built** (§ 5): enforced for the alarm arm, the vintage replays, the simulation-noise audit and the comparisons on calculated counts (`preregistration/`, ADR-0056) |
 
 ### 7.3 Components: ports and adapters
 
@@ -1207,7 +1207,7 @@ Every row here exists in the tree today.
 |---|---|---|
 | `CatalogSource` | `fetch(region, start, end, *, min_magnitude=None) -> Catalog` over `[start, end)`; fetch or raise, never synthesise | `catalogs/{comcat,isc,isc_gem,gcmt}.py` |
 | (no port) fault and source-model ingestion | active faults and OpenQuake source models with provenance; adapter-only until a consumer needs a port | `sources/{gem_faults,openquake_sources,regions}.py` |
-| `ForecastModel` | `fit(catalog, region, cutoff) -> FitResult`; `forecast(history, issue_time, horizon) -> ForecastGrid`; `parameter_snapshot()` | `forecasting/etas_mizrahi.py` |
+| `ForecastModel` | `fit(catalog, region, cutoff) -> FitResult`; `forecast(history, issue_time, horizon) -> ForecastGrid`; `parameter_snapshot()` | `forecasting/etas_mizrahi.py`, `forecasting/etas_repaired.py`, `forecasting/etas_bounded.py` |
 | `Evaluator` | `evaluate(...)`; `compare(...)` for paired T/W; `plot_bundle(...)` | `evaluation/pycsep.py` |
 | `HazardEngine` | `available() -> (bool, reason)`; `run_classical(...) -> HazardCurveSet`; `run_scenario(...) -> Path` | `hazard/openquake_docker.py` |
 | `GridStore` | `save(grid) -> locator`; `load(forecast_id)`; `list_ids(...)` | `storage/{zarr_store,stac}.py` |

@@ -1,4 +1,4 @@
-# Handover, 2026-12-27
+# Handover, 2026-12-31
 
 Start here. This page says where the project is, what to do next and what not to break. Nothing is scheduled
 and no money is being spent. [RELEASE_STATUS.md](../RELEASE_STATUS.md) is the authority on what has run; it is
@@ -6,7 +6,10 @@ a dated ledger, so an older paragraph in it describes the day it was written.
 
 ## In one minute
 
-- `main` holds everything finished.
+- `main` holds everything finished. Two pieces are under way on branches: see "In progress".
+- **Since 2026-12-31 new ETAS forecasts are calculated, not simulated** ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)). Published
+  ones are unchanged. **Nothing real has been scored since the audit below.** Comparisons on real data are drafted and have
+  runners, and wait for the owner (items 4 and 16).
 - **The simulation-noise audit is finished** ([ADR-0085](adr/0085-simulation-noise-audit.md)). The published ETAS
   forecasts averaged too few simulations, so ETAS usually scored too low. Measured against the calculated
   forecast, the challengers' Türkiye gains turn negative, and one window decides that sign for two of them. The
@@ -32,7 +35,8 @@ uv sync
 make validate-rupture
 ```
 
-`make help` lists the targets. The last command took 11 to 19 minutes in recent CI runs. Some checks need
+`make help` lists the targets. Allow half an hour for the last command: as one CI job the same checks took 11 to 30 minutes, and three
+runs were cut off at 30. Some checks need
 earthquake rows this repository may not publish. They skip and name the command that downloads the data.
 The OpenQuake check skips where Docker is absent, and on Apple Silicon.
 
@@ -58,21 +62,44 @@ that the published figures and the registrations used.
 | 22 | A sealed record of forecasts made in advance (ADR-0081) | Built and rehearsed on past data. **NOT operating. Do not switch it on**; see below |
 | 23 | A score for incomplete catalogues (ADR-0078, ADR-0079) | On synthetic catalogues ETAS-I scores below plain ETAS. Gate S2(a) is not met; S1(c) and S1(f) were met later by the fast pass (ADR-0088). No model fitted, nothing real scored |
 | 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Used by the audit (30), the comparison runners (39) and, since 2026-12-31, new forecasts (ADR-0096). 30 also extended it to fits with 0 ≤ ω < 1 |
-| 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Only the audit's later check calls it. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
+| 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Only checks and stage 2 of the calibration call it, no forecast. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
 | 26 | A repaired recipe for the Nepal and Türkiye baselines (ADR-0084) | Not for adoption as designed: worse in Nepal on 2015 to 2021, and it makes b worse when completeness improves five years before the cutoff. A second version needs its own name and declaration before its first real run |
 | 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted |
 | 29 | Models no longer import pipelines, and eleven unused functions are gone (ADR-0086) | No behaviour changed |
 | 30 | The simulation-noise audit of the published ETAS scores (ADR-0085) | Material in both regions: +1.12 nats per event in Türkiye, mostly one window, and +0.06 in Nepal, where the published run was a favourable draw (fresh runs average +0.31, post hoc) |
 | 32 | Stage 2 of the inference calibration, on synthetic catalogues | The rank tests hold where windows depend on each other, but not on schedules known to hold a very large earthquake. One bound fails and one is not ruled out. On quiet 55-window schedules window counts alone cannot reliably show a factor of two between totals. No support at 110 windows either. Nothing is adopted |
 | 33, 36 | Fixes from two reads of the repository by someone new to it | 36 timed the exact recorded-event score: 515 s on SCEDC_20 before 1998, against a limit of 120 s |
+| 37, 41, 46 | A fast pass for the recorded-event score, its derivatives, and E2's background map (ADR-0088, 0091, 0092) | One pass on SCEDC_20 before 1998 takes 62 to 72 s for E1 and 86 to 90 s for E2. On synthetic catalogues E2 started from E1's best fit stops too early on 11 of 12. No model fitted to real rows |
+| 38, 44 | One background law, and new forecasts calculated with it (ADR-0087, ADR-0096) | The owner's decision of 2026-12-31. `rupture forecast issue` only; whether it forecasts better is untested |
+| 39 | ETAS comparisons on calculated counts, declared field by field and described, never judged (ADR-0089) | SYNTHETIC runs only |
+| 40, 43 | `era-aligned-v2`, a second repaired baseline, and the runner that compares it (ADR-0090, ADR-0094) | SYNTHETIC runs only. Two other repairs failed their marks and were dropped |
+| 42 | The pre-registration gate refuses metrics that pay a forecast with no skill, such as accuracy and AUC (ADR-0095) | It works by name, so a renamed metric still gets through |
+| 45 | ETAS and ETAS-I with one declared maximum magnitude (ADR-0093) | Two declared SYNTHETIC checks failed and three are unresolved; larger follow-ups support the calculation. A maximum set too high moves ETAS-I more than ETAS |
+| 47 | CI runs the offline tests in three parts beside the gates | The single job had reached its 30-minute limit |
+
+Every ADR in rows 37 to 47 is proposed, except ADR-0096, which is accepted.
+
+## In progress on 2026-12-31
+
+Two branches are on GitHub and have no pull request yet. Both started from `main` before this page was last edited. Look for their pull
+requests before starting either task again, and remove this section when both are merged.
+
+- `claude/first-fit-protocol` (ADR-0097 is reserved for it): item 1 below. Its plan, marks, start recipes and check are committed; the runs on
+  synthetic catalogues, the ADR and perhaps a runner remain.
+- `claude/omori-small-omega` (ADR-0098 is reserved for it): a repair for `ω` just above 0. Until it is merged, two functions divide a rounding
+  error by `ω`: `omori_normaliser` in the recorded-event engine (ADR-0091, Limits) and `_upper_gamma` in the calculated counts, which new
+  forecasts use. Both are off by about 1e-8 at `ω` = 1e-9 and by up to about 20 % near 1e-16. No committed fit comes closer to 0 than 0.0029.
+
+An agent was working on each when this was written. If a branch has had no commit for two days and has no pull request, take it over from its last
+commit. The next free ADR number is 0099.
 
 ## What to do next
 
-None of these is started.
+Item 1 is under way and item 2 has nothing left, so item 3 is what is free to start.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
-1. **The protocol for a first fit of E0, E1 and E2 to real rows (23).** Writing it needs nobody's yes; running it needs the owner's. The engine is ready: the fast pass
+1. **The protocol for a first fit of E0, E1 and E2 to real rows (23). Under way: see "In progress".** Writing it needs nobody's yes; running it needs the owner's. The engine is ready: the fast pass
    ([ADR-0088](adr/0088-fast-recorded-event-score.md)), its derivatives ([ADR-0091](adr/0091-recorded-event-gradients.md)) and E2's background map
    ([ADR-0092](adr/0092-background-map-of-e2.md)), all proposed and checked on synthetic catalogues only. ADR-0092 § Consequences lists what the
    protocol must settle: E2 started from E1's optimum stopped below its best score on 11 of 12 clustered synthetic catalogues, so a second start is needed, and even that leaves the aftershock parameters biased. Time a pass with
@@ -127,7 +154,7 @@ None of these is started.
 3. Merge `main` into the branch and wait for CI on that exact commit. The offline tests run in three parts beside
    the gates. A branch with an open pull request gets two runs of everything.
 4. Merge with a merge commit, only as the owner or with the owner's yes. Then delete the branch on GitHub.
-5. Look at CI on `main` too: it adds the OpenQuake job, which pull requests skip, and takes up to about 27 minutes.
+5. Look at CI on `main` too: it adds the OpenQuake job, which pull requests skip, and takes about 20 minutes.
    It serves as the full check after each merge that [CLAUDE.md](../CLAUDE.md) and
    [CONTRIBUTING](../CONTRIBUTING.md) ask for.
 
@@ -150,6 +177,8 @@ Commit the batches with the result when they hold no restricted rows.
   10, accepted by the owner). A later deletion does not remove a row from history.
 - `rupture.adapters._files.require_untracked` guards downloads. Use it for any new one.
 - Ask before a download over 5 GB, a paid service, or any new experiment on real test data.
+- **`rupture evaluate run` does not ask for a registration.** It scores any stored forecast whose window has closed, and so does
+  `rupture evaluate schedule`. Do not score a new forecast on real data with them before it is registered.
 
 ## Waiting for the owner
 
@@ -174,7 +203,8 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**, 0073, 0075 to 0095 (which metrics a claim may rest on). Several need a seismologist, a geodesist or a
+10. **Acceptance of the proposed ADRs**: 0073 and 0075 to 0095. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
+   stay refused everywhere, since track T7 may want MAE for a duration. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
 11. **The magnitude tail a simulator should use** ([ADR-0083](adr/0083-batched-etas-simulator.md)): teach it
@@ -196,7 +226,8 @@ Commit the batches with the result when they hold no restricted rows.
     `experiments/_drafts/era-aligned-v2-exploratory.md`). It can stop version 2 but cannot adopt it. The draft now names
     the smoothed background law (item 15). The open fields are in
     `experiments/_drafts/era-aligned-v2/README.md`. At a ceiling of 1.0 the Türkiye run is refused in its unbounded tail.
-    Estimated cost: 3.9 processor hours.
+    Estimated cost: 3.9 processor hours. Run it where the committed fits were made: under the smoothed law version 2 must repeat version 1's fit exactly, or the run
+    stops with no result (ADR-0094 § Not covered).
 17. **Whether the Türkiye ETAS-I comparison declares a maximum magnitude, and which** ([ADR-0093](adr/0093-etas-i-declared-maximum.md)
     § For the owner gives the trade-offs). The ceilings on the branching ratio are chosen with it.
 
