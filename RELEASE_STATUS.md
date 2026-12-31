@@ -1037,7 +1037,7 @@ a likelihood, and nothing in the forecasting pipeline calls it.
 - **No rule tried supports a "beats" claim for a T5 that adapts to each sequence** (ADR-0102, proposed, 2026-12-31; SYNTHETIC, times only, no row read). Of three rules, two failed the limit on false claims and the third
   finds the published effect in 4 to 18 % of runs on 59 sequences. What is proposed instead is one measured gain on 1990 to 1998, described and not judged; at published parameters it is expected to be 0.009 to 0.018 nats an event. Nothing is registered, and the device is not built in the recorded-event engine.
 - **A power-first review finds no experiment on real earthquakes that is a go today** (ADR-0104, proposed, 2026-12-31; arithmetic on committed counts and published values, no row read, nothing run or registered).
-  It is a judgement about what could be detected, not a finding about earthquakes. One of its five marks failed (1.512 against 1.48, a rounded input). No expert has read it. See [PROGRAMME_REVIEW](docs/PROGRAMME_REVIEW.md).
+  It is a judgement about what could be detected, not a finding about earthquakes. Two of its five marks failed: 1.512 against 1.48, a rounded input; and two figures that a second program did not confirm within 2 %, since corrected. No expert has read it. See [PROGRAMME_REVIEW](docs/PROGRAMME_REVIEW.md).
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
 - The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit

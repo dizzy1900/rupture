@@ -395,8 +395,8 @@ foreshock acceleration before only 3–4% of large earthquakes — but report th
 it is **not** explained by aftershock cascades, which implies a driver they could not observe. That
 residual is the live target.
 
-> **Correction, 2026-12-31.** This leaves out the control. Koyama & Nishikawa (2025, Research Square) [`preprint`] find acceleration beyond cascades before 9 of 240 large
-> earthquakes and before 144 of 7,200 ordinary ones, and do not regard it as unique to large ones. The difference is within what chance could give (one-sided p about 0.06). See [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md).
+> **Correction, 2026-12-31.** This leaves out the control. Koyama & Nishikawa (2025, Research Square) [`single-study`, `preprint`] find acceleration beyond cascades before 9 of 240 large
+> earthquakes and before 144 of 7,200 ordinary ones, and do not regard it as unique to large ones. They count M ≥ 4.5 only. The difference is within what chance could give (one-sided p about 0.06). See [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md).
 
 Mignan (2014, Scientific Reports 4:4099) [`established`] is the gating result across 37 studies:
 anomalous foreshock behaviour appears **only when the catalogue is complete to about three magnitude
@@ -422,8 +422,8 @@ than in the reprocessed one. It is a latency problem (§ 3.14) wearing a seismol
 M 6+ event, flagging 10 of 11 foreshocks against 4 of 57 non-foreshocks — in selected regions. It is
 a concrete real-time rule awaiting global pseudo-prospective testing, which is a well-scoped project.
 
-> **Note, 2026-12-31.** Read in full (open copy, hal-05773262). The authors collected foreshock pairs worldwide from 2011 to 2024 and the other earthquakes mostly from three regions since 2015; the threshold is given with
-> the result on the same events; peaks were counted by hand; and the text gives both 4 of 57 and 7 of 64 false alarms. Few unseen foreshocks may be left to test it on. See [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 3.
+> **Note, 2026-12-31.** Read in full (open copy, hal-05773262). The foreshocks seem to have been collected more widely (since 2011) than the other earthquakes (mostly three regions since 2015); the threshold is given with
+> the result on the same events; peaks were counted by hand; and the text gives both 4 of 57 and 7 of 64 false alarms, the second from an earlier version with 75 events and the same 10 hits. How many unseen foreshocks remain is not known. See [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 3.
 
 **Prospective record.** None for any foreshock discriminator.
 

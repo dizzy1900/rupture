@@ -2,7 +2,7 @@
 
 What four agents reported, each blind to the others. **These are their words, not checked line by line.** The review quotes only what it says it checked.
 `OPENED` in each entry says whether the full text, the abstract or only a search summary was read. "My arithmetic" is the agent's. Status tags follow `docs/RESEARCH_LANDSCAPE.md` § 1.1.
-Entries name results on California after 2007 and on the Nepal and Türkiye windows; `RESERVED` marks them. They set no recommendation.
+Entries name results on California after 2007 and on the Nepal and Türkiye windows; `RESERVED` marks them. Some shaped a recommendation; `docs/PROGRAMME_REVIEW.md` § 7 lists them.
 
 # By method
 

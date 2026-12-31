@@ -41,6 +41,7 @@
   },
   "T4": {
    "events": 5,
+   "eligible": 7,
    "years": 2.9,
    "mw_1pc": [
     6.48,
@@ -80,10 +81,15 @@
   },
   "T7": {
    "needs": [
-    29,
-    46
+    [
+     29,
+     441
+    ],
+    [
+     46,
+     409
+    ]
    ],
-   "mean_days": 441,
    "have": [
     3,
     6
@@ -110,6 +116,10 @@
     0.1
    ]
   },
+  "Q_other_false": [
+   7,
+   64
+  ],
   "Q_yield": {
    "foreshocks": 11,
    "years": 14
@@ -171,9 +181,9 @@
     3226.0422265995912
    ]
   },
-  "T4_years_at_the_present_rate": [
-   8.322787070982793,
-   12.597047989625441
+  "T4_years_from_2024": [
+   5.944847907844853,
+   8.997891421161029
   ],
   "T5_adapt": {
    "events": [
@@ -200,13 +210,14 @@
    "nats_in_hand": 1.4952031636826915,
    "earthquakes_needed_for_this_ratio": 750,
    "years_of_earthquakes": 78.125,
-   "smallest_ratio_found_with_240": 2.5889007066313354,
+   "smallest_ratio_found_with_240": 2.73309326171875,
+   "smallest_ratio_if_the_control_share_were_known": 2.5889007066313354,
    "survivors": 9,
    "transient_share_survivors_must_show": 0.4176816366727376
   },
   "T7_years": [
    35.01437371663244,
-   55.540041067761805
+   51.50992470910335
   ],
   "T9_smallest_auc": {
    "20": 0.6839515969045197,
@@ -226,6 +237,22 @@
     "hit rate 0.50": 10,
     "hit rate 0.30": 26
    }
+  },
+  "Q_if_7_of_64": {
+   "likelihood_ratio": 8.311688311688311,
+   "foreshocks_needed_ten_controls": {
+    "hit rate 0.91": 4,
+    "hit rate 0.50": 12,
+    "hit rate 0.30": 41
+   }
+  },
+  "Q_power_of_8_with_80_others": {
+   "hit 0.91, false 0.07": 0.9997795841798041,
+   "hit 0.91, false 0.11": 0.9988619006729085,
+   "hit 0.50, false 0.07": 0.7430994837709055,
+   "hit 0.50, false 0.11": 0.5919919799101195,
+   "hit 0.30, false 0.07": 0.3255535707483046,
+   "hit 0.30, false 0.11": 0.18926944251029104
   },
   "Q_yield": {
    "foreshocks_a_year": 0.7857142857142857,
@@ -259,6 +286,10 @@
   "transform": {
    "over_poisson": 1.219946960862344,
    "over_dead_time_of_half_a_cycle": 0.5267997803023988,
+   "over_dead_time_of_0.6_and_0.7": [
+    0.3036562289881891,
+    0.01597415653640799
+   ],
    "repeats_needed": [
     3.216893842991728,
     7.449585238858299

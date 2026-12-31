@@ -36,10 +36,10 @@ Accepting this record approves none of the three experiments and no reading of e
 ## Alternatives considered
 
 - **Keep the present order.** Scored lowest of three by an independent agent: its next steps end in a description expected to say "yes, a little".
-- **Largest claimed effect first.** The waveform index leads it. Its paper, read afterwards, shows that the authors had already searched the world for foreshocks, so few unseen ones may remain.
+- **Largest claimed effect first.** The waveform index leads it. Its paper, read afterwards, does not say how many foreshocks its authors left out or why, so a count has to come before any test.
 - **Nothing on real data at all.** Close to what is proposed. We keep one count and one conditional measurement, because each costs little and could change the order.
 
 ## Limits
 
 The verdicts rest on published effects, which tend to shrink, and on counts that are sometimes guesses; the review marks which. "Detectable" is a best case for tests that mostly do not exist.
-One of the five marks on the arithmetic failed (M1, a rounded input) and is reported as failed. Some inputs come from reserved periods (PROGRAMME_REVIEW § 7). The final order was changed after the judging, by the review's author. No seismologist, geodesist or statistician has read it.
+Two of the five marks on the arithmetic failed (M1, a rounded input; M5, two figures that a second program did not confirm, since corrected) and are reported as failed. Some inputs come from reserved periods (PROGRAMME_REVIEW § 7). The final order was changed after the judging, by the review's author. No seismologist, geodesist or statistician has read it.

@@ -150,6 +150,7 @@ INPUTS: dict[str, Any] = {
     # GNSS_PRECURSOR_PROTOCOL section 3: five events; Mw found at the 1 % level, best and worst case
     "T4": {
         "events": 5,
+        "eligible": 7,
         "years": 2.9,
         "mw_1pc": [6.48, 6.54],
         "claimed_nm": 3.9e18,
@@ -161,12 +162,14 @@ INPUTS: dict[str, Any] = {
     "T5_filter": {"needs": 0.042, "ceiling": [0.014, 0.022]},
     # Koyama & Nishikawa 2025 preprint: counts; it prints 2.08 % where 144/7200 is 2.00 %
     "T6": {"large": [9, 240], "ordinary": [144, 7200], "years": 25},
-    # SLOW_SLIP_FEASIBILITY sections 1 and 3: episodes needed, mean cycle in days, episodes in hand
-    "T7": {"needs": [29, 46], "mean_days": 441, "have": [3, 6]},
+    # SLOW_SLIP_FEASIBILITY sections 1 and 3: episodes needed, that clock's cycle in days; in hand
+    "T7": {"needs": [[29, 441], [46, 409]], "have": [3, 6]},
     # ROADMAP T9: held-out sequences; background windows are cheap (judgement: 1,000)
     "T9": {"sequences": [20, 40], "background": 1000},
     # Lippiello et al. 2025 abstract: 10 of 11 foreshocks and 4 of 57 others flagged
     "Q": {"hit": [10, 11], "false": [4, 57], "share_foreshocks": [0.05, 0.10]},
+    # The same paper also prints 7 of 64, the count of an earlier conference version
+    "Q_other_false": [7, 64],
     # Added after the orderings were judged, from the open full text on HAL (hal-05773262):
     # 11 foreshocks kept from a worldwide search of 2011 to 2024
     "Q_yield": {"foreshocks": 11, "years": 14},
@@ -202,6 +205,20 @@ def events_for_ratio(base: float, ratio: float) -> int:
     return last_bad + 10
 
 
+def smallest_ratio_fisher(n1: int, n0: int, base: float) -> float:
+    """Smallest ratio of shares the two-group test finds with POWER, the control share estimated."""
+    x0 = np.arange(int(stats.binom.ppf(1e-7, n0, base)), int(stats.binom.isf(1e-7, n0, base)) + 1)
+    x1 = np.arange(n1 // 4 + 1)  # shares near a quarter are far above any ratio asked for here
+    rejects = stats.hypergeom.sf(x1[:, None] - 1, n1 + n0, x1[:, None] + x0, n1) <= ALPHA
+    chance = rejects @ stats.binom.pmf(x0, n0, base)
+    low, high = 1.0, 5.0
+    while high - low > 1e-4:
+        mid = (low + high) / 2
+        found = float(stats.binom.pmf(x1, n1, mid * base) @ chance)
+        low, high = (low, mid) if found >= POWER else (mid, high)
+    return high
+
+
 def cases_for_fisher(p1: float, p0: float, share: float) -> int:
     """Fewest foreshocks from which the Fisher test keeps 80 % power, others in proportion."""
     good = 0
@@ -227,8 +244,9 @@ def results() -> dict[str, Any]:
         name: [units_needed(t4["events"], mw_to_moment(m), t4[name]) for m in t4["mw_1pc"]]
         for name in ("claimed_nm", "floor_nm")
     }
-    out["T4_years_at_the_present_rate"] = [
-        n / t4["events"] * t4["years"] for n in out["T4_events_needed"]["claimed_nm"]
+    # Counted from the start of 2024, at the 7 events of that time that pass the draft rules
+    out["T4_years_from_2024"] = [
+        n / t4["eligible"] * t4["years"] for n in out["T4_events_needed"]["claimed_nm"]
     ]
     a = i["T5_adapt"]
     events = [a["sequences"] * e for e in a["events_each"]]
@@ -252,12 +270,13 @@ def results() -> dict[str, Any]:
         "nats_in_hand": rate_nats(tuple(t6["large"]), base),
         "earthquakes_needed_for_this_ratio": wanted,
         "years_of_earthquakes": wanted / (t6["large"][1] / t6["years"]),
-        "smallest_ratio_found_with_240": smallest_gain(240, base),
+        "smallest_ratio_found_with_240": smallest_ratio_fisher(240, 7200, base),
+        "smallest_ratio_if_the_control_share_were_known": smallest_gain(240, base),
         "survivors": t6["large"][0],
         "transient_share_survivors_must_show": 0.05 * (smallest_gain(9, 0.05) or math.nan),
     }
     t7 = i["T7"]
-    out["T7_years"] = [n * t7["mean_days"] / 365.25 for n in t7["needs"]]
+    out["T7_years"] = [n * days / 365.25 for n, days in t7["needs"]]
     out["T9_smallest_auc"] = {
         n: smallest_auc(n, i["T9"]["background"]) for n in i["T9"]["sequences"]
     }
@@ -268,6 +287,18 @@ def results() -> dict[str, Any]:
         out["Q"][f"foreshocks_needed_if_{share:.0%}_are"] = {
             f"hit rate {h:.2f}": cases_for_fisher(h, false, share) for h in (hit, 0.5, 0.3)
         }
+    other = i["Q_other_false"][0] / i["Q_other_false"][1]
+    out["Q_if_7_of_64"] = {
+        "likelihood_ratio": hit / other,
+        "foreshocks_needed_ten_controls": {
+            f"hit rate {h:.2f}": cases_for_fisher(h, other, 1 / 11) for h in (hit, 0.5, 0.3)
+        },
+    }
+    out["Q_power_of_8_with_80_others"] = {
+        f"hit {h:.2f}, false {f:.2f}": fisher_power(8, 80, h, f)
+        for h in (hit, 0.5, 0.3)
+        for f in (false, other)
+    }
     y = i["Q_yield"]
     per_year = y["foreshocks"] / y["years"]
     out["Q_yield"] = {
@@ -296,6 +327,7 @@ def results() -> dict[str, Any]:
     out["transform"] = {
         "over_poisson": clock,
         "over_dead_time_of_half_a_cycle": clock + math.log(0.5),
+        "over_dead_time_of_0.6_and_0.7": [clock + math.log(0.4), clock + math.log(0.3)],
         "repeats_needed": [need / clock, need / (clock + math.log(0.5))],
     }
     m = i["magnitude"]
