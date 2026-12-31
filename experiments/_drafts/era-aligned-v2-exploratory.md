@@ -59,14 +59,14 @@ Every setting not listed is version 1's.
 | Constants of the rule | version 1's, unchanged (`RuleConstants`) |
 | Map | every event at or above Mc from the start of the record to the issue time, weighted by its background probability under the fit; jitter 0.1° |
 | Expected counts | calculated (ADR-0077), `CalculatedCounts(1.0)`. No simulation, so no seeds and no simulation noise |
-| Parents of background descendants | **uniform**, today's law. If the owner adopts another law before approving this, the draft is changed, committed and approved again *before* the run. The executor does not choose |
+| Parents of background descendants | **smoothed**: the same map as the background itself, for every arm. *Changed on 2026-12-31 from uniform, after the owner adopted this law for new forecasts ([ADR-0096](../../docs/adr/0096-new-forecasts-calculated-one-law.md)). Nothing had been run. It is approved with the rest of this draft or not at all.* The published scores used the uniform law, so the published arm here does not reproduce them. The executor does not choose |
 | Largest magnitude | 8.5 Nepal, 8.0 Türkiye is primary; no bound is shown beside it |
 | Targets | M 4.75 and above (Nepal), 4.65 and above (Türkiye), as bin edges, for every arm |
 | Score | joint Poisson log-likelihood on the cell-by-magnitude grid, in nats, with its count, space and magnitude parts |
 | Events outside every cell | counted and reported, not scored |
 | Sequence block | the window of an M 6 or larger event and the five after it, as `repaired_compare.sequence_blocks` builds it: an event inside a block adds no new one, so blocks do not overlap. The function is extended to these windows and otherwise unchanged |
 | Largest window, largest block | the one with the largest **absolute** difference between the two arms compared. A region without a block uses the window only |
-| Storage | one folder for each arm, tail and region. Grid ids do not tell tails or raised arms apart |
+| Storage | one file for each window, its arrays named by tail and arm. Grid ids do not tell tails or raised arms apart |
 
 Reported for each part, region, tail and pair of arms: total; per target event; every window; the largest window and the largest block, and
 what is left without each; forecast and observed totals; both alarms.
@@ -78,7 +78,7 @@ what is left without each; forecast and observed totals; both alarms.
 | G1 | the catalogue hashes are the ones above |
 | G2 | v2 decides v1's Mc and T0, and its fits equal the committed v1 and `EVA+0.1` parameters to 1e-6 |
 | G3 | the published-recipe, v1 and `EVA+0.1` fits load, and their training slices hash to the stored values |
-| G4 | every forecast has the same background total and the same triggered counts in v1 and v2, and in the two raised arms, to 1e-9 |
+| G4 | every forecast has the same background total in v1 and v2, and in the two raised arms, to 1e-9, with identical sources and identical fitted parameters. The triggered counts are not compared, because under the smoothed law the descendants of background events move with the map. (Under the uniform law they would have to agree to 1e-9 too) |
 | G5 | the latest event in each history precedes its issue time |
 | G6 | no calculated count is refused |
 
@@ -132,6 +132,8 @@ every number. It is scored all the same.
   Gorkha block. In the window that decides it, the map with every year scores -458.6 against -519.2 for targets only, a gain of 60.7. That is version 2's map.
   **Those scores are for the map alone, without any floor or triggered events.** The issued forecast has both, so v2 should gain there, by an amount that is unknown and
   probably smaller. The sign of P2 is close to known, and seeing it would confirm little.
+  *Note, 2026-12-31: this was written for the uniform law, and v1's -94.4 was scored under it. Under the smoothed law, which this draft now names, the floor nearly goes (ADR-0090), so the map decides more and the gain is
+  probably less reduced. No such score has been made.*
 - Türkiye on 2015-2021: +0.7 nats on 29 events, unresolved.
 - **P1's windows have been scored** with the published ETAS fits, refitted yearly, by simulation and by the calculated count (ADR-0085), and with three challengers. It is
   known that one Türkiye window (issued 2023-01-26, 160 events) dominates, and that about 140 nats of its score come from the descendants of uniformly placed parents.
@@ -140,10 +142,16 @@ every number. It is scored all the same.
   the other two. The recent-step alarm has never been run on real data.
 - The people who designed both versions had seen these catalogues.
 
-## Cost, and what is not built
+## Cost, and the runner
 
-One forecast takes 1.5 to 4 s of calculation with one invented source on the development machine. P1 needs 1,100 of them (2 regions, 55 windows, 5 arms, 2 tails) and P2 510
-(85 windows, 3 arms, 2 tails), so about 0.7 to 1.8 hours, more with real histories. Ceiling: 6 hours of processor time, in resumable batches.
+P1 is 1,100 forecasts (2 regions, 55 windows, 5 arms, 2 tails) and P2 is 510 (85 windows, 3 arms, 2 tails). Measured on **invented** histories with the real regions and committed parameters,
+the whole run takes about 3.9 processor hours under the smoothed law (0.9 under the uniform one), with 0.4 GB of memory ([ADR-0094](../../docs/adr/0094-recipe-comparison-runner.md)). Ceiling: 6 hours of
+processor time for both regions together, in resumable stages. The ceiling is registered for each region.
 
-**The runner is not written.** Version 1's (`repaired_compare`) simulates, and drops everything from 2022 on. The new one must be committed with these marks as code, tested on SYNTHETIC
-catalogues, before the catalogues are opened. A calculated-comparison runner is being built on another branch and should be reused if it has landed.
+The runner is `rupture evaluate recipes`. It carries these marks as code and has run on SYNTHETIC catalogues only. The two registrations, with the fields still open, are in [era-aligned-v2](era-aligned-v2/README.md).
+
+**G4 is strict under the smoothed law:** version 2's refitted parameters have to equal the committed ones exactly, where G2 allows 1e-6. They did on SYNTHETIC catalogues, and the committed fits used the same form of the EM steps. On another
+machine or library version they may not, and the run then stops with no result ([ADR-0094](../../docs/adr/0094-recipe-comparison-runner.md), "Not covered").
+
+**One mark cannot be met as this draft stands.** With no largest magnitude, the published Türkiye 2022 fit has a branching ratio of 1.044. A ceiling of 1.0 refuses it, G6 fails, and the Türkiye run stops. The owner has
+to leave that tail out for Türkiye or declare a higher ceiling.

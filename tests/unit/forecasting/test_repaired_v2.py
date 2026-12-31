@@ -23,15 +23,26 @@ from rupture.adapters.forecasting.etas_mizrahi import (
     gr_bin_probabilities,
     smoothed_background_mass,
 )
-from rupture.adapters.forecasting.etas_repaired import MODEL_ID_REPAIRED, model_for
+from rupture.adapters.forecasting.etas_repaired import (
+    MODEL_ID_REPAIRED,
+    AlignedRecipeETAS,
+    RecipeETAS,
+    model_for,
+)
 from rupture.adapters.forecasting.grid import build_lattice, region_polygon
 from rupture.adapters.forecasting.leakage import LeakageError
 from rupture.domain import FitResult
-from rupture.domain.baseline_recipe import BaselineRecipe, BaselineRecipeV2, RecipeSwitches
+from rupture.domain.baseline_recipe import BaselineRecipe, BaselineRecipeV2
 from rupture.domain.magnitude_grid import bin_index
 from rupture.pipelines import repaired_v2_map_check as map_check
 from rupture.pipelines import repaired_v2_rule_check as rule_check
-from rupture.pipelines.baseline_recipe import best_split, decide, decide_arrays, era_start
+from rupture.pipelines.baseline_recipe import (
+    FULL_REPAIR,
+    best_split,
+    decide,
+    decide_arrays,
+    era_start,
+)
 from rupture.pipelines.io import load_region
 from rupture.pipelines.repaired_baseline import M_MAX
 from rupture.pipelines.repaired_recovery import BEDS, bed_region, catalogues
@@ -79,9 +90,23 @@ def test_synthetic_neither_recipe_can_be_read_as_the_other() -> None:
         BaselineRecipeV2.model_validate(old.model_dump())
     with pytest.raises(TypeError, match="version 2 recipe"):
         EraAlignedV2ETAS(old)
-    off = {**new.model_dump(), "switches": RecipeSwitches(era=False, vintage=True, aligned=True)}
-    with pytest.raises(ValidationError, match="no switches"):
-        BaselineRecipeV2.model_validate(off)
+    on = {**new.model_dump(), "switches": FULL_REPAIR}
+    with pytest.raises(ValidationError, match="Extra inputs"):
+        BaselineRecipeV2.model_validate(on)
+    with pytest.raises(ValidationError, match="contradict"):
+        BaselineRecipeV2.model_validate({**new.model_dump(), "cut_edge": new.mc})
+
+
+def test_synthetic_version_1s_classes_refuse_a_version_2_recipe() -> None:
+    """The gap ADR-0090 named: this used to issue version 1's map under version 1's id."""
+    bed = BEDS["nepal-2015-like"]
+    new = decide_v2(catalogues(bed, 0)[1], bed_region(bed), bed.cutoff)
+    for build in (model_for, RecipeETAS, AlignedRecipeETAS):
+        with pytest.raises(TypeError, match="no version 1 model"):
+            build(new)
+    model = EraAlignedV2ETAS(new)
+    assert model.recipe is new
+    assert model.model_id == MODEL_ID_V2
 
 
 def test_synthetic_nothing_at_or_after_the_cutoff_moves_the_recipe() -> None:
@@ -172,7 +197,6 @@ def _recipes(region) -> tuple[BaselineRecipe, BaselineRecipeV2]:
     common = {
         "region_id": region.id,
         "design_cutoff": CUTOFF,
-        "switches": RecipeSwitches(era=True, vintage=True, aligned=True),
         "mc": MC,
         "mc_source": "set by the test: the slice is too short for the rule",
         "cut_edge": MC - 0.05,
@@ -192,7 +216,7 @@ def _recipes(region) -> tuple[BaselineRecipe, BaselineRecipeV2]:
         "fullest_bin_margin": None,
         "low_band_ratio": None,
     }
-    return BaselineRecipe(**common), BaselineRecipeV2(
+    return BaselineRecipe(**common, switches=FULL_REPAIR), BaselineRecipeV2(
         **common, lowest_bin_alarm=None, recent_step_alarm=None
     )
 

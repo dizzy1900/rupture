@@ -113,7 +113,7 @@ places parents by the same weights that version 2 widens. The dependence is this
 - **Under today's law** (even parents) the descendants give every cell a floor. It hides part of version 1's fault and part of version 2's gain.
 - **Under the smoothed law** the floor nearly goes, and the map decides more. On these beds the gain of version 2 is then about four times larger in the fault beds, and version 1's narrow map would cost more in places where only early events are known. The floor of 0.01 is a stand-in: the option was
   not run here, and it would move the descendants by the same map, which this check leaves out.
-- **So the two should be decided in order: the law first.** A real run under one law does not carry over to the other. The draft fixes today's law. For any other it has to be changed, committed and approved again before the run.
+- **So the two should be decided in order: the law first.** A real run under one law does not carry over to the other. The draft fixed today's law. For any other it has to be changed, committed and approved again before the run. *Note, 2026-12-31: it was changed to the smoothed law after [ADR-0096](0096-new-forecasts-calculated-one-law.md), and nobody has approved it yet.*
 - If the owner chose an even background *throughout*, there would be no map and version 2 would be identical to version 1.
 
 ## Options
@@ -131,10 +131,10 @@ places parents by the same weights that version 2 widens. The dependence is this
 
 1. **A yes to the draft**, or changes to it. It is one run: 55 windows from 2022-01-01 in both regions, and 85 from 2015 in Nepal.
 2. **The two private catalogues**, on the original machine, with the event hashes in the draft. They have no backup. They must not be rebuilt, and their rows stay out of git.
-3. **The background law** (ADR-0087), or a yes to running under today's.
+3. **The background law** (ADR-0087), or a yes to running under today's. *Note, 2026-12-31: the smoothed law was adopted for new forecasts only ([ADR-0096](0096-new-forecasts-calculated-one-law.md)); the draft now names it too, and still needs the owner's yes.*
 4. **A yes to calculated counts** for it (ADR-0077, proposed).
 5. **Agreement that the result is a description.** No interval has passed calibration (ADR-0082).
-6. A runner, which is not written. It needs no permission, but has to be committed and tested on synthetic catalogues first.
+6. A runner, which is not written. It needs no permission, but has to be committed and tested on synthetic catalogues first. *Note, 2026-12-30: written and tested on synthetic catalogues, [ADR-0094](0094-recipe-comparison-runner.md).*
 
 ## Not tested
 
@@ -152,6 +152,6 @@ places parents by the same weights that version 2 widens. The dependence is this
 ## Consequences
 
 - The model class sits in `pipelines` and not beside version 1's in `adapters/forecasting`, because that package was being changed on another branch. It can move later without changing a result.
-- mypy refuses a version 2 recipe in version 1's classes. At run time `model_for` would still accept one and label the fit as version 1; the recipe name and hash stored in the fit would then give it away. Closing that needs an edit to the adapter, which was off limits here.
+- mypy refuses a version 2 recipe in version 1's classes. At run time `model_for` would still accept one and label the fit as version 1; the recipe name and hash stored in the fit would then give it away. Closing that needs an edit to the adapter, which was off limits here. *Note, 2026-12-30: closed by [ADR-0094](0094-recipe-comparison-runner.md) in the domain types; version 1's classes now refuse such a recipe.*
 - A grid's id holds the model, region, time and horizon only. Forecasts of one model with different largest magnitudes, or with Mc raised by different amounts, share an id and have to be stored apart. This was so before.
 - `repaired_rule_check.run_bed` and `repaired_recovery.simulate` gained an optional argument each. Their defaults are what version 1 used.

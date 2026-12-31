@@ -29,7 +29,7 @@ import numpy.typing as npt
 from rupture.adapters.forecasting.etas_mizrahi import IssuanceState
 from rupture.adapters.forecasting.etas_repaired import AlignedRecipeETAS
 from rupture.domain import Catalog, Region
-from rupture.domain.baseline_recipe import BaselineRecipe, BaselineRecipeV2
+from rupture.domain.baseline_recipe import BaselineRecipe, BaselineRecipeV2, DecidedInputs
 from rupture.domain.magnitude_grid import IntArray, bin_index
 from rupture.pipelines.baseline_recipe import (
     FULL_REPAIR,
@@ -154,19 +154,26 @@ def decide_v2(
         mc_shift=mc_shift,
         m_max=m_max,
     )
+    del fields["switches"]  # version 2 has none
+    lowest, recent = alarms_at(catalog, region, cutoff, fields["mc"], fields["era_start"])
+    return BaselineRecipeV2(**fields, lowest_bin_alarm=lowest, recent_step_alarm=recent)
+
+
+def alarms_at(
+    catalog: Catalog, region: Region, cutoff: datetime, mc: float, start: datetime | None
+) -> tuple[datetime | None, datetime | None]:
+    """:func:`alarms` for any fit of this family: its Mc and its first year of targets."""
     events = rule_inputs(catalog, region, cutoff)
-    start = fields["era_start"]
     lowest, recent = alarms(
         np.asarray([_microseconds(e.origin_time) for e in events], dtype=np.float64),
         bin_index([e.mw for e in events if e.mw is not None]),
-        int(bin_index(fields["mc"])),
+        int(bin_index(mc)),
         lambda k: _microseconds(_years_before(cutoff, k)),
         None if start is None else _microseconds(start),
     )
-    return BaselineRecipeV2(
-        **fields,
-        lowest_bin_alarm=None if lowest is None else _instant(lowest),
-        recent_step_alarm=None if recent is None else _instant(recent),
+    return (
+        None if lowest is None else _instant(lowest),
+        None if recent is None else _instant(recent),
     )
 
 
@@ -185,14 +192,18 @@ class EraAlignedV2ETAS(AlignedRecipeETAS):
             msg = f"version 2 needs a version 2 recipe, not {recipe.name!r}"
             raise TypeError(msg)
         super().__init__(
-            # a type of its own, so that mypy refuses it in version 1's classes; the parent reads
-            # only the fields both share
-            cast(BaselineRecipe, recipe),
+            # the parent reads the switches here and nowhere else, and version 2 has none
+            BaselineRecipe(
+                switches=FULL_REPAIR,
+                **{name: getattr(recipe, name) for name in DecidedInputs.model_fields},
+            ),
             checkpoint=checkpoint,
             array_steps=True,  # as every aligned fit of version 1
             max_iterations=max_iterations,
             max_seconds=max_seconds,
         )
+        # from here on every stored recipe and hash is version 2's; the fields read are shared ones
+        self.recipe = cast(BaselineRecipe, recipe)
         self.model_id = MODEL_ID_V2 if recipe.mc_shift == 0.0 else MODEL_ID_V2_ARM
 
     def issuance_state(self, history: Catalog, issue_time: datetime) -> IssuanceState:

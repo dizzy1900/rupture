@@ -1,0 +1,200 @@
+{
+ "label": "SYNTHETIC: invented histories of a stated size, under the committed fits' parameters. Time and memory only; no forecast here means anything and nothing is scored",
+ "windows": [
+  {
+   "background_parents": "smoothed",
+   "branching_ratios": {
+    "max-8.5": {
+     "published": 0.6806,
+     "v1": 0.699,
+     "v1+0.1": 0.6596,
+     "v2": 0.699,
+     "v2+0.1": 0.6596
+    },
+    "unbounded": {
+     "published": 0.6891,
+     "v1": 0.6996,
+     "v1+0.1": 0.6601,
+     "v2": 0.6996,
+     "v2+0.1": 0.6601
+    }
+   },
+   "cells": 2079,
+   "forecasts_per_window": 10,
+   "invented_events": 1000,
+   "largest_relative_triggered_gap": 0.0,
+   "part": "P1",
+   "peak_memory_mb": 396.0,
+   "processor_seconds_per_window": 96.43,
+   "region_id": "nepal-himalaya",
+   "wall_seconds_per_window": 115.8,
+   "windows_in_part": 55
+  },
+  {
+   "background_parents": "uniform",
+   "branching_ratios": {
+    "max-8.5": {
+     "published": 0.6806,
+     "v1": 0.699,
+     "v1+0.1": 0.6596,
+     "v2": 0.699,
+     "v2+0.1": 0.6596
+    },
+    "unbounded": {
+     "published": 0.6891,
+     "v1": 0.6996,
+     "v1+0.1": 0.6601,
+     "v2": 0.6996,
+     "v2+0.1": 0.6601
+    }
+   },
+   "cells": 2079,
+   "forecasts_per_window": 10,
+   "invented_events": 1000,
+   "largest_relative_triggered_gap": 2.894163866366241e-16,
+   "part": "P1",
+   "peak_memory_mb": 356.0,
+   "processor_seconds_per_window": 19.03,
+   "region_id": "nepal-himalaya",
+   "wall_seconds_per_window": 21.8,
+   "windows_in_part": 55
+  },
+  {
+   "background_parents": "smoothed",
+   "branching_ratios": {
+    "max-8.5": {
+     "published": 0.6654,
+     "v1": 0.6942,
+     "v2": 0.6942
+    },
+    "unbounded": {
+     "published": 0.6683,
+     "v1": 0.6943,
+     "v2": 0.6943
+    }
+   },
+   "cells": 2079,
+   "forecasts_per_window": 6,
+   "invented_events": 1000,
+   "largest_relative_triggered_gap": 0.0,
+   "part": "P2",
+   "peak_memory_mb": 413.0,
+   "processor_seconds_per_window": 57.91,
+   "region_id": "nepal-himalaya",
+   "wall_seconds_per_window": 69.72,
+   "windows_in_part": 85
+  },
+  {
+   "background_parents": "uniform",
+   "branching_ratios": {
+    "max-8.5": {
+     "published": 0.6654,
+     "v1": 0.6942,
+     "v2": 0.6942
+    },
+    "unbounded": {
+     "published": 0.6683,
+     "v1": 0.6943,
+     "v2": 0.6943
+    }
+   },
+   "cells": 2079,
+   "forecasts_per_window": 6,
+   "invented_events": 1000,
+   "largest_relative_triggered_gap": 1.7387867263036638e-16,
+   "part": "P2",
+   "peak_memory_mb": 406.0,
+   "processor_seconds_per_window": 12.08,
+   "region_id": "nepal-himalaya",
+   "wall_seconds_per_window": 14.77,
+   "windows_in_part": 85
+  },
+  {
+   "background_parents": "smoothed",
+   "branching_ratios": {
+    "max-8": {
+     "published": 0.8533,
+     "v1": 0.8162,
+     "v1+0.1": 0.7882,
+     "v2": 0.8162,
+     "v2+0.1": 0.7882
+    },
+    "unbounded": {
+     "published": 1.0438,
+     "v1": 0.8267,
+     "v1+0.1": 0.8015,
+     "v2": 0.8267,
+     "v2+0.1": 0.8015
+    }
+   },
+   "cells": 1409,
+   "forecasts_per_window": 10,
+   "invented_events": 1500,
+   "largest_relative_triggered_gap": 0.0,
+   "part": "P1",
+   "peak_memory_mb": 308.0,
+   "processor_seconds_per_window": 70.6,
+   "region_id": "turkiye-eaf",
+   "wall_seconds_per_window": 87.25,
+   "windows_in_part": 55
+  },
+  {
+   "background_parents": "uniform",
+   "branching_ratios": {
+    "max-8": {
+     "published": 0.8533,
+     "v1": 0.8162,
+     "v1+0.1": 0.7882,
+     "v2": 0.8162,
+     "v2+0.1": 0.7882
+    },
+    "unbounded": {
+     "published": 1.0438,
+     "v1": 0.8267,
+     "v1+0.1": 0.8015,
+     "v2": 0.8267,
+     "v2+0.1": 0.8015
+    }
+   },
+   "cells": 1409,
+   "forecasts_per_window": 10,
+   "invented_events": 500,
+   "largest_relative_triggered_gap": 1.1443511410341852e-16,
+   "part": "P1",
+   "peak_memory_mb": 377.0,
+   "processor_seconds_per_window": 13.77,
+   "region_id": "turkiye-eaf",
+   "wall_seconds_per_window": 14.71,
+   "windows_in_part": 55
+  },
+  {
+   "background_parents": "uniform",
+   "branching_ratios": {
+    "max-8": {
+     "published": 0.8533,
+     "v1": 0.8162,
+     "v1+0.1": 0.7882,
+     "v2": 0.8162,
+     "v2+0.1": 0.7882
+    },
+    "unbounded": {
+     "published": 1.0438,
+     "v1": 0.8267,
+     "v1+0.1": 0.8015,
+     "v2": 0.8267,
+     "v2+0.1": 0.8015
+    }
+   },
+   "cells": 1409,
+   "forecasts_per_window": 10,
+   "invented_events": 1500,
+   "largest_relative_triggered_gap": 4.19702560307585e-16,
+   "part": "P1",
+   "peak_memory_mb": 387.0,
+   "processor_seconds_per_window": 22.18,
+   "region_id": "turkiye-eaf",
+   "wall_seconds_per_window": 29.91,
+   "windows_in_part": 55
+  }
+ ]
+}
