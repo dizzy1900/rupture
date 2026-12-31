@@ -6,7 +6,7 @@ a dated ledger, so an older paragraph in it describes the day it was written.
 
 ## In one minute
 
-- `main` holds everything finished. Two pieces are under way on branches: see "In progress".
+- `main` holds everything finished.
 - **Since 2026-12-31 new ETAS forecasts are calculated, not simulated** ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)). Published
   ones are unchanged. Each carries its diagnostics; its median, quantiles and chance of no event are not built
   ([ADR-0077](adr/0077-etas-expected-counts.md), amended). **Nothing real has been scored since the audit below.** Comparisons on real data are drafted and have
@@ -78,31 +78,21 @@ that the published figures and the registrations used.
 | 45 | ETAS and ETAS-I with one declared maximum magnitude (ADR-0093) | Two declared SYNTHETIC checks failed and three are unresolved; larger follow-ups support the calculation. A maximum set too high moves ETAS-I more than ETAS |
 | 47 | CI runs the offline tests in three parts beside the gates | The single job had reached its 30-minute limit |
 | 49 | A repair for `ω` just above 0, in the recorded-event engine and in the calculated counts (ADR-0098) | Both were off by up to about 20 % near 1e-16. No committed fit is in that range. One declared accuracy mark failed elsewhere, at `ω` = -0.89 |
+| 50 | A calculated forecast keeps its diagnostics (ADR-0077, amended) | No rate changed. "The count has no variance" holds on the whole plane; inside a region, of the ten published fits, for Türkiye 2022 and 2023 only. The median, quantiles and chance of no event are not built |
+| 51 | Tapered magnitudes in the calculated counts and the batched simulator, as an option (ADR-0100) | Nothing uses it, and ADR-0080, which proposes the law, is not accepted. SYNTHETIC checks only: all 15 marks pass, one after its check was corrected |
+| 52 | The protocol for the first fit of E0, E1 and E2 to real rows, and a runner that refuses to start without the owner's committed yes (ADR-0097) | SYNTHETIC catalogues only; **no real fit has been made**. The declared starts passed their marks, but on clustered catalogues with rounded places two starts of E2 agreed up to 39 nats too low, so E2 runs five. The score has no upper limit as the kernel's `d` goes to 0, in all three models, so `d` needs a floor as well as E2's `σ`. One of the marks on the floors, B3, failed |
 
-Every ADR in rows 37 to 49 is proposed, except ADR-0096, which is accepted.
-
-## In progress on 2026-12-31
-
-One branch is on GitHub and had no pull request when this was written. Look for its pull request before starting the task again, and
-remove this section when it is merged.
-
-- `claude/first-fit-protocol` (ADR-0097 is reserved for it): item 1 below. Its plan, marks, start recipes and check are committed; the runs on
-  synthetic catalogues, the ADR and perhaps a runner remain.
-
-An agent was working on it when this was written. If the branch has had no commit for two days and has no pull request, take it over from its last
-commit. The next free ADR number is 0099.
+Every ADR in rows 37 to 52 is proposed, except ADR-0096, which is accepted. ADR-0099 is reserved for an open branch, and other branches may take later numbers: look at the open pull requests before taking one.
 
 ## What to do next
 
-Item 1 is under way and item 2 has nothing left, so item 3 is what is free to start.
+Items 1 and 2 have nothing left that is free to start, so item 3 is what is.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
-1. **The protocol for a first fit of E0, E1 and E2 to real rows (23). Under way: see "In progress".** Writing it needs nobody's yes; running it needs the owner's. The engine is ready: the fast pass
-   ([ADR-0088](adr/0088-fast-recorded-event-score.md)), its derivatives ([ADR-0091](adr/0091-recorded-event-gradients.md)) and E2's background map
-   ([ADR-0092](adr/0092-background-map-of-e2.md)), all proposed and checked on synthetic catalogues only. ADR-0092 § Consequences lists what the
-   protocol must settle: E2 started from E1's optimum stopped below its best score on 11 of 12 clustered synthetic catalogues, so a second start is needed, and even that leaves the aftershock parameters biased. Time a pass with
-   `uv run python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20 --method fast --model E2 --gradients`.
+1. **The first fit of E0, E1 and E2 to real rows (23, 52): nothing left that needs nobody's yes.** The protocol is written
+   ([ADR-0097](adr/0097-first-fit-protocol.md), proposed) and its runner is built. Running it needs the owner's yes (item 18). It shows whether
+   the fits work on real rows, and nothing about skill or which model is better.
    - Get the rows with `uv run rupture catalog fetch-earthquakenpp SCEDC_20` (12 MB). Never commit them.
    - **Read rows only through `rupture.pipelines.recorded_event_data.load_before_cut`, which stops at 1998-01-01.**
      The years 1998 to 2006 are the validation period, read once and later. Compare no models.
@@ -202,7 +192,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095, 0098 and 0100. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095, 0097, 0098 and 0100. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
    stay refused everywhere, since track T7 may want MAE for a duration. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
@@ -234,6 +224,9 @@ Commit the batches with the result when they hold no restricted rows.
     stops with no result (ADR-0094 § Not covered).
 17. **Whether the Türkiye ETAS-I comparison declares a maximum magnitude, and which** ([ADR-0093](adr/0093-etas-i-declared-maximum.md)
     § For the owner gives the trade-offs). The ceilings on the branching ratio are chosen with it.
+18. **Whether to make the first fit of E0, E1 and E2 to real rows** ([ADR-0097](adr/0097-first-fit-protocol.md)): 23,170 targets of SCEDC_20, 1985 to
+    1989. Estimated cost 4 to 7 processor hours, ceiling 10. The yes is a file, `experiments/_first-fit/owner-approval.json`, that the owner commits.
+    ADR-0097 § The runner says what goes in it. No agent writes it.
 
 ## Loose ends
 

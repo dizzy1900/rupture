@@ -1,0 +1,211 @@
+{
+ "what": "Pass timings on SCEDC_20 with derivatives, one thread, on a shared and busy Mac mini, and counts of near-coincident epicentres. No score, derivative or fitted value. Made by rupture.pipelines.recorded_event_timing on 2026-12-30",
+ "timings": [
+  {
+   "dataset": "SCEDC_20",
+   "model": "E0",
+   "method": "fast",
+   "gradients": true,
+   "rows": 35908,
+   "sources": 35908,
+   "targets": 23170,
+   "pairs": 559286430,
+   "level_pieces": 110001,
+   "processor_seconds": 23.04,
+   "wall_seconds": 25.83,
+   "processor_seconds_by_part": {
+    "pair_sums": 13.51,
+    "swept_rates": 0.13,
+    "swept_masses": 0.31,
+    "_swept_slopes": 4.44,
+    "kernel_masses": 4.59
+   },
+   "nanoseconds_per_pair": 24.16,
+   "machine": "Darwin arm64, 10 cores",
+   "load_average": [
+    8.1,
+    7.4
+   ],
+   "threads_per_library_call": "1",
+   "peak_memory_gb": 0.256,
+   "fold": "fit",
+   "read_before": "1990-01-01T00:00:00+00:00"
+  },
+  {
+   "dataset": "SCEDC_20",
+   "model": "E1",
+   "method": "fast",
+   "gradients": true,
+   "rows": 35908,
+   "sources": 35506,
+   "targets": 23170,
+   "pairs": 554237985,
+   "level_pieces": 110001,
+   "processor_seconds": 29.2,
+   "wall_seconds": 34.15,
+   "processor_seconds_by_part": {
+    "pair_sums": 18.1,
+    "swept_rates": 0.13,
+    "swept_masses": 0.58,
+    "_swept_slopes": 4.21,
+    "kernel_masses": 6.09
+   },
+   "nanoseconds_per_pair": 32.66,
+   "machine": "Darwin arm64, 10 cores",
+   "load_average": [
+    7.2,
+    11.6
+   ],
+   "threads_per_library_call": "1",
+   "peak_memory_gb": 0.339,
+   "fold": "fit",
+   "read_before": "1990-01-01T00:00:00+00:00"
+  },
+  {
+   "dataset": "SCEDC_20",
+   "model": "E2",
+   "method": "fast",
+   "gradients": true,
+   "rows": 35908,
+   "sources": 35506,
+   "targets": 23170,
+   "pairs": 554237985,
+   "level_pieces": 110001,
+   "processor_seconds": 32.6,
+   "wall_seconds": 38.89,
+   "processor_seconds_by_part": {
+    "pair_sums": 14.22,
+    "swept_rates": 0.13,
+    "swept_masses": 0.41,
+    "_swept_slopes": 5.23,
+    "kernel_masses": 9.56,
+    "_sums_within": 2.97
+   },
+   "nanoseconds_per_pair": 25.66,
+   "machine": "Darwin arm64, 10 cores",
+   "load_average": [
+    12.7,
+    11.3
+   ],
+   "threads_per_library_call": "1",
+   "peak_memory_gb": 0.315,
+   "map_events": 23170,
+   "map_pairs": 268412865,
+   "processor_seconds_to_make_the_map": 15.72,
+   "fold": "fit",
+   "read_before": "1990-01-01T00:00:00+00:00"
+  },
+  {
+   "dataset": "SCEDC_20",
+   "model": "E0",
+   "method": "fast",
+   "gradients": true,
+   "rows": 73776,
+   "sources": 73776,
+   "targets": 59035,
+   "pairs": 2540395647,
+   "level_pieces": 279924,
+   "processor_seconds": 90.61,
+   "wall_seconds": 129.95,
+   "processor_seconds_by_part": {
+    "pair_sums": 66.72,
+    "swept_rates": 0.29,
+    "swept_masses": 0.95,
+    "_swept_slopes": 11.18,
+    "kernel_masses": 11.29
+   },
+   "nanoseconds_per_pair": 26.26,
+   "machine": "Darwin arm64, 10 cores",
+   "load_average": [
+    11.6,
+    16.7
+   ],
+   "threads_per_library_call": "1",
+   "peak_memory_gb": 0.485,
+   "fold": "training",
+   "read_before": "1998-01-01T00:00:00+00:00"
+  },
+  {
+   "dataset": "SCEDC_20",
+   "model": "E1",
+   "method": "fast",
+   "gradients": true,
+   "rows": 73776,
+   "sources": 71371,
+   "targets": 59035,
+   "pairs": 2470791855,
+   "level_pieces": 279924,
+   "processor_seconds": 90.61,
+   "wall_seconds": 101.36,
+   "processor_seconds_by_part": {
+    "pair_sums": 67.73,
+    "swept_rates": 0.28,
+    "swept_masses": 1.0,
+    "_swept_slopes": 9.92,
+    "kernel_masses": 11.52
+   },
+   "nanoseconds_per_pair": 27.41,
+   "machine": "Darwin arm64, 10 cores",
+   "load_average": [
+    16.5,
+    14.6
+   ],
+   "threads_per_library_call": "1",
+   "peak_memory_gb": 0.433,
+   "fold": "training",
+   "read_before": "1998-01-01T00:00:00+00:00"
+  },
+  {
+   "dataset": "SCEDC_20",
+   "model": "E2",
+   "method": "fast",
+   "gradients": true,
+   "rows": 73776,
+   "sources": 71371,
+   "targets": 59035,
+   "pairs": 2470791855,
+   "level_pieces": 279924,
+   "processor_seconds": 142.45,
+   "wall_seconds": 205.26,
+   "processor_seconds_by_part": {
+    "pair_sums": 72.64,
+    "swept_rates": 0.29,
+    "swept_masses": 1.13,
+    "_swept_slopes": 10.54,
+    "kernel_masses": 30.66,
+    "_sums_within": 26.93
+   },
+   "nanoseconds_per_pair": 29.4,
+   "machine": "Darwin arm64, 10 cores",
+   "load_average": [
+    12.9,
+    18.3
+   ],
+   "threads_per_library_call": "1",
+   "peak_memory_gb": 0.444,
+   "map_events": 59035,
+   "map_pairs": 1742536095,
+   "processor_seconds_to_make_the_map": 56.71,
+   "fold": "training",
+   "read_before": "1998-01-01T00:00:00+00:00"
+  }
+ ],
+ "coordinates": {
+  "dataset": "SCEDC_20",
+  "from": "1985-01-01",
+  "to": "1990-01-01",
+  "rows": 23536,
+  "exactly_coincident_rows": 0,
+  "share_of_rows_with_another_within_km": {
+   "0.01": 0.036,
+   "0.05": 0.125,
+   "0.1": 0.26,
+   "0.2": 0.462,
+   "0.3": 0.604,
+   "0.5": 0.715,
+   "1": 0.836,
+   "2": 0.922,
+   "5": 0.979
+  }
+ }
+}

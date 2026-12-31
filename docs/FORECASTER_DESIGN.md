@@ -32,7 +32,7 @@ far enough for an engineer and a seismologist to start work and to know when to 
 | Deterministic expected counts (§ 7.4) | proposed ADR-0077, on `main` | built for ETAS and ETAS-I. The audit of ADR-0085, the comparison runners (ADR-0089, ADR-0094) and, since 2026-12-31, new ETAS forecasts (ADR-0096) use it |
 | Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude; only checks and stage 2 of the inference calibration call it, no forecast |
 | Completeness field Mc(x, t) | accepted ADR-0074, on `main` | estimated from data after the cut, so not usable here (§ 16.3) |
-| E2 | proposed ADR-0092, on `main` | its score, background map and derivatives are built and checked on SYNTHETIC catalogues; not fitted to real rows |
+| E2 | proposed ADR-0092, on `main` | its score, background map and derivatives are built and checked on SYNTHETIC catalogues; not fitted to real rows. Proposed ADR-0097 says how a first fit would be made; its starts and floors depart from § 6 |
 | C1, C2, C3, P, RP-ETAS-I | — | not built |
 
 ## 0. The decision in one page
