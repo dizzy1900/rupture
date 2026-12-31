@@ -484,6 +484,20 @@ def test_a_target_with_zero_rate_is_reported_as_null_and_named() -> None:
     assert d["without_largest_block"] is None
 
 
+def test_targets_in_different_cells_and_bins_are_each_looked_up() -> None:
+    """By hand: the SYNTHETIC run's targets all lie in one cell, so it cannot show this."""
+    made = _toy([[1.0, 4.0], [2.0, 1.0]], [[0.5, 0.25], [0.5, 0.125]])
+    targets = rc.WindowTargets(np.array([0, 1, 1]), np.array([0, 1, 0]), 0)
+    row = rc.score_pair(world.LATE, made, targets, "t/a", "t/b")
+    logs = np.log([1.0 * 0.5, 4.0 * 0.25, 4.0 * 0.5]) - np.log([2.0 * 0.5, 0.125, 0.5])
+    total_a, total_b = 5.0 * 0.75, 3.0 * 0.625
+    count = 3 * np.log(total_a / total_b) - (total_a - total_b)
+    assert row["nats"] == pytest.approx(logs.sum() - (total_a - total_b), abs=1e-12)
+    assert row["count_term"] == pytest.approx(count, abs=1e-12)
+    place = np.log([1 / 5, 4 / 5, 4 / 5]).sum() - np.log([2 / 3, 1 / 3, 1 / 3]).sum()
+    assert row["place_term"] == pytest.approx(place, abs=1e-12)
+
+
 def test_the_largest_window_and_block_are_the_largest_in_size_not_in_sign() -> None:
     def row(i: int, nats: float) -> dict[str, Any]:
         terms = dict.fromkeys(rc.TERMS, nats)
