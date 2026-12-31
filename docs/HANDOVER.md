@@ -206,6 +206,7 @@ Commit the batches with the result when they hold no restricted rows.
     by assumption). [ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md) lists four changes to choose from.
     **Added 2026-12-31** (branch `claude/forecaster-redesign`, [ADR-0102](adr/0102-t5-on-whole-sequences.md), proposed, SYNTHETIC): the fourth, asking first whether adapting pays, is still the one to take first,
     because it is cheap and not because the gain is large: expect 0.009 to 0.018 nats an event. It cannot support a "beats" claim: no rule tried passed its marks.
+    The other three can wait unless the per-parent filter is taken up again, but a yes has to say that this description may go ahead while S2(a) is undecided.
     [FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 1 is a five-minute page on what is left, a measurement on 1990 to 1998, and what to decide.
 14. **How an experiment on real data is judged while every interval is suspended** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md)
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,

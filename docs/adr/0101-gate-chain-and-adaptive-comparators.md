@@ -58,7 +58,7 @@ Suggestions for the owner. **No threshold is changed here.**
 2. **Condition (2) needs a tolerance**, or one pooled comparison instead of 18.
 3. **One read instead of three.** At a validation standard error of 0.013, validation and test pooled in a single read need 0.023 to 0.024, still above all three published ceilings. At 0.0065 they need 0.012, below all three. It also gives up the chance to choose on validation.
 4. **Ask a question with more signal first.** Parents learned one at a time carry 0.014 to 0.022 nats an event; all parents together carry about 0.15 (§ 3.1). C2 and C3 pool over parents. "ETAS-I that adapts against ETAS-I that does not" needs no filter, no ceiling gate and one main contrast.
-   *Added 2026-12-31 from [ADR-0102](0102-t5-on-whole-sequences.md) (SYNTHETIC):* the order stands, the reason does not. Such a device is expected to gain 0.009 to 0.018, not 0.15, and no rule tried could judge it.
+   *Added 2026-12-31 from [ADR-0102](0102-t5-on-whole-sequences.md) (SYNTHETIC):* the order stands, the reason does not. Such a device is expected to gain 0.009 to 0.018, not 0.15, and no rule tried passed its marks, so it can be measured but not called a win.
 
 ## Part B: the comparators
 

@@ -21,7 +21,7 @@ A *nat* is the unit of the score: 0.01 nats an event means about 1 % more probab
 
 **How this fits with pull request 54 (ADR-0101).** That record suggests asking this question *first*, on the ground that it has more signal. **We agree with the order and not with that reason.** Its 0.15 nats an event is for knowing every
 earthquake's own productivity. A correction shared by a whole sequence is expected to gain about a tenth of that (0.009 to 0.018), about as little as the per-earthquake filter could at best (0.014 to 0.022, counted differently). The question still comes first, because it is
-cheap, needs no filter, and any later model has to beat this simple correction. So there is **one recommendation**: ask it first (after the first fit, decision 4), expect a small number, and do not expect a win. Saying yes to 54's fourth suggestion and yes to decisions 1 and 2 below is the same choice.
+cheap, needs no filter, and any later model has to beat this simple correction. So there is **one recommendation**: ask it first (once the first fit is done), expect a small number, and do not expect a win. Decisions 1 and 2 below are how we propose to carry out 54's fourth suggestion. They go further than it: no verdict, and 1990 to 1998 is spent. Its suggestions 1 to 3 can then wait; they matter only if the per-earthquake filter is taken up again.
 
 **What changes from the present design.** One simple correction with one new number replaces the per-earthquake filter, its ceiling gate and the chain of three reads. The unit of evidence is the whole
 sequence. The product is a measured gain, not a win.
@@ -39,7 +39,9 @@ cannot say *why*: adapting partly repairs ETAS-I's own guess about missing early
 1. Whether T5 may end in **a measured gain with no verdict**, instead of "beats ETAS-I". If not, our advice is to close T5's claim on Californian catalogues.
 2. Whether to spend 1990 to 1998 on it (about 42 sequences). It needs no permission to open later years. The present design meant to choose its filter on those years.
 3. Whether 0.02 nats an event still marks what is worth acting on.
-4. The first fit of E0, E1 and E2 (ADR-0097) has to come first in any case.
+4. Whether this description may go ahead while gate S2(a) is undecided. ADR-0078 asks fitted comparisons to wait for that decision, and this is one, so a yes to 1 and 2 has to say so.
+
+The first fit of E0, E1 and E2 (ADR-0097) has to come first in any case.
 
 **Our recommendation.** Make the measurement once on 1990 to 1998, as a description. Do not use L1. Do not spend the years from 1998 on for this question unless the measured gain is at least 0.02.
 
@@ -59,10 +61,10 @@ at most 2.8 %. But A **is** a familiar thing: `G` is the mean of a gamma prior u
 
 **What was not simulated: C2 and C3 as built** (ADR-0101). C2 has one state for all California and C3 fixes each source's factor at its birth. The device here is C2 with a state for each sequence. It is
 the simplest one aimed at the question. How C2 and C3 compare with it is untested. In ADR-0101's own SYNTHETIC
-worlds each gained 0.007 to 0.018 nats an event over a base that does not adapt where the world suited it, and 0.004 to 0.005 where productivity rose: again below 0.02.
+worlds C2 gained 0.007 to 0.018 and C3 0.012 to 0.014 nats an event over a base that does not adapt, where the world suited them, and 0.004 to 0.005 where productivity rose: again below 0.02.
 
-**An upper limit the simulation left out.** C2 and C3 may not push the branching ratio above 0.98. At the published 0.93 to 0.95 that lets C3 raise productivity by only 3 to 5 %, and lower it freely, so ADR-0101 calls it
-**a one-sided correction**. A gain over C3 is therefore partly a gain over a rule that cannot follow productive sequences. Our `G` had no such limit. With one, it would be nearly one-sided too and its gain would differ;
+**An upper limit the simulation left out.** C2 and C3 are held to a branching ratio of at most 0.98. At the published 0.93 to 0.95 that lets C3 raise productivity by only 3 to 5 %, and lower it freely, so ADR-0101 calls it
+**a one-sided correction**. A gain over C3 is therefore partly a gain over a rule that can hardly follow productive sequences. C2 is held to the same limit once a day, so it is nearly one-sided too. Our `G` had no such limit. With one, it would be nearly one-sided too and its gain would differ;
 how much is untested. Step 3 of § 7 must declare which is used.
 
 **Why 54's reason does not hold.** Its fourth suggestion notes that C2 and C3 pool over parents, and that § 3.1 of the present design puts 0.15 nats an event on all parents together. That figure is for learning every parent's *own* productivity. If parents scatter independently, pooling averages the
@@ -181,7 +183,7 @@ Magnitudes stop at 8.0, and a sequence at 20,000 events (this cut one sequence o
 |---|---|---|
 | 1. The first fit (ADR-0097), already planned | 4 to 7 | a fit does not settle |
 | 2. Code: the forward sequence rule, a state per sequence, the compensator inside a sequence's zone, a runner that refuses without a registration | 0 | |
-| 3. The device in the real engine on SYNTHETIC catalogues with places, elongated ruptures and missing events; marks declared first, among them that a version made to look ahead is caught in its expected counts as well as its rates (ADR-0101's mark F2 failed on that: C3 looking a day ahead was caught in its totals 3 times in 100, where 10 were asked) | up to 4 | ETAS-I exactly true, with missing events and M ≥ 7 sequences, or elongated zones alone, give a gain comparable with the 0.009 to 0.018 expected |
+| 3. The device in the real engine on SYNTHETIC catalogues with places, elongated ruptures and missing events; marks declared first, among them that a version made to look ahead is caught in its expected counts as well as its rates (ADR-0101's mark F2 failed on that: C3 looking a day ahead was caught in its totals 3 times in 100, where 10 were asked, partly because few instants fell near a window's end; choose some that do) | up to 4 | ETAS-I exactly true, with missing events and M ≥ 7 sequences, or elongated zones alone, give a gain comparable with the 0.009 to 0.018 expected |
 | 4. Register. Count the sequences of 1990 to 1998, and nothing else, after that | 0 | fewer than 30 sequences: report as a description only |
 | 5. Fit E1 on 1981 to 1990 (100 to 163 passes of about 31 s), then the factors and `ψ` | 0.9 to 1.4 | the fitted `ψ` is 0: publish that; scoring would give zero by construction |
 | 6. Score 1990 to 1998 once | under 0.1 | |

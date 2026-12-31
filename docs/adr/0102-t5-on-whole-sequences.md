@@ -38,7 +38,8 @@ The published scatter gives a gain of 0.009 to 0.018 nats an event on the 42 seq
 2. T5 may instead publish **one measurement**: the gain of an ETAS-I with a productivity state per sequence over one whose level was refitted on earlier sequences, on 1990 to 1998, described and not judged. It is also given for sequences of M < 6 alone and for the days after completeness has recovered, where missing events matter less.
 3. L1, L2 and SEQ-BET are not used. A reference simulated from thinned ETAS-I, refitted each time, would need its own plan first.
 4. Nothing from 1998-01-01 on is opened for this question unless that gain is at least the relevance threshold, and then only by a new ADR.
-5. The per-parent filter stays unbuilt.
+5. The per-parent filter stays unbuilt, so ADR-0101's first three suggestions can wait.
+6. This description may go ahead while gate S2(a) is undecided. ADR-0078 asks fitted comparisons to wait for that decision, so accepting this record would be an exception to it.
 
 ## Consequences
 
@@ -64,4 +65,4 @@ An agent that did not write this built its own simulator from the plan before re
 R44, the lopsided scatter behind the smallest-effect table, and a sequence rule that could score an event twice. All twelve are answered. **An earlier version of this record offered L1 as an option; it no longer does.** The frozen plan
 keeps the words "in the direction of A", which ADR-0082 does not allow; no result uses them. R41, R46 and R78 were recounted from stored numbers only. No statistician or seismologist has reviewed this.
 
-On 2026-12-31 the text was brought into line with the final ADR-0101. No mark, seed or result changed.
+On 2026-12-31 the text was brought into line with the final ADR-0101. No mark, seed or result changed. A second agent checked the changed text: it found no wrong number, and that the owner was not told about S2(a). That and its smaller points are answered; the ADR index gets its line at merge.

@@ -2,6 +2,7 @@
 # The gate ignores experiments/_drafts/. Every "<<OWNER: ...>>" is a choice nobody has made.
 # DO NOT REGISTER BEFORE: the first fit (ADR-0097) has run, the device exists in the recorded-event engine, and its
 # SYNTHETIC check with places has passed marks declared beforehand (docs/FORECASTER_DESIGN_2.md section 7).
+# ... AND the owner has said that it may go ahead while gate S2(a) is undecided (ADR-0078, ADR-0102 decision 6).
 # By the frozen marks of experiments/_forecaster-redesign/plan.md no rule supports a "beats" claim. This draft makes none.
 experiment_id: sequence-adaptation-comcat25-1990-1998
 hypothesis: >
@@ -29,6 +30,7 @@ scoring_rule: >
   the range with one sequence left out, times and places separately, each number against E0, C1 and C3, and the gain again
   for sequences of M < 6 alone and for the time after the completeness curve is back at the reference magnitude.
   At published parameters C3 can hardly raise productivity (ADR-0101), so a gain over it is a gain over a one-sided correction.
+  C2 is held to the same limit once a day.
 multiplier_limit: "<<OWNER: none, as simulated, or a branching ratio of at most 0.98, as in C2 and C3; to be settled by the SYNTHETIC check>>"
 base_model: "<<OWNER: E1, as simulated, or E2>>"
 reference_baseline: >
