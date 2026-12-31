@@ -33,7 +33,8 @@ far enough for an engineer and a seismologist to start work and to know when to 
 | Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude; only checks and stage 2 of the inference calibration call it, no forecast |
 | Completeness field Mc(x, t) | accepted ADR-0074, on `main` | estimated from data after the cut, so not usable here (§ 16.3) |
 | E2 | proposed ADR-0092, on `main` | its score, background map and derivatives are built and checked on SYNTHETIC catalogues; not fitted to real rows. Proposed ADR-0097 says how a first fit would be made; its starts and floors depart from § 6 |
-| C1, C2, C3, P, RP-ETAS-I | — | not built |
+| C1, C2, C3 | proposed ADR-0101 | built, with fits, and checked on SYNTHETIC catalogues; not run on a real row |
+| P, RP-ETAS-I | — | not built |
 
 ## 0. The decision in one page
 
@@ -1193,6 +1194,11 @@ sums to 384 s, or 492 s with the look-up.
 - *The filter rows are floors.* They add the look-up to a pair and nothing for the filter's own state. No filter is
   built or timed.
 
+- **C2 and C3 were built and timed on 2026-12-31** ([ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md)) [repo: `evidence/forecaster_comparators.json`, SYNTHETIC, 13,060 targets].
+  The 130 passes for both together were wrong in both directions. **C2 needs one pass**, then 0.02 s for each set of parameters. **C3 needs about 142 evaluations at 3.1 passes each.** With E2's `σ` held, its map is summed once.
+  The row "C2 and C3" becomes **about 48 core-hours** instead of 18, or 26 with the map [arith]. § 11 grows by about 23, and with it the totals below: at least 615 becomes 660 and 668 becomes 713.
+  If level 1 stops, 76 becomes 98 and 90 becomes 112, or 144 and 158 with the published model. The filter rows are left as they were; if a filter pass costs as much as C3's, they are too low.
+
 **Fits, as first planned.** In **core-hours**. Elapsed time is core-hours divided by the number of cores a parallel
 pass actually uses, and by one for a sequential pass.
 
@@ -1295,7 +1301,7 @@ together. Part A is 48 catalogues of 16,000 fitted events at ComCat_25's cost pe
 filter configurations on two D-fits. Part C is E2 and two filter configurations on two D-scores. The
 filter's own state is left out, and so are E2's map and the derivatives: with derivatives at 1.43 times a parallel pass the total is about 160, of which Part A 92, Part B 33 and Part C 35
 (ADR-0091)]. **The map brings that to about 210, or 234 with derivatives** (Part A 134 or 149, B 40 or 44, C 36 or 41)
-[arith, § 9's costs of ADR-0092]. On four performance cores that is about
+[arith, § 9's costs of ADR-0092]. **Corrected 2026-12-31: about 233, or 257 with derivatives**, because a C3 fit costs about 445 passes and not a share of 130 (Part A 154 or 169, B 43 or 47) [arith, ADR-0101]. On four performance cores that is about
 two and a half days if every core is kept busy, and longer where a sequential fit is the last to finish. No forecasting simulator is involved. **No event at or after 2007-01-01 is involved, and
 no event of the validation period.**
 
