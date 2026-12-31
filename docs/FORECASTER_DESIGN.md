@@ -56,7 +56,7 @@ a null would mean:
 - RP-ETAS-I tests **one mechanism with one headline parameter**, and its ceiling can be computed
   from the baseline's own fit (§ 3.1). It can therefore be stopped **before any of it is written**.
 - After that gate, a three-arm synthetic experiment and one score on a training fold decide it,
-  for about 136 core-hours or more (§ 11).
+  for about 210 core-hours or more (§ 11).
 - Its null bounds the forecast value of per-source productivity state. Whether that is also a
   bound on *physical* productivity scatter depends on a synthetic control that has not been run
   (§ 11, Part A, arm A3).
@@ -227,7 +227,7 @@ through secondary triggering and what a simple adaptive correction tracks (§ 4.
 stated, and at the published values the ceiling is at the threshold.**
 
 **How cheaply it can be shown wrong.** RP-ETAS-I can be stopped by one number from the baseline's
-fit before it is written, and after that by about 136 core-hours or more (§ 11). NEST-I's oracle ceiling
+fit before it is written, and after that by about 210 core-hours or more (§ 11). NEST-I's oracle ceiling
 is the best single idea in the three proposals: it can kill a whole frozen-parameter family with a
 handful of fits and no simulator. ETAS-L needs the score code, the simulator hooks and 200
 calibration simulations per block before its first verdict, and a failed licence removes one block
@@ -1176,10 +1176,11 @@ sums to 384 s, or 492 s with the look-up.
   ([ADR-0091](adr/0091-recorded-event-gradients.md)) [repo: `evidence/recorded_event_gradients.json`]. At 1.43 for every parallel pass, the first
   row becomes 46, the third at least 187 and the fourth at least 160 [arith]. The parallel passes of RP-ETAS-I hold a weight per pair, which the
   derivatives do not cover; the ratio is assumed there.
-- **E2's background map is not in that table, and it adds about 57 % to a pass** ([ADR-0092](adr/0092-background-map-of-e2.md)) [repo:
+- **E2's background map is not in that table, and it adds about 57 % to a pass over the six fitting periods [arith]** ([ADR-0092](adr/0092-background-map-of-e2.md)) [repo:
   `evidence/recorded_event_background_map.json`]. On SCEDC_20 before 1998 it costs 11.5 ns per pair of map events and 0.23 ms per map event, about
   33 s of an 86 to 90 s pass. Summed over the six fitting periods that is 218 s beside 384 s [arith]. The rows become **50**, **at least 26**, **at least 253**
-  and **at least 210** core-hours. With derivatives in the parallel passes they are 64, at least 26, at least 268 and at least 234. This assumes that C2, C3 and RP-ETAS-I
+  and **at least 210** core-hours. With derivatives in the parallel passes they are 64, at least 26, at least 268 and at least 234: 1.43 times
+  the pass without the map, plus the map at its plain cost. The two timed E2 pairs gave 1.16 and 1.41 for the whole pass. This assumes that C2, C3 and RP-ETAS-I
   carry E2's map and move `σ` in every pass. While `σ` is held the map's sums could be kept, which is not built.
 - *300 passes a fit may be far too many.* On SYNTHETIC catalogues of about 1,500 targets a fit took 28 to 31 passes at the median and 39 at most.
   Real rows are untested, so the counts above stand.
@@ -1220,7 +1221,7 @@ sums and quantiles only — a few gigabytes.
 **Total.** Re-costed: at least 434 core-hours over the stages if every stage runs, plus the package fits [arith]. That is
 358 for the four rows above, 30 for simulation and 46 for the published model. If the S2 gate stops level 1: at least 50, or
 96 with the published model. With derivatives at 1.43 times a parallel pass: at least 487,
-and 64 or 110. The first plan said 200–450, 15–60 and 60–110.
+and 64 or 110. **With E2's map in every model: at least 615, and 76 or 122 if level 1 stops; with derivatives 668, and 90 or 136.** The first plan said 200–450, 15–60 and 60–110.
 
 **Paid compute.** None is proposed. Three contingencies would need the owner's approval first, and
 no figure is a quote:
@@ -1254,7 +1255,7 @@ conflicts.
 | **S0** Preconditions (about a week) | Numerical regression of the pinned variable-completeness inversion against upstream 4.1.0 on the ADR-0066 fixture. The capped source weight of § 4.3 checked on 2,000 synthetic catalogues with the generator of proposed ADR-0073. The calendar-cut loader and its test (§ 6). The ADRs of § 13 | (a) no fitted parameter differs by more than 1 % relative and b by more than 0.01 between pinned and upstream; (b) issuance ratio with the capped weight within 0.02 of 1 **and** within 3 standard errors, for `0 < Δ ≤ 1` and, now that the variance is finite, for `Δ > 1`; (c) the calendar-cut test passes on the real ComCat_25, SCEDC and WHITE_06 files | (a) re-pin by ADR and withdraw the ADR-0066 fixture table before anything else; (b) no cap means no finite-variance simulation: stop; (c) nothing else starts until it does |
 | **S1** Scoring engine (2–3 weeks) | Recorded-event score for E0, E1p and E1; compensator; pair sums; leakage tests | (a) per-event log rates equal to the pinned package's to 1e-8 relative at `Δ ≡ 0` on the fixture; (b) doubling every quadrature order, and halving the spacing of every interpolation table, moves the score by less than 1e-4 nats per event; (c) far-field lumping error below 1e-3 in `ln Λ` on 1,000 random targets against brute force; (d) perturbing any event at or after `t` leaves `Λ(t)` bit-identical; (e) on 200 thinned synthetic catalogues, E1 with `μ0`, `κ0` and the exponent `η` of § 4.3 fitted on the first 80 % has a held-out compensator ratio within 0.005 of 1 and within 3 standard errors, and time-rescaling KS rejections at the 0.05 level in 2–9 % of catalogues; (f) one pass on SCEDC_20's pre-cut data in under 120 s with peak memory under 8 GB, **and the measured cost per retained pair, incomplete-gamma work included, is written down and §§ 9 and 11 are re-costed from it** | fix; for (f), tighten the cutoff and re-pass (c), or replace SCEDC_20 by SCEDC_25 |
 | **S2** References, comparators, and the two gates on the challenger (2–3 weeks) | E0, E1p, E1, E2, C1, C2 and C3 fitted on D-fit and scored on D-score, ComCat_25 and SCEDC_20. E2 fitted on the whole training period (not scored on validation). P fitted on ComCat_25 training if it fits in memory. The per-sequence E1-against-E0 table. The effective number of windows and of sequences in D-score. The gate-chain simulation of § 8.3 | (a) positive control: on 20 synthetic catalogues with at least 10 % of events removed by the declared law, E1 beats E0 with an interval excluding zero and recovers at least 50 % of E0's loss against the true model; (b) **the ceiling gate**: at E2's fitted α/β, branching ratio and β on ComCat_25 training, the known-parentage ceiling of § 3.1 for parents with five or more expected direct aftershocks is at least 0.02 nats per event; (c) **the power gate**: in the gate-chain simulation, a true gain equal to that ceiling reaches a registered claim at least half the time | (a) E1 is not a working incompleteness baseline: stop and repair it; (b) **level 1 is not written**: publish the ladder, the comparators, the fitted α/β and the ceiling; (c) even the most the mechanism could deliver cannot be certified on this catalogue: stop the challenger and publish the same things with the simulated power. In both cases the reference measurement continues under the dense-benchmark registration, which this design does not own |
-| **S3** The decisive experiment (1–2 weeks of engineering, about 136 core-hours or more) | § 11, on synthetic catalogues and on D-fit / D-score only | § 11's rule says proceed | stop and publish the bound |
+| **S3** The decisive experiment (1–2 weeks of engineering, about 210 core-hours or more) | § 11, on synthetic catalogues and on D-fit / D-score only | § 11's rule says proceed | stop and publish the bound |
 | **S4** The validation read, part 1: the score (about a week) | The configuration frozen in S3, fitted on training (1981–1998), scored **once** on validation (1998–2007), with every comparator and control | (a) on ComCat_25, the primary contrast has power at least 0.5 at its shrunk estimate: `ĝ_V ≥ 2.96 SE_V` (§ 8.3); (b) on the two synthetic controls no gain: upper 95 % bound below 0.005; (c) the shuffled-history model scores below the real one | stop. A gain that passes (a) and fails (b) is published as an artefact with its mechanism. Nothing is refitted or reconfigured after this read |
 | **S5** The validation read, part 2: simulator and consistency tests (2–3 weeks) | Batched simulator; recorded-event thinning; tests; power. The models are the ones frozen before S4; S5 can stop the build and cannot change them | (a) median time per issue day at most 0.5 s for 10,000 catalogues on ComCat_25, peak memory under 8 GB; (b) simulated mean count within 2 % of the deterministic count and within 3 standard errors for E0, E1, E2, C1, C2 and RP level 1, and inside the bracket of § 7.4 for C3 and level 2; (c) E1, E2 and C★, each scored on 200 thinned catalogues simulated from its own full process: time-rescaling KS rejections in 2–9 %; (d) vectorised statistics reproduce pyCSEP's on 50 days to within Monte Carlo error; (e) RP-ETAS-I's validation pass rate on each of the number, spatial and pseudo-likelihood tests not more than 2 percentage points below C★'s or E2's, and its calibration test not rejected where theirs is not | (a) move to the 7-day schedule; (c) a reference that fails is a baseline defect: stop and repair it before any claim against it; (e) not registered — publish the validation result as a likelihood gain that fails consistency |
 | **S6** Registration and the single test read (about a week) | The registration of § 12 committed and pushed, carrying the measured power at the shrunk gain and the bound a null would give; refit on training plus validation (to 2007); one read of the test period, ComCat_25 and SCEDC_20 together | the rule of S4(a) held, and every OPEN field is closed | publish the validation-period result with the power and the bound; do not read the test period |
@@ -1281,13 +1282,13 @@ regional multiplier adapts further. No published number separates these effects 
 learning.
 
 **It starts only if both S2 gates passed.** It needs S1's engine, S2's comparators and the level-1
-filter: one to two engineering weeks beyond S2, and about **136 core-hours or more**
-[arith, re-costed 2026-12-30 from § 9's timed passes; it was 50–100. Part A is about 77, Part B 30 and Part C 29.
+filter: one to two engineering weeks beyond S2, and about **210 core-hours or more**
+with E2's map in every model. Without the map it is 136 [arith, re-costed 2026-12-30 from § 9's timed passes; it was 50–100. Part A is about 77, Part B 30 and Part C 29.
 A fit is taken as 300 passes, or 300 sequential and 100 parallel for level 1 or 2, and 130 sequential for C2 and C3
 together. Part A is 48 catalogues of 16,000 fitted events at ComCat_25's cost per source, each with E2, C2, C3 and level 1. Part B is E2, C2, C3 and five
 filter configurations on two D-fits. Part C is E2 and two filter configurations on two D-scores. The
 filter's own state is left out, and so are E2's map and the derivatives: with derivatives at 1.43 times a parallel pass the total is about 160, of which Part A 92, Part B 33 and Part C 35
-(ADR-0091)]. **With E2's map in every model it is about 210, or 234 with derivatives** (Part A 134 or 149, B 41 or 44, C 36 or 42)
+(ADR-0091)]. **The map brings that to about 210, or 234 with derivatives** (Part A 134 or 149, B 40 or 43, C 36 or 41)
 [arith, § 9's costs of ADR-0092]. On four performance cores that is about
 two and a half days if every core is kept busy, and longer where a sequential fit is the last to finish. No forecasting simulator is involved. **No event at or after 2007-01-01 is involved, and
 no event of the validation period.**

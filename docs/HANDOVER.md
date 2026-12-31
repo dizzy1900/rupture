@@ -75,7 +75,7 @@ None of these is started.
 1. **The protocol for a first fit of E0, E1 and E2 to real rows (23).** Writing it needs nobody's yes; running it needs the owner's. The engine is ready: the fast pass
    ([ADR-0088](adr/0088-fast-recorded-event-score.md)), its derivatives ([ADR-0091](adr/0091-recorded-event-gradients.md)) and E2's background map
    ([ADR-0092](adr/0092-background-map-of-e2.md)), all proposed and checked on synthetic catalogues only. ADR-0092 § Consequences lists what the
-   protocol must settle: E2 started from E1's optimum stopped below its best score on 11 of 12 clustered synthetic catalogues, so a second start is needed. Time a pass with
+   protocol must settle: E2 started from E1's optimum stopped below its best score on 11 of 12 clustered synthetic catalogues, so a second start is needed, and even that leaves the aftershock parameters biased. Time a pass with
    `uv run python -m rupture.pipelines.recorded_event_timing --dataset SCEDC_20 --method fast --model E2 --gradients`.
    - Get the rows with `uv run rupture catalog fetch-earthquakenpp SCEDC_20` (12 MB). Never commit them.
    - **Read rows only through `rupture.pipelines.recorded_event_data.load_before_cut`, which stops at 1998-01-01.**

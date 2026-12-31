@@ -820,7 +820,8 @@ def _failures(arm: str, mine: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     out = []
     names = MAP_SLOPES
     for c in mine:
-        if len(c["fits"]) != STARTS[arm]:
+        lost = c.get("e1", {}).get("failure") not in {None, E1_WITHOUT_TAPER}
+        if lost or len(c["fits"]) != STARTS[arm]:
             out += [{"catalogue": c["index"], "start": s, "why": "E1's fit failed"}
                     for s in range(STARTS[arm])]  # fmt: skip
             continue

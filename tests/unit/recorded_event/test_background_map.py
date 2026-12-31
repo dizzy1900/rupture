@@ -483,6 +483,11 @@ def test_a_failed_e1_fails_its_starts_and_a_missing_part_the_whole(tmp_path: Pat
     pool[12] |= {"fits": [], "e1": {"failure": "not converged"}}
     found = check.summarise(pool)["own"]
     assert (len(found["failures"]), found["passed"]) == (2, False)
+    kept = [_fake(arm, i, 0.0) for arm in check.ARMS for i in range(12)]
+    for lost, passes in ((1, True), (2, False)):  # 22 and 20 of 24 starts, against 90 %
+        kept[11 + lost]["e1"]["failure"] = "not converged"
+        found = check.summarise(kept)["own"]
+        assert (len(found["failures"]), found["passed"]) == (2 * lost, passes)
 
     part = tmp_path / "integral.json"
     part.write_text('{"integral": {"passed": true}}')

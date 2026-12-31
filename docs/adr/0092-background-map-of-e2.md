@@ -91,7 +91,7 @@ catalogues** from another random stream, so none of them had been seen.
 
 Two choices the text above left out: E1 is started once, from the true parameters; and E2's starts are displaced about `w_b` 0.5 and `σ` 15 km, which is not far from the
 answer. The linearity check takes `Λ(1) − Λ(0)` with aftershocks switched off, since they are the same at both ends and swamp the difference; with them in, its rounding
-was 1.6e-9.
+is 1.6e-9, over the limit of 1e-9. This revision was made after seeing that miss.
 
 ## Decision
 
@@ -103,7 +103,8 @@ was 1.6e-9.
 
 ## Evidence
 
-The SYNTHETIC checks and the timings ran at `af72976`. Every declared mark is met.
+The SYNTHETIC checks and the timings ran at `af72976`; the evidence file does not record that itself. **Every declared mark is met but one, which is met only in a revised
+form**: the derivative in `w_b` against `Λ(1) − Λ(0)`. As declared it misses, 1.6e-9 against 1e-9, by rounding in the reference and not in the derivative.
 
 | Check | Result | Limit |
 |---|---|---|
@@ -113,7 +114,8 @@ The SYNTHETIC checks and the timings ran at `af72976`. Every declared mark is me
 | Fast against exact: `ln Λ`; compensator per target; derivatives | 1.8e-15; 3.5e-14; 8.9e-13 | 1e-9; 1e-9; 1e-7 |
 | Finite differences, 6 points by 2 methods: `ln Λ`; total; compensator; kernel mass | 4.6e-09; 1.5e-10; 8.8e-12; 1.2e-10 | 1e-6 |
 | Wrong derivatives refused | 4 of 4, by each method | all |
-| `Λ` linear in `w_b` | 1.2e-14 | 1e-9 |
+| `Λ` linear in `w_b`, as declared | **1.6e-9, missed** | 1e-9 |
+| The same with aftershocks switched off | 1.2e-14 | 1e-9 |
 | `w_b` = 0 against E1 | no bit differs | none |
 | `σ` of 1e4, 1e5, 1e6 km against E1 | 1.2e-4, 1.2e-6, 1.2e-8 | 50-fold a decade, 1e-6 at the last |
 | Rows after 200 instants past the cutoff changed | 0 of 10,868 rates; no compensator or derivative | none |
@@ -147,7 +149,18 @@ against 9.0 (error in `ln σ` +0.068 ± 0.022); the marks are 0.1 and 0.25. Held
 
 **That pass hides a failure of the recipe.** E1 lost its taper (`τ` on the edge of the box) on 9 of 12 catalogues, and had it longer than the fitting window on 11. On all 11, E2 started again
 with `τ` at 365 days ended **1.3 to 12.9 nats higher** than from E1's optimum. The declared starts agree with each other at the lower point. `w_b` and `σ` hardly
-move (mean errors −0.008 and +0.061), but the aftershock parameters do: the mean error of `ln κ0` falls from +0.20 to +0.03 and of `ω` from +0.07 to −0.02.
+move (mean errors −0.008 and +0.061), but the aftershock parameters do: the mean error of `ln κ0` falls from +0.20 to +0.03 and of `logit ω` from +0.07 to −0.02.
+
+**A better start does not remove every bias.** With it these mean errors remain, and three would fail the 4 standard errors asked of `known`; no mark covers them here:
+
+| Parameter | Mean error, declared starts | In standard errors | With the reset | In standard errors |
+|---|---|---|---|---|
+| `ln_rho` | −0.149 | −6.2 | −0.149 | −6.4 |
+| `ln_d` | −0.190 | −4.7 | −0.194 | −5.0 |
+| `ln_tau` | +11.6 | +11.1 | +0.568 | +4.2 |
+| `ln_c` | +0.160 | +3.8 | −0.152 | −2.9 |
+
+`known`, where the map is the true one, shows no such bias. So a smoothed map standing in for the true background is the likely cause, which was not tested.
 
 **Where the background is truly uniform**, E2 is never below E1, which was the only mark, and does not find that the map is useless. `w_b` averages 0.21 and runs from 0.00002 to 1.0; `σ` averages (in logarithm) 188 km and
 reached its edge on two catalogues. E2 gains 3.6 nats in the fit (0.3 to 10.1) for three more parameters, one of them `η`, whose true value is 0.7 while E1 holds it at 1. Held
@@ -169,7 +182,8 @@ the masses inside the polygon. Making the map takes one E1 pass first, 49 to 54 
 
 A protocol for a first fit of real rows has to settle three things that this work found and did not decide:
 
-1. **E2 needs more than E1's optimum as a start.** At least one start should reset `τ`, and starts should differ in every parameter.
+1. **E2 needs more than E1's optimum as a start.** At least one start should reset `τ`, and starts should differ in every parameter. That finds a better score;
+   the aftershock parameters stay biased by the amounts above, so they are not to be read as physical values.
 2. **`σ` needs a floor tied to location precision.** Two events at the same recorded epicentre, common where coordinates are rounded, see each other at distance zero. As `σ` goes to 0 their
    leave-one-out density grows without limit, and the score with it. This is an argument, not a run: the synthetic places are never equal.
 3. **A fitted `w_b` is judged held out**, against E1 with `η` free, not by its size.
