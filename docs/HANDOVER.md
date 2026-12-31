@@ -77,9 +77,9 @@ that the published figures and the registrations used.
 | 45 | ETAS and ETAS-I with one declared maximum magnitude (ADR-0093) | Two declared SYNTHETIC checks failed and three are unresolved; larger follow-ups support the calculation. A maximum set too high moves ETAS-I more than ETAS |
 | 47 | CI runs the offline tests in three parts beside the gates | The single job had reached its 30-minute limit |
 | 49 | A repair for `ω` just above 0, in the recorded-event engine and in the calculated counts (ADR-0098) | Both were off by up to about 20 % near 1e-16. No committed fit is in that range. One declared accuracy mark failed elsewhere, at `ω` = -0.89 |
-| 50 | The protocol for the first fit of E0, E1 and E2 to real rows, and a runner that refuses to start without the owner's committed yes (ADR-0097) | SYNTHETIC catalogues only; **no real fit has been made**. The declared starts passed their marks, but on clustered catalogues with rounded places two starts of E2 agreed up to 39 nats too low, so E2 runs five. The score has no upper limit as the kernel's `d` goes to 0, in all three models, so `d` needs a floor as well as E2's `σ`. One of the marks on the floors, B3, failed |
+| 52 | The protocol for the first fit of E0, E1 and E2 to real rows, and a runner that refuses to start without the owner's committed yes (ADR-0097) | SYNTHETIC catalogues only; **no real fit has been made**. The declared starts passed their marks, but on clustered catalogues with rounded places two starts of E2 agreed up to 39 nats too low, so E2 runs five. The score has no upper limit as the kernel's `d` goes to 0, in all three models, so `d` needs a floor as well as E2's `σ`. One of the marks on the floors, B3, failed |
 
-Every ADR in rows 37 to 50 is proposed, except ADR-0096, which is accepted. The next free ADR number is 0099.
+Every ADR in rows 37 to 52 is proposed, except ADR-0096, which is accepted. The next free ADR number is 0099.
 
 ## What to do next
 
@@ -87,7 +87,7 @@ Items 1 and 2 have nothing left that is free to start, so item 3 is what is.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
-1. **The first fit of E0, E1 and E2 to real rows (23, 50): nothing left that needs nobody's yes.** The protocol is written
+1. **The first fit of E0, E1 and E2 to real rows (23, 52): nothing left that needs nobody's yes.** The protocol is written
    ([ADR-0097](adr/0097-first-fit-protocol.md), proposed) and its runner is built. Running it needs the owner's yes (item 18). It shows whether
    the fits work on real rows, and nothing about skill or which model is better.
    - Get the rows with `uv run rupture catalog fetch-earthquakenpp SCEDC_20` (12 MB). Never commit them.
