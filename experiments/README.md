@@ -66,7 +66,8 @@ in a fenced block, not a registration the gate will score.
 
 ## File format
 
-Every field is required except `alarm_rate` and `alarm_run` (for `alarm_set` only)
+Every field is required except `alarm_rate` and `alarm_run` (for `alarm_set` only),
+`rate_run` (for `rate_forecast` only), `primary_metric` (required when there is no run block)
 and `preregistration_commit` (leave it off: a file cannot name its own add-commit, and
 setting it later is an in-place amendment, which fails). Extra keys are forbidden. The document is frozen after its
 add-commit: later edits to the same path invalidate it, committed or not. Amendments are a **new** file.
@@ -81,8 +82,9 @@ add-commit: later edits to the same path invalidate it, committed or not. Amendm
 | `lead_time`, `horizon` | Durations as `7d` / `12h` / `1w` / `1y`, or ISO-8601 (`P7D`) |
 | `alarm_rate` | Declared alarm fraction in `(0, 1]`; required for `alarm_set` |
 | `alarm_run` | `alarm_set` only: `alarm_model_id`, `alarm_model_version`, `issue_time`, `reference_model_id`, `catalog` (repository-relative), `n_simulations`, `seed`. `rupture alarm score` refuses a registration without it. The two one-neuron files predate the block; their pipeline transcribes the same facts from their prose |
-| `scoring_rule` | How the arm will be scored |
-| `reference_baseline` | The adversary the claim must beat (ADR-0059) |
+| `primary_metric` | Only without a run block, which fixes the scorer itself: `information_gain_per_event`, `probability_gain_at_declared_alarm_fraction`, `area_skill_score`, or `no_skill_claim` for an audit. The result must repeat it (ADR-0095) |
+| `scoring_rule` | How the arm will be scored. Naming AUC, accuracy, F1, RMSE, MAE, the parimutuel score or a random split here, or in the hypothesis, failure criterion, data vintage, stated effect or judging rule, is refused, even to say it is not used: put that in a YAML comment |
+| `reference_baseline` | The adversary the claim must beat (ADR-0059). "None", chance or a uniform rate is refused, except under `no_skill_claim` |
 | `as_of` | UTC instant for the evaluation vintage (quote it, e.g. `"2026-01-01T00:00:00Z"`) |
 | `data_vintage` | Prose description of that vintage |
 | `statistical_power` | `alpha`, `target_power`, and `effect` (the named alternative) |

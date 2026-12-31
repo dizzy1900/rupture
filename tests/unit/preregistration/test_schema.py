@@ -22,6 +22,7 @@ magnitude_scale: Mw (ANSS preferred)
 lead_time: 7d
 horizon: 30d
 alarm_rate: 0.05
+primary_metric: area_skill_score
 scoring_rule: molchan_area_skill
 reference_baseline: ETAS-derived alarms and a matched random alarm set
 as_of: "2026-01-01T00:00:00Z"
