@@ -11,7 +11,7 @@ import pytest
 
 from rupture.pipelines import fitted_recovery as fr
 from rupture.pipelines.recorded_event_fit import mean_productivity
-from rupture.scoring.recorded_event.gradient import log_kappa0
+from rupture.scoring.recorded_event.gradient import log_kappa0, model_at
 from rupture.scoring.recorded_event.model import all_source_intensity, plain_etas
 
 INDEX = 901
@@ -106,3 +106,19 @@ def test_the_queue_is_the_declared_one() -> None:
     assert not any(int(n.rsplit("-", 1)[1]) >= 900 for n in names)
     first = [n for n in names if n.startswith("fitted")][:4]
     assert first == ["fitted-A-000", "fitted-P-000", "fitted-A-001", "fitted-P-001"]
+
+
+def test_the_evidence_follows_from_its_own_units() -> None:
+    path = Path(__file__).parents[3] / "docs" / "evidence" / "fitted_recovery.json"
+    held = json.loads(path.read_text(encoding="utf-8"))
+    for world, value in (("A", -0.0045), ("P", -0.0097)):
+        units = [held["units"][f"fitted-{world}-{i:03d}"] for i in range(fr.CATALOGUES)]
+        found, said = fr.comparison(units), held["answers"][f"{world} right"]
+        assert found["E1 less E0"]["value"] == pytest.approx(value, abs=5e-5)
+        assert found["verdicts"] == said["verdicts"]
+        assert found["share R"]["value"] == pytest.approx(said["share R"]["value"], rel=1e-9)
+    # A stored fit still gives its stored score.
+    unit = held["units"]["fitted-P-001"]
+    seen = fr.under(fr.draw("P", 1), fr.RIGHT, before=fr.END)
+    again = fr.later(model_at(fr.base_of("E1"), unit["fits"]["E1"]["x"]), seen)
+    assert again["score"] == pytest.approx(unit["later"]["E1"]["score"], abs=1e-6)

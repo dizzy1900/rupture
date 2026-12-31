@@ -109,4 +109,5 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0100](0100-tapered-magnitudes-in-the-programs.md) | Tapered magnitudes in the calculated counts and the batched simulator, as an option | proposed |
 | [0101](0101-gate-chain-and-adaptive-comparators.md) | The gates of the T5 forecaster cannot be passed as written; the adaptive comparators C1, C2 and C3 are built | proposed |
 | [0102](0102-t5-on-whole-sequences.md) | T5 asks whether adapting to each sequence pays, and may end in a measurement, not a win | proposed |
+| [0103](0103-fitted-etas-i-recovers-nothing.md) | Fitted ETAS-I does not win back what plain ETAS loses to missing events; what gate S2(a) could ask instead | proposed |
 | [0104](0104-programme-order-by-power.md) | The programme is ordered by what can be detected, and a claim needs an exact test or stays a description | proposed |

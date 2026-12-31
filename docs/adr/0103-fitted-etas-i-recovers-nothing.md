@@ -31,7 +31,7 @@ Against a true model that is itself fitted, so that the cost of estimating param
 | A, 25 catalogues | −0.0032 [−0.0057, −0.0009] | **−0.153 [−0.245, −0.083]** |
 | P, 25 catalogues | −0.0132 [−0.0201, −0.0076] | **−0.170 [−0.229, −0.126]** |
 
-**A curve that is too high costs E1 far more than missing events cost E0's rival anywhere else.** E1 throws away recorded events below the declared curve, 13 % (A) and 16 % (P) of them here; E0 keeps them as sources.
+**A curve that is too high hurts E1 badly**: it then falls behind E0 by more than E0 falls behind the true model. E1 throws away recorded events below the declared curve, 13 % (A) and 16 % (P) of them here; E0 keeps them as sources.
 That is ADR-0078's soft-detection loss (−0.063 at the truth) again, and larger. It matters for real catalogues: 31 to 51 % of the events below the declared curve *are* recorded in ComCat_25 and SCEDC_20 ([design](../FORECASTER_DESIGN.md) § 1.1).
 
 ### Why
@@ -47,7 +47,7 @@ Gate S2(b) computes its ceiling from a fitted `α/β`, and its threshold lies be
 
 | Mark | Result |
 |---|---|
-| V1 nothing from the split on changes a fitted bit | V1RESULT |
+| V1 nothing from the split on changes a fitted bit | **passed**: 0 of 24 refits differ, on 4 catalogues with later rows deleted, altered or added |
 | V2 starts agree, nothing left out | **passed**: 384 of 384 fits agree within 0.01 nats, none left out |
 | V3 the true model is calibrated and ahead | **passed**: expected over observed 1.005 ± 0.005 and 0.998 ± 0.004 |
 | V4 E1 beats E0 at the truth where E1 is right | **passed**: 0.0164 [0.0125, 0.0215], 200 catalogues |
@@ -93,4 +93,4 @@ The gate was meant to show that E1 is a working baseline for incomplete catalogu
 - In the evidence, the split into raised and quiet steps of `T less E0` under the curve that is too low compares two different level functions and means nothing.
 - The intervals resample whole catalogues, which are independent here. ADR-0082's doubts are about windows of one catalogue.
 
-**Compute.** 4.0 processor hours, the ceiling. V1 (V1HOURS) and the half minute of the few-missing description came after it, and debugging took 0.1: V1TOTAL in all.
+**Compute.** 4.0 processor hours, the ceiling. V1 (about 0.1, not timed exactly) and the half minute of the few-missing description came after it, and debugging took 0.1: about 4.2 in all.
