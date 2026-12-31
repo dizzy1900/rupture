@@ -54,8 +54,8 @@ make validate-rupture     # everything, offline: lint, mypy --strict, tests, and
 ```
 
 `make validate-rupture` runs `lint typecheck test` plus `$(VALIDATE_GATES)`. Allow about
-20 minutes, plus the first install: the CI job that runs the same checks except `validate-hazard` took
-11 to 19 minutes in nine runs on 2026-12-27. (`RELEASE_STATUS.md` records 1 min 38 s to 2 min 51 s on
+half an hour, plus the first install: as one CI job the same checks except `validate-hazard` took 15 to 30
+minutes on 2026-12-30, and two runs were cut off at 30. CI has run the tests in three parts since 2026-12-31. (`RELEASE_STATUS.md` records 1 min 38 s to 2 min 51 s on
 an arm64 laptop, when there were ten gates and fewer tests; it has not been re-timed.) On an arm64
 machine `validate-hazard` is **skipped for a printed reason** — the pinned OpenQuake image is
 amd64-only.
