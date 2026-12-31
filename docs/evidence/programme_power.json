@@ -1,0 +1,317 @@
+{
+ "marks": {
+  "M1": {
+   "gains": [
+    1.7422990085259835,
+    1.512410622433047
+   ],
+   "second_gain_at_unrounded_fraction_added_later": 1.4822099839061655,
+   "pass": false
+  },
+  "M2": {
+   "largest_error": 4.85900208957446e-12,
+   "at_cv_1": 0.0,
+   "pass": true
+  },
+  "M3": {
+   "largest_relative_error": 1.1102230246251565e-16,
+   "pass": true
+  },
+  "M4": {
+   "years": [
+    607.8028747433265,
+    714.5790554414784
+   ],
+   "mw": 6.327376404684333,
+   "pass": true
+  }
+ },
+ "inputs": {
+  "T1": {
+   "detects": {
+    "nepal": 0.82,
+    "turkiye": 2.59
+   },
+   "margin": 0.1
+  },
+  "T2": {
+   "nats_per_window": 0.97,
+   "windows": 244,
+   "events": 8762.633451957296
+  },
+  "T4": {
+   "events": 5,
+   "eligible": 7,
+   "years": 2.9,
+   "mw_1pc": [
+    6.48,
+    6.54
+   ],
+   "claimed_nm": 3.9e+18,
+   "floor_nm": 3.2e+17
+  },
+  "T5_adapt": {
+   "sequences": 42,
+   "events_each": [
+    22,
+    29
+   ],
+   "gain": [
+    0.009,
+    0.018
+   ]
+  },
+  "T5_filter": {
+   "needs": 0.042,
+   "ceiling": [
+    0.014,
+    0.022
+   ]
+  },
+  "T6": {
+   "large": [
+    9,
+    240
+   ],
+   "ordinary": [
+    144,
+    7200
+   ],
+   "years": 25
+  },
+  "T7": {
+   "needs": [
+    [
+     29,
+     441
+    ],
+    [
+     46,
+     409
+    ]
+   ],
+   "have": [
+    3,
+    6
+   ]
+  },
+  "T9": {
+   "sequences": [
+    20,
+    40
+   ],
+   "background": 1000
+  },
+  "Q": {
+   "hit": [
+    10,
+    11
+   ],
+   "false": [
+    4,
+    57
+   ],
+   "share_foreshocks": [
+    0.05,
+    0.1
+   ]
+  },
+  "Q_other_false": [
+   7,
+   64
+  ],
+  "Q_yield": {
+   "foreshocks": 11,
+   "years": 14
+  },
+  "non_seismic": {
+   "gain": 2.0,
+   "alarm_share": 0.05
+  },
+  "repeaters": {
+   "nats": 34.5,
+   "forecasts": 365,
+   "cv": [
+    0.3,
+    0.47
+   ]
+  },
+  "transform": {
+   "cv": 0.2,
+   "pairs": 16,
+   "since_2008": [
+    15,
+    24
+   ]
+  },
+  "magnitude": {
+   "over_gr": [
+    84.73,
+    9568
+   ],
+   "over_smooth": [
+    24.84,
+    9568
+   ],
+   "after_cuts": 7.55
+  },
+  "eepas": {
+   "gain": [
+    0.37,
+    0.43
+   ],
+   "targets": 19
+  }
+ },
+ "results": {
+  "total_nats_needed": 3.9244398671745455,
+  "total_nats_needed_5pc": 3.0912786160098853,
+  "T1_sequences_like_it_for_margin": {
+   "nepal": 67.24,
+   "turkiye": 670.81
+  },
+  "T2_ETAS_I_gain_per_event": 0.027010144986394834,
+  "T4_events_needed": {
+   "claimed_nm": [
+    14.349632881004817,
+    21.7190482579749
+   ],
+   "floor_nm": [
+    2131.424962110188,
+    3226.0422265995912
+   ]
+  },
+  "T4_years_from_2024": [
+   5.944847907844853,
+   8.997891421161029
+  ],
+  "T5_adapt": {
+   "events": [
+    924,
+    1218
+   ],
+   "total_nats": [
+    8.315999999999999,
+    21.924
+   ],
+   "best_case_if_events_independent": [
+    0.004247229293478945,
+    0.0032220360157426482
+   ],
+   "best_case_per_sequence": 0.0934390444565368,
+   "expected_per_sequence": [
+    0.19799999999999998,
+    0.5219999999999999
+   ]
+  },
+  "T6": {
+   "base_share": 0.02,
+   "ratio": 1.875,
+   "nats_in_hand": 1.4952031636826915,
+   "earthquakes_needed_for_this_ratio": 750,
+   "years_of_earthquakes": 78.125,
+   "smallest_ratio_found_with_240": 2.73309326171875,
+   "smallest_ratio_if_the_control_share_were_known": 2.5889007066313354,
+   "survivors": 9,
+   "transient_share_survivors_must_show": 0.4176816366727376
+  },
+  "T7_years": [
+   35.01437371663244,
+   51.50992470910335
+  ],
+  "T9_smallest_auc": {
+   "20": 0.6839515969045197,
+   "40": 0.6317810835466173
+  },
+  "Q": {
+   "hit": 0.9090909090909091,
+   "false": 0.07017543859649122,
+   "likelihood_ratio": 12.954545454545455,
+   "foreshocks_needed_if_5%_are": {
+    "hit rate 0.91": 3,
+    "hit rate 0.50": 9,
+    "hit rate 0.30": 24
+   },
+   "foreshocks_needed_if_10%_are": {
+    "hit rate 0.91": 3,
+    "hit rate 0.50": 10,
+    "hit rate 0.30": 26
+   }
+  },
+  "Q_if_7_of_64": {
+   "likelihood_ratio": 8.311688311688311,
+   "foreshocks_needed_ten_controls": {
+    "hit rate 0.91": 4,
+    "hit rate 0.50": 12,
+    "hit rate 0.30": 41
+   }
+  },
+  "Q_power_of_8_with_80_others": {
+   "hit 0.91, false 0.07": 0.9997795841798041,
+   "hit 0.91, false 0.11": 0.9988619006729085,
+   "hit 0.50, false 0.07": 0.7430994837709055,
+   "hit 0.50, false 0.11": 0.5919919799101195,
+   "hit 0.30, false 0.07": 0.3255535707483046,
+   "hit 0.30, false 0.11": 0.18926944251029104
+  },
+  "Q_yield": {
+   "foreshocks_a_year": 0.7857142857142857,
+   "years_for": {
+    "3": 3.8181818181818183,
+    "8": 10.181818181818182,
+    "10": 12.727272727272728,
+    "20": 25.454545454545457,
+    "26": 33.09090909090909
+   },
+   "hit_rate_95pc": [
+    0.5872200830116173,
+    0.9977010277861857
+   ],
+   "false_alarms_95pc": [
+    0.01945042069470925,
+    0.17003981995864137
+   ],
+   "upper_hit_rate_if_1_of_8": 0.5265096708752065
+  },
+  "non_seismic_targets_needed": 230,
+  "repeaters": {
+   "nats_per_forecast": 0.09452054794520548,
+   "smallest_if_all_independent": 0.010751890047053549,
+   "smallest_if_one_in_ten_is": 0.1075189004705355,
+   "clock_information": {
+    "0.3": 0.8498222544684627,
+    "0.47": 0.4866049004845059
+   }
+  },
+  "transform": {
+   "over_poisson": 1.219946960862344,
+   "over_dead_time_of_half_a_cycle": 0.5267997803023988,
+   "over_dead_time_of_0.6_and_0.7": [
+    0.3036562289881891,
+    0.01597415653640799
+   ],
+   "repeats_needed": [
+    3.216893842991728,
+    7.449585238858299
+   ]
+  },
+  "magnitude": {
+   "over_gr": {
+    "per_event": 0.008855560200668897,
+    "events_needed": 443.16110762570577
+   },
+   "over_smooth": {
+    "per_event": 0.002596153846153846,
+    "events_needed": 1511.6360969857508
+   },
+   "over_smooth_after_cuts": {
+    "per_event": 0.0007890886287625418,
+    "events_needed": 4973.382867433915
+   }
+  },
+  "eepas_targets_needed": [
+   10.60659423560688,
+   9.126604342266385
+  ]
+ }
+}
