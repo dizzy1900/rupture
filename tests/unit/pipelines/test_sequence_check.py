@@ -28,7 +28,7 @@ def _cell(work: Path, name: str, gains: list[float], kind: str = "cat") -> None:
         check.write(work / f"{kind}-{name}-{i:02d}.json", _unit(g))
 
 
-def _around(mean: float, spread: float = 0.0005, many: int = 24) -> list[float]:
+def _around(mean: float, spread: float = 0.0005, many: int = check.COUNTED) -> list[float]:
     return (mean + spread * np.where(np.arange(many) % 3 == 0, 1.0, -0.5)).tolist()
 
 
@@ -54,10 +54,10 @@ def test_one_cell_with_a_false_gain_stops_it(tmp_path: Path) -> None:
 
 
 def test_rare_large_false_gains_are_comparable_and_a_few_are_not_settled(tmp_path: Path) -> None:
-    some = [0.0095 if i < 5 else -0.001 for i in range(24)]
+    some = [0.0095 if i < 5 else -0.001 for i in range(21)]
     assert np.mean(some) < 0.0045
     made = _world(
-        tmp_path, M_R44=some, B_R44=[0.0095 if i in {0, 8, 16} else 0.0 for i in range(24)]
+        tmp_path, M_R44=some, B_R44=[0.0095 if i in {0, 7, 14} else 0.0 for i in range(21)]
     )
     assert made["cells"]["M-R44"]["verdict"] == "comparable"
     assert made["cells"]["B-R44"]["verdict"] == "not settled"
@@ -89,10 +89,10 @@ def test_a_mean_base_that_mends_a_cell_makes_it_a_matter_of_precision(tmp_path: 
 
 def test_bases_are_drawn_before_catalogues() -> None:
     """All of the spread between bases: the interval is far wider than catalogues alone give."""
-    group = np.arange(24) % 8
+    group = np.arange(21) % 7
     gain = np.where(group < 4, 1.0, -1.0)
-    low, high = check.two_stage(gain, np.ones(24), group)
-    alone = check.two_stage(gain, np.ones(24), np.arange(24))
+    low, high = check.two_stage(gain, np.ones(21), group)
+    alone = check.two_stage(gain, np.ones(21), np.arange(21))
     assert high - low > 1.4 * (alone[1] - alone[0])
 
 

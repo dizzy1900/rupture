@@ -55,18 +55,18 @@ FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
 Unit = Mapping[str, Any]
 
-# Declared in the plan before the code. Do not edit after a run.
+# Declared in the plan and in amendment-sizes.md before the first counted run. Do not edit after it.
 SEED = 20270401
 ROW_NUMBER = {"R44": 1, "R78": 3}
 WORLD_NUMBER = {"M": 0, "E": 1, "B": 2, "C": 3, "P": 4, "W": 5}
 CATALOGUE, BASE = 0, 1
-BACKGROUND_A_DAY = {"R44": 0.8, "R78": 1.25}
+BACKGROUND_A_DAY = {"R44": 0.8, "R78": 1.15}
 """Set on counts of sequences in debugging draws (index 900 and up): a mean near 89 in 17 years."""
 START, SPLIT, END = 1000.0, 4287.0, 7209.0
 BASE_END = 2600.0
 IN_FITTED, IN_SCORED, CLEAR_OF_END = 6.9, 7.3, 60.0
-BASES = 8
-COUNTED, CONTROLS, DESCRIBED = 24, 8, 8
+BASES = 7
+COUNTED, CONTROLS, DESCRIBED = 21, 8, 8
 DEBUG = 900
 LEAST = 16
 LIMITS: Mapping[str, float | None] = {"none": None, "0.98": 0.98}
