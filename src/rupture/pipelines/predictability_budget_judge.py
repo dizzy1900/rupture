@@ -72,11 +72,11 @@ def simulated_magnitudes(rows: Sequence[Any]) -> tuple[float, float]:
     return ratio_with_error((counts * gain).sum(axis=(1, 2)), counts.sum(axis=(1, 2)))
 
 
-def part_a(held: Units) -> dict[str, Any]:
+def part_a(held: Units, every: Sequence[Unit] | None = None) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for part, law in (*(("A1", k) for k in LAWS), ("A2", "N"), ("A2", "C"), ("A3", "M")):
         source = "A1" if part == "A3" else part
-        wanted = [u for u in units() if u[:2] == (source, law)]
+        wanted = [u for u in every or units() if u[:2] == (source, law)]
         route2 = held.get(("route2", law, 0, 0))
         if route2 is None or any(u not in held for u in wanted):
             out[f"{part}-{law}"] = {"passed": None}
@@ -219,16 +219,16 @@ def fitting_adds_little(found: dict[str, Any]) -> bool | None:
     return bool(max(abs(r - 1.0) for r in ratios) < 0.1)
 
 
-def pooled_truth(held: Units) -> dict[str, Any]:
+def pooled_truth(held: Units, size: int = 1000) -> dict[str, Any]:
     truths: dict[str, Any] = {}
     for law in "NC":
-        here = cell(held, "truth", law, 1000)
-        if here is None:
+        here = [h for u, h in held.items() if u[:3] == ("truth", law, size)]
+        if len(here) < 100:
             truths[law] = {"passed": None}
             continue
         some = [u["at_truth"] for u in here if u["at_truth"]["targets"]]
         n = np.array([u["targets"] for u in some], dtype=np.float64)
-        truth, area = truth_of(law, 1000), setup_for(law, 1000).geometry.area_km2()
+        truth, area = truth_of(law, size), setup_for(law, size).geometry.area_km2()
         # pooled over catalogues, so that a great sequence counts by its events
         logs = np.array([u["total"] * u["targets"] for u in some]) + n * np.log(n) - n
         pooled = float(n.sum()) / len(here)
@@ -403,8 +403,11 @@ def verdict(a: dict[str, Any], b: dict[str, Any], c: dict[str, Any]) -> str:
 
 def combine(work: Path) -> dict[str, Any]:
     wanted = units()
-    held = load(work, wanted)
-    a, found = part_a(held), cells(held)
+    return judged(load(work, wanted), wanted)
+
+
+def judged(held: Units, wanted: Sequence[Unit]) -> dict[str, Any]:
+    a, found = part_a(held, wanted), cells(held)
     b, c = part_b(held, found), part_c(held)
     laws = {}
     for name, law in LAWS.items():

@@ -58,7 +58,7 @@ class Meshes:
     """Steps of the calculation, all in natural logarithms. ``halved`` is the refinement test."""
 
     age: float = 0.2
-    distance: float = 0.2
+    distance: float = 0.1  # 0.2 was 0.8 % too high for the published California fit
     transform: float = 0.35
     window_nodes: int = 6
     tolerance: float = 1e-8
