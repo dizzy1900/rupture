@@ -10,7 +10,9 @@ from __future__ import annotations
 import itertools
 import math
 import warnings
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -34,6 +36,11 @@ from rupture.domain import Catalog, FitResult, Region
 ISSUE = datetime(2020, 1, 1, tzinfo=UTC)
 M_REF, DELTA_M = 3.0, 0.1
 M0 = M_REF - DELTA_M / 2.0
+PUBLISHED_FITS = sorted(
+    (Path(__file__).resolve().parents[3] / "reports" / "simulation-noise" / "work").glob(
+        "*/etas/*/fits/*/fit_result.json"
+    )
+)
 
 
 def synthetic_parameters(
@@ -846,6 +853,31 @@ def test_share_of_branching_from_unobserved_magnitudes() -> None:
     assert law.productivity_tail_index == pytest.approx(law.beta / law.alpha)
 
 
+@pytest.mark.parametrize("alpha", [1.8, 2.3, 2.5])
+@pytest.mark.parametrize("m_max", [6.95, None])
+def test_share_of_branching_above_a_magnitude_against_quadrature(
+    alpha: float, m_max: float | None
+) -> None:
+    """Productivity times magnitude density, integrated. The second is ``alpha = beta``."""
+    par = synthetic_parameters(n=0.9, alpha=1.8)
+    par["beta"] = 2.3
+    par["a"] = alpha + par["rho"] * par["gamma"]
+    if m_max is None and alpha >= par["beta"]:
+        return
+    law = ee.TriggeringLaw.from_fit(par, m_ref=M_REF, delta_m=DELTA_M, m_max=m_max)
+    top = 80.0 if law.x_max is None else law.x_max
+
+    def above(x: float) -> float:
+        value, _ = integrate.quad(
+            lambda y: math.exp((law.alpha - law.beta) * y), x, top, epsabs=0.0, limit=400
+        )
+        return float(value)
+
+    for x in (0.0, 0.3, 1.0, 2.0, 2.4):
+        want = above(x) / above(0.0)
+        assert law.branching_share_above(law.m0 + x) == pytest.approx(want, rel=1e-8), x
+
+
 def test_kernel_branches_that_were_not_derived_are_refused() -> None:
     par = synthetic_parameters(n=0.9)
     for change in ({"omega": 1.0}, {"omega": 1.4}, {"log10_tau": math.inf}):
@@ -1180,3 +1212,47 @@ def test_real_fixture_history_agrees_with_the_simulator(
     # total, and the later generations alone are 21 % of it.
     assert float(totals.std(ddof=1) / math.sqrt(len(totals))) < 0.015 * expected_total
     assert float(result.later_generations.sum()) > 0.15 * expected_total
+
+
+@pytest.mark.parametrize(
+    "path", PUBLISHED_FITS, ids=lambda p: f"{p.parents[2].name}-{p.parent.name}"
+)
+def test_the_count_in_a_region_can_have_a_variance_where_the_whole_plane_has_none(
+    path: Path,
+) -> None:
+    """ADR-0077 amendment of 2026-12-31, for direct offspring of an event at the centre of a disc
+    of the region's area. ``E[(offspring inside)^2]`` is integrated in slices of magnitude far above
+    the one where the kernel outgrows the disc: the slices shrink if and only if it is finite."""
+    fit = FitResult.model_validate_json(path.read_text(encoding="utf-8"))
+    law = ee.TriggeringLaw.from_fit(fit.parameters, m_ref=fit.mc, delta_m=0.1)
+    disc = float(fit.diagnostics["area_km2"]) / math.pi  # radius squared
+
+    def slice_of(low: float) -> tuple[float, float]:
+        x = np.linspace(low, low + 2.0, 2001)
+        weight = law.beta * np.exp(-law.beta * x)
+        plane = law.productivity(x)
+        inside = plane * -np.expm1(-law.rho * np.log1p(disc / law.width(x)))
+        return (
+            float(integrate.trapezoid(weight * plane**2, x)),
+            float(integrate.trapezoid(weight * inside**2, x)),
+        )
+
+    near, far = slice_of(30.0), slice_of(32.0)
+    assert far[0] > near[0]  # the whole plane: no variance, for every one of these fits
+    assert law.productivity_tail_index is not None
+    assert law.productivity_tail_index < 2.0
+    assert law.regional_tail_index is not None
+    assert (far[1] < near[1]) == (law.regional_tail_index > 2.0)
+    early_turkiye = fit.region_id == "turkiye-eaf" and fit.fit_cutoff.year < 2024
+    assert (law.regional_tail_index > 2.0) == (not early_turkiye)
+
+
+def test_the_regional_tail_index_at_its_edges() -> None:
+    assert len(PUBLISHED_FITS) == 10  # an empty glob would skip the test above in silence
+    par = synthetic_parameters(n=0.9, alpha=0.8)  # gamma 1.0 > alpha: every moment, in a region
+    law = ee.TriggeringLaw.from_fit(par, m_ref=M_REF, delta_m=DELTA_M)
+    assert law.productivity_tail_index is not None
+    assert law.regional_tail_index is None
+    still = replace(law, gamma=0.0, a=0.8)  # a kernel that does not widen: as on the plane
+    assert still.regional_tail_index == still.productivity_tail_index
+    assert replace(still, x_max=4.0).regional_tail_index is None

@@ -1,0 +1,1084 @@
+{
+ "synthetic_histories": true,
+ "scored": false,
+ "code": "46976c1 (ADR-0100, proposed)",
+ "turkiye-eaf": {
+  "2022": {
+   "none": {
+    "branching_ratio": 1.0437607723208802,
+    "one event in N reaches 7.8": 1664.9607053988532,
+    "quiet, 30 days": {
+     "events": 31.07564226624512,
+     "events of 7.8 or more": 0.018664489897856615
+    },
+    "quiet, 365 days": {
+     "events": 146.44364441646195,
+     "events of 7.8 or more": 0.08795621658913585
+    },
+    "sequence, 30 days": {
+     "events": 65.37486035665549,
+     "events of 7.8 or more": 0.03926510706509105
+    },
+    "sequence, 365 days": {
+     "events": 243.3356012555302,
+     "events of 7.8 or more": 0.14615095747694382
+    }
+   },
+   "length": {
+    "branching_ratio": 0.8884292606232881,
+    "one event in N reaches 7.8": 2349.323945976339,
+    "quiet, 30 days": {
+     "events": 27.30417707746177,
+     "events of 7.8 or more": 0.011622142244038047
+    },
+    "quiet, 365 days": {
+     "events": 109.63595775720641,
+     "events of 7.8 or more": 0.0466670243348001
+    },
+    "sequence, 30 days": {
+     "events": 57.080357078685736,
+     "events of 7.8 or more": 0.024296503330861044
+    },
+    "sequence, 365 days": {
+     "events": 179.7750997141066,
+     "events of 7.8 or more": 0.07652205649289252
+    }
+   },
+   "event-rate": {
+    "branching_ratio": 0.89559195842432,
+    "one event in N reaches 7.8": 2122.373496745949,
+    "quiet, 30 days": {
+     "events": 27.46588026015978,
+     "events of 7.8 or more": 0.012941115360831082
+    },
+    "quiet, 365 days": {
+     "events": 111.00383076446758,
+     "events of 7.8 or more": 0.052301741863371415
+    },
+    "sequence, 30 days": {
+     "events": 57.43182333745729,
+     "events of 7.8 or more": 0.027060186826452795
+    },
+    "sequence, 365 days": {
+     "events": 182.1058963854918,
+     "events of 7.8 or more": 0.08580294498809891
+    }
+   },
+   "velocity-scaled": {
+    "branching_ratio": 0.8963585797941386,
+    "one event in N reaches 7.8": 2101.151908143472,
+    "quiet, 30 days": {
+     "events": 27.483292463491082,
+     "events of 7.8 or more": 0.013080107324450743
+    },
+    "quiet, 365 days": {
+     "events": 111.15211191665924,
+     "events of 7.8 or more": 0.052900559681508516
+    },
+    "sequence, 30 days": {
+     "events": 57.469679173809986,
+     "events of 7.8 or more": 0.027351510831308164
+    },
+    "sequence, 365 days": {
+     "events": 182.35866794160972,
+     "events of 7.8 or more": 0.08678985428651731
+    }
+   },
+   "length, CCB corner 0.5 lower": {
+    "branching_ratio": 0.8717931812487869,
+    "one event in N reaches 7.8": 3065.0831263809414,
+    "quiet, 30 days": {
+     "events": 26.935673094020572,
+     "events of 7.8 or more": 0.008787909490019128
+    },
+    "quiet, 365 days": {
+     "events": 106.579620501924,
+     "events of 7.8 or more": 0.034772179450730446
+    },
+    "sequence, 30 days": {
+     "events": 56.279697074072494,
+     "events of 7.8 or more": 0.018361556523435647
+    },
+    "sequence, 365 days": {
+     "events": 174.57206384519634,
+     "events of 7.8 or more": 0.05695508299356309
+    }
+   }
+  },
+  "2023": {
+   "none": {
+    "branching_ratio": 1.0164221601888102,
+    "one event in N reaches 7.8": 1673.6444348510342,
+    "quiet, 30 days": {
+     "events": 29.908126163585834,
+     "events of 7.8 or more": 0.017870059817244193
+    },
+    "quiet, 365 days": {
+     "events": 136.33637443446418,
+     "events of 7.8 or more": 0.0814607760139919
+    },
+    "sequence, 30 days": {
+     "events": 60.58620515452264,
+     "events of 7.8 or more": 0.03620016527579541
+    },
+    "sequence, 365 days": {
+     "events": 218.88772768975855,
+     "events of 7.8 or more": 0.1307850838157515
+    }
+   },
+   "length": {
+    "branching_ratio": 0.8772986304841518,
+    "one event in N reaches 7.8": 2361.5770240677534,
+    "quiet, 30 days": {
+     "events": 26.764266243732685,
+     "events of 7.8 or more": 0.011333217579171714
+    },
+    "quiet, 365 days": {
+     "events": 106.76907305014907,
+     "events of 7.8 or more": 0.04521092133012125
+    },
+    "sequence, 30 days": {
+     "events": 53.93003404219033,
+     "events of 7.8 or more": 0.02283644932710993
+    },
+    "sequence, 365 days": {
+     "events": 169.55827665254165,
+     "events of 7.8 or more": 0.07179874927834538
+    }
+   },
+   "event-rate": {
+    "branching_ratio": 0.883997143587032,
+    "one event in N reaches 7.8": 2133.44289747262,
+    "quiet, 30 days": {
+     "events": 26.907724846188163,
+     "events of 7.8 or more": 0.012612348274268019
+    },
+    "quiet, 365 days": {
+     "events": 107.96673689667037,
+     "events of 7.8 or more": 0.050606808846195506
+    },
+    "sequence, 30 days": {
+     "events": 54.2304450709299,
+     "events of 7.8 or more": 0.025419215642084405
+    },
+    "sequence, 365 days": {
+     "events": 171.53295004421378,
+     "events of 7.8 or more": 0.08040194103503778
+    }
+   },
+   "velocity-scaled": {
+    "branching_ratio": 0.8847138153747612,
+    "one event in N reaches 7.8": 2112.1106260574065,
+    "quiet, 30 days": {
+     "events": 26.923157412226868,
+     "events of 7.8 or more": 0.0127470394211705
+    },
+    "quiet, 365 days": {
+     "events": 108.09635037890615,
+     "events of 7.8 or more": 0.051179303321192665
+    },
+    "sequence, 30 days": {
+     "events": 54.262769737128465,
+     "events of 7.8 or more": 0.02569125360560239
+    },
+    "sequence, 365 days": {
+     "events": 171.74673441107834,
+     "events of 7.8 or more": 0.08131521724866807
+    }
+   },
+   "length, CCB corner 0.5 lower": {
+    "branching_ratio": 0.8617601603328259,
+    "one event in N reaches 7.8": 3081.069301028565,
+    "quiet, 30 days": {
+     "events": 26.43719693903061,
+     "events of 7.8 or more": 0.008580526549729012
+    },
+    "quiet, 365 days": {
+     "events": 104.0864417919043,
+     "events of 7.8 or more": 0.033782570796819386
+    },
+    "sequence, 30 days": {
+     "events": 53.24532919711069,
+     "events of 7.8 or more": 0.01728144484751953
+    },
+    "sequence, 365 days": {
+     "events": 165.13870248194618,
+     "events of 7.8 or more": 0.05359785397453323
+    }
+   }
+  },
+  "2024": {
+   "none": {
+    "branching_ratio": 0.8036651989778977,
+    "one event in N reaches 7.8": 3166.9982613685875,
+    "quiet, 30 days": {
+     "events": 43.175680303854904,
+     "events of 7.8 or more": 0.013632997791794478
+    },
+    "quiet, 365 days": {
+     "events": 130.4525460798449,
+     "events of 7.8 or more": 0.041191227564321774
+    },
+    "sequence, 30 days": {
+     "events": 62.920534639921094,
+     "events of 7.8 or more": 0.01986756210365919
+    },
+    "sequence, 365 days": {
+     "events": 162.1386420846795,
+     "events of 7.8 or more": 0.05119631547085626
+    }
+   },
+   "length": {
+    "branching_ratio": 0.7834804128435444,
+    "one event in N reaches 7.8": 4468.757027221418,
+    "quiet, 30 days": {
+     "events": 42.172325569666896,
+     "events of 7.8 or more": 0.009437148923688247
+    },
+    "quiet, 365 days": {
+     "events": 125.22899003995447,
+     "events of 7.8 or more": 0.028023226431225172
+    },
+    "sequence, 30 days": {
+     "events": 61.416949717778934,
+     "events of 7.8 or more": 0.013743631471493706
+    },
+    "sequence, 365 days": {
+     "events": 155.51966025570425,
+     "events of 7.8 or more": 0.034801547568676656
+    }
+   },
+   "event-rate": {
+    "branching_ratio": 0.7853012918918423,
+    "one event in N reaches 7.8": 4037.064149546397,
+    "quiet, 30 days": {
+     "events": 42.2911364583172,
+     "events of 7.8 or more": 0.010475715740872985
+    },
+    "quiet, 365 days": {
+     "events": 125.83536474525216,
+     "events of 7.8 or more": 0.031170018628361648
+    },
+    "sequence, 30 days": {
+     "events": 61.59531570288971,
+     "events of 7.8 or more": 0.015257452797674898
+    },
+    "sequence, 365 days": {
+     "events": 156.2892698683832,
+     "events of 7.8 or more": 0.03871359584066649
+    }
+   },
+   "velocity-scaled": {
+    "branching_ratio": 0.7854945332628186,
+    "one event in N reaches 7.8": 3996.6975907503893,
+    "quiet, 30 days": {
+     "events": 42.303746118694626,
+     "events of 7.8 or more": 0.010584675262046034
+    },
+    "quiet, 365 days": {
+     "events": 125.89987170686662,
+     "events of 7.8 or more": 0.031500975204688586
+    },
+    "sequence, 30 days": {
+     "events": 61.61424689627875,
+     "events of 7.8 or more": 0.015416289448286862
+    },
+    "sequence, 365 days": {
+     "events": 156.37114400422425,
+     "events of 7.8 or more": 0.03912508776398697
+    }
+   },
+   "length, CCB corner 0.5 lower": {
+    "branching_ratio": 0.7793732571498626,
+    "one event in N reaches 7.8": 5830.235452838046,
+    "quiet, 30 days": {
+     "events": 41.90949372519442,
+     "events of 7.8 or more": 0.007188302095894549
+    },
+    "quiet, 365 days": {
+     "events": 123.89640916173038,
+     "events of 7.8 or more": 0.02125066991958618
+    },
+    "sequence, 30 days": {
+     "events": 61.02238086770775,
+     "events of 7.8 or more": 0.01046653799170379
+    },
+    "sequence, 365 days": {
+     "events": 153.8285346281786,
+     "events of 7.8 or more": 0.026384617889368064
+    }
+   }
+  },
+  "2025": {
+   "none": {
+    "branching_ratio": 0.8110439180614103,
+    "one event in N reaches 7.8": 3170.2025601052874,
+    "quiet, 30 days": {
+     "events": 41.86752814718618,
+     "events of 7.8 or more": 0.013206578240160052
+    },
+    "quiet, 365 days": {
+     "events": 131.0817730442221,
+     "events of 7.8 or more": 0.04134807494441891
+    },
+    "sequence, 30 days": {
+     "events": 59.7736741638573,
+     "events of 7.8 or more": 0.018854843824828698
+    },
+    "sequence, 365 days": {
+     "events": 159.62541843945516,
+     "events of 7.8 or more": 0.050351804155427136
+    }
+   },
+   "length": {
+    "branching_ratio": 0.791271632079273,
+    "one event in N reaches 7.8": 4473.278416661889,
+    "quiet, 30 days": {
+     "events": 40.987373246770844,
+     "events of 7.8 or more": 0.00916271455273222
+    },
+    "quiet, 365 days": {
+     "events": 126.25717677705553,
+     "events of 7.8 or more": 0.02822475263484111
+    },
+    "sequence, 30 days": {
+     "events": 58.48161624786025,
+     "events of 7.8 or more": 0.013073547139393392
+    },
+    "sequence, 365 days": {
+     "events": 153.6332176432367,
+     "events of 7.8 or more": 0.0343446580635334
+    }
+   },
+   "event-rate": {
+    "branching_ratio": 0.793069583376304,
+    "one event in N reaches 7.8": 4041.1487616891195,
+    "quiet, 30 days": {
+     "events": 41.09247879273818,
+     "events of 7.8 or more": 0.010168514255724242
+    },
+    "quiet, 365 days": {
+     "events": 126.8227574233083,
+     "events of 7.8 or more": 0.03138284802222894
+    },
+    "sequence, 30 days": {
+     "events": 58.63618327579601,
+     "events of 7.8 or more": 0.014509780939439422
+    },
+    "sequence, 365 days": {
+     "events": 154.3367822534752,
+     "events of 7.8 or more": 0.03819131424129151
+    }
+   },
+   "velocity-scaled": {
+    "branching_ratio": 0.7932603636343385,
+    "one event in N reaches 7.8": 4000.7413609024698,
+    "quiet, 30 days": {
+     "events": 41.10362888423157,
+     "events of 7.8 or more": 0.010274003035017387
+    },
+    "quiet, 365 days": {
+     "events": 126.88288893984516,
+     "events of 7.8 or more": 0.0317148441985821
+    },
+    "sequence, 30 days": {
+     "events": 58.652581157438256,
+     "events of 7.8 or more": 0.014660428122303728
+    },
+    "sequence, 365 days": {
+     "events": 154.4115858269279,
+     "events of 7.8 or more": 0.03859574311299554
+    }
+   },
+   "length, CCB corner 0.5 lower": {
+    "branching_ratio": 0.7872182982031812,
+    "one event in N reaches 7.8": 5836.134356012093,
+    "quiet, 30 days": {
+     "events": 40.75481826540571,
+     "events of 7.8 or more": 0.0069831871199850185
+    },
+    "quiet, 365 days": {
+     "events": 125.01350675558893,
+     "events of 7.8 or more": 0.02142060122841522
+    },
+    "sequence, 30 days": {
+     "events": 58.13962753741831,
+     "events of 7.8 or more": 0.009962009780930725
+    },
+    "sequence, 365 days": {
+     "events": 152.08629092080284,
+     "events of 7.8 or more": 0.026059422494982686
+    }
+   }
+  },
+  "2026": {
+   "none": {
+    "branching_ratio": 0.8077877891197744,
+    "one event in N reaches 7.8": 3258.159256697873,
+    "quiet, 30 days": {
+     "events": 40.75726099032566,
+     "events of 7.8 or more": 0.012509290608351948
+    },
+    "quiet, 365 days": {
+     "events": 127.2873354608243,
+     "events of 7.8 or more": 0.0390672540635197
+    },
+    "sequence, 30 days": {
+     "events": 58.34654895922182,
+     "events of 7.8 or more": 0.017907825972373045
+    },
+    "sequence, 365 days": {
+     "events": 155.12542775651727,
+     "events of 7.8 or more": 0.04761137057300756
+    }
+   },
+   "length": {
+    "branching_ratio": 0.7884671654616214,
+    "one event in N reaches 7.8": 4597.388717189634,
+    "quiet, 30 days": {
+     "events": 39.94126189518836,
+     "events of 7.8 or more": 0.008687814834070481
+    },
+    "quiet, 365 days": {
+     "events": 122.85559310352232,
+     "events of 7.8 or more": 0.026722907428768275
+    },
+    "sequence, 30 days": {
+     "events": 57.145213727916655,
+     "events of 7.8 or more": 0.012429928649333203
+    },
+    "sequence, 365 days": {
+     "events": 149.61488749862266,
+     "events of 7.8 or more": 0.03254344948888326
+    }
+   },
+   "event-rate": {
+    "branching_ratio": 0.7902339675516691,
+    "one event in N reaches 7.8": 4153.269703104796,
+    "quiet, 30 days": {
+     "events": 40.03888413001999,
+     "events of 7.8 or more": 0.0096403284621966
+    },
+    "quiet, 365 days": {
+     "events": 123.37670622031857,
+     "events of 7.8 or more": 0.02970592209027209
+    },
+    "sequence, 30 days": {
+     "events": 57.28919499838362,
+     "events of 7.8 or more": 0.013793757471506563
+    },
+    "sequence, 365 days": {
+     "events": 150.26390227830132,
+     "events of 7.8 or more": 0.03617966398039859
+    }
+   },
+   "velocity-scaled": {
+    "branching_ratio": 0.79042142305999,
+    "one event in N reaches 7.8": 4111.741206292355,
+    "quiet, 30 days": {
+     "events": 40.04923828755712,
+     "events of 7.8 or more": 0.009740213763032614
+    },
+    "quiet, 365 days": {
+     "events": 123.43209134107553,
+     "events of 7.8 or more": 0.0300194212496114
+    },
+    "sequence, 30 days": {
+     "events": 57.304466808932425,
+     "events of 7.8 or more": 0.013936788317620089
+    },
+    "sequence, 365 days": {
+     "events": 150.33288285249506,
+     "events of 7.8 or more": 0.036561854287530275
+    }
+   },
+   "length, CCB corner 0.5 lower": {
+    "branching_ratio": 0.7844855288958741,
+    "one event in N reaches 7.8": 5998.056848058871,
+    "quiet, 30 days": {
+     "events": 39.72523823875092,
+     "events of 7.8 or more": 0.006623017961493155
+    },
+    "quiet, 365 days": {
+     "events": 121.70913603351724,
+     "events of 7.8 or more": 0.020291427560061477
+    },
+    "sequence, 30 days": {
+     "events": 56.82660428783701,
+     "events of 7.8 or more": 0.009474169006288695
+    },
+    "sequence, 365 days": {
+     "events": 148.18717578553893,
+     "events of 7.8 or more": 0.02470586383880243
+    }
+   }
+  }
+ },
+ "nepal-himalaya": {
+  "2022": {
+   "none": {
+    "branching_ratio": 0.6890817149519016,
+    "one event in N reaches 7.8": 3375.687599935664,
+    "quiet, 30 days": {
+     "events": 24.10727222723422,
+     "events of 7.8 or more": 0.00714144052538916
+    },
+    "quiet, 365 days": {
+     "events": 76.48154170348893,
+     "events of 7.8 or more": 0.02265658164130667
+    },
+    "sequence, 30 days": {
+     "events": 29.207782084205377,
+     "events of 7.8 or more": 0.008652394873495414
+    },
+    "sequence, 365 days": {
+     "events": 80.48699290298599,
+     "events of 7.8 or more": 0.023843140255194222
+    }
+   },
+   "length": {
+    "branching_ratio": 0.6822789205016738,
+    "one event in N reaches 7.8": 3739.409279165617,
+    "quiet, 30 days": {
+     "events": 23.96213605356586,
+     "events of 7.8 or more": 0.006408000372431173
+    },
+    "quiet, 365 days": {
+     "events": 75.71775637297942,
+     "events of 7.8 or more": 0.020248587603086468
+    },
+    "sequence, 30 days": {
+     "events": 29.027611506436738,
+     "events of 7.8 or more": 0.0077626195314233525
+    },
+    "sequence, 365 days": {
+     "events": 79.67012172730638,
+     "events of 7.8 or more": 0.021305536725063526
+    }
+   },
+   "event-rate": {
+    "branching_ratio": 0.6822789205016738,
+    "one event in N reaches 7.8": 3739.409279165617,
+    "quiet, 30 days": {
+     "events": 23.96213605356586,
+     "events of 7.8 or more": 0.006408000372431173
+    },
+    "quiet, 365 days": {
+     "events": 75.71775637297942,
+     "events of 7.8 or more": 0.020248587603086468
+    },
+    "sequence, 30 days": {
+     "events": 29.027611506436738,
+     "events of 7.8 or more": 0.0077626195314233525
+    },
+    "sequence, 365 days": {
+     "events": 79.67012172730638,
+     "events of 7.8 or more": 0.021305536725063526
+    }
+   },
+   "velocity-scaled": {
+    "branching_ratio": 0.6822789205016738,
+    "one event in N reaches 7.8": 3739.409279165617,
+    "quiet, 30 days": {
+     "events": 23.96213605356586,
+     "events of 7.8 or more": 0.006408000372431173
+    },
+    "quiet, 365 days": {
+     "events": 75.71775637297942,
+     "events of 7.8 or more": 0.020248587603086468
+    },
+    "sequence, 30 days": {
+     "events": 29.027611506436738,
+     "events of 7.8 or more": 0.0077626195314233525
+    },
+    "sequence, 365 days": {
+     "events": 79.67012172730638,
+     "events of 7.8 or more": 0.021305536725063526
+    }
+   },
+   "length, CCB corner 0.5 lower": {
+    "branching_ratio": 0.6776114347694953,
+    "one event in N reaches 7.8": 6001.654182460108,
+    "quiet, 30 days": {
+     "events": 23.852852517237267,
+     "events of 7.8 or more": 0.003974379694676087
+    },
+    "quiet, 365 days": {
+     "events": 75.14684643241151,
+     "events of 7.8 or more": 0.012521022396130201
+    },
+    "sequence, 30 days": {
+     "events": 28.8916409074316,
+     "events of 7.8 or more": 0.004813946293651457
+    },
+    "sequence, 365 days": {
+     "events": 79.05819150772281,
+     "events of 7.8 or more": 0.013172733567150725
+    }
+   }
+  },
+  "2023": {
+   "none": {
+    "branching_ratio": 0.6905708329522237,
+    "one event in N reaches 7.8": 3407.8138000905014,
+    "quiet, 30 days": {
+     "events": 23.790698526599215,
+     "events of 7.8 or more": 0.006981220196352103
+    },
+    "quiet, 365 days": {
+     "events": 76.2338890659305,
+     "events of 7.8 or more": 0.02237032113195444
+    },
+    "sequence, 30 days": {
+     "events": 28.97241391190158,
+     "events of 7.8 or more": 0.008501759665135507
+    },
+    "sequence, 365 days": {
+     "events": 80.46554473874406,
+     "events of 7.8 or more": 0.023612071978993433
+    }
+   },
+   "length": {
+    "branching_ratio": 0.683671311842438,
+    "one event in N reaches 7.8": 3774.9969949736856,
+    "quiet, 30 days": {
+     "events": 23.649861600906416,
+     "events of 7.8 or more": 0.006264868987285452
+    },
+    "quiet, 365 days": {
+     "events": 75.4816009318351,
+     "events of 7.8 or more": 0.019995141991460384
+    },
+    "sequence, 30 days": {
+     "events": 28.796609867581406,
+     "events of 7.8 or more": 0.0076282470968648125
+    },
+    "sequence, 365 days": {
+     "events": 79.65820817376785,
+     "events of 7.8 or more": 0.021101528896534428
+    }
+   },
+   "event-rate": {
+    "branching_ratio": 0.683671311842438,
+    "one event in N reaches 7.8": 3774.9969949736856,
+    "quiet, 30 days": {
+     "events": 23.649861600906416,
+     "events of 7.8 or more": 0.006264868987285452
+    },
+    "quiet, 365 days": {
+     "events": 75.4816009318351,
+     "events of 7.8 or more": 0.019995141991460384
+    },
+    "sequence, 30 days": {
+     "events": 28.796609867581406,
+     "events of 7.8 or more": 0.0076282470968648125
+    },
+    "sequence, 365 days": {
+     "events": 79.65820817376785,
+     "events of 7.8 or more": 0.021101528896534428
+    }
+   },
+   "velocity-scaled": {
+    "branching_ratio": 0.683671311842438,
+    "one event in N reaches 7.8": 3774.9969949736856,
+    "quiet, 30 days": {
+     "events": 23.649861600906416,
+     "events of 7.8 or more": 0.006264868987285452
+    },
+    "quiet, 365 days": {
+     "events": 75.4816009318351,
+     "events of 7.8 or more": 0.019995141991460384
+    },
+    "sequence, 30 days": {
+     "events": 28.796609867581406,
+     "events of 7.8 or more": 0.0076282470968648125
+    },
+    "sequence, 365 days": {
+     "events": 79.65820817376785,
+     "events of 7.8 or more": 0.021101528896534428
+    }
+   },
+   "length, CCB corner 0.5 lower": {
+    "branching_ratio": 0.6789516465819924,
+    "one event in N reaches 7.8": 6058.771536426602,
+    "quiet, 30 days": {
+     "events": 23.544271482996727,
+     "events of 7.8 or more": 0.003885981067522292
+    },
+    "quiet, 365 days": {
+     "events": 74.9216510151187,
+     "events of 7.8 or more": 0.012365815506439556
+    },
+    "sequence, 30 days": {
+     "events": 28.66450585055697,
+     "events of 7.8 or more": 0.004731075545301546
+    },
+    "sequence, 365 days": {
+     "events": 79.05597025034118,
+     "events of 7.8 or more": 0.013048184731020164
+    }
+   }
+  },
+  "2024": {
+   "none": {
+    "branching_ratio": 0.7042184880833269,
+    "one event in N reaches 7.8": 3271.6509413520216,
+    "quiet, 30 days": {
+     "events": 24.187507541115043,
+     "events of 7.8 or more": 0.0073930587262220175
+    },
+    "quiet, 365 days": {
+     "events": 78.25190867099334,
+     "events of 7.8 or more": 0.023918171612358947
+    },
+    "sequence, 30 days": {
+     "events": 29.693926459626518,
+     "events of 7.8 or more": 0.00907612914455825
+    },
+    "sequence, 365 days": {
+     "events": 83.08218126751511,
+     "events of 7.8 or more": 0.025394573796794197
+    }
+   },
+   "length": {
+    "branching_ratio": 0.6966156901414158,
+    "one event in N reaches 7.8": 3624.1629375051884,
+    "quiet, 30 days": {
+     "events": 24.03116454348928,
+     "events of 7.8 or more": 0.006630817917925047
+    },
+    "quiet, 365 days": {
+     "events": 77.4008487938471,
+     "events of 7.8 or more": 0.021356889888380273
+    },
+    "sequence, 30 days": {
+     "events": 29.49705867943084,
+     "events of 7.8 or more": 0.008138999042834456
+    },
+    "sequence, 365 days": {
+     "events": 82.16284137937534,
+     "events of 7.8 or more": 0.02267084642610876
+    }
+   },
+   "event-rate": {
+    "branching_ratio": 0.6966156901414158,
+    "one event in N reaches 7.8": 3624.1629375051884,
+    "quiet, 30 days": {
+     "events": 24.03116454348928,
+     "events of 7.8 or more": 0.006630817917925047
+    },
+    "quiet, 365 days": {
+     "events": 77.4008487938471,
+     "events of 7.8 or more": 0.021356889888380273
+    },
+    "sequence, 30 days": {
+     "events": 29.49705867943084,
+     "events of 7.8 or more": 0.008138999042834456
+    },
+    "sequence, 365 days": {
+     "events": 82.16284137937534,
+     "events of 7.8 or more": 0.02267084642610876
+    }
+   },
+   "velocity-scaled": {
+    "branching_ratio": 0.6966156901414158,
+    "one event in N reaches 7.8": 3624.1629375051884,
+    "quiet, 30 days": {
+     "events": 24.03116454348928,
+     "events of 7.8 or more": 0.006630817917925047
+    },
+    "quiet, 365 days": {
+     "events": 77.4008487938471,
+     "events of 7.8 or more": 0.021356889888380273
+    },
+    "sequence, 30 days": {
+     "events": 29.49705867943084,
+     "events of 7.8 or more": 0.008138999042834456
+    },
+    "sequence, 365 days": {
+     "events": 82.16284137937534,
+     "events of 7.8 or more": 0.02267084642610876
+    }
+   },
+   "length, CCB corner 0.5 lower": {
+    "branching_ratio": 0.6915297607139917,
+    "one event in N reaches 7.8": 5816.686815476981,
+    "quiet, 30 days": {
+     "events": 23.915946105790855,
+     "events of 7.8 or more": 0.004111609729813121
+    },
+    "quiet, 365 days": {
+     "events": 76.7786840376506,
+     "events of 7.8 or more": 0.013199728036475792
+    },
+    "sequence, 30 days": {
+     "events": 29.351649005736473,
+     "events of 7.8 or more": 0.005046111289271738
+    },
+    "sequence, 365 days": {
+     "events": 81.4892847255493,
+     "events of 7.8 or more": 0.014009570621667895
+    }
+   }
+  },
+  "2025": {
+   "none": {
+    "branching_ratio": 0.700922016473431,
+    "one event in N reaches 7.8": 3397.3375592124294,
+    "quiet, 30 days": {
+     "events": 23.87485444993965,
+     "events of 7.8 or more": 0.007027519059799968
+    },
+    "quiet, 365 days": {
+     "events": 77.51262021127171,
+     "events of 7.8 or more": 0.02281569577950349
+    },
+    "sequence, 30 days": {
+     "events": 29.286067807549475,
+     "events of 7.8 or more": 0.008620299660284146
+    },
+    "sequence, 365 days": {
+     "events": 82.20015345300081,
+     "events of 7.8 or more": 0.02419546248211392
+    }
+   },
+   "length": {
+    "branching_ratio": 0.6936583825407516,
+    "one event in N reaches 7.8": 3763.391966015738,
+    "quiet, 30 days": {
+     "events": 23.731613526618826,
+     "events of 7.8 or more": 0.006305910662753321
+    },
+    "quiet, 365 days": {
+     "events": 76.72866267575405,
+     "events of 7.8 or more": 0.020388166677463
+    },
+    "sequence, 30 days": {
+     "events": 29.105861767421334,
+     "events of 7.8 or more": 0.007733943748154246
+    },
+    "sequence, 365 days": {
+     "events": 81.35429766731838,
+     "events of 7.8 or more": 0.021617279943722492
+    }
+   },
+   "event-rate": {
+    "branching_ratio": 0.6936583825407516,
+    "one event in N reaches 7.8": 3763.391966015738,
+    "quiet, 30 days": {
+     "events": 23.731613526618826,
+     "events of 7.8 or more": 0.006305910662753321
+    },
+    "quiet, 365 days": {
+     "events": 76.72866267575405,
+     "events of 7.8 or more": 0.020388166677463
+    },
+    "sequence, 30 days": {
+     "events": 29.105861767421334,
+     "events of 7.8 or more": 0.007733943748154246
+    },
+    "sequence, 365 days": {
+     "events": 81.35429766731838,
+     "events of 7.8 or more": 0.021617279943722492
+    }
+   },
+   "velocity-scaled": {
+    "branching_ratio": 0.6936583825407516,
+    "one event in N reaches 7.8": 3763.391966015738,
+    "quiet, 30 days": {
+     "events": 23.731613526618826,
+     "events of 7.8 or more": 0.006305910662753321
+    },
+    "quiet, 365 days": {
+     "events": 76.72866267575405,
+     "events of 7.8 or more": 0.020388166677463
+    },
+    "sequence, 30 days": {
+     "events": 29.105861767421334,
+     "events of 7.8 or more": 0.007733943748154246
+    },
+    "sequence, 365 days": {
+     "events": 81.35429766731838,
+     "events of 7.8 or more": 0.021617279943722492
+    }
+   },
+   "length, CCB corner 0.5 lower": {
+    "branching_ratio": 0.6887394167174853,
+    "one event in N reaches 7.8": 6040.145768187996,
+    "quiet, 30 days": {
+     "events": 23.624515752916754,
+     "events of 7.8 or more": 0.003911249274370402
+    },
+    "quiet, 365 days": {
+     "events": 76.14692900907133,
+     "events of 7.8 or more": 0.012606803201690761
+    },
+    "sequence, 30 days": {
+     "events": 28.970809036828022,
+     "events of 7.8 or more": 0.004796375807585696
+    },
+    "sequence, 365 days": {
+     "events": 80.72521081071818,
+     "events of 7.8 or more": 0.013364778584629294
+    }
+   }
+  },
+  "2026": {
+   "none": {
+    "branching_ratio": 0.7115839542704582,
+    "one event in N reaches 7.8": 3649.5998242024684,
+    "quiet, 30 days": {
+     "events": 25.465183013232625,
+     "events of 7.8 or more": 0.006977527465986609
+    },
+    "quiet, 365 days": {
+     "events": 80.55015322130986,
+     "events of 7.8 or more": 0.022070954926931514
+    },
+    "sequence, 30 days": {
+     "events": 34.258197525786706,
+     "events of 7.8 or more": 0.009386836687847826
+    },
+    "sequence, 365 days": {
+     "events": 91.94158155008965,
+     "events of 7.8 or more": 0.025192236403666874
+    }
+   },
+   "length": {
+    "branching_ratio": 0.7030854912723054,
+    "one event in N reaches 7.8": 4042.8348429291905,
+    "quiet, 30 days": {
+     "events": 25.242816872788524,
+     "events of 7.8 or more": 0.006243840733919055
+    },
+    "quiet, 365 days": {
+     "events": 79.39534955433224,
+     "events of 7.8 or more": 0.01963853400867774
+    },
+    "sequence, 30 days": {
+     "events": 33.94965500038345,
+     "events of 7.8 or more": 0.008397487485733058
+    },
+    "sequence, 365 days": {
+     "events": 90.5933775857881,
+     "events of 7.8 or more": 0.02240837954195272
+    }
+   },
+   "event-rate": {
+    "branching_ratio": 0.7030854912723054,
+    "one event in N reaches 7.8": 4042.8348429291905,
+    "quiet, 30 days": {
+     "events": 25.242816872788524,
+     "events of 7.8 or more": 0.006243840733919055
+    },
+    "quiet, 365 days": {
+     "events": 79.39534955433224,
+     "events of 7.8 or more": 0.01963853400867774
+    },
+    "sequence, 30 days": {
+     "events": 33.94965500038345,
+     "events of 7.8 or more": 0.008397487485733058
+    },
+    "sequence, 365 days": {
+     "events": 90.5933775857881,
+     "events of 7.8 or more": 0.02240837954195272
+    }
+   },
+   "velocity-scaled": {
+    "branching_ratio": 0.7030854912723054,
+    "one event in N reaches 7.8": 4042.8348429291905,
+    "quiet, 30 days": {
+     "events": 25.242816872788524,
+     "events of 7.8 or more": 0.006243840733919055
+    },
+    "quiet, 365 days": {
+     "events": 79.39534955433224,
+     "events of 7.8 or more": 0.01963853400867774
+    },
+    "sequence, 30 days": {
+     "events": 33.94965500038345,
+     "events of 7.8 or more": 0.008397487485733058
+    },
+    "sequence, 365 days": {
+     "events": 90.5933775857881,
+     "events of 7.8 or more": 0.02240837954195272
+    }
+   },
+   "length, CCB corner 0.5 lower": {
+    "branching_ratio": 0.6975426120344197,
+    "one event in N reaches 7.8": 6488.64428380395,
+    "quiet, 30 days": {
+     "events": 25.09040250057283,
+     "events of 7.8 or more": 0.003866817381744904
+    },
+    "quiet, 365 days": {
+     "events": 78.61131125303841,
+     "events of 7.8 or more": 0.01211521356614617
+    },
+    "sequence, 30 days": {
+     "events": 33.73828153348675,
+     "events of 7.8 or more": 0.005199588705717703
+    },
+    "sequence, 365 days": {
+     "events": 89.67792963520874,
+     "events of 7.8 or more": 0.013820749868974988
+    }
+   }
+  }
+ },
+ "california": {
+  "beta": 2.32629222162175,
+  "m_lower": 2.6500000000000004,
+  "note": "b and Mc of the region file; alpha assumed",
+  "none": {
+   "p78_of_unbounded": 1.0,
+   "branching_ratio_over_unbounded": {
+    "0.5": 1.0,
+    "0.6": 1.0,
+    "0.7": 1.0,
+    "0.8": 1.0,
+    "0.9": 1.0
+   }
+  },
+  "length": {
+   "p78_of_unbounded": 0.6806879614545669,
+   "branching_ratio_over_unbounded": {
+    "0.5": 0.9986801315468578,
+    "0.6": 0.995109688816496,
+    "0.7": 0.9817999857892419,
+    "0.8": 0.9316711570246777,
+    "0.9": 0.7404642232324582
+   }
+  },
+  "event-rate": {
+   "p78_of_unbounded": 0.7755388268385077,
+   "branching_ratio_over_unbounded": {
+    "0.5": 0.9988658226650142,
+    "0.6": 0.9958630593677485,
+    "0.7": 0.9844945730899136,
+    "0.8": 0.9399694524164419,
+    "0.9": 0.7593332950474194
+   }
+  },
+  "velocity-scaled": {
+   "p78_of_unbounded": 0.729798598439389,
+   "branching_ratio_over_unbounded": {
+    "0.5": 0.9987780005936817,
+    "0.6": 0.9954215988187309,
+    "0.7": 0.9827218665882356,
+    "0.8": 0.9340804092179396,
+    "0.9": 0.7451779149266329
+   }
+  },
+  "length, CCB corner 0.5 lower": {
+   "p78_of_unbounded": 0.621055714637141,
+   "branching_ratio_over_unbounded": {
+    "0.5": 0.9985709043460547,
+    "0.6": 0.9947596176134201,
+    "0.7": 0.9807638045796305,
+    "0.8": 0.9289693546867597,
+    "0.9": 0.7352087895857801
+   }
+  }
+ }
+}

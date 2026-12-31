@@ -1,0 +1,93 @@
+{
+ "label": "SYNTHETIC",
+ "rows": [
+  {
+   "pair": "nepal_etas_i",
+   "variant": "aftershock_1h",
+   "targets_in_55_windows": 88.37500000000001,
+   "visible_clusters_in_55_windows": 57.54,
+   "gain_per_event_nats": 0.020442329458163024,
+   "gain_per_event_median_window": 0.004353509957913702,
+   "gain_summed_over_clusters_in_55_windows": 1.2409058975987448,
+   "divergence_from_nearest_tie_in_55_windows": 0.30390456078837513,
+   "median_abs_log_total_ratio": 0.039571176123090857
+  },
+  {
+   "pair": "nepal_etas_i",
+   "variant": "quiet",
+   "targets_in_55_windows": 33.805,
+   "visible_clusters_in_55_windows": 22.419999999999995,
+   "gain_per_event_nats": 0.0034113589150927964,
+   "gain_per_event_median_window": 0.003129482215150565,
+   "gain_summed_over_clusters_in_55_windows": 0.078254109069999,
+   "divergence_from_nearest_tie_in_55_windows": 0.019754076594673126,
+   "median_abs_log_total_ratio": 0.036095292508776834
+  },
+  {
+   "pair": "nepal_no_memory",
+   "variant": "aftershock_1h",
+   "targets_in_55_windows": 74.725,
+   "visible_clusters_in_55_windows": 49.044999999999995,
+   "gain_per_event_nats": 1.0912932705861673,
+   "gain_per_event_median_window": 0.5642249901999473,
+   "gain_summed_over_clusters_in_55_windows": 58.70086587638625,
+   "divergence_from_nearest_tie_in_55_windows": 14.741109751154678,
+   "median_abs_log_total_ratio": 1.4217230265108465
+  },
+  {
+   "pair": "nepal_no_memory",
+   "variant": "quiet",
+   "targets_in_55_windows": 37.315,
+   "visible_clusters_in_55_windows": 25.14,
+   "gain_per_event_nats": 0.45022168945074936,
+   "gain_per_event_median_window": 0.31867409889698217,
+   "gain_summed_over_clusters_in_55_windows": 12.066843834511154,
+   "divergence_from_nearest_tie_in_55_windows": 2.387898931457103,
+   "median_abs_log_total_ratio": 1.0304822860396305
+  },
+  {
+   "pair": "turkiye_no_memory",
+   "variant": "aftershock_1h",
+   "targets_in_55_windows": 196.06999999999996,
+   "visible_clusters_in_55_windows": 122.11000000000001,
+   "gain_per_event_nats": 2.2068656108662474,
+   "gain_per_event_median_window": 1.6822373943634812,
+   "gain_summed_over_clusters_in_55_windows": 268.3071610019273,
+   "divergence_from_nearest_tie_in_55_windows": 72.00137982369979,
+   "median_abs_log_total_ratio": 2.7318972056110558
+  },
+  {
+   "pair": "turkiye_no_memory",
+   "variant": "quiet",
+   "targets_in_55_windows": 54.98,
+   "visible_clusters_in_55_windows": 34.989999999999995,
+   "gain_per_event_nats": 1.143564223793929,
+   "gain_per_event_median_window": 0.9392682860890316,
+   "gain_summed_over_clusters_in_55_windows": 31.405729216717795,
+   "divergence_from_nearest_tie_in_55_windows": 6.607836305544964,
+   "median_abs_log_total_ratio": 1.60612450911838
+  },
+  {
+   "pair": "turkiye_refit",
+   "variant": "aftershock_1h",
+   "targets_in_55_windows": 129.135,
+   "visible_clusters_in_55_windows": 61.035,
+   "gain_per_event_nats": 0.2736255674797629,
+   "gain_per_event_median_window": 0.18516472509786594,
+   "gain_summed_over_clusters_in_55_windows": 16.386217751641475,
+   "divergence_from_nearest_tie_in_55_windows": 4.16546933778493,
+   "median_abs_log_total_ratio": 0.27381996404765235
+  },
+  {
+   "pair": "turkiye_refit",
+   "variant": "quiet",
+   "targets_in_55_windows": 42.605000000000004,
+   "visible_clusters_in_55_windows": 20.685000000000002,
+   "gain_per_event_nats": 0.09578020419993796,
+   "gain_per_event_median_window": 0.08695532972169706,
+   "gain_summed_over_clusters_in_55_windows": 1.7860349638687303,
+   "divergence_from_nearest_tie_in_55_windows": 0.4812905590252334,
+   "median_abs_log_total_ratio": 0.1408575221017126
+  }
+ ]
+}
