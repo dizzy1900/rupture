@@ -33,7 +33,9 @@ Three models are compared, all fitted to the same recorded events and then score
 | E0's loss | 0.109 [0.088, 0.133] | 0.133 [0.113, 0.155] |
 | **E0 less E0c** (32 catalogues) | **+0.021 [+0.016, +0.026]** | **+0.035 [+0.028, +0.044]** |
 
-**So ETAS-I does beat ordinary plain ETAS, and all of that gain comes from telling the fit about the curve.** Plain ETAS can be told too, and then it is slightly ahead. The source weight, the part that is ETAS-I's own, costs a little.
+On the same 32 catalogues E1 less E0 is −0.0042 and −0.0128.
+
+**So ETAS-I does beat plain ETAS that takes the catalogue as complete, and telling the fit about the curve is enough to explain all of that gain.** Plain ETAS can be told too, and then it is slightly ahead. The source weight, the part that is ETAS-I's own, costs a little.
 
 Fits used 1,200 days (about 930 and 870 events); scores are one step ahead over the next 600, parameters frozen. About 15 and 17 % of events are missing. Intervals are 95 %, over whole catalogues, whose spread in E1 less E0 is 0.011 and 0.016.
 Against a true model that is itself fitted, the shares against E0 are −4.4 % and −7.7 %. No single catalogue decides a sign.
@@ -48,7 +50,16 @@ Against a true model that is itself fitted, the shares against E0 are −4.4 % a
 | P | −0.0132 [−0.0201, −0.0076] | **−0.170 [−0.229, −0.126]** |
 
 **A curve that is too high hurts E1 badly**, because E1 throws away recorded events below it, 13 % (A) and 16 % (P) here, and E0 keeps them as sources. The reviewer's own program finds the same cause: dropping those rows at unit weight already costs nearly all of it.
-Real catalogues do hold such events: in ComCat_25 and SCEDC_20 an event below the declared curve is recorded 0.31 to 0.51 times as often as one above it ([design](../FORECASTER_DESIGN.md) § 1.1). E0c was not run under a wrong curve.
+Real catalogues do hold such events: in ComCat_25 and SCEDC_20 an event below the declared curve is recorded 0.31 to 0.51 times as often as one above it ([design](../FORECASTER_DESIGN.md) § 1.1).
+
+**Against E0c, whose fit no curve enters** (post hoc, asked for by the review; stored fits, only scored):
+
+| | A, too low | A, too high | P, too low | P, too high |
+|---|---|---|---|---|
+| E0 less E0c | +0.007 [0.004, 0.010] | +0.015 [0.010, 0.019] | +0.013 [0.010, 0.016] | +0.024 [0.020, 0.028] |
+| E1 less E0c | +0.004 [−0.000, 0.008] | **−0.138 [−0.228, −0.070]** | −0.000 [−0.006, 0.005] | **−0.146 [−0.203, −0.103]** |
+
+So telling the fit about a curve that is wrong by 0.3 still helps plain ETAS. ETAS-I's gain over E0c goes with a curve that is too low, and becomes a large loss with one that is too high.
 
 ### What else was seen
 
@@ -96,11 +107,11 @@ It found no leakage and no unequal treatment. **Its main finding was that the dr
 
 The gate was to show that the base of T5 handles missing events soundly. The evidence supports asking that directly:
 
-1. **The base beats E0c**, with an interval that excludes zero. E1 and E0 both do.
+1. **The base beats E0c**, with an interval that excludes zero, with the curve right and 0.3 wrong either way. E0 does in all six cases, E1 only with the right curve.
 2. **The base is not worse than E0 by more than a tolerance**, judged by the lower end of the interval, with the curve right and 0.3 wrong either way. The owner sets the tolerance. **E1 fails this at any reasonable value**, because of the curve that is too high. E2 uses the same sources and would probably fail too (not run).
 3. **E0 is a comparator in every T5 claim**, whatever the base is.
 
-"Recover half of the loss" should go: it is out of reach, and no other share is proposed.
+"Recover half of the loss" should go. No model tried came near it (at most 17 % of E0c's loss, by E0), and at A's true parameters no forecaster that sees only recorded events can recover half of E0's. The limit against E0c was not worked out. No other share is proposed.
 
 **What follows if this is taken up:** E1 is not the base. The candidate is **E0, plain ETAS fitted with the curve**: it is simplest, and nothing tried here beat it. E1s, which weights sources and keeps those below the curve, is the other candidate and is **untested when fitted**.
 E1 stays as the reference that is reported beside it.
@@ -120,12 +131,12 @@ None of this has been tried on real earthquakes. The tolerance would be chosen a
 - **Two parameter sets, one hard detection law, an even background, the true magnitude law, no location error.** Real detection falls off gradually. P's spatial kernel is a generic one, not a published fit.
 - E0c stands for the package's fit; the package was not run. It had one start.
 - E2 was not run. E1η stands for it on an even background.
-- **Catalogues are about 25 times smaller than the first real fit**, and the declared look at longer fits was not reached. The same gap between E1 and E0 is there on the fitted rows themselves (−0.004 and −0.009), so it does not come from overfitting.
+- **Catalogues are about 25 times smaller than the first real fit**, and the declared look at longer fits was not reached. The same gap between E1 and E0 is there on the fitted rows themselves (−0.0045 and −0.0099), so it does not come from overfitting.
 - **`d`'s floor of 0.1 km² is A's true value.** `d` ended on it in 39 of 96 fits of E0 and 38 of E1. In P, `τ` ended on its upper bound in 29 and 37. Without any such catalogue (post hoc) E1 less E0 is −0.0051 [−0.0073, −0.0032] and −0.0086 [−0.0119, −0.0058].
 - In the first evidence file, the raised and quiet parts of `T less E0` under the curve that is too low compare two level functions and mean nothing.
 - The intervals resample whole catalogues, which are independent here. ADR-0082's doubts are about windows of one catalogue.
 
-**Departures from the plan.** The 4-hour ceiling stopped the run: 25 of the 40 declared catalogues a world have wrong curves, and none of the longer fits ran. After it, V1 (about 0.1 hours) was run because every verdict needs it. The few-missing description (half a minute) was allowed only if time was left, and none was:
-it was run in a second work directory, past the ceiling, and its files copied in.
+**Departures from the plan.** The 4-hour ceiling stopped the run: 25 of the 40 declared catalogues a world have wrong curves, and none of the longer fits ran. After it, V1 (about 0.1 hours) was run because every verdict needs it; the plan had counted it within the 4. The few-missing description (half a minute) was allowed only if time was left, and none was:
+it was run in a second work directory, past the ceiling, and its files copied in. The scores of E0c under a wrong curve were in no plan.
 
 **Compute.** About 4.4 processor hours: 4.0 for the first run, 0.2 for the follow-up, 0.2 for V1, the description and debugging. The review took 0.3 more.

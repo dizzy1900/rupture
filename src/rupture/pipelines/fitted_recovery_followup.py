@@ -26,6 +26,7 @@ from rupture.domain.recorded_events import LevelSteps
 from rupture.pipelines.fitted_recovery import (
     END,
     RIGHT,
+    WRONG,
     base_of,
     column,
     draw,
@@ -106,6 +107,29 @@ def judge(units: Sequence[Mapping[str, Any]], first: Sequence[Mapping[str, Any]]
     }
 
 
+def wrong_curves(
+    world: str, units: Sequence[Mapping[str, Any]], first: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Not in the plan: asked for by the review once the results were known, and with no new fit.
+    E0c, whose fit no curve enters, scored under each wrong curve beside the stored E0 and E1."""
+    out: dict[str, Any] = {}
+    for name, offset in WRONG.items():
+        rows = []
+        for index, made in enumerate(units):
+            stored = first.get(f"wrong-{world}-{index:03d}")
+            if stored is None or made["fit"] is None:
+                continue
+            seen = under(draw(world, index), offset, before=END)
+            scored = later(model_at(base_of("E0"), made["fit"]["x"]), seen)
+            rows.append({**stored[name]["later"], "E0c": scored})
+        out[name] = {
+            "catalogues": len(rows),
+            "E0 less E0c": gain(rows, "E0", "E0c"),
+            "E1 less E0c": gain(rows, "E1", "E0c"),
+        }
+    return out
+
+
 def combine(work: Path, first_run: Path = FIRST_RUN) -> dict[str, Any]:
     first = json.loads(first_run.read_text(encoding="utf-8"))["units"]
     names = [f"{w}-{i:03d}" for w in "AP" for i in range(CATALOGUES)]
@@ -120,6 +144,9 @@ def combine(work: Path, first_run: Path = FIRST_RUN) -> dict[str, Any]:
                 [first[f"fitted-{n}"] for n in names if n[0] == w],
             )
             for w in "AP"
+        },
+        "post hoc: under a wrong curve": {
+            w: wrong_curves(w, [units[n] for n in names if n[0] == w], first) for w in "AP"
         },
         "units": units,
     }
