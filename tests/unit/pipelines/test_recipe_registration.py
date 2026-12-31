@@ -401,6 +401,24 @@ def test_the_block_fixes_the_metric_and_nothing_else_may_name_one(record: dict[s
     assert not FROZEN_WITHOUT_A_METRIC & {world.EXPERIMENT, *DRAFT_REGIONS}
 
 
+def test_a_replay_report_under_this_block_is_held_to_it(root: Path, record: dict[str, Any]) -> None:
+    """No runner writes one, so it would be made by hand; ``rate_run`` refuses the same."""
+    _register(root, record)
+    named = _named_result(root)
+    report = root / "reports" / "replay" / f"{world.EXPERIMENT}.json"
+    report.parent.mkdir(parents=True)
+    payload = {
+        "experiment_id": world.EXPERIMENT,
+        "preregistration_commit": named["registration"]["registration_commit"],
+        "preregistration_sha256": named["registration"]["sha256"],
+        "score": 1,
+    }
+    report.write_text(json.dumps(payload), encoding="utf-8")
+    gate = prereg_gate(root)
+    assert gate.status is GateStatus.FAILED
+    assert any("registered recipe_run" in f for f in gate.findings)
+
+
 def test_a_refused_metric_in_a_result_under_this_block_fails_the_gate(
     root: Path, record: dict[str, Any]
 ) -> None:

@@ -181,7 +181,7 @@ def _replay_problem(path: Path, check: RegistrationCheck | None) -> str | None:
         return f"does not name the registration it was scored under ({exc!r})"
     if named != (path.stem, check.registration_commit) or sha256 != check.sha256:
         return "was scored under a different registration from the one of its name"
-    return _rate_run_problem(payload, check)
+    return _recipe_run_problem(payload, check) or _rate_run_problem(payload, check)
 
 
 def _rate_run_problem(payload: dict[str, Any], check: RegistrationCheck) -> str | None:

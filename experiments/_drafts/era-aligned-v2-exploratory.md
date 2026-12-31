@@ -132,6 +132,8 @@ every number. It is scored all the same.
   Gorkha block. In the window that decides it, the map with every year scores -458.6 against -519.2 for targets only, a gain of 60.7. That is version 2's map.
   **Those scores are for the map alone, without any floor or triggered events.** The issued forecast has both, so v2 should gain there, by an amount that is unknown and
   probably smaller. The sign of P2 is close to known, and seeing it would confirm little.
+  *Note, 2026-12-31: this was written for the uniform law, and v1's -94.4 was scored under it. Under the smoothed law, which this draft now names, the floor nearly goes (ADR-0090), so the map decides more and the gain is
+  probably less reduced. No such score has been made.*
 - Türkiye on 2015-2021: +0.7 nats on 29 events, unresolved.
 - **P1's windows have been scored** with the published ETAS fits, refitted yearly, by simulation and by the calculated count (ADR-0085), and with three challengers. It is
   known that one Türkiye window (issued 2023-01-26, 160 events) dominates, and that about 140 nats of its score come from the descendants of uniformly placed parents.

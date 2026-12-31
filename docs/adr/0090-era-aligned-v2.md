@@ -113,7 +113,7 @@ places parents by the same weights that version 2 widens. The dependence is this
 - **Under today's law** (even parents) the descendants give every cell a floor. It hides part of version 1's fault and part of version 2's gain.
 - **Under the smoothed law** the floor nearly goes, and the map decides more. On these beds the gain of version 2 is then about four times larger in the fault beds, and version 1's narrow map would cost more in places where only early events are known. The floor of 0.01 is a stand-in: the option was
   not run here, and it would move the descendants by the same map, which this check leaves out.
-- **So the two should be decided in order: the law first.** A real run under one law does not carry over to the other. The draft fixes today's law. For any other it has to be changed, committed and approved again before the run.
+- **So the two should be decided in order: the law first.** A real run under one law does not carry over to the other. The draft fixed today's law. For any other it has to be changed, committed and approved again before the run. *Note, 2026-12-31: it was changed to the smoothed law after [ADR-0096](0096-new-forecasts-calculated-one-law.md), and nobody has approved it yet.*
 - If the owner chose an even background *throughout*, there would be no map and version 2 would be identical to version 1.
 
 ## Options
