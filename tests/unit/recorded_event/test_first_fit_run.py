@@ -21,6 +21,7 @@ from rupture.pipelines import first_fit_run as run
 from rupture.pipelines import recorded_event_fit
 from rupture.pipelines.recipe_comparison_run import Budget, Stages, StagesRemainError
 from rupture.pipelines.recorded_event_fit import Scored
+from rupture.scoring.recorded_event.gradient import TAU
 
 RECIPES = {"E0": "gm", "E1": "gm", "E2": "gb"}
 CHOSEN = {"E0": "gp", "E1": "gm", "E2": "ag"}
@@ -270,7 +271,44 @@ def test_values_the_agreeing_starts_do_not_share_are_named(scored: Scored) -> No
     said = run.describe("E1", {"g": one, "m": two, "p": _made(1.0)}, scored)
     assert said["not_to_be_read"] == ["mu_per_day_km2", "tau_days", "kappa0", run.RATIO]
     assert said["breaks_the_design_limit_on_branching"] is None
-    assert (said["starts_that_agree"], said["starts_that_found_no_taper"]) == (2, 2)
+    assert (said["starts_that_agree"], said["starts_whose_taper_is_too_long_to_read"]) == (2, 2)
+
+
+def _at(tau_days: float, **other: Any) -> dict[str, Any]:
+    x = [0.0] * 10
+    x[TAU] = math.log(tau_days)
+    return _made(5.0, **other) | {"x": x}
+
+
+@pytest.mark.parametrize(("spans", "read"), [(4.9, True), (5.1, False), (26.0, False)])
+def test_a_taper_much_longer_than_the_rows_hides_the_branching_ratio(
+    scored: Scored, spans: float, read: bool
+) -> None:
+    span = scored.window[1] - float(scored.catalogue.days.min())
+    fit = _at(spans * span)
+    said = run.describe("E1", {"g": fit, "m": fit}, scored)
+    for name in ("tau_days", "kappa0", run.RATIO):
+        assert (said["parameters"][name] is not None) is read
+        assert (name not in said["not_to_be_read"]) is read
+
+
+def test_what_is_not_to_be_read_is_not_written(scored: Scored) -> None:
+    one, two = _at(30.0), _at(30.0)
+    two["x"] = [0.3, *two["x"][1:]]
+    said = run.describe("E1", {"g": one, "m": two}, scored)
+    assert said["not_to_be_read"] == ["mu_per_day_km2"]
+    unwritten = [n for n, v in said["parameters"].items() if v is None]
+    assert unwritten == said["not_to_be_read"]
+
+
+def test_only_the_upper_bound_of_the_taper_is_excused(scored: Scored) -> None:
+    low, high = (math.exp(v) for v in run.FIT_BOX[TAU])
+    short, endless = _at(low, on=("ln_tau",)), _at(high, on=("ln_tau",))
+    assert "parameters" not in run.describe("E1", {"g": short, "m": short}, scored)
+    assert "parameters" not in run.describe("E1", {"g": _at(30.0), "m": short}, scored)
+    assert "parameters" in run.describe("E1", {"g": endless, "m": endless}, scored)
+    assert not run.gives_a_map(short)
+    assert run.gives_a_map(endless)
 
 
 def test_the_design_limit_is_named_where_the_ratio_can_be_read(scored: Scored) -> None:

@@ -31,23 +31,25 @@ It is not an experiment on a hypothesis, so it is not registered. A comparison o
    SCEDC_20 is used because it is the smaller set and its location quality is documented. The design's main set is ComCat_25.
 3. **Floors.** `σ` is at least **2 km** and `d` at least **0.1 km²**. The other bounds are those of ADR-0092.
 4. **Starts.** E0 and E1 run two starts, and a third if the two disagree by more than 0.01 nats. **E2 runs all five.** No start uses a value fitted by another package.
-5. **Order of models.** E0, E1, E2. E2's map comes from E1's best fit. E2 is not run if E1's best start failed or ended on a bound other than `d`'s or `τ`'s.
+5. **Order of models.** E0, E1, E2. E2's map comes from E1's best fit. E2 is not run if E1's best start failed or ended on a bound other than `d`'s or the upper one of `τ`.
 6. **What is reported,** per model: the state below; per start, how far it ended under that model's best, passes, processor time, failure, and parameters on a bound. Parameters only for a settled fit, with the branching ratio under this magnitude law.
 7. **What stops it:** no approval; free disk under 4 GB; the processor ceiling. Disk and ceiling are checked between starts. Every finished start is kept. A refusal by the engine, or a number that is not finite, fails that start only; a refusal to make E2's map stops the run.
 8. **Departures from design § 6:** E0 is fitted to the recorded-event score, not left as the package fits it. E1 does not start from the package's fit. No limit of 0.98 is put on the branching ratio: it is reported, and a value above 0.98 is said to break the design's limit.
 
 | State | When | What may be said |
 |---|---|---|
-| maximum supported by two starts | the two best agree, and every start that high is off every bound but `τ`'s | the parameters, as fitted values with no uncertainty, but for those named `not_to_be_read` |
-| ended on a bound | the best start is on a bound other than `τ`'s | which bound. No parameter value is read |
+| maximum supported by two starts | the two best agree, and every start that high is off every bound but the upper one of `τ` | the parameters, as fitted values with no uncertainty, but for those named `not_to_be_read` |
+| ended on a bound | the best start is on a bound other than the upper one of `τ` | which bound. No parameter value is read |
 | not settled | all starts were run and the two best disagree, or one as high as the best ended on a bound | that, and by how much |
 | no fit | every start failed | the reasons |
 
-- **Starts can agree in score and not in a parameter.** The spread between them is reported. A parameter that differs by more than 0.1 in `x` (a tenth, for a logarithm) is named `not_to_be_read`.
+- **Starts can agree in score and not in a parameter.** The spread between them is reported. A parameter that differs by more than 0.1 in `x` (a tenth, for a logarithm) is named `not_to_be_read`, and `null` is written in place of the value of every parameter named there.
   On catalogue 15 two starts of E2 agreed to 0.007 nats with `τ` at 4,480 and at 99.5 million days.
-- **`τ` above 100 times the span of the rows, or on its bound, means that no taper was found.** L-BFGS often stops just short of the bound.
-  It is reported, and then no value of `τ`, `κ0` or the branching ratio is read, because `κ0` counts aftershocks long after the last row. In the check, fits without a taper gave ratios above 0.98 on 23 (E0), 22 (E1) and 12 (E2) of 48 catalogues,
-  up to 31, where no true ratio was above 0.75. **A ratio above 1 from such a fit is an artefact and says nothing about earthquakes.**
+- **`τ` on its upper bound** means that no taper was found, and is allowed. **On its lower bound, one day, it is a bound like any other**: no parameter is read. No stored fit ended there.
+- **With `τ` above 5 times the span of the rows, `τ`, `κ0` and the branching ratio are not read**, because `κ0` then counts aftershocks long after the last row. L-BFGS often stops just short of the bound, so the bound alone is no test.
+  In the check, fits with `τ` above 100 spans gave ratios above 0.98 on 23 (E0), 22 (E1) and 12 (E2) of 48 catalogues, up to 31, where no true ratio was above 0.75. **A ratio above 1 from such a fit is an artefact and says nothing about earthquakes.**
+- **The limit of 5 was chosen after seeing the synthetic results, and has not been tested on fresh ones.** It was 100 until an independent review showed that catalogue 1, with `τ` at 7 to 26 spans, passed with ratios of 1.6 to 1.9 where the truth is 0.59.
+  On the 717 stored fits with floors that are off every other bound, none with `τ` under 5 spans gave a ratio above 0.98, and the largest was 1.41 times its truth. With this limit the runner would print a ratio on 16 (E0), 15 (E1) and 24 (E2) of the 48 catalogues, 0.83 to 1.28 times the truth.
 - **`σ` or `d` on its floor** means that the fit wanted something sharper than the locations support.
 - **A failed or unsettled fit is a result.** It is not repeated with other starts, wider bounds or another window. That needs a new version of this protocol.
 - **E2's result names the state of the E1 fit** that its map came from.
@@ -95,7 +97,7 @@ so this does not show that they are unnecessary either. They are a precaution th
 - **On the catalogues of the floors it was much worse.** They have more clustering, and `a` and `b` were not run on them. On catalogue 105, rounded, `g` and `p` agreed **38.6 nats** below `m`; on 103, rounded, 2.4 nats below.
   On 107 `p` ended 97 to 106 nats too low in all three versions. **So E2 runs all five starts on real rows**, a change made after the review and stricter than A4. The marks above were judged on the order as declared, which stopped at two agreeing starts.
 - The order was declared after the selection and before the confirmation, because two starts of E2 often disagree. The plan has the account.
-- **Many fits have no taper.** `τ` was above 100 spans, or on its bound, in 62 % of the fits of E0 and of E1 and in 43 % of E2's. The true `τ` was 100 to 3,000 days, in a window of 1,200.
+- **Many fits have no taper.** `τ` was above 100 spans, or on its upper bound, in 62 % of the fits of E0 and of E1 and in 43 % of E2's. The true `τ` was 100 to 3,000 days, in a window of 1,200.
 - **With the runner's rules** 47 of 48 catalogues end in the first state for E0 and for E1, and 43 for E2. The others end on a bound.
 
 **Larger catalogues, no mark.** On two, of 3,850 and 3,315 targets, every start of every model ended within 0.01 nats of the others, in 25 to 61 passes. The plan said about 6,000 targets; the draws gave fewer.
