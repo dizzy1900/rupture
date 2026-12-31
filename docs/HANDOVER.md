@@ -220,8 +220,9 @@ Commit the batches with the result when they hold no restricted rows.
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
     choice is to report the experiment as a description only, or to wait for a method that passes.
-    **Added 2026-12-31** ([ADR-0099](adr/0099-judging-spatial-comparisons.md), proposed, SYNTHETIC): waiting will not help ETAS-I against ETAS on a schedule like Nepal's. Even the
-    best possible test would need about 93 to 710 years of windows, by the size of the difference. We recommend a description. Also to decide: whether `WINDOW-BET`, which was not
+    **Added 2026-12-31** ([ADR-0099](adr/0099-judging-spatial-comparisons.md), proposed, SYNTHETIC): waiting is not likely to help a comparison of *where* ETAS-I and ETAS put events
+    in Nepal. On the drafted schedule's 66 events even the best possible test would find a correct ETAS-I in at most about 14 % of cases. That is for known parameters, the 2022-01-01 fits and
+    ETAS-I without its weights on past events, and it says nothing about totals. We recommend a description; that is our judgement, not the frozen rule's. Also to decide: whether `WINDOW-BET`, which was not
     ruled out for larger differences and does not measure gain, may be named in a registration. We recommend asking a statistician first.
 15. **Decided 2026-12-31: the smoothed background law, for the background and for the parents of its aftershocks**, in new forecasts
     only ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md), [ADR-0087](adr/0087-one-background-law.md)). An experiment still names its
