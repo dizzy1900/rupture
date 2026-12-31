@@ -62,6 +62,7 @@ from shapely.geometry import Polygon
 
 from rupture.adapters.forecasting.grid import Lattice
 from rupture.adapters.forecasting.leakage import LeakageError
+from rupture.domain.magnitude_law import MagnitudeLaw
 
 FloatArray = npt.NDArray[np.float64]
 ComplexArray = npt.NDArray[np.complex128]
@@ -83,6 +84,10 @@ _MAGNITUDE_PANEL = 0.5
 _MAGNITUDE_NODES = 24
 _MAGNITUDE_PANEL_GAMMA = 0.75  # panel <= this / gamma
 _MAGNITUDE_TAIL_EXPONENT = 34.5  # exp(-34.5) = 1e-15 of the branching ratio is dropped
+# Under a tapered magnitude law the panels are half as wide, because the taper changes fastest at
+# its corner, and stop where it is below exp(-10 ** (1.5 * 1.3)) = 2e-39 of the untapered law.
+_TAPER_PANEL = 0.25
+_TAPER_REACH = 1.3
 _BESSEL_CUT = 60.0  # the mixing transform is below 1e-24 beyond this real part
 _LOG_ARGUMENT_RANGE = (math.log(1.0e-12), 300.0)  # its argument is held inside exp of this
 _VARIANCE_FLOOR_FACTOR = 80.0  # the mixing density carries exp(-40) at d / 80
@@ -104,6 +109,12 @@ FROZEN_EAST_WEST_SCALE = (
 )
 
 
+WEIGHTS_UNDER_A_TAPER = (
+    "ETAS-I source weights are not derived under a tapered magnitude law: every source weight must "
+    "be 1 (ADR-0100; ADR-0093 derives them for a maximum magnitude)"
+)
+
+
 class ExpectedRateError(ValueError):
     """The expected-count calculation refuses the request."""
 
@@ -114,6 +125,10 @@ class InfiniteMeanError(ExpectedRateError):
 
 class UnsupportedKernelError(ExpectedRateError):
     """A kernel branch of the package this module has not derived and tested."""
+
+
+class UnsupportedTailError(ExpectedRateError):
+    """A tapered magnitude law asked for together with something not derived for it (ADR-0100)."""
 
 
 class NotForecastableError(ExpectedRateError):
@@ -155,8 +170,9 @@ class TriggeringLaw:
     """The simulator's law in physical units (days, km), with the package's conventions applied.
 
     ``m0`` is the lower edge of the reference bin and ``x_max`` the largest simulated excess
-    magnitude above it (``None`` = unbounded). Build it with :meth:`from_fit`, which is the one
-    place the half-bin conventions are written down.
+    magnitude above it (``None`` = no maximum). ``magnitude_tail`` tapers the magnitudes of
+    simulated events instead (ADR-0100); ``None`` leaves them exponential. Build it with
+    :meth:`from_fit`, which is the one place the half-bin conventions are written down.
     """
 
     k0: float
@@ -171,6 +187,7 @@ class TriggeringLaw:
     mu: float
     m0: float
     x_max: float | None
+    magnitude_tail: MagnitudeLaw | None = None
 
     def __post_init__(self) -> None:
         if not math.isfinite(self.tau) or self.omega >= 1.0:
@@ -180,7 +197,11 @@ class TriggeringLaw:
                 "tau = inf"
             )
             raise UnsupportedKernelError(msg)
-        unknown = [k for k, v in self.__dict__.items() if v is not None and not math.isfinite(v)]
+        unknown = [
+            k
+            for k, v in self.__dict__.items()
+            if v is not None and k != "magnitude_tail" and not math.isfinite(v)
+        ]
         if unknown:
             msg = f"parameters must be finite: {unknown}; unknowns are refused, not guessed"
             raise ExpectedRateError(msg)
@@ -192,7 +213,15 @@ class TriggeringLaw:
         if self.x_max is not None and not (self.x_max > 0.0):
             msg = "m_max must lie above the reference magnitude"
             raise ExpectedRateError(msg)
-        if self.x_max is None and self.alpha >= self.beta:
+        if self.magnitude_tail is not None:
+            if self.x_max is not None:
+                msg = "a tapered magnitude law and a maximum magnitude are two laws; give one"
+                raise UnsupportedTailError(msg)
+            try:
+                self.magnitude_tail.require_taper_above(self.m0)
+            except ValueError as exc:
+                raise UnsupportedTailError(str(exc)) from exc
+        elif self.x_max is None and self.alpha >= self.beta:
             msg = (
                 f"alpha = a - rho*gamma = {self.alpha:.4f} >= beta = {self.beta:.4f} with no "
                 "m_max: the expected number of offspring of a random event is infinite, so the "
@@ -208,6 +237,7 @@ class TriggeringLaw:
         m_ref: float,
         delta_m: float,
         m_max: float | None = None,
+        magnitude_tail: MagnitudeLaw | None = None,
     ) -> TriggeringLaw:
         """From the fit's parameter mapping (``log10_*`` keys and ``beta``) and bin centres.
 
@@ -247,6 +277,7 @@ class TriggeringLaw:
             mu=scales["mu"],
             m0=m0,
             x_max=x_max,
+            magnitude_tail=magnitude_tail,
         )
 
     # ---- magnitudes and productivity
@@ -298,6 +329,8 @@ class TriggeringLaw:
         With ``m_max`` this includes the ``1 / (1 - exp(-beta * x_max))`` normaliser of the
         simulator's truncated magnitude law, which the package's own ``branching_ratio`` omits.
         """
+        if self.magnitude_tail is not None:
+            return self.kappa0 * _tail_productivity(self, 0.0)
         delta = self.beta - self.alpha
         if self.x_max is None:
             return self.kappa0 * self.beta / delta
@@ -307,6 +340,8 @@ class TriggeringLaw:
     def branching_share_above(self, magnitude: float) -> float:
         """Share of the branching ratio owed to simulated parents above ``magnitude``."""
         x = max(magnitude - self.m0, 0.0)
+        if self.magnitude_tail is not None:
+            return _tail_productivity(self, x) / _tail_productivity(self, 0.0)
         delta = self.beta - self.alpha
         if self.x_max is None:
             return math.exp(-delta * x)
@@ -317,9 +352,25 @@ class TriggeringLaw:
         return math.expm1(-delta * (self.x_max - x)) / math.expm1(-delta * self.x_max)
 
     @property
+    def _bounded(self) -> bool:
+        """Every moment of the productivity is finite: a maximum magnitude, or a taper."""
+        return self.x_max is not None or self.magnitude_tail is not None
+
+    def productivity_density(self, excess: FloatArray) -> FloatArray:
+        """Tapered law only: productivity times magnitude density, per unit of ``kappa0``."""
+        tail = self.magnitude_tail
+        if tail is None:  # pragma: no cover - the exponential laws have closed forms
+            msg = "no tapered magnitude law"
+            raise ValueError(msg)
+        exponent = tail.exponent(excess, beta=self.beta, m_lower=self.m0)
+        hazard = tail.hazard(excess, beta=self.beta, m_lower=self.m0)
+        out: FloatArray = hazard * np.exp(self.alpha * excess - exponent)
+        return out
+
+    @property
     def productivity_tail_index(self) -> float | None:
         """Pareto index ``beta / alpha`` of the offspring count; ``None`` when it is bounded."""
-        if self.x_max is not None or self.alpha <= 0.0:
+        if self._bounded or self.alpha <= 0.0:
             return None
         return self.beta / self.alpha
 
@@ -332,7 +383,7 @@ class TriggeringLaw:
         :attr:`productivity_tail_index` decides. ``None`` when every moment is finite.
         """
         exponent = self.alpha - max(self.gamma, 0.0)
-        if self.x_max is not None or exponent <= 0.0:
+        if self._bounded or exponent <= 0.0:
             return None
         return self.beta / exponent
 
@@ -434,6 +485,32 @@ class TriggeringLaw:
         cosine = np.cos(np.angle(p_c) / 2.0)
         log_square = 2.0 * np.log(_BESSEL_CUT / cosine) - np.log(2.0 * size * self.d)
         return max(float(log_square.max()) / self.gamma, 0.0)
+
+
+def _panels(low: float, high: float, panel: float) -> tuple[FloatArray, FloatArray]:
+    """Gauss-Legendre nodes and weights on equal panels no wider than ``panel``."""
+    edges = np.linspace(low, high, max(1, math.ceil((high - low) / panel)) + 1)
+    nodes, weights = np.polynomial.legendre.leggauss(_MAGNITUDE_NODES)
+    width = np.diff(edges)[:, None]
+    x = (edges[:-1, None] + (nodes[None, :] + 1.0) / 2.0 * width).ravel()
+    return x, (weights[None, :] / 2.0 * width).ravel()
+
+
+def _tail_top(law: TriggeringLaw) -> float:
+    """Excess magnitude above which a tapered law has nothing left."""
+    tail = law.magnitude_tail
+    corners = [] if tail is None else [c.corner for c in tail.components]
+    return max(corners) + _TAPER_REACH - law.m0
+
+
+@lru_cache(maxsize=256)
+def _tail_productivity(law: TriggeringLaw, above: float) -> float:
+    """``E[exp(alpha X); X > above]`` under a tapered law, by the rule ``Z(p)`` uses."""
+    top = _tail_top(law)
+    if above >= top:
+        return 0.0
+    x, wx = _panels(above, top, _TAPER_PANEL)
+    return float(wx @ law.productivity_density(x))
 
 
 @dataclass(frozen=True)
@@ -646,6 +723,7 @@ class ExpectedDiagnostics:
     resolution: Resolution
     not_covered_by_rtol: str = FROZEN_EAST_WEST_SCALE
     background_parents: str | None = None  # "uniform", "smoothed", or None: no background
+    magnitude_tail: str | None = None  # a tapered magnitude law in words (ADR-0100)
     regional_tail_index: float | None = None
     largest_source_magnitude: float | None = None
     branching_share_above_largest_source: float | None = None
@@ -858,7 +936,7 @@ def mean_progeny(
 def _branching_transform(law: TriggeringLaw, p: npt.NDArray[Any]) -> ComplexArray:
     """``Z(p)``: the branching ratio seen at spatial frequency ``|xi|^2 = 2p``; ``n`` as p -> 0."""
     delta = law.beta - law.alpha
-    upper = law.x_max
+    upper = law.x_max if law.magnitude_tail is None else _tail_top(law)
     if delta > 0.0:
         reach = _MAGNITUDE_TAIL_EXPONENT / delta
         upper = reach if upper is None else min(upper, reach)
@@ -870,14 +948,13 @@ def _branching_transform(law: TriggeringLaw, p: npt.NDArray[Any]) -> ComplexArra
     flat = np.asarray(p, dtype=np.complex128).ravel()
     upper = min(upper, max(law.transform_reach(flat), _MAGNITUDE_PANEL))
     panel = min(_MAGNITUDE_PANEL, _MAGNITUDE_PANEL_GAMMA / max(abs(law.gamma), 1e-9))
-    n_panels = max(1, math.ceil(upper / panel))
-    edges = np.linspace(0.0, upper, n_panels + 1)
-    nodes, weights = np.polynomial.legendre.leggauss(_MAGNITUDE_NODES)
-    width = np.diff(edges)[:, None]
-    x = (edges[:-1, None] + (nodes[None, :] + 1.0) / 2.0 * width).ravel()
-    wx = (weights[None, :] / 2.0 * width).ravel()
-    norm = 1.0 if law.x_max is None else -1.0 / math.expm1(-law.beta * law.x_max)
-    wx = law.kappa0 * law.beta * norm * wx * np.exp(-delta * x)
+    if law.magnitude_tail is None:
+        x, wx = _panels(0.0, upper, panel)
+        norm = 1.0 if law.x_max is None else -1.0 / math.expm1(-law.beta * law.x_max)
+        wx = law.kappa0 * law.beta * norm * wx * np.exp(-delta * x)
+    else:
+        x, wx = _panels(0.0, upper, min(panel, _TAPER_PANEL))
+        wx = law.kappa0 * wx * law.productivity_density(x)
     out = np.empty(flat.shape, dtype=np.complex128)
     chunk = 64
     for k in range(0, len(flat), chunk):
@@ -1267,6 +1344,10 @@ class _Problem:
     background: BackgroundParents | SmoothedParents | None
     horizon: float
 
+    def __post_init__(self) -> None:
+        if self.law.magnitude_tail is not None and np.any(self.sources.weight != 1.0):
+            raise UnsupportedTailError(WEIGHTS_UNDER_A_TAPER)
+
 
 def _descendant_mixture(
     law: TriggeringLaw, horizon: float, resolution: Resolution, area_km2: float
@@ -1371,6 +1452,7 @@ def expected_triggered_counts(
     m_ref: float,
     delta_m: float,
     m_max: float | None = None,
+    magnitude_tail: MagnitudeLaw | None = None,
     background: BackgroundParents | SmoothedParents | None = None,
     resolution: Resolution | None = None,
     refine: bool = True,
@@ -1400,6 +1482,10 @@ def expected_triggered_counts(
     instead of being returned (ADR-0077 explains why a ceiling is a registration decision and not
     a constant, and recommends ``max_horizon_branching_ratio=1``).
 
+    ``magnitude_tail`` gives simulated events a tapered magnitude law (ADR-0100) in place of
+    ``m_max``; split the counts over magnitude bins with its own ``bin_probabilities``. Source
+    weights other than 1 are refused with it: ETAS-I's were derived for magnitudes without a taper.
+
     A result with a NaN or an infinity in it raises :class:`NonFiniteResultError` for every
     ``rtol``, ``None`` included.
 
@@ -1418,7 +1504,9 @@ def expected_triggered_counts(
         if ceiling is not None and not math.isfinite(ceiling):
             msg = f"{name} must be finite, got {ceiling}; None declares no ceiling"
             raise ExpectedRateError(msg)
-    law = TriggeringLaw.from_fit(parameters, m_ref=m_ref, delta_m=delta_m, m_max=m_max)
+    law = TriggeringLaw.from_fit(
+        parameters, m_ref=m_ref, delta_m=delta_m, m_max=m_max, magnitude_tail=magnitude_tail
+    )
     ages = sources.ages_days(issue_time)
     horizon_days = horizon / timedelta(days=1)
     base = resolution if resolution is not None else Resolution()
@@ -1490,6 +1578,7 @@ def expected_triggered_counts(
         refinement_max_cell_change=max_change,
         resolution=used,
         background_parents=placement,
+        magnitude_tail=None if magnitude_tail is None else magnitude_tail.describe(),
         regional_tail_index=law.regional_tail_index,
         largest_source_magnitude=sources.largest_magnitude,
         branching_share_above_largest_source=(

@@ -17,7 +17,8 @@ event (ADR-0073) and 1 for a simulated one. The package writes this as a branchi
 normalised tapered Omori density; the incomplete gamma functions cancel in the product, so no
 special function is evaluated here. Offspring take distances from the magnitude-dependent power
 law, converted to degrees at *their own parent's* latitude, may leave the region, and trigger from
-outside it. Magnitudes are exponential above ``m0``, truncated at ``m_upper``. Background events are
+outside it. Magnitudes are exponential above ``m0``, truncated at ``m_upper`` or, if the caller
+asks for it, tapered (``magnitude_tail``, ADR-0100; not the package's law). Background events are
 uniform in degrees over the polygon and have descendants like any other event.
 
 Three facts make it fast without changing the law:
@@ -51,6 +52,7 @@ import platform
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
@@ -63,6 +65,7 @@ from shapely.geometry import Polygon
 from rupture.adapters.forecasting.grid import Lattice, magnitude_bin_indices, shape_coords_lat_lon
 from rupture.adapters.forecasting.leakage import LeakageError
 from rupture.domain import Region
+from rupture.domain.magnitude_law import MagnitudeLaw
 
 if TYPE_CHECKING:
     from rupture.adapters.forecasting.etas_mizrahi import IssuanceState
@@ -96,6 +99,12 @@ _MAX_ATTEMPTS = 10_000
 _NODES, _NODE_WEIGHTS = np.polynomial.legendre.leggauss(96)
 
 
+# The inverse of a tapered magnitude law, tabulated in E = -ln(1 - u). Uniforms stop at 1 - 2^-53,
+# so E stops at 36.74.
+_EXPONENT_TOP = 37.0
+_EXPONENT_STEPS = 2**15
+
+
 class InfiniteMeanError(ValueError):
     """The expected number of events does not exist under these parameters."""
 
@@ -119,7 +128,11 @@ class CensoredCatalogError(ValueError):
 # --------------------------------------------------------------------------- inputs
 @dataclass(frozen=True)
 class EtasLaw:
-    """ETAS parameters in natural units. ``m_upper=None`` means an unbounded magnitude law."""
+    """ETAS parameters in natural units.
+
+    ``m_upper=None`` without a ``magnitude_tail`` means an unbounded magnitude law. A
+    ``magnitude_tail`` is a taper, with which no magnitude is impossible (ADR-0100).
+    """
 
     k0: float
     a: float
@@ -133,6 +146,7 @@ class EtasLaw:
     mu: float  # background events per km^2 per day
     m0: float
     m_upper: float | None
+    magnitude_tail: MagnitudeLaw | None = None
 
     def __post_init__(self) -> None:
         for name in ("k0", "a", "c", "omega", "tau", "d", "gamma", "rho", "beta", "mu", "m0"):
@@ -154,10 +168,21 @@ class EtasLaw:
         ):
             msg = f"m_upper={self.m_upper} must be finite and above m0={self.m0}"
             raise ValueError(msg)
+        if self.magnitude_tail is not None:
+            if self.m_upper is not None:
+                msg = "a tapered magnitude law and a maximum magnitude are two laws; give one"
+                raise ValueError(msg)
+            self.magnitude_tail.require_taper_above(self.m0)
 
     @classmethod
     def from_parameters(
-        cls, parameters: Mapping[str, Any], *, m_ref: float, delta_m: float, m_max: float | None
+        cls,
+        parameters: Mapping[str, Any],
+        *,
+        m_ref: float,
+        delta_m: float,
+        m_max: float | None,
+        magnitude_tail: MagnitudeLaw | None = None,
     ) -> EtasLaw:
         """From a ``FitResult.parameters`` mapping, with ``MizrahiETAS.forecast``'s conventions.
 
@@ -179,6 +204,7 @@ class EtasLaw:
             mu=10.0 ** float(parameters["log10_mu"]),
             m0=m_ref - half,
             m_upper=None if m_max is None else m_max + half,
+            magnitude_tail=magnitude_tail,
         )
 
     @property
@@ -199,10 +225,16 @@ class EtasLaw:
 
     @property
     def variance_finite(self) -> bool:
-        return self.m_upper is not None or 2.0 * self.alpha < self.beta
+        """Of a catalogue's size, on the whole plane."""
+        bounded = self.m_upper is not None or self.magnitude_tail is not None
+        return bounded or 2.0 * self.alpha < self.beta
 
     def mean_productivity_factor(self) -> float:
         """``E[exp(alpha (m - m0))]`` over the magnitude law."""
+        if self.magnitude_tail is not None:
+            return self.magnitude_tail.productivity_factor(
+                self.alpha, beta=self.beta, m_lower=self.m0
+            )
         gap = self.alpha - self.beta
         if self.m_upper is None:
             if gap >= 0.0:
@@ -291,6 +323,12 @@ class ContinuationProblem:
         if self.issue_time.tzinfo is None:
             msg = "issue_time must be timezone-aware"
             raise ValueError(msg)
+        if self.law.magnitude_tail is not None and np.any(self.sources.weight != 1.0):
+            msg = (
+                "ETAS-I source weights are not derived under a tapered magnitude law: every source "
+                "weight must be 1 (ADR-0100)"
+            )
+            raise ValueError(msg)
 
     @classmethod
     def from_issuance(
@@ -302,6 +340,7 @@ class ContinuationProblem:
         horizon: timedelta,
         *,
         m_max: float | None,
+        magnitude_tail: MagnitudeLaw | None = None,
         gaussian_scale: float = 0.1,
     ) -> ContinuationProblem:
         """The problem ``MizrahiETAS.forecast`` hands the package, from its ``issuance_state``."""
@@ -319,6 +358,7 @@ class ContinuationProblem:
                 m_ref=float(calc.m_ref),
                 delta_m=delta_m,
                 m_max=m_max,
+                magnitude_tail=magnitude_tail,
             ),
             sources=ObservedSources(
                 age_days=(issue - times).astype(np.int64) / 86_400e9,
@@ -358,7 +398,12 @@ class ContinuationProblem:
         """sha256 of every field: what decides the events, and the cells and bins they fall in."""
         digest = hashlib.sha256()
         grid = self.lattice
-        law = (getattr(self.law, name) for name in self.law.__dataclass_fields__)
+        tail = self.law.magnitude_tail
+        law = (
+            getattr(self.law, name)
+            for name in self.law.__dataclass_fields__
+            if name != "magnitude_tail"
+        )
         scalars = (
             tuple(None if value is None else float(value) for value in law),
             float(self.horizon_days),
@@ -371,6 +416,8 @@ class ContinuationProblem:
             float(self.magnitude_width),
         )
         digest.update(repr(scalars).encode())
+        if tail is not None:  # added only then, so that every other problem keeps its fingerprint
+            digest.update(tail.canonical_json().encode())
         digest.update(self.polygon_lat_lon.wkb)
         columns = [getattr(self.sources, n) for n in self.sources.__dataclass_fields__]
         bg = self.smoothed_background
@@ -741,7 +788,37 @@ def _displace(
     return np.asarray(lat), np.asarray(lon)
 
 
+@lru_cache(maxsize=16)
+def _tail_table(tail: MagnitudeLaw, beta: float, m0: float) -> tuple[FloatArray, FloatArray]:
+    """The excess magnitude and its derivative at equal steps of ``E = -ln(survival)``."""
+    exponent = np.linspace(0.0, _EXPONENT_TOP, _EXPONENT_STEPS + 1)
+    excess = tail.excess_at(exponent, beta=beta, m_lower=m0)
+    slope = 1.0 / tail.hazard(excess, beta=beta, m_lower=m0)
+    for array in (excess, slope):
+        array.setflags(write=False)
+    return excess, slope
+
+
+def _tapered_excess(tail: MagnitudeLaw, beta: float, m0: float, u: FloatArray) -> FloatArray:
+    """The inverse of the tapered law at ``u``: one uniform per event, as for the other laws.
+
+    A cubic through the values and slopes of :func:`_tail_table`. What it returns depends on ``u``
+    and the law alone, so the keyed stream stays reproducible.
+    """
+    excess, slope = _tail_table(tail, beta, m0)
+    step = _EXPONENT_TOP / _EXPONENT_STEPS
+    at = -np.log1p(-u) / step
+    i = at.astype(np.int64)
+    t = at - i
+    x0, x1, s0, s1 = excess[i], excess[i + 1], step * slope[i], step * slope[i + 1]
+    rise = x1 - x0
+    out = x0 + t * (s0 + t * (3.0 * rise - 2.0 * s0 - s1 + t * (s0 + s1 - 2.0 * rise)))
+    return np.asarray(out, dtype=np.float64)
+
+
 def _magnitude(law: EtasLaw, u: FloatArray) -> FloatArray:
+    if law.magnitude_tail is not None:
+        return np.asarray(law.m0 + _tapered_excess(law.magnitude_tail, law.beta, law.m0, u))
     m = law.m0 - np.log1p(-u * law.magnitude_norm) / law.beta
     if law.m_upper is not None:
         np.minimum(m, np.nextafter(law.m_upper, law.m0), out=m)
