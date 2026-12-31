@@ -85,6 +85,18 @@ SHARE_TOLERANCE = 0.002
 SHIFT_TOLERANCE = {"ccb_weight": 0.006, "branching_ratio": 0.0006, "p78_of_unbounded": 0.006}
 TABLE5_TOLERANCE = 0.001
 
+# Bird & Kagan (2004), Table 5: length (km) and mean velocity (mm/a) outside orogens.
+TABLE5: dict[str, tuple[float, float]] = {
+    "CRB": (18126, 18.95),
+    "CTF": (19375, 21.54),
+    "CCB": (12516, 18.16),
+    "OTF under 40 mm/a": (27220, 20.68),
+    "OTF 40 to under 69 mm/a": (10351, 57.53),
+    "OTF from 69 mm/a": (6331, 97.11),
+    "OCB": (13236, 19.22),
+    "SUB": (38990, 61.48),
+}
+
 Key = tuple[TectonicClass, int]  # class, and the velocity band of an oceanic transform (else 0)
 
 
@@ -116,8 +128,20 @@ def _arc_km(points: FloatArray) -> float:
     return float((2.0 * 6371.0 * np.arcsin(np.sqrt(h))).sum())
 
 
+def _far(step: PlateStep, polygon: Polygon) -> bool:
+    """True when no point of a step can reach the polygon's box: saves drawing 5,800 arcs."""
+    west, south, east, north = polygon.bounds
+    lat = 2.0  # degrees, twice the longest step (111 km)
+    lon = lat / math.cos(math.radians(min(max(abs(south), abs(north)) + lat, 89.0)))
+    x, y = step.start
+    x = west + (x - west + 180.0) % 360.0 - 180.0
+    return not (west - lon <= x <= east + lon and south - lat <= y <= north + lat)
+
+
 def fraction_inside(step: PlateStep, polygon: Polygon) -> float:
     """Share of the step's arc that lies in ``polygon``."""
+    if _far(step, polygon):
+        return 0.0
     arc = great_circle(step.start, step.end)
     line = LineString(arc)
     if not line.intersects(polygon):
@@ -190,13 +214,42 @@ def outside_orogens(steps: Iterable[PlateStep]) -> Clipped:
     return gather((s, 1.0) for s in steps if not s.in_orogen)
 
 
+def table5_trace(steps: Iterable[PlateStep]) -> dict[str, dict[str, float]]:
+    """Lengths and mean velocities with the oceanic transform bands cut at 40 and 69 mm/a.
+
+    Written after the first run, to trace a difference: with the registry's breaks (39.5 and 68.5)
+    the three oceanic transform lengths missed the table, and with these two of them meet it.
+    """
+    names = [n for n in TABLE5 if n.startswith("OTF")]
+    km: dict[str, float] = defaultdict(float)
+    moving: dict[str, float] = defaultdict(float)
+    for s in steps:
+        if s.in_orogen or s.tectonic_class is TectonicClass.OSR:
+            continue
+        name = s.tectonic_class.value
+        if s.tectonic_class is TectonicClass.OTF:
+            name = names[(s.velocity_mm_a >= 40.0) + (s.velocity_mm_a >= 69.0)]
+        km[name] += s.length_km
+        moving[name] += s.length_km * s.velocity_mm_a
+    return {
+        n: {
+            "km_table": length,
+            "km_file": round(km[n], 1),
+            "mm_a_table": velocity,
+            "mm_a_file": round(moving[n] / km[n], 2),
+        }
+        for n, (length, velocity) in TABLE5.items()
+    }
+
+
 def raw_weights(
     lengths: Iterable[ClassLength], class_velocity: Mapping[Key, float]
 ) -> dict[str, list[tuple[ClassLength, float]]]:
     """Unnormalised weights of the classes that have a corner, under three rules.
 
-    ``velocity-scaled-event-rate`` is a sensitivity, not a declared law: the class's event rate
-    scaled by how fast this stretch moves against the class's mean outside orogens.
+    ``event-rate`` is ADR-0080's alternative: length times the class's events per km.
+    ``velocity-scaled-event-rate`` is not declared there. It multiplies that by the stretch's
+    velocity over the class's mean outside orogens: equation 3 of Bird & Kagan (2004).
     """
     assigned = [x for x in lengths if corner_of(x) is not None]
     out: dict[str, list[tuple[ClassLength, float]]] = {
@@ -309,6 +362,7 @@ def compute(root: Path) -> dict[str, Any]:
         "class_mean_velocity_outside_orogens_mm_a": {
             _name(k): round(v, 2) for k, v in sorted(world.velocity.items())
         },
+        "trace_of_table_5": table5_trace(steps),
         "regions": {},
     }
     for region_id in REGIONS:

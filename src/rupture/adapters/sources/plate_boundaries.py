@@ -6,7 +6,7 @@ each class inside a region.
 
 **The file may not be committed.** The author's site offers it for download and states no licence,
 and the publisher's record of the paper links to its general terms only. :func:`download` therefore
-puts it in the git-ignored ``data/raw/pb2002``, and nothing but derived lengths and counts leaves it.
+puts it in the git-ignored ``data/raw/pb2002``, and only derived lengths and counts leave it.
 A copy whose sha256 is not the recorded one is refused, and so is a malformed row.
 """
 
