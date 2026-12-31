@@ -4,7 +4,7 @@
 
 ## The question
 
-Suppose slow slip of Mw 5.6 to 6.4 grows over about two hours, roughly exponentially with a time constant near 1.3 h, at or near the hypocentre of a coming M 7 or larger earthquake.
+Suppose slow slip of Mw 5.6 to 6.4 grows over about two hours, as `M(t) = M_end exp(-(T - t)/1.27 h)` up to the origin time `T`, within about 20 km of the hypocentre of a coming M 7 or larger earthquake. Mw is the size reached at the origin.
 
 1. **At what distance would your instruments see it**, given their noise at periods of 1 to 10 hours?
 2. **For about how many M 7 or larger earthquakes do usable records exist**, in all and since 2024, and can an outsider get them?
@@ -16,18 +16,18 @@ A 2023 paper claims such slip, about Mw 6.3 on average, from GNSS positions befo
 
 | With five-minute GNSS | |
 |---|---|
-| Average precursor that all 7 usable earthquakes since 2024 could rule out together (95 %) | about Mw 6.2 to 6.3 |
-| Wait until the claimed size could be tested (80 % power) | 4 to 6 more years at a 5 % false-alarm rate, 6 to 8 at 1 % |
-| Wait for the authors' lower size, Mw 5.6 | more than 200 years |
+| If there is no precursor: average size that the 7 earthquakes since 2024 with enough stations would exclude together (95 % limit, typical case) | about Mw 6.2 to 6.3, so only just the claimed size |
+| Wait until a real precursor of the claimed size would be found four times in five | 4 to 6 more years at a 5 % false-alarm rate, 6 to 8 at 1 % |
+| The same for Mw 5.6, the least the authors say remains after allowing for noise | more than 200 years |
 | When it sees anything | in about the last hour |
 
-There is also evidence that satellite clocks can carry an earthquake backwards in time into the positions before it. Tilt, strain and pressure do not pass through satellite clocks.
+Satellite clocks, estimated once a day from a global network, can also carry a station's sudden movement into positions *before* the earthquake (Freymueller et al. 2026, doi 10.1007/1345_2026_426) [`single-study`; abstract only]. Tilt, strain and pressure do not pass through satellite clocks.
 
-**Single earthquakes have already done about as well, or better:**
+**Single earthquakes have already given limits of similar size.** A limit for one earthquake is not a limit for the average, so these do not settle the claim:
 
 - *Tilt, Tohoku 2011 (Mw 9.0).* No acceleration in the last two hours; any slip was below 5.0 x 10^18 N m, Mw 6.4 (Hirose, Kato & Kimura 2024, GRL, doi 10.1029/2024GL109384) [`single-study`, `negative-result`; abstract only].
-- *Strain, Loma Prieta 1989 (Ms 7.1).* Any slip at the nucleation point in the week before was below 10^24 dyne cm, that is 10^17 N m or M 5.3, if it was of the same type as the earthquake ([OSTI 6400387](https://www.osti.gov/biblio/6400387)) [`single-study`, `negative-result`; abstract only].
-  **That one record is below the size GNSS would need two centuries for.**
+- *Strain, Loma Prieta 1989 (Ms 7.1).* Any slip at the nucleation point in the week before was below 10^24 dyne cm, that is 10^17 N m or M 5.3, if it was of the same type as the earthquake (Johnston, Linde & Gladwin 1990, GRL 17, 1777, [OSTI 6400387](https://www.osti.gov/biblio/6400387)) [`single-study`, `negative-result` for the last week; abstract only].
+  The authors also describe long-term changes in 1988 and 1989 that may be precursory. **For one earthquake, that limit is below Mw 5.6, which GNSS would need two centuries to test on average.**
 
 We found no study that stacks tilt or strain over many earthquakes. That may be our search, or there may be a reason. **If there is a reason, that is the most useful thing you could tell us.**
 
@@ -44,3 +44,5 @@ We found no study that stacks tilt or strain over many earthquakes. That may be 
 
 ---
 *Written 2026-12-31 for an open research project on how far earthquakes can be forecast (<https://github.com/dizzy1900/rupture>). Nothing it produces is a warning. It was drafted with AI agents and no expert has checked it, so doubt it. An answer of a few lines helps, "wrong question" included. We would publish nothing you write without your consent, and would not call it a review or an endorsement.*
+
+*Tags in brackets are our judgement of a cited work: `established` (reproduced or in use for years), `widely-used`, `single-study` (one group, not repeated that we know of), `contested` (challenged in public), `negative-result`, `preprint`.*

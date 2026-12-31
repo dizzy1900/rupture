@@ -32,6 +32,15 @@ def test_the_t_interval_fails_on_the_committed_counts_as_the_page_says(example, 
     assert "| t | **222** |" in (EXAMPLE / "README.md").read_text(encoding="utf-8")
 
 
+def test_the_textbook_bounds_hold_on_the_committed_counts_and_seldom_show_anything(
+    example, committed
+):
+    means = example.SETTINGS[0][2]
+    above, below = example.judge(example.textbook_bounds, committed, means)
+    assert (above, below) == (1, 0)
+    assert max(example.finds(example.textbook_bounds, committed, means)) < 200
+
+
 def test_the_two_forecasts_tie_exactly(example):
     means = np.array(example.UNEVEN)
     difference = example.score_difference(means, example.A_TIE * means, example.B_TIE * means)

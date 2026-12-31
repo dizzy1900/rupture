@@ -2,7 +2,7 @@
 
 Needs Python 3.10 or later, numpy and scipy, and nothing else from this repository.
 
-    python try_a_method.py            your method and the t interval, ten settings
+    python try_a_method.py            your method, the t interval and two textbook bounds
     python try_a_method.py --ours     the eight methods that failed as well (under a minute)
     python try_a_method.py --write    also save every setting as CSV, for use in R or elsewhere
 
@@ -24,6 +24,7 @@ SCHEDULES = 2000  # synthetic experiments per setting
 LEVEL = 0.95
 MEAN_YIELD = 0.3  # counted events per cluster
 CAP = 3.4  # largest magnitude excess
+DECLARED_RATIO = 3.25  # variance over mean of a count, assumed by ``textbook_bounds`` only
 MAX_MISSES, MAX_ONE_SIDE = 129, 80  # the pass mark, out of 2,000
 # Forecast totals as multiples of the true mean, chosen so that theta is exactly 0.
 B_TIE, A_TIE = 0.5, 1.75643120862617
@@ -143,6 +144,32 @@ OURS: dict[str, Method] = {
 }
 
 
+# ---------------------------------------------------------------- two bounds that pass
+def textbook_bounds(n: Array, a: Array, b: Array) -> tuple[Array, Array]:
+    """Two exact 97.5 % bounds on the mean count, for forecasts whose ratio is constant.
+
+    Lower: ``prod(1 + g n[w])`` has mean at most ``(1 + g m)**W`` if the average expected count is
+    ``m``, for any clusters whatever; averaged over six values of ``g`` it seldom reaches 40 times
+    that (Markov). Upper: a compound Poisson total ``N`` with mean ``M`` and variance at most
+    ``r M`` falls short of ``M`` by ``t`` with probability at most ``exp(-t**2 / (2 r M))``. The
+    ratio ``r`` is DECLARED, not estimated. We tried this last, outside any plan.
+    """
+    windows, evidence = n.shape[1], math.log(2 / (1 - LEVEL))
+    bets = np.array([0.01, 0.03, 0.1, 0.3, 1.0, 3.0])[:, None]
+    growth = np.log1p(bets[..., None] * n).sum(axis=2)
+    low, high = np.zeros(len(n)), n.mean(axis=1)
+    for _ in range(40):
+        middle = (low + high) / 2
+        log_e = growth - windows * np.log1p(bets * middle)
+        rejected = np.logaddexp.reduce(log_e, axis=0) - math.log(len(bets)) >= evidence
+        low, high = np.where(rejected, middle, low), np.where(rejected, high, middle)
+    centre = n.sum(axis=1) + DECLARED_RATIO * evidence
+    top = (centre + np.sqrt(centre**2 - n.sum(axis=1) ** 2)) / windows
+    slope, gap = math.log(a[0] / b[0]), (a - b).mean()
+    ends = np.stack([slope * low - gap, slope * top - gap])
+    return ends.min(axis=0), ends.max(axis=0)
+
+
 # ---------------------------------------------------------------- judging
 def judge(method: Method, n: Array, means: Array) -> tuple[int, int]:
     """How often an interval lies wholly above, and wholly below, a true theta of 0."""
@@ -158,7 +185,11 @@ def finds(method: Method, n: Array, means: Array) -> tuple[int, int]:
 
 
 def main(arguments: list[str]) -> None:
-    methods: dict[str, Method] = {"my_method": my_method, "t": t_interval}
+    methods: dict[str, Method] = {
+        "my_method": my_method,
+        "t": t_interval,
+        "textbook bounds": textbook_bounds,
+    }
     if "--ours" in arguments:
         methods |= OURS
     failed = dict.fromkeys(methods, 0)
@@ -188,7 +219,7 @@ def main(arguments: list[str]) -> None:
         [("three times the yield, a third of the clusters", 0.9, CAP), ("cap 4.9", 0.3, 4.9)]
     ):
         n = draw_counts(np.random.default_rng([SEED, 100 + index]), means, LAWS["heavy"], size, cap)
-        for label in ("my_method", "t"):
+        for label in ("my_method", "t", "textbook bounds"):
             above, below = judge(methods[label], n, means)
             print(f"  {what}: {label} misses {above + below} ({above} above, {below} below)")
 

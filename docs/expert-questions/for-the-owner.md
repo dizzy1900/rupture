@@ -2,14 +2,14 @@
 
 **Proposed 2026-12-31. Nobody has been contacted, no name or address was collected, and whether to write to anybody is your decision.**
 
-**The honest summary.** No answer to any of these makes an experiment on real earthquakes ready to start. Two could end a search (briefs 1 and 5), one could open or close the largest short-term claim we know of (brief 3), and one removes a block in our own rules (brief 4).
-If you send only one, send brief 1. If you send two, add brief 3.
+**The honest summary.** No answer to any of these makes an experiment on real earthquakes ready to start. Two could end a search or a wait (briefs 1 and 5), one could show whether the largest short-term claim we know of can be tested (brief 3), and one says which second GNSS solution to build (brief 4).
+If you send only one, send brief 1. If you send two, add brief 3, after reading the supplement (below).
 
 | Order | Kind of person | Brief | Their time | What an answer unlocks |
 |---|---|---|---|---|
-| 1 | **A statistician or econometrician who works on heavy tails, clustered data or small samples.** An actuary who models aggregate losses would also do. Knowing earthquakes is not needed | [1](1-statistician-interval.md), then [2](2-statistician-what-to-claim.md) if they are willing | 1 to 2 hours, plus 1 | Whether any comparison of two forecasts can ever be more than a description, or a good reason to stop looking |
+| 1 | **A statistician or econometrician who works on heavy tails, clustered data or small samples.** An actuary who models aggregate losses would also do. Knowing earthquakes is not needed | [1](1-statistician-interval.md), then [2](2-statistician-what-to-claim.md) if they are willing | 1 to 2 hours, plus 1 | Whether a comparison of two forecasts could be more than a description, or a good reason to stop looking. Any method still needs a test and your yes |
 | 2 | **A seismologist who works on early aftershocks or seismic envelopes**, with no part in the paper | [3](3-seismologist-waveform-index.md) | 1 to 2 hours, with the paper | Whether the 45-minute index can be repeated and is worth counting for |
-| 3 | **A GNSS specialist who runs kinematic positioning or makes orbits and clocks** | [4](4-geodesist-second-gnss-solution.md) | 1 to 2 hours | The missing second solution for track T4. It still needs more earthquakes |
+| 3 | **A GNSS specialist who runs kinematic positioning or makes orbits and clocks** | [4](4-geodesist-second-gnss-solution.md) | 1 to 2 hours | Which second solution to build for track T4. It still needs the work, a false-alarm rate that holds, and more earthquakes |
 | 4 | **A tilt, strain or seafloor-pressure specialist** | [5](5-geodesist-tilt-or-strain.md) | about 1 hour | Whether other instruments could replace years of waiting |
 | 5 | **A seismologist who builds hazard source models** | [6](6-seismologist-corner-magnitude.md) | about 1 hour | Two values in ADR-0080. You can decide on the ADR without it |
 
@@ -21,7 +21,7 @@ which foreshocks they left out, and why. That is a separate, simpler letter.
 **Before you send anything**
 
 - Open the paper by Freymueller, Peidou & Ries (2026, doi 10.1007/1345_2026_426) in a browser. It is open access, but our program was refused, and brief 4 rests on its abstract. If it already names a remedy, brief 4 can be shorter.
-- Fetching the supplement of the waveform paper (item 19 of the [handover](../HANDOVER.md)) would shorten brief 3 too. It shows the outcomes of 68 earthquakes, so whoever reads it should not choose rules for that index later.
+- **Do not send brief 3 before somebody has read the supplement of the waveform paper** (item 19 of the [handover](../HANDOVER.md)). It holds the station and quality rules, so it may answer most of question 1; then ask only what is left. It shows the outcomes of 68 earthquakes, so whoever reads it should not choose rules for that index later.
 - Decide whether you can offer anything: acknowledgement by name, co-authorship, or payment. We assumed nothing and promised nothing.
 - Say that AI agents drafted the brief. The footer of each brief does.
 

@@ -11,7 +11,7 @@
 | [`counts-heavy-quiet-55.csv`](counts-heavy-quiet-55.csv) | The hardest setting as plain numbers: 2,000 rows (experiments) of 55 counts (windows). For R or any other tool. `--write` saves the other nine beside the script |
 | [`expected-output.txt`](expected-output.txt) | What `python try_a_method.py --ours` printed for us, with numpy 2 |
 
-`python try_a_method.py` takes about 3 seconds of processor time, `--ours` about 40.
+`python try_a_method.py` takes about 4 seconds of processor time, `--ours` about 40.
 
 ## The set-up
 
@@ -20,7 +20,7 @@ and B expected `b[w]`. The score difference of the window is
 
     d[w] = n[w] * log(a[w] / b[w]) - (a[w] - b[w])
 
-(the Poisson log score of A minus that of B). We want a 95 % interval for **theta**, the average over *w* of the expected value of `d[w]`.
+(the Poisson log score of A minus that of B). We want a 95 % interval for **theta**, the average over *w* of the expected value of `d[w]`. The windows, `a` and `b` are fixed; only the counts are random.
 
 The counts are not Poisson. A window holds a Poisson number of clusters, with mean `m[w] / 0.3`. Each cluster independently draws `x` from an exponential law with
 rate `beta`, cut off at 3.4, and adds a Poisson number of events with mean `K exp(alpha x)`; `K` makes the average 0.3 a cluster. Windows are independent.
@@ -63,9 +63,14 @@ Misses out of 2,000 (`expected-output.txt`; these are fresh draws, and the boots
 | block bootstrap 8 | **298** | **223** | **228** | **159** | **274** | **233** | **184** | **215** | **148** | **221** |
 | subsampling | **330** | **263** | **300** | **194** | **492** | **305** | **204** | **300** | **212** | **461** |
 
+Subsampling uses blocks of 11 (of 55) or 15 (of 110) windows.
+
 Bold: fails. A count of 129 or less can fail because more than 80 are on one side.
 
-Nearly all misses of the first seven are on one side: the interval lies wholly *below* the truth, because the rare large cluster that carries much of the mean was not in the sample.
+In the quiet settings most misses of the first seven are on one side: the interval lies wholly *below* the truth, because the rare large cluster that carries much of the mean was not in the sample.
+
+**Two textbook bounds pass** (`textbook_bounds` in the script, `textbook bounds` in the output), with at most 9 misses. The lower limit for the mean needs no assumption about the tail. The upper one needs a declared variance-to-mean ratio; we gave it 3.25, the true value for the heavy law, so it had help.
+They work only when `a/b` is the same in every window. We tried them last, outside any plan. In quiet settings they seldom show anything.
 
 **An interval must also be of some use.** The columns `finds` count how often the interval shows that a correct forecast beats one twice as high, or half as high. In the quiet setting with 55 windows no
 valid method can do that often. If the clustering were known exactly, the best possible test at 2.5 % one-sided would reach:
@@ -79,5 +84,5 @@ valid method can do that often. If the clustering were known exactly, the best p
 | heavy, uneven-55 | 88 % | 66 % |
 | lighter, uneven-55 | 96 % | 81 % |
 
-In the busy settings it is 100 %. A method that beats this table is not valid. (Source: row `CEIL-I` of
+This is a test of "the two score equally well" (theta = 0). In the busy settings it reaches 100 %. A method that clearly beats this table is probably missing too often: every one of ours that beats a cell fails the pass mark there. (Source: row `CEIL-I` of
 [our second calibration run](../../../experiments/_inference-calibration/2026-12-26-stage-2.result.json).)
