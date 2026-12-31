@@ -523,4 +523,5 @@ def test_the_evidence_is_complete_recounted_and_synthetic_but_for_its_timings() 
         assert recounted[arm]["failures"] == whole["recovery"][arm]["failures"]
         assert recounted[arm]["passed"] == whole["recovery"][arm]["passed"]
     assert all(t["read_before"] <= "1998-01-01T00:00:00+00:00" for t in whole["timings"])
-    assert "log_rate" not in path.read_text()
+    for timing in whole["timings"]:
+        assert not [k for k in timing if "log" in k or "score" in k or "slope" in k or "nats" in k]
