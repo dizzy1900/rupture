@@ -147,7 +147,7 @@ def upper_gamma(a: float, x: npt.ArrayLike) -> FloatArray:
 
     That step divides a rounding error by ``a``, so just below zero the value is extrapolated from
     ``a = 0`` and four points above it, where nothing cancels. ``Gamma(a, x)`` is entire in ``a``:
-    the error is ``a**5`` times a mean of ``ln(t)**5``, under 1e-12 of the value for ``x > 1e-30``.
+    the error is ``a**5`` times a mean of ``ln(t)**5``, under 3e-12 of the value for ``x > 1e-30``.
     """
     xs = np.asarray(x, dtype=np.float64)
     if a > 0.0:

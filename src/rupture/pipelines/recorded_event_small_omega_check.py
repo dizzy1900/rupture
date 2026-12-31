@@ -19,6 +19,7 @@ import sys
 from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache, partial
+from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -245,10 +246,14 @@ def value_check(
         if not all(w in found for w in sides):
             continue
         pairs = list(zip(*(found[w][1] for w in sides), strict=True))
-        i_jump = max(abs(one[0] / other[0] - 1.0) for one, other in pairs)
-        cdf_jump = max(float(np.max(np.abs(one[1] - other[1]))) for one, other in pairs)
-        limit = 1e-11 + (1e-7 if name == "switch" else 1e-11)  # the marks of the two sides
-        jumps[name] = {"normaliser": i_jump, "cdf": cdf_jump, "limit": limit}
+        # Where c <= tau, then everywhere: the marks outside the region differ.
+        near = [pair for pair, (c, tau) in zip(pairs, product(cs, taus), strict=True) if c <= tau]
+        for place, chosen, outside in ((" (c <= tau)", near, 1e-9), ("", pairs, 1e-7)):
+            jumps[name + place] = {
+                "normaliser": max(abs(one[0] / other[0] - 1.0) for one, other in chosen),
+                "cdf": max(float(np.max(np.abs(one[1] - other[1]))) for one, other in chosen),
+                "limit": 1e-11 + (outside if name == "switch" else 1e-11),
+            }
     refused = {repr(w): found[w][2] for w in found if found[w][2]}
     at_zero = found[0.0][2] if 0.0 in found else 0
     no_more = all(found[w][2] <= at_zero for w in found if abs(w) < SWITCH)
@@ -272,40 +277,51 @@ def score_slopes_at(omega: float) -> dict[str, Any]:
     """ADR-0091's comparison with central differences of the exact pass, at one ``omega``."""
     model = recorded_event_etas_i(slopes_check.BASE)
     x = slopes_check.edge_point("omega", omega)
-    return slopes_check.check_point(model, x, slopes_check.small_catalogue())
+    evaluated = gradient.from_unconstrained(x)[0].omega
+    return slopes_check.check_point(model, x, slopes_check.small_catalogue()) | {
+        "omega_evaluated": evaluated
+    }
 
 
 # --------------------------------------------------------------------------- the optimiser
 def walk(x: FloatArray, given: tuple[Any, ...]) -> dict[str, Any]:
     """The score per target along ``omega``, the other entries of ``x`` held, against a polynomial
-    of degree 5 in ``omega``, and its derivative against that polynomial's."""
-    inside = [w for w in OMEGAS if abs(w) < LINE and abs(w) not in {JUST_BELOW}]
-    omegas = np.array(sorted({*np.linspace(-LINE, LINE, 41).tolist(), *inside}))
-    low, high = gradient.OMEGA_RANGE
-    values, slopes, refused = [], [], []
+    of degree 5 in ``omega``, and its derivative against that polynomial's. The engine is handed
+    each ``omega`` itself: through ``x`` it could only be a multiple of about 1e-16."""
+    model, *rest = given
+    at = gradient.model_at(model, x)
+    log_kappa0 = gradient.log_kappa0(at.parameters)
+    inside = [w for w in OMEGAS if abs(w) < LINE]
+    omegas = sorted({*np.linspace(-LINE, LINE, 41).tolist(), *inside})
+    found, refused = [], []
     for omega in omegas:
-        at = x.copy()
-        at[gradient.OMEGA] = math.log((omega - low) / (high - omega))
+        p = at.parameters.replaced(omega=omega)
+        p = p.replaced(log10_k0=p.log10_k0 + (log_kappa0 - _log_kappa0(p)) / math.log(10.0))
         try:
-            value, slope = gradient.negative_score_per_target(at, *given)
-        except (ValueError, OverflowError) as error:
-            refused.append([float(omega), str(error)[:80]])
+            table, slopes = gradient.score_with_slopes(
+                dataclasses.replace(at, parameters=p), *rest, in_sample=True
+            )
+        except ValueError as error:
+            refused.append([omega, str(error)[:80]])
             continue
-        values.append((omega, value))
-        slopes.append(
-            (omega, slope[gradient.OMEGA] / ((omega - low) * (high - omega)) * (high - low))
-        )
-    place, value = np.array(values).T
+        n = table.n_targets
+        found.append((omega, table.total() / n, slopes.total()[gradient.OMEGA] / n))
+    place, value, slope = np.array(found).T
     curve = np.polynomial.Polynomial.fit(place, value, 5)
-    off = np.abs(value - curve(place))
-    slope_off = np.abs(np.array(slopes)[:, 1] - curve.deriv()(place))
+    off = float(np.max(np.abs(value - curve(place))))
+    slope_off = float(np.max(np.abs(slope - curve.deriv()(place))))
     return {
         "points": len(omegas),
         "refused": refused,
-        "largest_departure": float(off.max()),
-        "largest_departure_of_the_derivative": float(slope_off.max()),
-        "passed": not refused and bool(off.max() <= LINE_VALUE and slope_off.max() <= LINE_SLOPE),
+        "largest_departure": off,
+        "largest_departure_of_the_derivative": slope_off,
+        "passed": not refused and off <= LINE_VALUE and slope_off <= LINE_SLOPE,
     }
+
+
+def _log_kappa0(p: kernels.EtasParameters) -> float:
+    """NaN where the engine before the repair returns a normaliser that is not positive."""
+    return gradient.log_kappa0(p) if kernels.omori_normaliser(p) > 0.0 else math.nan
 
 
 def fit_check(index: int) -> dict[str, Any]:

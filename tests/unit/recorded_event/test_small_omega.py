@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib
 import itertools
 import math
+import warnings
 from collections.abc import Iterator
 from dataclasses import replace
 from typing import Any
@@ -30,6 +31,10 @@ NOW = {"kernels": kernels, "gradient": gradient, "fast": fast}
 def before(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
     with engine_at(BEFORE, "engine_before_0098", tmp_path_factory.mktemp("before")) as name:
         yield name
+
+
+def vars_of(p: kernels.EtasParameters) -> dict[str, float]:
+    return {name: getattr(p, name) for name in kernels.PACKAGE_KEYS}
 
 
 def kernel_values(engine: dict[str, Any], omega: float, c: float, tau: float) -> dict[str, Any]:
@@ -59,6 +64,12 @@ def test_outside_the_region_the_kernels_keep_every_bit(omega: float, before: str
             kept = kernels.gammaincc(-omega, x) >= np.finfo(np.float64).tiny
             now, old = (e.upper_gamma(-omega, x) for e in (kernels, then["kernels"]))
             assert now[kept].tobytes() == old[kept].tobytes()
+            if kept[0]:  # the first delay is 0: this is the normaliser's own argument
+                p = kernels.EtasParameters(
+                    -5.7, -3.0, 2.0, math.log10(c), omega, math.log10(tau), -1.0, 1.0, 1.0
+                )
+                old_p = then["kernels"].EtasParameters(**vars_of(p))
+                assert kernels.omori_normaliser(p) == then["kernels"].omori_normaliser(old_p)
             continue
         now, old = (kernel_values(engine, omega, c, tau) for engine in (NOW, then))
         for name, value in now.items():
@@ -82,7 +93,7 @@ def test_scores_and_derivatives_keep_every_bit(
     then = {n: importlib.import_module(f"{before}.{n}") for n in ("score", "gradient", "model")}
     then |= {n: importlib.import_module(f"{before}.{n}") for n in ("kernels", "geometry")}
     s = hard_catalogue.setup
-    values = {n: getattr(s.parameters, n) for n in kernels.PACKAGE_KEYS} | {"omega": omega}
+    values = vars_of(s.parameters) | {"omega": omega}
     windows = slopes_check.windows_of(hard_catalogue)
     rows, law, steps = hard_catalogue.as_recorded(), s.law, hard_catalogue.steps()
     blocks = {n: getattr(SMALL, n) for n in ("source_block", "target_block", "piece_block")}
@@ -119,12 +130,14 @@ def test_values_against_the_reference() -> None:
     omegas = (-1e-300, 0.0, 1e-300, 1e-16, 1e-9, 3e-5, check.JUST_BELOW, check.SWITCH)
     found = check.value_check(omegas, cs=(1e-8, 1e-2, 100.0), taus=(1.0, 1e3, 1e8))
     assert found["passed"], found
-    assert set(found["jumps"]) == {"switch", "zero from below", "zero from above"}
+    names = {"switch", "zero from below", "zero from above"}
+    assert set(found["jumps"]) == names | {f"{name} (c <= tau)" for name in names}
 
 
 @pytest.mark.parametrize("omega", [5e-324, 1e-310, 1e-308])
 def test_subnormal_omega(omega: float) -> None:
     x = np.array([1e-16, 1.0, 100.0])
+    warnings.simplefilter("error")  # pytest puts the filters back
     for shape in (-omega, omega):
         np.testing.assert_allclose(kernels.upper_gamma(shape, x), kernels.exp1(x), rtol=1e-12)
 
@@ -139,16 +152,27 @@ def test_the_marks_are_the_declared_ones() -> None:
         "slopes_direct": (1e-9, None, None),
         "slope_mixture": (1e-7, 1e-7, 1e-7),
     }
+    powers = [float(f"1e{k}") for k in range(-15, -4)]
+    sizes = [1e-300, 1e-200, 1e-100, 1e-50, 1e-30, 1e-20, 1e-18, 1e-17, 3e-17, 1e-16, 3e-16]
+    sizes += [*powers, 3e-5, 9.9e-5, math.nextafter(1e-4, 0.0), 1e-4, 1.01e-4, 3e-4]
+    sizes += [1e-3, 1e-2, 0.1, 0.5, 0.89]
+    assert sorted(check.OMEGAS) == sorted([0.0, 0.98, *sizes, *(-w for w in sizes)])
+    assert check.CS == (1e-8, 1e-5, 1e-3, 1e-2, 0.1, 1.0, 10.0, 100.0)
+    assert check.TAUS == (1.0, 10.0, 100.0, 1e3, 1e4, 1e6, 1e8)
+    assert (0.0, *(float(f"1e{k}") for k in range(-6, 6))) == check.DELAYS
+    assert check.STARTS_AT == (0.0, 1e-3, 1.0, 100.0, 1e4)
+    assert tuple(float(f"1e{k}") for k in range(-9, 5)) == check.LENGTHS
+    assert check.FARTHEST == 100.0
     assert check.SCORE_OMEGAS == (-3e-5, -1e-12, 0.0, 1e-16, 1e-12, 1e-9, 3e-5, 1e-4)
     assert (check.FIT_CATALOGUES, check.FIT_OMEGAS) == (4, (-0.3, 0.3, 1e-16, 1e-10))
     assert (check.LINE, check.LINE_VALUE, check.LINE_SLOPE) == (1e-3, 1e-9, 1e-5)
 
 
-@pytest.mark.parametrize("omega", [1e-300, 1e-16, 1e-12, 1e-9, 1e-6, 3e-5, 9.9e-5])
+@pytest.mark.parametrize("omega", [1e-300, 1e-19, 1e-16, 1e-14, 1e-12, 1e-9, 1e-6, 9.9e-5])
 def test_the_calculated_counts_agree_with_the_engine(omega: float) -> None:
     x = np.geomspace(1e-16, 100.0, 60)
     mine, theirs = etas_expected._upper_gamma(-omega, x), kernels.upper_gamma(-omega, x)
-    np.testing.assert_allclose(mine, theirs, rtol=2e-11)
+    np.testing.assert_allclose(mine, theirs, rtol=1e-12)
 
 
 @pytest.mark.parametrize("omega", [0.0, 1e-4, 2.5e-4, 0.012, 0.1, 0.6])
