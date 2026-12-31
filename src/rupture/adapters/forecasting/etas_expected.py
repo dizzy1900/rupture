@@ -314,7 +314,8 @@ class TriggeringLaw:
             return 0.0
         if abs(delta) < 1e-12:
             return 1.0 - x / self.x_max
-        return math.expm1(-delta * (self.x_max - x)) / math.expm1(-delta * self.x_max)
+        rest = math.expm1(-delta * (self.x_max - x)) / math.expm1(-delta * self.x_max)
+        return math.exp(-delta * x) * rest
 
     @property
     def productivity_tail_index(self) -> float | None:
@@ -322,6 +323,19 @@ class TriggeringLaw:
         if self.x_max is not None or self.alpha <= 0.0:
             return None
         return self.beta / self.alpha
+
+    @property
+    def regional_tail_index(self) -> float | None:
+        """``beta / (alpha - gamma)``: the tail index of an event's offspring inside a bounded
+        region. The kernel's area grows like ``exp(gamma x)``, so the share that lands inside falls
+        like ``exp(-gamma x)`` once the kernel is wider than the region. Without a maximum the
+        count in the region has a variance if and only if this is above 2; on the whole plane
+        :attr:`productivity_tail_index` decides. ``None`` when every moment is finite.
+        """
+        exponent = self.alpha - max(self.gamma, 0.0)
+        if self.x_max is not None or exponent <= 0.0:
+            return None
+        return self.beta / exponent
 
     # ---- time kernel, normalised to a probability density g on [0, inf)
     def survival(self, delay: npt.ArrayLike) -> FloatArray:
@@ -491,6 +505,10 @@ class SourceTable:
     def __len__(self) -> int:
         return len(self.time)
 
+    @property
+    def largest_magnitude(self) -> float | None:
+        return float(self.magnitude.max()) if len(self) else None
+
     @classmethod
     def from_columns(
         cls,
@@ -629,6 +647,9 @@ class ExpectedDiagnostics:
     resolution: Resolution
     not_covered_by_rtol: str = FROZEN_EAST_WEST_SCALE
     background_parents: str | None = None  # "uniform", "smoothed", or None: no background
+    regional_tail_index: float | None = None
+    largest_source_magnitude: float | None = None
+    branching_share_above_largest_source: float | None = None
 
     def as_dict(self) -> dict[str, float | int | str | None]:
         out: dict[str, float | int | str | None] = {
@@ -1470,6 +1491,13 @@ def expected_triggered_counts(
         refinement_max_cell_change=max_change,
         resolution=used,
         background_parents=placement,
+        regional_tail_index=law.regional_tail_index,
+        largest_source_magnitude=sources.largest_magnitude,
+        branching_share_above_largest_source=(
+            law.branching_share_above(sources.largest_magnitude)
+            if sources.largest_magnitude is not None
+            else None
+        ),
     )
     if rtol is not None:
         _enforce(diagnostics, triggered, rtol)

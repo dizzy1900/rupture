@@ -11,7 +11,7 @@
   [ADR-0046](0046-etas-log-likelihood.md), [ADR-0066](0066-etas-i.md)
 - **Code:** `src/rupture/adapters/forecasting/etas_expected.py`,
   `tests/unit/forecasting/test_etas_expected.py`. No published number changes with
-  this ADR. Amended 2026-12-26, at the foot.
+  this ADR. Amended 2026-12-26 and 2026-12-31, at the foot.
 
 ## Context
 
@@ -282,7 +282,8 @@ mean and occasionally far above it. Measured:
    α ≥ β/2 and there is no `m_max`, and the score is linear in the count, so score differences
    have none either (derived). The normal approximation behind a paired t-test on information
    gain then has no footing, and block-bootstrap intervals (ADR-0065) should be read beside the
-   single largest window's contribution.
+   single largest window's contribution. *(Corrected 2026-12-31, at the foot: this holds for the
+   whole plane. A count inside a region can have a variance where the whole plane's has none.)*
 
 *And for the as-of replay fits the mean is not a forecast at all.* Their parameters give
 `n` = 4.12 and 3.92, `n_H`(30 d) = 2.68 and 2.55, growth of 2.02 and 1.70 per day, and a mean of
@@ -302,7 +303,7 @@ the same fits give 3.39 and 3.32. That replay needs an `m_max` or a refusal, not
   quantiles converge at the ordinary rate whatever the moments, so simulation stays the right
   tool for them and the wrong one for the mean;
 - for a comparison, the per-window score differences themselves with a block bootstrap or a
-  sign test, not only their mean.
+  sign test, not only their mean. *(Block-bootstrap intervals are suspended; see the foot.)*
 
 The mean is not replaced by the median in a Poisson score: the median does not optimise it.
 
@@ -431,3 +432,69 @@ cost. No real California issue was run because California's fit and catalogue ar
   for Türkiye and Nepal have ω > 0.
 - The simulation-noise audit is the first caller ([ADR-0085](0085-simulation-noise-audit.md)). Issuing
   still simulates.
+
+## Amendment, 2026-12-31 (after a review of the proposed ADRs)
+
+The status is unchanged. No forecast rate changed: 42 forecasts of the committed California fixture (ETAS and ETAS-I,
+simulated and calculated, both background laws, two issue times, 1, 30 and 365 days, with and without a maximum) are equal in every field but
+`created_at` before and after, the rates compared bit for bit on one machine.
+
+**1. Decisions 5 and 6 were not carried out by `rupture forecast issue`.** It kept `n`, `n_H`, `M` and β/α in a sentence of the notes,
+dropped the rest and printed one total. Now:
+
+- *Stored with every grid that command calculates* (`ForecastCalculation`; `ZarrGridStore.load_calculation(id)`): all of decision 5, the east-west
+  approximation that no check sees, the largest past magnitude and the share of offspring owed to new events above it, and per cell the
+  background, the three triggered parts and the numerical error. It lies in the grid's own zarr store, so the `forecast-grid.v0` contract did not
+  change, a grid stored earlier still loads (its record is `None`), and saving a grid again replaces both.
+- *Printed*: the split, the branching figures, the largest magnitude allowed, which moments exist, the change under a finer calculation and what
+  that leaves out.
+- `branching_share_above` was wrong under a maximum magnitude (a factor `exp(−(β − α)x)` was missing: 98 % instead of 3.6 % above M 5.3 for
+  the committed California fit cut at 8.0). Only a unit test had called it, so no published number changes. A review of this change found it.
+
+**Not built**, so decision 6 and "What is reported beside the mean" are met only in part. The command says so with every forecast:
+
+- the median, the 5 % and 95 % quantiles and `P(N = 0)`. No distribution of the count is calculated, and `forecast issue` does not simulate one;
+- the mean recomputed at the largest past magnitude and at declared caps. Nobody has declared the caps. The share of offspring above
+  the largest past magnitude is printed instead; it is a share of `n`, not of the mean.
+
+Only `rupture forecast issue` stores and prints this. The comparison runners keep what their registrations declare.
+
+**2. "The window count has no variance when α ≥ β/2 and there is no `m_max`" is wrong for a count inside a region.** It holds for the whole
+plane. The kernel's area grows like `exp(γx)`, so no point receives more than a density proportional to `exp((α − γ)x)`:
+
+- Let `m(x)` be the expected number of events inside a region `A` descended within the window from an event of excess `x`, wherever it
+  is. Its direct offspring have density at most `κ0·exp(αx)·ρ/(π·d·exp(γx))` per km². Summed over all places, an event of random
+  magnitude has `|A|·M(L; n)` expected descendants in `A`, itself included. So `m(x) ≤ C·exp((α − γ)x)`.
+- Offspring are Poisson given the parent. So the largest second moment of a cluster's count in `A`, over all birthplaces, is at most
+  `E[(1 + m(X))²]·M(L; n)`. That is finite if `α − γ < β/2`, for all generations together.
+- An event inside `A` attains the exponent `α − γ` for large `x`, so at or above `β/2` the variance is infinite.
+
+This takes `α < β` and `γ > 0`; with `γ ≤ 0` the old condition stands. It is a derivation. A unit test checks the condition by quadrature for direct
+offspring on the ten published fits; no simulation was made.
+
+| Fit | (α − γ)/β | Variance of the count in the region | Kernel as wide as the region at |
+|---|---|---|---|
+| Nepal, 2022 to 2026 | 0.25 to 0.32 | finite | M 12.7 to 14.5 |
+| Türkiye, 2022 and 2023 | 0.57, 0.55 | infinite | M 19.1, 18.6 |
+| Türkiye, 2024 to 2026 | 0.04 | finite | M 10.5 |
+
+**Finite is not small, and the warning stands.** The kernel outgrows the region only at the magnitudes in the last column. One simulated event in
+3 × 10⁸ or more is that large for Nepal and one in 10¹² or more for Türkiye 2022 and 2023, which no simulation of practical size draws; for Türkiye
+2024 to 2026 it is one in 1.6 million, so a large run meets a few. Well below those magnitudes the count behaves as this ADR says. For direct offspring of an event at the centre of a disc as large
+as the region, 59 % or more of the finite second moments comes from parents above M 8.5. The rates `N^−0.21` and `N^−0.44`
+are likewise whole-plane rates: they describe simulations of practical size and are not the limit for a region.
+
+**3. Block-bootstrap intervals are not recommended.** [ADR-0082](0082-inference-under-clustering.md) and the calibration that followed suspended
+them for claims. Print the per-window differences and the largest window's share.
+
+**4. Out of date above:**
+
+- "It is opt-in and changes no default" (decision 2) and "Issuing still simulates" (previous amendment) hold for `MizrahiETAS.forecast` and the
+  schedule. `rupture forecast issue` calculates since ADR-0096.
+- Decision 1's "the simulator's law as the adapter calls it" holds for uniform background parents. New forecasts place them by the smoothed
+  law, which that simulator never draws. ADR-0087 built and measured it, so the last item of "Not done" is done.
+- The unit suite holds 89 tests, not 67.
+
+**5. The mean is not exact in a single cell.** The command's help called it "the exact mean". From the second generation on a cell can be off
+by about 0.3 % inside the Türkiye and Nepal regions, because of the frozen east-west scale. Totals over the region are not affected to
+that degree.

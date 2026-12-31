@@ -48,7 +48,7 @@ from rupture.adapters.forecasting.etas_mizrahi import (
     MizrahiETAS,
 )
 from rupture.adapters.forecasting.grid import Lattice
-from rupture.domain import Catalog, FitResult, ForecastGrid, Region
+from rupture.domain import Catalog, FitResult, ForecastCalculation, ForecastGrid, Region
 
 FloatArray = npt.NDArray[np.float64]
 
@@ -291,7 +291,7 @@ class BoundedETAS(MizrahiETAS):
         return out
 
     # ------------------------------------------------------------------ forecast
-    def forecast(
+    def _issue(
         self,
         history: Catalog,
         issue_time: datetime,
@@ -301,9 +301,9 @@ class BoundedETAS(MizrahiETAS):
         seed: int | None = None,
         superpose: int = 1,
         calculated: CalculatedCounts | None = None,
-    ) -> ForecastGrid:
-        """As :meth:`MizrahiETAS.forecast`; the grid's ``id`` and notes name the maximum."""
-        grid = super().forecast(
+    ) -> tuple[ForecastGrid, ForecastCalculation | None]:
+        """As for :class:`MizrahiETAS`; the grid's ``id`` and notes name the maximum."""
+        grid, record = super()._issue(
             history,
             issue_time,
             horizon,
@@ -313,9 +313,8 @@ class BoundedETAS(MizrahiETAS):
             calculated=calculated,
         )
         law = f"; maximum magnitude {self.maximum} in the fit and in the forecast (ADR-0093)"
-        return grid.model_copy(
-            update={"id": f"{grid.id}-{self.tag}", "notes": f"{grid.notes}{law}"}
-        )
+        named = {"id": f"{grid.id}-{self.tag}", "notes": f"{grid.notes}{law}"}
+        return grid.model_copy(update=named), record
 
 
 __all__ = ["BoundedCalculation", "BoundedETAS", "bounded_beta", "completeness_factor"]

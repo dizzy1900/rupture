@@ -8,7 +8,8 @@ a dated ledger, so an older paragraph in it describes the day it was written.
 
 - `main` holds everything finished. Two pieces are under way on branches: see "In progress".
 - **Since 2026-12-31 new ETAS forecasts are calculated, not simulated** ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)). Published
-  ones are unchanged. **Nothing real has been scored since the audit below.** Comparisons on real data are drafted and have
+  ones are unchanged. Each carries its diagnostics; its median, quantiles and chance of no event are not built
+  ([ADR-0077](adr/0077-etas-expected-counts.md), amended). **Nothing real has been scored since the audit below.** Comparisons on real data are drafted and have
   runners, and wait for the owner (items 4 and 16).
 - **The simulation-noise audit is finished** ([ADR-0085](adr/0085-simulation-noise-audit.md)). The published ETAS
   forecasts averaged too few simulations, so ETAS usually scored too low. Measured against the calculated

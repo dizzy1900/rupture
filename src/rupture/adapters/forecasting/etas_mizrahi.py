@@ -39,6 +39,8 @@ from shapely.geometry import Point, Polygon
 
 from rupture.adapters.forecasting.etas_expected import (
     BackgroundParents,
+    ExpectedCounts,
+    ExpectedDiagnostics,
     SmoothedParents,
     SourceTable,
     expected_triggered_counts,
@@ -58,6 +60,7 @@ from rupture.domain import (
     HELMSTETTER_2006,
     Catalog,
     FitResult,
+    ForecastCalculation,
     ForecastGrid,
     Region,
     StaiCoefficients,
@@ -435,6 +438,34 @@ class CalculatedCounts:
             raise ValueError(msg)
 
 
+def _calculation_note(d: ExpectedDiagnostics) -> str:
+    return (
+        f"calculated mean (ADR-0077), n={d.branching_ratio:.4f}, "
+        f"n_H={d.horizon_branching_ratio:.4f}, M={d.mean_progeny:.4f}, "
+        f"beta/alpha={d.productivity_tail_index}"
+    )
+
+
+def _calculation_record(
+    counts: ExpectedCounts, background: npt.NDArray[np.float64], magnitude_from: float
+) -> ForecastCalculation:
+    def cells(values: npt.NDArray[np.float64]) -> tuple[float, ...]:
+        return tuple(float(v) for v in values)
+
+    return ForecastCalculation(
+        diagnostics={
+            **counts.diagnostics.as_dict(),
+            "magnitude_from": magnitude_from,
+            "lattice_total_background": float(background.sum()),
+        },
+        background=cells(background),
+        first_generation=cells(counts.first_generation),
+        later_generations=cells(counts.later_generations),
+        background_descendants=cells(counts.background_descendants),
+        cell_error=None if counts.cell_error is None else cells(counts.cell_error),
+    )
+
+
 @dataclass(frozen=True)
 class IssuanceState:
     """Everything the simulation needs at an issue time, with parameters fixed from the fit."""
@@ -791,6 +822,41 @@ class MizrahiETAS:
         subset of it. The counts are therefore of events that *occur*; a target window containing
         its own large mainshock will record fewer.
         """
+        return self._issue(
+            history,
+            issue_time,
+            horizon,
+            n_simulations=n_simulations,
+            seed=seed,
+            superpose=superpose,
+            calculated=calculated,
+        )[0]
+
+    def forecast_with_calculation(
+        self,
+        history: Catalog,
+        issue_time: datetime,
+        horizon: timedelta,
+        calculated: CalculatedCounts,
+    ) -> tuple[ForecastGrid, ForecastCalculation]:
+        """The grid :meth:`forecast` gives for ``calculated``, and what the calculation knows."""
+        grid, record = self._issue(history, issue_time, horizon, calculated=calculated)
+        if record is None:  # pragma: no cover - _issue makes one whenever it calculates
+            msg = "the calculation left no record"
+            raise RuntimeError(msg)
+        return grid, record
+
+    def _issue(
+        self,
+        history: Catalog,
+        issue_time: datetime,
+        horizon: timedelta,
+        *,
+        n_simulations: int = 100,
+        seed: int | None = None,
+        superpose: int = 1,
+        calculated: CalculatedCounts | None = None,
+    ) -> tuple[ForecastGrid, ForecastCalculation | None]:
         fit, region, lattice = self._require_fit()
         _check_draws(n_simulations, superpose, horizon)
         assert_issue_after_fit(issue_time, fit.fit_cutoff)
@@ -802,6 +868,7 @@ class MizrahiETAS:
         delta_m = region.magnitude_bin_width
         mc_lower = float(state.calc.m_ref) - delta_m / 2.0
         horizon_days = horizon.total_seconds() / 86400.0
+        counts: ExpectedCounts | None = None
         if calculated is None:
             triggered, how = self._simulated_triggered(
                 state,
@@ -812,7 +879,8 @@ class MizrahiETAS:
                 superpose=superpose,
             )
         else:
-            triggered, how = self._calculated_triggered(state, issue_time, horizon, calculated)
+            counts = self._expected_counts(state, issue_time, horizon, calculated)
+            triggered, how = counts.triggered, _calculation_note(counts.diagnostics)
 
         mu = 10.0 ** fit.parameters["log10_mu"]
         background_total = mu * state.area_km2 * horizon_days
@@ -857,7 +925,7 @@ class MizrahiETAS:
                 "; background descendants: parents placed by the same smoothed law as the "
                 "background, not uniformly (ADR-0087, proposed)"
             )
-        return ForecastGrid(
+        grid = ForecastGrid(
             id=grid_id,
             region_id=region.id,
             model_id=self.model_id,
@@ -876,6 +944,7 @@ class MizrahiETAS:
             created_at=utc_now(),
             notes=notes,
         )
+        return grid, None if counts is None else _calculation_record(counts, background, mc_lower)
 
     def _simulated_triggered(
         self,
@@ -950,6 +1019,16 @@ class MizrahiETAS:
         settings: CalculatedCounts,
     ) -> tuple[npt.NDArray[np.float64], str]:
         """Triggered events per cell: the calculated mean of the same procedure (ADR-0077)."""
+        counts = self._expected_counts(state, issue_time, horizon, settings)
+        return counts.triggered, _calculation_note(counts.diagnostics)
+
+    def _expected_counts(
+        self,
+        state: IssuanceState,
+        issue_time: datetime,
+        horizon: timedelta,
+        settings: CalculatedCounts,
+    ) -> ExpectedCounts:
         fit, region, lattice = self._require_fit()
         parents: BackgroundParents | SmoothedParents
         if settings.background_parents == "smoothed":
@@ -962,7 +1041,7 @@ class MizrahiETAS:
             )
         else:
             parents = BackgroundParents(region_polygon(region), state.area_km2)
-        result = expected_triggered_counts(
+        return expected_triggered_counts(
             fit.parameters,
             SourceTable.from_frame(state.sources),
             lattice,
@@ -974,13 +1053,6 @@ class MizrahiETAS:
             background=parents,
             max_horizon_branching_ratio=settings.max_horizon_branching_ratio,
         )
-        d = result.diagnostics
-        how = (
-            f"calculated mean (ADR-0077), n={d.branching_ratio:.4f}, "
-            f"n_H={d.horizon_branching_ratio:.4f}, M={d.mean_progeny:.4f}, "
-            f"beta/alpha={d.productivity_tail_index}"
-        )
-        return result.triggered, how
 
     # ------------------------------------------------------------------ log-likelihood
     def log_likelihood(self, catalog: Catalog) -> LogLikelihood:
