@@ -282,21 +282,28 @@ def score(rates: FloatArray, law: FloatArray, t: Targets) -> dict[str, FloatArra
     }
 
 
-def sequence_blocks(catalog: Catalog, region: Region) -> list[dict[str, Any]]:
+def sequence_blocks(
+    catalog: Catalog,
+    region: Region,
+    spans: Sequence[tuple[datetime, datetime]] | None = None,
+) -> list[dict[str, Any]]:
     """Runs of windows opened by an M >= 6 event: its window and the five after it.
 
     An anchor inside a running block starts no new one, so no window belongs to two blocks.
+    ``spans`` are other equal back-to-back windows; left out, they are this module's.
     """
+    spans = windows() if spans is None else spans
+    first, length = spans[0][0], spans[0][1] - spans[0][0]
     blocks: list[dict[str, Any]] = []
-    for e in rule_inputs(catalog, region, windows()[-1][1]):
-        if e.mw is None or e.origin_time < FIT_CUTOFF or e.mw < ANCHOR_MAGNITUDE - 0.05:
+    for e in rule_inputs(catalog, region, spans[-1][1]):
+        if e.mw is None or e.origin_time < first or e.mw < ANCHOR_MAGNITUDE - 0.05:
             continue
-        w = (e.origin_time - FIT_CUTOFF) // HORIZON
+        w = (e.origin_time - first) // length
         anchor = f"{e.origin_time:%Y-%m-%d} M{e.mw:.2f}"
         if blocks and w <= blocks[-1]["windows"][-1]:
             blocks[-1]["anchors"].append(anchor)
         else:
-            stop = min(w + BLOCK_LENGTH, N_WINDOWS)
+            stop = min(w + BLOCK_LENGTH, len(spans))
             blocks.append({"anchors": [anchor], "windows": list(range(w, stop))})
     return blocks
 

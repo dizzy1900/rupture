@@ -92,7 +92,8 @@ def test_the_list_of_frozen_registrations_is_the_ones_without_a_metric() -> None
     for path in discover(ROOT):
         record = check_registration(ROOT, path).record
         assert record is not None
-        if not (record.primary_metric or record.alarm_run or record.rate_run):
+        blocks = (record.alarm_run, record.rate_run, record.recipe_run)
+        if not (record.primary_metric or any(blocks)):
             lacking.add(record.experiment_id)
     assert lacking == FROZEN_WITHOUT_A_METRIC
 
