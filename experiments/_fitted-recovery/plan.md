@@ -110,3 +110,15 @@ If V1, V3 or V4 fails, no verdict is given until the cause is found, and the fai
 
 Two parameter sets, an even background, one hard detection law with the right decay, the true magnitude law, no location error, catalogues 25 times smaller than the first real fit. E0 and E1 are fitted by the score they are judged on.
 Nothing here says which is better on real earthquakes.
+
+## Amendment 1, 2026-12-31, before any counted catalogue was drawn
+
+Eight debugging units (index 900) were timed. Their targets, passes, agreement and bounds were read; **no score, gain or parameter was printed**. The fits are about twice as fast as guessed, so the sample sizes go up, under the same ceiling. Nothing else changes.
+
+| | Was | Now |
+|---|---|---|
+| A and P, right curve | 48 each | **96** each |
+| A and P, wrong curves | first 24 | first **40** |
+| C, fitted | 16 | **24** |
+
+Expected: 3.6 processor hours. The sign of a gain of 0.004 still cannot be settled (about 225 needed under the guess above). V1's fits count towards the hours.
