@@ -24,7 +24,8 @@ from rupture.pipelines.repaired_v2 import decide_v2
 
 LABEL = "SYNTHETIC: simulated catalogues with declared parameters; no observation enters"
 SEED = 20261231
-ONLY_V2 = {"name", "map_events", "lowest_bin_alarm", "recent_step_alarm"}
+# what one version's recipe states and the other's does not
+ONLY_V2 = {"name", "map_events", "lowest_bin_alarm", "recent_step_alarm", "switches"}
 COMMITTED = Path("reports/repaired-baseline/synthetic-recovery.json")
 
 

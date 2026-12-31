@@ -148,6 +148,7 @@ def metric_problems(record: Preregistration) -> list[str]:
         "statistical_power.effect": record.statistical_power.effect,
         "data_vintage": record.data_vintage,
         "rate_run.judging_rule": record.rate_run.judging_rule if record.rate_run else "",
+        "recipe_run.judging_rule": record.recipe_run.judging_rule if record.recipe_run else "",
     }
     for field, text in judged_by.items():
         problems.extend(
@@ -165,11 +166,12 @@ def metric_problems(record: Preregistration) -> list[str]:
     if (
         record.alarm_run is None
         and record.rate_run is None
+        and record.recipe_run is None
         and record.primary_metric is None
         and record.experiment_id not in FROZEN_WITHOUT_A_METRIC
     ):
         problems.append(
-            "no alarm_run block and no rate_run block, so no scorer is fixed, and no "
+            "no alarm_run, rate_run or recipe_run block, so no scorer is fixed, and no "
             f"primary_metric. Declare one of {', '.join(PrimaryMetric)}. Another metric joins that "
             "list by passing rupture.scoring.metric_probe, which refuses one that a forecast "
             f"without skill can score well on. {USE_INSTEAD}"

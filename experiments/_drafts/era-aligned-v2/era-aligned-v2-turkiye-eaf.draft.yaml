@@ -1,0 +1,120 @@
+# DRAFT, NOT A REGISTRATION. The gate ignores this folder, nothing was run, and it needs the owner's yes.
+# Runner: `rupture evaluate recipes --experiment era-aligned-v2-turkiye-eaf --work-dir <dir>` (ADR-0094, proposed).
+# It refuses until this file is complete and committed, once, as experiments/era-aligned-v2-turkiye-eaf/preregistration.yaml.
+# <<OWNER: ...>> is a choice nobody has made. <<COMPUTE: ...>> needs the private catalogue. The README explains both.
+# The runner refuses another catalogue hash, part, arm, numerical setting, region, target magnitude, lead time or horizon.
+# The tails, the ceilings, the background law and the prose are choices: a legal value is run or copied as declared, so check them by eye.
+experiment_id: era-aligned-v2-turkiye-eaf
+hypothesis: >-
+  Exploratory, on windows that have been read before: putting the early years back into the background map, and changing nothing
+  else, removes the loss version 1 of the repaired baseline showed.
+arm: rate_forecast
+region_id: turkiye-eaf
+magnitude_min: 4.65
+magnitude_max: 9.0
+magnitude_scale: homogenised Mw (rupture catalogue; ComCat, ISC and GCMT merged)
+lead_time: 30d
+horizon: 30d
+recipe_run:
+  catalog_event_hash: 04b720fbf4fc267b259b1ec75040b47e4f20c5e9d52554b9cffab16cf112bce2
+  catalog_content_hash: "<<COMPUTE: rupture evaluate recipe-inputs>>"
+  parts:
+  - name: P1
+    fit_cutoff: "2022-01-01T00:00:00Z"
+    first_issue: "2022-01-01T00:00:00Z"
+    n_windows: 55
+    refit: none
+    arms:
+    - name: published
+      recipe: published-recipe
+      model_id: etas-mizrahi-attribution
+      mc_shift: 0.0
+      mc: 4.3
+      era_start: null
+      recipe_hash: 1d4b27dc5713cc33cccbd34df559822dd211728113e03f193f4f0b9602d563b8
+      parameter_snapshot_hash: f0b0865d96031a8530a1ac4c5f2fe83de3b031f9646041783d9e4d3c9349503b
+    - name: v1
+      recipe: era-aligned-v1
+      model_id: etas-mizrahi-era-aligned-v1
+      mc_shift: 0.0
+      mc: 4.3
+      era_start: "1996-01-01T00:00:00Z"
+      recipe_hash: bd17a5b640dd916e9213f00ea1cb2e86b39648e6c9baf3cf1295c42ccc741700
+      parameter_snapshot_hash: 78e92cd345cb75b9587771640dd1e81d1e0f1c4c1fce2781635190af38aaf158
+    - name: v2
+      recipe: era-aligned-v2
+      model_id: etas-mizrahi-era-aligned-v2
+      mc_shift: 0.0
+      mc: 4.3
+      era_start: "1996-01-01T00:00:00Z"
+      recipe_hash: "<<COMPUTE: rupture evaluate recipe-inputs>>"
+      parameter_snapshot_hash: 78e92cd345cb75b9587771640dd1e81d1e0f1c4c1fce2781635190af38aaf158
+    - name: v1+0.1
+      recipe: era-aligned-v1
+      model_id: etas-mizrahi-attribution
+      mc_shift: 0.1
+      mc: 4.4
+      era_start: "1996-01-01T00:00:00Z"
+      recipe_hash: de8e3c45143657e31ff71d3dfcf30919772b508c4ffcd527a92a215c5acf1c8b
+      parameter_snapshot_hash: bad7452d2c1d0b6f26feff68afcf6b76e63ebb7ff5f7a27166c750182bfeef29
+    - name: v2+0.1
+      recipe: era-aligned-v2
+      model_id: etas-mizrahi-era-aligned-v2-raised-mc
+      mc_shift: 0.1
+      mc: 4.4
+      era_start: "1996-01-01T00:00:00Z"
+      recipe_hash: "<<COMPUTE: rupture evaluate recipe-inputs>>"
+      parameter_snapshot_hash: bad7452d2c1d0b6f26feff68afcf6b76e63ebb7ff5f7a27166c750182bfeef29
+    pairs:
+    - - v2
+      - v1
+    - - v2
+      - published
+    - - v2+0.1
+      - v1+0.1
+  tails:
+  - maximum_magnitude: 8.0
+    max_branching_ratio: "<<OWNER: a law not below this stops the run; see the README>>"
+    max_horizon_branching_ratio: 1.0
+  - maximum_magnitude: unbounded
+    max_branching_ratio: "<<OWNER: a law not below this stops the run; see the README>>"
+    max_horizon_branching_ratio: 1.0
+  count_method: calculated
+  background_parents: smoothed
+  numerics:
+    count_rtol: 0.0001
+    nodes_per_efold: 24
+    log_variance_step: 0.3333333333333333
+    talbot_nodes: 20
+    variance_max_km2: 40000000000.0
+    strips_per_cell: 32
+    parent_boxes_per_cell: 4
+    map_jitter_deg: 0.1
+    em_tolerance: 0.001
+    em_max_iterations: 200
+  max_processor_hours: "<<OWNER: the ceiling for this region; the design draft says 6 for both regions together>>"
+  judging_rule: "<<OWNER: how the result will be read, or that it is a description only>>"
+scoring_rule: >-
+  Joint Poisson log-likelihood difference in nats, first arm minus second, per window and pooled, split into a count term
+  and a conditional term, the latter into place and magnitude. Every total is given again without its largest window and without
+  its largest sequence block, by absolute difference. Expected counts of every arm are calculated (ADR-0077); nothing is simulated.
+  No interval, p-value or verdict is computed (ADR-0082). A target where a forecast's rate is zero makes the window and every
+  total that holds it undefined; no floor is added and no window is dropped.
+reference_baseline: >-
+  era-aligned-v1 (the effect of the map alone) and the published recipe (the effect of the whole recipe), as the fits committed
+  under baselines/.
+as_of: "2026-12-24T00:00:00Z"
+data_vintage: >-
+  The private catalogue built 2026-12-24, 1976-01-01 to 2026-08-01, with the event hash in recipe_run. Final-vintage data
+  (ADR-0064), so the result is pseudo-prospective. What had been seen on these windows is listed in experiments/_drafts/era-aligned-v2-exploratory.md.
+statistical_power:
+  alpha: 0.05
+  target_power: 0.8
+  effect: >-
+    None is claimed. No test is run, because none has passed calibration (ADR-0082); alpha and target_power stand only because
+    the format needs them.
+failure_criterion: >-
+  <<OWNER: the words of the design draft's section 'What counts as better or worse', or others>>. The run is REFUSED and nothing
+  is written if any mark G1 to G6 fails.
+test_data_paths:
+- reports/protocol/turkiye-eaf/eval/schedule-turkiye-eaf-etas-mizrahi.json
