@@ -78,7 +78,7 @@ that the published figures and the registrations used.
 | 47 | CI runs the offline tests in three parts beside the gates | The single job had reached its 30-minute limit |
 | 49 | A repair for `ω` just above 0, in the recorded-event engine and in the calculated counts (ADR-0098) | Both were off by up to about 20 % near 1e-16. No committed fit is in that range. One declared accuracy mark failed elsewhere, at `ω` = -0.89 |
 | 52 | The protocol for the first fit of E0, E1 and E2 to real rows, and a runner that refuses to start without the owner's committed yes (ADR-0097) | SYNTHETIC catalogues only; **no real fit has been made**. The declared starts passed their marks, but on clustered catalogues with rounded places two starts of E2 agreed up to 39 nats too low, so E2 runs five. The score has no upper limit as the kernel's `d` goes to 0, in all three models, so `d` needs a floor as well as E2's `σ`. One of the marks on the floors, B3, failed |
-| 54 | **The T5 gates cannot be passed as written**, shown by simulation; and the comparators C1, C2 and C3 with their fits (ADR-0101) | SYNTHETIC and published numbers only. Two gates stop the chain whatever the gain is; the rest needs 0.042 nats an event at the middle standard error, where the published exponents allow 0.014 to 0.022 |
+| 54 | **The T5 gates cannot be passed as written**, shown by simulation; and the comparators C1, C2 and C3 with their fits (ADR-0101) | SYNTHETIC and published numbers only. Gate S2(a) stops the chain whatever the gain is, on synthetic catalogues; the three reads behind it need 0.042 nats an event at the middle standard error, where the published exponents allow 0.014 to 0.022 |
 
 Every ADR in rows 37 to 54 is proposed, except ADR-0096, which is accepted. Open branches already use numbers above 0098: look at the open pull requests before taking one.
 
@@ -201,10 +201,12 @@ Commit the batches with the result when they hold no restricted rows.
     list were decided on 2026-12-26 and stage 2 has run on them.
 13. **What gate S2(a) should ask for** ([ADR-0078](adr/0078-recorded-event-log-score.md)). Recovering half of
     plain ETAS's loss is out of reach on its synthetic catalogues: at most about 34 % at true
-    parameters. ADR-0078 asks that fitted comparisons wait for this. **Since 2026-12-31 this is one of two gates that stop T5 whatever the gain is**; the other
-    is § 12's condition (2), which allows no tolerance over up to 18 comparisons. [ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md) lists four changes to choose from.
-    **Added 2026-12-31** (branch `claude/forecaster-redesign`, [ADR-0102](adr/0102-t5-on-whole-sequences.md), proposed, SYNTHETIC): the fourth, asking whether adapting pays, cannot support a "beats" claim either: no rule
-    tried passed its marks. [FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 1 is a five-minute page on what is left, a measurement on 1990 to 1998, and what to decide.
+    parameters. ADR-0078 asks that fitted comparisons wait for this. **Simulated 2026-12-31: with this gate T5 cannot be expected to succeed whatever the gain is**, and the gates behind it
+    ask for more than published exponents allow. § 12's condition (2), which allows no tolerance over up to 18 comparisons, may stop a good model too; how often is not known (0.1 to 91 % pass,
+    by assumption). [ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md) lists four changes to choose from.
+    **Added 2026-12-31** (branch `claude/forecaster-redesign`, [ADR-0102](adr/0102-t5-on-whole-sequences.md), proposed, SYNTHETIC): the fourth, asking first whether adapting pays, is still the one to take first,
+    because it is cheap and not because the gain is large: expect 0.009 to 0.018 nats an event. It cannot support a "beats" claim: no rule tried passed its marks.
+    [FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 1 is a five-minute page on what is left, a measurement on 1990 to 1998, and what to decide.
 14. **How an experiment on real data is judged while every interval is suspended** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md)
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The

@@ -14,6 +14,12 @@ import pytest
 from rupture.pipelines import comparator_check as check
 from rupture.pipelines.comparator_fit import fit_global, fit_regional
 from rupture.pipelines.comparator_judge import judge_scales
+from rupture.pipelines.forecaster_stage2_followup import (
+    _moved,
+    passes_condition_two,
+    right_and_wrong,
+)
+from rupture.pipelines.gate_chain import SEQUENCE_DAYS, TEST_DAYS
 from rupture.scoring.recorded_event.comparators import (
     BRANCHING_LIMIT,
     HIGHEST,
@@ -33,7 +39,9 @@ from rupture.scoring.recorded_event.comparators import (
 from rupture.scoring.recorded_event.score import ReadLimitError, RecordedCatalogue
 from rupture.scoring.recorded_event.synthetic import SyntheticCatalogue
 
-EVIDENCE = Path(__file__).resolve().parents[3] / "docs/evidence/forecaster_comparators.json"
+DOCS = Path(__file__).resolve().parents[3] / "docs/evidence"
+EVIDENCE = DOCS / "forecaster_comparators.json"
+FOLLOWUP = DOCS / "forecaster_stage2_followup.json"
 
 
 @pytest.fixture(scope="module")
@@ -166,5 +174,40 @@ def test_the_judge_can_fail() -> None:
 def test_the_committed_evidence_is_labelled_and_whole() -> None:
     found = json.loads(EVIDENCE.read_text())
     assert found["synthetic"] is True
-    assert set(found["marks"]) == {f"B{k}" for k in range(1, 9)}
+    marks = {f"B{k}": True for k in range(1, 9)}
+    assert found["marks"] == marks, "ADR-0101 says that all eight passed"
     assert found["seed"] == check.SEED
+
+
+def test_condition_two_is_worked_out_exactly() -> None:
+    """Against draws in plain steps, for one test and two comparators."""
+    rng = np.random.default_rng(8)
+    n, chance = 20_000, 0.03
+    lead = np.zeros((3, n, 2))
+    for k, days in enumerate((SEQUENCE_DAYS, SEQUENCE_DAYS, TEST_DAYS - 2 * SEQUENCE_DAYS)):
+        for own in ((1, 1), (1, 0), (0, 1)):
+            many = rng.binomial(days, chance / 2, n)
+            won = 2 * rng.binomial(many, 0.6) - many
+            lead[k] += won[:, None] * np.array(own)
+    good = np.all(lead[:2] >= 0, axis=(0, 2)) & np.all(lead.sum(axis=0) >= 0, axis=1)
+    assert abs(passes_condition_two(chance, 0.6, 2) - good.mean()) < 4 * 0.5 / math.sqrt(n)
+
+
+def test_a_comparator_that_looks_ahead_is_caught_in_its_rates_and_integrals() -> None:
+    found = json.loads(FOLLOWUP.read_text())["F2_look_ahead"]
+    # The declared mark, ten catches of each kind, failed for C3's compensators: ADR-0101 says why.
+    assert found["passed"] is False
+    for counts in found["changed"].values():
+        assert counts["right: rates"] == counts["right: compensators"] == 0
+        assert min(counts["wrong: rates"], counts["wrong: compensators"]) > 0
+    cat, _, _ = check.draw(94, 0, check.setting(150.0, 280.0), check.C2, between=(100, 250))
+    base, t = check.base_of(cat.setup.parameters), 200.0
+    n = int(np.searchsorted(cat.days, t))
+    problem = check.problem_of(cat, check.windows(130.0, 280.0))
+    rows, steps = check._rebuilt(cat, cat.days[:n], cat.lon[:n], cat.lat[:n], cat.bin_index[:n])
+    whole = right_and_wrong(base, problem)
+    cut = right_and_wrong(base, dataclasses.replace(problem, catalogue=rows, steps=steps))
+    ended = np.asarray(problem.windows)[:, 1] <= t
+    for name in ("C1", "C2", "C3"):
+        assert _moved(whole[name][0], cut[name][0], n, ended) == (False, False)
+        assert _moved(whole[name][1], cut[name][1], n, ended) != (False, False)

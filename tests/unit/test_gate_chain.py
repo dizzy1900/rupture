@@ -63,5 +63,7 @@ def test_the_evidence_is_labelled_judged_and_from_this_plan(evidence: dict[str, 
     assert evidence["label"].startswith("SYNTHETIC")
     assert (REPO / evidence["plan"]).is_file()
     assert evidence["seed"] == chain.SEED
-    assert set(evidence["marks"]) == {"M1", "M2", "M3", "M4", "M5"}
+    assert {k: m["passed"] for k, m in evidence["marks"].items()} == dict.fromkeys(
+        ("M1", "M2", "M3", "M4", "M5"), True
+    ), "ADR-0101 says that all five passed"
     assert all(r["worlds"] == chain.WORLDS for r in evidence["part_2"].values())
