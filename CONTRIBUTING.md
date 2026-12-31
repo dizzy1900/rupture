@@ -208,6 +208,10 @@ The division of labour the review recommends and this project adopts: **seismolo
 geodesists own the nulls; ML researchers own the models; neither grades their own homework.** A
 model whose null was written by the same person who wrote the model has not been tested.
 
+*Added 2026-12-31:* if you have an hour or two and no wish to learn this repository, six questions for a
+statistician, seismologist or geodesist stand alone in
+[docs/expert-questions](docs/expert-questions/README.md).
+
 **A weekend.**
 
 1. Read `docs/EVALUATION_PROTOCOL.md` end to end. It fixes regions, thresholds, grid, horizons,

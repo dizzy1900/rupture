@@ -246,6 +246,8 @@ Commit the batches with the result when they hold no restricted rows.
     ADR-0097 § The runner says what goes in it. No agent writes it. **The review of 2026-12-31 advises waiting** (item 19). **Take the plan's hash last**: it covers every file of the package, so any merge changes it.
 19. **Whether to accept [ADR-0104](adr/0104-programme-order-by-power.md)**, the order and stop list of [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md). Its § 8 has five questions. The most useful small thing is
     to fetch, in a browser, the supplement of Lippiello et al. (2025, doi 10.1029/2025GL115466): the publisher's site refused us. It lists 68 earthquakes with their outcomes, some in reserved periods.
+20. **Whether to look for outside experts, and whom.** *Added 2026-12-31:* [expert-questions](expert-questions/README.md) holds six short briefs that need no knowledge of this repository, the questions that turned
+    out to need no expert, and [a page for you](expert-questions/for-the-owner.md) with whom to look for, in what order, and a message to adapt. Nobody has been contacted. If you send one, send brief 1.
 
 ## Loose ends
 

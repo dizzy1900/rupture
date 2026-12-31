@@ -189,6 +189,8 @@ No agent has judged this changed order against the others.
 - **The largest effect with no track** is the waveform index. No replication, rebuttal or comment on it was found.
 
 **Searched for and not found:** a published measure of skill lost to latency; a neural model against ETAS-I; a peer-reviewed new test of the two-hour GNSS signal since the authors' reply; a test of time-varying background over many swarms; EEPAS against ETAS; any prospective test of a foreshock discriminator.
+*Corrected 2026-12-31:* two such tests of the GNSS signal do exist: Wang et al. (2026, doi 10.1016/j.eqrea.2025.100392; an apparent signal before Türkiye 2023 vanished when days were processed as one) and Zhang et al. (2026, doi 10.1016/j.eqs.2025.11.004; 15 earthquakes in China, no clear acceleration; abstract only)
+[both `single-study`, `negative-result`]. A third paper, on how the signal can arise, is in [brief 4](expert-questions/4-geodesist-second-gnss-solution.md). The verdict on T4 does not change.
 
 **Could not be opened:** the waveform paper's supplement; Gong et al. 2026 (*Science*, transform faults); Rastin & Rhoades's main tables; the 2024 traffic-light paper; several others listed in the record. Most works were read once, by one agent.
 We checked ourselves, in the text: the waveform paper, Koyama & Nishikawa's counts, Okada et al.'s scores and McGuire's 16 pairs.
@@ -223,5 +225,6 @@ About twelve agents were used, not the ten planned.
 3. **ADR-0097's first fit**: leave it unapproved until experiment 1 is done? We advise yes. Nothing that waits for it is a go.
 4. **What would a gain of 0.018 rather than 0.008 change?** If nothing, close T5's measurement and keep 1990 to 1998 unread.
 5. **Look for a statistician and a geodesist?** They are the named missing piece for T3 and T4, and no program replaces them.
+   *Added 2026-12-31:* what to ask them, and a seismologist, is written down in [expert-questions](expert-questions/README.md).
 
 **When to look again:** when experiment 1 or step A ends; when a statistician brings a method; when T4 reaches 15 usable earthquakes; or when somebody publishes an effect tested on unseen sequences above the detectable column.
