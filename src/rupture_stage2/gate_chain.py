@@ -270,7 +270,10 @@ def simulate_world(rng: np.random.Generator, row: Row, table: GainTable) -> Worl
 
     n = int(rng.poisson(EVENTS_PER_YEAR / 365.25 * (1.0 - row.branching) * end))
     times = rng.random(n) * end
-    all_times, all_sizes, parents, offspring = [], [], [], []
+    all_times: list[FloatArray] = []
+    all_sizes: list[FloatArray] = []
+    parents: list[FloatArray] = []
+    offspring: list[FloatArray] = []
     while times.size:
         size = -np.log1p(-rng.random(times.size) * top) / row.beta
         kappa = k0 * np.exp(row.alpha * size)
@@ -310,7 +313,7 @@ def simulate_world(rng: np.random.Generator, row: Row, table: GainTable) -> Worl
     )
 
 
-def sequence_units(when: FloatArray, sizes: FloatArray, edges: FloatArray) -> IntArray:
+def sequence_units(when: FloatArray, sizes: FloatArray, edges: npt.NDArray[Any]) -> IntArray:
     """Windows of one sequence share a unit; so do sequences that touch. Others are alone."""
     windows = edges.size - 1
     big = np.flatnonzero((sizes >= SEQUENCE_ABOVE) & (when >= edges[0]) & (when < edges[-1]))
@@ -457,7 +460,7 @@ def make_worlds(name: str, first: int, stop: int, work: Path, batch: int = 50) -
         ]
         held = {k: np.stack([getattr(w, k) for w in worlds]) for k in World.__dataclass_fields__}
         spent = time.process_time() - began
-        np.savez_compressed(path, code=code_hash(), seconds=spent, **held)
+        np.savez_compressed(path, code=np.array(code_hash()), seconds=np.array(spent), **held)  # type: ignore[arg-type]
         print(f"{path.name}: {spent:.0f} s", flush=True)  # noqa: T201
 
 
@@ -568,12 +571,12 @@ DESIGN_CEILING = (
 
 
 def marks(one: Mapping[str, Any], two: Mapping[str, Any], work: Path) -> dict[str, Any]:
-    m1 = []
+    m1: list[dict[str, Any]] = []
     for se, gain, want in DESIGN_CHAIN:
         got = one["chain"][str(se)]["chance"]["N0"][GAINS.index(gain)]
         ok = got < 0.0015 if want is None else abs(got - want) <= 0.01
         m1.append({"se": se, "gain": gain, "design": want, "got": got, "passed": bool(ok)})
-    m2 = []
+    m2: list[dict[str, Any]] = []
     for ratio, branching, want, beta in DESIGN_CEILING:
         value = ceiling(ratio, branching, beta=beta)[0]
         limit = 0.002 if want < 0.1 else 0.01
