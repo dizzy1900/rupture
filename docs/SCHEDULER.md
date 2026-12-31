@@ -12,7 +12,7 @@ schedule issues rate forecasts and records how they scored.
 |---|---|---|
 | Catalogue refresh | daily, 02:00 | `rupture catalog build --region <r> --from <start> --to <today>` |
 | Issue forecasts | daily, 03:00, per region and horizon (1 d, 7 d, 30 d) | `rupture forecast issue --model etas --region <r> --horizon <h> --issue <today>T00:00:00Z` (calculated, so no seed: ADR-0096) |
-| Score closed windows | daily, 03:30 | `rupture evaluate run --forecast <id>` for every archived forecast whose window closed before the catalogue end and has no result yet |
+| Score closed windows | daily, 03:30 | `rupture evaluate run --forecast <id>` for every archived forecast whose window closed before the catalogue end and has no result yet. **Needs a committed registration and the owner's yes for calculated forecasts (ADR-0096); the command does not check** |
 | Refit | 1 January, 01:00 (before that day's issuance), per region | `rupture forecast fit --model etas --region <r> --cutoff <year>-01-01T00:00:00Z` |
 | Schedule report | after each scoring run | `rupture evaluate schedule --region <r> --model etas --from 2022-01-01T00:00:00Z --to <today> --step 30d` (re-uses archived fits and forecasts; re-scores nothing that has a result). It simulates its own forecasts and does not read the calculated ones issued above |
 
@@ -53,9 +53,9 @@ the failure in the manifest.
 
 Every job is safe to re-run:
 
-- a forecast is keyed by `ForecastGrid.id = <model>-<region>-<issue>-<horizon>`; re-issuing the
-  same id overwrites the zarr store and STAC item with an identical grid (same fit, same history,
-  same seed);
+- a forecast is keyed by `ForecastGrid.id = <model>-<region>-<issue>-<horizon>-smoothed-parents`; re-issuing the
+  same id overwrites the zarr store and STAC item with the same counts (same fit, same history; a
+  simulated grid, whose id lacks the ending, also needs the same seed);
 - a fit is keyed by `(region, cutoff)` under `baselines/etas/<region>/`; the refit job skips when
   a converged fit with that cutoff exists *and* its `training_catalog_hash` equals the hash of the
   training slice cut from the catalogue in hand (a mismatch is an error, not a silent reuse);
@@ -75,7 +75,8 @@ Cron-style triggers therefore need no locking beyond "one instance per region at
 - `data/catalogs/<region>/` — `events.parquet`, `catalog.meta.json`, `homogenisation_log.jsonl`.
 - `baselines/etas/<region>/` — the current fit (`fit_result.json`, `parameters.json`,
   `diagnostics.json`).
-- The seed convention: `--seed` = the issue date as `yyyymmdd`, so a re-run reproduces the grid.
+- No seed: `forecast issue` calculates, so the same inputs give the same grid (ADR-0096). Only `--counts simulated` takes
+  one; the convention for it was the issue date as `yyyymmdd`.
 
 ## Refit calendar
 
@@ -113,6 +114,9 @@ proof.
 - **Issuance fails** (for example the history contains an event at or after the issue time
   because of a clock or timezone error): `LeakageError`, non-zero exit, no grid written. Nothing
   downstream runs for that region that day.
+- **The forecast is refused** because the fit has no finite or trustworthy mean, for example more than one direct
+  offspring per event inside the horizon (ADR-0077, ADR-0096): non-zero exit with the reason, no grid that day. Nothing
+  falls back to a simulation.
 - **Scoring fails** for one forecast: that forecast is left without a result and is retried on
   the next run; other forecasts are unaffected.
 - **Plots cannot be produced** (headless, missing fonts): the result JSON is still written and

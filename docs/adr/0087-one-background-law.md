@@ -165,7 +165,7 @@ problem (1,475 cells) a call took about 4 s against 0.1 s for a repeated uniform
 4. Published scores stay, with a dated note beside each table that says which law it used: `ETAS_BASELINE.md`,
    `CHALLENGER_EVALUATION.md`, `RELEASE_STATUS.md`, and ADR-0018 (whose "second order" would be corrected).
 5. The callers that issue forecasts (`rupture forecast issue`, the schedule and the replay) would have to pass the
-   choice. None does today, and the command line has no option for it.
+   choice. When this was written none did. `rupture forecast issue` does since ADR-0096; the schedule still does not.
 6. The choice carried into what is built from a grid, or an old result could be reused for a new forecast. These name their
    output, or look grids up, without it: `models/alarms/from_forecast.py`, `rescaled_to_total` in
    `services/aftershock/forecaster.py`, `models/ensemble/loglinear.py`, the header of `pipelines/schedule.py`, and the ETAS

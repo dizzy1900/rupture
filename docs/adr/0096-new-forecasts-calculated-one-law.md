@@ -25,11 +25,14 @@ placed background events by a map of past ones but the parents of their aftersho
 4. **`rupture evaluate schedule` still simulates.** It re-scores past windows, and it is how the published schedules
    are reproduced. A score of calculated forecasts on real windows needs a committed registration that names the background
    law, and the owner's yes; `rupture evaluate etas-i` and `rupture evaluate replay` enforce the first (ADR-0089).
+   **`rupture evaluate run` does not**: it scores any stored grid it is given, as it always has. For it this is a rule and not a lock.
 5. **An option that would do nothing is refused**: `--seed` or `--n-simulations` with calculated counts, and the ceiling with
    simulated ones.
 
-Two choices the owner was not asked about, which can be changed without reopening the decision:
+The owner decided points 1 and 3: the two methods, and new forecasts only. The rest is how it was carried out, and can be changed
+without reopening the decision:
 
+- **Which commands change.** Points 2, 4 and 5, and leaving the services below as they are.
 - **The ceiling is 1.0**, ADR-0077's recommendation: if an event has more than one direct offspring on average inside the
   horizon, the forecast is refused and nothing is issued. `--max-horizon-branching-ratio` sets another.
 - **A refusal is not replaced by a simulation.** The command says why and exits 1.
@@ -50,6 +53,8 @@ Two choices the owner was not asked about, which can be changed without reopenin
   same ending. An ensemble still does not, and must not be fed one until it does.
 - New and published forecasts are not comparable as they stand: a difference mixes the model with the way it was issued.
 - `n_simulations` is null in a new forecast, and there is no seed: the same inputs give the same counts.
+- The annual-loss figures of [RISK](../RISK.md) § 6b were priced on a simulated grid. Reproducing them needs `--counts simulated`; they were
+  not priced again.
 - Commands that pass `--seed` or `--n-simulations` to `forecast issue` now fail until they drop them or add
   `--counts simulated`.
 
@@ -65,7 +70,9 @@ On 2026-12-31 (UTC) the persisted Nepal and Türkiye fits (cutoff 2022-01-01) is
 | 365 days | 8.7354 / 8.4387 | 20.3366 / 15.0981 |
 
 The simulated column is one run of 100 continuations with seed 1, the command's old default. Its gap to the calculated one is
-mostly simulation noise, plus the small share that the new law moves across the region's edge. The two were not separated here.
+almost all simulation noise: calculated totals under the old mixed law are within 1.1 % of the new ones, while four seeds gave
+0.48 to 1.06 for Nepal at 30 days and 15.1 to 64.2 for Türkiye at 365. Inside the regions the new law puts 1.7 % to 10.0 % of the
+expected events in a different place.
 Each command took 21 to 23 s calculated and 14 to 17 s simulated, most of it start-up and loading. California was not run.
 
 ## Alternatives considered
