@@ -37,6 +37,11 @@ committed test fixture was made with it and nothing was scored**, so whether it 
 **2026-12-31: new forecasts are calculated, with that one law** (ADR-0096, the owner's decision). It covers `rupture forecast
 issue` only. Published forecasts and scores are unchanged, `rupture evaluate schedule` and the aftershock service still simulate, and
 nothing new was scored.
+**2026-12-31: such a forecast now carries its diagnostics** (ADR-0077, amended), stored with the grid and printed in short. No rate changed. The
+median, quantiles, chance of no event and the mean under a cap are not built. ADR-0077's statement that the count has no variance was
+corrected: inside a region that holds, of the ten published refits, for Türkiye 2022 and 2023 only.
+**2026-12-31: both ETAS programs can use tapered magnitudes, as an option** (ADR-0100, proposed). Nothing uses it: ADR-0080, which proposes the law, is
+not accepted. Checked on SYNTHETIC catalogues only; nothing was fitted or scored. ETAS-I is refused with it.
 **Also landed by 2026-12-31, all proposed and none run on real data for a result:** derivatives and E2's map for the recorded-event score (ADR-0091,
 ADR-0092); comparison runners on calculated counts (ADR-0089, ADR-0094); a second repaired baseline (ADR-0090); a declared maximum magnitude for
 ETAS and ETAS-I (ADR-0093); and refused metrics (ADR-0095). So the calculated counts now have more callers than the paragraph above
@@ -802,6 +807,7 @@ rescored or changed.**
 |---|---|---|
 | `rupture.pipelines.regional_mc_audit` and `rupture.reporting.regional_mc_audit` | validated | measured the Nepal, Türkiye and California catalogues; `reports/regional-mc-audit.md` is rendered from the committed JSON, and a test holds the two equal. The catalogues are not in git, so CI tests the estimators on synthetic magnitudes and does not repeat the measurement |
 | `rupture.domain.magnitude_tail` (ADR-0080, **proposed**) | working | declares a tapered magnitude law for each region from published, dated corners. Offline tests only. **No forecast, fit or service uses it**, and its effect on any score is untested |
+| `rupture.pipelines.plate_boundary_lengths` and `rupture.adapters.sources.plate_boundaries` (2026-12-31) | working | read the author's PB2002 step file and repeated every regional length, weight and polygon shift in ADR-0080 within tolerances committed first. **One declared check failed:** four of eight whole-Earth class lengths missed the 2004 paper's table by more than 0.1 %; a correction made afterwards explains two, and no region holds the others. Two labels in the registry are slightly wrong and change no weight. **The file has no licence and is not in git**, so CI checks the committed numbers and does not recompute them. The loader's own download failed (the server reset the connection); the file was fetched with `curl` and passed the loader's check. ADR-0080 is still **proposed** |
 
 What the audit found in published work, all still open:
 
@@ -1019,6 +1025,10 @@ a likelihood, and nothing in the forecasting pipeline calls it.
 - **A numerical flaw near `ω` = 0 is repaired since 2026-12-31** (ADR-0098, proposed). For a tiny positive `ω` the Omori integral divided a rounding error by `ω`. It is now right to about
   1e-12 across the box of a fit, and nothing at `ω` ≤ -1e-100, 0 or ≥ 1e-4 moved a bit. No published fit, score or forecast had such an `ω`; one published accuracy check did, and gets better.
   One declared mark failed, in code left as it was: the relative accuracy of a tiny early share of aftershocks for `ω` near -0.9. The pinned `etas` package keeps the flaw.
+- **The first fit to real rows has a protocol and a runner since 2026-12-31, and has not been made** (ADR-0097, proposed). On 24 SYNTHETIC catalogues that the choice of
+  starts did not see, the declared starts of E0, E1 and E2 missed the best known score on none. **With places rounded to 0.01°, on more clustered catalogues, two starts of E2 agreed up to 39 nats too low**, so E2 runs all five.
+  The 24 have 600 to 1,000 targets and E2's own form; the real rows hold 23,170 and follow no such form. The score has no upper limit as the kernel's `d` goes to 0 where epicentres coincide, so `d` gets a floor of 0.1 km² and
+  E2's `σ` one of 2 km. Three of the four marks on the floors passed. **B3 failed**: without floors `σ` collapsed on 8 of 8 catalogues, but `d` on only 4.
 - Gate S1(e) is met in two halves from two runs: the held-out ratio on 4,000 catalogues (0.9978 ± 0.0017
   [0.9944, 1.0013], tolerance 0.005), not on the 200 the gate names; time-rescaling on the original 200.
 - The source weight for `α > β` stays unresolved by simulation where completeness is more than one unit

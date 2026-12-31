@@ -67,11 +67,19 @@ right, and it says nothing direct about a mean.
 Stated once, with what was checked and how. The capped case (a maximum magnitude, ADR-0080) and
 the uncapped case are kept apart throughout, because they fail differently.
 
+> **Note, 2026-12-31.** Wherever this document speaks of a cap or a maximum magnitude from ADR-0080: that ADR proposes a **taper** and
+> rejects a maximum as the primary law. Every moment is finite under either, so the argument holds for both, but the numbers here were
+> made with a hard maximum. The 8.46 of stage 2 is a stand-in, below the 1950 Assam earthquake (8.62). Accepting ADR-0080
+> therefore does not by itself give stage 3 a law its simulator can draw. *Later the same day:* the simulator can draw the taper if asked
+> ([ADR-0100](adr/0100-tapered-magnitudes-in-the-programs.md), proposed); what else stage 3 waits for is listed there.
+
 - **Counts are not Poisson.** For the published Türkiye and Nepal fits the productivity exponent
   over the magnitude exponent gives a direct-offspring tail index `β/α` of 1.27 and 1.80
   (`docs/ETAS_BASELINE.md` parameter table: `α = a - ρ·γ`). Saichev, Helmstetter & Sornette
   derive that for a tail index below 2 the fertility has infinite variance and the total
-  progeny a heavier tail still [S1]. *Uncapped*, a window count has no variance. *Capped*, the
+  progeny a heavier tail still [S1]. *Uncapped*, a window count has no variance (on the whole plane; inside
+  a region this holds, of the ten published refits, for Türkiye 2022 and 2023 only, corrected 2026-12-31,
+  [ADR-0077](adr/0077-etas-expected-counts.md)). *Capped*, the
   variance is finite and every moment exists, and what remains is slow convergence: a count far
   more dispersed than a Poisson count with the same mean.
 - **The per-window Poisson N-test is wrong in both directions at once.** SYNTHETIC, Appendix A:
@@ -142,14 +150,16 @@ the ranking score. What it does not have, yet, is an interval shown to hold its 
 - **Target catalogue** `C_w`: the events of the window that pass the protocol's target filter
   (§ 8 of the protocol). `n_w = |C_w|`.
 - **Rate grid** of model `m`: `λ_m,w(c, b)`, the expected count in cell `c` and magnitude bin
-  `b`; `Λ_m,w` is its sum. Grids used below are exact expected rates (ADR-0077) or carry a
+  `b`; `Λ_m,w` is its sum. Grids used below are exact expected rates (ADR-0077; calculated, but
+  off by up to about 0.3 % in a single cell, note of 2026-12-31) or carry a
   declared positive floor; a grid averaged from a finite number of continuations has spurious
   zero cells and is not admissible.
 - **Law** of model `m` for window `w`: a probability distribution over catalogues of the window
   given `H_w`. A simulator defines one. A rate grid alone does not (§ 10).
 - **Reference set** `R_m,w`: `J` catalogues drawn independently from the law of `m` for window
   `w`, each a full continuation of `H_w` — every generation, the background included, magnitudes
-  capped by ADR-0080 — passed through the same target filter as `C_w`.
+  capped by ADR-0080 (which proposes a taper, not a cap: note in § 1) — passed through the same
+  target filter as `C_w`.
 - **Mean score** `S_m,w(C) = Σ_{e ∈ C} log λ_m,w(c_e, b_e) - Λ_m,w`, the Poisson log score of
   the cell means with the model-independent `log n!` terms dropped.
 - **Score difference** `D_w(C) = S_A,w(C) - S_B,w(C)`. It is defined for every window. For an
@@ -1081,7 +1091,7 @@ Costs to settle in stage 3, not assumed here: reference sets are small (of the o
 event per catalogue in a quiet window), but their run time is unknown and is dominated by the
 windows after a mainshock, which are also the windows the extension rule is most likely to
 reach. The published Türkiye fit has a branching ratio above one, so the run time there depends
-entirely on the ADR-0080 cap. Bed T's two runs are each about 1.1 × 10⁸ window simulations (2 000
+entirely on the ADR-0080 cap (a taper: note in § 1). Bed T's two runs are each about 1.1 × 10⁸ window simulations (2 000
 schedules × 55 windows × 999, and 200 × 55 × 10 000); the pilot measures the time before either
 is launched. Nothing in this plan needs a download.
 

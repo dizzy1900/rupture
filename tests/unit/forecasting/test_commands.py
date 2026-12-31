@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import json
+import math
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import numpy as np
 import pytest
 from typer.testing import CliRunner, Result
 
+from rupture.adapters.forecasting.etas_expected import FROZEN_EAST_WEST_SCALE
 from rupture.adapters.forecasting.etas_mizrahi import CalculatedCounts, MizrahiETAS, load_fit
 from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.cli import app
+from rupture.commands.forecast import _describe
 from rupture.domain import Catalog, Region
 from rupture.pipelines import io
 
@@ -219,6 +223,28 @@ def test_a_new_forecast_is_calculated_with_one_background_law(
     published_way = model.forecast(history, issue_time, timedelta(days=30), n_simulations=5, seed=3)
     assert simulated.expected_counts == published_way.expected_counts
     assert simulated.n_simulations == 5
+
+    # ADR-0077 decisions 5 and 6: the calculation is stored with the grid, and the total is not
+    # printed alone; a simulated grid has no such record
+    assert store.load_calculation(usual) is None
+    assert "tail index" not in old.output
+    record = store.load_calculation(issued.id)
+    assert record is not None
+    known = record.diagnostics
+    assert known["not_covered_by_rtol"] == FROZEN_EAST_WEST_SCALE
+    assert FROZEN_EAST_WEST_SCALE in new.output
+    assert known["background_parents"] == "smoothed"
+    assert record.cell_error is not None
+    cells = np.sum([v for k, v in record.per_cell().items() if k != "cell_error"], axis=0)
+    law = model.fit_result.parameters  # type: ignore[union-attr]
+    above = float(issued.magnitude_bin_edges[0]) - float(known["magnitude_from"] or 0.0)
+    np.testing.assert_allclose(
+        issued.counts().sum(axis=1), cells * math.exp(-law["beta"] * above), rtol=1e-12
+    )
+    for name in ("branching_ratio", "horizon_branching_ratio", "lattice_total_background"):
+        assert f"{known[name]:.4g}" in new.output, name
+    for line in _describe(record):  # its wording is tested in test_background_law.py
+        assert line in new.output
 
     runs = (data / "forecasts" / region.id / "runs.jsonl").read_text(encoding="utf-8")
     first, second = (json.loads(line)["inputs"] for line in runs.splitlines())

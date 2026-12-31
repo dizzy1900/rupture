@@ -1,0 +1,404 @@
+{
+ "chosen": {
+  "E0": "gp",
+  "E1": "gm",
+  "E2": "ag"
+ },
+ "label": "SYNTHETIC",
+ "passed_A1": {
+  "E0": true,
+  "E1": true,
+  "E2": true
+ },
+ "selection": {
+  "E0": {
+   "chosen": "gp",
+   "recipes": {
+    "gm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 104.20833333333333,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    },
+    "gp": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 104.08333333333333,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    },
+    "gpm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 156.875,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    },
+    "pm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 105.45833333333333,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    }
+   },
+   "reported_only": {
+    "g": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 51.416666666666664,
+     "missed_catalogues": [],
+     "misses": 0
+    }
+   },
+   "starts": {
+    "g": {
+     "ended_on_the_box": {
+      "ln_d": 1,
+      "ln_tau": 12
+     },
+     "failures": {},
+     "median_passes": 50.5,
+     "most_passes": 136
+    },
+    "m": {
+     "ended_on_the_box": {
+      "ln_d": 1,
+      "ln_tau": 14
+     },
+     "failures": {},
+     "median_passes": 53.0,
+     "most_passes": 131
+    },
+    "o": {
+     "ended_on_the_box": {
+      "ln_d": 1,
+      "ln_tau": 13
+     },
+     "failures": {},
+     "median_passes": 48.5,
+     "most_passes": 131
+    },
+    "p": {
+     "ended_on_the_box": {
+      "ln_d": 1,
+      "ln_tau": 12
+     },
+     "failures": {},
+     "median_passes": 53.0,
+     "most_passes": 140
+    }
+   }
+  },
+  "E1": {
+   "chosen": "gm",
+   "recipes": {
+    "gm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 97.16666666666667,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    },
+    "gp": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 97.54166666666667,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    },
+    "gpm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 146.66666666666666,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    },
+    "pm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 98.625,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    }
+   },
+   "reported_only": {
+    "g": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 48.041666666666664,
+     "missed_catalogues": [],
+     "misses": 0
+    }
+   },
+   "starts": {
+    "g": {
+     "ended_on_the_box": {
+      "ln_d": 1,
+      "ln_tau": 9
+     },
+     "failures": {},
+     "median_passes": 50.0,
+     "most_passes": 86
+    },
+    "m": {
+     "ended_on_the_box": {
+      "ln_d": 1,
+      "ln_tau": 9
+     },
+     "failures": {},
+     "median_passes": 51.5,
+     "most_passes": 70
+    },
+    "o": {
+     "ended_on_the_box": {
+      "ln_d": 1,
+      "ln_tau": 12
+     },
+     "failures": {},
+     "median_passes": 46.0,
+     "most_passes": 77
+    },
+    "p": {
+     "ended_on_the_box": {
+      "ln_d": 1,
+      "ln_tau": 13
+     },
+     "failures": {},
+     "median_passes": 50.5,
+     "most_passes": 76
+    }
+   }
+  },
+  "E2": {
+   "chosen": "ag",
+   "recipes": {
+    "abgpm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 294.0,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    },
+    "ag": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 107.54166666666667,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 18
+    },
+    "bg": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 117.875,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 22
+    },
+    "bgp": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 185.29166666666666,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 23
+    },
+    "bgpm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 247.75,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    },
+    "bm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 119.04166666666667,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 23
+    },
+    "bp": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 124.0,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 21
+    },
+    "bpm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 186.45833333333334,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 24
+    },
+    "gm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 123.75,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 23
+    },
+    "gp": {
+     "largest_miss_nats": 2.884665279478213,
+     "mean_passes": 128.70833333333334,
+     "missed_catalogues": [
+      1
+     ],
+     "misses": 1,
+     "misses_where_they_agree": 1,
+     "passed": false,
+     "two_best_agree": 23
+    },
+    "gpm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 191.16666666666666,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 23
+    },
+    "pm": {
+     "largest_miss_nats": 0.0,
+     "mean_passes": 129.875,
+     "missed_catalogues": [],
+     "misses": 0,
+     "misses_where_they_agree": 0,
+     "passed": true,
+     "two_best_agree": 22
+    }
+   },
+   "reported_only": {
+    "a": {
+     "largest_miss_nats": 4.20417592575177,
+     "mean_passes": 46.25,
+     "missed_catalogues": [
+      2,
+      4,
+      10,
+      11,
+      14
+     ],
+     "misses": 5
+    },
+    "ab": {
+     "largest_miss_nats": 0.37815268507438304,
+     "mean_passes": 102.83333333333333,
+     "missed_catalogues": [
+      10
+     ],
+     "misses": 1,
+     "misses_where_they_agree": 1,
+     "two_best_agree": 20
+    },
+    "b": {
+     "largest_miss_nats": 0.37815268507438304,
+     "mean_passes": 56.583333333333336,
+     "missed_catalogues": [
+      10
+     ],
+     "misses": 1
+    },
+    "g": {
+     "largest_miss_nats": 2.8846652888842073,
+     "mean_passes": 61.291666666666664,
+     "missed_catalogues": [
+      1
+     ],
+     "misses": 1
+    }
+   },
+   "starts": {
+    "a": {
+     "ended_on_the_box": {
+      "ln_sigma": 1,
+      "ln_tau": 1,
+      "w_b": 1
+     },
+     "failures": {},
+     "median_passes": 44.5,
+     "most_passes": 82
+    },
+    "b": {
+     "ended_on_the_box": {
+      "ln_tau": 7,
+      "w_b": 2
+     },
+     "failures": {},
+     "median_passes": 49.5,
+     "most_passes": 119
+    },
+    "g": {
+     "ended_on_the_box": {
+      "ln_tau": 5,
+      "w_b": 1
+     },
+     "failures": {},
+     "median_passes": 52.5,
+     "most_passes": 116
+    },
+    "m": {
+     "ended_on_the_box": {
+      "ln_sigma": 1,
+      "ln_tau": 6,
+      "w_b": 1
+     },
+     "failures": {},
+     "median_passes": 59.0,
+     "most_passes": 103
+    },
+    "o": {
+     "ended_on_the_box": {
+      "ln_sigma": 1,
+      "ln_tau": 4,
+      "w_b": 1
+     },
+     "failures": {},
+     "median_passes": 52.0,
+     "most_passes": 112
+    },
+    "p": {
+     "ended_on_the_box": {
+      "ln_sigma": 1,
+      "ln_tau": 6,
+      "w_b": 1
+     },
+     "failures": {},
+     "median_passes": 58.5,
+     "most_passes": 113
+    }
+   }
+  }
+ }
+}

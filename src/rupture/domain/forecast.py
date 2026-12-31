@@ -137,3 +137,42 @@ class ForecastGrid(RuptureModel):
     @staticmethod
     def make_id(model_id: str, region_id: str, issue_time: UTCDatetime, horizon: timedelta) -> str:
         return f"{model_id}-{region_id}-{issue_time:%Y%m%dT%H%M%SZ}-{format_horizon(horizon)}"
+
+
+class ForecastCalculation(RuptureModel):
+    """What the calculation behind a calculated :class:`ForecastGrid` knows about it (ADR-0077).
+
+    ``diagnostics`` are the scalars: the law's branching figures, the whole-plane totals, the split
+    of the lattice total, the numerical checks and the approximation they do not see. The rest is
+    per cell, in the order of ``ForecastGrid.cell_origins``, and counts events of **every**
+    magnitude the model has (``diagnostics["magnitude_from"]`` and above), not only those in the
+    grid's bins. ``cell_error`` is the change under a finer calculation, not the total error.
+
+    It is stored with the grid and is not a contract in ``contracts/``: ``ForecastGrid`` did not
+    change, and no consumer outside this repository is promised these fields.
+    """
+
+    diagnostics: dict[str, int | float | str | None]
+    background: tuple[float, ...]
+    first_generation: tuple[float, ...]
+    later_generations: tuple[float, ...]
+    background_descendants: tuple[float, ...]
+    cell_error: tuple[float, ...] | None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> ForecastCalculation:
+        cells = self.per_cell()
+        if len({len(values) for values in cells.values()}) != 1:
+            msg = "every per-cell field must have one value per cell"
+            raise ValueError(msg)
+        numbers = [v for v in self.diagnostics.values() if isinstance(v, int | float)]
+        if not all(math.isfinite(v) for values in (numbers, *cells.values()) for v in values):
+            msg = "a calculation is stored with finite numbers; an unknown is null"
+            raise ValueError(msg)
+        return self
+
+    def per_cell(self) -> dict[str, tuple[float, ...]]:
+        """The per-cell fields that are present, by name."""
+        names = ("background", "first_generation", "later_generations", "background_descendants")
+        out = {name: getattr(self, name) for name in names}
+        return out if self.cell_error is None else {**out, "cell_error": self.cell_error}

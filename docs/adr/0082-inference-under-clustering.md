@@ -32,6 +32,13 @@ windows, one of which holds most of the target events, are enough for any interv
 level. That is not known. SYNTHETIC: in a capped toy a 95 % t-interval missed a true mean of
 zero 9.7 % of the time on quiet windows and 5.1 % on active ones; uncapped, 31 % and 38 %.
 
+> **Note, 2026-12-31.** Two corrections, neither of which changes a decision. (1) *"Without a maximum magnitude a window count has no
+> variance"* holds on the whole plane. Inside a region it holds for the Türkiye fits of 2022 and 2023, and not for Nepal's or the later
+> Türkiye ones ([ADR-0077](0077-etas-expected-counts.md), amendment of 2026-12-31). Their variance is finite but rests on magnitudes far beyond any
+> recorded, so the caution about t-intervals stands. (2) **ADR-0080 supplies no maximum magnitude**, here or in the list above: it
+> proposes a taper, under which every moment is finite too, and rejects a maximum as the primary law. ADR-0077's rates are calculated, and not exact in
+> a single cell.
+
 Three things are known. A Poisson count test rejects a correct clustered model and passes wrong
 ones. No test of a mean holds its level over all distributions with a finite mean, so any
 interval, and any rule that prefers one forecast to another on expected score, is valid only on
