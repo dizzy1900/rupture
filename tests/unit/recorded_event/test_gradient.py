@@ -256,14 +256,12 @@ def test_the_transforms_undo_each_other() -> None:
         gradient.from_unconstrained(np.zeros(9))
 
 
-def test_omega_next_to_zero_is_zero() -> None:
-    """The normaliser's recurrence loses its digits there; the mixture's slopes notice."""
-    p, _ = gradient.from_unconstrained(check.edge_point("omega", 0.0))
-    assert p.omega == 0.0
+@pytest.mark.parametrize("omega", [-1e-12, 0.0, 2e-16, 1e-12, 1e-9])
+def test_a_fit_keeps_an_omega_next_to_zero(omega: float) -> None:
+    """Until ADR-0098 it was taken as 0, because the mixture's slopes were refused there."""
+    p, _ = gradient.from_unconstrained(check.edge_point("omega", omega))
+    assert p.omega == pytest.approx(omega, abs=1e-15)
     gradient.omori_slopes(p, fast.omori_modes(p))
-    near = p.replaced(omega=2e-16)
-    with pytest.raises(fast.ModeError, match="derivatives are off"):
-        gradient.omori_slopes(near, fast.omori_modes(near))
 
 
 def test_what_is_not_covered_is_refused(small: SyntheticCatalogue) -> None:

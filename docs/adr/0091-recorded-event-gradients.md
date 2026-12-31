@@ -29,6 +29,7 @@ A fit of nine parameters by finite differences needs ten passes for each derivat
    state holds each mode's first moment. The kernel mass's are the same boundary integral of another radial function.
 3. **The mixture's derivatives check themselves**, as the mixture does: compared with the density's own at 256 delays, and refused beyond 1e-7.
 4. A fit takes `ω` within 1e-9 of zero as exactly 0 (see Limits). This was added after the declaration, when check 3 refused the declared edge `ω` = 0.
+   *Withdrawn 2026-12-31 by [ADR-0098](0098-omori-integral-at-small-omega.md), which repairs the cause.*
 5. `fit`, in the check command, refuses a catalogue not labelled SYNTHETIC. Fitting real rows is another decision.
 
 ### What is covered
@@ -169,7 +170,8 @@ The load rose during the E0 pair, which may be why its ratio is higher. In the E
 - How many passes a fit of real rows needs is unmeasured. The SYNTHETIC starts lay within the declared displacement of the truth.
 - **An older flaw in the engine, not repaired here.** For a positive `ω` below about 1e-9, `kernels.omori_normaliser` divides a rounding error by `ω`: it is off by
   2e-8 at 1e-9 and by up to about 20 % near 1e-16. At `ω` = 0 and below it is right. Both scores call it. Repairing it would change their bits there, which this work was
-  not to do; no fit or evidence here is near it.
+  not to do; no fit or evidence here is near it. *Repaired 2026-12-31 by [ADR-0098](0098-omori-integral-at-small-omega.md), which also found it larger than
+  said here where `c / τ` is not small.*
 
 ## Alternatives considered
 
