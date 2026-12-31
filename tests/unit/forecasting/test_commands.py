@@ -15,6 +15,7 @@ from rupture.adapters.forecasting.etas_expected import FROZEN_EAST_WEST_SCALE
 from rupture.adapters.forecasting.etas_mizrahi import CalculatedCounts, MizrahiETAS, load_fit
 from rupture.adapters.storage.zarr_store import ZarrGridStore
 from rupture.cli import app
+from rupture.commands.forecast import _describe
 from rupture.domain import Catalog, Region
 from rupture.pipelines import io
 
@@ -242,8 +243,8 @@ def test_a_new_forecast_is_calculated_with_one_background_law(
     )
     for name in ("branching_ratio", "horizon_branching_ratio", "lattice_total_background"):
         assert f"{known[name]:.4g}" in new.output, name
-    for words in ("largest magnitude allowed: none", "are not calculated", "direct aftershocks"):
-        assert words in new.output
+    for line in _describe(record):  # its wording is tested in test_background_law.py
+        assert line in new.output
 
     runs = (data / "forecasts" / region.id / "runs.jsonl").read_text(encoding="utf-8")
     first, second = (json.loads(line)["inputs"] for line in runs.splitlines())
