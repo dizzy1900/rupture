@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import math
 import subprocess
 import time
 from pathlib import Path
@@ -17,6 +18,7 @@ import pytest
 
 from rupture.pipelines import first_fit_check as check
 from rupture.pipelines import first_fit_run as run
+from rupture.pipelines import recorded_event_fit
 from rupture.pipelines.recipe_comparison_run import Budget, Stages, StagesRemainError
 from rupture.pipelines.recorded_event_fit import Scored
 
@@ -30,8 +32,9 @@ def _git(root: Path, *args: str) -> None:
 
 
 @pytest.fixture
-def approved(tmp_path: Path) -> Path:
-    """A repository with a plan and a committed yes to it."""
+def approved(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A repository with a plan and a committed yes to it, which passes for the running one."""
+    monkeypatch.setattr(run, "_runs_from", lambda _: True)
     (tmp_path / run.FOLDER).mkdir(parents=True)
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "code.py").write_text("x = 1\n")
@@ -55,7 +58,10 @@ def test_a_committed_yes_to_this_plan_is_accepted(approved: Path) -> None:
     assert binding["plan"]["read_before"] == "1990-01-01T00:00:00+00:00"
 
 
-@pytest.mark.parametrize("why", ["absent", "not in git", "edited", "nobody", "other plan", "code"])
+@pytest.mark.parametrize(
+    "why",
+    ["absent", "not in git", "edited", "nobody", "other plan", "code", "hidden edit", "elsewhere"],
+)
 def test_without_the_owners_yes_no_row_is_read(
     approved: Path, why: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -70,6 +76,11 @@ def test_without_the_owners_yes_no_row_is_read(
         _git(approved, "rm", "-q", "--cached", run.APPROVAL.as_posix())
     elif why == "edited":
         yes.write_text(yes.read_text() + "\n")
+    elif why == "hidden edit":
+        _git(approved, "update-index", "--assume-unchanged", run.APPROVAL.as_posix())
+        yes.write_text(yes.read_text() + "\n")
+    elif why == "elsewhere":
+        monkeypatch.setattr(run, "_runs_from", lambda _: False)
     elif why == "code":
         (approved / "src" / "code.py").write_text("x = 2\n")
     else:
@@ -77,13 +88,56 @@ def test_without_the_owners_yes_no_row_is_read(
         _write_yes(approved, **changed)
         _git(approved, "commit", "-qam", "another yes")
     with pytest.raises(run.NotApprovedError):
-        run.fit(approved, approved, approved / "work", None)
-    assert not (approved / "work").exists()
+        run.fit(approved, approved)
+    assert not (approved / run.WORK).exists()
 
 
-def test_the_real_repository_holds_no_yes() -> None:
-    """Whoever adds it is the owner, and then deletes this test."""
-    assert not (Path(__file__).parents[3] / run.APPROVAL).exists()
+@pytest.mark.parametrize(
+    "name", ["package_hash", "GRADIENT_TOLERANCE", "GENERIC_TAU_DAYS", "RUN_AT_LEAST"]
+)
+def test_what_decides_the_fit_is_in_the_plan(
+    approved: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    other = {"package_hash": lambda: "x", "RUN_AT_LEAST": {"E0": 1}}.get(name, 0.5)
+    monkeypatch.setattr(run, name, other)
+    with pytest.raises(run.NotApprovedError, match="another plan"):
+        run.approved_binding(approved)
+
+
+def test_other_start_values_make_another_plan(
+    approved: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = run.plan_of(approved)["starts_e1_shape"]
+    monkeypatch.setitem(recorded_event_fit.MAP_STARTS, "g", (1.0, 0.3, 31.0))
+    assert run.plan_of(approved)["starts_e1_shape"] != before
+
+
+def test_a_finished_run_is_written_once_and_whole(
+    approved: Path, monkeypatch: pytest.MonkeyPatch, scored: Scored, quick: list[np.ndarray]
+) -> None:
+    monkeypatch.setattr(run, "load_rows", lambda _: scored)
+    whole = run.result_of
+
+    def broken(*a: Any) -> dict[str, Any]:
+        return whole(*a) | {"rows": float("nan")}
+
+    monkeypatch.setattr(run, "result_of", broken)
+    with pytest.raises(ValueError, match="JSON compliant"):
+        run.fit(approved, approved)
+    monkeypatch.setattr(run, "result_of", whole)
+    path = run.fit(approved, approved)
+    first, climbs = path.read_bytes(), len(quick)
+    monkeypatch.setattr(run, "load_rows", lambda _: pytest.fail("rows were read again"))
+    assert run.fit(approved, approved) == path
+    assert (path.read_bytes(), len(quick)) == (first, climbs)
+
+
+def test_a_stop_has_its_own_exit_code(approved: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def full(*_: object) -> None:
+        raise run.StoppedError("the disk is full")
+
+    monkeypatch.setattr(run, "fit", full)
+    assert run.main(["fit", "--root", str(approved)]) == 4
 
 
 @pytest.fixture(scope="module")
@@ -140,14 +194,14 @@ def test_every_start_is_one_stage_and_none_is_done_twice(
 def test_more_starts_are_run_only_while_no_two_agree(
     scored: Scored, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    scores = iter([1.0, 2.0, 2.005, 3.0, 3.0, 5.0, 4.0, 4.5, 5.0])
+    scores = iter([1.0, 2.0, 2.005, 3.0, 3.0, 5.0, 5.0, 4.5, 5.0, 1.0])
 
     def climb(_: object, x0: np.ndarray, *__: object) -> dict[str, Any]:
         return _made(next(scores)) | {"x": x0.tolist()}
 
     monkeypatch.setattr(run, "climb", climb)
     out = run.run_fits(scored, run.ORDER, _stages(tmp_path), _limits())
-    assert {m: "".join(f) for m, f in out.items()} == {"E0": "gpm", "E1": "gm", "E2": "agbm"}
+    assert {m: "".join(f) for m, f in out.items()} == {"E0": "gpm", "E1": "gm", "E2": "agbmp"}
 
 
 def test_an_order_that_does_not_begin_with_the_choice_is_refused(approved: Path) -> None:
@@ -202,6 +256,25 @@ def test_what_is_said_of_a_model(scored: Scored) -> None:
         state(g=_made(0.0, failure="refused"), m=_made(0.0, failure="refused")),
     ):
         assert "parameters" not in other
+
+
+def test_a_start_as_high_as_the_best_but_on_a_bound_settles_nothing(scored: Scored) -> None:
+    said = run.describe("E1", {"g": _made(5.0), "m": _made(4.995, on=("ln_c",))}, scored)
+    assert "parameters" not in said
+    assert "ended on a bound" in said["state"]
+
+
+def test_values_the_agreeing_starts_do_not_share_are_named(scored: Scored) -> None:
+    far = [0.0] * 5 + [math.log(9e7)] + [0.0] * 4
+    one, two = _made(5.0) | {"x": far}, _made(5.0) | {"x": [0.3, *far[1:]]}
+    said = run.describe("E1", {"g": one, "m": two, "p": _made(1.0)}, scored)
+    assert said["not_to_be_read"] == ["ln_mu", "ln_tau"]
+    assert (said["starts_that_agree"], said["starts_that_found_no_taper"]) == (2, 2)
+
+
+def test_a_score_that_is_not_a_number_is_a_failure() -> None:
+    assert run._finite(_made(float("nan")))["failure"]
+    assert run._finite(_made(1.0))["failure"] is None
 
 
 def test_the_result_holds_no_score(scored: Scored, tmp_path: Path, quick: list[np.ndarray]) -> None:

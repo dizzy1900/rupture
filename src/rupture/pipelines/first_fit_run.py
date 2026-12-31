@@ -3,11 +3,12 @@
 ::
 
     python -m rupture.pipelines.first_fit_run plan
-    python -m rupture.pipelines.first_fit_run fit --work-dir DIR --benchmark DIR
+    python -m rupture.pipelines.first_fit_run fit --benchmark DIR
 
 ``plan`` prints what would run and its sha256. ``fit`` refuses to start, before it reads a row,
 unless ``experiments/_first-fit/owner-approval.json`` is committed and names that sha256. Each start
-of each model is one stage. Run ``fit`` again to go on; it exits 3 while stages remain.
+of each model is one stage under ``data/interim``. Run ``fit`` again to go on. It exits 2 if it
+refused, 3 if ``--budget-seconds`` ended it, 4 if the disk, the ceiling or a stage stopped it.
 
 A fit inside training says nothing about forecasting, and the three models are not compared: the
 result holds no score, only how far each start of a model ended below that model's best one. The
@@ -23,7 +24,7 @@ import platform
 import shutil
 import sys
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -37,10 +38,17 @@ from rupture.adapters.catalogs.earthquakenpp import DATASETS, LOCAL_DIR
 from rupture.domain import HELMSTETTER_2006
 from rupture.domain.common import sha256_hex
 from rupture.domain.recorded_events import BinnedMagnitudeLaw, CompletenessCurve
-from rupture.pipelines.calculated_comparison import git
+from rupture.pipelines.calculated_comparison import ComparisonRefusedError, git
 from rupture.pipelines.completeness_curve_fit import quiet_rows
-from rupture.pipelines.first_fit_order import ORDER, next_start, two_best_agree
-from rupture.pipelines.recipe_comparison_run import Budget, Stages, StagesRemainError, package_hash
+from rupture.pipelines.first_fit_order import ORDER, RUN_AT_LEAST, next_start, two_best_agree
+from rupture.pipelines.recipe_comparison_run import (
+    Budget,
+    Stages,
+    StagesRemainError,
+    _is_committed,
+    _runs_from,
+    package_hash,
+)
 from rupture.pipelines.recorded_event_data import (
     FIT_END,
     RecordedRows,
@@ -50,9 +58,13 @@ from rupture.pipelines.recorded_event_data import (
     to_rows,
 )
 from rupture.pipelines.recorded_event_fit import (
+    AFTER_E1,
     ETA,
     FIT_BOX,
     FREE,
+    FUNCTION_TOLERANCE,
+    GENERIC_TAU_DAYS,
+    GRADIENT_TOLERANCE,
     MAX_EVALUATIONS,
     SAME_MAXIMUM,
     SHARE,
@@ -60,6 +72,7 @@ from rupture.pipelines.recorded_event_fit import (
     Scored,
     best_of,
     climb,
+    declared_start,
     mean_productivity,
     names_of,
     score_of,
@@ -67,7 +80,7 @@ from rupture.pipelines.recorded_event_fit import (
 )
 from rupture.pipelines.recorded_event_inputs import scoring_inputs
 from rupture.scoring.recorded_event.background import SmoothedBackground
-from rupture.scoring.recorded_event.gradient import SIGMA, model_at
+from rupture.scoring.recorded_event.gradient import SIGMA, TAU, model_at
 from rupture.scoring.recorded_event.kernels import EtasParameters
 from rupture.scoring.recorded_event.model import (
     IntensityModel,
@@ -81,22 +94,33 @@ FloatArray = npt.NDArray[np.float64]
 
 FOLDER = Path("experiments/_first-fit")
 CHOICE = FOLDER / "chosen-starts.json"
+WORK = Path("data/interim")
 APPROVAL = FOLDER / "owner-approval.json"
 SCHEMA = "first-fit/1.0.0"
 DATASET = "SCEDC_20"
 M_TOP = 8.95
-CEILING_HOURS = 8.0
+CEILING_HOURS = 10.0
 LEAST_FREE_DISK_GB = 4.0
 COMMITTED = ("src", "uv.lock", CHOICE.as_posix(), APPROVAL.as_posix())
 PACKAGES = ("numpy", "scipy")
 MODELS: tuple[Model, ...] = ("E0", "E1", "E2")
 NO_TAPER = "ln_tau"
 """The one bound at which a fit is still used: an endless taper is a model of its own."""
+NO_TAPER_SPANS = 100.0
+"""A ``tau`` over this many times the span of the rows is no taper either: it changes no rate in the
+span by more than 1 %. L-BFGS often stops at such a value, short of the bound."""
+SPREAD_READ = 0.1
+"""A parameter is read only if the starts that agree in score also agree in it, to this much in
+``x``: a tenth of its value where ``x`` is a logarithm."""
 ANY = EtasParameters(
     log10_mu=-6.0, log10_k0=-2.0, a=1.0, log10_c=-2.0, omega=0.0, log10_tau=3.0, log10_d=0.0,
     gamma=1.0, rho=1.0,
 )  # fmt: skip
 """A place holder: a fit replaces every parameter before the first pass."""
+
+
+class StoppedError(RuntimeError):
+    """Something other than the owner or the time budget stopped the run between two starts."""
 
 
 class NotApprovedError(RuntimeError):
@@ -105,7 +129,10 @@ class NotApprovedError(RuntimeError):
 
 # ------------------------------------------------------------------ the plan and the yes
 def plan_of(root: Path) -> dict[str, Any]:
-    """Everything that decides what the run does. Its hash is what the owner approves."""
+    """Everything that decides what the run does. Its hash is what the owner approves.
+
+    It holds the running code and its libraries, so any later change to the package needs a new
+    yes. The numbers behind the starts are there to be read; the code's hash covers the rest."""
     chosen = json.loads((root / CHOICE).read_text(encoding="utf-8"))["chosen"]
     if any(set(ORDER[m][: len(chosen[m])]) != set(chosen[m]) for m in MODELS):
         msg = f"the order of the starts, {dict(ORDER)}, does not begin with the chosen, {chosen}"
@@ -121,11 +148,39 @@ def plan_of(root: Path) -> dict[str, Any]:
         "magnitude_law": f"from_quiet_training on the targets' window, top {M_TOP}",
         "starts_in_order_until_two_agree": {m: list(ORDER[m]) for m in MODELS},
         "box_in_x": [list(b) for b in FIT_BOX],
+        "at_least_this_many_starts": dict(RUN_AT_LEAST),
+        "starts_e1_shape": _start_vectors(),
+        "start_a_adds_eta_wb_sigma_and_b_resets_tau_to": [*AFTER_E1, GENERIC_TAU_DAYS],
+        "free_parameters": {m: names_of(max(FREE[m]) + 1) for m in MODELS},
+        "tolerances_of_score_and_slope": [FUNCTION_TOLERANCE, GRADIENT_TOLERANCE],
+        "no_taper_above_this_many_spans": NO_TAPER_SPANS,
+        "a_parameter_is_read_if_agreeing_starts_differ_by_at_most": SPREAD_READ,
+        "code": running_code(),
         "largest_number_of_passes": MAX_EVALUATIONS,
         "agreement_nats": SAME_MAXIMUM,
         "e2_is_fitted_if_e1_is_off_every_bound_but": [NO_TAPER, "ln_d"],
         "parameters_are_read_if_off_every_bound_but": [NO_TAPER],
         "ceiling_processor_hours": CEILING_HOURS,
+    }
+
+
+def _start_vectors() -> dict[str, list[float]]:
+    """``g``, ``p`` and ``m`` of E2 for one target a day and km2 under a law with b = 1."""
+    law = BinnedMagnitudeLaw.gutenberg_richter(
+        beta=math.log(10.0), delta_m=0.1, m_ref=2.0, m_top=M_TOP
+    )
+    return {
+        n: declared_start(n, "E2", targets=1, days=1.0, area_km2=1.0, law=law).round(9).tolist()
+        for n in "gpm"
+    }
+
+
+def running_code() -> dict[str, str]:
+    return {
+        "rupture": package_hash(),
+        "python": platform.python_version(),
+        "machine": platform.machine(),
+        **{name: version(name) for name in PACKAGES},
     }
 
 
@@ -135,9 +190,13 @@ def plan_hash(plan: Mapping[str, Any]) -> str:
 
 def approved_binding(root: Path) -> dict[str, Any]:
     """What every stage is bound to, or a refusal. Reads no catalogue."""
+    root = root.resolve()
     path = root / APPROVAL
-    if not path.exists() or not git(root, "ls-files", "--", APPROVAL.as_posix()):
-        msg = f"{APPROVAL} is not in git: the owner has not agreed to this run"
+    if not _is_committed(root, path):
+        msg = f"{APPROVAL} is not in git as it stands: the owner has not agreed to this run"
+        raise NotApprovedError(msg)
+    if not _is_committed(root, root / CHOICE) or not _runs_from(root):
+        msg = f"the running package or {CHOICE} is not the one of {root.resolve()}"
         raise NotApprovedError(msg)
     if changed := git(root, "status", "--porcelain", "--", *COMMITTED):
         msg = f"the code, the plan or the approval is not the one in git:\n{changed}"
@@ -151,12 +210,7 @@ def approved_binding(root: Path) -> dict[str, Any]:
         msg = f"{APPROVAL} approves another plan than the one that would run, {plan_hash(plan)}"
         raise NotApprovedError(msg)
     return {
-        "code": {
-            "rupture": package_hash(),
-            "python": platform.python_version(),
-            "machine": platform.machine(),
-            **{name: version(name) for name in PACKAGES},
-        },
+        "code": plan["code"],
         "plan": plan,
         "inputs": {
             "dataset_sha256": plan["dataset_sha256"],
@@ -201,8 +255,17 @@ class Limits:
         free = shutil.disk_usage(folder).free / 1e9
         if free < self.least_free_gb:
             msg = f"{free:.1f} GB of disk is free, less than {self.least_free_gb}: {what} waits"
-            raise RuntimeError(msg)
+            raise StoppedError(msg)
         self.budget.check(what)
+
+
+def _finite(made: dict[str, Any]) -> dict[str, Any]:
+    """The same fit, marked as failed if a number in it is not one."""
+    if made["failure"] is None:
+        numbers = [made["score"], made["largest_slope_per_target"], *made["x"]]
+        if not all(map(math.isfinite, numbers)):
+            made = made | {"failure": "the score, its slope or a parameter is not finite"}
+    return made
 
 
 def usable(fit: Mapping[str, Any]) -> bool:
@@ -221,8 +284,8 @@ def gives_a_map(fit: Mapping[str, Any]) -> bool:
 def run_fits(
     scored: Scored, order: Mapping[str, str], stages: Stages, limits: Limits
 ) -> dict[str, dict[str, Any]]:
-    """The starts of every model in order, each one stage, until two of the best agree. Whatever is
-    on disk is not done again.
+    """The starts of every model in order, each one stage: at least ``RUN_AT_LEAST`` of them, then
+    until two of the best agree. Whatever is on disk is not done again.
 
     E2 is not begun where E1's best gives no map, because its map comes from there."""
     out: dict[str, dict[str, Any]] = {}
@@ -235,7 +298,7 @@ def run_fits(
                 return out
             e1 = np.asarray(best["x"])
         out[model] = {}
-        while (name := next_start(order[model], out[model])) is not None:
+        while (name := next_start(order[model], out[model], RUN_AT_LEAST[model])) is not None:
             stage = f"{model}-{name}.npz"
             held = stages.read(stage)
             if held is None:
@@ -249,7 +312,7 @@ def run_fits(
                         x0 = start_after_e1(e1, reset_tau=name == "b")
                     else:
                         x0 = scored.start(name, model)
-                    made = climb(base[model], x0, scored, FREE[model])
+                    made = _finite(climb(base[model], x0, scored, FREE[model]))
                 stages.write(stage, made)
                 held = made, {}
             out[model][name] = held[0]
@@ -287,29 +350,33 @@ def in_units(x: FloatArray, law: BinnedMagnitudeLaw) -> dict[str, float]:
     return out
 
 
+def _no_taper(x: Sequence[float], scored: Scored) -> bool:
+    span = scored.window[1] - float(scored.catalogue.days.min())
+    return math.exp(x[TAU]) > NO_TAPER_SPANS * span
+
+
 def describe(model: str, fits: Mapping[str, Mapping[str, Any]], scored: Scored) -> dict[str, Any]:
     """One model's fit, without its score."""
     best = best_of(fits)
     top = fits[best]
-    ends = sorted((score_of(f) for f in fits.values()), reverse=True)
-    agree = two_best_agree(fits)
+    height = score_of(top)
+    together = [f for f in fits.values() if height - score_of(f) <= SAME_MAXIMUM]
     state = "maximum supported by two starts"
     if top["failure"] is not None:
         state = "no fit: every start failed"
     elif not usable(top):
         state = "ended on a bound: no parameter value is read"
-    elif not agree:
+    elif not two_best_agree(fits):
         state = "not settled: the two best starts disagree"
-    settled = agree and usable(top)
+    elif not all(map(usable, together)):
+        state = "not settled: a start as high as the best ended on a bound"
     out: dict[str, Any] = {
         "state": state,
         "best_start": best,
         "on_a_bound": top["on_the_box"],
         "starts": {
             n: {
-                "nats_below_the_best_start": ends[0] - score_of(f)
-                if f["failure"] is None
-                else None,
+                "nats_below_the_best_start": height - score_of(f) if f["failure"] is None else None,
                 "passes": f["evaluations"],
                 "processor_seconds": f["processor_seconds"],
                 "failure": f["failure"],
@@ -318,23 +385,37 @@ def describe(model: str, fits: Mapping[str, Mapping[str, Any]], scored: Scored) 
             for n, f in fits.items()
         },
     }
-    if settled:
-        x = np.asarray(top["x"], dtype=np.float64)
-        out["parameters"] = in_units(x, scored.law)
-        out["largest_slope_per_target"] = top["largest_slope_per_target"]
-        out["free"] = list(names_of(max(FREE[model]) + 1))
-    return out
+    if state != "maximum supported by two starts":
+        return out
+    ends = np.array([f["x"] for f in together], dtype=np.float64)
+    spread = np.ptp(ends, axis=0)
+    names = names_of(ends.shape[1])
+    endless = [_no_taper(x, scored) for x in ends.tolist()]
+    unread = [n for n, s in zip(names, spread, strict=True) if s > SPREAD_READ]
+    if any(endless) and NO_TAPER not in unread:
+        unread.append(NO_TAPER)
+    return out | {
+        "parameters": in_units(np.asarray(top["x"], dtype=np.float64), scored.law),
+        "starts_that_found_no_taper": sum(endless),
+        "starts_that_agree": len(together),
+        "spread_in_x_between_them": dict(zip(names, spread.tolist(), strict=True)),
+        "not_to_be_read": unread,
+        "largest_slope_per_target": top["largest_slope_per_target"],
+    }
 
 
 def result_of(
     out: Mapping[str, Mapping[str, Any]], scored: Scored, binding: Mapping[str, Any], hours: float
 ) -> dict[str, Any]:
+    models = {m: describe(m, fits, scored) for m, fits in out.items()}
+    if "E2" in models:
+        models["E2"]["its_map_comes_from_an_e1_that_is"] = models["E1"]["state"]
     return {
         "schema": SCHEMA,
         "binding": binding,
         "targets": scored.targets,
         "rows": len(scored.catalogue),
-        "models": {m: describe(m, fits, scored) for m, fits in out.items()},
+        "models": models,
         "not_fitted": [m for m in MODELS if m not in out],
         "processor_hours": round(hours, 2),
         "what_this_is": (
@@ -345,24 +426,29 @@ def result_of(
     }
 
 
-def fit(root: Path, benchmark: Path, work_dir: Path, budget_seconds: float | None) -> Path:
-    """Run, or go on with, the approved plan and write ``result.json`` in the work directory."""
+def fit(root: Path, benchmark: Path, budget_seconds: float | None = None) -> Path:
+    """Run, or go on with, the approved plan and write ``result.json`` in its work directory.
+
+    That directory follows from the plan, so the ceiling is one for all runs of a plan."""
+    root = root.resolve()
     binding = approved_binding(root)
-    plan = binding["plan"]
-    folder = work_dir / f"first-fit-{plan_hash(plan)[:12]}"
+    folder = root / WORK / f"first-fit-{plan_hash(binding['plan'])[:12]}"
+    path = folder / "result.json"
+    if path.exists():
+        return path
     folder.mkdir(parents=True, exist_ok=True)
     stages = Stages(folder, binding, CEILING_HOURS)
     if stages.read("binding.npz") is None:
         stages.write("binding.npz", {})
     scored = load_rows(benchmark)
     limits = Limits(Budget(budget_seconds, time.monotonic()))
-    result = result_of(
-        run_fits(scored, ORDER, stages, limits), scored, binding, stages.spent() / 3600
-    )
+    fits = run_fits(scored, ORDER, stages, limits)
+    result = result_of(fits, scored, binding, stages.spent() / 3600)
     result["finished_at"] = datetime.now(UTC).isoformat()
-    path = folder / "result.json"
-    with path.open("x", encoding="utf-8") as file:
-        file.write(json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n")
+    text = json.dumps(result, indent=1, sort_keys=True, allow_nan=False) + "\n"
+    temporary = path.with_name(".result.json")
+    temporary.write_text(text, encoding="utf-8")
+    temporary.replace(path)
     return path
 
 
@@ -371,7 +457,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("what", choices=("plan", "fit"))
     parser.add_argument("--root", type=Path, default=Path())
     parser.add_argument("--benchmark", type=Path, default=LOCAL_DIR)
-    parser.add_argument("--work-dir", type=Path, default=Path("data/interim"))
     parser.add_argument("--budget-seconds", type=float)
     options = parser.parse_args(argv)
     if options.what == "plan":
@@ -380,13 +465,16 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(json.dumps(shown, indent=1, sort_keys=True) + "\n")
         return 0
     try:
-        path = fit(options.root, options.benchmark, options.work_dir, options.budget_seconds)
+        path = fit(options.root, options.benchmark, options.budget_seconds)
     except StagesRemainError as left:
         sys.stderr.write(f"not finished: {left}. Run it again\n")
         return 3
     except NotApprovedError as refused:
         sys.stderr.write(f"refused: {refused}\n")
         return 2
+    except (StoppedError, ComparisonRefusedError) as stopped:
+        sys.stderr.write(f"stopped, and what is finished is kept: {stopped}\n")
+        return 4
     sys.stdout.write(f"{path}\n")
     return 0
 

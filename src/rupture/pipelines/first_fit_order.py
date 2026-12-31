@@ -22,6 +22,9 @@ from rupture.pipelines.recorded_event_fit import SAME_MAXIMUM, score_of
 
 ORDER: Mapping[str, str] = {"E0": "gpm", "E1": "gmp", "E2": "agbmp"}
 FIRST = 2
+RUN_AT_LEAST: Mapping[str, int] = {"E0": 2, "E1": 2, "E2": 5}
+"""What the runner uses in place of ``FIRST``. All of E2's starts are run: on the catalogues of the
+floors two of them agreed up to 39 nats below a third. Mark A4 was judged with ``FIRST``."""
 MISSES, WORST_MISS, UNSETTLED = 1, 0.5, 1
 
 
@@ -31,9 +34,11 @@ def two_best_agree(fits: Mapping[str, Mapping[str, Any]]) -> bool:
     return len(ends) > 1 and bool(ends[0] - ends[1] <= SAME_MAXIMUM)
 
 
-def next_start(order: str, done: Mapping[str, Mapping[str, Any]]) -> str | None:
+def next_start(
+    order: str, done: Mapping[str, Mapping[str, Any]], at_least: int = FIRST
+) -> str | None:
     """The start to run now, or None if two agree or none is left."""
-    if len(done) >= FIRST and two_best_agree(done):
+    if len(done) >= at_least and two_best_agree(done):
         return None
     return next((name for name in order if name not in done), None)
 
