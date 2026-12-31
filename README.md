@@ -171,7 +171,7 @@ The evidence, in numbers:
   offline job on every push, `validate-hazard` in the Docker job on `main`, and a CI step fails the
   build if a registered gate has no step.
   `make validate-rupture` completed offline in 1 min 38 s to 2 min 51 s on an arm64 laptop when
-  there were ten gates (not re-timed since; as one CI job the same checks took 15 to 30 minutes on
+  there were ten gates (not re-timed since; as one CI job the same checks took 11 to 30 minutes on
   2026-12-30, so CI now runs the tests in three parts beside the gates), with `validate-hazard` skipped for a printed reason
   (the pinned OpenQuake image is amd64-only). A skip without a printed reason is a bug, not a pass.
 
@@ -247,7 +247,7 @@ opt-in (`make test-integration`, `make validate-hazard`). Rupture is not on PyPI
 | [CONTRIBUTING.md](CONTRIBUTING.md) | how to contribute, by path, with weekend-sized first tasks |
 | [RELEASE_STATUS.md](RELEASE_STATUS.md) | what actually ran, under-claimed on purpose |
 | [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) · [docs/GLOSSARY.md](docs/GLOSSARY.md) · [docs/adr/](docs/adr/) | the protocol, the two-way glossary, and the architecture decision records ([index](docs/adr/README.md), which explains the gaps in the numbering) |
-| [docs/INFERENCE_DESIGN.md](docs/INFERENCE_DESIGN.md) | a proposal, not built (ADR-0082): how to test and compare forecasts when earthquakes come in clusters, and what cannot be concluded until calibration tests have run |
+| [docs/INFERENCE_DESIGN.md](docs/INFERENCE_DESIGN.md) | a proposal, not adopted (ADR-0082): how to test and compare forecasts when earthquakes come in clusters. Two calibration stages have run on synthetic catalogues; no interval method or preference rule passed |
 
 Where those documents overlap, the precedence is fixed and worth knowing before you find a
 disagreement: `RELEASE_STATUS.md` is authoritative on anything this repository has actually run,

@@ -35,8 +35,8 @@ uv sync
 make validate-rupture
 ```
 
-`make help` lists the targets. Allow half an hour for the last command: as one CI job the same checks took 15 to 30 minutes, and more in two
-runs that were cut off. Some checks need
+`make help` lists the targets. Allow half an hour for the last command: as one CI job the same checks took 11 to 30 minutes, and three
+runs were cut off at 30. Some checks need
 earthquake rows this repository may not publish. They skip and name the command that downloads the data.
 The OpenQuake check skips where Docker is absent, and on Apple Silicon.
 
@@ -62,7 +62,7 @@ that the published figures and the registrations used.
 | 22 | A sealed record of forecasts made in advance (ADR-0081) | Built and rehearsed on past data. **NOT operating. Do not switch it on**; see below |
 | 23 | A score for incomplete catalogues (ADR-0078, ADR-0079) | On synthetic catalogues ETAS-I scores below plain ETAS. Gate S2(a) is not met; S1(c) and S1(f) were met later by the fast pass (ADR-0088). No model fitted, nothing real scored |
 | 24 | ETAS expected counts, calculated not simulated (ADR-0077) | Used by the audit (30), the comparison runners (39) and, since 2026-12-31, new forecasts (ADR-0096). 30 also extended it to fits with 0 ≤ ω < 1 |
-| 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Only the audit's later check calls it. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
+| 25 | A batched ETAS simulator: 10,000 one-day catalogues in under a second (ADR-0083) | It agrees with the package and with the calculated counts. Only checks and stage 2 of the calibration call it, no forecast. It needs a hard maximum magnitude, and ADR-0080 proposes a taper instead |
 | 26 | A repaired recipe for the Nepal and Türkiye baselines (ADR-0084) | Not for adoption as designed: worse in Nepal on 2015 to 2021, and it makes b worse when completeness improves five years before the cutoff. A second version needs its own name and declaration before its first real run |
 | 27 | Stage 1 of the inference calibration, on synthetic catalogues | All eight interval methods and the preference rule fail. Nothing is adopted |
 | 29 | Models no longer import pipelines, and eleven unused functions are gone (ADR-0086) | No behaviour changed |
@@ -84,13 +84,18 @@ Every ADR in rows 37 to 47 is proposed, except ADR-0096, which is accepted.
 Two branches are on GitHub and have no pull request yet. Both started from `main` before this page was last edited. Look for their pull
 requests before starting either task again, and remove this section when both are merged.
 
-- `claude/first-fit-protocol` (ADR-0097 is reserved for it): item 1 below.
-- `claude/omori-small-omega` (ADR-0098 is reserved for it): a repair of the recorded-event engine for `ω` just above 0. Until it is merged,
-  `kernels.omori_normaliser` is wrong by 2e-8 at `ω` = 1e-9 and by up to about 20 % near 1e-16 (ADR-0091, Limits). No committed fit is near there.
+- `claude/first-fit-protocol` (ADR-0097 is reserved for it): item 1 below. Its plan, marks, start recipes and check are committed; the runs on
+  synthetic catalogues, the ADR and perhaps a runner remain.
+- `claude/omori-small-omega` (ADR-0098 is reserved for it): a repair for `ω` just above 0. Until it is merged, two functions divide a rounding
+  error by `ω`: `omori_normaliser` in the recorded-event engine (ADR-0091, Limits) and `_upper_gamma` in the calculated counts, which new
+  forecasts use. Both are off by about 1e-8 at `ω` = 1e-9 and by up to about 20 % near 1e-16. No committed fit comes closer to 0 than 0.0029.
+
+An agent was working on each when this was written. If a branch has had no commit for two days and has no pull request, take it over from its last
+commit. The next free ADR number is 0099.
 
 ## What to do next
 
-None of these is started, except item 1.
+Item 1 is under way and item 2 has nothing left, so item 3 is what is free to start.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
@@ -149,7 +154,7 @@ None of these is started, except item 1.
 3. Merge `main` into the branch and wait for CI on that exact commit. The offline tests run in three parts beside
    the gates. A branch with an open pull request gets two runs of everything.
 4. Merge with a merge commit, only as the owner or with the owner's yes. Then delete the branch on GitHub.
-5. Look at CI on `main` too: it adds the OpenQuake job, which pull requests skip, and takes up to about 27 minutes.
+5. Look at CI on `main` too: it adds the OpenQuake job, which pull requests skip, and takes about 20 minutes.
    It serves as the full check after each merge that [CLAUDE.md](../CLAUDE.md) and
    [CONTRIBUTING](../CONTRIBUTING.md) ask for.
 
@@ -172,6 +177,8 @@ Commit the batches with the result when they hold no restricted rows.
   10, accepted by the owner). A later deletion does not remove a row from history.
 - `rupture.adapters._files.require_untracked` guards downloads. Use it for any new one.
 - Ask before a download over 5 GB, a paid service, or any new experiment on real test data.
+- **`rupture evaluate run` does not ask for a registration.** It scores any stored forecast whose window has closed, and so does
+  `rupture evaluate schedule`. Do not score a new forecast on real data with them before it is registered.
 
 ## Waiting for the owner
 
