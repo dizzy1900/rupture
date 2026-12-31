@@ -1,9 +1,9 @@
 name: image
 
 # Builds and runs the deployment image (infra/docker/Dockerfile, ADR-0016). It pushes nothing and
-# uses no secret. It is slow, so a pull request runs it only when it touches what the image is
-# built from other than `src/`; every push to `main` runs it, which is where a change to `src/` or
-# to a floating base tag is caught.
+# uses no secret. It is slow, so a pull request runs it only when it touches the paths
+# below; every push to `main` runs it, which is where a change to `src/`, to a fixture the image
+# copies, or to a floating base tag is caught.
 on:
   pull_request:
     paths:

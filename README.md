@@ -42,7 +42,7 @@ in this repository today.
 >   See ADR-0082; calibration test CAL-B decides.
 > - *The contrast between the two* G *values*: `stands-as-description`. Describes this schedule. No
 >   inferential reading is attached (ADR-0082).
-> - *"3.9x its detectable effect" and "near-blind" in layer 2*: `power-suspended`. Detectable-effect
+> - *"3.9x" and "near-blind" in layer 2*: `power-suspended`. Detectable-effect
 >   figure suspended with the interval it was derived from (ADR-0082). Whether the comparison had
 >   power is not known until history-conditional power is computed (INFERENCE_DESIGN § 7). The
 >   direction of the finding — that the nulls were weak — stands.
@@ -77,7 +77,7 @@ when those records were dropped: a 40 % change in the forecast rate and **no tes
 is one window and it is the first evidence either way. ComCat's own stored versions now let past
 catalogues be restored from March 2013 on (ADR-0072), and the first two replays on them, ETAS on
 Türkiye and Nepal, are **inconclusive**. There is no vintaged store, and only the
-vintage replay calls the new assertion; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Part I and
+vintage replay and the `asof` gate call the new assertion; see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) Part I and
 [RELEASE_STATUS.md](RELEASE_STATUS.md) §§ Data vintage and Past vintages from ComCat.
 
 **Baselines are adversaries, not straw men,** and a null publishes an upper bound. The commonest way
@@ -277,9 +277,8 @@ are worth about 1.8 independent windows and no interval can fix that. The
 multi-month version is: **beat ETAS-I, not ETAS.** A form of ETAS-I now fits and issues
 forecasts (`--model etas-i`). Its parameters are not validated and nothing has been scored against it.
 
-**B — Seismology and geodesy.** Your deliverable is not code, it is the null. A hypothesis card
-declares a claim, region, magnitude range, lead time, alarm fraction, null model and decision
-threshold, and the harness executes and scores it. Seismologists and geodesists own the nulls, ML
+**B — Seismology and geodesy.** Your deliverable is not code, it is the null. A hypothesis card,
+which would declare one for the harness to score, is proposed and not built. Seismologists and geodesists own the nulls, ML
 contributors own the models, and neither grades their own homework. The adjudication work is real
 work: the stalled disputes in this field are stalled because nobody ran the injection-recovery
 tests as a pre-registered protocol.
@@ -330,8 +329,8 @@ tests/              unit (offline) · contract · integration (network or Docker
 mk/                 one Makefile fragment per gate
 infra/              docker/ (the deployment unit) · jobs/ (portable manifests, AWS-annotated) ·
                     ledger/ (a disabled workflow for the forecast ledger)
-baselines/          fits per region: the published ETAS ones are DVC-tracked with no shared store, so not in
-                    a clone; the NTPP weights and the repaired-baseline fits are in git
+baselines/          fits per region: the published ETAS and the gridded ones are not in a clone;
+                    the NTPP weights and the repaired-baseline fits are in git
 reports/            the published evidence: model cards, protocol and challenger schedules, figures
 ```
 

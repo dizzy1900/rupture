@@ -260,7 +260,8 @@ statistician, seismologist or geodesist stand alone in
   53 mainshock-specific), and the Norcia animal-behaviour study (whose own authors conceded no
   predictions are possible).
 - **Review an Mc estimate or add a region.** A fourth region is a new
-  `data/regions/<id>/region.json` (copy one of the three). It needs a
+  `data/regions/<id>/region.json` (copy one of the three, with its `region.geojson`) and its id
+  in the list in `tests/unit/catalogs/test_regions_sources_cli.py`. It needs a
   polygon, a threshold, a magnitude policy and provenance for each — and a defensible answer to
   whether the b ≥ 0.7 rule holds there.
 
@@ -418,9 +419,10 @@ and the history is public, so anyone can verify that the hypothesis preceded the
 the one thing an open project can do that a closed laboratory cannot easily do.
 
 The challenger pipeline runs in a fixed order. Every verb needs options, listed with the full commands
-in [docs/CHALLENGER_NTPP.md](docs/CHALLENGER_NTPP.md) § 10, and all of them need a catalogue and an ETAS
-fit, which a clone does not have and `dvc pull` cannot fetch: build them with the commands in `dvc.yaml`
-(network; hours for California).
+in [docs/CHALLENGER_NTPP.md](docs/CHALLENGER_NTPP.md) § 10 (`issue`: see `--help`). All need a catalogue,
+and `schedule` and `ablate` an ETAS fit. A clone has neither in place and `dvc pull` cannot fetch them: build
+them with the commands in `dvc.yaml` (network), whose warning against rebuilding is for the maintainer's own
+copies. Skip California: its ETAS schedule is too short for any model to pass there.
 
 ```
 uv run python -m rupture.commands.challenger ntpp select | fit | issue | schedule | ablate
@@ -453,8 +455,9 @@ paired T- and W-tests against the baseline.
 
 **No command scores a new model yet.** `ntpp_schedule.py` and `challenger protocol run` build their own
 models. Copy the first, add a sub-application in `src/rupture/commands/challenger.py`, and write to
-`--reports-dir reports/protocol/<region>`, the only place the gate reads. That runner also expects a
-`fit_result` attribute and `n_simulations` and `seed` arguments to `forecast`, which the port does not name.
+`--reports-dir reports/protocol/<region>`, where the gate looks for it. That runner expects more than the port
+names: `fit_result`, `config` (with `to_dict` and `config_hash`), and `n_simulations` and `seed` arguments to
+`forecast`; for yearly refits also `mc` in `fit`, `state_dict_json` and your own `save_fit`.
 
 The promotion rule is encoded exactly once, in `src/rupture/models/promotion.py`, and
 `make validate-challengers` recomputes every published verdict from that module over the committed
@@ -484,8 +487,9 @@ published there, which is why that work is listed above as wanted rather than as
 
 - A **model card** in `reports/MODEL_CARD_<name>.md`, following the existing ones, whose promotion
   row is machine-read by `make validate-challengers` and fails the gate if the card and the
-  recomputed rule disagree (ADR-0040). Add your model to `MODEL_CARDS` in
-  `src/rupture/validation/challengers.py`, or its card is not read.
+  recomputed rule disagree (ADR-0040). Add your model to `MODEL_CARDS`, and
+  its folder under `baselines/` to the list in `run()`, both in `src/rupture/validation/challengers.py`; the
+  gate does not notice if you forget.
 - **Per-window information gain**, CSEP pass rates and the paired-test outcome, in
   `reports/protocol/<region>/eval/`. Git ignores everything under `reports/` that is not
   listed in `.gitignore`, and `git status` will not show it: a report at a new path needs its own `!`
@@ -719,7 +723,8 @@ signal as one pushed after; the concurrency group cancels superseded runs. The
 **`hazard-integration` job** pulls the pinned `openquake/engine:3.26.2` image and runs
 `make validate-hazard` plus the Docker integration tests, on pushes to `main` and on manual
 dispatch. It sets `RUPTURE_HAZARD_REQUIRE=1`, so a skip there is a failure. The **`image` workflow** builds
-and runs the Docker image on pushes to `main` and on pull requests that touch what it is built from. Locally,
+and runs the Docker image on pushes to `main` and on pull requests that touch `infra/docker/`,
+`pyproject.toml`, `uv.lock` or that workflow. Locally,
 `make validate-hazard` skips with a printed reason where Docker is absent or the host is arm64.
 
 **Architecture.** Hexagonal, and enforced. `src/rupture/domain/` holds pure pydantic v2 models and

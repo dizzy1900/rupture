@@ -1,7 +1,8 @@
 """What the entry documents tell a reader to run or open exists.
 
-Relative links resolve in every document a newcomer meets, and each ``rupture ...``,
-``make ...`` and ``python -m ...`` they quote names a real command, option, target or module.
+Relative links resolve in every document a newcomer meets, and each quoted line that starts with
+``rupture``, ``uv run rupture``, ``docker ... rupture`` or ``make``, or holds
+``python -m rupture...``, names a real command, option, target or module.
 It says nothing about whether the prose around them is true.
 """
 
@@ -29,7 +30,7 @@ DOCUMENTS = sorted(
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 # Quoted in order to say that it does not exist (docs/DEPLOYMENT.md).
 SAID_TO_BE_ABSENT = {"rupture forecast simulate"}
-CODE = re.compile(r"^```[^\n]*\n(.*?)^```|`([^`]+)`", re.S | re.M)
+CODE = re.compile(r"^ *```[^\n]*\n(.*?)^ *```|`([^`]+)`", re.S | re.M)
 
 
 def slug(heading: str) -> str:
@@ -114,6 +115,11 @@ def test_quoted_commands_exist(document: Path) -> None:
 )
 def test_a_wrong_command_is_found(line: str) -> None:
     assert wrong_command(line)
+
+
+def test_a_code_block_inside_a_list_is_read() -> None:
+    text = "3. Build:\n\n   ```bash\n   uv run rupture catalog \\\n     biuld\n   ```\n"
+    assert [wrong_command(line) for line in quoted_code(text)] != [None]
 
 
 def test_a_wrong_link_is_found(tmp_path: Path) -> None:

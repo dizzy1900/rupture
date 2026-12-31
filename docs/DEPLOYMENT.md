@@ -55,7 +55,8 @@ built on arm64 or run anywhere else. A build one commit earlier had failed to st
   `EXPOSE 8000`, a `HEALTHCHECK` and the uvicorn command — no extra packages: `fastapi` and
   `uvicorn` are project dependencies already in the venv. A last, empty stage makes the CLI what a build without a target gives.
 - Inputs and outputs live on volumes (`/app/data`, `/app/baselines`, `/app/reports`) or come and
-  go through DVC. A host directory mounted there must be writable by uid 10001; the image contains no catalogues and no credentials. Configuration is environment
+  go through DVC. A host directory mounted there must be writable by uid 10001; the image contains no built catalogue (only the two
+  committed ComCat slices) and no credentials. Configuration is environment
   variables named in `.env.example` (`docs/CREDENTIALS.md`).
 - Labels: `org.opencontainers.image.revision=<GIT_SHA>`, `...created`, `...source`, `...licenses`.
 
@@ -151,8 +152,8 @@ from. This is the number to confirm against before a paid run (CLAUDE.md princip
 same as `cpu × timeout_minutes`, which is the ceiling the job is killed at; the two differ by one
 or two orders of magnitude on most of these jobs, and the estimate is required to sit below it.
 
-Only `evaluate-schedule` is `measured`; `infra/jobs/README.md` tabulates the rest and gives the
-arithmetic. The schedule reports carry no elapsed time; adding it would turn extrapolations into
+Only `evaluate-schedule` is `measured`; `infra/jobs/README.md` tabulates the rest and each manifest's
+`core_hours_note` gives the arithmetic. The schedule reports carry no elapsed time; adding it would turn extrapolations into
 measurements on the next run.
 
 ### Three manifests do not start with `rupture`
@@ -279,6 +280,6 @@ and on pushes to `main`. That job sets `RUPTURE_HAZARD_REQUIRE=1`, so a Docker-u
 fails it instead of passing silently.
 
 `.github/workflows/image.yml` builds both images, runs the CLI and two gates in them without a network, asks the
-API for `/health`, and starts the compose file's two services. It runs on every push to `main`, by hand, and
+API for `/health`, and starts the compose file's `rupture` and `api` services. It runs on every push to `main`, by hand, and
 on a pull request that touches `infra/docker/`, `pyproject.toml`, `uv.lock` or the workflow itself; a change to
-`src/` alone does not trigger it before the merge. It pushes no image and uses no secret.
+`src/`, `contracts/`, `data/regions/` or the fixtures alone is caught only after the merge. It pushes no image and uses no secret.
