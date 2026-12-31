@@ -1,0 +1,101 @@
+name: image
+
+# Builds and runs the deployment image (infra/docker/Dockerfile, ADR-0016). It pushes nothing and
+# uses no secret. It is slow, so a pull request runs it only when it touches what the image is
+# built from other than `src/`; every push to `main` runs it, which is where a change to `src/` or
+# to a floating base tag is caught.
+on:
+  pull_request:
+    paths:
+      - "infra/docker/**"
+      - ".github/workflows/image.yml"
+      - "pyproject.toml"
+      - "uv.lock"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: build the image, run it, ask the API for /health
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      # On a pull request github.sha is a merge commit nobody can look up later.
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      OFFLINE: docker run --rm --network none
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Free space before
+        run: df -h /
+      - name: Build both targets
+        run: |
+          start=$SECONDS
+          docker build -f infra/docker/Dockerfile --build-arg GIT_SHA="$SHA" \
+            --build-arg BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)" -t rupture:ci .
+          echo "BUILD_SECONDS=$((SECONDS - start))" >> "$GITHUB_ENV"
+          docker build -f infra/docker/Dockerfile --target api --build-arg GIT_SHA="$SHA" \
+            -t rupture-api:ci .
+      - name: What was built
+        if: always()
+        run: |
+          {
+            echo "commit: $SHA"
+            echo "platform: $(docker image inspect rupture:ci --format '{{.Os}}/{{.Architecture}}')"
+            echo "bytes: $(docker image inspect rupture:ci --format '{{.Size}}')"
+            echo "build seconds (default target): $BUILD_SECONDS"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          docker history rupture:ci
+          df -h /
+      - name: rupture --help
+        run: $OFFLINE rupture:ci
+      - name: rupture region list
+        run: $OFFLINE rupture:ci rupture region list
+      - name: Contract gate, no network
+        run: $OFFLINE rupture:ci rupture validate schema
+      - name: Risk gate, no network
+        if: always()
+        run: $OFFLINE rupture:ci rupture validate risk
+      # Jobs write here. A named volume takes its owner from the image.
+      - name: The image's user can write to the three volumes
+        if: always()
+        run: |
+          $OFFLINE -v outputs:/app/reports rupture:ci \
+            sh -c 'id && touch /app/data/x /app/baselines/x /app/reports/x'
+      - name: The API answers /health, refuses without a key, and serves with one
+        if: always()
+        run: |
+          docker run -d --name api -p 127.0.0.1:8000:8000 -e RUPTURE_API_KEYS=throwaway rupture-api:ci
+          curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors \
+            localhost:8000/health | tee health.json
+          python3 - <<'PY'
+          import json
+
+          health = json.load(open("health.json"))
+          assert health["status"] == "ok", health
+          for name in ("risk", "aftershock"):
+              assert health["surfaces"][name]["status"] == "ok", (name, health["surfaces"][name])
+          PY
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/v1/scenarios)" = 401
+          curl --silent --show-error --fail -H "X-API-Key: throwaway" localhost:8000/v1/scenarios
+      - name: The image's own HEALTHCHECK turns healthy
+        if: always()
+        run: |
+          for _ in $(seq 30); do
+            state=$(docker inspect api --format '{{.State.Health.Status}}')
+            [ "$state" = healthy ] && exit 0
+            sleep 3
+          done
+          echo "HEALTHCHECK: $state"; exit 1
+      - name: Service log
+        if: always()
+        run: docker logs api
