@@ -2,12 +2,18 @@
 
 The two that were chosen come first. More follow, one at a time, only while no two of the best
 agree. Declared in ``experiments/_first-fit/synthetic-plan.md`` before the confirmation catalogues
-were fitted, and judged on them by :func:`judge_order`, mark A4.
+were fitted, and judged on them by :func:`judge_order`, mark A4::
+
+    python -m rupture.pipelines.first_fit_order EVIDENCE    # adds the verdict to first_fit_check's
 """
 
 from __future__ import annotations
 
+import argparse
+import json
+import sys
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -64,3 +70,18 @@ def judge_order(units: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             and unsettled <= UNSETTLED,
         }
     return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="first_fit_order", description=__doc__)
+    parser.add_argument("evidence", type=Path)
+    path = parser.parse_args(argv).evidence
+    evidence = json.loads(path.read_text(encoding="utf-8"))
+    confirmation = [u for u in evidence["units"]["starts"] if u["index"] >= 24]
+    evidence["order"] = judge_order(confirmation)
+    path.write_text(json.dumps(evidence, sort_keys=True) + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

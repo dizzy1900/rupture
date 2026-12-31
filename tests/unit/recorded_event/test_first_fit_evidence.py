@@ -1,0 +1,40 @@
+"""The committed evidence of ADR-0097 is SYNTHETIC and says what its own fits say."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from rupture.pipelines import first_fit_check as check
+from rupture.pipelines import first_fit_order as order
+
+ROOT = Path(__file__).parents[3]
+
+
+@pytest.fixture(scope="module")
+def evidence() -> dict[str, Any]:
+    path = ROOT / "docs/evidence/first_fit_synthetic.json"
+    return dict(json.loads(path.read_text(encoding="utf-8")))
+
+
+def test_every_unit_is_synthetic_and_present(evidence: dict[str, Any]) -> None:
+    units = evidence["units"]
+    assert [u["index"] for u in units["starts"]] == list(range(48))
+    assert [u["index"] for u in units["floors"]] == list(check.FLOOR_CATALOGUES)
+    everything = [u for part in units.values() for u in part]
+    assert {u["label"] for u in everything} == {"SYNTHETIC"}
+    assert {u["code"] for u in everything} == {evidence["code"]}
+
+
+def test_every_verdict_follows_from_the_fits(evidence: dict[str, Any]) -> None:
+    starts = evidence["units"]["starts"]
+    first, second = starts[:24], starts[24:]
+    choice = json.loads((ROOT / check.CHOICE).read_text(encoding="utf-8"))
+    assert check.select(first) == evidence["selection"] == choice["selection"]
+    assert {m: evidence["selection"][m]["chosen"] for m in check.MODELS} == choice["chosen"]
+    assert check.confirm(second, choice["chosen"]) == evidence["confirmation"]
+    assert order.judge_order(second) == evidence["order"]
+    assert check.judge_floors(evidence["units"]["floors"]) == evidence["floors"]
