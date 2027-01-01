@@ -1,0 +1,511 @@
+{
+ "label": "SYNTHETIC, unjudged, post hoc: asked for by the review of the result",
+ "floors": {
+  "PG-71": {
+   "foreshock_cases": 4981,
+   "others": 22400,
+   "n2": {
+    "p57": 0.007243849961605485,
+    "p64": 0.017589893588625553
+   },
+   "n3": {
+    "p57": 0.023134197170068982,
+    "p64": 0.05576443115573214
+   },
+   "nrec": {
+    "p57": 0.02385806212028655,
+    "p64": 0.056607411088447114
+   },
+   "Qs, floor 5.5": {
+    "p57": 1.2481834452181143e-08,
+    "p64": 1.6451404924236927e-07,
+    "share of cases whose plateau is the floor": 0.0,
+    "rank correlation with n2": 0.776427602637334
+   },
+   "Qs, floor 5.0": {
+    "p57": 1.2481805948834227e-08,
+    "p64": 1.6451401498983385e-07,
+    "share of cases whose plateau is the floor": 0.46064789452540084,
+    "rank correlation with n2": 0.7782456073547691
+   },
+   "Qs, floor 4.5": {
+    "p57": 4.6946955162591645e-06,
+    "p64": 2.236187753889278e-05,
+    "share of cases whose plateau is the floor": 0.7970855702859647,
+    "rank correlation with n2": 0.8607178968826659
+   },
+   "Qs, floor 4.0": {
+    "p57": 0.002101249482447429,
+    "p64": 0.007026209094828472,
+    "share of cases whose plateau is the floor": 0.9385340199408349,
+    "rank correlation with n2": 0.9706443555673414
+   },
+   "Qs, floor 3.5": {
+    "p57": 0.006234955668008485,
+    "p64": 0.015408130126098558,
+    "share of cases whose plateau is the floor": 0.9906504510426939,
+    "rank correlation with n2": 0.9833606581006038
+   },
+   "Qs, floor 3.0": {
+    "p57": 0.006435977524411914,
+    "p64": 0.01572705528512838,
+    "share of cases whose plateau is the floor": 0.999160001460867,
+    "rank correlation with n2": 0.9837388042294458
+   }
+  },
+  "GA-71": {
+   "foreshock_cases": 1984,
+   "others": 6000,
+   "n2": {
+    "p57": 0.014211521991442017,
+    "p64": 0.03271311844714403
+   },
+   "n3": {
+    "p57": 0.03940623429823063,
+    "p64": 0.0897829424222536
+   },
+   "nrec": {
+    "p57": 0.04117127307047648,
+    "p64": 0.09311966783911516
+   },
+   "Qs, floor 5.5": {
+    "p57": 2.180620315375975e-06,
+    "p64": 2.67623753272049e-05,
+    "share of cases whose plateau is the floor": 0.0,
+    "rank correlation with n2": 0.8091143147465835
+   },
+   "Qs, floor 5.0": {
+    "p57": 2.180620315375975e-06,
+    "p64": 2.6762375327204902e-05,
+    "share of cases whose plateau is the floor": 0.3403056112224449,
+    "rank correlation with n2": 0.8091766288564668
+   },
+   "Qs, floor 4.5": {
+    "p57": 2.180858549899051e-06,
+    "p64": 2.6761890254320658e-05,
+    "share of cases whose plateau is the floor": 0.6600701402805611,
+    "rank correlation with n2": 0.8245111140662579
+   },
+   "Qs, floor 4.0": {
+    "p57": 0.0012391449096923741,
+    "p64": 0.005351599877697982,
+    "share of cases whose plateau is the floor": 0.8568386773547094,
+    "rank correlation with n2": 0.9355968470636246
+   },
+   "Qs, floor 3.5": {
+    "p57": 0.011429423805117984,
+    "p64": 0.028245337682023093,
+    "share of cases whose plateau is the floor": 0.9640531062124249,
+    "rank correlation with n2": 0.9854424982531944
+   },
+   "Qs, floor 3.0": {
+    "p57": 0.012300325289586463,
+    "p64": 0.029389029727756193,
+    "share of cases whose plateau is the floor": 0.9961172344689379,
+    "rank correlation with n2": 0.9879836256473757
+   }
+  }
+ },
+ "cases": {
+  "GA-0": {
+   "median n3 of the others": 19.0,
+   "share of foreshock cases below 6.5": 0.8891595615103532,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.04495962147769773,
+    "p64": 0.06670014627795988
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.6510046954836219,
+    "p64": 0.6512758440515868
+   }
+  },
+  "GA-35": {
+   "median n3 of the others": 12.0,
+   "share of foreshock cases below 6.5": 0.9075829383886256,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.013416088155275153,
+    "p64": 0.034348984663387004
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.7298686966787283,
+    "p64": 0.7301931071239535
+   }
+  },
+  "GA-71": {
+   "median n3 of the others": 4.0,
+   "share of foreshock cases below 6.5": 0.8718905472636815,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.01665564733521763,
+    "p64": 0.05538142725388832
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.5784092457742407,
+    "p64": 0.5785831410985558
+   }
+  },
+  "GB-0": {
+   "median n3 of the others": 8.0,
+   "share of foreshock cases below 6.5": 0.7827669902912622,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.000668213282615499,
+    "p64": 0.0009907245182543892
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.27335514592693755,
+    "p64": 0.2810275241841734
+   }
+  },
+  "GB-35": {
+   "median n3 of the others": 6.0,
+   "share of foreshock cases below 6.5": 0.7722772277227723,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.006514089849911654,
+    "p64": 0.011929661663457705
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.24544070326421402,
+    "p64": 0.2461179820106556
+   }
+  },
+  "GB-50": {
+   "median n3 of the others": 4.0,
+   "share of foreshock cases below 6.5": 0.7921279212792128,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.006058271555575242,
+    "p64": 0.012232417653451162
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.29777887351901916,
+    "p64": 0.29930593967970176
+   }
+  },
+  "GB-71": {
+   "median n3 of the others": 2.0,
+   "share of foreshock cases below 6.5": 0.7821782178217822,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.005909662609793227,
+    "p64": 0.01880632527629952
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.2705852534083704,
+    "p64": 0.2713511162111769
+   }
+  },
+  "GC-0": {
+   "median n3 of the others": 2.0,
+   "share of foreshock cases below 6.5": 0.8021712907117008,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 1.1030572200186873e-05,
+    "p64": 1.5506326819602506e-05
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.3268394083715372,
+    "p64": 0.3271984386289507
+   }
+  },
+  "GC-35": {
+   "median n3 of the others": 2.0,
+   "share of foreshock cases below 6.5": 0.8268765133171913,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.00025254368540255756,
+    "p64": 0.00036621982538105586
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.4070309300580197,
+    "p64": 0.4101889809208132
+   }
+  },
+  "GC-71": {
+   "median n3 of the others": 0.0,
+   "share of foreshock cases below 6.5": 0.813200498132005,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.0056550467733462745,
+    "p64": 0.00824148688541267
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.36152343682720073,
+    "p64": 0.3653182627236054
+   }
+  },
+  "PG-0": {
+   "median n3 of the others": 5.0,
+   "share of foreshock cases below 6.5": 0.6818181818181818,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 1.625992439911812e-05,
+    "p64": 2.6169606550526483e-05
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.08963498251353898,
+    "p64": 0.09198851207115218
+   }
+  },
+  "PG-35": {
+   "median n3 of the others": 5.0,
+   "share of foreshock cases below 6.5": 0.6971098265895954,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.00026700237267354986,
+    "p64": 0.0005880632230616703
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.10783981747650696,
+    "p64": 0.10910792490610678
+   }
+  },
+  "PG-50": {
+   "median n3 of the others": 5.0,
+   "share of foreshock cases below 6.5": 0.7069767441860465,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.0005756504571563199,
+    "p64": 0.0016537538541970117
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.12118692689414223,
+    "p64": 0.12262156348853592
+   }
+  },
+  "PG-71": {
+   "median n3 of the others": 4.0,
+   "share of foreshock cases below 6.5": 0.7147540983606557,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.0010334771307212646,
+    "p64": 0.0038298232869698563
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.1331703142563961,
+    "p64": 0.13731001148482444
+   }
+  },
+  "CR78-0": {
+   "median n3 of the others": 4.0,
+   "share of foreshock cases below 6.5": 0.7621419676214197,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 6.254470925436706e-05,
+    "p64": 8.552824280744624e-05
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.22211492481885134,
+    "p64": 0.2264048592236153
+   }
+  },
+  "CR78-35": {
+   "median n3 of the others": 3.0,
+   "share of foreshock cases below 6.5": 0.7795566502463054,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.0007144207021456034,
+    "p64": 0.00116347166785057
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.2637686150552865,
+    "p64": 0.2645720894690614
+   }
+  },
+  "CR78-71": {
+   "median n3 of the others": 1.0,
+   "share of foreshock cases below 6.5": 0.7652173913043478,
+   "Qs_abs, others of 6.5 or more": {
+    "p57": 0.008952052685205159,
+    "p64": 0.019343083573716585
+   },
+   "negM1, others of 6.5 or more": {
+    "p57": 0.2287839121010458,
+    "p64": 0.2308110514528662
+   }
+  }
+ },
+ "power": {
+  "Q-form, 0": {
+   "index": "Qs_abs",
+   "upper limit, as planned": {
+    "hit share": 0.20989143546441497,
+    "8 cases": 0.9764385451443862,
+    "20 cases": 0.9999991245214017,
+    "size of the test with 8 cases": 0.00998939435384457
+   },
+   "largest simulated": {
+    "hit share": 0.18214716525934863,
+    "8 cases": 0.9894526164526893,
+    "20 cases": 0.9999998730285056,
+    "size of the test with 8 cases": 0.010052201216977941
+   },
+   "middle world": {
+    "hit share": 0.12577833125778332,
+    "8 cases": 0.9981877613963557,
+    "20 cases": 0.999999999232219,
+    "size of the test with 8 cases": 0.010707846674813885
+   }
+  },
+  "counts, 0": {
+   "index": "nrec",
+   "upper limit, as planned": {
+    "hit share": 0.21680876979293545,
+    "8 cases": 0.9764119019591615,
+    "20 cases": 0.9999987145732806,
+    "size of the test with 8 cases": 0.011375001859325953
+   },
+   "largest simulated": {
+    "hit share": 0.18635809987819732,
+    "8 cases": 0.9853889369082773,
+    "20 cases": 0.9999998287994132,
+    "size of the test with 8 cases": 0.010124536169878285
+   },
+   "middle world": {
+    "hit share": 0.10315533980582524,
+    "8 cases": 0.9992072495828287,
+    "20 cases": 0.9999999999336879,
+    "size of the test with 8 cases": 0.009146430820263913
+   }
+  },
+  "Q-form, 0.35": {
+   "index": "Qs_58",
+   "upper limit, as planned": {
+    "hit share": 0.26113861386138615,
+    "8 cases": 0.9417322948166189,
+    "20 cases": 0.999980320480969,
+    "size of the test with 8 cases": 0.011961982960176424
+   },
+   "largest simulated": {
+    "hit share": 0.23143564356435645,
+    "8 cases": 0.9668977295637673,
+    "20 cases": 0.9999963912290948,
+    "size of the test with 8 cases": 0.009877136564966782
+   },
+   "middle world": {
+    "hit share": 0.13872832369942195,
+    "8 cases": 0.9967018319266572,
+    "20 cases": 0.9999999971629931,
+    "size of the test with 8 cases": 0.010223823772188816
+   }
+  },
+  "counts, 0.35": {
+   "index": "nrec",
+   "upper limit, as planned": {
+    "hit share": 0.4099526066350711,
+    "8 cases": 0.6515027470404009,
+    "20 cases": 0.9950176721605304,
+    "size of the test with 8 cases": 0.008485624090621457
+   },
+   "largest simulated": {
+    "hit share": 0.3637440758293839,
+    "8 cases": 0.7725651853895565,
+    "20 cases": 0.9985815248238639,
+    "size of the test with 8 cases": 0.011198126881206643
+   },
+   "middle world": {
+    "hit share": 0.34529702970297027,
+    "8 cases": 0.8080809597707843,
+    "20 cases": 0.9992569498604614,
+    "size of the test with 8 cases": 0.008893298054929548
+   }
+  },
+  "Q-form, 0.5": {
+   "index": "Qs_58",
+   "upper limit, as planned": {
+    "hit share": 0.2201722017220172,
+    "8 cases": 0.9727082183991539,
+    "20 cases": 0.9999983338240523,
+    "size of the test with 8 cases": 0.010149469707034606
+   },
+   "largest simulated": {
+    "hit share": 0.1943419434194342,
+    "8 cases": 0.9853881443179242,
+    "20 cases": 0.9999997179450524,
+    "size of the test with 8 cases": 0.011827565109192814
+   },
+   "middle world": {
+    "hit share": 0.16926399496553107,
+    "8 cases": 0.9926625038254382,
+    "20 cases": 0.9999999619781178,
+    "size of the test with 8 cases": 0.010720565713626767
+   }
+  },
+  "counts, 0.5": {
+   "index": "n3",
+   "upper limit, as planned": {
+    "hit share": 0.5055350553505535,
+    "8 cases": 0.43585783587727805,
+    "20 cases": 0.9471139463944445,
+    "size of the test with 8 cases": 0.008383319783681006
+   },
+   "largest simulated": {
+    "hit share": 0.46002460024600245,
+    "8 cases": 0.5726692083435128,
+    "20 cases": 0.9808320598703406,
+    "size of the test with 8 cases": 0.010083949615115658
+   },
+   "middle world": {
+    "hit share": 0.45443090477416404,
+    "8 cases": 0.5844729260771222,
+    "20 cases": 0.983169303661142,
+    "size of the test with 8 cases": 0.009401044172134925
+   }
+  },
+  "Q-form, 0.71": {
+   "index": "Qs_58",
+   "upper limit, as planned": {
+    "hit share": 0.5429638854296388,
+    "8 cases": 0.31121054542538584,
+    "20 cases": 0.9015758226793651,
+    "size of the test with 8 cases": 0.008296827100800198
+   },
+   "largest simulated": {
+    "hit share": 0.44209215442092153,
+    "8 cases": 0.5889150532421729,
+    "20 cases": 0.9867916189976302,
+    "size of the test with 8 cases": 0.010151193704118957
+   },
+   "middle world": {
+    "hit share": 0.16955445544554457,
+    "8 cases": 0.9926625038254382,
+    "20 cases": 0.9999999536983353,
+    "size of the test with 8 cases": 0.010787749192624709
+   }
+  },
+  "counts, 0.71": {
+   "index": "nrec",
+   "upper limit, as planned": {
+    "hit share": 0.6890547263681592,
+    "8 cases": 0.025548992841668505,
+    "20 cases": 0.46993168878009656,
+    "size of the test with 8 cases": 0.002955386272478032
+   },
+   "largest simulated": {
+    "hit share": 0.6480099502487562,
+    "8 cases": 0.10230494527625486,
+    "20 cases": 0.617503067761375,
+    "size of the test with 8 cases": 0.007451460729591856
+   },
+   "middle world": {
+    "hit share": 0.613947696139477,
+    "8 cases": 0.16681615057147756,
+    "20 cases": 0.7270265983355058,
+    "size of the test with 8 cases": 0.009168153943304502
+   }
+  }
+ },
+ "hits in 8": {
+  "0": {
+   "upper 97.5 % limit of the hit share": 0.3694166475528192,
+   "chance of so few under 10 in 11": 4.6650738020973465e-09
+  },
+  "1": {
+   "upper 97.5 % limit of the hit share": 0.5265096708752065,
+   "chance of so few under 10 in 11": 3.7787097796988494e-07
+  },
+  "2": {
+   "upper 97.5 % limit of the hit share": 0.6508557944128242,
+   "chance of so few under 10 in 11": 1.3440077623842446e-05
+  },
+  "3": {
+   "upper 97.5 % limit of the hit share": 0.7551367836334484,
+   "chance of so few under 10 in 11": 0.0002746842105412936
+  },
+  "4": {
+   "upper 97.5 % limit of the hit share": 0.842987229512942,
+   "chance of so few under 10 in 11": 0.0035402358720094313
+  },
+  "5": {
+   "upper 97.5 % limit of the hit share": 0.9147665858627464,
+   "chance of so few under 10 in 11": 0.029664649163754525
+  }
+ }
+}

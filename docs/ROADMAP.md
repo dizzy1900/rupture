@@ -798,7 +798,7 @@ roughly 7 km/day at a locking boundary), Hyuga-nada 2024 (slow-slip recurrence s
 > 750 large earthquakes to confirm, some 78 years of them, 25 already used. The study counts M ≥ 4.5 only, so a signal in smaller events, and the question of slow slip, stay open. [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) proposes to stop T6 as a forecasting track ([ADR-0104](adr/0104-programme-order-by-power.md), proposed).
 > The authors of the waveform index named below do not say how many foreshocks they left out, so how many unseen ones remain is not known (§ 3 there).
 >
-> **Added 2027-01-01** ([WAVEFORM_INDEX](WAVEFORM_INDEX.md), [ADR-0110](adr/0110-waveform-index-reading-and-null.md), proposed; its second part SYNTHETIC, no verdict). That index cannot be repeated from what is published outside its supplement, so it is "falsifiable" only once its recipe is known. Published order of authors: Lippiello, Petrillo, Godano & Dal Zilio.
+> **Added 2027-01-01** ([WAVEFORM_INDEX](WAVEFORM_INDEX.md), [ADR-0110](adr/0110-waveform-index-reading-and-null.md), proposed; its second part SYNTHETIC, no verdict). We could not repeat that index from what is published outside its supplement, which we have not read, so it is "falsifiable" only once its recipe is known. Published order of authors: Lippiello, Petrillo, Godano & Dal Zilio.
 
 **Who came closest, and where they stopped.** Trugman & Ross (2019) [`contested`] found widespread
 foreshocks; van den Ende & Ampuero (2020) and Moutote et al. (2021) established the ETAS-null

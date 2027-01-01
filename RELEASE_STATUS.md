@@ -48,9 +48,9 @@ ETAS and ETAS-I (ADR-0093); and refused metrics (ADR-0095). So the calculated co
 says: those runners and new forecasts. The batched simulator is also called by stage 2 of the calibration and by two synthetic checks, and by no forecast. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
 each and what to do next.
 
-**2027-01-01: a reading and a SYNTHETIC study of the 45-minute waveform index** (ADR-0110, proposed; [docs/WAVEFORM_INDEX.md](docs/WAVEFORM_INDEX.md)). Ran: two independent
-readings of a published paper and its code, and 580,000 invented sequences. Did not run: anything on a real earthquake, a waveform, the paper's supplement or a list of earthquakes. The index was not
-computed for any earthquake, because it cannot be repeated from what is published. One of the study's seven marks failed, so it has **no verdict**; its figures are description. Nothing was registered, scored or promoted.
+**2027-01-01: a reading and a SYNTHETIC study of the 45-minute waveform index** (ADR-0110, proposed; [docs/WAVEFORM_INDEX.md](docs/WAVEFORM_INDEX.md)). Ran: two readings, by AI agents apart,
+of a published paper's main text, its earlier papers and its code, and 580,000 invented sequences. Did not run: anything on a real earthquake, a waveform, the paper's supplement or a list of earthquakes. The index was not
+computed for any earthquake: no complete recipe could be written from what is published outside the supplement, which was not read. One of the study's seven marks failed, so it has **no verdict**; its figures are description. Nothing was registered, scored or promoted.
 
 ## The re-aim (2026-09-04)
 

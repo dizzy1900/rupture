@@ -11,7 +11,7 @@ Lippiello, Petrillo, Godano & Dal Zilio (2025) [`single-study`]: an index Q from
 
 ## 2. Before the test: can the index be computed at all?
 
-From the main text it cannot ([WAVEFORM_INDEX](../../docs/WAVEFORM_INDEX.md) § 2). So the test has a step 0, and stops there if it fails.
+From the main text, the earlier papers we could open and the code, we could not ([WAVEFORM_INDEX](../../docs/WAVEFORM_INDEX.md) § 2). So the test has a step 0, and stops there if it fails.
 
 - **Step 0, repeat the authors' own values.** With the recipe as the supplement gives it, compute Q for the authors' earthquakes and compare with their printed values. **OPEN:** the pass mark. Proposed: the same side of 0.18 for at least 9 in 10, and within a factor of 3 for at least 8 in 10.
   This needs the supplement's values, so it is done by someone who chooses no rule of this draft.
@@ -51,7 +51,7 @@ From [WAVEFORM_INDEX](../../docs/WAVEFORM_INDEX.md) § 5 and the review (its fig
 
 - the published size would almost surely pass test A;
 - a hit share of one half would pass it 59 to 74 % of the time, and 30 % only 19 to 33 %;
-- against what a plain count reaches through clustering alone in invented worlds (SYNTHETIC, no verdict, stand-ins only), 8 cases show a hit share of 10 in 11 with a power of 0.98 if sequences are equally productive, and 0.65, 0.44 and 0.03 if they scatter by 0.35, 0.5 and 0.71. That is not test B, which compares the index with a count from the same records;
+- against what a plain count reaches through clustering alone in invented worlds (SYNTHETIC, no verdict, stand-ins only), 8 cases show a hit share of 10 in 11 in an unpaired test with a power of 0.98 if sequences are equally productive, and 0.65 to 0.81, 0.44 to 0.58 and 0.03 to 0.17 if they scatter by 0.35, 0.5 and 0.71, by how the count's hit share is taken. That is not test B, which compares the index with a count from the same records;
 - test B has fewer earthquakes in it, and its power is **not worked out**. It depends on how many comparisons have a counted peak, which nobody knows before records are opened.
 
 So a failure would refute the published size, not a weaker effect.

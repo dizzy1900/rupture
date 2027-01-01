@@ -346,5 +346,6 @@ The items the supplement would most likely settle: 1, 5, 8, 9, 10, and perhaps 2
 
 **Found but deliberately not read**
 - A 2026 paper by other authors (doi 10.1016/j.eqrea.2026.100457; preprint at eartharxiv.org, object 10943) says it computes Q following the 2025 paper. I downloaded the preprint to check relevance and ran one keyword search. I then stopped, because it is outside the allowed reading list and may relay what the supplement says.
-- **Disclosure:** that search showed line fragments saying the authors used a constant "of 100", based on statistics, citing NatComm 2019; 2-16 Hz filtering; several beta values; and that the 2025 threshold is a possible one. I saw no Q value.
-- I did not use this in the recipe. It does bear on guess 1: if the 100 is the constant A, my A = 1 is wrong by a factor of 100 unless the zero of mu also differs. The owner may want to decide whether this paper can be read.
+- **Disclosure:** that search showed line fragments about that paper's settings (a constant, a filter band, values of one exponent, and a remark on the 2025 threshold). I saw no Q value.
+- I did not use this in the recipe. One fragment bears on guess 1. The owner may want to decide whether this paper can be read.
+- *Edited by the lead, 2027-01-01, after the review of the result:* the two bullets above first gave what the fragments said. That has been taken out, so that a person who later chooses rules for this index does not meet it here. The first wording is in commit `4930352`. Nothing else in this recipe was changed.
