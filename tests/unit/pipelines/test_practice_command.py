@@ -88,7 +88,8 @@ def test_a_look_up_is_refused_on_public_seeds_and_not_on_fresh_ones(
     assert re.search(r"nothing +3 +\+0\.000 ±0\.000", said)
     number = re.search(r"--repeat (\d+)", said)
     assert number is not None
-    assert call("score", "cheat", *quick, "--repeat", number[1])[1] == said
+    again = call("score", "cheat", *quick, "--repeat", number[1])[1]
+    assert re.sub(r"\d+ s\n", "", again) == re.sub(r"\d+ s\n", "", said)
 
 
 def test_the_reference_is_there_for_every_world() -> None:

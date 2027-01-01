@@ -55,7 +55,7 @@ EDGES[0] = 0.0
 EDGES.setflags(write=False)
 WIDTHS: FloatArray = np.diff(EDGES)
 
-ABOVE: FloatArray = STEP * np.arange(BINS)
+ABOVE: FloatArray = STEP * np.arange(BINS, dtype=np.float64)
 SHARES: FloatArray = np.exp(-math.log(10.0) * ABOVE)
 SHARES /= SHARES.sum()
 # ``(u + c)**-p`` is a sum of exponentials in ``u`` on one grid of rates, whatever ``c`` and ``p``:
