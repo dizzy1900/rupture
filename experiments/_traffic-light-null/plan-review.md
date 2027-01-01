@@ -1,5 +1,8 @@
 # The plan under attack, before any code
 
+> Note, 2027-01-01, after the review of the result: every simulated figure in this record is SYNTHETIC, from runs at small size on batches kept for development. The same holds for the figures in [amendment 1](amendment-1.md) and [amendment 2](amendment-2.md), which are frozen and cannot carry the word themselves.
+
+
 2027-01-01. Two agents that had not written the plan read its first draft, which was never committed, with the instruction to break it: one on the statistics (S), one as a defender of the published method who wants it treated fairly (D). Both could read the repository, reader A's record and run a minute of arithmetic; neither opened an earthquake list. Reader B's record arrived while they worked. Their 50 findings and what was done are below. The plan and [formats.md](formats.md) were then rewritten, still before any code, and only the rewritten plan is committed.
 
 **The finding that changed the study (S1).** With a constant b and complete data the ratio of two b estimates follows an F distribution, so the colours from noise are arithmetic: at the method's own window sizes noise colours about a third of rows. The first draft's words rested on the chance of two red rows in two, which is the square of one share, and that share was decided by how many events the simulated sequences were given. The verdict was therefore settled by a nuisance choice (the box share) before any run. The study now states everything by the number of events, gives words only for rows with at least one full window, and uses the complete world as the reference for what each fault adds.
