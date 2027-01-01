@@ -26,6 +26,7 @@ from rupture.commands import (
     forecast,
     hazard,
     observe,
+    practice,
     region,
     risk,
 )
@@ -73,6 +74,7 @@ app.add_typer(aftershock.app, name="aftershock")
 app.add_typer(alarm.app, name="alarm")
 app.add_typer(challenger.app, name="challenger")
 app.add_typer(observe.app, name="observe")
+app.add_typer(practice.app, name="practice")
 
 
 def _finish(result: GateResult) -> None:

@@ -266,7 +266,9 @@ fake understanding to contribute, and the harness is meant to encode the domain 
 no single contributor needs all of it. [CONTRIBUTING.md](CONTRIBUTING.md) has the first tasks in
 full; this is the shape.
 
-**A — ML and computational research, no seismology required.** Get a green tree, redraw the
+**A — ML and computational research, no seismology required.** Score a model of your own on made-up
+catalogues in ten minutes, with one command and no data
+([practice worlds](docs/PRACTICE_WORLDS.md), SYNTHETIC). Then get a green tree, redraw the
 committed figures, read `src/rupture/adapters/forecasting/leakage.py` (under a hundred lines), then look at
 what the leaky ablation bought. The open work is more aftershock sequences for the
 one-neuron comparator (scored on two; ranking cells by distance to earlier M ≥ 6 epicentres beat

@@ -93,6 +93,21 @@ so rather than pretending.
 
 ### Path A — you do machine learning and you have never opened a catalogue
 
+**Ten minutes: score a model of your own.** It needs `make setup` and nothing else: no data, no
+download, no green tree. Practice worlds are made-up (SYNTHETIC) catalogues whose true law is known, so
+your model is shown beside fitted ETAS and beside the best score anybody could get.
+
+```bash
+uv run rupture practice example > my_model.py      # about 30 lines; change them
+uv run rupture practice score my_model.py:MyModel
+```
+
+A model is a class with two methods. `fit(times, magnitudes)` is given the training events.
+`rates(times, magnitudes, edges)` is called before each of 500 later events, with everything up to now, and
+returns the rate you expect in each time slot until the next one. Times are in days.
+[PRACTICE_WORLDS](docs/PRACTICE_WORLDS.md) says how to read the table. A good score there says that
+your method works on made-up catalogues. It says nothing about earthquakes.
+
 **A weekend.** Get the tree green, then go and look at the leakage evidence, because it is the
 thing that will decide whether your model is real.
 
@@ -453,7 +468,7 @@ ETAS, so the two are directly comparable under pycsep: 0.1° cells, 0.1-wide mag
 30-day protocol horizon, N/M/S/L/CL consistency tests at α = 0.05 with 1000 simulations, and
 paired T- and W-tests against the baseline.
 
-**No command scores a new model yet.** `ntpp_schedule.py` and `challenger protocol run` build their own
+**No command scores a new model on real catalogues yet** (`rupture practice score` does it on made-up ones). `ntpp_schedule.py` and `challenger protocol run` build their own
 models. Copy the first, add a sub-application in `src/rupture/commands/challenger.py`, and write to
 `--reports-dir reports/protocol/<region>`, where the gate looks for it. That runner expects more than the port
 names: `fit_result`, `config` (with `to_dict` and `config_hash`), and `n_simulations` and `seed` arguments to
