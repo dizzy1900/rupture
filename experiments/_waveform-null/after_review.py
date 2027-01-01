@@ -5,7 +5,8 @@
 Run from the repository's root. Nothing here was planned; it enters no mark and no verdict.
 
 1. The main stand-in Qs with other noise floors, on fresh cases (batches from 1,100 on, which the
-   plan keeps for checks), beside the counts n2 and n3 on the same cases.
+   plan keeps for checks), beside the counts n2 and n3 on the same cases. All five worlds, at the
+   largest scatter only. GB, GC and CR78 were added after a second reviewer ran them.
 2. From the committed table of cases: what the stand-in with one noise level for every station
    (Qs_abs) and the first earthquake's magnitude alone do when the others are all of magnitude 6.5
    or more; and how many early events a typical other has in each world.
@@ -72,8 +73,14 @@ def floors(name: str, batches: int, others_a_batch: int) -> dict[str, Any]:
             "p64": judge.p_split(f[:, j], o[:, j], P64),
             "share of cases whose plateau is the floor": float(table[:, j + 1].mean()),
             "rank correlation with n2": float(stats.spearmanr(table[:, j], table[:, 1]).statistic),
+            "powers of ten spanned by the values above zero": _span(table[:, j]),
         }
     return out
+
+
+def _span(values: Any) -> float:
+    above = values[values > 0]
+    return float(np.log10(above.max() / above.min()))
 
 
 def from_the_cases() -> dict[str, Any]:
@@ -138,7 +145,13 @@ def eight() -> dict[str, Any]:
 def main() -> int:
     result = {
         "label": "SYNTHETIC, unjudged, post hoc: asked for by the review of the result",
-        "floors": {"PG-71": floors("PG-71", 28, 800), "GA-71": floors("GA-71", 40, 150)},
+        "floors": {
+            "PG-71": floors("PG-71", 28, 800),
+            "GA-71": floors("GA-71", 40, 150),
+            "GB-71": floors("GB-71", 40, 150),
+            "GC-71": floors("GC-71", 40, 150),
+            "CR78-71": floors("CR78-71", 40, 150),
+        },
         "cases": from_the_cases(),
         "power": powers(),
         "hits in 8": eight(),

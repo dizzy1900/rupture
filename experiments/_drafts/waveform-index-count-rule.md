@@ -1,6 +1,6 @@
 # DRAFT: the rule for counting unused foreshock cases for the waveform index
 
-**A draft with open fields. Not a registration, not accepted, nothing counted.** Written 2027-01-01 from the paper's main text only ([comparison of two blind readings](../_waveform-null/reading/comparison.md)); the supplement has not been read. It is step B of [PROGRAMME_REVIEW](../../docs/PROGRAMME_REVIEW.md) § 4, experiment 2.
+**A draft with open fields. Not a registration, not accepted, nothing counted.** Written 2027-01-01 from the paper's main text only ([comparison of two blind readings](../_waveform-null/reading/comparison.md)); the supplement has not been read. It is step B of [PROGRAMME_REVIEW](../../docs/PROGRAMME_REVIEW.md) § 4, experiment 2. **Disclosure, 2027-01-01:** the session that wrote this draft had seen, in one reader's report, a few fragments about the settings of a later paper's preprint (doi 10.1016/j.eqrea.2026.100457). No field here uses them; the owner may want someone else to fill the open fields on the constant, the band and the exponent.
 The count reads a list of real earthquakes, so it needs the owner's yes, and it needs this rule frozen in a commit first: the count shows which earthquakes were followed by a larger one.
 
 Fields marked **OPEN** must be closed before that commit. Whoever closes one that depends on the supplement must not have seen index values.

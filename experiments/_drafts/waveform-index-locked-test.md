@@ -1,6 +1,6 @@
 # DRAFT: the rule for one locked test of the waveform index
 
-**A draft with open fields. Not a registration, not accepted, nothing scored.** Written 2027-01-01 from the paper's main text only ([comparison of two blind readings](../_waveform-null/reading/comparison.md)). It follows the [count](waveform-index-count-rule.md), needs 8 or more usable cases there, and needs the owner's yes of its own.
+**A draft with open fields. Not a registration, not accepted, nothing scored.** Written 2027-01-01 from the paper's main text only ([comparison of two blind readings](../_waveform-null/reading/comparison.md)). It follows the [count](waveform-index-count-rule.md), needs 8 or more usable cases there, and needs the owner's yes of its own. **Disclosure, 2027-01-01:** the session that wrote this draft had seen, in one reader's report, a few fragments about the settings of a later paper's preprint (doi 10.1016/j.eqrea.2026.100457). No field here uses them; the owner may want someone else to fill the open fields on the constant, the band and the exponent.
 Fields marked **OPEN** must be closed before it can become a registration.
 
 ## 1. The claim under test
@@ -39,7 +39,7 @@ From the main text, the earlier papers we could open and the code, we could not 
 |---|---|---|---|
 | A | more hits than false alarms | Fisher's exact test on flagged or not (Q ≥ 0.18) by case or comparison, one-sided | 0.025 |
 | B | more than the plain count | **OPEN.** Proposed: among earthquakes with at least one counted peak, Fisher's exact test of flagged or not by case or comparison, one-sided. It asks whether Q separates cases among the earthquakes the count already picks out | 0.025 |
-| C | against the published size | one hit or none in 8 puts the hit share below 0.53, under the lower limit of 10 of 11 (0.59) | description |
+| C | against the published size | 4 hits or fewer in 8 exclude a hit share of 10 in 11; one hit or none puts it below 0.53, under even the lower limit of 10 of 11 (0.59) | description |
 
 - A alone is not support for the claim. B is what would be new.
 - **OPEN:** whether B should instead compare with what ETAS worlds give. The SYNTHETIC study could not compute Q, so its hit shares are for stand-ins and cannot serve as a null for B.
@@ -51,7 +51,7 @@ From [WAVEFORM_INDEX](../../docs/WAVEFORM_INDEX.md) § 5 and the review (its fig
 
 - the published size would almost surely pass test A;
 - a hit share of one half would pass it 59 to 74 % of the time, and 30 % only 19 to 33 %;
-- against what a plain count reaches through clustering alone in invented worlds (SYNTHETIC, no verdict, stand-ins only), 8 cases show a hit share of 10 in 11 in an unpaired test with a power of 0.98 if sequences are equally productive, and 0.65 to 0.81, 0.44 to 0.58 and 0.03 to 0.17 if they scatter by 0.35, 0.5 and 0.71, by how the count's hit share is taken. That is not test B, which compares the index with a count from the same records;
+- against what a plain count reaches through clustering alone in invented worlds (SYNTHETIC, no verdict, no index computed), 8 cases show a hit share of 10 in 11 in an unpaired test with a power of 0.98 if sequences are equally productive, and 0.65 to 0.81, 0.44 to 0.58 and 0.03 to 0.17 if they scatter by 0.35, 0.5 and 0.71, by how the count's hit share is taken. That is not test B, which compares the index with a count from the same records;
 - test B has fewer earthquakes in it, and its power is **not worked out**. It depends on how many comparisons have a counted peak, which nobody knows before records are opened.
 
 So a failure would refute the published size, not a weaker effect.

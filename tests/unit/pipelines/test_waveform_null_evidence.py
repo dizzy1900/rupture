@@ -63,6 +63,12 @@ def said(sentence: str) -> None:
     assert sentence in PAGE, sentence
 
 
+def first(sentence: str) -> None:
+    """The owner's page says this, in these words."""
+    page = PAGE[PAGE.index("## 1. For the owner") : PAGE.index("## 2. Can the index")]
+    assert sentence in page, sentence
+
+
 def cells_at(scatter: int) -> list[str]:
     return [c for c in CELLS if c.endswith(f"-{scatter}")]
 
@@ -229,12 +235,12 @@ def test_the_first_page_says_what_the_tables_say() -> None:
     none, last = cells_at(0), cells_at(71)
     assert 1.5e-6 < plain["0.0"] < 2.5e-6
     assert max(value(f"{c}|{i}|plain|p57") for c in none for i in COUNTS) == plain["0.0"]
-    said("at most about 2 times in a million, in every world tried")
+    first("at most about 2 times in a million, in every world tried")
     blind = float(stats.hypergeom.sf(9, 68, 11, 14))  # 10 of 11 among the 14 highest of 68
     assert abs(blind / HELD["marks"]["K5"]["check"]["label_free"]["hypergeometric_tail"] - 1) < 1e-9
     assert show(blind) == f"3.5 {TIMES} 10^-8"
     assert show(float(stats.hypergeom.sf(9, 75, 11, 17))) == f"2.3 {TIMES} 10^-7"
-    said("An index that knows nothing does it 4 times in a hundred million.")
+    first("An index that knows nothing does it 4 times in a hundred million.")
     said(f"reaches the first 3.5 {TIMES} 10^-8 of the time and the second 2.3 {TIMES} 10^-7")
 
     two = [value(f"{c}|{i}|plain|p57") for c in last for i in COUNTS[1:]]
@@ -246,27 +252,33 @@ def test_the_first_page_says_what_the_tables_say() -> None:
     narrow = [value(f"{c}|n2|plain|p57") for c in last]
     assert 0.0015 < min(narrow) < 0.0025
     assert 0.0145 < max(narrow) < 0.0155
-    said(
+    assert narrow.index(max(narrow)) == last.index("PG-71")  # the pool that failed K7
+    assert 0.0095 < sorted(narrow)[-2] < 0.0105
+    first(
         "two of our three counts reached the split 2 to 4 times in 100 (5 to 9 with the paper's "
-        "other total, 7 of 64) and the narrowest count 0.2 to 1.5 times in 100"
+        "other total, 7 of 64) and the narrowest count 0.2 to 1 time in 100 (1.5 in the one pool "
+        "that § 6 shows to be a high draw)"
     )
     ends = [value(f"GA-71|{i}|plain|w57{end}") for i in COUNTS[1:] for end in ("lo", "hi")]
     assert 0.035 < min(ends) < 0.045
     assert 0.095 < max(ends) < 0.105
     assert max(value(f"{c}|{i}|plain|w57hi") for c in CELLS for i in COUNTS) == max(ends)
-    said("came up between 4 and 10 times in 100")
+    more = [value(f"GA-71|{i}|plain|w64{end}") for i in COUNTS[1:] for end in ("lo", "hi")]
+    assert 0.085 < min(more) < 0.095
+    assert 0.3 < max(more) < 0.31
+    first("came up between 4 and 10 times in 100 (between 9 and 31 against 64 others)")
     fixed = [
         value(f"{c}|{i}|plain|{k}") for c in last for i in COUNTS[1:] for k in ("fixed57", "best57")
     ]
     assert 0.003 <= min(fixed) < 0.0035
     assert 0.015 < max(fixed) < 0.0155
-    said("With a threshold fixed beforehand the two counts reached it 0.3 to 1.5 times in 100.")
+    first("With a threshold fixed beforehand the two counts reached it 0.3 to 1.5 times in 100.")
     for world in ("PG", "GB"):
         for index in COUNTS[1:]:
             crosses = HELD["crossings"][world][index]["crosses"]
             assert 0.42 < crosses["0.001"] < 0.48
             assert 0.6 < crosses["0.01"] < 0.63
-    said("The chance passes 1 in 1,000 at a scatter near 0.45 and 1 in 100 near 0.6.")
+    first("The chance passes 1 in 1,000 at a scatter near 0.45 and 1 in 100 near 0.6.")
 
 
 def test_the_first_page_on_stand_ins_and_selection() -> None:
@@ -276,36 +288,52 @@ def test_the_first_page_on_stand_ins_and_selection() -> None:
     assert {c for p, c in stand_ins if p >= 1e-4} == {"GC-71", "CR78-71"}
     wider = max(value(f"{c}|{i}|plain|p64") for c in CELLS for i in Q_FORM)
     assert 0.0045 < wider < 0.0055
-    said(
+    first(
         "at most 2 times in 1,000 when both groups are picked alike (5 in 1,000 against 64 others)"
     )
-    low = [
-        AFTER["floors"][c][f"Qs, floor {f}"]["p57"] for c in ("PG-71", "GA-71") for f in (3.5, 3.0)
-    ]
-    assert 0.006 < min(low) < 0.0065
-    assert 0.012 < max(low) < 0.0125
-    said("it reaches the split 6 to 12 times in 1,000, like the narrowest count")
-    said("**nothing here says whether clustering explains the authors' result.**")
+    floors = AFTER["floors"]
+    assert sorted(floors) == sorted(cells_at(71))
+    low = [w[f"Qs, floor {f}"]["p57"] for w in floors.values() for f in (3.5, 3.0)]
+    planned = [w["Qs, floor 5.5"]["p57"] for w in floors.values()]
+    assert 0.0015 < min(low) < 0.0025
+    assert 0.0115 < max(low) < 0.0125
+    assert 1e-8 < min(planned) < 1.5e-8
+    assert 0.0015 < max(planned) < 0.002
+    first(
+        "It reached the split 2 to 12 times in 1,000 in the five worlds, where as planned it had "
+        "ranged from 1 in a hundred million to 2 in 1,000"
+    )
+    quiet = floors["GC-71"]
+    assert abs(quiet["Qs, floor 3.0"]["p57"] / quiet["Qs, floor 5.5"]["p57"] - 1) < 0.1
+    first("in the quietest world the noise made no difference")
+    first("An unplanned check after the review, at the largest scatter only")
+    first("**the stand-ins do not settle what clustering does to the authors' index.**")
 
     assert show(value("R-0|n3|GC|p57")) == "0.021"
     assert show(value("R-71|n3|GC|p57")) == "0.29"
     assert show(value("R-71|Qs|GC|p57")) == "0.03"
-    said(
+    first(
         "a count reached the split 2 times in 100 without any scatter and 29 in 100 with 0.71, "
         "and the main stand-in 3 in 100 with 0.71"
     )
     typical = {c[:-2]: AFTER["cases"][c]["median n3 of the others"] for c in none}
     assert (typical["GC"], typical["PG"], typical["GB"], typical["GA"]) == (2, 5, 8, 19)
-    said("typical early counts 2.5 to 10 times lower")
+    first("typical early counts 2.5 to 10 times lower")
     alone = [AFTER["cases"][c]["negM1, others of 6.5 or more"]["p57"] for c in none]
     assert 0.085 < min(alone) < 0.095
     assert 0.645 < max(alone) < 0.655
     assert show(value("GA-0|nrec|Mge|p57")) == "0.37"
     rest = [value(f"{c}|{i}|Mge|p57") for c in none for i in COUNTS]
     assert sorted(rest)[-3] < 0.001  # all but GA's n3 and nrec
-    said(
+    first(
         "the first earthquake's magnitude alone reached it 9 to 65 times in 100 without scatter, "
-        "and a count up to 37 in 100 in the one world where counts fall with magnitude"
+        "and a count up to 37 in 100 in the world where counts fall most steeply with magnitude"
+    )
+    busy = [value(f"R-{s}|{i}|GA|p57") for s in (0, 35, 71) for i in COUNTS[1:]]
+    assert 0.002 < max(busy) < 0.0025
+    first(
+        "If the others came from a busier kind of region instead, the chance falls, "
+        "to 2 in 1,000 or less."
     )
 
 
@@ -314,19 +342,19 @@ def test_the_first_page_on_eight_cases() -> None:
     shown = [round(100 * power[s]["power"]["8|two|0.909"]) for s in SCATTERS]
     assert shown == [98, 65, 44, 3]
     assert round(100 * power["0.71"]["power"]["20|two|0.909"]) == 47
-    said(
+    first(
         "98 in 100 with no scatter, 65 with a scatter of 0.35, 44 with 0.5 and 3 with 0.71; "
         "20 cases give 47 in 100 at 0.71"
     )
     middle = [AFTER["power"][f"counts, {s}"]["middle world"] for s in ("0.35", "0.5", "0.71")]
     found = [round(100 * m["8 cases"]) for m in middle] + [round(100 * middle[-1]["20 cases"])]
     assert found == [81, 58, 17, 73]
-    said("With the count at its middle value the last four are 81, 58, 17 and 73.")
+    first("With the count at its middle value the last four are 81, 58, 17 and 73.")
     few = AFTER["hits in 8"]
     limit = "upper 97.5 % limit of the hit share"
     assert few["4"][limit] < 10 / 11 < few["5"][limit]
     assert few["1"][limit] < 0.587 < few["2"][limit]
-    said(
+    first(
         "4 hits or fewer exclude a hit share of 10 in 11; one or none excludes even its lower limit"
     )
 
@@ -334,26 +362,56 @@ def test_the_first_page_on_eight_cases() -> None:
 def test_the_checks_made_after_the_review_repeat() -> None:
     """Section 4.3's table of noise floors and section 5.1's second table. Unjudged, SYNTHETIC."""
     assert AFTER["label"].startswith("SYNTHETIC, unjudged")
-    pg, ga = AFTER["floors"]["PG-71"], AFTER["floors"]["GA-71"]
+    worlds = ("PG", "GA", "GB", "GC", "CR78")
+    floors = {w: AFTER["floors"][f"{w}-71"] for w in worlds}
     share = "share of cases whose plateau is the floor"
+    span = "powers of ten spanned by the values above zero"
     for floor in (5.5, 5.0, 4.5, 4.0, 3.5, 3.0):
         key = f"Qs, floor {floor}"
-        cells = [
-            f"{show(w[key]['p57'])} | {show(w[key]['p64'])} | {100 * w[key][share]:.0f} %"
-            for w in (pg, ga)
-        ]
+        shares = [100 * floors[w][key][share] for w in worlds]
+        spans = [floors[w][key][span] for w in worlds]
         planned = " (as planned)" if floor == 5.5 else ""
-        said(f"| Qs, noise {floor:g} units below the peak{planned} | " + " | ".join(cells) + " |")
+        said(
+            f"| Qs, noise {floor:g} units below the peak{planned} | "
+            + " | ".join(show(floors[w][key]["p57"]) for w in worlds)
+            + f" | {min(shares):.0f} to {max(shares):.0f} %"
+            + f" | {min(spans):.1f} to {max(spans):.1f} |"
+        )
     for count in ("n2", "n3"):
-        cells = [f"{show(w[count]['p57'])} | {show(w[count]['p64'])} | " for w in (pg, ga)]
-        said(f"| the count {count}, same cases | " + "| ".join(cells) + "|")
+        cells = " | ".join(show(floors[w][count]["p57"]) for w in worlds)
+        said(f"| the count {count}, same cases | {cells} | | |")
     said(
-        f"{pg['foreshock_cases']:,} foreshock cases and {pg['others']:,} others in PG, "
-        f"{ga['foreshock_cases']:,} and {ga['others']:,} in GA"
+        "; ".join(
+            f"{w} {floors[w]['foreshock_cases']:,} and {floors[w]['others']:,}" for w in worlds
+        )
     )
-    as_planned = [w["Qs, floor 5.5"]["p57"] for w in (pg, ga)]
-    assert min(w["Qs, floor 3.5"]["p57"] for w in (pg, ga)) > 1000 * max(as_planned)
-    said("So the chance moves by four to six powers of ten with a choice we made")
+
+    def moved(world: str) -> float:
+        return float(floors[world]["Qs, floor 3.0"]["p57"] / floors[world]["Qs, floor 5.5"]["p57"])
+
+    assert 10**5.5 < moved("PG") < 10**6
+    assert 10**3.5 < moved("GA") < 10**4
+    assert 250 < moved("GB") < 270
+    assert 2.5 < moved("CR78") < 3.5
+    assert 0.95 < moved("GC") < 1.1
+    tops = [max(w[f"Qs, floor {f}"]["p57"] for w in floors.values()) for f in (5.5, 3.0)]
+    assert 6 < tops[1] / tops[0] < 7
+    said(
+        "In PG and GA the chance moves by about six and about four powers of ten with this one "
+        "choice; in GB about 260 times, in CR78 3 times, in GC not at all. The largest chance over "
+        "the five worlds moves 6 times, from 0.002 to 0.012."
+    )
+    for w in floors.values():
+        for f in (3.5, 3.0):
+            assert w[f"Qs, floor {f}"][span] < 2
+            assert w[f"Qs, floor {f}"]["p57"] < 1.05 * w["n2"]["p57"]
+            assert w[f"Qs, floor {f}"]["p57"] < w["n3"]["p57"]
+        assert 2.85 < w["Qs, floor 5.5"][span] <= 4.0
+    said(
+        "A count of visible peaks spans less than two here; "
+        "the stand-in as planned spans three to four."
+    )
+    said("does about what the count `n2` does on the same cases, and less than `n3`")
 
     readings = ("upper limit, as planned", "largest simulated", "middle world")
     for scatter in ("0", "0.35", "0.5", "0.71"):
@@ -382,13 +440,15 @@ def test_the_failed_mark_is_told_as_two_tail_draws() -> None:
     rows = HELD["marks"]["K7"]["rows"]
     low, high = LOOK["PG-0"], LOOK["PG-71"]
     assert (low["cases"], high["cases"]) == (120_000, 120_000)
+    assert low["foreshock"] == 4355
+    said("being drawn from one set of 4,355")
     judged = rows["PG-0|n2|p57"]["simulated"]
     assert judged < low["n2_p57_pools_of_900"][0]
     assert show(judged) == f"9 {TIMES} 10^-12"
     said(
         f"give {show(low['n2_p57_all'])} where the closed form has "
         f"{show(rows['PG-0|n2|p57']['closed'])}, "
-        f"and the middle 95 % of forty fresh pools of the judged size runs from "
+        f"and the middle 95 % of forty pools of 900 foreshock cases drawn from them runs from "
         f"{show(low['n2_p57_pools_of_900'][0])} to {show(low['n2_p57_pools_of_900'][2])}, "
         f"above the judged {show(judged)}"
     )
@@ -400,7 +460,7 @@ def test_the_failed_mark_is_told_as_two_tail_draws() -> None:
     assert show(judged) == "0.015"
     said(
         "120,000 fresh cases give 0.0085 for `n2` and 0.026 for `n3`, against closed forms of "
-        "0.0079 and 0.025; the middle 95 % of forty fresh pools runs from 0.0054 to 0.012, "
+        "0.0079 and 0.025; the middle 95 % of forty such pools runs from 0.0054 to 0.012, "
         "below the judged 0.015"
     )
     too_high = [
@@ -424,6 +484,19 @@ def test_the_sentences_about_the_arms_hold() -> None:
         "it multiplies the chance by 4 to 5 against a threshold set beforehand at a false-alarm "
         "share of 4 in 57, and by 2 to 3 against the best single threshold"
     )
+    lower = [
+        value(f"{c}|n3|plain|p57") / value(f"{c}|n3|plain|best57")
+        for c in CELLS
+        if not c.endswith("-71")
+    ]
+    assert (round(min(lower), 1), round(max(lower), 1)) == (1.1, 3.6)
+    said("and by 1.1 to 3.6 against the best fixed one")
+    larger = [
+        value(f"{c}|n3|Mge|p57") / value(f"{c}|n3|plain|p57") for c in ("GB-0", "GC-0", "CR78-0")
+    ]
+    assert 200 < min(larger) < max(larger) < 2100
+    assert 0.8 < value("PG-0|n3|Mge|p57") / value("PG-0|n3|plain|p57") < 1.2
+    said("where large others raise far smaller chances 200 to 2,000 times; only PG is flat")
     assert all(1.35 <= r <= 1.55 for r in ratios("plain|p57_10", "plain|p57"))
     for cell in CELLS:
         n3, nrec = value(f"{cell}|n3|plain|p57"), value(f"{cell}|nrec|plain|p57")

@@ -1,6 +1,6 @@
 # Review of the result
 
-2027-01-01. **SYNTHETIC** wherever a figure appears. Three agents that did not write the result tried to break it, each alone: one on the claims (C), one on figures, links and text against evidence (F), one on the statistics (S). They returned 45 findings. Every one is fixed or answered here. Their own scratch computations were SYNTHETIC and are not committed; where a sentence of ours now rests on one, it says "a reviewer".
+2027-01-01. **SYNTHETIC** wherever a figure appears. Three agents that did not write the result tried to break it, each alone: one on the claims (C), one on figures, links and text against evidence (F), one on the statistics (S). They returned 45 findings. Every one is fixed or answered here. Two more agents then rechecked the revised files and returned 30 findings, which are in the last table. Their own scratch computations were SYNTHETIC and are not committed; where a sentence of ours now rests on one, it says "a reviewer".
 
 Two unjudged computations were made for the review: [after_review.py](after_review.py) → [after-review.json](after-review.json) (fresh cases from batches 1,100 on, and the committed table of cases). They enter no mark.
 
@@ -8,7 +8,7 @@ The plan, `formats.md`, the review of the plan, the judged program and the evide
 
 ## What changed the result page most
 
-1. **The stand-ins settle nothing about Q** (S1). All six put the station's noise 5 to 6 magnitude units below the first earthquake's peak. The reviewer moved it; we repeated that on fresh cases. At 3 to 3.5 units the plateau is the noise in 96 to 100 % of cases, the stand-in is a count of visible peaks, and it reaches the split 0.006 to 0.012 of the time at a scatter of 0.71, against 1 × 10^−8 to 2 × 10^−6 as planned on the same cases. The first page no longer says that clustering "does not explain their result".
+1. **The stand-ins do not settle what clustering does to Q** (S1, then X1, X2, X8). All six put the station's noise 5 to 6 magnitude units below the first earthquake's peak. The reviewer moved it; we repeated that on fresh cases, at a scatter of 0.71 only, first in two worlds and after the second pass in all five. At 3 to 3.5 units the plateau is the noise in 96 to 100 % of cases, the stand-in is a count of visible peaks, and it reaches the split 0.002 to 0.012 of the time, against 1 × 10^−8 to 0.002 as planned on the same cases. The move is large in two worlds and nil in the quietest. The first page no longer says that clustering "does not explain their result".
 2. **The failed mark was two tail draws, not a badly made comparison** (C3, S4). Two reviewers rebuilt world PG from the plan alone; the comparison without scatter passes in about 92 % of pools. Our first explanation was wrong and is corrected in the page and in the notes.
 3. **Selection reaches the stand-ins too** (C2, F1, S2), and magnitude alone does what the magnitude arm shows (S11).
 4. **The powers are the hardest reading** (C9, S7): 65, 44 and 3 in 100 become 81, 58 and 17 with the count's hit share at its middle value. "Cannot establish" is gone.
@@ -46,13 +46,50 @@ The plan, `formats.md`, the review of the plan, the judged program and the evide
 | F15 | The test checked bounds but not that the page says the sentence; nothing held § 2, § 4.4 prose, § 6 diagnostic | Fixed in part: the test now asserts the first-page sentences are in the page beside their bounds, holds the two new tables to after-review.json, the diagnostic figures to k7-diagnostic.json and the all-arm sentences to the evidence. **Not held by a test:** § 2 (it rests on the comparison, which is prose), the 10 minutes and 0.8 GB, and the prose of the ADR and the dated notes |
 | S5 | "Limits lean slightly upward" is wrong in direction | Fixed: § 6 and note 6 now give the reviewer's measured coverage |
 | S6 | Limits of "the largest" in § 4.1 lean upward; the lower one is no lower bound | Fixed: said above the table, which the plan fixed and which stays |
-| S8 | First-page figures were for 57 others only | Fixed: 5 to 9 in 100 with 7 of 64; "any table" given as between 4 and 10 |
+| S8 | First-page figures were for 57 others only | Fixed: 5 to 9 in 100 with 7 of 64; "any table" given as between 4 and 10, and (second pass, X6) between 9 and 31 against 64 others |
 | S9 | The first page never said the threshold is chosen afterwards; "4 to 5" compares with one fixed threshold | Fixed: first page, § 3, and a column for the best fixed threshold in § 4.4 (2 to 3 times) |
 | S10 | The crossing of n2 in PG at 0.69 is made by the high draw | Fixed: the entry says so; § 4.2 names the other figures that use that pool |
-| S11 | How large the selection must be was not said; magnitude alone reaches the split | Fixed: first page item 4 and § 4.4, from after-review.json |
+| S11 | How large the selection must be was not said; magnitude alone reaches the split | Fixed: first page item 4 and § 4.4, from after-review.json. The finding's "only where counts fall with magnitude (GA)" was wrong and we copied it; corrected in the second pass (X3) |
 | S13 | Tiny chances carry false precision and no benchmark | Fixed in part: benchmark (3.5 × 10^−8, 2.3 × 10^−7) and a caution added in § 3 and § 4.2. The tables keep their figures, because the test holds them to the evidence digit for digit |
 | S14 | "One hit or none" refutes the lower limit, not the published size | Fixed: 4 hits or fewer exclude 10 in 11 |
 | S15 | "Close to blind" holds without scatter only; chance is the false-alarm share reached; "would not change" not shown | Fixed: § 4.3, § 4.2, ADR consequences. A repeat is now put to the owner as a real option |
+
+## The second pass
+
+Two agents that had written nothing rechecked commit `45ba1eb`: one attacked the fixes (X), one recounted figures and text against the evidence (figures). They judged no first-pass finding unanswered, four half answered and one answered with a wrong statement. All 30 of their findings:
+
+| Finding | What it said | Done |
+|---|---|---|
+| X1, figures-8 | "Four to six powers of ten" came from two worlds, the two where the move is largest; in GC the noise does not matter | Fixed: after_review.py now runs all five worlds at 0.71; the table of § 4.3, the first page and the ADR give the range (none to about six powers; the largest value over worlds moves 6 times) |
+| X2 | The project holds a clue on which noise is right, and the last sentence of § 4.3 was a slip | Fixed: the span of values above zero is computed and set beside one reader's reading of the paper's figure, as a clue and no more; the sentence is gone |
+| X3 | Counts fall with magnitude in all four ETAS worlds, not in GA alone | Fixed: first page and § 4.4; the test now holds it |
+| X4 | "It would be enough" is stronger than 2 to 37 in 100, and only one direction was told | Fixed: "could raise the chance this much", and the busier direction is given |
+| X5 | A reviewer was misquoted: 8 to 14 % is for a cell with its two comparisons | Fixed: § 6 and the notes |
+| X6 | "Any table as extreme" was given for 57 others only | Fixed: first page |
+| X7 | "Top of its simulated range" is the upper limit of the largest value, above anything simulated | Fixed: first page and ADR |
+| X8, figures-5 | "6 to 12 in 1,000" did not say 0.71 only, two worlds, unplanned | Fixed: first page item 3 rewritten |
+| X9 | The first page never says what a scatter of 0.71 means | Fixed: a factor of about 2, 3 or 5 |
+| X10 | The session that wrote the drafts saw the fragments; only this file said so | Fixed: first page, ADR Finding 3, decision 25 and a dated disclosure in both drafts |
+| X11 | comparison.md still had the flat "cannot" | Fixed: dated correction there |
+| X12 | The locked-test draft still gave "one hit or none" as the test against the published size | Fixed |
+| X13 | The forty pools of our diagnostic overlap and hold 900 cases, not the judged 814 | Fixed: § 6 and the notes say so |
+| X14 | "Three independent rebuilds" | Fixed: "the closed form, our own fresh cases and two reviewers' rebuilds (not committed)" |
+| X15 | "Cannot be simulated until the index can be computed" is not shown | Fixed: "has not been simulated; for Q itself it needs the index" |
+| X16 | "The reading kindest to clustering" was reasoning, not a computation | Fixed: "which we expect to favour clustering; other ways were not tried" |
+| X17 | "As the paper's 0.18 appears to have been" reads as an accusation the reading does not support | Fixed: the paper does not say, in what we read, how it was chosen |
+| figures-1 | "At lower scatter by far more" is false against the best fixed threshold | Fixed: 1.1 to 3.6; held by the test |
+| figures-2 | ADR: magnitude alone "in every world" dropped "without scatter" | Fixed |
+| figures-3 | The notes said § 4.4 and § 5.1 name the figures that use PG at 0.71 | Fixed: § 5.1 now does; the notes say § 4.2 and § 5.1 |
+| figures-4 | A blank line cut row 68 out of the handover's table | Fixed |
+| figures-6 | "A thirteenth to 4.4 times" is 95 % of pools, for n2 | Fixed |
+| figures-7 | "Fall by about a third"; the first page's 1.5 in 100 is the high draw | Fixed: "a third to a half"; first page says 0.2 to 1, and 1.5 in the high draw |
+| figures-9 | No tags on the first page for the 2016 and 2026 papers | Fixed |
+| figures-10 | "Stand-ins only" beside powers that are for counts | Fixed |
+| figures-11 | Handover row dropped "unpaired" | Fixed |
+| figures-12 | No source for 0.8 GB | Fixed: the notes record 0.77 GB |
+| figures-13 | First-page sentences were searched in the whole page; some are held by nothing | Fixed in part: first-page sentences are now looked for on the first page. **Still held by no test:** what the first page says about the paper itself (0.18, 10 of 11, 4 of 57, 7 of 64, its definitions), the readers' factor of ten, and commit ids |
+
+Neither agent reviewed the "Area" bullet of § 3 or the exemption below: both were written while they worked.
 
 ## Found by CI, not by a reviewer
 

@@ -20,37 +20,43 @@
     "p57": 1.2481834452181143e-08,
     "p64": 1.6451404924236927e-07,
     "share of cases whose plateau is the floor": 0.0,
-    "rank correlation with n2": 0.776427602637334
+    "rank correlation with n2": 0.776427602637334,
+    "powers of ten spanned by the values above zero": 3.9952189224022994
    },
    "Qs, floor 5.0": {
     "p57": 1.2481805948834227e-08,
     "p64": 1.6451401498983385e-07,
     "share of cases whose plateau is the floor": 0.46064789452540084,
-    "rank correlation with n2": 0.7782456073547691
+    "rank correlation with n2": 0.7782456073547691,
+    "powers of ten spanned by the values above zero": 3.851498980814936
    },
    "Qs, floor 4.5": {
     "p57": 4.6946955162591645e-06,
     "p64": 2.236187753889278e-05,
     "share of cases whose plateau is the floor": 0.7970855702859647,
-    "rank correlation with n2": 0.8607178968826659
+    "rank correlation with n2": 0.8607178968826659,
+    "powers of ten spanned by the values above zero": 3.2833271752417317
    },
    "Qs, floor 4.0": {
     "p57": 0.002101249482447429,
     "p64": 0.007026209094828472,
     "share of cases whose plateau is the floor": 0.9385340199408349,
-    "rank correlation with n2": 0.9706443555673414
+    "rank correlation with n2": 0.9706443555673414,
+    "powers of ten spanned by the values above zero": 2.494559010082692
    },
    "Qs, floor 3.5": {
     "p57": 0.006234955668008485,
     "p64": 0.015408130126098558,
     "share of cases whose plateau is the floor": 0.9906504510426939,
-    "rank correlation with n2": 0.9833606581006038
+    "rank correlation with n2": 0.9833606581006038,
+    "powers of ten spanned by the values above zero": 1.7545889678068793
    },
    "Qs, floor 3.0": {
     "p57": 0.006435977524411914,
     "p64": 0.01572705528512838,
     "share of cases whose plateau is the floor": 0.999160001460867,
-    "rank correlation with n2": 0.9837388042294458
+    "rank correlation with n2": 0.9837388042294458,
+    "powers of ten spanned by the values above zero": 1.6720978579357175
    }
   },
   "GA-71": {
@@ -72,37 +78,217 @@
     "p57": 2.180620315375975e-06,
     "p64": 2.67623753272049e-05,
     "share of cases whose plateau is the floor": 0.0,
-    "rank correlation with n2": 0.8091143147465835
+    "rank correlation with n2": 0.8091143147465835,
+    "powers of ten spanned by the values above zero": 3.686166038279331
    },
    "Qs, floor 5.0": {
     "p57": 2.180620315375975e-06,
     "p64": 2.6762375327204902e-05,
     "share of cases whose plateau is the floor": 0.3403056112224449,
-    "rank correlation with n2": 0.8091766288564668
+    "rank correlation with n2": 0.8091766288564668,
+    "powers of ten spanned by the values above zero": 3.5286175379117646
    },
    "Qs, floor 4.5": {
     "p57": 2.180858549899051e-06,
     "p64": 2.6761890254320658e-05,
     "share of cases whose plateau is the floor": 0.6600701402805611,
-    "rank correlation with n2": 0.8245111140662579
+    "rank correlation with n2": 0.8245111140662579,
+    "powers of ten spanned by the values above zero": 2.910513070004544
    },
    "Qs, floor 4.0": {
     "p57": 0.0012391449096923741,
     "p64": 0.005351599877697982,
     "share of cases whose plateau is the floor": 0.8568386773547094,
-    "rank correlation with n2": 0.9355968470636246
+    "rank correlation with n2": 0.9355968470636246,
+    "powers of ten spanned by the values above zero": 2.3254864179753616
    },
    "Qs, floor 3.5": {
     "p57": 0.011429423805117984,
     "p64": 0.028245337682023093,
     "share of cases whose plateau is the floor": 0.9640531062124249,
-    "rank correlation with n2": 0.9854424982531944
+    "rank correlation with n2": 0.9854424982531944,
+    "powers of ten spanned by the values above zero": 1.6429068298275122
    },
    "Qs, floor 3.0": {
     "p57": 0.012300325289586463,
     "p64": 0.029389029727756193,
     "share of cases whose plateau is the floor": 0.9961172344689379,
-    "rank correlation with n2": 0.9879836256473757
+    "rank correlation with n2": 0.9879836256473757,
+    "powers of ten spanned by the values above zero": 1.7075701760979363
+   }
+  },
+  "GB-71": {
+   "foreshock_cases": 1459,
+   "others": 6000,
+   "n2": {
+    "p57": 0.0070542766079053605,
+    "p64": 0.017667409677782735
+   },
+   "n3": {
+    "p57": 0.02759356946010085,
+    "p64": 0.06588889920144136
+   },
+   "nrec": {
+    "p57": 0.02918229361660312,
+    "p64": 0.07037043071172591
+   },
+   "Qs, floor 5.5": {
+    "p57": 2.404716632486376e-05,
+    "p64": 0.0002529108195869894,
+    "share of cases whose plateau is the floor": 0.0,
+    "rank correlation with n2": 0.8684787947207899,
+    "powers of ten spanned by the values above zero": 3.0986978096960995
+   },
+   "Qs, floor 5.0": {
+    "p57": 2.4046973782359605e-05,
+    "p64": 0.0002529104622216641,
+    "share of cases whose plateau is the floor": 0.659873977745006,
+    "rank correlation with n2": 0.8709802433035068,
+    "powers of ten spanned by the values above zero": 3.0226851302053155
+   },
+   "Qs, floor 4.5": {
+    "p57": 0.0002592191712183928,
+    "p64": 0.0008026470258034488,
+    "share of cases whose plateau is the floor": 0.883362381016222,
+    "rank correlation with n2": 0.9294931636651198,
+    "powers of ten spanned by the values above zero": 2.26572317889161
+   },
+   "Qs, floor 4.0": {
+    "p57": 0.005238396856817363,
+    "p64": 0.013299940017813757,
+    "share of cases whose plateau is the floor": 0.9667515752781874,
+    "rank correlation with n2": 0.9723048128044711,
+    "powers of ten spanned by the values above zero": 1.6993787398301818
+   },
+   "Qs, floor 3.5": {
+    "p57": 0.0062453609311616505,
+    "p64": 0.01488398779768055,
+    "share of cases whose plateau is the floor": 0.9953076819949055,
+    "rank correlation with n2": 0.9756492803704782,
+    "powers of ten spanned by the values above zero": 1.505149978319906
+   },
+   "Qs, floor 3.0": {
+    "p57": 0.006245416735552492,
+    "p64": 0.014883990335749398,
+    "share of cases whose plateau is the floor": 0.999597801313849,
+    "rank correlation with n2": 0.9756866206865578,
+    "powers of ten spanned by the values above zero": 1.6532125137753437
+   }
+  },
+  "GC-71": {
+   "foreshock_cases": 1697,
+   "others": 6000,
+   "n2": {
+    "p57": 0.0019060846156336362,
+    "p64": 0.006078287203107284
+   },
+   "n3": {
+    "p57": 0.025507438236217064,
+    "p64": 0.05522616625148258
+   },
+   "nrec": {
+    "p57": 0.028268212045551393,
+    "p64": 0.06245147061186744
+   },
+   "Qs, floor 5.5": {
+    "p57": 0.0018593433767129278,
+    "p64": 0.005937606662589648,
+    "share of cases whose plateau is the floor": 0.0,
+    "rank correlation with n2": 0.9519349630111332,
+    "powers of ten spanned by the values above zero": 2.9820190211412116
+   },
+   "Qs, floor 5.0": {
+    "p57": 0.0018593433761884917,
+    "p64": 0.005937606662447199,
+    "share of cases whose plateau is the floor": 0.7486033519553073,
+    "rank correlation with n2": 0.9525712919809686,
+    "powers of ten spanned by the values above zero": 2.9228386042617767
+   },
+   "Qs, floor 4.5": {
+    "p57": 0.001848394901979411,
+    "p64": 0.005915180979803903,
+    "share of cases whose plateau is the floor": 0.9293231129011303,
+    "rank correlation with n2": 0.9676713300764307,
+    "powers of ten spanned by the values above zero": 2.019748617269833
+   },
+   "Qs, floor 4.0": {
+    "p57": 0.0019521681597048993,
+    "p64": 0.005897448429449685,
+    "share of cases whose plateau is the floor": 0.9836299857087177,
+    "rank correlation with n2": 0.9808879767486763,
+    "powers of ten spanned by the values above zero": 1.4347219652406509
+   },
+   "Qs, floor 3.5": {
+    "p57": 0.0019609105200543773,
+    "p64": 0.005903688597432255,
+    "share of cases whose plateau is the floor": 0.9983110302715343,
+    "rank correlation with n2": 0.9815047162770751,
+    "powers of ten spanned by the values above zero": 1.4262230628625348
+   },
+   "Qs, floor 3.0": {
+    "p57": 0.001960910520054408,
+    "p64": 0.0059036885974322545,
+    "share of cases whose plateau is the floor": 1.0,
+    "rank correlation with n2": 0.9815067938317549,
+    "powers of ten spanned by the values above zero": 1.591064607026499
+   }
+  },
+  "CR78-71": {
+   "foreshock_cases": 1119,
+   "others": 6000,
+   "n2": {
+    "p57": 0.003014905562783074,
+    "p64": 0.0062994721149923875
+   },
+   "n3": {
+    "p57": 0.0277047921281811,
+    "p64": 0.06554975974770144
+   },
+   "nrec": {
+    "p57": 0.02629805778676569,
+    "p64": 0.06114552233502487
+   },
+   "Qs, floor 5.5": {
+    "p57": 0.0006810471316313019,
+    "p64": 0.004227307484347051,
+    "share of cases whose plateau is the floor": 0.0,
+    "rank correlation with n2": 0.9175517918009057,
+    "powers of ten spanned by the values above zero": 2.8701141217720365
+   },
+   "Qs, floor 5.0": {
+    "p57": 0.0006810423340174973,
+    "p64": 0.004227300126409098,
+    "share of cases whose plateau is the floor": 0.7922461019806153,
+    "rank correlation with n2": 0.9200408061633305,
+    "powers of ten spanned by the values above zero": 2.7380396993967224
+   },
+   "Qs, floor 4.5": {
+    "p57": 0.0008282018757137935,
+    "p64": 0.004268259328889841,
+    "share of cases whose plateau is the floor": 0.9498525073746312,
+    "rank correlation with n2": 0.9488835157383912,
+    "powers of ten spanned by the values above zero": 2.0390696950607032
+   },
+   "Qs, floor 4.0": {
+    "p57": 0.0019564774411300824,
+    "p64": 0.005644150367912547,
+    "share of cases whose plateau is the floor": 0.9882005899705014,
+    "rank correlation with n2": 0.9596270737918839,
+    "powers of ten spanned by the values above zero": 1.2499230603755966
+   },
+   "Qs, floor 3.5": {
+    "p57": 0.0020053378182978148,
+    "p64": 0.005712128394088996,
+    "share of cases whose plateau is the floor": 0.9995785924989464,
+    "rank correlation with n2": 0.959989395241487,
+    "powers of ten spanned by the values above zero": 1.462397997898956
+   },
+   "Qs, floor 3.0": {
+    "p57": 0.0020053378182978187,
+    "p64": 0.005712128394088996,
+    "share of cases whose plateau is the floor": 1.0,
+    "rank correlation with n2": 0.9599901240617141,
+    "powers of ten spanned by the values above zero": 1.462397997898956
    }
   }
  },
