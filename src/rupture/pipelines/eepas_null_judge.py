@@ -163,7 +163,8 @@ def describe(records: Records) -> dict[str, Any]:
     }
     out["targets in the test years"] = float(np.mean([r["n_test"] for r in records]))
     out["expected in the test years"] = {
-        k: float(np.mean([r["expected"][k] for r in records])) for k in records[0]["expected"]
+        k: float(np.mean([r["expected"][k] for r in records if k in r["expected"]]))
+        for k in records[0]["expected"]
     }
     return out
 
