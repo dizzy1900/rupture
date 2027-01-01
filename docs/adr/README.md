@@ -114,4 +114,4 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0105](0105-predictability-budget.md) | The predictability budget describes ETAS; no way was found to measure what is left beyond it, so gains are reported in pairs alone | proposed |
 | [0106](0106-sequence-measurement-check.md) | On synthetic catalogues the per-sequence measurement of T5 shows almost no false gain; it may be put to the owner, and waiting is advised | proposed |
 | [0107](0107-positive-targets.md) | Counting only events larger than the last one needs no completeness curve, but is left out of the first fit | proposed |
-| [0108](0108-eepas-null.md) | A gain over PPE is not evidence of precursors; EEPAS is not put to a test on 19 earthquakes | proposed |
+| [0108](0108-eepas-null.md) | EEPAS is to be scored against a sharp fixed map and lagged ETAS, not PPE alone; no test on the 19 published earthquakes (SYNTHETIC study, one mark failed, no verdict) | proposed |

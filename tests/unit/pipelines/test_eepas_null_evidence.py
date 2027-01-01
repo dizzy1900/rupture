@@ -41,7 +41,7 @@ def test_the_table_of_false_gains_repeats(law: str, place: int) -> None:
     both = cell["reaching"]["both"]
     row = " | ".join(
         [
-            f"{cell['PPE over SUP']['fit']['mean']:.2f}",
+            "{fit[mean]:.2f} ({test[mean]:.2f})".format(**cell["PPE over SUP"]),
             spread(cell["EEPAS over PPE"]["fit"]),
             spread(cell["EEPAS over PPE"]["test"]),
             f"{both['hits']} of {both['worlds']} |",

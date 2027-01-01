@@ -240,7 +240,7 @@ adapter. *Updated 2026-12-24:* a form of ETAS-I with a declared `Mc(t)` can now 
 no comparison with ETAS-I has been scored (§ 7).
 
 > **Added 2026-12-31: EEPAS, the medium-term relative of this line.** Each earthquake raises the rate of larger ones years later. Rastin & Rhoades (2026, Geosciences 16:267) [`single-study`] report, for M ≥ 7.45 worldwide, 0.81 nats a target over the smooth map PPE on 19 earthquakes of 2014 to 2019, and 0.37 to 0.43 for adding it to a mix with a strain-rate map.
-> No interval is published for the 0.81. Regional comparisons with ETAS exist (Greece 2006; New Zealand and California 2013; Italy 2023, twice) [each `single-study`]: ETAS tends to lead at short horizons, EEPAS at long ones. On our SYNTHETIC catalogues without precursors EEPAS also gained much over PPE, through a sharper map;
+> No interval is published for the 0.81; the limits of the second lie above zero. EEPAS has beaten smooth maps in tests made in advance in New Zealand and California, run with its authors. Regional comparisons with ETAS exist (Greece 2006; New Zealand and California 2013; Italy 2023, twice) [each `single-study`]: one puts EEPAS ahead beyond six months in New Zealand and two years in California; in Italy its lead was significant only at 5 and 10 years and not for first shocks, and the second Italian study found it behind ETAS. On our SYNTHETIC catalogues without precursors EEPAS also gained much over PPE, in those worlds through a sharper map;
 > one mark of that study failed, so it gives no verdict, and it did not test the strain-rate result ([EEPAS_NULL](EEPAS_NULL.md), ADR-0108, proposed). What was read and what could not be opened: [literature](../experiments/_eepas-null/literature.md).
 
 ---
