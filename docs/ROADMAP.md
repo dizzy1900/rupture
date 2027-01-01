@@ -1128,6 +1128,9 @@ host it; it will not open it speculatively.
 > **Note, 2026-12-24.** T7 is not recommended as a running forecast, so it would not supply this
 > stream. The live one belongs to another forecaster and states no licence. See the notes under T7.
 
+> **Added 2026-12-31** ([EEPAS_NULL](EEPAS_NULL.md), [ADR-0108](adr/0108-eepas-null.md), proposed, SYNTHETIC): **EEPAS**, the slow build-up before large earthquakes, is not a track, and the ADR proposes not to open one on the 19 published targets.
+> A gain over the smooth map PPE also appeared in invented worlds without precursors. One mark failed, so this is description and not a verdict. The published gain over strain-rate models was not examined.
+
 **Instrumentation of any kind.** Borehole observatories, drilling, dense fibre-geodesy field
 campaigns and cabled seafloor deployments are capital projects requiring observatory partnerships.
 The lesson the review draws from SAFOD is specific: its durable output was fault-rock mechanics, not

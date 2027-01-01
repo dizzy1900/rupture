@@ -27,7 +27,7 @@ a dated ledger, so an older paragraph in it describes the day it was written.
 
 - **T1 to T9** are the tracks of the [ROADMAP](ROADMAP.md). T4 is the two-hour GNSS precursor, T5 a catalogue forecaster that beats ETAS-I, T7 Cascadia slow slip.
 - **ETAS** is the standard aftershock model and the baseline; **ETAS-I** allows for small events a catalogue misses after large ones. **E0, E1 and E2** are plain ETAS, ETAS-I and ETAS-I with
-  a background map, fitted on a score for incomplete catalogues; **C1 to C3** are simple models that adapt ([FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 4). A **completeness curve** says how large an event had to be to be recorded.
+  a background map. There are two plain ETAS, and which one is meant can decide a result: one takes the catalogue as complete, the other's fit is told the completeness curve; **C1 to C3** are simple models that adapt ([FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 4). A **completeness curve** says how large an event had to be to be recorded.
 - **S0 to S7** are T5's stages, each with gates named like S2(a) (the same page, § 10).
 - **Branching ratio:** how many aftershocks an average earthquake triggers directly. At 1 or above a sequence need not die out, so the runners ask for a ceiling.
 - **SYNTHETIC** means made-up catalogues: a statement about a method, never about the Earth. Other terms are in the [GLOSSARY](GLOSSARY.md).
@@ -97,40 +97,41 @@ that the published figures and the registrations used.
 | 56 | A second T5 design, on whole sequences (ADR-0102) | SYNTHETIC. None of three rules tried supports "beats"; a measurement is possible. See decision 23 |
 | 57 | **Telling the fit about missing events helps; ETAS-I's source weight does not, in the two worlds tried** (ADR-0103) | SYNTHETIC. Fitted, ETAS-I beats plain ETAS that takes the catalogue as complete by 0.017 and 0.022 nats an event in the two worlds tried. Plain ETAS whose fit is told the completeness curve beats ETAS-I by 0.005 and 0.010, and by 0.15 to 0.17 when the curve is 0.3 too high, where ETAS-I also loses to the first plain ETAS. Gate S2(a) is clearly not met against either |
 | 58 | A power-first review of the whole programme (ADR-0104) | Arithmetic on committed counts and published values. Proposes verdicts, three next steps and a stop list. Two of five marks on its arithmetic failed: a rounded input, and two figures a second program did not confirm (corrected). No expert has read it |
-| 64 | **Whether the predictability budget can be measured** (ADR-0105) | SYNTHETIC. How predictable ETAS's own events are: yes, if ETAS is right, from about 300 events with two of three methods. What is left beyond ETAS: no way was found; a richer law worth 0.09 nats an event was flagged in 1 of 40 catalogues of 1,000. The first run ended in "no verdict" and a declared repair followed |
-| 65 | **Would measuring "adapting to each sequence" mislead?** (ADR-0106) | SYNTHETIC. Not in the worlds tried: with nothing to find the tool shows −0.0002 to +0.0007 nats an event, with the published differences 0.018. Not settled: a wrong completeness curve (2 catalogues only) and a base whose `α` is too high, which gave a false gain in a simpler check. The device and a runner that refuses are built; nothing is registered |
 | 59 | **Whether ETAS-positive is a sounder fit than ETAS-I when events are missing** (ADR-0107) | SYNTHETIC, and our own reading: the paper could not be opened. Counting only events larger than the last needs no curve if detection is sharp and the same everywhere, by construction. Undetected parents still bias the fit, about as much as plain ETAS told the curve. Two forms were tried; the simpler one (P1), against ETAS-I with a curve 0.3 too low, was less biased in one world of three and more biased in one; the other (P2) less biased in one, more in none. The plan asked for two and none, so both are dropped. P1 forecasts a little worse than plain ETAS that is told the right curve (0.007 to 0.015 nats an event, mostly below what the design calls relevant) and better than plain ETAS that takes the catalogue as complete (0.014 to 0.058) |
 | 60, 61 | Six briefs for outside experts; the Docker image builds and runs in CI | Nobody has been contacted. The image is untried on arm64 |
+| 62 | **Does the published EEPAS gain need precursors?** (ADR-0108) | SYNTHETIC. One mark failed (the main geography does not match the paper), so **both verdicts are withheld**. As description: worlds without precursors gave EEPAS 0.59 and 1.06 nats a target over PPE in the test, in the two geographies that match PPE's published fit gain, against 0.81 published. In these worlds the reason is a sharper map and not clustering. At 19 targets a comparison with ETAS found planted precursors in 36 to 47 % of worlds, or 41 to 59 % with a sharper background. The paper's strain-rate models were not simulated |
+| 64 | **Whether the predictability budget can be measured** (ADR-0105) | SYNTHETIC. How predictable ETAS's own events are: yes, if ETAS is right, from about 300 events with two of three methods. What is left beyond ETAS: no way was found; a richer law worth 0.09 nats an event was flagged in 1 of 40 catalogues of 1,000. The first run ended in "no verdict" and a declared repair followed |
+| 65 | **Would measuring "adapting to each sequence" mislead?** (ADR-0106) | SYNTHETIC. Not in the worlds tried: with nothing to find the tool shows −0.0002 to +0.0007 nats an event, with the published differences 0.018. Not settled: a wrong completeness curve (2 catalogues only) and a base whose `α` is too high, which gave a false gain in a simpler check. The device and a runner that refuses are built; nothing is registered |
 
 Every ADR in rows 37 to 65 is proposed, except ADR-0096, which is accepted.
 
 ## What to do next
 
-**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2026-12-31 that was pull request 62 (ADR-0108) and the branch
-`claude/sequence-wrong-curve` (ADR-0109), so the next free ADR number was 0110.
+**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2026-12-31 a check with a wrong completeness curve had been begun on the branch
+`claude/sequence-wrong-curve`, not yet pushed; it has ADR-0109, so the next free number was 0110.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data). The order is the one proposed, not decided, in [ADR-0104](adr/0104-programme-order-by-power.md):
 
-- **Finish the SYNTHETIC check of T5's device**, unless the branch above has: a new plan with a wrong completeness curve, plain ETAS beside it and the two gaps of [SEQUENCE_CHECK](SEQUENCE_CHECK.md) § 5.
+- **Finish the SYNTHETIC check of T5's device**, unless that branch has; if you cannot find it, ask the owner first. It needs a new plan with a wrong completeness curve, plain ETAS beside it and the two gaps of [SEQUENCE_CHECK](SEQUENCE_CHECK.md) § 5.
   The first part is done ([ADR-0106](adr/0106-sequence-measurement-check.md), proposed) and does not stop the measurement; we still advise against asking for it now (decision 23).
-- **Then find out whether the 45-minute waveform index can be checked at all** ([PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4). That waits for one file the owner has to fetch (decision 19).
+- **Then the reading part of the 45-minute waveform index** ([PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4, step A), once the owner has fetched its supplement (decision 19). The count after it reads a list of real earthquakes and needs a second yes.
 - **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim).
 
 **Needs the owner's yes first.** "Decision" means the number under "Waiting for the owner":
 
-- **The first fit of E0, E1 and E2 to real rows (23, 52; decision 18).** The protocol ([ADR-0097](adr/0097-first-fit-protocol.md), proposed) and its runner are built. It shows whether
+- **The first fit of E0, E1 and E2 to real rows (pull requests 23 and 52; decision 18).** The protocol ([ADR-0097](adr/0097-first-fit-protocol.md), proposed) and its runner are built. It shows whether
   the fits work on real rows, and nothing about skill or which model is better.
   - Get the rows with `uv run rupture catalog fetch-earthquakenpp SCEDC_20` (12 MB). Never commit them.
   - **Read rows only through `rupture.pipelines.recorded_event_data.load_before_cut`, which stops at 1998-01-01.**
-    The years 1998 to 2006 are the validation period, read once and later. Compare no models.
+    This fit cuts at 1990-01-01, and 1990 to 1998 stays unread until decision 23. The years 1998 to 2006 are the validation period, read once and later. Compare no models.
   - The engine may import only `rupture.domain`, numpy, scipy and pydantic; a test checks it. Another dependency is a decision
     for an ADR.
-- **The second version of the repaired baselines (26, 40, 43; decision 16).** `era-aligned-v2` ([ADR-0090](adr/0090-era-aligned-v2.md), proposed) keeps the early years in the background map and changes nothing else.
+- **The second version of the repaired baselines (pull requests 26, 40 and 43; decision 16).** `era-aligned-v2` ([ADR-0090](adr/0090-era-aligned-v2.md), proposed) keeps the early years in the background map and changes nothing else.
   The code is `src/rupture/pipelines/repaired_v2.py`, the runner `rupture evaluate recipes` ([ADR-0094](adr/0094-recipe-comparison-runner.md), proposed). Both have run on SYNTHETIC catalogues only; the real run needs the private catalogues.
-- **ETAS-I against ETAS on real data, and the vintage replays after a mainshock (decisions 14 and 17).** This page used to call it the best experiment on real data; the review advises against both for now (decision 19). Drafts and the
+- **ETAS-I against ETAS on real data, and the vintage replays after a mainshock (decisions 14 and 17).** This page used to call it the best experiment on real data; the review advises waiting with the first and stopping the replays as evidence (decision 19). Drafts and the
   two ETAS-I fits are in [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md), whose README lists the open fields. The runners, `rupture evaluate etas-i` and `rupture evaluate replay`,
   use the calculated counts ([ADR-0089](adr/0089-calculated-comparison-runs.md), proposed) and have run on SYNTHETIC catalogues only. At a ceiling of 1.0 on the branching ratio both Türkiye drafts are refused as
-  they stand; a declared maximum magnitude (decision 17) would bring the 2022 fit below 1. The ETAS-I ones need the private catalogues.
+  they stand; a declared maximum magnitude (decision 17) would bring the ETAS-I comparison's 2022 fits below 1, but not the replay's, which also needs a higher ceiling. The ETAS-I ones need the private catalogues.
 - **Calculated counts in the aftershock service and the challengers' ETAS part.** `rupture forecast issue` has them since
   2026-12-31 ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)). The service's committed checks would have to be run again, and an
   ensemble has to carry the background law in its `id` first.
@@ -177,6 +178,7 @@ Commit the batches with the result when they hold no restricted rows.
   WHITE, and bulk ISC rows. Counts, fitted values and scores from them may be published (ADR-0075 item
   10, accepted by the owner). A later deletion does not remove a row from history.
 - `rupture.adapters._files.require_untracked` guards downloads. Use it for any new one.
+- Never switch on the ledger, write the owner's approval file (decision 18), or delete, rebuild or push what the last section lists.
 - Ask before a download over 5 GB, a paid service, or any new experiment on real test data. The Nepal and Türkiye windows from 2022 on are test data too.
 - **`rupture evaluate run` does not ask for a registration.** It scores any stored forecast whose window has closed, and so does
   `rupture evaluate schedule`. Do not score a new forecast on real data with them before it is registered.
@@ -184,12 +186,12 @@ Commit the batches with the result when they hold no restricted rows.
 ## Waiting for the owner
 
 The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, so keep them. *Advised* repeats the linked page, and "no advice" means that none is recorded.
-**Only decision 9 puts something at risk by waiting.** For the rest, no answer means that nothing new runs on real earthquakes.
+**Only decision 9 puts something that exists at risk by waiting.** (Under 7 and 9, months that nobody records are lost too.) For the rest, no answer means that nothing new runs on real earthquakes.
 
 1. **Decided 2026-12-31: new forecasts use the calculated count** instead of simulations
    ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)). Published ones are simulated: no gain over one of those should be
    believed without a check of its simulation error. Any new experiment on real test data still needs a yes.
-2. **What counts as success for T5?** "5 of the 7 datasets" cannot be met honestly, and it asks for an interval that is suspended ([ROADMAP](ROADMAP.md) § 5, T5; the same words are in §§ 1.3 and 10.3).
+2. **What counts as success for T5?** "5 of the 7 datasets" cannot be met honestly, and it asks for an interval that is suspended ([ROADMAP](ROADMAP.md) § 5, T5; § 1.3 repeats both and § 10.3 the interval).
    - *Advised:* let T5 end in one measured gain without a verdict, because none of three rules tried could support "beats" ([ADR-0102](adr/0102-t5-on-whole-sequences.md)). If you refuse that, close T5's claim on Californian catalogues. An older proposal is [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13 item 4.
    - *If nothing is decided:* T5 has a goal and no usable success criterion.
 3. **Which design governs the word "beats"**: ADR-0082 or the forecaster design ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 15.1)?
@@ -213,9 +215,10 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
    - *No advice.* Decided on 2026-12-26 for one case only: the dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may stay.
    - *If nothing is decided:* they stay public as they are.
 9. **Where are the private catalogues, the fits and future snapshots stored** (ADR-0072, [DEPLOYMENT](DEPLOYMENT.md), "A real DVC remote")?
-   - *Advised:* Cloudflare R2, free at this size, though it needs an account with a payment method. Keep it private until somebody confirms that ISC and GCMT rows may be passed on. Snapshots may not go to a public store.
+   - *Advised for catalogues and fits:* Cloudflare R2, because it is free at this size, though it needs an account with a payment method. Keep it private until somebody confirms that ISC and GCMT rows may be passed on.
+   - *Snapshots* need a private store of their own. Of two options, [SCHEDULER](SCHEDULER.md) calls a private S3 bucket the more dependable.
    - *If nothing is decided:* **the only exact catalogues stay without a backup and can be lost** (last section), a clone cannot fetch any, and no snapshots are taken.
-10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0107. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0108. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
     stay refused everywhere, since track T7 may want MAE for a duration.
     - *No general advice.* Several need a seismologist, a geodesist or a statistician. There is no record that one has read any of them, and no rights holder has been asked anything.
     - *If nothing is decided:* they stay proposals. New forecasts already use ADR-0077 and ADR-0087, through ADR-0096.
@@ -226,24 +229,24 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
 12. **What does doubled clustering mean for a full ETAS law** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) §§ 7 and 19 item 1)? The other questions of that list were decided on 2026-12-26.
     - *Advised:* the definition by effect in § 7, because doubling every event's productivity would be a change of 16 to 22 times.
     - *If nothing is decided:* design stage 3 of the inference work waits. It also needs ADR-0077 and ADR-0080 accepted.
-13. **What should gate S2(a) ask for** ([ADR-0078](adr/0078-recorded-event-log-score.md))? It wants ETAS-I to recover half of what plain ETAS loses to missing events. On synthetic catalogues of one parameter set the best forecaster restricted to recorded events recovers about 34 % at most, on average;
-    fitted ETAS-I recovered 13 % and 11 % in two worlds.
+13. **What should gate S2(a) ask for** ([ADR-0078](adr/0078-recorded-event-log-score.md))? It wants ETAS-I to recover half of what plain ETAS loses to missing events. On synthetic catalogues the best forecaster restricted to recorded events recovers about 34 % at most, on average
+    (one parameter set, true parameters, against plain ETAS told the curve). Fitted ETAS-I recovered none of that loss in two worlds, and 13 % and 11 % of the larger loss of plain ETAS that takes the catalogue as complete.
     - *Advised* ([ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md)): drop "half of the loss". Ask that the base beat plain ETAS that ignores missing events, and be no worse than plain ETAS that is told the curve, by a tolerance you set, also when the curve is wrong. ETAS-I would fail that, so the base would be the second plain ETAS.
-    - [ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md) lists four changes to the whole chain of gates. Take the fourth first, asking whether adapting pays (decision 23), because it is cheap and not because the gain is large. The other three can wait unless the per-parent filter is taken up again (ADR-0102).
-      One of them is a tolerance for § 12's condition (2), which may stop a good model; how often is not known (0.1 to 91 % pass, by assumption).
+    - [ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md) lists four changes to the chain of gates: another question for S2(a); a tolerance in the rule that a model may be no worse on any of 18 comparisons, which may stop a good model (0.1 to 91 % pass, by assumption); one read of the data instead of three; and asking first whether adapting pays.
+      Take the fourth first (decision 23), because it is cheap and not because the gain is large. The other three, this question among them, can wait unless the filter for each earthquake is taken up again (ADR-0102).
     - *If nothing is decided:* ADR-0078 asks fitted comparisons to wait, and with this gate T5 is very unlikely to succeed whatever the gain is, as far as the synthetic cases show. A yes to decision 23 has to say that it may go ahead all the same.
-14. **Does ETAS-I against ETAS go ahead on real data, and how is it judged while every interval is suspended** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) §§ 5 and 15)? All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
+14. **Does ETAS-I against ETAS go ahead on real data, and how is it judged while every interval is suspended** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) §§ 5 and 15)? All eight interval methods and the preference rule failed. The one not ruled out later, `INT-BET`, a cautious limit on how far counts can exceed the baseline's,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here.
-    - *Advised* ([ADR-0099](adr/0099-judging-spatial-comparisons.md), our judgement and not the frozen rule's): if it is made, report it as a description and do not wait for a method. In simulations like the Nepal draft the best possible test of target places finds a correct ETAS-I in 6 to 19 % of cases, depending on the size
-      of the difference and how clustering is counted. That is for known parameters, the 2022-01-01 fits and ETAS-I without its weights on past events, and it says nothing about totals. The later review advises not to make it now (decision 19).
-    - *Also:* may `WINDOW-BET` be named in a registration? It was not ruled out for larger differences and does not measure gain. We recommend asking a statistician first.
+    - *Two records differ.* [ADR-0099](adr/0099-judging-spatial-comparisons.md) recommends going ahead, as a description only and without waiting for a method; that is our judgement and not the frozen rule's. The later review advises not to make it now (decision 19). The reason for both: in simulations like the Nepal draft the best possible test of target places finds a correct ETAS-I in 6 to 19 % of cases, depending on the size
+      of the difference and how clustering is counted. That is for known parameters, the 2022-01-01 fits and ETAS-I without its weights on past events, and it says nothing about totals.
+    - *Also:* may `WINDOW-BET`, a test that gives each window one vote, be named in a registration? It was not ruled out for larger differences and does not measure gain. We recommend asking a statistician first.
     - *If nothing is decided:* nothing is registered, and any result could only be described.
 15. **Decided 2026-12-31: the smoothed background law, for the background and for the parents of its aftershocks**, in new forecasts
     only ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md), [ADR-0087](adr/0087-one-background-law.md)). An experiment still names its
     law in its registration.
 16. **Is one exploratory run of `era-aligned-v2` made** ([the draft](../experiments/_drafts/era-aligned-v2-exploratory.md) and [its open fields](../experiments/_drafts/era-aligned-v2/README.md))? About 3.9 processor hours.
     - *Advised* ([ADR-0090](adr/0090-era-aligned-v2.md), option A): yes, as a description, because one change is isolated and its map passed every mark. It can stop version 2 but cannot adopt it. The later review finds nothing on real earthquakes that is a go (decision 19).
-    - *A yes has to settle:* the Türkiye run is refused in its unbounded tail at a ceiling of 1.0. Run it where the committed fits were made: version 2 must repeat version 1's fit exactly, or the run
+    - *A yes has to settle* the open fields: ceilings on the branching ratio and on processor hours, how the result is read, and when it counts as failed. For Türkiye, leave out the version without a maximum magnitude or set its ceiling above 1.044. Run it where the committed fits were made: version 2 must repeat version 1's fit exactly, or the run
       stops with no result (ADR-0094 § Not covered).
     - *If nothing is decided:* the published baselines stay, with the faults ADR-0084 found.
 17. **Does the Türkiye ETAS-I comparison declare a maximum magnitude, which, and with what ceilings on the branching ratio** ([ADR-0093](adr/0093-etas-i-declared-maximum.md) § For the owner)? And may the later ETAS-I fits be made before registering?
@@ -254,8 +257,8 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
     - *A yes* is a file, `experiments/_first-fit/owner-approval.json`, that the owner commits; ADR-0097 § The runner says what goes in it. No agent writes it. **Take the plan's hash last**: it covers every file of the package, so any merge that changes the package changes it. Say also whether the fitted parameters may be committed.
     - *If nothing is decided:* the runner refuses to start.
 19. **Accept [ADR-0104](adr/0104-programme-order-by-power.md)**, the order and stop list of [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md)? Its § 8 has five questions; three of them are decisions 18, 20 and 23.
-    - *Advised:* its authors propose it. § 6 gives the best argument against: that it is timid.
-    - *Also advised:* fetch, in a browser, the supplement of Lippiello et al. (2025, doi 10.1029/2025GL115466), because the publisher's site refused us and the next step needs it. It lists 68 earthquakes with their outcomes, some in reserved periods, so whoever reads it should not later choose rules for that index.
+    - *Advised:* its authors, who are AI agents, propose it; no expert has read it. It stops the replays as evidence, T6 and T7 as forecasts and T5's filter for each earthquake, lets most other tracks wait for a named thing, and approves no reading of earthquakes. Its § 6 gives the best argument against: that it is timid.
+    - *Also advised:* fetch, in a browser, the supplement of Lippiello et al. (2025, doi 10.1029/2025GL115466), because the publisher's site refused us and the next step needs it. It lists 68 earthquakes with their outcomes, some in reserved periods, so whoever reads it should not later choose rules for that index. A later, second yes would let us read a list of earthquakes once, to count the unused ones.
     - *If nothing is decided:* the roadmap's order stands on paper, no track is stopped, and the waveform question stays closed to us.
 20. **Look for outside experts, and whom?** [A page for you](expert-questions/for-the-owner.md) says whom to look for, in what order, and has a message to adapt; [six briefs](expert-questions/README.md) need no knowledge of this repository. Nobody has been contacted.
     - *Advised:* if you send one, send brief 1, to a statistician.
@@ -267,9 +270,12 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
     - *Advised:* yes, because neither form tried met the plan's rule. It would also help to open the paper in a browser (doi 10.1785/0120260082; its site refused us) and answer the four questions of § 7: if our reading is not theirs, the test has to be repeated.
     - *If nothing is decided:* the same in practice, since the first fit's protocol does not contain it.
 23. **Is T5's one measurement on 1990 to 1998 made** ([ADR-0106](adr/0106-sequence-measurement-check.md), SYNTHETIC; [first page](SEQUENCE_CHECK.md); design: [FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 1)? Expect 0.009 to 0.018 nats an event, below the 0.02 proposed as worth acting on, and no "beats" claim.
-    - *Advised:* wait. The check did not rule it out, but it hardly tried a wrong completeness curve, and the model being corrected is not the best one. Ask first what a gain of 0.018 rather than 0.008 would change; if nothing, leave those years unread.
+    - *Advised:* wait. (The design page still recommends it; ADR-0106 came later and replaces that.) The check did not rule it out, but it hardly tried a wrong completeness curve, and the model being corrected is not the best one. Ask first what a gain of 0.018 rather than 0.008 would change; if nothing, leave those years unread.
     - *A yes* spends 1990 to 1998 for good, needs decision 18 first, and has to settle the points at the end of that first page.
     - *If nothing is decided:* those years stay unread, and nothing breaks.
+24. **Accept that EEPAS gets no test on the 19 published earthquakes** ([ADR-0108](adr/0108-eepas-null.md), SYNTHETIC; [first page](EEPAS_NULL.md))?
+    - *Advised:* yes, because 19 were too few in our trials. There is no formal verdict, since one mark failed; a repeat would cost 2 to 3 processor hours and we advise against it.
+    - *If nothing is decided:* no such test is made.
 
 **Not ripe yet; each will need a yes when somebody proposes it:** another default for the aftershock service's first day ([AFTERSHOCK](AFTERSHOCK.md) § 8), corrected completeness and `b` values for Nepal and Türkiye (RELEASE_STATUS § Regional inputs), money for T8's second stage,
 and the other decisions of [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13, before that design is built.

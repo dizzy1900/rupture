@@ -16,7 +16,7 @@ and then tries two.
 
 ## What was found
 
-**1. On simulated schedules like Nepal's, no test that reads only the target events could reliably judge where ETAS-I and ETAS, as fitted for Nepal, put events.** The best possible test
+**1. On simulated schedules like Nepal's, no test that reads only the places of the target events could reliably judge where ETAS-I and ETAS, as fitted for Nepal, put events.** The best possible test
 is told both laws and every cluster, and each cluster is one place drawn from the forecast map. It still finds a correct ETAS-I far less often than the
 four times in five we ask for (row `CEIL-S`, one-sided 97.5 %; ranges are over the two exponent sets):
 
