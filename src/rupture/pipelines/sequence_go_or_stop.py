@@ -103,10 +103,10 @@ FloatArray = npt.NDArray[np.float64]
 
 # Fixed by experiments/_sequence-go-or-stop/amendment.md before the first counted unit. Until then
 # nothing is run or judged. Do not edit after it.
-RANKS_RUN: tuple[int, ...] = ()
-THRESHOLD: float | None = None
+RANKS_RUN: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7)
+THRESHOLD: float | None = 0.20
 """``t``: the guard stops if the sequences ask for an ``alpha`` lower than the base's by more."""
-G2_ALIVE: bool | None = None
+G2_ALIVE: bool | None = True
 """False if tuning gave G2 too small a chance: then it has failed."""
 
 # Declared in the plan. Do not edit.
