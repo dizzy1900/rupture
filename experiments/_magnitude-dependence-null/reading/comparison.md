@@ -63,3 +63,10 @@ California from 1998-01-01, and Nepal and Türkiye from 2022-01-01, are reserved
 - **Nepal and Türkiye**: nothing, in any source.
 
 Through this page the two agents that attack the plan, and anyone who reads it, have seen the totals of the first item. **None of them should choose the rules of a real test of this law on Californian events from 1998 on.** No value beyond those the recipe needs is written in this repository.
+
+## Added after the plan was attacked (2027-01-01)
+
+- **The first-hour exclusion** is an evaluation subset of the primary fit; the page states a refit only for the runs with a higher cut. Checked on the page through a fetching tool.
+- **The rate caps**: two tools' summaries of the page say the rates are local. The stretch of the page returned verbatim says only that the two cuts are adapted from a published method. Neither reader saw a distance, whether a target is dropped, or how many remain.
+- **Which contrast goes with which cap** (0.380 with 100 a day, 0.384 with 200) is read from a summary's "respectively".
+
