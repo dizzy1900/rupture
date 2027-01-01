@@ -87,14 +87,16 @@ that the published figures and the registrations used.
 | 57 | **Telling the fit about missing events helps; ETAS-I's source weight does not** (ADR-0103) | SYNTHETIC. Fitted, ETAS-I beats plain ETAS that takes the catalogue as complete by 0.017 and 0.022 nats an event in the two worlds tried. Plain ETAS whose fit is told the completeness curve beats ETAS-I by 0.005 and 0.010, and by 0.15 to 0.17 when the curve is 0.3 too high, where ETAS-I also loses to the first plain ETAS. Gate S2(a) is clearly not met against either |
 | branch `claude/programme-review` | A power-first review of the whole programme (ADR-0104) | Arithmetic on committed counts and published values. Proposes verdicts, three next steps and a stop list. Two of five marks on its arithmetic failed: a rounded input, and two figures a second program did not confirm (corrected). No expert has read it |
 | branch `claude/predictability-budget` | **Whether the predictability budget can be measured** (ADR-0105) | SYNTHETIC. How predictable ETAS's own events are: yes, if ETAS is right, from about 300 events with two of three methods. What is left beyond ETAS: no way was found; a richer law worth 0.09 nats an event was flagged in 1 of 40 catalogues of 1,000. The first run ended in "no verdict" and a declared repair followed |
+| branch `claude/sequence-measurement` | **Would measuring "adapting to each sequence" mislead?** (ADR-0106) | SYNTHETIC. Not in the worlds tried: with nothing to find the tool shows −0.0002 to +0.0007 nats an event, with the published differences 0.018. A wrong completeness curve was tried on 2 catalogues only. The device and a runner that refuses are built; nothing is registered |
 
-Every ADR in rows 37 to 57 is proposed, except ADR-0096, which is accepted. So are ADR-0104 and ADR-0105. Open branches already use numbers above 0102: look at the open pull requests before taking one.
+Every ADR in rows 37 to 57 is proposed, except ADR-0096, which is accepted. So are ADR-0104, ADR-0105 and ADR-0106. Open branches already use numbers above 0102: look at the open pull requests before taking one.
 
 ## What to do next
 
 Items 1 and 2 have nothing left that is free to start, so item 3 is what is.
 
 **Proposed 2026-12-31, not decided** ([ADR-0104](adr/0104-programme-order-by-power.md)): first the check of T5's device on SYNTHETIC catalogues ([FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 7 step 3), which needs nobody's yes.
+**Done 2026-12-31** ([SEQUENCE_CHECK](SEQUENCE_CHECK.md), [ADR-0106](adr/0106-sequence-measurement-check.md), proposed): the check does not stop the measurement, and we still advise against asking for it now. Free to start: a new plan for the same check with a wrong completeness curve, in both directions, and plain ETAS beside it.
 Then whether the 45-minute waveform index can be checked at all. The review advises against item 4 below, and against approving the first fit (item 18) until the synthetic check is done.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
@@ -202,7 +204,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095, 0097 to 0105. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095, 0097 to 0106. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
    stay refused everywhere, since track T7 may want MAE for a duration. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
@@ -255,6 +257,7 @@ Commit the batches with the result when they hold no restricted rows.
     out to need no expert, and [a page for you](expert-questions/for-the-owner.md) with whom to look for, in what order, and a message to adapt. Nobody has been contacted. If you send one, send brief 1.
 21. **Whether to stop asking what share of the remaining predictability a gain takes** ([ADR-0105](adr/0105-predictability-budget.md), added 2026-12-31, SYNTHETIC). We advise yes: we found no way to measure what is left beyond ETAS, so gains would be
     reported in pairs alone, and the table of budgets for 5 to 10 regions would go. [The first page](PREDICTABILITY_BUDGET.md) is written for you. No run on real earthquakes is proposed.
+22. **Whether T5's one measurement on 1990 to 1998 should be made** ([ADR-0106](adr/0106-sequence-measurement-check.md), added 2026-12-31, SYNTHETIC). The check that could have ruled it out did not. We advise waiting; [the first page](SEQUENCE_CHECK.md) says why, what it costs and what a yes would have to settle.
 
 ## Loose ends
 

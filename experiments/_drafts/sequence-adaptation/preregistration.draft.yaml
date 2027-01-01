@@ -3,7 +3,8 @@
 # Brought up to date for ADR-0106 (2026-12-31): the fields below are the ones the format knows; what it does not know is in
 # run-settings.json, which `python -m rupture.pipelines.sequence_run settings --limit <none|0.98>` prints with its sha256.
 #
-# DO NOT REGISTER unless the SYNTHETIC check of ADR-0106 lets the question be put to the owner. Its outcome is in that record.
+# DO NOT REGISTER unless the SYNTHETIC check of ADR-0106 lets the question be put to the owner. It does, and
+# the advice there is to wait (docs/SEQUENCE_CHECK.md).
 # Before it could run, all of these are needed, and none is there:
 #   1. a scorer for a continuous-time log score (ADR-0055 decision 2). The runner refuses without one, whatever is committed;
 #   2. the first fit (ADR-0097) approved and run;
@@ -50,8 +51,8 @@ statistical_power:
   target_power: 0.8
   effect: >
     No test is used, and alpha and target_power stand only because the format needs them. SYNTHETIC, times only (ADR-0102): the mean
-    gain is 0.009 to 0.018 nats an event if productivity scatters as published. What the device shows when there is nothing to find
-    is measured in ADR-0106. The number of sequences, about 42, is assumed, not counted.
+    gain is 0.009 to 0.018 nats an event if productivity scatters as published. With nothing to find the
+    device shows -0.0002 to +0.0007, and one catalogue in 126 shows 0.009 or more (ADR-0106). The number of sequences, about 42, is assumed, not counted.
 failure_criterion: >
   "<<OWNER: what counts against the hypothesis. Proposed: a total gain at or below zero, or a fitted psi of zero>>".
   Neither would show that the models are equal. A gain would not show why: a base with the wrong productivity law, missing early

@@ -743,6 +743,8 @@ sequences where the off-the-shelf models collapsed.
 > catalogues, that no rule tried supports "beats" on the sequences this project may use, and proposes that T5 end in a measured gain.
 > **Added 2026-12-31** ([ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md), proposed, SYNTHETIC): fitted ETAS-I beat plain ETAS that ignores missing events by 0.017 and 0.022 nats an event, and lost by 0.005 and 0.010 to plain ETAS whose fit is told the completeness curve.
 > So a gain over ETAS-I alone is not enough: that second plain ETAS has to be beaten too.
+> **Added 2026-12-31** ([SEQUENCE_CHECK](SEQUENCE_CHECK.md), [ADR-0106](adr/0106-sequence-measurement-check.md), proposed, SYNTHETIC): the device that adapts to each sequence is built. Where no sequence differs it shows a gain of −0.0002 to +0.0007 nats an event, and 0.018 where they differ as published.
+> The measurement is not ruled out and not asked for: a wrong completeness curve is almost untested, and plain ETAS was not run beside it.
 
 **Failure criterion (abandon).** If gains over plain ETAS are **fully absorbed by ETAS-I on every
 dataset**, the small-event machine-learning result is an artefact of baseline choice. Publish that
