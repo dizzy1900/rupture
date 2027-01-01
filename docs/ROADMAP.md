@@ -745,7 +745,7 @@ sequences where the off-the-shelf models collapsed.
 > So a gain over ETAS-I alone is not enough: that second plain ETAS has to be beaten too.
 >
 > **Added 2026-12-31** ([ADR-0107](adr/0107-positive-targets.md), proposed, SYNTHETIC): a fit that needs no completeness curve, built from the abstracts of ETAS-positive, was tried. It is no substitute for a completeness field in the cases tried:
-> events missed as *parents* still bias it, and it forecast worse than plain ETAS whose fit is told the curve, by 0.007 to 0.015 nats an event. See [ETAS_POSITIVE](ETAS_POSITIVE.md).
+> events missed as *parents* still bias it, and its simpler form (P1) forecast worse than plain ETAS whose fit is told the right curve, by 0.007 to 0.015 nats an event, mostly below the 0.02 the design calls relevant. See [ETAS_POSITIVE](ETAS_POSITIVE.md).
 
 **Failure criterion (abandon).** If gains over plain ETAS are **fully absorbed by ETAS-I on every
 dataset**, the small-event machine-learning result is an artefact of baseline choice. Publish that

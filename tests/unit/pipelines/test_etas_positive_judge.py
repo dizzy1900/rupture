@@ -107,6 +107,42 @@ def test_no_verdict_where_the_construction_is_not_shown_right(
     assert found["outcome"]["P1"].startswith("no verdict")
 
 
+def _marks(change: Callable[[str, dict[str, Any]], None]) -> Any:
+    units = {w: [_unit(w, i, _sizes()) for i in range(made.CATALOGUES[w])] for w in made.CATALOGUES}
+    for world, here in units.items():
+        for u in here:
+            change(world, u)
+    return judge.marks(units)
+
+
+def test_v3_and_v5_can_fail() -> None:
+    def slopes(world: str, u: dict[str, Any]) -> None:
+        if world == "A0":
+            u["at_the_truth"]["P2"]["slopes"] = [1.0 + s for s in u["at_the_truth"]["P2"]["slopes"]]
+
+    def ends(_world: str, u: dict[str, Any]) -> None:
+        for one in u.get("second", {}).values():
+            one["score"] = 1.02
+
+    def failed(_world: str, u: dict[str, Any]) -> None:
+        u["fits"]["P1"]["failure"] = "refused: x"
+
+    assert _marks(lambda *_: None)["V3"]["passed"]
+    assert _marks(lambda *_: None)["V5"]["passed"]
+    found = _marks(slopes)
+    assert not found["V3"]["passed"]
+    assert found["V2"]["passed"]
+    assert not _marks(ends)["V5"]["passed"]
+    assert not _marks(failed)["V5"]["passed"]
+
+
+def test_a_forecast_loss_beyond_the_limit_forbids_replacing(tmp_path: Path) -> None:
+    sizes = _sizes(E1_low=0.3)
+    assert _combined(tmp_path, sizes)["outcome"]["P1"] == "could replace E1"
+    behind = _combined(tmp_path, sizes, later__curve__P1={"score": 4.0, "expected": 100.0})
+    assert behind["outcome"]["P1"] == "could stand beside E1"
+
+
 @pytest.mark.parametrize("worlds", ["A P B", "A P", "S", ""])
 def test_a_partial_run_is_judged_as_far_as_it_goes(tmp_path: Path, worlds: str) -> None:
     found = _combined(tmp_path, _sizes(), worlds)

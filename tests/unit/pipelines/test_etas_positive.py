@@ -14,8 +14,9 @@ import pytest
 from scipy.integrate import quad
 
 from rupture.pipelines import etas_positive as check
+from rupture.pipelines import etas_positive_followup as followup
 from rupture.pipelines import recorded_event_fit
-from rupture.scoring.recorded_event.gradient import to_unconstrained
+from rupture.scoring.recorded_event.gradient import model_at, to_unconstrained
 
 
 def test_world_p_has_the_published_exponents() -> None:
@@ -94,6 +95,96 @@ def test_each_fit_climbs_its_own_score() -> None:
         heights.append(check.score_positive(x, check.base_of(name), rows, design).score)
     assert began == heights
     assert len(set(heights)) == len(heights)
+
+
+def test_each_ordinary_fit_climbs_its_own_score(monkeypatch: pytest.MonkeyPatch) -> None:
+    cat = check.draw("A", 901)
+    x = to_unconstrained(cat.setup.parameters)
+    at = check.Seen(cat, (check.START, check.SPLIT))
+    plain, weighted = check.plain_etas, check.recorded_event_etas_i
+    want = {
+        "N": (at.flat(), plain),
+        "E0": (at.under(2.0), plain),
+        "E1": (at.under(2.0), weighted),
+        "E1 low": (at.under(2.3), weighted),
+        "E1 high": (at.under(1.7), weighted),
+        "PW": (at.above_the_last(), weighted),
+    }
+
+    def height(model: Any, rows: Any) -> tuple[int, float]:
+        given = (rows.catalogue, rows.law, rows.steps, rows.geometry, [rows.window])
+        table = check.evaluate(model, *given, options=check.FAST)
+        return rows.targets, check.gross(table)["score"]
+
+    began: list[tuple[int, float]] = []
+
+    def spy(model: Any, x0: Any, rows: Any, free: Any) -> dict[str, Any]:
+        assert list(free) == list(range(check.ETA))
+        began.append(height(model_at(model, x0), rows))
+        return {}
+
+    monkeypatch.setattr(check, "climb", spy)
+    for name in want:
+        check.fit(name, cat, after=x)
+    p = cat.setup.parameters
+    assert began == [height(made(p), rows) for rows, made in want.values()]
+    assert len(set(began)) == len(began)
+
+
+def test_a_unit_begins_each_fit_where_declared_and_signs_its_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    truth = to_unconstrained(check.setup_of("A").parameters)
+    asked: list[tuple[str, str, Any]] = []
+
+    def one(name: str, cat: Any, start: str = "g", after: Any = None) -> dict[str, Any]:
+        asked.append((name, start, after))
+        higher = truth.copy()
+        higher[0] += 0.2 if name == "E1" else 0.1  # ln mu
+        return {"failure": None, "x": higher.tolist()}
+
+    monkeypatch.setattr(check, "fit", one)
+    monkeypatch.setattr(check, "later", lambda *_: {})
+    found = check.unit("A", 0)
+    assert found["fits"]["E1"]["error"]["ln_mu"] == pytest.approx(0.2)
+    assert found["fits"]["P1"]["error"]["ln_mu"] == pytest.approx(0.1)
+    first, second = asked[: len(check.names_for("A", 0))], asked[len(check.names_for("A", 0)) :]
+    from_e1 = {n for n, _, after in first if after == found["fits"]["E1"]["x"]}
+    assert from_e1 == {"E1 low", "E1 high", "P1w", "P1w low"}
+    assert all(start == "g" for _, start, _ in first)
+    assert second == [(n, "p", None) for n in ("N", "E0", "E1", "P1", "P2")]
+
+
+def test_the_later_span_has_its_declared_targets_and_truth() -> None:
+    cat, whole = check.draw("A", 901), check.draw("A0", 901)
+    seen = check.Seen(cat, (check.SPLIT, check.END))
+    found = check.later("A", {}, cat)
+    assert found["curve"]["n"] == seen.under(2.0).targets
+    assert found["positive"]["n"] == seen.above_the_last().targets < found["curve"]["n"]
+    assert check.later("A0", {}, whole)["curve"]["n"] == int(np.sum(whole.days >= check.SPLIT))
+    every = check.Seen(cat, (check.SPLIT, check.END), every=True).under(2.0)
+    table = check.evaluate(
+        check.all_source_intensity(cat.setup.parameters),
+        every.catalogue, every.law, every.steps, every.geometry, [every.window],
+        options=check.FAST,
+    )  # fmt: skip
+    assert found["curve"]["truth"] == check.gross(table)
+
+
+def test_the_follow_up_gives_each_wrong_curve_its_own_fit(tmp_path: Path) -> None:
+    cat = check.draw("A", 901)
+    low = to_unconstrained(cat.setup.parameters)
+    high = low + np.array([0.3, *[0.0] * (low.size - 1)])
+    made = {c: {"fits": {"E0": {"x": x.tolist()}}} for c, x in (("low", low), ("high", high))}
+    (tmp_path / "wrong-A-901.json").write_text(json.dumps(made))
+    unit: dict[str, Any] = {"fits": {}, "later": {"curve": {}}}
+    found = followup.with_wrong_curves(unit, "A", 901, tmp_path)
+    assert found["fits"]["E0 low"]["error"]["ln_mu"] == pytest.approx(0.0, abs=1e-12)
+    assert found["fits"]["E0 high"]["error"]["ln_mu"] == pytest.approx(0.3)
+    as_e0 = {n: {"failure": None, "x": x.tolist()} for n, x in (("N", low), ("E0", high))}
+    want = check.later("A", as_e0, cat)["curve"]
+    assert found["later"]["curve"]["E0 low"]["score"] == pytest.approx(want["N"]["score"])
+    assert found["later"]["curve"]["E0 high"]["score"] == pytest.approx(want["E0"]["score"])
 
 
 @pytest.mark.parametrize("name", ["P1", "E1 low", "E1 high", "P1w low", "PW"])

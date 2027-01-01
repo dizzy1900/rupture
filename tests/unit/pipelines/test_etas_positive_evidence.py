@@ -8,7 +8,9 @@ from typing import Any
 
 import pytest
 
+from rupture.pipelines import etas_positive as check
 from rupture.pipelines import etas_positive_judge as judge
+from rupture.scoring.recorded_event.gradient import to_unconstrained
 
 DOCS = Path(__file__).resolve().parents[3] / "docs"
 
@@ -106,3 +108,13 @@ def test_the_evidence_follows_from_its_own_catalogues() -> None:
     assert judge.moved_by_place(FOUND["catalogues"]) == FOUND["detection_by_place"]
     worlds = FOUND["worlds"]
     assert judge.outcome(worlds, FOUND["marks"]) == FOUND["outcome"]
+
+
+def test_the_errors_are_the_fitted_numbers_less_the_true_ones() -> None:
+    for world in WORLDS:
+        setup = check.setup_of(world)
+        truth = check.readable(to_unconstrained(setup.parameters), setup.law)
+        for name, one in FOUND["catalogues"][world][0]["fits"].items():
+            got = check.readable(one["x"], setup.law)
+            want = {k: got[k] - truth[k] for k in truth}
+            assert one["error"] == pytest.approx(want, abs=1e-9), (world, name)

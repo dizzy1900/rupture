@@ -7,24 +7,27 @@
 
 **The problem.** After a large earthquake the network misses small ones. A fit that does not know this gets the aftershock law wrong. Our remedies so far are told a *completeness curve*, a guess of how large an event had to be to be recorded.
 
-**The idea.** Van der Elst & Hainzl (2026) count an earthquake only if it is larger than the one before it. If the network caught the smaller one, it would have caught the larger one too. So no curve is needed.
+**The idea.** If the network caught an earthquake, it would also have caught a larger one just after it. So count only those, and no curve is needed. In the abstracts of van der Elst & Hainzl (2026), each earthquake opens an interval that ends at the next larger one.
+We tried that (**P2**) and a simpler form, which counts an earthquake if it is larger than the one just before it (**P1**).
 
 **Does it hold up?** Half of it does.
 
-- **The counting is right.** When detection is the same everywhere, no event that should be counted was missing, and the score is centred on the true law.
-- **The other half stays broken.** Missed earthquakes also had aftershocks, and the method gives those to the recorded ones. In our worlds it reads about a tenth too many direct aftershocks. Shown every earthquake, missed ones too, the same fit was between 4 % too few and 1 % too many.
+- **The counting is right, if detection is sharp and the same everywhere.** That is so by construction, and our programs confirm it. Where detection differed from place to place, about 1 in 90 of the events that should count was missing, and the fit shifted. Real networks do differ from place to place.
+- **The other half stays broken.** Missed earthquakes also had aftershocks, and the method gives those to the recorded ones. P1 reads about a tenth too many direct aftershocks. Shown every earthquake, missed ones too, the same fit was between 4 % too few and 1 % too many.
 
 **Is it better than ETAS-I when the curve is wrong?** Not reliably, by rules fixed before the run.
 
-- *Curve too low by 0.3:* less biased than ETAS-I in one world of three, more biased in one, undecided in one.
-- *Curve too high by 0.3:* no clear difference in bias. Its forecasts are much better, by 0.06 to 0.20 nats an event, because ETAS-I throws recorded earthquakes away.
+- *Curve too low by 0.3:* P1 is less biased than ETAS-I in one world of three, more biased in one, mixed in one. P2 is less biased in one and mixed in two. The rule asked for less biased in two and more biased in none. Neither forecast better in any world, and both forecast a little worse in the world where they were less biased.
+- *Curve too high by 0.3:* mixed in all three worlds; in two of them both read the number of direct aftershocks worse. But their forecasts are much better, by 0.05 to 0.20 nats an event, because ETAS-I throws recorded earthquakes away.
 
-**But ETAS-I is no longer the one to beat.** [ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md) found that plain ETAS, *if its fit is told the curve*, forecasts better than ETAS-I. It forecasts better than the positive fit too, in all three worlds, by 0.007 to 0.015 nats an event. In the two worlds where we could
-check a curve wrong by 0.3, plain ETAS told that wrong curve was still no more biased than the positive fit and did not forecast worse.
+**But ETAS-I is no longer the one to beat.** [ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md) found that plain ETAS, *if its fit is told the curve*, forecasts better than ETAS-I. Told exactly the right curve, which no real user has, it also forecasts better than P1 in all three worlds, by 0.007 to 0.015 nats an event (P2: 0.014 to 0.028).
+That is a small lead. For P1 it lies inside the ±0.02 our design calls irrelevant in two worlds, and is not settled in the third. And it is a lead in the forecast only: **this plain ETAS has about the same bias**.
 
-**Against plain ETAS that is *not* told any curve** the positive fit does better: its forecasts are ahead in all three worlds, and it is less biased in two (undecided in the third). If nothing at all were known about completeness, it would be the better of those two.
+*After the run, and outside the plan,* we compared with plain ETAS told a curve that is wrong by 0.3, in two of the three worlds. It was never found the worse one. **The third world was not tried.** It is the one where a low curve hurt ETAS-I most, so there the answer could differ.
 
-**Our advice: leave it out of the first real fit.** By the plan's rule it is *dropped in favour of ETAS-I*: it should neither replace ETAS-I nor stand beside it. Its way of counting remains usable as a check that needs no curve.
+**Against plain ETAS that is *not* told any curve,** P1 forecasts better in all three worlds, by 0.014 to 0.058 nats an event (clearly relevant in one), and is less biased in two (mixed in the third). But that plain ETAS takes the catalogue as complete. The usual remedy, fitting only above a higher magnitude, was not tried, so this is no win over common practice.
+
+**Our advice: leave it out of the first real fit.** By the plan's rule both forms are *dropped in favour of ETAS-I*: they should neither replace it nor stand beside it. The way of counting remains usable as a check that needs no curve.
 
 **What you have to decide.**
 
@@ -51,7 +54,7 @@ Two plain ETAS models are in play, and which one is meant decides most answers. 
 
 Worlds: **A** is ADR-0073's parameters (`α`/`β` = 0.43). **P** is near published Californian exponents (`α`/`β` = 0.41, branching ratio 0.95). **B** is A with `α`/`β` = 0.9. **A0** and **B0** have nothing missing. In **S** an event is hidden only by others within 50 km.
 Each catalogue is fitted on 1,200 days and scored one step ahead on the next 600. Of all events 14 % (A), 19 % (P) and 37 % (B) go missing. There are 30 catalogues each of A, P and B, 12 each of A0 and B0, 16 of S.
-[The plan](../experiments/_etas-positive/plan.md) was committed before the code, and amended once, before any counted catalogue was drawn. The run took 2.34 processor hours and finished.
+[The plan](../experiments/_etas-positive/plan.md) was committed before the code, and amended once, before any counted catalogue was drawn. **When it was amended, the direction of P1's bias was roughly known**, from reviewers' trial fits on other catalogues; the amendment changed the rules for *replace* and *stand beside*. The run took 2.34 processor hours and finished.
 
 ## 2. Is the construction right? All five marks passed
 
@@ -85,6 +88,7 @@ Unmarked: *recovered* (interval within ±0.10). **?** open. **✗** biased (inte
 The background rate was recovered by every fit but two: PW has it too high, by +0.27 (A), +0.37 (P) and +0.09 (B) in the log; E1 high is open in P, at +0.06.
 
 **Whose mean errors are smaller?** The plan's mark Q: *less biased* needs two of the three parameters better and none worse.
+*Mixed or open* can still hold one clear difference: P1 reads `ln n100` worse than E1 in P, than E0 in A, and than E1 high in A and P; P2 has less bias in `α` than E0 in P.
 
 | | A | P | B |
 |---|---|---|---|
@@ -101,15 +105,18 @@ The background rate was recovered by every fit but two: PW has it too high, by +
 | P1w against E1 | mixed or open | mixed or open | mixed or open |
 | P1w low against E1 low | mixed or open | mixed or open | less biased |
 
-- **Missed parents carry the bias.** P1 less P1 true, on the same 12 catalogues: `α` +0.13, +0.16 and +0.10, `ln n100` +0.08, +0.11 and +0.14 in A, P and B, each at least 7 standard errors from zero.
+- **Missed parents carry the bias.** P1 less P1 true, on the same 12 catalogues (computed after the run): `α` +0.13, +0.16 and +0.10, `ln n100` +0.08, +0.11 and +0.14 in A, P and B, each about 7 standard errors or more from zero. E0 uses the same recorded sources and has about the same bias.
 - **Correcting for them needs the curve again.** P1w, with the right curve for its sources, has less bias in `ln n100` than P1 (+0.03 in each world). With the curve too low it was *less biased* than E1 low in one world. Two were needed: **not shown to help**.
+  Against P1 itself, even the low curve reduced the bias in two worlds of three. It did not improve the forecast.
 - **E1 low does well in A and P by luck, as far as we can tell.** Too low a curve pushes `α` down; something pushes it up by about 0.1 in E0, E1 and P1 alike. In B the first is larger and it shows.
 - **Precision.** P1 counts 314 to 404 events a catalogue, and P2 the equivalent of 203 to 263. The spread of `α` between catalogues is for P1 1.7 to 2.1 times that of E1. With nothing missing, neither fit is *biased* by the ±0.10 rule, though 4 of their 12 intervals are wide enough to stay *open*.
-- **`β` needs no curve:** it came out at 2.34 ± 0.02 (A, truth 2.30), 2.31 ± 0.02 (P, 2.32) and 2.31 ± 0.02 (B, 2.30). In A0 it is 2.35 ± 0.01, 3 standard errors high with nothing missing, so the simple formula is about 2 % off there. The cause was not looked for.
+- **`β` needs no curve:** it came out at 2.34 ± 0.02 (A, truth 2.30), 2.31 ± 0.02 (P, 2.32) and 2.31 ± 0.02 (B, 2.30). In A0 it is 2.35 ± 0.01, which looks high with nothing missing. A reviewer's 600 independent draws put the formula's own bias at 0.3 % and the error expected of 12 catalogues at 0.024, so this is about 2 standard errors and may be chance.
+- **Bounds.** Many fits end on a bound: in A 15 of 30 for P1, 10 for E1, 12 for E0; in B 12, 13 and 13; in P 6, 8 and 8. In A and B the floor of `d` is the true value, so `d` can err one way only. A reviewer left those catalogues out: P1 and P2 would still be dropped.
 
 ## 4. Forecasts on the later span
 
-Nats an event, all models on the same events (those above the right curve), each with its own sources. The design calls ±0.02 relevant.
+Nats an event, all models on the same events (those above the right curve), each with its own sources. The design calls a difference relevant beyond ±0.02.
+By that rule P1's loss to E0 is *not* relevant in A and P and open in B; its gain over N is not relevant in A, open in P and relevant in B; its gain over E1 high is relevant in all three.
 
 | | A | P | B |
 |---|---|---|---|
@@ -140,17 +147,19 @@ Not in the plan. The declared run has E0 with the right curve only, which no use
 | P2 against E0 low | more biased | −0.0107 [−0.0173, −0.0050] | more biased | −0.0118 [−0.0202, −0.0042] |
 | P2 against E0 high | mixed or open | −0.0132 [−0.0201, −0.0074] | mixed or open | −0.0173 [−0.0254, −0.0100] |
 
+P2 against E0 low in P is borderline: its verdict changes with the resampling seed in 7 of 40. E0 low is less biased than E0 with the *right* curve, so here too two errors probably cancel, as for E1 low in § 3. Its lead in bias should not be expected elsewhere.
+
 So no case was found, in A or P, where the positive fit beats plain ETAS told a curve that is 0.3 wrong. **World B was not tried**, and there ETAS-I with a low curve did badly. That is the gap in this answer. Nor was a curve tried that is wrong by more than 0.3, or wrong in shape.
 
 ## 5. When detection differs from place to place
 
-The method assumes that whatever hid a small event hid everything of its size, everywhere. In S that fails: 114 of 10,281 events above the last recorded one were missing (1.1 %), and the plan's limit for a warning was 1 %.
-On the same events, P1's `ln n100` moved by −0.042 (4.5 standard errors) and its `α` by −0.061 (3.0); P2's `ln n100` by −0.036 (3.4). By the plan's rule **this harms the method**. The move happened to run against its bias, so its errors in S are smaller than in A. That is two errors cancelling, and no merit.
-E1 did not move, because it applied A's curve everywhere. It paid for that in the forecast: P1 beat it by 0.108 [0.042, 0.199] nats an event, again because E1 throws recorded events away.
+The method assumes that whatever hid a small event hid everything of its size, everywhere. In S that fails: 114 of 10,281 events above the last recorded one were missing (1.1 %). The plan's first version set a warning at 1 %; the amendment only describes the share.
+On the same events, P1's `ln n100` moved by −0.042 (4.5 standard errors) and its `α` by −0.061 (2.99, just under the limit of 3); P2's `ln n100` by −0.036 (3.4). By the plan's rule **this harms the method**. The move happened to run against its bias, so its errors in `α` and `ln n100` are smaller in S than in A. That is two errors cancelling, and no merit.
+E1 did not move, because it applied A's curve everywhere. It paid for that in the forecast: P1 beat it by 0.108 [0.042, 0.199] nats an event, probably again because E1 throws recorded events away. Plain ETAS told a curve was not fitted in S.
 
 ## 6. What was expected, and what came
 
-Written before the run: P1's `α` and `n100` too high by 0.1 to 0.2 in A and P (**came**: 0.09 to 0.14); P1 no sounder than E1 with the right curve (**came**); E1 low less sound than E1 (A and B, **not P**); the forecast hardly moves (**came** against E1, **wrong** against E1 high);
+Written before the run: P1's `α` and `n100` too high by 0.1 to 0.2 in A and P (**mostly came**, at the low end: 0.09 to 0.14); P1 no sounder than E1 with the right curve (**came**); E1 low less sound than E1 (B; A only just, the verdict changes with the resampling seed; **not P**); the forecast hardly moves (**came** against E1 in A and P, open in B; **wrong** against E1 high, and against N in B);
 PW biased even where nothing is missing (**not tested**: the amendment took PW out of those worlds).
 
 ## 7. What this does not show
@@ -166,7 +175,10 @@ PW biased even where nothing is missing (**not tested**: the amendment took PW o
 ```bash
 uv run python -m rupture.pipelines.etas_positive run --work data/interim/etas-positive        # 2.3 processor hours
 uv run python -m rupture.pipelines.etas_positive_judge --work data/interim/etas-positive --out docs/evidence/etas_positive.json
+uv run python -m rupture.pipelines.etas_positive_followup --work data/interim/etas-positive --fitted-recovery data/interim/fitted-recovery --out docs/evidence/etas_positive_followup.json
 ```
+
+The third command reads the fits of ADR-0103, one file a catalogue, which are not in git: its run has to be repeated first.
 
 Evidence: [`etas_positive.json`](evidence/etas_positive.json), with every catalogue's fits and scores, and [`etas_positive_followup.json`](evidence/etas_positive_followup.json) for the comparison made afterwards.
 Background: [what could be read](../experiments/_etas-positive/sources.md), [the derivation](../experiments/_etas-positive/derivation.md).
