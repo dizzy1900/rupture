@@ -3,6 +3,8 @@
 **SYNTHETIC catalogues only. No earthquake row was read, fitted or scored, and nothing is registered.** Written 2026-12-31 with proposed
 [ADR-0106](adr/0106-sequence-measurement-check.md). [Plan](../experiments/_sequence-measurement/plan.md) and [change of sizes](../experiments/_sequence-measurement/amendment-sizes.md), both committed before the counted run; [evidence](evidence/sequence_check.json).
 
+> **Note, 2027-01-01.** The check this page asks for in decision 2 and § 5 has been run: [SEQUENCE_WRONG_CURVE](SEQUENCE_WRONG_CURVE.md), proposed [ADR-0109](adr/0109-sequence-wrong-curve.md), SYNTHETIC. Told a curve wrong by as much as the two candidates differ, the tool was not found to mislead, for the exponents of R44, on the same 21 simulated processes as here, and by 0.0001 in one condition; a false gain of 0.003 would have passed. A base whose `α` was made 0.3 too high does mislead (0.006 to 0.008 with nothing to find), and ETAS-I told that curve is 0.012 to 0.015 behind plain ETAS. The advice below, to wait, stands; that page gives today's reasons. Nothing else on this page is altered.
+
 ## 1. One page for the owner
 
 **The question.** After a large earthquake, a forecast can correct itself from what the sequence has done so far. Track T5 might measure, once, on California 1990 to 1998, how much that gains. We expect little: 0.009 to 0.018 nats an event (0.01 nats is
