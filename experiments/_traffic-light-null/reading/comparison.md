@@ -1,5 +1,8 @@
 # Two readings of the published procedure, compared
 
+> Note, 2027-01-01, after the review of the result. Evidence tags for every place these records cite them: Gulia & Wiemer (2019) [`contested`], with Dascher-Cousineau, Lay & Brodsky (2020) [`single-study`] as the published rebuttal and the authors' Comment and the critics' Reply of 2021 after it. Figures here that come from this study are SYNTHETIC.
+
+
 2027-01-01. Reader A ([reader-a.md](reader-a.md)) is the lead of this study; its record was committed (`1042881`) before reader B's existed. Reader B ([reader-b.md](reader-b.md)) is a second AI agent that worked apart from a reading list a search agent compiled ([sources.md](sources.md)). Neither computed anything or read a row of an earthquake catalogue. Everything is paraphrased. Where the two differ, or the sources are silent or disagree among themselves, the choice is **open** and the [plan](../plan.md) runs over it instead of picking.
 
 ## 1. What each could open
@@ -32,7 +35,7 @@ Trigger of magnitude 6 or more; two planes from the moment tensor with published
 | 5 | Early windows | not seen | program: the series starts at 50 events and grows to the window size | `program` reference and `maxg` have them; the others not |
 | 6 | Pre-cut | background at the overall fullest bin, period 0.2 higher (Comment, Reply); a number set by hand after the second event | the same, read in the program: fullest bin; + 0.2; fixed 1.8 | `plus` and `same`; the careful variant stands in for the hand-set number |
 | 7 | Blind times | 3 days; 1 hour and 1 day (text) | 3 days and 1 day; 0.05 days and 2 days (program). Text and program differ for one case | 1 h, 12 h, 3 d and the 2018 rule after a first event; 1, 2, 5 days and the rule after a mainshock |
-| 8 | Limits | 10 % "or more" | text: 10 % or more; program: strictly beyond | with the reference reading |
+| 8 | Limits | 10 % or more | text: 10 % or more; program: strictly beyond | with the reference reading |
 | 9 | Rounding | not seen | program: reference to 0.1, value to 0.01, which can move the ratio by about 5 points | with the `program` reading |
 | 10 | Linearity check | printed in 2018 as "1 or more is linear", direction doubtful | program: 1 or less is linear; with fewer than 5 cut-offs a window passes untested; it can only drop a window | run as the program has it, as a variant |
 | 11 | Hours of data to pick the plane | 1 hour; 24 hours per the Comment, "not documented" | 1 hour, a few hours, 24 hours: the sources differ | not simulated (no geometry) |
@@ -61,7 +64,7 @@ California from 1998 (strictly from 2007); Nepal and Türkiye from 2022. **Both 
 | Kahramanmaraş 2023 | B, through a summarising tool | b values from three estimators for early aftershocks; no colour |
 | Nepal | neither | nothing |
 
-No value of these is written into this folder; two were removed from reader B's record and one from the reading list, and marked. The blind times of 12 and 48 hours and the sizes marked [R] by reader B come from the 2019 California case. The plan uses 12 hours and 2 days as one of three named settings because the method's authors published them, not because of what they gave.
+**Corrected 2027-01-01 after the review of the result.** This paragraph said that no value of these is written into this folder. That was wrong: a reviewer found results for them, in words or recoverable by subtraction, in one place of reader A's record, six of reader B's and one of the reading list. Those were removed and marked on that day; two places of reader B's record and one of the reading list had been removed before. Git history keeps the earlier text (commits `1042881` and `126da29`), and `docs/RESEARCH_LANDSCAPE.md` § 3, written before this study, states in words what the authors and their critics reported for the 2019 California sequence. Whoever reads those has seen results. The blind times of 12 and 48 hours and the sizes marked [R] by reader B come from the 2019 California case. The plan uses 12 hours and 2 days as one of three named settings because the method's authors published them, not because of what they gave.
 
 ## 6. A published null?
 
@@ -71,5 +74,5 @@ Neither reader, nor the search agent in about 30 searches, found a study that ru
 
 - The program was read, not run. Reader B is least sure of the 0.4 for the period between the events, and of what the program does with fewer than 50 events there.
 - The 58 include, as scored rows, the two second events, which an independence filter would have removed. The 21 scored rows are not 21 independent sequences.
-- Figures quoted in the text for the second events' boxes (drops of 55 % and 68 % "before the mainshock") are not in the table and do not match the b values printed on the figures.
+- Figures quoted in the text for the second events' boxes (drops of 55 % and 68 % before the second events) are not in the table and do not match the b values printed on the figures.
 - The 2020 manuscript is the authors' final text, not the typeset article.

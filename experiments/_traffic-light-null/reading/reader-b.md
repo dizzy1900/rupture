@@ -1,6 +1,6 @@
 # Reader B: the published procedure of the foreshock traffic light system (FTLS)
 
-> Committed copy, 2027-01-01. Written by a second reader (an AI agent on another model run) who had not seen reader A's record. The lead changed nothing except this note and two places marked "removed from the committed copy", which held results for earthquakes of the project's reserved periods. Sizes and analyst choices from those cases, marked [R] by the reader, are kept.
+> Committed copy, 2027-01-01. Written by a second reader (an AI agent on another model run) who had not seen reader A's record. The lead changed nothing except this note and two places marked "removed from the committed copy", which held results for earthquakes of the project's reserved periods. Sizes and analyst choices from those cases, marked [R] by the reader, are kept. **Changed again on 2027-01-01 after the review of the result:** six more places that gave results for reserved-period earthquakes, in words or by subtraction, were removed and marked, and a quoted heading was paraphrased. The earlier text is in commit `126da29`.
 
 Gulia & Wiemer (2019), Nature 574, 193-199, doi 10.1038/s41586-019-1606-4.
 Read on 2027-01-01. I computed nothing. I opened no catalogue file and read no rows of earthquakes.
@@ -91,7 +91,7 @@ Each step says where it comes from. Steps marked **(code differs)** are the plac
 - Count: 58 sequences = 20 California + 35 Japan + 2 Italy + 1 Alaska. G18 section 2.
 - Choice rule: every magnitude 6.0 or larger event that is **independent**, meaning not itself an aftershock under Gardner & Knopoff (1974), in those catalogues "available to us". G18 section 2.
 - Usable in G18: 31 of 58 (15 California, 14 Japan, 1 Italy, 1 Alaska). G18 section 2.1. Of the 31, 20 had mainshock M < 7 and 11 had M >= 7 (G18 Fig. 4 caption).
-- Usable in GW19: a "robust value" for 25, plus the values for the Amatrice-Norcia and Kumamoto pairs, making 29 in all. GW19 main text, section "Towards real-time risk mitigation". Table 1 has 29 rows plus 2 Tohoku rows.
+- Usable in GW19: a "robust value" for 25, plus the values for the Amatrice-Norcia and Kumamoto pairs, making 29 in all. GW19 main text, its section on real-time risk mitigation. Table 1 has 29 rows plus 2 Tohoku rows.
 - Years: Table 1 runs from May 1983 to November 2016. GW19 Table 1. For California the background starts in 1981 (GW21, GWV20). For Italy and Japan case studies the background starts 1 January 2012 (GW19 Methods 4).
 - Tohoku 2011 (an M 7.3 foreshock and the M 9): shown but left out of the statistics because the selection radius had to be widened to 12 km (GW19 main text).
 - Left out in general: offshore sequences and magnitudes below 6 (GW21, which says this was explicit in GW19; in GW19 itself I find it only for Tohoku and as the M >= 6 scope).
@@ -154,7 +154,7 @@ INFERRED: the 25 of GW19 are 13 California + 10 Japan + L'Aquila + Denali (Table
   - DC20's Monte Carlo used the **median** of the relative-b series in each period (DC21 code).
 - For the 25 single-mainshock sequences of Table 1: SILENT. No code, no statement.
 
-INFERRED: the tabulated value for single mainshocks is probably the peak or a later-period value, not the first estimate. Reason: for the one California example sequence plotted in G18, the first-value change quoted there is far smaller than the Table 1 entry for the same sequence; and the code takes the maximum after a mainshock.
+INFERRED: the tabulated value for single mainshocks is probably the peak or a later-period value, not the first estimate. Reason: [result for a reserved-period earthquake, removed from the committed copy on 2027-01-01 after the review of the result]; and the code takes the maximum after a mainshock.
 
 (ii) Status. Window type and size PRINTED. Summary statistic SILENT in the text, different for the two periods in the code.
 
@@ -246,7 +246,7 @@ INFERRED: the tabulated value for single mainshocks is probably the peak or a la
 
 ### B.10 What counts as right, and how "95 %" is computed
 
-(i) What the sources say (GW19 main text, section "Towards real-time risk mitigation", and Table 1).
+(i) What the sources say (GW19 main text, its section on real-time risk mitigation, and Table 1).
 - 58 sequences were re-analysed with the 3 km box. A value was obtained for 25, plus the Amatrice-Norcia and Kumamoto values: 29 entries.
 - Colours of the 29: **18 green, 8 yellow, 3 red**.
 - Foreshock cases, meaning a larger event followed: **2** (Amatrice before Norcia; the Kumamoto M 6.5 before the M 7.3). The paper says only these two of the scored mainshocks were followed by larger ones.
@@ -263,10 +263,7 @@ INFERRED arithmetic: accuracy = (2 + 18) / (2 + 1 + 0 + 18) = 20 / 21 = 0.952. N
 
 | Catalogue | Rows | Green | Yellow | Red |
 |---|---|---|---|---|
-| ANSS (California) | 13 | 8 | 4 | 1 |
-| JMA (Japan) | 12 | 7 | 4 | 1 |
-| Italy (Gasperini et al.) | 3 | 2 | 0 | 1 |
-| AEIC (Alaska) | 1 | 1 | 0 | 0 |
+| By catalogue | | | | [removed from the committed copy on 2027-01-01: with the names below, the rows by catalogue gave the colours of the four reserved California rows as a group] |
 | **Total scored table** | **29** | **18** | **8** | **3** |
 | Tohoku rows, not scored | 2 | 1 | 0 | 1 |
 
@@ -276,7 +273,7 @@ INFERRED arithmetic: accuracy = (2 + 18) / (2 + 1 + 0 + 18) = 20 / 21 = 0.952. N
 | No larger event followed | 1 (FP) | 8 | 18 (TN) | 27 |
 | Total | 3 | 8 | 18 | 29 |
 
-By name, outside the project's reserved periods: red = Morgan Hill 1984, Kumamoto foreshock 2016, Amatrice 2016. Yellow = Eureka Valley 1993, Northridge 1994, Tottori 2000, Fukuoka 2005, Iwate 2008, Nagano 2014. Green = Coalinga 1983, Round Valley 1984, Chalfant Valley 1986, Loma Prieta 1989, Joshua Tree 1992, Landers 1992, Ryukyu 2001, Chuetsu 2004, Southern Rumoi 2004, Chuetsu offshore 2007, Awaji Island 2013, Kumamoto 2016, Fukushima 2016, L'Aquila 2009, Norcia 2016, Denali 2002. The four California rows dated 1999-2010 make up the rest [result for a reserved-period earthquake, removed from the committed copy]; see E, where I do not attribute them.
+By name: red = Morgan Hill 1984, Kumamoto foreshock 2016, Amatrice 2016; the two second events, Kumamoto 2016 and Norcia 2016, are green; Joshua Tree 1992 and Landers 1992 are green. [The other names by colour were removed from the committed copy on 2027-01-01: with the totals they gave the colours of the four reserved California rows as a group.]
 
 Range of delta-b in the 29 rows: 83 % to 191 % (Table 1).
 
@@ -285,7 +282,7 @@ Inconsistencies I found between and within sources.
 - DC20 describes the result as 27 sequences without and 2 with a second mainshock, and gives 10 neutral, not 8. DC21 says 29 sequences, two with foreshocks.
 - The printed Table 1 marks the 2014 Nagano row "(for)"; the table file in the authors' archive does not. No larger event is claimed for it anywhere. I treat the mark as a typesetting slip.
 - The text adds that on the second events' boxes, b before the mainshock fell by 55 % (Norcia) and 68 % (Kumamoto M 7.3), which it counts as two further reds; these are not in Table 1 and do not match the -37 % and -11 % that the b-values printed in Figs 1d and 2d imply (my arithmetic: 0.82/1.3 and 0.72/0.81). They may be minima of the time series.
-- GWV20 says GW19 was over 95 % accurate and that adding one correct red and one correct green lifts it past 96 %. INFERRED: 22/23 = 0.957.
+- GWV20 says GW19 was over 95 % accurate [result for a reserved-period earthquake, removed from the committed copy on 2027-01-01 after the review of the result].
 - Temblor (Stein) speaks of 31 events of which four were foreshocks (second-hand, via summariser); that does not match the paper's two.
 - How long and how far "followed by a larger event" reaches is not defined. See C and G.
 
@@ -333,7 +330,7 @@ SILENT to me for G24: window sizes, minimum numbers, difference threshold of b-p
 - They maintain: the Mc scheme in the code is intended, not an error; sampling close to the plane is physically required; a fair test must first run the unmodified method; the second (Puerto Rico) case is outside scope (offshore, below M 6, and a magnitude scale that fails their own linearity check), though run their way it would read green after the M 6.4.
 - They call for prospective testing with evaluators separate from modellers.
 
-**DC21 rejoinder.** Four of the six "deviations" follow GW19 as written (start date is left to the expert; the fallback is GW19's own rule once the box has too few events; no 24 h rule was printed). Two are real (double Mc correction, adopted to reconcile code and text; full-depth box, adopted because early depths were uncertain). With a single correction their result for the period after the larger event changes colour again. Their conclusion stands: the outcome depends on expert judgement.
+**DC21 rejoinder.** Four of the six "deviations" follow GW19 as written (start date is left to the expert; the fallback is GW19's own rule once the box has too few events; no 24 h rule was printed). Two are real (double Mc correction, adopted to reconcile code and text; full-depth box, adopted because early depths were uncertain). [result for a reserved-period earthquake, removed from the committed copy on 2027-01-01 after the review of the result] Their conclusion stands: the outcome depends on expert judgement.
 
 **Others.**
 - Brodsky's News & Views, as reported by Temblor (second-hand, via summariser): analyst choices, especially unequal exclusion windows, drive the result. Temblor's own points: few cases; hand-picked rather than automated; the signal should be shown to add to the known selection effect (M. Page); fixed criteria are essential.
@@ -442,7 +439,7 @@ California from 1998-01-01 (strictly from 2007-01-01); Nepal and Türkiye from 2
 | Parkfield, California | 2004 | no | GW19 Table 1; G18 Fig. 1 caption and text | a delta-b percentage and a colour; in G18 the worked example, with before and after b-values and a percentage change |
 | El Mayor-Cucapah (Baja California; in the authors' California set) | 2010 | yes | GW19 Table 1 and the archive table | a delta-b percentage and a colour |
 | Ridgecrest M 6.4, California | 2019 | yes | GWV20; DC20; GW21; DC21; EGU2020 slides; INGV press release; EGU blog; Temblor; reading list | b-values and percentage changes in the in-between period, colours from two groups, time series described, Mc and blind-time choices, a parameter scan, a Monte Carlo over choices, an aftershock probability |
-| Ridgecrest M 7.1, California | 2019 | yes | same sources; also named in the Eos highlight on b-positive | b-values and percentage changes after the event, conflicting colours from two groups, reference b-values from two groups, Mc history, blind-time choices |
+| Ridgecrest M 7.1, California | 2019 | yes | same sources; also named in the Eos highlight on b-positive | b-values and percentage changes after the event, colours from two groups, reference b-values from two groups, Mc history, blind-time choices |
 | Kahramanmaraş doublet, Türkiye | 2023 | yes | Li & Luo (2024), via summariser | b-values from three estimators for the early aftershocks and a statement about a windowed time series; no traffic-light colour |
 
 Also seen, inside the G18 stack without names: the 15 usable California sequences of G18 must include the 1999-2010 events above; only the stacked curves are described.

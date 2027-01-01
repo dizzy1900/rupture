@@ -1,6 +1,6 @@
 # Reading list: Foreshock Traffic Light System (Gulia & Wiemer 2019)
 
-> Committed copy, 2027-01-01. Compiled by a search agent for the second reader. The lead changed nothing except this note and one place marked "removed from the committed copy". "Code read" in item 3 means: the program files were read out of the public archive by partial requests; the catalogue files beside them were not fetched.
+> Committed copy, 2027-01-01. Compiled by a search agent for the second reader. The lead changed nothing except this note and one place marked "removed from the committed copy". A second place was removed and marked after the review of the result (the earlier text is in commit `126da29`). Evidence tags: Gulia & Wiemer (2019) [`contested`], with Dascher-Cousineau, Lay & Brodsky (2020) [`single-study`] as the published rebuttal. "Code read" in item 3 means: the program files were read out of the public archive by partial requests; the catalogue files beside them were not fetched.
 
 Compiled 2027-01-01. Status key:
 
@@ -91,7 +91,7 @@ The 2026 Kumamoto sequence: the first real-time test for the Foreshock Traffic L
 ### 12. Dascher-Cousineau, Lay & Brodsky 2020. FULL
 Two foreshock sequences post Gulia and Wiemer (2019). SRL 91(5), 2843-2850. doi:10.1785/0220200082
 - https://par.nsf.gov/servlets/purl/10197709
-- Ridgecrest and Puerto Rico; Monte Carlo over background start (2000-2012), plane choice, Mc correction (0.1-0.3), blind times (0.01-0.5 d foreshock, 0.5-5 d mainshock). Expert choices move the colour by more than the b uncertainty; Ridgecrest ambiguous. Varies choices on real data, not a null test.
+- Ridgecrest and Puerto Rico; Monte Carlo over background start (2000-2012), plane choice, Mc correction (0.1-0.3), blind times (0.01-0.5 d foreshock, 0.5-5 d mainshock). Expert choices move the colour by more than the b uncertainty; [result for a reserved-period earthquake, removed from the committed copy on 2027-01-01 after the review of the result]. Varies choices on real data, not a null test.
 
 ### 13. Dascher-Cousineau et al. 2021, Reply. FULL
 SRL 92(5), 3259-3264 (DOI not confirmed by me).
