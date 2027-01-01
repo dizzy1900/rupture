@@ -107,8 +107,8 @@ Every ADR in rows 37 to 65 is proposed, except ADR-0096, which is accepted.
 
 ## What to do next
 
-**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2026-12-31 a check with a wrong completeness curve had been begun on the branch
-`claude/sequence-wrong-curve`, with nothing pushed yet; it is to use ADR-0109, so the next free number was 0110.
+**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2026-12-31 a check with a wrong completeness curve was under way on the branch
+`claude/sequence-wrong-curve`, its plan pushed; it is to use ADR-0109, so the next free number was 0110.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data). The order is the one proposed, not decided, in [ADR-0104](adr/0104-programme-order-by-power.md):
 
@@ -290,8 +290,8 @@ and the other decisions of [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13, befo
 
 ## Only on the original machine
 
-The original machine is the one that held the main checkout on 2026-12-27, when this section was written. **Newer clones do not have them**: on 2026-12-31 the main checkout on the Mac where this page was edited, cloned the day before,
-held neither the catalogues, the fits nor the branches below. Only the owner knows which machine it is.
+The original machine is the owner's main computer. **Checked there on 2026-12-31:** the main checkout holds both catalogues, the fits and the branches below, and the rows of both catalogues give the
+event hashes that the registrations of the simulation-noise audit name. **A new clone holds none of this.**
 
 **Data that cannot be recovered if it is lost.** In the main checkout there, `data/catalogs/` holds the exact Türkiye and
 Nepal catalogues, and `baselines/etas/` and `baselines/etas-i/` the fits. They are not in git and have no backup (decision 9).
