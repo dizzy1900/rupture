@@ -1,4 +1,4 @@
-# ADR-0103: Telling the fit about missing events helps; ETAS-I's source weight does not
+# ADR-0103: In two synthetic worlds, telling the fit about missing events helps and ETAS-I's source weight does not
 
 - **Status:** proposed
 - **Date:** 2026-12-31 (UTC)
@@ -8,6 +8,7 @@
 - **Code:** `src/rupture/pipelines/fitted_recovery.py`, `fitted_recovery_followup.py`
 - **Evidence:** [`fitted_recovery.json`](../evidence/fitted_recovery.json) by [`plan.md`](../../experiments/_fitted-recovery/plan.md); [`fitted_recovery_e0c.json`](../evidence/fitted_recovery_e0c.json) by [`followup-plan.md`](../../experiments/_fitted-recovery/followup-plan.md). Each plan was committed before its code
 - **What has run:** SYNTHETIC catalogues only. **No earthquake row was read, fitted or scored.** No threshold is changed here
+- **Title corrected 2026-12-31** to name the worlds; on catalogues drawn from ETAS-I's own law the weight does help (V5). No finding changed
 
 ## The question
 

@@ -1,4 +1,4 @@
-# ADR-0101: The forecaster's gates cannot be passed as written; the adaptive comparators C1, C2 and C3 are built
+# ADR-0101: The forecaster's gates could seldom be passed as written, in simulation; the adaptive comparators C1, C2 and C3 are built
 
 - **Status:** proposed
 - **Date:** 2026-12-31 (UTC)
@@ -8,17 +8,19 @@
 - **Evidence:** [`forecaster_gate_chain.json`](../evidence/forecaster_gate_chain.json), [`forecaster_gate_chain_move.json`](../evidence/forecaster_gate_chain_move.json), [`forecaster_comparators.json`](../evidence/forecaster_comparators.json), by the plans and marks of [`gate-chain-plan.md`](../../experiments/_forecaster-stage-2/gate-chain-plan.md) and [`comparator-plan.md`](../../experiments/_forecaster-stage-2/comparator-plan.md), each committed before its code. After the review: [`forecaster_stage2_followup.json`](../evidence/forecaster_stage2_followup.json), by [`followup-plan.md`](../../experiments/_forecaster-stage-2/followup-plan.md)
 - **What has run:** SYNTHETIC numbers and catalogues, and published values. **No earthquake row was read, fitted or scored.**
 
+*Wording corrected 2026-12-31:* the title said "cannot be passed" and Part A began "No". What was shown is narrower: on SYNTHETIC catalogues of one parameter set and at three published sets of exponents. No number, mark or finding changed.
+
 **A fresh agent reviewed this against the design.** It found no look-ahead (0 of 603 comparisons of its own) and no arithmetic error in the comparators. Its twelve findings are answered in the text: the largest were that condition (2)'s 0.8 % was given as a bound, that S2(b) and S2(c) were left out, and that C3 was costed too low.
 
 ## Part A: can the programme find a gain as written?
 
-**No.** One gate stops it whatever the true gain is, as far as SYNTHETIC catalogues can say. The gates behind it would stop most of what got past. In the words the plan fixed beforehand: **the programme could seldom succeed as written.**
+**Seldom.** One gate very probably stops it whatever the true gain is, as far as SYNTHETIC catalogues can say. The gates behind it would stop most of what got past. In the words the plan fixed beforehand: **the programme could seldom succeed as written.**
 
 | Gate | Finding |
 |---|---|
 | **S2(a)**: E1 must recover half of what plain ETAS loses to missing events | **Very unlikely to pass, whatever the gain.** On ADR-0078's SYNTHETIC catalogues (one parameter set, true parameters) the best forecaster that sees only recorded events recovers 34 %, estimated from above: about 6 standard errors short for a mean over 20 catalogues. E1 itself recovers −4 % |
 | **S2(b)**: the ceiling for learnable parents must reach 0.02 | Published exponents give 0.014, 0.018 and 0.022. **Two of the three stop here** |
-| **S2(c)**: a gain as large as the ceiling must pass the chain half the time | **Fails for every row at every noise level.** Without condition (2) the three published rows still fail at each standard error tried; the fourth row, whose larger exponent comes from this repository's small California fixture and is an outlier (§ 3.1), would pass at 0.013 |
+| **S2(c)**: a gain as large as the ceiling must pass the chain half the time | **Fails for every row at every noise level**, with condition (2) as the plan assumed it. Without condition (2) the three published rows still fail at each standard error tried; the fourth row, whose larger exponent comes from this repository's small California fixture and is an outlier (§ 3.1), would pass at 0.013 |
 | **The three reads** (S3's futility rule, S4(a), S6), with Part C and A2 | The gain that passes half the time is **0.023, 0.042 or 0.083 nats an event** for a standard error of 0.0065, 0.013 or 0.026 |
 | **§ 12's condition (2)**: no worse than any comparator on up to 18 consistency comparisons, with no tolerance | **Can stop a good model, by an amount nobody can state**: see below |
 

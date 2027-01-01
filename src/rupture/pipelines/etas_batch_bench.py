@@ -15,8 +15,8 @@ from a fit and a catalogue on disk to a problem, and ``export`` the two routes t
 No limit was ever declared for those, so they are reported without a verdict.
 
 The real cases use the rebuilt plain-ETAS fits, frozen at 2022-01-01, with a **declared** maximum
-magnitude of 8.5. That is a setting of this measurement: ADR-0080 proposes a taper, which this
-simulator cannot draw.
+magnitude of 8.5. That is a setting of this measurement: when it was made the simulator could not
+draw the taper ADR-0080 proposes. Since ADR-0100 it can; the benchmark still uses 8.5.
 The quiet date is the fit cutoff. The other is one hour after the region's largest later event.
 
 Two loads are synthetic. ``ordinary-day`` has the size of a low-threshold California catalogue:

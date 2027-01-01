@@ -242,6 +242,9 @@ hindsight and did not exist at the moment it claims to have issued. It is curren
 because no vintaged data store exists. If one is built, at least one published result will lose
 significance when replayed on the data that was actually available.
 
+> **Note, 2026-12-31.** "Currently unmeasurable" no longer holds for ComCat: its past states since March 2013 can be
+> restored ([ADR-0072](adr/0072-comcat-stored-history-as-a-vintage.md)). Two replays were scored, both inconclusive.
+
 **Why now, and not before.** Three things changed. floatCSEP (JOSS, February 2026) [`single-study`]
 made prospective containerised experiments cheap, so data vintage is the remaining obstacle to
 honest evaluation rather than one obstacle among many. Cloud object storage made daily catalogue
@@ -656,7 +659,7 @@ the benchmark's files only WHITE carries an explicit redistribution grant.
 count of where ETAS-I and ETAS can differ.
 
 **Why now, and not before.** ETAS-I has existed since 2021 under an MIT licence and **no
-machine-learning paper has ever used it as the comparator**. That sentence is the whole opening.
+machine-learning paper found in our survey used it as the comparator**. That sentence is the whole opening.
 EarthquakeNPP (TMLR 2026) [`negative-result`] supplies seven California catalogues with splits and a
 harness, so the comparison is a matter of running it rather than of building a corpus. Three
 independent groups — Stockman (2023) on the Apennines at Mcut 1.2, Google's FERN+ on Japan, and
@@ -682,8 +685,8 @@ positive mean carried by one window in ten is a heavy tail, not a win. The log-l
 ETAS on information gain in Türkiye only (**+0.335 nats per event, interval [+0.267, +0.404]**) and
 was **not promoted**, because the promotion rule encoded in `promotion.py` requires 12 consecutive
 windows in 2 of 3 regions at α = 0.05. That interval assumes independent events, which is the wrong
-assumption for a clustered catalogue, and replacing it with a block bootstrap is a first task in
-CONTRIBUTING Path A.
+assumption for a clustered catalogue. A block bootstrap has been built since (ADR-0065); see the
+note below.
 
 > **Note, 2026-12-24 ([ADR-0082](adr/0082-inference-under-clustering.md), proposed).**
 >
@@ -1163,7 +1166,7 @@ survey.
 agreeing more than they do.** ADR-0061 settles the rate-grid and simulated-catalogue arms: package
 models as floatCSEP containers, submit to a live CSEP experiment, offer the alarm-forecast class
 upstream to pyCSEP, and never restate in Rupture's vocabulary an arm CSEP already scores. ADR-0057
-separately *accepts* operating a forward-in-real-time board for the arms no testing centre scores —
+separately *proposes* operating a forward-in-real-time board for the arms no testing centre scores —
 alarms, hazard functions, state estimates — on the ground that a submitted precursor claim has
 nowhere else to be adjudicated, and it prices that honestly: continuous operation is an indefinite
 duty roster, targets arrive at the earthquake rate, and a board cannot be quietly abandoned after a
@@ -1172,8 +1175,8 @@ adoption of the as-of API means the board is a private scoreboard, Rupture folds
 the CSEP experiments, keeps the as-of layer as internal infrastructure, and publishes the operating
 experience as a negative result about open benchmark design.
 
-**This roadmap does not staff that board and has no track for it.** It is an accepted decision
-without a research track, which is a real gap rather than a tidy division of labour: T3 builds the
+**This roadmap does not staff that board and has no track for it.** It is a proposed decision
+(`accepted` until 2026-09-05) without a research track, which is a real gap rather than a tidy division of labour: T3 builds the
 scorers the board would need and stops there, and nobody has costed the operating half.
 `ARCHITECTURE.md` § 4.4 is the mechanism; § 13 item 11 records the gap.
 
@@ -1212,7 +1215,7 @@ T2 ──► T8 reanalysis ─────────────────�
 
 **What unblocks what, in words.**
 
-> **Note, 2026-12-31.** [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4 proposes three next steps in place of parallel building: a check of T5's device on SYNTHETIC catalogues, a reading and a count for the
+> **Note, 2026-12-31.** [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4 proposes three next steps in place of parallel building: a check of T5's device on SYNTHETIC catalogues (since done, except with a wrong completeness curve: ADR-0106), a reading and a count for the
 > 45-minute waveform index, and T5's measurement on 1990 to 1998, which it advises not to approve yet. Proposed, not decided.
 
 *T1, T2 and T3 have no upstream dependencies and can run in parallel from day one.* They want

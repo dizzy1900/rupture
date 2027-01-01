@@ -30,7 +30,7 @@ far enough for an engineer and a seismologist to start work and to know when to 
 | S1 recorded-event score for E0 and E1 | proposed ADR-0078, on `main` | built. S1(e), SYNTHETIC: ratio half met on 4,000 catalogues (not the 200 the gate names, which gave 1.0119 ± 0.0075): 0.9978 ± 0.0017, 95 % interval [0.9944, 1.0013], tolerance 0.005; time-rescaling half met on the original 200. The fast pass of proposed ADR-0088 meets S1(b), (c) and (f) on rows before 1998 (62 to 72 s, 20 to 24 ns per pair) and S1(d) on SYNTHETIC rows. §§ 9 and 11 are re-costed from it. Proposed ADR-0091 adds derivatives in the nine parameters and `η` at 1.4 to 1.7 times a pass, and proposed ADR-0092 adds E2's background map with its derivatives, both checked on SYNTHETIC catalogues; no real row has been fitted |
 | S2(a) positive control | proposed ADR-0078, on `main` | **not met** on SYNTHETIC catalogues at true parameters: E1 scores below E0 (§ 13 item 11). **Fitted, which is how the gate is stated, it is clearly not met either** (2026-12-31, proposed [ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md), SYNTHETIC, two worlds): E1 recovers 13 % and 11 % of the loss of § 4.3's E0, which takes the catalogue as complete, and −4 % and −7 % of the loss of an E0 whose fit is told the curve. On these catalogues the half it asks for is out of reach of any forecaster restricted to recorded events: at most 34 % [31 %, 37 %] at true parameters, an average over 60 catalogues, 3 of which exceed one half |
 | Deterministic expected counts (§ 7.4) | proposed ADR-0077, on `main` | built for ETAS and ETAS-I. The audit of ADR-0085, the comparison runners (ADR-0089, ADR-0094) and, since 2026-12-31, new ETAS forecasts (ADR-0096) use it |
-| Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude; only checks and stage 2 of the inference calibration call it, no forecast |
+| Batched simulator (S5) | proposed ADR-0083, on `main` | built; its checks pass at full size on SYNTHETIC catalogues; needs a hard maximum magnitude or, since proposed ADR-0100, a taper (not for ETAS-I); only checks and the inference calibration call it, no forecast |
 | Completeness field Mc(x, t) | accepted ADR-0074, on `main` | estimated from data after the cut, so not usable here (§ 16.3) |
 | E2 | proposed ADR-0092, on `main` | its score, background map and derivatives are built and checked on SYNTHETIC catalogues; not fitted to real rows. Proposed ADR-0097 says how a first fit would be made; its starts and floors depart from § 6 |
 | C1, C2, C3 | proposed ADR-0101 | built, with fits, and checked on SYNTHETIC catalogues; not run on a real row |
@@ -110,7 +110,7 @@ verdict rests on until that interval is shown to hold its level.
 | Simulated rates have infinite variance at the fitted parameters (α ≥ β/2, no magnitude cap). *Note, 2026-12-31:* on the whole plane; inside a region the condition is α − γ ≥ β/2 (ADR-0077, amended) | same | [repo] |
 | At Mc 4.3 the curve stays raised for about an hour after an M7.8; at Mc 2.5, about 12 days. ETAS and ETAS-I are nearly one model on the sparse regions | same | [repo] |
 | The declared curve is not what the dense catalogues record. *Retention*, how often an event below the curve is recorded relative to one at or above it, is 0.39 or 0.51 on ComCat_25, 0.31 or 0.38 on SCEDC_20 and 0.69 or 0.88 on WHITE_06, over training plus validation. The two values in each pair come from two choices of b. So ComCat_25 and SCEDC_20 are heavily censored below the curve, and the hard cut still drops events that were recorded. This replaces an earlier "recovery ratio", withdrawn by its source because it overstated what is recorded (old values in § 16.3) | `DENSE_BENCHMARK.md` § 3 (branch `main`) | [repo] |
-| Before the cut, the declared curve is also too low in places. On ComCat_25's 1990–1998, b above the curve is 0.23 below the quiet-time b [0.19, 0.38] and events in the first bin at the curve are 0.71 ± 0.08 of the number expected. A curve fitted on 1981–1990 passes that branch's acceptance rules on 1990–1998, but discards 4,697 of 19,689 rows there | `docs/evidence/completeness_curve_comcat25.json` (branch `feat/recorded-event-score`); row count from `docs/COMPLETENESS_CURVE.md` (branch `feat/recorded-event-score`, unreviewed) | [repo] |
+| Before the cut, the declared curve is also too low in places. On ComCat_25's 1990–1998, b above the curve is 0.23 below the quiet-time b [0.19, 0.38] and events in the first bin at the curve are 0.71 ± 0.08 of the number expected. A curve fitted on 1981–1990 passes that branch's acceptance rules on 1990–1998, but discards 4,697 of 19,689 rows there | `docs/evidence/completeness_curve_comcat25.json`; row count from `docs/COMPLETENESS_CURVE.md` | [repo] |
 | The events on which ETAS and ETAS-I differ sit in 1.0–1.8 effective 30-day windows per validation period (ComCat_25 1.57, SCEDC_20 1.19, WHITE_06 1.03) | `docs/evidence/dense_benchmark_discrimination.json` (branch `main`), `kish_removed` | [repo] |
 | Effective 30-day windows over **all** validation events: ComCat_25 58.7 of 110, SCEDC_20 15.8 of 110, WHITE_06 30.3 of 37 | same, `kish` | [repo] |
 | SCEDC_20/25/30 are one file at three cuts. 85 % of SCEDC_25 events (1985–2006) match a ComCat_25 event. QTM (SanJac_10, SaltonSea_10) carries no licence statement that was found | `DENSE_BENCHMARK.md` §§ 2, 4 | [repo] |
@@ -1191,8 +1191,8 @@ sums to 384 s, or 492 s with the look-up.
   carry E2's map and move `σ` in every pass. While `σ` is held the map's sums could be kept, which is not built.
 - *300 passes a fit may be far too many.* On SYNTHETIC catalogues of about 1,500 targets a fit took 28 to 31 passes at the median and 39 at most.
   Real rows are untested, so the counts above stand.
-- *The filter rows are floors.* They add the look-up to a pair and nothing for the filter's own state. No filter is
-  built or timed.
+- *The filter rows are floors.* They add the look-up to a pair and nothing for the filter's own state. RP-ETAS-I's filter is
+  not built or timed.
 
 - **C2 and C3 were built and timed on 2026-12-31** ([ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md)) [repo: `evidence/forecaster_comparators.json`, SYNTHETIC, 13,060 targets].
   The 130 passes for both together were wrong in both directions. **C2 needs one pass**, then 0.02 s for each set of parameters. **C3 needs about 142 evaluations at about 140 ns a pair**, 3.1 passes at that size and more on a larger catalogue. With E2's `σ` held, its map is summed once.
@@ -1504,7 +1504,7 @@ sensitivity analysis. A WHITE_06 replication would be a later file of its own (�
 
 None of these is made by this document. Items 9 to 16 are conflicts found in §§ 4, 5, 10 and 12 after
 other branches had begun to build from them. The definitions and gates there are unchanged, and each
-conflict is stated here until the owner settles it.
+conflict is stated here until the owner settles it. "The scoring branch" below is on `main` since pull request 23.
 
 1. **A recorded-event log score for ETAS-I.** Proposed ADR-0073 decision 2 refuses an ETAS-I
    likelihood, correctly. This design needs a differently named, differently scoped quantity
@@ -1695,8 +1695,8 @@ what, if anything, lies beyond it.
 
 **Read in this repository:** `ROADMAP.md` § 5 and §§ 9–10, `RESEARCH_LANDSCAPE.md` §§ 3.2–3.3,
 `reports/CHALLENGER_EVALUATION.md`, `ETAS_BASELINE.md`, ADR-0055, 0056, 0059, 0060, 0062, 0065,
-0066; the pinned `etas` 3.0.0 `inversion.py`; and, on the branches listed under the status table at
-the top, proposed ADRs 0073, 0074, 0075, 0077, 0078, 0079 (draft) and 0082, with
+0066; the pinned `etas` 3.0.0 `inversion.py`; and, on branches since merged, the then proposed
+ADRs 0073, 0074, 0075, 0077, 0078, 0079 (draft) and 0082, with
 `docs/DENSE_BENCHMARK.md` and the evidence files named in § 1.1. Read again on 2026-12-25:
 `BASELINE_RESULTS.md` and `RELEASE_STATUS.md`.
 
