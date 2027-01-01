@@ -1,8 +1,9 @@
 """Synthetic catalogues for the magnitude-dependence null. SYNTHETIC only: no real row is read.
 
 ``experiments/_magnitude-dependence-null/formats.md``, sections 1 to 3 and 6, declared the box, the
-clock, the processes, the worlds, the seeds and the observation before this code. A process is
-drawn with its true tree; a world is one way of seeing it, so worlds of one process share events.
+clock, the processes, the worlds, the seeds and the observation before this code; ``amendment-1.md``
+beside it changed family R, the reporting state and the shortened clock. A process is drawn with its
+true tree; a world is one way of seeing it, so worlds of one process share events.
 
 Catalogue indices below ``JUDGED_END`` belong to the judged run. Every function that draws takes an
 index without a default and refuses those, unless the caller says ``judged=True``.
@@ -13,6 +14,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
@@ -35,21 +37,23 @@ CELLS, PATCHES = CELLS_X * CELLS_Y, PATCHES_X * PATCHES_Y
 T_BEGIN, T_TARGETS, T_FIT, T_END = -600.0, 300.0, 908.0, 2369.0  # days
 SHORT_CLOCK = (550.0, 800.0)
 REACH_DAYS, REACH_KM = 300.0, 50.0
-M_STAR, M_TOP, M_FILLER = 1.495, 7.5, 1.0
+M_STAR, M_FILLER = 1.495, 1.0
+M_TOP, M_TOP_RICH = 7.5, 6.5  # families A and R
 BETA, BETA_PATCH_SD = 2.2, 0.1
+PATCH_LIMIT = 1.5  # family R: patch exponents stop at this many deviations
+BRANCHING, MAGNITUDE_BIN = 0.49, 0.005  # family R
 BETA_BACKGROUND, BETA_CENTRE = 2.25, 2.09
 BETA_SWARM = 2.2 * math.exp(-0.2)
 BURST_MEAN, BURST_DAYS, BURST_KM, BURST_CELL, BURST_EDGE = 425.0, 3.0, 1.5, 7, 5.0
 BURST_WINDOWS = ((350.0, 850.0), (1000.0, 1600.0), (1650.0, 2250.0))
+SHORT_BURST_WINDOWS = ((320.0, 520.0), (560.0, 660.0), (680.0, 780.0))
 STATE_DAYS, STATE_FACTORS = 7.0, (0.8, 1.2)
 ERROR_SD = 0.1
 BACKGROUND, OFFSPRING, SWARM, FILLER = 0, 1, 2, 3
 STREAMS = {"process": 0, "patches": 1, "swarms": 2, "fillers": 3, "detection": 4, "error": 5,
            "states": 6}  # fmt: skip
 PAIR_BLOCK = 2_000_000
-# Ours, not the plan's: a draw with more triggering events is given up and recorded as failed. Some
-# worlds of family R trigger more than one event for each event (in low-exponent patches, and under
-# the larger planted contrast), and such a draw need not end at a size that can be handled.
+# a draw with more triggering events is given up and recorded as failed: amendment 1, section 1
 MOST_EVENTS = 200_000
 
 
@@ -95,6 +99,11 @@ class Process:
     patches: bool = False
     swarms: bool = False
     fillers: bool = False
+
+    @property
+    def top(self) -> float:
+        """Where magnitudes stop."""
+        return M_TOP if self.family == "A" else M_TOP_RICH
 
 
 @dataclass(frozen=True)
@@ -146,7 +155,7 @@ def _default_background() -> dict[str, float]:
 
 @dataclass(frozen=True)
 class Settings:
-    """What amendment 1 fixes, and the clock. The defaults are the plan's before any tuning."""
+    """What amendment 2 fixes, and the clock. The defaults are the values before any tuning."""
 
     alpha_r: float = 1.6
     background: dict[str, float] = field(default_factory=_default_background)  # events a day
@@ -154,9 +163,17 @@ class Settings:
     t_end: float = T_END
 
     def occurrence(self, process: str) -> Occurrence:
-        if PROCESSES[process].family == "A":
+        what = PROCESSES[process]
+        if what.family == "A":
             return Occurrence(0.297, 0.871)
-        return Occurrence(0.4895 * (2.2 - self.alpha_r) / 2.2, self.alpha_r)
+        if what.planted is None:
+            return Occurrence(rich_k(self.alpha_r), self.alpha_r)
+        return Occurrence(BRANCHING / growth(self.alpha_r, what.planted, what.top), self.alpha_r)
+
+    @property
+    def burst_windows(self) -> tuple[tuple[float, float], ...]:
+        short = (self.t_fit, self.t_end) == SHORT_CLOCK
+        return SHORT_BURST_WINDOWS if short else BURST_WINDOWS
 
 
 def rng_for(process: str, stream: str, index: int) -> np.random.Generator:
@@ -196,12 +213,49 @@ def share_below_mother(mother: FloatArray, contrast: float) -> FloatArray:
 
 
 def two_branch_magnitude(
-    branch: FloatArray, mark: FloatArray, mother: FloatArray, contrast: float
+    branch: FloatArray, mark: FloatArray, mother: FloatArray, contrast: float, top: float
 ) -> FloatArray:
     """The planted law: the branch from one uniform mark, the magnitude in it from another."""
     below = exponential_magnitude(mark, BETA_CENTRE - contrast, M_STAR, mother)
-    above = exponential_magnitude(mark, BETA_CENTRE + contrast, mother, M_TOP)
+    above = exponential_magnitude(mark, BETA_CENTRE + contrast, mother, top)
     return np.where(branch < share_below_mother(mother, contrast), below, above)
+
+
+def rich_k(alpha: float) -> float:
+    """``K_R``: a branching ratio of 0.49 for the plain law cut off at 6.5 (amendment 1)."""
+    gap, span = BETA - alpha, M_TOP_RICH - M_STAR
+    return BRANCHING * gap / BETA * math.expm1(-BETA * span) / math.expm1(-gap * span)
+
+
+@lru_cache(maxsize=64)
+def growth(alpha: float, contrast: float | None, top: float) -> float:
+    """Growth of the mean number of offspring in one generation, for ``K = 1``.
+
+    The largest eigenvalue of ``A[i, j] = exp(alpha (m_i - 1.5)) P(j | i)`` on bins of 0.005 from
+    1.495 to ``top``; ``P`` is the planted law cut off at ``top``, with no contrast the plain one.
+    """
+    edges = np.linspace(M_STAR, top, round((top - M_STAR) / MAGNITUDE_BIN) + 1)
+    mother = (edges[:-1] + edges[1:])[:, None] / 2.0
+    if contrast is None:
+        under = np.expm1(-BETA * (edges - M_STAR)) / math.expm1(-BETA * (top - M_STAR))
+        under = np.broadcast_to(under, (mother.size, edges.size))
+    else:
+        low, high = BETA_CENTRE - contrast, BETA_CENTRE + contrast
+        share = share_below_mother(mother, contrast)
+        below = np.expm1(-low * (np.minimum(edges, mother) - M_STAR))
+        above = np.expm1(-high * (np.maximum(edges, mother) - mother))
+        under = share * below / np.expm1(-low * (mother - M_STAR))
+        under = under + (1.0 - share) * above / np.expm1(-high * (top - mother))
+    matrix = np.exp(alpha * (mother - 1.5)) * np.diff(under, axis=1)
+    vector = np.ones(mother.size)
+    for _ in range(1000):
+        ahead = matrix @ vector
+        ratio = ahead / vector  # the eigenvalue lies between the least and the largest of these
+        if np.ptp(ratio) <= 1e-12 * ratio.max():
+            return float(ratio.max())
+        vector = ahead / ahead.max()
+    msg = f"no largest eigenvalue at alpha {alpha}, contrast {contrast}"
+    raise ArithmeticError(msg)
 
 
 # ------------------------------------------------------------------------- the process
@@ -253,14 +307,14 @@ def _inside(x: FloatArray, y: FloatArray) -> BoolArray:
 
 
 def _bursts(
-    index: int, t_end: float
+    index: int, settings: Settings
 ) -> tuple[tuple[int, ...], tuple[FloatArray, FloatArray, FloatArray, FloatArray]]:
     rng = rng_for("A7", "swarms", index)
     x0, y0 = CELL_X * (BURST_CELL % CELLS_X), CELL_Y * (BURST_CELL // CELLS_X)
     centre_x = rng.uniform(max(x0, BURST_EDGE), min(x0 + CELL_X, WIDTH - BURST_EDGE))
     centre_y = rng.uniform(max(y0, BURST_EDGE), min(y0 + CELL_Y, HEIGHT - BURST_EDGE))
     numbers, rows = [], []
-    for window in BURST_WINDOWS:
+    for window in settings.burst_windows:
         start, n = rng.uniform(*window), int(rng.poisson(BURST_MEAN))
         numbers.append(n)
         t = start + rng.exponential(BURST_DAYS, n)
@@ -268,7 +322,7 @@ def _bursts(
         rows.append(np.vstack((t, x, y, exponential_magnitude(rng.random(n), BETA_SWARM, M_STAR,
                                                               M_TOP))))  # fmt: skip
     t, x, y, u = np.concatenate(rows, axis=1)
-    there = _inside(x, y) & (t < t_end)
+    there = _inside(x, y) & (t < settings.t_end)
     return tuple(numbers), (t[there], x[there], y[there], u[there])
 
 
@@ -280,15 +334,18 @@ def draw(process: str, index: int, settings: Settings, *, judged: bool = False) 
     patch_beta = np.full(PATCHES, BETA)
     if what.patches:
         z = rng_for(process, "patches", index).standard_normal(PATCHES)
+        if what.family == "R":
+            z = np.clip(z, -PATCH_LIMIT, PATCH_LIMIT)
         patch_beta = BETA * np.exp(BETA_PATCH_SD * z)
 
     def sizes(x: FloatArray, y: FloatArray, mother: FloatArray | None) -> FloatArray:
         if what.planted is None:
             mark = rng.random(x.size)
-            return exponential_magnitude(mark, patch_beta[patch_of(x, y)], M_STAR, M_TOP)
+            return exponential_magnitude(mark, patch_beta[patch_of(x, y)], M_STAR, what.top)
         if mother is None:
-            return exponential_magnitude(rng.random(x.size), BETA_BACKGROUND, M_STAR, M_TOP)
-        return two_branch_magnitude(rng.random(x.size), rng.random(x.size), mother, what.planted)
+            return exponential_magnitude(rng.random(x.size), BETA_BACKGROUND, M_STAR, what.top)
+        branch, mark = rng.random(x.size), rng.random(x.size)
+        return two_branch_magnitude(branch, mark, mother, what.planted, what.top)
 
     n = int(rng.poisson(rate * (t_end - T_BEGIN)))
     cell = rng.choice(CELLS, n, p=cell_shares())
@@ -297,7 +354,7 @@ def draw(process: str, index: int, settings: Settings, *, judged: bool = False) 
     y = CELL_Y * (cell // CELLS_X + rng.random(n))
     u, kind, bursts = sizes(x, y, None), np.full(n, BACKGROUND), tuple[int, ...]()
     if what.swarms:
-        bursts, more = _bursts(index, t_end)
+        bursts, more = _bursts(index, settings)
         t, x, y, u = (np.concatenate(pair) for pair in zip((t, x, y, u), more, strict=True))
         kind = np.concatenate((kind, np.full(more[0].size, SWARM)))
     rows = [(t, x, y, u, np.full(t.size, -1), np.zeros(t.size, np.int64), kind)]
@@ -507,7 +564,8 @@ def observe(
         # the process was drawn, so its index has passed the guard already
         states = draw_states(events.process, events.index, settings.t_end, judged=True)
         state = states.at(cell_of(events.x, events.y), events.t).astype(np.int8)
-        shown = M_STAR + np.asarray(STATE_FACTORS)[state] * (shown - M_STAR)
+        stretched = M_STAR + np.asarray(STATE_FACTORS)[state] * (shown - M_STAR)
+        shown = np.where(shown > M_STAR, stretched, shown)  # fillers are reported as they are
     if what.error_sd:
         shown = shown + what.error_sd * events.error_mark
     k = np.floor(shown / what.step + 0.5).astype(np.int64)
