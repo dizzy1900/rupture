@@ -571,8 +571,7 @@ uv run python -m rupture.commands.challenger ntpp ablate --region <r> \
     --honest-report reports/protocol/<r>/eval/schedule-<r>-ntpp.json
 ```
 
-(`rupture challenger ...` once `src/rupture/cli.py` registers the sub-app; see the note at the top
-of `src/rupture/commands/challenger.py`.)
+`<catalogue start>`: the builds in `dvc.yaml` start at 1976-01-01.
 
 The options are the ones the committed evidence was produced with, and three of them used not to
 be reachable from these verbs at all:

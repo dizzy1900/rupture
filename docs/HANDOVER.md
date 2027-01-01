@@ -18,6 +18,7 @@ a dated ledger, so an older paragraph in it describes the day it was written.
   Published numbers were kept, with dated notes.
 - What each other piece still needs is under "What to do next".
 - No model has been shown to beat ETAS here.
+- **A review of every track by what it could detect (2026-12-31, proposed)** finds no experiment on real earthquakes that is a go today: [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md), first page. It would change the order below; the owner decides (item 19).
 - The significance tests stay suspended. Both calibration stages have run, on synthetic catalogues. No preference
   rule passed. One cautious bound is not ruled out. The new rank tests hold for schedules fixed in advance, but they reject a
   correct model far too often on a schedule known to hold a very large earthquake.
@@ -83,12 +84,18 @@ that the published figures and the registrations used.
 | 52 | The protocol for the first fit of E0, E1 and E2 to real rows, and a runner that refuses to start without the owner's committed yes (ADR-0097) | SYNTHETIC catalogues only; **no real fit has been made**. The declared starts passed their marks, but on clustered catalogues with rounded places two starts of E2 agreed up to 39 nats too low, so E2 runs five. The score has no upper limit as the kernel's `d` goes to 0, in all three models, so `d` needs a floor as well as E2's `σ`. One of the marks on the floors, B3, failed |
 | 54 | **The T5 gates cannot be passed as written**, shown by simulation; and the comparators C1, C2 and C3 with their fits (ADR-0101) | SYNTHETIC and published numbers only. Gate S2(a) stops the chain whatever the gain is, on synthetic catalogues; the three reads behind it need 0.042 nats an event at the middle standard error, where the published exponents allow 0.014 to 0.022 |
 | 55 | Whether forecasts that differ in where they put events can be judged (ADR-0099) | SYNTHETIC. On quiet, six-a-window and concentrated schedules no test can reliably show that ETAS-I has the larger gain in place over ETAS, as fitted for Nepal. One method failed; one is not ruled out, is weak and is not adopted. See item 14 |
+| 57 | **Telling the fit about missing events helps; ETAS-I's source weight does not** (ADR-0103) | SYNTHETIC. Fitted, ETAS-I beats plain ETAS that takes the catalogue as complete by 0.017 and 0.022 nats an event in the two worlds tried. Plain ETAS whose fit is told the completeness curve beats ETAS-I by 0.005 and 0.010, and by 0.15 to 0.17 when the curve is 0.3 too high, where ETAS-I also loses to the first plain ETAS. Gate S2(a) is clearly not met against either |
+| branch `claude/programme-review` | A power-first review of the whole programme (ADR-0104) | Arithmetic on committed counts and published values. Proposes verdicts, three next steps and a stop list. Two of five marks on its arithmetic failed: a rounded input, and two figures a second program did not confirm (corrected). No expert has read it |
+| branch `claude/predictability-budget` | **Whether the predictability budget can be measured** (ADR-0105) | SYNTHETIC. How predictable ETAS's own events are: yes, if ETAS is right, from about 300 events with two of three methods. What is left beyond ETAS: no way was found; a richer law worth 0.09 nats an event was flagged in 1 of 40 catalogues of 1,000. The first run ended in "no verdict" and a declared repair followed |
 
-Every ADR in rows 37 to 55 is proposed, except ADR-0096, which is accepted. Open branches already use numbers above 0102: look at the open pull requests before taking one.
+Every ADR in rows 37 to 57 is proposed, except ADR-0096, which is accepted. So are ADR-0104 and ADR-0105. Open branches already use numbers above 0102: look at the open pull requests before taking one.
 
 ## What to do next
 
 Items 1 and 2 have nothing left that is free to start, so item 3 is what is.
+
+**Proposed 2026-12-31, not decided** ([ADR-0104](adr/0104-programme-order-by-power.md)): first the check of T5's device on SYNTHETIC catalogues ([FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 7 step 3), which needs nobody's yes.
+Then whether the 45-minute waveform index can be checked at all. The review advises against item 4 below, and against approving the first fit (item 18) until the synthetic check is done.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):
 
@@ -104,8 +111,8 @@ Items 1 and 2 have nothing left that is free to start, so item 3 is what is.
    ([ADR-0090](adr/0090-era-aligned-v2.md), proposed): the early years stay in the background map, and nothing else changes. The code is
    `src/rupture/pipelines/repaired_v2.py`. Two other repairs failed their marks on synthetic catalogues. The runner
    exists (`rupture evaluate recipes`, [ADR-0094](adr/0094-recipe-comparison-runner.md), proposed) and has run on SYNTHETIC catalogues only. The real run needs the private catalogues and the owner's yes (item 16).
-3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim), and "Build
-   the Docker image" (needs Docker; it has never been built). Adding sequences to the
+3. **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim). The Docker image
+   builds and runs in CI since 2026-12-31; on arm64 it is untried. Adding sequences to the
    one-neuron comparator, scheduling snapshots and registering with CSEP need the owner's yes.
 
 **Needs the owner's yes first:**
@@ -181,7 +188,8 @@ Commit the batches with the result when they hold no restricted rows.
 3. **Which design governs the word "beats"**: ADR-0082 or the forecaster design
    ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 15.1).
 4. **Whether plain ETAS joins the T5 comparators** ([FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13 item
-   11). ETAS-I scored below it on synthetic data (ADR-0078).
+   11). ETAS-I scored below it on synthetic data (ADR-0078). When both are fitted it does so again,
+   if plain ETAS is told the completeness curve ([ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md), which advises yes for that one).
 5. **T7**: accept the narrower audit proposed in [SLOW_SLIP_FEASIBILITY](SLOW_SLIP_FEASIBILITY.md), and
    settle proposition 3's slow-slip clause.
 6. **T4**: the two conditions proposed in [ROADMAP](ROADMAP.md) § 5.
@@ -194,7 +202,7 @@ Commit the batches with the result when they hold no restricted rows.
    The dates and magnitudes of 11 large earthquakes in the evidence for ADR-0084, read from ISC rows, may
    stay: the owner decided so on 2026-12-26. That covers those entries only.
 9. **Where private catalogue snapshots should be stored** (ADR-0072).
-10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095 and 0097 to 0102. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0073, 0075 to 0095, 0097 to 0105. ADR-0095 decides which metrics a claim may rest on; one open point is whether RMSE and MAE
    stay refused everywhere, since track T7 may want MAE for a duration. Several need a seismologist, a geodesist or a
    statistician. There is no record that one has read any of
    them, and no rights holder has been asked anything.
@@ -217,6 +225,8 @@ Commit the batches with the result when they hold no restricted rows.
     because it is cheap and not because the gain is large: expect 0.009 to 0.018 nats an event. It cannot support a "beats" claim: no rule tried passed its marks.
     The other three can wait unless the per-parent filter is taken up again, but a yes has to say that this description may go ahead while S2(a) is undecided.
     [FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 1 is a five-minute page on what is left, a measurement on 1990 to 1998, and what to decide.
+    **Added 2026-12-31** ([ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md), proposed, SYNTHETIC): the fitted comparison has been made and the gate is clearly not met. The ADR proposes to drop "half of the loss" and to ask instead that the base beat plain ETAS that
+    ignores missing events, and be no worse than plain ETAS that is told the curve, by a tolerance you set, also when the curve is wrong. ETAS-I would fail that, so the base would be the second plain ETAS.
 14. **How an experiment on real data is judged while every interval is suspended** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md)
     §§ 5 and 15). All eight interval methods and the preference rule failed. The one bound not ruled out, `INT-BET`,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here. The
@@ -238,7 +248,13 @@ Commit the batches with the result when they hold no restricted rows.
     § For the owner gives the trade-offs). The ceilings on the branching ratio are chosen with it.
 18. **Whether to make the first fit of E0, E1 and E2 to real rows** ([ADR-0097](adr/0097-first-fit-protocol.md)): 23,170 targets of SCEDC_20, 1985 to
     1989. Estimated cost 4 to 7 processor hours, ceiling 10. The yes is a file, `experiments/_first-fit/owner-approval.json`, that the owner commits.
-    ADR-0097 § The runner says what goes in it. No agent writes it. **Take the plan's hash last**: it covers every file of the package, so any merge changes it.
+    ADR-0097 § The runner says what goes in it. No agent writes it. **The review of 2026-12-31 advises waiting** (item 19). ADR-0103 adds: do not expect ETAS-I to be the better base there, and do not read gate S2(b)'s ceiling from the fit as it stands. **Take the plan's hash last**: it covers every file of the package, so any merge changes it.
+19. **Whether to accept [ADR-0104](adr/0104-programme-order-by-power.md)**, the order and stop list of [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md). Its § 8 has five questions. The most useful small thing is
+    to fetch, in a browser, the supplement of Lippiello et al. (2025, doi 10.1029/2025GL115466): the publisher's site refused us. It lists 68 earthquakes with their outcomes, some in reserved periods.
+20. **Whether to look for outside experts, and whom.** *Added 2026-12-31:* [expert-questions](expert-questions/README.md) holds six short briefs that need no knowledge of this repository, the questions that turned
+    out to need no expert, and [a page for you](expert-questions/for-the-owner.md) with whom to look for, in what order, and a message to adapt. Nobody has been contacted. If you send one, send brief 1.
+21. **Whether to stop asking what share of the remaining predictability a gain takes** ([ADR-0105](adr/0105-predictability-budget.md), added 2026-12-31, SYNTHETIC). We advise yes: we found no way to measure what is left beyond ETAS, so gains would be
+    reported in pairs alone, and the table of budgets for 5 to 10 regions would go. [The first page](PREDICTABILITY_BUDGET.md) is written for you. No run on real earthquakes is proposed.
 
 ## Loose ends
 

@@ -95,7 +95,7 @@ add-commit: later edits to the same path invalidate it, committed or not. Amendm
 | `data_vintage` | Prose description of that vintage |
 | `statistical_power` | `alpha`, `target_power`, and `effect` (the named alternative) |
 | `failure_criterion` | What result would count as the hypothesis being wrong |
-| `test_data_paths` | Repository-relative paths whose *add* commits are C_D. Use the DVC pointer, not the remote bytes. The `alarm_run` catalogue is checked whether or not it is listed. `[]` if the test data does not exist yet (prospective): with no `alarm_run` either, ancestry is then vacuous |
+| `test_data_paths` | Repository-relative paths whose *add* commits are C_D. A built catalogue is not in git, so for a rate forecast name the committed ETAS schedule for the region, as `simulation-noise-nepal-himalaya` does. The `alarm_run` catalogue is checked whether or not it is listed. `[]` if the test data does not exist yet (prospective): with no `alarm_run` either, ancestry is then vacuous |
 | `preregistration_commit` | Optional, and normally absent. The gate never writes it. When set, it must equal the file's unique add-commit or the gate fails |
 
 Ancestry. An experiment with several data paths takes the weakest label among them:

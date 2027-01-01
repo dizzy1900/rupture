@@ -395,6 +395,9 @@ foreshock acceleration before only 3–4% of large earthquakes — but report th
 it is **not** explained by aftershock cascades, which implies a driver they could not observe. That
 residual is the live target.
 
+> **Correction, 2026-12-31.** This leaves out the control. Koyama & Nishikawa (2025, Research Square) [`single-study`, `preprint`] find acceleration beyond cascades before 9 of 240 large
+> earthquakes and before 144 of 7,200 ordinary ones, and do not regard it as unique to large ones. They count M ≥ 4.5 only. The difference is within what chance could give (one-sided p about 0.06). See [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md).
+
 Mignan (2014, Scientific Reports 4:4099) [`established`] is the gating result across 37 studies:
 anomalous foreshock behaviour appears **only when the catalogue is complete to about three magnitude
 units below the mainshock**. Completeness, not sensors, is the lever.
@@ -418,6 +421,9 @@ than in the reprocessed one. It is a latency problem (§ 3.14) wearing a seismol
 [`single-study`] define a "Q index" from the first 45 minutes of ground-velocity envelope after an
 M 6+ event, flagging 10 of 11 foreshocks against 4 of 57 non-foreshocks — in selected regions. It is
 a concrete real-time rule awaiting global pseudo-prospective testing, which is a well-scoped project.
+
+> **Note, 2026-12-31.** Read in full (open copy, hal-05773262). The foreshocks seem to have been collected more widely (since 2011) than the other earthquakes (mostly three regions since 2015); the threshold is given with
+> the result on the same events; peaks were counted by hand; and the text gives both 4 of 57 and 7 of 64 false alarms, the second from an earlier version with 75 events and the same 10 hits. How many unseen foreshocks remain is not known. See [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 3.
 
 **Prospective record.** None for any foreshock discriminator.
 
@@ -999,6 +1005,10 @@ specific claims are untested, and nobody has computed the numbers for any region
 (1987) [`established`] made the first quantitative version of the same statement — clustering reduces
 rate uncertainty by more than a factor of 1000.
 
+> **Added 2026-12-31, after reading the preprint in full** ([PREDICTABILITY_BUDGET](PREDICTABILITY_BUDGET.md) § 7). It is still a `preprint`, and we found no review, replication or rebuttal. It defines the gap per unit of time against an even Poisson process. The split into time, space and magnitude is a sketch with no formula.
+> Auxiliary data add *conditional* mutual information, from before the event only. The diagnostic comes with no test and no error rate; on SYNTHETIC catalogues a test we built on it missed a richer law worth 0.09 nats an event. "Nobody has computed the numbers for any region" is too broad:
+> Kagan (2007) gives 1.58 bits an event for central California, by a different calculation. The factor of 1000 of Kagan & Knopoff (1987) is, as far as we can tell without the full text, a change of rate at particular times and places, and not an average per event.
+
 **Status.** This layer is where the largest genuinely open gaps are, and it is the part of the
 programme an open repository is best placed to build.
 
@@ -1048,7 +1058,7 @@ repetition.
 | **Immediate pre-earthquake TEC enhancement by reference-curve fitting** | The reference curve is biased by the post-seismic ionospheric hole; comparable enhancements occur frequently at random; no consistent global anomaly exists [`negative-result`]. | A prospective whole-series detector with a pre-specified reference model, reporting occurrence rate against earthquake-conditioned rate. |
 | **Single-site radon; animal behaviour** | Anomaly counts scale inversely with record length; ~50% of radon series contain exactly one anomaly; 729 animal reports yield 14 time series and the authors of the best-known study conceded no predictions are possible [`established`]. | Multi-year, multi-site, pre-registered monitoring only. Low expected value. |
 | **"72% of mainshocks have foreshocks" as a predictor** | Falls to 18–33% under an ETAS null, and to about 3 of 53 mainshock-specific; globally 3–4% show significant acceleration [`rebutted`]. | Not closed entirely: the residual non-cascading population is the target, and it needs catalogues complete to M−3 (Mignan 2014) with ETAS-conditioned nulls. |
-| **The universal ~2-hour stacked GNSS precursor** | Vanishes under common-mode noise removal; far-field noise alone regenerates it; three events dominate; the filter preserves 80–95% of injected signal; an independent tiltmeter stack bounds Tohoku preslip below ~Mw 6.4 [`contested`, leaning `rebutted`]. | Independent GNSS processing, injection-recovery curves proving the denoiser preserves near-field slip, survival after excluding the three dominant events, and reproduction on the post-2023 events at pre-registered significance. |
+| **The universal ~2-hour stacked GNSS precursor** | Vanishes under common-mode noise removal; far-field noise alone regenerates it; three events dominate; the filter preserves 80–95% of a synthetic stacked signal (not a recovery rate in real noise: correction of 2026-12-24, § 3.7); an independent tiltmeter stack bounds Tohoku preslip below ~Mw 6.4 [`contested`, leaning `rebutted`]. | Independent GNSS processing, injection-recovery curves proving the denoiser preserves near-field slip, survival after excluding the three dominant events, and reproduction on the post-2023 events at pre-registered significance. |
 | **Slow-slip events as earthquake precursors** | Rates rise only up to ~3× during slow slip and relax quickly; most slow-slip events are followed by nothing, so the false-alarm rate is crippling [`single-study`]. | Only if detectors can distinguish slip that loads a locked asperity from ordinary periodic slip, tested prospectively against a live stream. |
 | **Retrospective "prediction" of the 2025 M 8.8 Kamchatka earthquake** | Every published analysis was submitted 4–11 months after the event; the quiescence result rests on few M 5+ events by its authors' own caveat; the cross-correlation work reports no significance test and no alarm. One paper's title begins "Prediction of" and is retrodiction [`single-study`]. | Only via prospective, registered alarms on other subduction segments using the same recipes. |
 

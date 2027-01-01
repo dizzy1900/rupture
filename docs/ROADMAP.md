@@ -225,6 +225,10 @@ ambition; it is the ambition. The review's clearest practical finding is that th
 machinery, not the modelling, is what an open project can contribute and what buys the credibility
 that makes a later claim survive. Ship the scoring function before the first model.
 
+> **Note, 2026-12-31 ([ADR-0104](adr/0104-programme-order-by-power.md), proposed).** [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) asks, for every track, what effect is plausible and
+> what could be detected. It finds no line of work on real earthquakes that is a go today. It proposes to stop T1's replays as evidence, T6 and T7 as forecasts and T5's
+> filter for each earthquake; T2, T3, T4, T8 and T9 wait for a named thing; T5's adapting to each sequence is only a description. **None of this is decided**, and the text of every track is unchanged.
+
 Be honest about the cost of that ordering: **for roughly the first year Rupture will publish
 infrastructure and negative results and no prediction claims at all.** A contributor who wants to
 train a model in month two can do so — T5 is open from the start — but the scored, publishable
@@ -456,6 +460,13 @@ Gutenberg–Richter, unreplicated and contradicted by Stockman (2023) and by Fus
    with confidence intervals and the time/space/magnitude decomposition, the over-performance
    diagnostic run on every submitted model, and a reported gain expressed as a fraction of the
    estimated remaining budget rather than as a bare likelihood.
+
+> **Added 2026-12-31** ([PREDICTABILITY_BUDGET](PREDICTABILITY_BUDGET.md), ADR-0105, proposed, SYNTHETIC). Deliverable 3 has been tried. The failure criterion below was
+> **not** met in the cases tried: when ETAS is the true law, two of three estimates of its own budget came within 25 % nine times in ten from 300 events (the simplest needs 1,000). But no estimate of what is *left* beyond ETAS was found, and the diagnostic flagged a richer law worth 0.09 nats an event
+> in 1 of 40 catalogues of 1,000 events and 0 of 12 of 3,000. So the last part of the deliverable, gain as a fraction of what remains, is proposed for dropping, and with it success criterion (b).
+> Corrections to the text above, from reading the sources: the preprint sketches a split into time, space and magnitude and gives no formula, and ETAS has no magnitude part when the catalogue is complete; auxiliary data add *conditional* mutual information, from before the event only;
+> scores in bits an event go back to Kagan & Knopoff (1977), whom Kagan (2007) credits, and he gives numbers for California; Helmstetter & Sornette (2003) simulated the alarm skill of ETAS in time only, call it a lower bound on what is achievable with locations, and prove no upper bound.
+> H(Poisson) − H(ETAS) is what ETAS would take if it were true, and not what remains. Türkiye's published fit, with a branching ratio of 1.044, has no long-run budget.
 
 **Success criterion.** Two numbers and one adoption event. (a) The alarm class merged upstream into
 pyCSEP, or — if upstream declines — used by at least one external group in a published paper. (b)
@@ -730,6 +741,8 @@ sequences where the off-the-shelf models collapsed.
 >
 > **Added 2026-12-31:** a second design ([FORECASTER_DESIGN_2.md](FORECASTER_DESIGN_2.md), proposed) finds, on SYNTHETIC
 > catalogues, that no rule tried supports "beats" on the sequences this project may use, and proposes that T5 end in a measured gain.
+> **Added 2026-12-31** ([ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md), proposed, SYNTHETIC): fitted ETAS-I beat plain ETAS that ignores missing events by 0.017 and 0.022 nats an event, and lost by 0.005 and 0.010 to plain ETAS whose fit is told the completeness curve.
+> So a gain over ETAS-I alone is not enough: that second plain ETAS has to be beaten too.
 
 **Failure criterion (abandon).** If gains over plain ETAS are **fully absorbed by ETAS-I on every
 dataset**, the small-event machine-learning result is an artefact of baseline choice. Publish that
@@ -771,6 +784,11 @@ the other direction in specific sequences: Iquique 2014 (four slow-slip events M
 migrating foreshocks), Tohoku 2011 (migrating repeaters), Kamchatka 2025 (foreshock migration at
 roughly 7 km/day at a locking boundary), Hyuga-nada 2024 (slow-slip recurrence shortening from about
 2 years to 1). **Nobody has run the two censuses against each other.**
+
+> **Correction, 2026-12-31.** The paragraph above leaves out the control. The same authors (Koyama & Nishikawa 2025, `preprint`, and a 2026 abstract)
+> find acceleration beyond cascades before 9 of 240 large earthquakes and also before 144 of 7,200 ordinary ones, and say it is not unique to large ones. That ratio, 1.9, would need about
+> 750 large earthquakes to confirm, some 78 years of them, 25 already used. The study counts M ≥ 4.5 only, so a signal in smaller events, and the question of slow slip, stay open. [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) proposes to stop T6 as a forecasting track ([ADR-0104](adr/0104-programme-order-by-power.md), proposed).
+> The authors of the waveform index named below do not say how many foreshocks they left out, so how many unseen ones remain is not known (§ 3 there).
 
 **Who came closest, and where they stopped.** Trugman & Ross (2019) [`contested`] found widespread
 foreshocks; van den Ende & Ampuero (2020) and Moutote et al. (2021) established the ETAS-null
@@ -1186,6 +1204,9 @@ T2 ──► T8 reanalysis ─────────────────�
 
 **What unblocks what, in words.**
 
+> **Note, 2026-12-31.** [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4 proposes three next steps in place of parallel building: a check of T5's device on SYNTHETIC catalogues, a reading and a count for the
+> 45-minute waveform index, and T5's measurement on 1990 to 1998, which it advises not to approve yet. Proposed, not decided.
+
 *T1, T2 and T3 have no upstream dependencies and can run in parallel from day one.* They want
 different contributor profiles (infrastructure, seismology, statistics respectively), which makes
 parallelism genuine rather than nominal.
@@ -1258,6 +1279,9 @@ a fraction of the estimated remaining gap, with the over-performance diagnostic:
 better on real data than on its own synthetics has not reached the ceiling. The framework is
 five weeks old and unreviewed; adopt it, and label its outputs as provisional until it has been
 independently checked.
+
+> **Added 2026-12-31** (ADR-0105, proposed, SYNTHETIC): the owner is asked to drop this layer and to report paired gains alone. No estimate of what remains
+> beyond ETAS was found, and at up to 3,000 events the diagnostic missed a model that was wrong by 0.09 nats an event. See [PREDICTABILITY_BUDGET](PREDICTABILITY_BUDGET.md).
 
 ### 10.2 Nulls carry bounds
 
