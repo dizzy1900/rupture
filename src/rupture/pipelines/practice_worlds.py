@@ -10,8 +10,9 @@ A model is any object with two methods::
     rates(times, magnitudes, edges)        # events a day expected in each slot from now
 
 Now is ``times[-1]``. Slot ``i`` runs from ``edges[i]`` to ``edges[i + 1]`` days from now, and the
-answer, the mean rate over each slot, holds for as long as no new event comes. The program integrates the rates, so a model cannot
-gain by a wrong integral, and it never hands over an event that has not happened yet.
+answer, the mean rate over each slot, holds for as long as no new event comes. The program
+integrates the rates, so a model cannot gain by a wrong integral, and it never hands over an event
+that has not happened yet.
 
 :func:`waits_in_slots` is the same score for a training loop, and :func:`more_catalogues` draws
 catalogues to train on, from seeds that are never scored.
