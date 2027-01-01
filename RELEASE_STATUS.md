@@ -255,8 +255,8 @@ Restricting the 2019-07-01 ETAS fit to provably-available records:
 | total expected in the window | 1.089 | 0.653 |
 | N / M / S / L / CL verdicts | fail / pass / fail / fail / fail | fail / pass / fail / fail / fail |
 
-A 40 % change in the headline rate and **no consistency-test verdict flipped.** On this window,
-revision cannot reach the result through the training path.
+A 40 % change in the headline rate and **no consistency-test verdict flipped** when the
+unproven records were dropped.
 
 That is **one window, one region, one fixture**, and it is evidence for demoting the as-of layer
 from an evaluation requirement to a data-engineering convenience *only if it holds across many*.
@@ -983,7 +983,7 @@ above its ceiling. No statistician has reviewed any of it.
 **Nothing is adopted, and no real score was read.** The plan was frozen before the code it judges
 (`experiments/_inference-calibration/2026-12-31-spatial-v2.yaml`; [ADR-0099](docs/adr/0099-judging-spatial-comparisons.md), proposed).
 
-- **Where ETAS-I and ETAS, as fitted for Nepal, put events cannot be told apart on quiet schedules** (`CEIL-S`; each cluster is one place drawn from the map). At 0.9 target events a window, the best possible test at 97.5 %
+- **Where ETAS-I and ETAS, as fitted for Nepal, put events could not reliably be told apart on simulated quiet schedules** (`CEIL-S`; a test that reads only target events; each cluster is one place drawn from the map). At 0.9 target events a window, the best possible test at 97.5 %
   confidence finds a correct ETAS-I in 4 to 10 % of 55-window schedules and 5 to 14 % of 110-window ones. With the size
   measured in an ordinary period it needs about 600 to 710 years to reach 80 %. It is also out of reach at 6 events a window and on concentrated
   schedules, and at the drafted experiment's 66 events even if every event is counted as independent evidence (6 to 14 %). At 30 a window the larger size measured is within reach.
@@ -1029,8 +1029,8 @@ a likelihood, and nothing in the forecasting pipeline calls it.
   starts did not see, the declared starts of E0, E1 and E2 missed the best known score on none. **With places rounded to 0.01°, on more clustered catalogues, two starts of E2 agreed up to 39 nats too low**, so E2 runs all five.
   The 24 have 600 to 1,000 targets and E2's own form; the real rows hold 23,170 and follow no such form. The score has no upper limit as the kernel's `d` goes to 0 where epicentres coincide, so `d` gets a floor of 0.1 km² and
   E2's `σ` one of 2 km. Three of the four marks on the floors passed. **B3 failed**: without floors `σ` collapsed on 8 of 8 catalogues, but `d` on only 4.
-- **The gates of the T5 forecaster cannot be passed as written** (ADR-0101, proposed, 2026-12-31; SYNTHETIC numbers and published values, no row read). Gate S2(a) is very unlikely to pass whatever the
-  gain is (one parameter set, true parameters; a fitted E1 is untested), S2(b) stops two of the three published exponents and S2(c) all three. How much the rule of no tolerance over 18 consistency comparisons adds is not known. Behind them, a gain has to be 0.042 nats an
+- **The gates of the T5 forecaster could seldom be passed as written** (ADR-0101, proposed, 2026-12-31; SYNTHETIC numbers and published values, no row read). Gate S2(a) is very unlikely to pass whatever the
+  gain is (one parameter set, true parameters; fitted later in two worlds, and not met there either: ADR-0103, below), S2(b) stops two of the three published exponents and S2(c) all three. How much the rule of no tolerance over 18 consistency comparisons adds is not known. Behind them, a gain has to be 0.042 nats an
   event to pass half the time at a standard error of 0.013; the published exponents allow 0.014 to 0.022. No threshold was changed, and nobody has decided what to do about it.
 - **The comparators C1, C2 and C3 are built, with their fits** (ADR-0101, proposed, 2026-12-31). On SYNTHETIC catalogues all eight declared marks passed: exact nesting, agreement with a slow second calculation, no look-ahead in any bit, and
   recovery of their own parameters. A mark of the follow-up, F2, failed: the check catches a C3 that looks a day ahead in its rates (50 of 100 instants) but in its window totals only 3 times, where 10 were declared. The comparators themselves looked ahead at none. Where aftershock productivity was made to fall to 0.6, C2 gained 0.018 ± 0.003 nats an event over a base that does not adapt. They have run on no real row. A C3 fit costs hundreds of passes, more than the design assumed. With a branching ratio near 1, as published, C3 can lower productivity but hardly raise it; the test setting (0.6) hides that.
@@ -1040,7 +1040,7 @@ a likelihood, and nothing in the forecasting pipeline calls it.
 - **The predictability budget was tried, and no way was found to measure what is left beyond ETAS** (ADR-0105, proposed, 2026-12-31; SYNTHETIC, no row read). Two routes to the true budget agree, for four laws in time and two of them in space too, **at the second run**: the first ended in "no verdict", because the
   calculation's step in distance was too coarse, and is published. When ETAS is the true law, two of three estimates of its own budget came within 25 % nine times in ten from 300 events, and the simplest from 1,000. Three of the marks failed: the over-performance diagnostic flagged a richer law, worth 0.09 nats an event, in 1 of 40 and 0 of 12 catalogues;
   the statistic meant to measure the gap scattered too much, and a reviewer showed that it does not measure the gap at all; and ETAS and ETAS-I could not be told apart in the worlds tried. One richer law, up to 3,000 events. A budget made this way describes ETAS and not the Earth, and no run on real rows is proposed.
-- **Telling the fit about missing events helps; ETAS-I's source weight does not** (ADR-0103, proposed, 2026-12-31; SYNTHETIC, no row read). Models were fitted on 1,200 days and scored on the next 600, about 15 % of events missing, in two worlds (ADR-0078's parameters; near published Californian ones).
+- **Telling the fit about missing events helps; ETAS-I's source weight does not, in the two worlds tried** (ADR-0103, proposed, 2026-12-31; SYNTHETIC, no row read). Models were fitted on 1,200 days and scored on the next 600, about 15 % of events missing, in two worlds (ADR-0078's parameters; near published Californian ones).
   ETAS-I beats plain ETAS that takes the catalogue as complete by 0.017 [0.013, 0.022] and 0.022 [0.015, 0.030] nats an event (32 catalogues each) and recovers 13 % and 11 % of its loss, where gate S2(a) asks for half. Plain ETAS whose fit is told the completeness curve beats ETAS-I by 0.0045 [0.0030, 0.0060] and 0.0097 [0.0072, 0.0126]
   (96 each), and by 0.15 and 0.17 with the declared curve 0.3 too high (25 each, of 40 declared: the compute ceiling came first). An independent program agrees in sign and size. No fit reads `α/β` right. E2 and the pinned package were not run, fits were small, and nothing here is about real earthquakes.
 - **No rule tried supports a "beats" claim for a T5 that adapts to each sequence** (ADR-0102, proposed, 2026-12-31; SYNTHETIC, times only, no row read). Of three rules, two failed the limit on false claims and the third
@@ -1102,7 +1102,7 @@ A pass means a test did not reject at α = 0.05. It is not a skill claim.
 | C3 ground failure (Nowicki Jessee 2018, Zhu 2017) | validated | against the real USGS product for Gorkha: liquefaction r = 0.45, landslide r = 0.16, both biased low |
 | C3 cascade exposure + discriminator client | working | serac has published no slope-unit export yet, so terrain screens report **not applied** |
 | C4 aftershock service | validated | Gorkha and Kahramanmaraş at +1 h, +1 d, +7 d. **Under-forecasts the first day 3–12×** |
-| Gates | validated | **13 gates** (`registry.GATES`): nine after the `language` gate was removed on 2026-09-04, plus `alarm` (ADR-0063), `asof` (ADR-0064), `prereg` (ADR-0056) and `observe` (ADR-0067), all in the CI offline job; the timings below were measured when there were ten and have not been re-measured. `make validate-rupture` is green in 1 min 38 s to 2 min 51 s on an arm64 laptop, with `validate-hazard` **SKIPPED** for the printed reason (amd64-only image on an arm64 host) and the rest PASSED; `promote` refuses without a named approver. Twelve run in the CI offline job on every push and pull request, alongside `make underwriting-check`; `validate-hazard` runs in the Docker job on `main`. A CI step compares the workflow's gate list against `GATES` and fails if a gate is registered without one. **`validate-risk` does not start OpenQuake** — it checks rupture's native GSIMs against OpenQuake's own committed expected values instead (ADR-0020), because the container is amd64-only and gates must run offline from a fresh clone. A reader of the brief expecting "OpenQuake runs" inside the risk gate should read that as satisfied only by `validate-hazard`, in CI |
+| Gates | validated | **13 gates** (`registry.GATES`): nine after the `language` gate was removed on 2026-09-04, plus `alarm` (ADR-0063), `asof` (ADR-0064), `prereg` (ADR-0056) and `observe` (ADR-0067), all in the CI offline job; the timings below were measured when there were ten and have not been re-measured. `make validate-rupture` was green in 1 min 38 s to 2 min 51 s on an arm64 laptop, with `validate-hazard` **SKIPPED** for the printed reason (amd64-only image on an arm64 host) and the rest PASSED; `promote` refuses without a named approver. Twelve run in the CI offline job on every push and pull request, alongside `make underwriting-check`; `validate-hazard` runs in the Docker job on `main`. A CI step compares the workflow's gate list against `GATES` and fails if a gate is registered without one. **`validate-risk` does not start OpenQuake** — it checks rupture's native GSIMs against OpenQuake's own committed expected values instead (ADR-0020), because the container is amd64-only and gates must run offline from a fresh clone. A reader of the brief expecting "OpenQuake runs" inside the risk gate should read that as satisfied only by `validate-hazard`, in CI |
 | Evidence and figures | validated | `reports/CHALLENGER_EVALUATION.md` carries six figures — per-window information gain, cumulative pass rates, and honest-against-leaked — rendered from the committed schedule JSON by `python -m rupture.reporting.challenger_plots`, which loads no model and issues no forecast |
 
 > **Note, 2026-12-24 (ADR-0082).**
@@ -1198,6 +1198,7 @@ The scientific gaps, unchanged by the re-aim:
   >
   > - *No challenger was promoted*: `stands`. As above.
   > - *"The result survived"*: `verdict-suspended`. See the note in § Clustering.
+  > - *"The one metric beaten"* (added 2026-12-31): beaten against a simulated ETAS forecast only. See the ADR-0085 note above.
 
 - **The loss numbers are not underwriting-grade.** 27 % of the loss rests on fragility functions
   with no published source; all component value shares are assumed; the replacement-value interval

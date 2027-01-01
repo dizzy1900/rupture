@@ -105,11 +105,11 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0096](0096-new-forecasts-calculated-one-law.md) | New ETAS forecasts are calculated, with one smoothed background law | accepted |
 | [0097](0097-first-fit-protocol.md) | The protocol for the first fit of E0, E1 and E2 to real rows: starts, floors, stops, and what it may not be used to claim | proposed |
 | [0098](0098-omori-integral-at-small-omega.md) | The Omori integral is extrapolated, not divided, where omega is just above zero | proposed |
-| [0099](0099-judging-spatial-comparisons.md) | Judging forecasts that differ in where they put events: out of reach for ETAS-I on quiet schedules; one method fails, one is not ruled out | proposed |
+| [0099](0099-judging-spatial-comparisons.md) | Judging forecasts that differ in where they put events: on simulated quiet schedules, out of reach for ETAS-I with the Nepal fits; one method fails, one is not ruled out | proposed |
 | [0100](0100-tapered-magnitudes-in-the-programs.md) | Tapered magnitudes in the calculated counts and the batched simulator, as an option | proposed |
-| [0101](0101-gate-chain-and-adaptive-comparators.md) | The gates of the T5 forecaster cannot be passed as written; the adaptive comparators C1, C2 and C3 are built | proposed |
+| [0101](0101-gate-chain-and-adaptive-comparators.md) | The gates of the T5 forecaster could seldom be passed as written, in simulation; the adaptive comparators C1, C2 and C3 are built | proposed |
 | [0102](0102-t5-on-whole-sequences.md) | T5 asks whether adapting to each sequence pays, and may end in a measurement, not a win | proposed |
-| [0103](0103-fitted-etas-i-and-missing-events.md) | Telling the fit about missing events helps and ETAS-I's source weight does not; what gate S2(a) could ask instead | proposed |
+| [0103](0103-fitted-etas-i-and-missing-events.md) | In two synthetic worlds, telling the fit about missing events helps and ETAS-I's source weight does not; what gate S2(a) could ask instead | proposed |
 | [0104](0104-programme-order-by-power.md) | The programme is ordered by what can be detected, and a claim needs an exact test or stays a description | proposed |
 | [0105](0105-predictability-budget.md) | The predictability budget describes ETAS; no way was found to measure what is left beyond it, so gains are reported in pairs alone | proposed |
 | [0106](0106-sequence-measurement-check.md) | On synthetic catalogues the per-sequence measurement of T5 shows almost no false gain; it may be put to the owner, and waiting is advised | proposed |

@@ -12,9 +12,11 @@ A comparison of two forecasts can only be described today. Stage 2 left one boun
 moves rate from place to place, as ETAS-I does against ETAS (handover item 14). This record asks whether any test could judge such a pair,
 and then tries two.
 
+*Wording corrected 2026-12-31:* point 1 began "cannot be judged". It now names the simulated settings. No number or finding changed.
+
 ## What was found
 
-**1. ETAS-I against ETAS, as fitted for Nepal, cannot be judged on where they put events, on a schedule like Nepal's.** The best possible test
+**1. On simulated schedules like Nepal's, no test that reads only the target events could reliably judge where ETAS-I and ETAS, as fitted for Nepal, put events.** The best possible test
 is told both laws and every cluster, and each cluster is one place drawn from the forecast map. It still finds a correct ETAS-I far less often than the
 four times in five we ask for (row `CEIL-S`, one-sided 97.5 %; ranges are over the two exponent sets):
 
