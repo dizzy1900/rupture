@@ -91,7 +91,7 @@ that the published figures and the registrations used.
 | 50 | A calculated forecast keeps its diagnostics (ADR-0077, amended) | No rate changed. "The count has no variance" holds on the whole plane; inside a region, of the ten published fits, for Türkiye 2022 and 2023 only. The median, quantiles and chance of no event are not built |
 | 51 | Tapered magnitudes in the calculated counts and the batched simulator, as an option (ADR-0100) | Nothing uses it, and ADR-0080, which proposes the law, is not accepted. SYNTHETIC checks only: all 15 marks pass, one after its check was corrected |
 | 52 | The protocol for the first fit of E0, E1 and E2 to real rows, and a runner that refuses to start without the owner's committed yes (ADR-0097) | SYNTHETIC catalogues only; **no real fit has been made**. The declared starts passed their marks, but on clustered catalogues with rounded places two starts of E2 agreed up to 39 nats too low, so E2 runs five. The score has no upper limit as the kernel's `d` goes to 0, in all three models, so `d` needs a floor as well as E2's `σ`. One of the marks on the floors, B3, failed |
-| 53 | Evidence for deciding ADR-0080, the magnitude tail | The plate-boundary lengths behind it repeat from the author's file. See decision 11 |
+| 53 | Evidence for deciding ADR-0080, the magnitude tail | The plate-boundary lengths behind it repeat from the author's file, which states no licence: never commit it. The loader's own download failed; `curl` worked. See decision 11 |
 | 54 | **The T5 gates could seldom be passed as written**, in simulation; and the comparators C1, C2 and C3 with their fits (ADR-0101) | SYNTHETIC and published numbers only. Gate S2(a) very probably stops the chain whatever the gain is (one parameter set; the two fitted worlds of row 57 agree); the three reads behind it need 0.042 nats an event at the middle standard error, where the published exponents allow 0.014 to 0.022 |
 | 55 | Whether forecasts that differ in where they put events can be judged (ADR-0099) | SYNTHETIC, parameters known, as fitted for Nepal. On quiet, six-a-window and concentrated schedules even the best test that reads the places of target events would show that a correct ETAS-I has the larger gain in place less often than four times in five. A test that also reads smaller events is not ruled out at six a window. One method failed; one is not ruled out, is weak and is not adopted. See decision 14 |
 | 56 | A second T5 design, on whole sequences (ADR-0102) | SYNTHETIC. None of three rules tried supports "beats"; a measurement is possible. See decision 23 |
@@ -108,13 +108,14 @@ Every ADR in rows 37 to 65 is proposed, except ADR-0096, which is accepted.
 ## What to do next
 
 **First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2026-12-31 a check with a wrong completeness curve had been begun on the branch
-`claude/sequence-wrong-curve`, not yet pushed; it has ADR-0109, so the next free number was 0110.
+`claude/sequence-wrong-curve`, with nothing pushed yet; it is to use ADR-0109, so the next free number was 0110.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data). The order is the one proposed, not decided, in [ADR-0104](adr/0104-programme-order-by-power.md):
 
 - **Finish the SYNTHETIC check of T5's device**, unless that branch has; if you cannot find it, ask the owner first. It needs a new plan with a wrong completeness curve, plain ETAS beside it and the two gaps of [SEQUENCE_CHECK](SEQUENCE_CHECK.md) § 5.
   The first part is done ([ADR-0106](adr/0106-sequence-measurement-check.md), proposed) and does not stop the measurement; we still advise against asking for it now (decision 23).
-- **Then the reading part of the 45-minute waveform index** ([PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4, step A), once the owner has fetched its supplement (decision 19). The count after it reads a list of real earthquakes and needs a second yes.
+- **Then the reading part of the 45-minute waveform index** ([PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4, step A). Start with the paper and the public code and write the rules down. Finish with the supplement once the owner has fetched it (decision 19), noting only which earthquakes to exclude, not their index values.
+  The count after it reads a list of real earthquakes and needs a second yes.
 - **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim).
 
 **Needs the owner's yes first.** "Decision" means the number under "Waiting for the owner":
@@ -233,7 +234,7 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
     (one parameter set, true parameters, against plain ETAS told the curve). Fitted ETAS-I recovered none of that loss in two worlds, and 13 % and 11 % of the larger loss of plain ETAS that takes the catalogue as complete.
     - *Advised* ([ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md)): drop "half of the loss". Ask that the base beat plain ETAS that ignores missing events, and be no worse than plain ETAS that is told the curve, by a tolerance you set, also when the curve is wrong. ETAS-I would fail that, so the base would be the second plain ETAS.
     - [ADR-0101](adr/0101-gate-chain-and-adaptive-comparators.md) lists four changes to the chain of gates: another question for S2(a); a tolerance in the rule that a model may be no worse on any of 18 comparisons, which may stop a good model (0.1 to 91 % pass, by assumption); one read of the data instead of three; and asking first whether adapting pays.
-      Take the fourth first (decision 23), because it is cheap and not because the gain is large. The other three, this question among them, can wait unless the filter for each earthquake is taken up again (ADR-0102).
+      The fourth comes before the others, because it is cheap and not because the gain is large, but we advise not asking for it yet (decision 23). The other three, this question among them, can wait unless the filter for each earthquake is taken up again (ADR-0102).
     - *If nothing is decided:* ADR-0078 asks fitted comparisons to wait, and with this gate T5 is very unlikely to succeed whatever the gain is, as far as the synthetic cases show. A yes to decision 23 has to say that it may go ahead all the same.
 14. **Does ETAS-I against ETAS go ahead on real data, and how is it judged while every interval is suspended** ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) §§ 5 and 15)? All eight interval methods and the preference rule failed. The one not ruled out later, `INT-BET`, a cautious limit on how far counts can exceed the baseline's,
     cannot be used for a model that moves forecast rate from place to place, which is what ETAS-I does here.
@@ -246,7 +247,7 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
     law in its registration.
 16. **Is one exploratory run of `era-aligned-v2` made** ([the draft](../experiments/_drafts/era-aligned-v2-exploratory.md) and [its open fields](../experiments/_drafts/era-aligned-v2/README.md))? About 3.9 processor hours.
     - *Advised* ([ADR-0090](adr/0090-era-aligned-v2.md), option A): yes, as a description, because one change is isolated and its map passed every mark. It can stop version 2 but cannot adopt it. The later review finds nothing on real earthquakes that is a go (decision 19).
-    - *A yes has to settle* the open fields: ceilings on the branching ratio and on processor hours, how the result is read, and when it counts as failed. For Türkiye, leave out the version without a maximum magnitude or set its ceiling above 1.044. Run it where the committed fits were made: version 2 must repeat version 1's fit exactly, or the run
+    - *A yes has to settle* the open fields: ceilings on the branching ratio and on processor hours, how the result is read, and when it counts as failed. For Türkiye, leave out the version without a maximum magnitude or set its ceiling above 1.044. The yes also approves the smoothed background law for this run, which decision 15 does not cover. Run it where the committed fits were made: version 2 must repeat version 1's fit exactly, or the run
       stops with no result (ADR-0094 § Not covered).
     - *If nothing is decided:* the published baselines stay, with the faults ADR-0084 found.
 17. **Does the Türkiye ETAS-I comparison declare a maximum magnitude, which, and with what ceilings on the branching ratio** ([ADR-0093](adr/0093-etas-i-declared-maximum.md) § For the owner)? And may the later ETAS-I fits be made before registering?
@@ -273,7 +274,7 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
     - *Advised:* wait. (The design page still recommends it; ADR-0106 came later and replaces that.) The check did not rule it out, but it hardly tried a wrong completeness curve, and the model being corrected is not the best one. Ask first what a gain of 0.018 rather than 0.008 would change; if nothing, leave those years unread.
     - *A yes* spends 1990 to 1998 for good, needs decision 18 first, and has to settle the points at the end of that first page.
     - *If nothing is decided:* those years stay unread, and nothing breaks.
-24. **Accept that EEPAS gets no test on the 19 published earthquakes** ([ADR-0108](adr/0108-eepas-null.md), SYNTHETIC; [first page](EEPAS_NULL.md))?
+24. **Accept [ADR-0108](adr/0108-eepas-null.md)** (SYNTHETIC; [first page](EEPAS_NULL.md)): no test of EEPAS on the 19 published earthquakes, and any later claim for it must beat a sharp fixed map and ETAS with the same lag, not the smooth map PPE alone?
     - *Advised:* yes, because 19 were too few in our trials. There is no formal verdict, since one mark failed; a repeat would cost 2 to 3 processor hours and we advise against it.
     - *If nothing is decided:* no such test is made.
 
