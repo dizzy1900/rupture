@@ -1,0 +1,433 @@
+{
+ "data": "SYNTHETIC",
+ "statement": "Made-up catalogues. This says how a method behaves. It says nothing about real earthquakes or whether they can be predicted.",
+ "program": "docs/evidence/practice_worlds_ceiling.py, written by an agent that had the plan's sections 2, 3 and 5 and not the tool",
+ "note": "c2 uses etas-best of clock at 1,000 training events; the simulation of clock used an earlier trial ETAS (0.0985, 1.84, 0.4457, 0.0024, 1.04), for which the equation gives 0.03521",
+ "c1": {
+  "temporal_budget, taper 1e6 days": {
+   "gain_over_constant": 0.806907,
+   "events_in_window": 1164.9
+  },
+  "temporal_budget, taper 1e6 days halved": {
+   "gain_over_constant": 0.806914,
+   "events_in_window": 1164.91
+  },
+  "temporal_budget, taper 1e10 days": {
+   "gain_over_constant": 0.783356,
+   "events_in_window": 1112.59
+  },
+  "temporal_budget, taper 1e10 days halved": {
+   "gain_over_constant": 0.783364,
+   "events_in_window": 1112.6
+  },
+  "temporal_budget, taper 1e16 days": {
+   "gain_over_constant": 0.779292,
+   "events_in_window": 1104.08
+  },
+  "temporal_budget, taper 1e16 days halved": {
+   "gain_over_constant": 0.779299,
+   "events_in_window": 1104.09
+  },
+  "temporal_budget, taper 1e20 days": {
+   "gain_over_constant": 0.779062,
+   "events_in_window": 1103.6
+  },
+  "temporal_budget, taper 1e20 days halved": {
+   "gain_over_constant": 0.77907,
+   "events_in_window": 1103.61
+  },
+  "temporal_budget, taper 1e24 days": {
+   "gain_over_constant": 0.779026,
+   "events_in_window": 1103.53
+  },
+  "temporal_budget, taper 1e24 days halved": {
+   "gain_over_constant": 0.779034,
+   "events_in_window": 1103.54
+  },
+  "own equation": {
+   "events_in_window": 1103.51,
+   "mean_rate": 0.551757,
+   "gain_over_constant": 0.779019
+  },
+  "own equation halved": {
+   "events_in_window": 1103.52,
+   "mean_rate": 0.551761,
+   "gain_over_constant": 0.779027
+  }
+ },
+ "c2": {
+  "coarse": {
+   "events_in_window": 1059.2,
+   "mean_rate": 0.529602,
+   "gain_over_constant": 0.591819,
+   "gain_over_etas": 0.032699,
+   "mean_rate_etas": 0.523202
+  },
+  "standard": {
+   "events_in_window": 1059.25,
+   "mean_rate": 0.529627,
+   "gain_over_constant": 0.591909,
+   "gain_over_etas": 0.032711,
+   "mean_rate_etas": 0.523222
+  },
+  "halved": {
+   "events_in_window": 1059.26,
+   "mean_rate": 0.52963,
+   "gain_over_constant": 0.591919,
+   "gain_over_etas": 0.0327124,
+   "mean_rate_etas": 0.523225
+  },
+  "halved twice": {
+   "events_in_window": 1059.26,
+   "mean_rate": 0.529631,
+   "gain_over_constant": 0.59192,
+   "gain_over_etas": 0.0327125,
+   "mean_rate_etas": 0.523225
+  },
+  "check: clock against itself, must be 0": {
+   "events_in_window": 1059.25,
+   "mean_rate": 0.529627,
+   "gain_over_constant": 0.591909,
+   "gain_over_etas": 0.0,
+   "mean_rate_etas": 0.529627
+  },
+  "check: clock against a constant, two gains must agree": {
+   "events_in_window": 1059.25,
+   "mean_rate": 0.529627,
+   "gain_over_constant": 0.591909,
+   "gain_over_etas": 0.591909,
+   "mean_rate_etas": 0.529627
+  }
+ },
+ "c2_trial_etas": {
+  "coarse": {
+   "events_in_window": 1059.2,
+   "mean_rate": 0.529602,
+   "gain_over_constant": 0.591819,
+   "gain_over_etas": 0.0351991,
+   "mean_rate_etas": 0.505414
+  },
+  "standard": {
+   "events_in_window": 1059.25,
+   "mean_rate": 0.529627,
+   "gain_over_constant": 0.591909,
+   "gain_over_etas": 0.0352116,
+   "mean_rate_etas": 0.505432
+  },
+  "halved": {
+   "events_in_window": 1059.26,
+   "mean_rate": 0.52963,
+   "gain_over_constant": 0.591919,
+   "gain_over_etas": 0.0352131,
+   "mean_rate_etas": 0.505435
+  },
+  "halved twice": {
+   "events_in_window": 1059.26,
+   "mean_rate": 0.529631,
+   "gain_over_constant": 0.59192,
+   "gain_over_etas": 0.0352132,
+   "mean_rate_etas": 0.505436
+  },
+  "check: clock against itself, must be 0": {
+   "events_in_window": 1059.25,
+   "mean_rate": 0.529627,
+   "gain_over_constant": 0.591909,
+   "gain_over_etas": 0.0,
+   "mean_rate_etas": 0.529627
+  },
+  "check: clock against a constant, two gains must agree": {
+   "events_in_window": 1059.25,
+   "mean_rate": 0.529627,
+   "gain_over_constant": 0.591909,
+   "gain_over_etas": 0.591909,
+   "mean_rate_etas": 0.529627
+  }
+ },
+ "sampler_against_all_patterns": {
+  "as declared": {
+   "sampler from empty less exact, 12 events": {
+    "mean": 0.00138124,
+    "standard_error": 0.00154216,
+    "largest": 0.0248785
+   },
+   "sampler from event 6 less exact, 6 events": {
+    "mean": -0.000392413,
+    "standard_error": 0.00113848,
+    "largest": 0.0225915
+   },
+   "simple filter less exact, 12 events": {
+    "mean": -0.00194276,
+    "standard_error": 0.000921463,
+    "largest": 0.0210819
+   },
+   "largest error of one step, sampler": {
+    "mean": 0.0067914,
+    "standard_error": 0.000628514,
+    "largest": 0.0217394
+   },
+   "exact less every factor 1, 12 events": {
+    "mean": 0.232492,
+    "standard_error": 0.102571,
+    "largest": 1.68211
+   }
+  },
+  "after a large event": {
+   "sampler from empty less exact, 12 events": {
+    "mean": -0.00140154,
+    "standard_error": 0.00142825,
+    "largest": 0.0257702
+   },
+   "sampler from event 6 less exact, 6 events": {
+    "mean": 0.00119094,
+    "standard_error": 0.00108353,
+    "largest": 0.0273424
+   },
+   "simple filter less exact, 12 events": {
+    "mean": -0.00271979,
+    "standard_error": 0.00363247,
+    "largest": 0.0799239
+   },
+   "largest error of one step, sampler": {
+    "mean": 0.00668632,
+    "standard_error": 0.000877173,
+    "largest": 0.0217544
+   },
+   "exact less every factor 1, 12 events": {
+    "mean": 0.986622,
+    "standard_error": 0.213677,
+    "largest": 3.60571
+   }
+  },
+  "begun at event 250 less begun empty, nats an event": {
+   "mean": 0.000312426,
+   "standard_error": 0.000226259
+  }
+ },
+ "simulation": {
+  "clock": {
+   "catalogues": 1640,
+   "events": {
+    "mean": 1055.83,
+    "standard_error": 2.83789
+   },
+   "processor_seconds": 46.8633,
+   "gain_over_constant": {
+    "mean": 0.589534,
+    "standard_error": 0.00164887
+   },
+   "events less integral of the rate": {
+    "mean": -0.638805,
+    "standard_error": 0.774469
+   },
+   "gain_over_etas": {
+    "mean": 0.0351652,
+    "standard_error": 0.000229102
+   }
+  },
+  "nothing": {
+   "catalogues": 2816,
+   "events": {
+    "mean": 1101.6,
+    "standard_error": 2.64498
+   },
+   "processor_seconds": 46.9359,
+   "gain_over_constant": {
+    "mean": 0.776996,
+    "standard_error": 0.00349044
+   },
+   "events less integral of the rate": {
+    "mean": -0.12897,
+    "standard_error": 0.623955
+   }
+  }
+ },
+ "c3_and_c4": {
+  "hidden-1000-0": {
+   "catalogues": 300,
+   "events": {
+    "mean": 500.0,
+    "standard_error": 0.0
+   },
+   "processor_seconds": 25.4886,
+   "told less ones": {
+    "mean": 0.0981636,
+    "standard_error": 0.00117307
+   },
+   "simple less ones": {
+    "mean": 0.021697,
+    "standard_error": 0.000738973
+   },
+   "told less simple": {
+    "mean": 0.0764666,
+    "standard_error": 0.000957391
+   }
+  },
+  "hidden-1000-400": {
+   "catalogues": 24,
+   "events": {
+    "mean": 500.0,
+    "standard_error": 0.0
+   },
+   "processor_seconds": 355.49,
+   "noise of one run of the sampler, nats a catalogue": 0.240266,
+   "told less ones": {
+    "mean": 0.100999,
+    "standard_error": 0.00436197
+   },
+   "simple less ones": {
+    "mean": 0.0224364,
+    "standard_error": 0.00246551
+   },
+   "told less simple": {
+    "mean": 0.0785629,
+    "standard_error": 0.00285545
+   },
+   "sampler less ones": {
+    "mean": 0.0223774,
+    "standard_error": 0.00247181
+   },
+   "corrected less ones": {
+    "mean": 0.0224351,
+    "standard_error": 0.00247181
+   },
+   "sampler less simple": {
+    "mean": -5.89756e-05,
+    "standard_error": 0.000115379
+   },
+   "corrected less simple": {
+    "mean": -1.24803e-06,
+    "standard_error": 0.000115379
+   },
+   "told less corrected": {
+    "mean": 0.0785641,
+    "standard_error": 0.00283276
+   }
+  },
+  "hidden-250-0": {
+   "catalogues": 300,
+   "events": {
+    "mean": 500.0,
+    "standard_error": 0.0
+   },
+   "processor_seconds": 7.93672,
+   "told less ones": {
+    "mean": 0.0981731,
+    "standard_error": 0.00117096
+   },
+   "simple less ones": {
+    "mean": 0.0215316,
+    "standard_error": 0.000803504
+   },
+   "told less simple": {
+    "mean": 0.0766415,
+    "standard_error": 0.000940034
+   }
+  },
+  "hidden-250-400": {
+   "catalogues": 40,
+   "events": {
+    "mean": 500.0,
+    "standard_error": 0.0
+   },
+   "processor_seconds": 86.7002,
+   "noise of one run of the sampler, nats a catalogue": 0.350622,
+   "told less ones": {
+    "mean": 0.098165,
+    "standard_error": 0.002928
+   },
+   "simple less ones": {
+    "mean": 0.0195881,
+    "standard_error": 0.00206952
+   },
+   "told less simple": {
+    "mean": 0.0785769,
+    "standard_error": 0.00226705
+   },
+   "sampler less ones": {
+    "mean": 0.0196151,
+    "standard_error": 0.00206598
+   },
+   "corrected less ones": {
+    "mean": 0.019738,
+    "standard_error": 0.00206598
+   },
+   "sampler less simple": {
+    "mean": 2.69684e-05,
+    "standard_error": 8.39042e-05
+   },
+   "corrected less simple": {
+    "mean": 0.000149904,
+    "standard_error": 8.39042e-05
+   },
+   "told less corrected": {
+    "mean": 0.078427,
+    "standard_error": 0.00230511
+   }
+  },
+  "map-0": {
+   "catalogues": 60,
+   "events": {
+    "mean": 985.95,
+    "standard_error": 38.2785
+   },
+   "processor_seconds": 64.6658,
+   "told less ones": {
+    "mean": 0.0978556,
+    "standard_error": 0.00159647
+   },
+   "simple less ones": {
+    "mean": 0.0085076,
+    "standard_error": 0.000601584
+   },
+   "told less simple": {
+    "mean": 0.089348,
+    "standard_error": 0.0014726
+   },
+   "thrown": 2,
+   "largest difference from the repository's engine, nats": 2.32467e-09
+  },
+  "map-200": {
+   "catalogues": 20,
+   "events": {
+    "mean": 939.5,
+    "standard_error": 50.7889
+   },
+   "processor_seconds": 163.272,
+   "noise of one run of the sampler, nats a catalogue": 1.02785,
+   "told less ones": {
+    "mean": 0.0990189,
+    "standard_error": 0.002759
+   },
+   "simple less ones": {
+    "mean": 0.00927251,
+    "standard_error": 0.000906896
+   },
+   "told less simple": {
+    "mean": 0.0897464,
+    "standard_error": 0.00284909
+   },
+   "sampler less ones": {
+    "mean": 0.00849515,
+    "standard_error": 0.000992176
+   },
+   "corrected less ones": {
+    "mean": 0.00909282,
+    "standard_error": 0.000993844
+   },
+   "sampler less simple": {
+    "mean": -0.000777367,
+    "standard_error": 0.000247381
+   },
+   "corrected less simple": {
+    "mean": -0.000179693,
+    "standard_error": 0.000262893
+   },
+   "told less corrected": {
+    "mean": 0.089926,
+    "standard_error": 0.00282831
+   },
+   "thrown": 0,
+   "largest difference from the repository's engine, nats": 2.32467e-09
+  }
+ }
+}

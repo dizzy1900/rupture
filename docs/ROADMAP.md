@@ -93,6 +93,9 @@ Note the direction. Proposition 2 predicts a negative. If Rupture is right about
 is a definitive null that closes catalogue-only neural forecasting as a line, and that is worth more
 to the field than another parity claim.
 
+> **Added 2027-01-01** ([PRACTICE_WORLDS](PRACTICE_WORLDS.md), [ADR-0111](adr/0111-practice-worlds.md), proposed, SYNTHETIC, in time only). A null from one network would not close the line. On made-up catalogues this repository's network found one planted pattern (from 250 training events, with 100,000 test events to judge by) and not the other, at up to 8,000, because its form
+> has no way to express it; a much simpler model that adapts found a quarter to a third of the second, from 2,000 events, and none of the first. Where nothing was planted it showed no false gain. So a null has to say what the models tried could have expressed. This says nothing about real earthquakes.
+
 **Proposition 3 — the actual bet.** There exists at least one natural fault system where a
 continuously observed, below-catalogue quantity carries information about the fault's *future*
 state, not merely its present state, at a lead time inside that system's measured predictability

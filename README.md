@@ -220,6 +220,14 @@ uv run rupture --help
 make validate-rupture     # everything, offline: lint, mypy --strict, tests, every gate; half an hour
 ```
 
+**In a hurry?** After `make setup`, two commands score a model of your own on made-up (SYNTHETIC) catalogues, in
+about ten minutes and with no data. They need no other reading ([practice worlds](docs/PRACTICE_WORLDS.md)):
+
+```bash
+uv run rupture practice example > my_model.py      # about 30 lines; change them
+uv run rupture practice score my_model.py:MyModel
+```
+
 Two things worth running next, because they are the project's argument in executable form:
 
 ```bash
@@ -266,7 +274,8 @@ fake understanding to contribute, and the harness is meant to encode the domain 
 no single contributor needs all of it. [CONTRIBUTING.md](CONTRIBUTING.md) has the first tasks in
 full; this is the shape.
 
-**A — ML and computational research, no seismology required.** Get a green tree, redraw the
+**A — ML and computational research, no seismology required.** Score a model of your own on made-up
+catalogues first (§ Quick start). Then get a green tree, redraw the
 committed figures, read `src/rupture/adapters/forecasting/leakage.py` (under a hundred lines), then look at
 what the leaky ablation bought. The open work is more aftershock sequences for the
 one-neuron comparator (scored on two; ranking cells by distance to earlier M ≥ 6 epicentres beat
