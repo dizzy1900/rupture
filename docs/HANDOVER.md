@@ -1,4 +1,4 @@
-# Handover, 2026-12-31
+# Handover, 2027-01-01
 
 Start here. This page says where the project is, what to do next and what not to break. Nothing is scheduled
 and no money is being spent. [RELEASE_STATUS.md](../RELEASE_STATUS.md) is the authority on what has run; it is
@@ -104,19 +104,18 @@ that the published figures and the registrations used.
 | 65 | **Would measuring "adapting to each sequence" mislead?** (ADR-0106) | SYNTHETIC. Not in the worlds tried: with nothing to find the tool shows −0.0002 to +0.0007 nats an event, with the published differences 0.018. Not settled: a wrong completeness curve (2 catalogues only) and a base whose `α` is too high, which gave a false gain in a simpler check. The device and a runner that refuses are built; nothing is registered |
 | 67 | **Does that measurement mislead when told a badly wrong completeness curve?** (ADR-0109) | SYNTHETIC, one set of exponents, the same 21 simulated histories as row 65. Not found in what was tried: with nothing to find the tool shows +0.0003 (fitted law) and +0.0001 (hard law) nats an event against a bar of 0.0045, and it finds the published differences at 0.0172 where the right curve gave 0.0176. **One condition for that answer was met by 0.0001**, under the hard law with the limit on; other ways of making the interval give "not settled". **A base whose `α` is 0.3 too high does mislead: 0.006 to 0.008 with nothing to find.** ETAS-I told this curve is 0.012 to 0.015 behind plain ETAS, and about a fifth of the gain found is repair of ETAS-I on one sequence. The fifth part (plain ETAS on the right-curve catalogues) was cut off by the ceiling and judges nothing. The runner is unchanged |
 
-Every ADR in rows 37 to 67 is proposed, except ADR-0096, which is accepted.
+| 69 | One command that scores anybody's model on made-up catalogues. **Could a learned model find something beyond ETAS if it were there?** (ADR-0111) | SYNTHETIC. Our network found one of two planted patterns, the one its form can hold, and no false gain |
+
+Every ADR in rows 37 to 69 is proposed, except ADR-0096, which is accepted.
 
 ## What to do next
 
-**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2026-12-31 a check with a wrong completeness curve was under way on the branch
-`claude/sequence-wrong-curve`, its plan pushed; it is to use ADR-0109, so the next free number was 0110.
-**2027-01-01:** that check is done (pull request 67, [ADR-0109](adr/0109-sequence-wrong-curve.md), proposed; [first page](SEQUENCE_WRONG_CURVE.md)). The next free number is still 0110.
+**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2027-01-01 pull request 68 (the waveform index) was open and is to use ADR-0110, so the next free number was 0112.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data). The order is the one proposed, not decided, in [ADR-0104](adr/0104-programme-order-by-power.md):
 
-- **Finish the SYNTHETIC check of T5's device**, unless that branch has; if you cannot find it, ask the owner first. It needs a new plan with a wrong completeness curve, plain ETAS beside it and the two gaps of [SEQUENCE_CHECK](SEQUENCE_CHECK.md) § 5.
-  The first part is done ([ADR-0106](adr/0106-sequence-measurement-check.md), proposed) and does not stop the measurement; we still advise against asking for it now (decision 23).
-  **2027-01-01: the second part is done too** ([ADR-0109](adr/0109-sequence-wrong-curve.md), proposed). A badly wrong curve was not found to mislead, narrowly in one condition; an `α` 0.3 too high does. What is left needs a new plan and roughly 3 to 4 processor hours, SYNTHETIC: the exponents of R78, `α` wrong by 0.1 and 0.2 in both directions, plain ETAS on the right-curve catalogues, and the device on plain ETAS under the hard law and with `α` too high.
+- **Finish the SYNTHETIC check of T5's device.** Two parts are done: [ADR-0106](adr/0106-sequence-measurement-check.md), and since 2027-01-01 [ADR-0109](adr/0109-sequence-wrong-curve.md), both proposed. A badly wrong curve was not found to mislead, narrowly in one condition; an `α` 0.3 too high does. We still advise against asking for the measurement now (decision 23).
+  What is left needs a new plan and roughly 3 to 4 processor hours: the exponents of R78, `α` wrong by 0.1 and 0.2 in both directions, plain ETAS on the right-curve catalogues, and the device on plain ETAS under the hard law and with `α` too high.
 - **Then the reading part of the 45-minute waveform index** ([PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4, step A). Start with the paper and the public code and write the rules down. Finish with the supplement once the owner has fetched it (decision 19), noting only which earthquakes to exclude, not their index values.
   The count after it reads a list of real earthquakes and needs a second yes.
 - **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim).
@@ -222,7 +221,7 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
    - *Advised for catalogues and fits:* Cloudflare R2, because it is free at this size, though it needs an account with a payment method. Keep it private until somebody confirms that ISC and GCMT rows may be passed on.
    - *Snapshots* need a private store of their own. Of two options, [SCHEDULER](SCHEDULER.md) calls a private S3 bucket the more dependable.
    - *If nothing is decided:* **the only exact catalogues stay without a backup and can be lost** (last section), a clone cannot fetch any, and no snapshots are taken.
-10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0108. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0109, 0111. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
     stay refused everywhere, since track T7 may want MAE for a duration.
     - *No general advice.* Several need a seismologist, a geodesist or a statistician. There is no record that one has read any of them, and no rights holder has been asked anything.
     - *If nothing is decided:* they stay proposals. New forecasts already use ADR-0077 and ADR-0087, through ADR-0096.
@@ -282,6 +281,9 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
 24. **Accept [ADR-0108](adr/0108-eepas-null.md)** (SYNTHETIC; [first page](EEPAS_NULL.md)): no test of EEPAS on the 19 published earthquakes, and any later claim for it must beat a sharp fixed map and ETAS with the same lag, not the smooth map PPE alone?
     - *Advised:* yes, because 19 were too few in our trials. There is no formal verdict, since one mark failed; a repeat would cost 2 to 3 processor hours and we advise against it.
     - *If nothing is decided:* no such test is made.
+
+25. **Accept [ADR-0111](adr/0111-practice-worlds.md)** (SYNTHETIC; [first page](PRACTICE_WORLDS.md)): a learned model first shows on made-up catalogues that it can find the kind of pattern it claims?
+    - *Advised:* yes, as a habit and not a gate. *If nothing is decided:* the command works all the same.
 
 **Not ripe yet; each will need a yes when somebody proposes it:** another default for the aftershock service's first day ([AFTERSHOCK](AFTERSHOCK.md) § 8), corrected completeness and `b` values for Nepal and Türkiye (RELEASE_STATUS § Regional inputs), money for T8's second stage,
 and the other decisions of [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13, before that design is built.
