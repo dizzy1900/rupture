@@ -1,65 +1,68 @@
 # UNREGISTERED DRAFT. Not a registration. Nothing has been scored and no earthquake row was read to write it.
 # The gate ignores experiments/_drafts/. Every "<<OWNER: ...>>" is a choice nobody has made.
-# DO NOT REGISTER BEFORE: the first fit (ADR-0097) has run, the device exists in the recorded-event engine, and its
-# SYNTHETIC check with places has passed marks declared beforehand (docs/FORECASTER_DESIGN_2.md section 7).
-# ... AND the owner has said that it may go ahead while gate S2(a) is undecided (ADR-0078, ADR-0102 decision 6).
+# Brought up to date for ADR-0106 (2026-12-31): the fields below are the ones the format knows; what it does not know is in
+# run-settings.json, which `python -m rupture.pipelines.sequence_run settings --limit <none|0.98>` prints with its sha256.
+#
+# DO NOT REGISTER unless the SYNTHETIC check of ADR-0106 lets the question be put to the owner. It does, and
+# the advice there is to wait (docs/SEQUENCE_CHECK.md).
+# Before it could run, all of these are needed, and none is there:
+#   1. a scorer for a continuous-time log score (ADR-0055 decision 2). The runner refuses without one, whatever is committed;
+#   2. the first fit (ADR-0097) approved and run;
+#   3. the owner's word that it may go ahead while gate S2(a) is undecided (ADR-0078, ADR-0102 decision 6);
+#   4. C3 (ADR-0101) beside it, if the owner wants it. The runner lays only plain ETAS beside it.
+#   5. the owner's choice of base: E1, as built, or E2, or plain ETAS told the curve, which beat E1 on SYNTHETIC catalogues (ADR-0103).
+#      The runner has E1 and the published curve; another base or curve needs a change of code;
+#   6. the owner's word on the relevance threshold: 0.02 nats an event is proposed (FORECASTER_DESIGN section 8.3) and not confirmed.
 # By the frozen marks of experiments/_forecaster-redesign/plan.md no rule supports a "beats" claim. This draft makes none.
+#
+# To register: copy to experiments/sequence-adaptation-comcat25-1990-1998/preregistration.yaml, resolve every <<OWNER>>, put the
+# printed settings beside it as run-settings.json, write its sha256 in scoring_rule, and commit the two files together.
 experiment_id: sequence-adaptation-comcat25-1990-1998
 hypothesis: >
-  On sequences after M >= 5.0 earthquakes in ComCat_25 that start from 1990-01-01 to 1997-12-01, recorded-event ETAS-I
+  On sequences after M >= 5.0 earthquakes in ComCat_25 that open after 1990-01-01 and close by 1998-01-01, recorded-event ETAS-I
   whose productivity is updated from the sequence so far has a higher recorded-event log score, from 1 hour to 30 days after
   the first event, than the same ETAS-I with its level refitted on earlier sequences and then frozen.
-arm: "<<OWNER: no arm exists for a continuous-time log score; a scorer registration (ADR-0055 decision 2) must come first>>"
-region_id: "<<OWNER: no region record exists for the EarthquakeNPP California polygon>>"
+arm: "<<OWNER: the format knows five arms and none is a continuous-time log score; item 1 above settles it>>"
+region_id: earthquakenpp-comcat-25  # the benchmark's polygon, from recorded_event_data.benchmark_region
 magnitude_min: 2.5
-magnitude_max: "<<OWNER: the maximum magnitude of both models; the simulation used 8.0>>"
+magnitude_max: "<<OWNER: 8.95, the top of the magnitude law in the first fit, is what the runner has. The SYNTHETIC check used 7.95>>"
 magnitude_scale: "<<OWNER: the benchmark publishes no magnitude type (ADR-0075 decision 4)>>"
-lead_time: 0d
-horizon: 30d  # one-step-ahead inside the window, not a 30-day forecast issued at its start
-primary_metric: information_gain_per_event
-sequence_rule: >
-  Forward in time. A sequence opens at an event of M >= 5.0 that lies within 100 km of no open sequence's first event, and
-  closes 30 days later. A larger event inside it does not open another. Targets are recorded events in its zone.
-  Where zones overlap, a target and its part of the compensator belong to one sequence: the one whose first event is nearest.
-  Sequences used for fitting start from 1981-01-01 to 1989-12-02.
+lead_time: "<<OWNER: the format wants more than 0 and nothing is issued ahead. One step ahead has no lead time>>"
+horizon: 30d  # one step ahead inside the window, not a 30-day forecast issued at its start
+primary_metric: no_skill_claim  # a description. "<<OWNER: confirm. No rule tried passed (ADR-0102)>>"
 scoring_rule: >
-  Paired recorded-event log-score gain (ADR-0078), compensators included, summed over each sequence from day 0.04 to day 30.
-  B: E1, all parameters fitted on 1981-1990, with three factors on its triggered rate (ages under 1 day, 1 to 7, over 7),
-  fitted on the sequences of 1981-1990. A: B times c and G = (1 + psi N) / (1 + psi L), restarted at each sequence, (c, psi)
-  fitted on the same sequences on the declared grid. Reported: the total, per sequence, per event, the largest sequence's share,
-  the range with one sequence left out, times and places separately, each number against E0, C1 and C3, and the gain again
-  for sequences of M < 6 alone and for the time after the completeness curve is back at the reference magnitude.
-  At published parameters C3 can hardly raise productivity (ADR-0101), so a gain over it is a gain over a one-sided correction.
-  C2 is held to the same limit once a day.
-multiplier_limit: "<<OWNER: none, as simulated, or a branching ratio of at most 0.98, as in C2 and C3; to be settled by the SYNTHETIC check>>"
-base_model: "<<OWNER: E1, as simulated, or E2>>"
+  Paired recorded-event log-score gain (ADR-0078), expected counts included, summed over each sequence from day 0.04 to day 30.
+  Sequences: forward in time; a recorded M >= 5.0 opens one unless it lies within 100 km of the first event of a sequence still
+  open; 30 days; a later, larger event opens nothing. Zones: 24 corners at 100 km, cut between neighbours that are open together,
+  so that a target and its expected count have one owner.
+  B: E1, all parameters fitted on 1981-1990, with three factors on its triggered rate (ages to 1 day, 1 to 7, over 7),
+  fitted on the sequences of 1981-1990. A: B times c and G = (1 + psi N) / (1 + psi L), begun anew at each sequence, (c, psi)
+  fitted on the same sequences on the declared grid. Reported: total, per sequence, per target, the largest sequence, the range
+  with one left out, times and places apart, A and B less plain ETAS, first events under M 6 alone, and the part gathered while
+  the completeness level is at the reference magnitude.
+  run-settings.json sha256 <<the hash that `sequence_run settings` prints, with the limit chosen: <<OWNER: none, or 0.98>> >>
 reference_baseline: >
-  B as above. Reported beside it: plain ETAS (E0), which scored above ETAS-I on SYNTHETIC catalogues (ADR-0078).
-judging_rule: "<<OWNER: confirm that this is a description only. No rule tried passed (ADR-0102)>>"
-relevance_threshold: "<<OWNER: 0.02 nats an event is proposed in FORECASTER_DESIGN section 8.3 and has not been confirmed>>"
+  B as above. Beside it: plain ETAS (E0), which scored above ETAS-I on SYNTHETIC catalogues (ADR-0078).
 as_of: "<<OWNER: the snapshot date>>"
 data_vintage: >
   ComCat_25 at the pinned EarthquakeNPP commit (ADR-0075), read only through load_before_cut, which stops at 1998-01-01. The rows
-  predate any registration, so the registration is weak (ADR-0056 decision 6). The completeness curve was fitted on 1981-1990 and
-  checked on 1990-1998 before this file.
+  predate any registration, so the registration is weak (ADR-0056 decision 6). The completeness curve that would run is the
+  published constant of 2006 (M - 4.5 - 0.75 log10 days), as in ADR-0097: later sequences than the fitted span may have shaped it.
+  "<<OWNER: that curve, or the one fitted on 1981-1990 (completeness_curve_comcat25.json), which lies 1.6 higher at one hour and 0.9 at one day. On 1990-1998 the published
+  one failed this project's checks and the fitted one passed>>"
 statistical_power:
   alpha: 0.025
   target_power: 0.8
   effect: >
-    No test is used, and alpha and target_power stand only because the format needs them. SYNTHETIC, times only, about 42
-    sequences, for a rule that was rejected for other reasons (L1): it finds a productivity scatter of 1.05 for each event in 86, 89 and 97 % of runs
-    on the published California exponents. The mean gain is then 0.009 to 0.018 nats an event. Smallest gain found four times in
-    five when a sequence shares one factor: 0.012 (alpha/beta 0.44) or 0.006 (0.78). The number of sequences is assumed, not counted.
+    No test is used, and alpha and target_power stand only because the format needs them. SYNTHETIC, times only (ADR-0102): the mean
+    gain is 0.009 to 0.018 nats an event if productivity scatters as published. With nothing to find the
+    device shows -0.0002 to +0.0007; of 36 catalogues in which it adapted at all, 4 show 0.0045 or more (ADR-0106). The number of sequences, about 42, is assumed, not counted.
 failure_criterion: >
   "<<OWNER: what counts against the hypothesis. Proposed: a total gain at or below zero, or a fitted psi of zero>>".
-  Neither would show that the models are equal. A gain would not show why: missing early events, and productivity that
-  changes within a sequence, can produce one too.
-stops:
-  - fewer than 30 sequences by the rule above (description only)
-  - the E1 fit does not settle (ADR-0097)
-  - 6 processor hours, or 8 for E2 with C3 beside it
-never:
-  - an event at or after 1998-01-01
-  - a second read of 1990 to 1998 for this question
-  - the words "beats", "better" or "preferred"
-test_data_paths: []  # "<<OWNER: a pointer, committed after this file>>"
+  Neither would show that the models are equal. A gain would not show why: a base with the wrong productivity law, missing early
+  events, long ruptures, and productivity that changes within a sequence can each produce one too.
+# The rules below are kept by the runner or by hand; the format has no field for them.
+#   stops: the fit of E0 or E1 does not settle (the runner writes no measurement); 6 processor hours. Under 30 sequences is said.
+#   never: an event at or after 1998-01-01; a second read of 1990 to 1998 for this question; "beats", "better" or "preferred".
+test_data_paths:
+  - "<<OWNER: a path already in git that names the dataset. An empty list, or a file added later, is labelled wrongly by the gate>>"
