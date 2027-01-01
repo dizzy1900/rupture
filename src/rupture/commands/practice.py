@@ -105,10 +105,13 @@ def example() -> None:
 
 def _maker(model: str) -> Callable[[], Model]:
     """What makes a fresh model for each catalogue."""
+    from rupture.pipelines import etas_prior, pretrained_network  # noqa: PLC0415 - seconds
     from rupture.pipelines import practice_entrants as own  # noqa: PLC0415 - torch takes seconds
 
     built_in: dict[str, Callable[[], Model]] = {
         "learned": partial(own.Network, own.CHOSEN), "adaptive": own.Adaptive, "etas": own.Etas,
+        "pretrained": lambda: pretrained_network.Reader(pretrained_network.pretrained()),
+        "reacting-prior": etas_prior.ReactingPrior,
     }  # fmt: skip
     if model in built_in:
         return built_in[model]
@@ -215,7 +218,7 @@ class _Table:
 def score(  # noqa: PLR0917 - one option each
     model: Annotated[
         str,
-        typer.Argument(help="FILE.py:CLASS, or one of example, learned, adaptive."),
+        typer.Argument(help="FILE.py:CLASS, or one of example, learned, adaptive, pretrained."),
     ] = "example",
     world: Annotated[
         list[str] | None, typer.Option("--world", help="Only this world (may be repeated).")

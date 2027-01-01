@@ -23,4 +23,18 @@ Designs 1 to 3 lost 0.014 to 0.020 nats to the truth on plain laws with 500 to 1
 So inside the range, where the plain models cannot say all that is true, (b) was ahead of all three before any judged world was seen; and where ETAS is true it pays 0.001 to 0.002.
 
 **Settings of (a) and (c)** ([settings.json](settings.json)): six for each, 12 validation catalogues at 125, 500 and 2,000 events. The penalty made no difference. (c) was best with the smallest steps at every size. (a) was best with the smallest at 125 and 500 and the largest at 2,000, so it is given the best for each size.
-**(a) is a poor fit all the same:** 0.015, 0.019 and 0.003 nats *below* fitted ETAS there. Steps of 0.01, or up to 80 steps, did not help at 2,000. It is a weak yardstick, which is why "earlier" also has to beat `learned` and `adaptive`.
+**(a) is a poor fit all the same:** 0.015, 0.019 and 0.003 nats *below* fitted ETAS there. Steps of 0.01, or up to 80 steps, did not help at 2,000; smaller steps (0.0001, 0.00003) were much worse at 125 and 500. It is a weak yardstick, which is why "earlier" also has to beat `learned` and `adaptive`.
+
+## The attack on the code, before the freeze
+
+An agent that wrote none of it found twelve things and no leak. What was done:
+
+- **A plain opponent was missing.** (b) averages over laws *and* reacts; `form-prior` only averages and `adaptive-prior` only reacts, so (b) could win by adding two things plain models already do. **Added: `reacting-prior`**, every draw of the law with every strength of the reaction, in one posterior, with the same prior file and nothing tuned. It is now the fourth model (b) must clearly beat to be "more than being told". **This departs from the plan, makes the bar higher, and was settled before any judged world was run.** On the same catalogues of the whole range (24 at 125 events, 16 at 500), (b) was 0.0071 ± 0.0032 and 0.0063 ± 0.0035 above `form-prior`, and 0.0040 ± 0.0017 and 0.0030 ± 0.0016 above `reacting-prior`: about half of the lead goes.
+- **A failed answer** was filled in only for the first model of a pair; one failed opponent in 200 could undo a win. Now every label is filled in both ways of the plan before any difference is taken. If `etas`, `etas-best` or the truth fails there is no verdict.
+- **A refused model** kept its verdicts. Now it gets none and is nobody's opponent.
+- **Hashes:** the older practice files the models stand on are now under hash A. The blind file is checked against its pushed hash before it is used. The run refuses code the amendment does not name, and no judged world runs before the freeze is committed.
+- **The plan's answers** (section 5) are now worked out by the program, in the plan's words, and tested on made tables. Verdicts are refused while catalogues are missing.
+- P4's ranks and verdict are in the program. Its networks (a) and (c) run on the first 30 of its 200 catalogues, for time.
+- Left as it is: (a) is a weak yardstick (above).
+
+What a failed answer scores, harm in few catalogues, and the rest are in [pretrained_run.py](../../src/rupture/pipelines/pretrained_run.py), tested in `tests/unit/pipelines/test_pretrained_run.py`.

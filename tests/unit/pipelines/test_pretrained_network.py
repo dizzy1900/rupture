@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 import torch
 
+from rupture.commands.practice import _maker
 from rupture.pipelines import pretrained_network as own
 from rupture.pipelines import pretrained_worlds as worlds
 from rupture.pipelines.practice_worlds import EDGES, fit_and_score, omori, productivity
@@ -72,3 +73,8 @@ def test_later_events_and_other_catalogues_change_nothing(net: own.Net) -> None:
 def test_the_blind_world_is_refused_while_sealed() -> None:
     with pytest.raises(RuntimeError, match="sealed"):
         worlds.judged(worlds.CHECKS, "blind", 125, 0)
+
+
+@pytest.mark.parametrize("name", ["pretrained", "reacting-prior"])
+def test_it_can_be_scored_by_name(name: str) -> None:
+    assert np.isfinite(fit_and_score(_maker(name), _made())).all()
