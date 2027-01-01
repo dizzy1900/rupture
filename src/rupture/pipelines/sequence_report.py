@@ -72,6 +72,9 @@ def shares(units: Sequence[dict[str, Any]], limit: str) -> dict[str, Any]:
 def report(work: Path, k2: str) -> dict[str, Any]:
     made = combine(work)
     made["marks"]["K2"] = {"passed": k2 == "passed", "where": "tests/unit/recorded_event"}
+    for name, unit in made["units"].items():  # so that K6 can be recomputed by a reader
+        if name.startswith("cat-C-"):
+            unit["control"] = read(work, name)["control"]
     bad = failed_marks(made["marks"])
     for limit, judged in made["limits"].items():
         for name, held in judged["cells"].items():
