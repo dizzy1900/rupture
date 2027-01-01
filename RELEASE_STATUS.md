@@ -1,7 +1,7 @@
 # RELEASE_STATUS
 
 This ledger says what actually ran, and under-claims by
-design. Last updated 2026-12-31; notes on suspended intervals, p-values and power figures added
+design. Last updated 2027-01-01; notes on suspended intervals, p-values and power figures added
 2026-12-24 (every one is listed in `reports/inference/ANNOTATIONS.md`).
 
 **Phase:** Prompt 1 (foundations) and Prompt 2 (challengers, loss, cascades) both complete. The
@@ -47,6 +47,10 @@ ADR-0092); comparison runners on calculated counts (ADR-0089, ADR-0094); a secon
 ETAS and ETAS-I (ADR-0093); and refused metrics (ADR-0095). So the calculated counts now have more callers than the paragraph above
 says: those runners and new forecasts. The batched simulator is also called by stage 2 of the calibration and by two synthetic checks, and by no forecast. [docs/HANDOVER.md](docs/HANDOVER.md) has the state of
 each and what to do next.
+
+**2027-01-01: a reading and a SYNTHETIC study of the 45-minute waveform index** (ADR-0110, proposed; [docs/WAVEFORM_INDEX.md](docs/WAVEFORM_INDEX.md)). Ran: two independent
+readings of a published paper and its code, and 580,000 invented sequences. Did not run: anything on a real earthquake, a waveform, the paper's supplement or a list of earthquakes. The index was not
+computed for any earthquake, because it cannot be repeated from what is published. One of the study's seven marks failed, so it has **no verdict**; its figures are description. Nothing was registered, scored or promoted.
 
 ## The re-aim (2026-09-04)
 

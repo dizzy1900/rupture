@@ -115,3 +115,4 @@ reserved for parallel worktrees and never issued; that gap is left the same way.
 | [0106](0106-sequence-measurement-check.md) | On synthetic catalogues the per-sequence measurement of T5 shows almost no false gain; it may be put to the owner, and waiting is advised | proposed |
 | [0107](0107-positive-targets.md) | Counting only events larger than the last one needs no completeness curve, but is left out of the first fit | proposed |
 | [0108](0108-eepas-null.md) | EEPAS is to be scored against a sharp fixed map and lagged ETAS, not PPE alone; no test on the 19 published earthquakes (SYNTHETIC study, one mark failed, no verdict) | proposed |
+| [0110](0110-waveform-index-reading-and-null.md) | The 45-minute waveform index cannot be repeated from what is published; a later test first repeats the authors' values and is judged against a plain count (reading, and a SYNTHETIC study with one mark failed and no verdict) | proposed |

@@ -103,19 +103,20 @@ that the published figures and the registrations used.
 | 64 | **Whether the predictability budget can be measured** (ADR-0105) | SYNTHETIC. How predictable ETAS's own events are: yes, if ETAS is right, from about 300 events with two of three methods. What is left beyond ETAS: no way was found; a richer law worth 0.09 nats an event was flagged in 1 of 40 catalogues of 1,000. The first run ended in "no verdict" and a declared repair followed |
 | 65 | **Would measuring "adapting to each sequence" mislead?** (ADR-0106) | SYNTHETIC. Not in the worlds tried: with nothing to find the tool shows −0.0002 to +0.0007 nats an event, with the published differences 0.018. Not settled: a wrong completeness curve (2 catalogues only) and a base whose `α` is too high, which gave a false gain in a simpler check. The device and a runner that refuses are built; nothing is registered |
 
-Every ADR in rows 37 to 65 is proposed, except ADR-0096, which is accepted.
+| 68 | **Can the 45-minute waveform index be repeated, and would clustering alone give its result?** (ADR-0110) | A reading, and a SYNTHETIC study. Two readers apart could not write a recipe that gives the authors' number: a constant, the plateau rule, the station, the quality rules and the hand count are missing. One mark of the study failed, so **no verdict**. As description: with equally productive sequences a plain count of early aftershocks reached "10 of 11 against 4 of 57" about 2 times in a million; with the largest published scatter between sequences, 2 to 4 times in 100; stand-ins of the printed formula at most 2 in 1,000. With that scatter 8 new cases could not show the published hit rate to be above a plain count's |
+
+Every ADR in rows 37 to 68 is proposed, except ADR-0096, which is accepted.
 
 ## What to do next
 
 **First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2026-12-31 a check with a wrong completeness curve was under way on the branch
-`claude/sequence-wrong-curve`, its plan pushed; it is to use ADR-0109, so the next free number was 0110.
+`claude/sequence-wrong-curve`, its plan pushed; it is to use ADR-0109. ADR-0110 is the waveform index (pull request 68), so the next free number is 0111.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data). The order is the one proposed, not decided, in [ADR-0104](adr/0104-programme-order-by-power.md):
 
 - **Finish the SYNTHETIC check of T5's device**, unless that branch has; if you cannot find it, ask the owner first. It needs a new plan with a wrong completeness curve, plain ETAS beside it and the two gaps of [SEQUENCE_CHECK](SEQUENCE_CHECK.md) § 5.
   The first part is done ([ADR-0106](adr/0106-sequence-measurement-check.md), proposed) and does not stop the measurement; we still advise against asking for it now (decision 23).
-- **Then the reading part of the 45-minute waveform index** ([PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4, step A). Start with the paper and the public code and write the rules down. Finish with the supplement once the owner has fetched it (decision 19), noting only which earthquakes to exclude, not their index values.
-  The count after it reads a list of real earthquakes and needs a second yes.
+- **The 45-minute waveform index: the reading is done and stops at the supplement** (2027-01-01, [WAVEFORM_INDEX](WAVEFORM_INDEX.md), [ADR-0110](adr/0110-waveform-index-reading-and-null.md), proposed). The index cannot be repeated from the paper, its earlier papers and its code. What is left needs a yes: the supplement and one later paper (decisions 19 and 25), then the count. Do not open either without it.
 - **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim).
 
 **Needs the owner's yes first.** "Decision" means the number under "Waiting for the owner":
@@ -219,7 +220,7 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
    - *Advised for catalogues and fits:* Cloudflare R2, because it is free at this size, though it needs an account with a payment method. Keep it private until somebody confirms that ISC and GCMT rows may be passed on.
    - *Snapshots* need a private store of their own. Of two options, [SCHEDULER](SCHEDULER.md) calls a private S3 bucket the more dependable.
    - *If nothing is decided:* **the only exact catalogues stay without a backup and can be lost** (last section), a clone cannot fetch any, and no snapshots are taken.
-10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0108. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0108, 0110. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
     stay refused everywhere, since track T7 may want MAE for a duration.
     - *No general advice.* Several need a seismologist, a geodesist or a statistician. There is no record that one has read any of them, and no rights holder has been asked anything.
     - *If nothing is decided:* they stay proposals. New forecasts already use ADR-0077 and ADR-0087, through ADR-0096.
@@ -259,7 +260,7 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
     - *If nothing is decided:* the runner refuses to start.
 19. **Accept [ADR-0104](adr/0104-programme-order-by-power.md)**, the order and stop list of [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md)? Its § 8 has five questions; three of them are decisions 18, 20 and 23.
     - *Advised:* its authors, who are AI agents, propose it; no expert has read it. It stops the replays as evidence, T6 and T7 as forecasts and T5's filter for each earthquake, lets most other tracks wait for a named thing, and approves no reading of earthquakes. Its § 6 gives the best argument against: that it is timid.
-    - *Also advised:* fetch, in a browser, the supplement of Lippiello et al. (2025, doi 10.1029/2025GL115466), because the publisher's site refused us and the next step needs it. It lists 68 earthquakes with their outcomes, some in reserved periods, so whoever reads it should not later choose rules for that index. A later, second yes would let us read a list of earthquakes once, to count the unused ones.
+    - *Also advised:* fetch, in a browser, the supplement of Lippiello et al. (2025, doi 10.1029/2025GL115466). The reading has stopped there ([WAVEFORM_INDEX](WAVEFORM_INDEX.md) § 2). It lists 68 earthquakes with their outcomes, some in reserved periods, so whoever reads it should not later choose rules for that index. A later, second yes would let us read a list of earthquakes once, to count the unused ones.
     - *If nothing is decided:* the roadmap's order stands on paper, no track is stopped, and the waveform question stays closed to us.
 20. **Look for outside experts, and whom?** [A page for you](expert-questions/for-the-owner.md) says whom to look for, in what order, and has a message to adapt; [six briefs](expert-questions/README.md) need no knowledge of this repository. Nobody has been contacted.
     - *Advised:* if you send one, send brief 1, to a statistician.
@@ -277,6 +278,9 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
 24. **Accept [ADR-0108](adr/0108-eepas-null.md)** (SYNTHETIC; [first page](EEPAS_NULL.md)): no test of EEPAS on the 19 published earthquakes, and any later claim for it must beat a sharp fixed map and ETAS with the same lag, not the smooth map PPE alone?
     - *Advised:* yes, because 19 were too few in our trials. There is no formal verdict, since one mark failed; a repeat would cost 2 to 3 processor hours and we advise against it.
     - *If nothing is decided:* no such test is made.
+25. **Accept [ADR-0110](adr/0110-waveform-index-reading-and-null.md)** ([first page](WAVEFORM_INDEX.md)), and may one later paper that says it computes the waveform index (doi 10.1016/j.eqrea.2026.100457) be read, and by whom?
+    - *Advised:* accept. The paper: only by whoever reads the supplement, because it may repeat it. Writing to the authors for their code and counting rules is a separate choice; nobody has been contacted.
+    - *If nothing is decided:* nothing here is called Q, the paper stays unread, and the drafts stay drafts.
 
 **Not ripe yet; each will need a yes when somebody proposes it:** another default for the aftershock service's first day ([AFTERSHOCK](AFTERSHOCK.md) § 8), corrected completeness and `b` values for Nepal and Türkiye (RELEASE_STATUS § Regional inputs), money for T8's second stage,
 and the other decisions of [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13, before that design is built.

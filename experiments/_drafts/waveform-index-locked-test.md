@@ -51,6 +51,7 @@ From [WAVEFORM_INDEX](../../docs/WAVEFORM_INDEX.md) § 5 and the review (its fig
 
 - the published size would almost surely pass test A;
 - a hit share of one half would pass it 59 to 74 % of the time, and 30 % only 19 to 33 %;
+- against what a plain count reaches through clustering alone in invented worlds (SYNTHETIC, no verdict, stand-ins only), 8 cases show a hit share of 10 in 11 with a power of 0.98 if sequences are equally productive, and 0.65, 0.44 and 0.03 if they scatter by 0.35, 0.5 and 0.71. That is not test B, which compares the index with a count from the same records;
 - test B has fewer earthquakes in it, and its power is **not worked out**. It depends on how many comparisons have a counted peak, which nobody knows before records are opened.
 
 So a failure would refute the published size, not a weaker effect.
