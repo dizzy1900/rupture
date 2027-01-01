@@ -17,7 +17,7 @@ It found that adapting can gain without any difference between sequences, becaus
 ## Finding
 
 1. **Where there is nothing to find, almost nothing is shown.** In six cells (missing events, long ruptures, both; two published sets of exponents; fitted bases; 21 catalogues each) the mean gain is −0.0002 to +0.0007 nats a target. The highest upper limit is 0.0024, under the declared bar of 0.0045. All six are "clearly smaller" by the plan.
-2. **Where sequences differ as published, the gain is found:** 0.0177 [0.0102, 0.0283], in the one row judged.
+2. **Where sequences differ as published, the gain is found:** 0.0176 [0.0102, 0.0283], in the one row judged.
 3. **A single catalogue can still mislead:** with nothing to find, 4 of 126 show 0.0045 or more and 1 shows 0.009 or more.
 4. **With an upper limit of 0.98 on the branching ratio the verdicts are the same**, and the gain found is 0.0166.
 5. All six marks on the code pass. Each version made to look ahead is caught in its expected counts as well as in its rates, which mark F2 of ADR-0101 had not managed.

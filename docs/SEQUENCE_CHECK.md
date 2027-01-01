@@ -40,7 +40,7 @@ The real measurement is made once, so single catalogues matter too. With nothing
 **The device**, `rupture.scoring.recorded_event.sequences`. A sequence opens at a recorded M ≥ 5.0 more than 100 km from the first event of every open sequence, and lasts 30 days. Nothing later can change that.
 *B* is fitted ETAS-I with three factors by age, fitted on earlier sequences and then frozen. *A* multiplies B by `c (1 + ψN)/(1 + ψL)`: `N` is how many events of the sequence so far are credited to triggering, `L` how many were expected. `c` and `ψ` are fitted on earlier sequences; `ψ` = 0 means no adapting.
 
-**The worlds**, in California's benchmark polygon, with 9 years of sequences to fit on and 8 to score, about 45 scored sequences each, and an M 6.9 and an M 7.3 planted in them:
+**The worlds**, in California's benchmark polygon, with 9 years of sequences to fit on and 8 to score, 41 to 49 scored sequences each, and an M 6.9 and an M 7.3 planted in them:
 
 | World | What is true | Base fitted to |
 |---|---|---|
@@ -63,7 +63,7 @@ The real measurement is made once, so single catalogues matter too. With nothing
 | E, R78 | 21 | +0.0001 | −0.0002, 0.0005 | 16 | 0.0031 | clearly smaller |
 | B, R44 | 21 | +0.0007 | −0.0002, 0.0024 | 14 | 0.0108 | clearly smaller |
 | B, R78 | 21 | +0.0006 | −0.0001, 0.0018 | 14 | 0.0084 | clearly smaller |
-| **P, R44** | 21 | **+0.0177** | 0.0102, 0.0283 | 1 | 0.0708 | the effect is found |
+| **P, R44** | 21 | **+0.0176** | 0.0102, 0.0283 | 1 | 0.0708 | the effect is found |
 | P, R78 | **2 of 8** | 0.023 | not read | 0 | | described only |
 | W, R78 | **2 of 8** | 0.001 | not read | 1 | | described only |
 

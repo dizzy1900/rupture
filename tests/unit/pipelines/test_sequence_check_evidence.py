@@ -1,4 +1,4 @@
-"""The published evidence of ADR-0106 holds the figures its page quotes, recounted from its units."""
+"""The evidence of ADR-0106 holds the figures its page quotes, recounted from its units."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def test_the_figures_of_the_page(evidence: dict[str, Any]) -> None:
     assert sum(g >= 0.0045 for g in singles) == 4
     assert sum(g >= 0.009 for g in singles) == 1
     effect, each = _gains(evidence, "P-R44", "none")
-    assert round(effect, 4) == 0.0177
+    assert round(effect, 4) == 0.0176
     assert (sum(g >= 0.0045 for g in each), sum(g <= 0 for g in each)) == (17, 3)
 
 
