@@ -106,6 +106,7 @@ def rows(
             "ceiling": (etas + 0.05).tolist(), "constant": (etas - 0.5).tolist(),
             "leaky": (etas + gain).tolist(), "learned": (etas + gain + noise).tolist(),
             "adaptive": etas.tolist(),
+            "fits": {"starts_differ": 0.0, "converged": True, "psi": 0.0},
         })  # fmt: skip
     return made
 

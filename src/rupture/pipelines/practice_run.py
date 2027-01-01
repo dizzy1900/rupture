@@ -381,7 +381,13 @@ def judge_cell(rows: Sequence[Row], name: str, seed: int) -> Row:
     def score(label: str) -> FloatArray:
         return np.array([r[label] if r[label] is not None else [np.nan] * 2 for r in rows])
 
-    out: Row = {"catalogues": len(rows)}
+    fits = [r["fits"] for r in rows]
+    out: Row = {
+        "catalogues": len(rows),
+        "etas_starts_differ": sum(f["starts_differ"] > 0.01 for f in fits),
+        "learned_converged": sum(f["converged"] for f in fits),
+        "adaptive_switched_off": sum(f["psi"] == 0.0 for f in fits),
+    }
     etas, best, top = score("etas"), score("etas-best"), score("ceiling")
     for label, x in (("ceiling", top), ("etas-best", best), ("constant", score("constant")),
                      ("leaky", score("leaky")),
@@ -455,7 +461,11 @@ def combine(work: Path, purpose: int = JUDGING) -> Row:
         "data": LABEL, "statement": STATEMENT, "code": units[0]["code"],
         "processor_seconds": round(sum(u["processor_seconds"] for u in units), 1),
         "cells": cells, "training_events_needed_with_100000_test_events": needed,
-        "units": {str(u["index"]): u["cells"] for u in units},
+        "units": {
+            c: {k: [[round(x, 5) for x in u["cells"][c][k] or []] for u in units]
+                for k in units[0]["cells"][c] if k != "fits" and not k.startswith("failed")}
+            for c in names
+        },
     }  # fmt: skip
 
 
