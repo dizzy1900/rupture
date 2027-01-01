@@ -214,6 +214,9 @@ mishandles. This matters enormously for § 3.3: it is the correct baseline for e
 machine-learning claim that draws its gain from small events, and **no machine-learning paper has
 used it as a comparator.**
 
+> **Added 2026-12-31.** *ETAS-positive* (van der Elst & Hainzl 2026, BSSA, doi 10.1785/0120260082) [`single-study`] needs no completeness function: it counts an event only if it is larger than an earlier one. Its authors report nearly unbiased parameters from very incomplete catalogues. We read only
+> abstracts, and found no replication or rebuttal. Our own construction from them, on SYNTHETIC catalogues, was still biased by undetected parents ([ETAS_POSITIVE](ETAS_POSITIVE.md)). That is no evidence against the paper.
+
 **Strongest rebuttal.** ETAS is not a theory of earthquakes and does not pretend to be. It carries
 no information about the next magnitude beyond Gutenberg–Richter, it assumes a spatially fixed
 background rate that fails during sequences, and in the ten-year CSEP Italy experiment no model —
