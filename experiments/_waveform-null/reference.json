@@ -1,0 +1,246 @@
+{
+ "passed": true,
+ "cases": 850,
+ "by_cell": {
+  "CR78-0": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "CR78-0": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "CR78-35": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "CR78-35": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "CR78-71": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "CR78-71": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "GA-0": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "GA-0": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "GA-35": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "GA-35": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "GA-71": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "GA-71": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "GB-0": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "GB-0": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "GB-35": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "GB-35": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "GB-50": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "GB-50": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "GB-71": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "GB-71": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "GC-0": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "GC-0": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "GC-35": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "GC-35": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "GC-71": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "GC-71": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "PG-0": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "PG-0": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "PG-35": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "PG-35": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "PG-50": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "PG-50": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  },
+  "PG-71": {
+   "cases": 50,
+   "passed": true,
+   "by_label": {
+    "PG-71": {
+     "cases": 50,
+     "other": 20,
+     "foreshock": 20,
+     "early": 10,
+     "mismatches": 0
+    }
+   }
+  }
+ },
+ "worst": {
+  "label": 0,
+  "n2": 0,
+  "n3": 0,
+  "nrec": 0,
+  "Qs": 0,
+  "Qs_abs": 0,
+  "Qs_11": 0,
+  "Qs_58": 0,
+  "Qs_med": 0,
+  "Qs_all": 0,
+  "Qs_cat": 0,
+  "Qs_m50": 0,
+  "Qs_m60": 0,
+  "L": 0,
+  "negM1": 0
+ },
+ "mismatches": [],
+ "files": "one file a cell, each run through check_reference.py k1"
+}
