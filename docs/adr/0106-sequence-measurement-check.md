@@ -9,6 +9,8 @@
 - **Code:** `src/rupture/scoring/recorded_event/sequences.py`; `src/rupture/pipelines/sequence_{worlds,check,marks,report,run}.py`
 - **What has run:** SYNTHETIC catalogues. **No earthquake row was read**
 
+> **Note, 2027-01-01.** Decision 3 has been carried out, except plain ETAS on the right-curve catalogues: [ADR-0109](0109-sequence-wrong-curve.md), proposed, SYNTHETIC. The first reason of decision 2 is narrowed: told a badly wrong curve, the measurement was not found to mislead, for the exponents of R44, on the same 21 processes, and by 0.0001 in one condition; a false gain of 0.003 would have passed. A base whose `α` was made 0.3 too high gives a false gain of 0.006 to 0.008. Decision 2, not to ask for the measurement now, is kept there. Nothing else in this record is altered.
+
 ## Context
 
 ADR-0102 proposes that T5 end in one measured number: how much ETAS-I gains by adapting its aftershock productivity to each sequence, expected to be 0.009 to 0.018 nats an event.
