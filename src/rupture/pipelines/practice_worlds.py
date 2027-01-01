@@ -208,6 +208,9 @@ class ModelError(RuntimeError):
 
 
 def _checked(answer: object, event: int) -> FloatArray:
+    if np.iscomplexobj(np.asarray(answer)):
+        msg = "rates() gave complex numbers"
+        raise ModelError(msg)
     rates = np.asarray(answer, dtype=np.float64)
     if rates.shape != WIDTHS.shape:
         msg = f"rates() must return {WIDTHS.size} numbers, one a slot; it returned {rates.shape}"
@@ -247,7 +250,7 @@ def fit_and_score(make: Callable[[], Model], catalogue: Catalogue) -> FloatArray
         return _score(model, catalogue)
     except ModelError:
         raise
-    except Exception as error:
+    except (Exception, SystemExit) as error:
         msg = f"{type(error).__name__}: {error}"
         raise ModelError(msg) from error
 

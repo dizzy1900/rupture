@@ -206,7 +206,8 @@ def test_a_model_is_given_copies_and_a_bad_answer_is_explained() -> None:
     assert np.array_equal(worlds.fit_and_score(Meddles, drawn), honest)
     for answer, said in ((np.zeros(160), "minus infinity"), (np.ones(3), "160 numbers"),
                          (np.full(160, np.nan), "nan"), ("no", "ValueError"),
-                         (np.full(160, 1e308), "endless")):  # fmt: skip
+                         (np.full(160, 1e308), "endless"),
+                         (np.ones(160) * 1j, "complex")):  # fmt: skip
         bad = entrants.Constant()
         bad.rates = lambda *_, a=answer: a  # type: ignore[method-assign]
         with pytest.raises(worlds.ModelError, match=said):

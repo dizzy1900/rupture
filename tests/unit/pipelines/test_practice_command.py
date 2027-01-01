@@ -60,6 +60,13 @@ def test_a_broken_model_is_named_and_gets_no_mean(tmp_path: Path) -> None:
     assert "minus infinity" in said
     assert call("score", f"{mine}:Missing", *QUICK)[0] == 2
     mine.write_text(
+        "import sys\nclass Bad:\n    def fit(self, t, m): sys.exit(0)\n    rates = fit\n",
+        encoding="utf-8",
+    )
+    assert call("score", f"{mine}:Bad", *QUICK)[0] == 1
+    for odd in (["--minutes", "nan"], ["--fresh", "--repeat", "1"]):
+        assert call("score", *QUICK, *odd)[0] == 2
+    mine.write_text(
         "class Bad:\n    def __init__(self, needed): pass\n"
         "    def fit(self, t, m): pass\n    def rates(self, t, m, edges): pass\n",
         encoding="utf-8",
@@ -89,7 +96,8 @@ def test_a_look_up_is_refused_on_public_seeds_and_not_on_fresh_ones(
     number = re.search(r"--repeat (\d+)", said)
     assert number is not None
     again = call("score", "cheat", *quick, "--repeat", number[1])[1]
-    assert re.sub(r"\d+ s\n", "", again) == re.sub(r"\d+ s\n", "", said)
+    assert re.sub(r"\d+ s\n|SYNTHETIC  Choices.*\n", "", again) == re.sub(r"\d+ s\n", "", said)
+    assert "Choices made" in again
 
 
 def test_the_reference_is_there_for_every_world() -> None:
@@ -143,7 +151,10 @@ def test_the_bracket_and_the_length_for_one_catalogue() -> None:
     assert of("yes", "no", "yes")["says"].startswith("not determined")
     assert of("no", "no", "no")["at_most"] is None
     rng = np.random.default_rng(5)
-    half = rng.normal(0.01, 0.02, (4000, 2))
+    half = rng.normal(0.015, 0.02, (4000, 2))
     length = experiment.test_events_for_one(half.mean(axis=1), half)
-    assert length == pytest.approx(500 * (2.487 * 0.02 / 2**0.5 / 0.01) ** 2, rel=0.25)
+    assert length == pytest.approx(500 * (2.487 * 0.02 / 2**0.5 / 0.015) ** 2, rel=0.25)
+    fit = half + rng.normal(0.0, 0.02, (4000, 1))
+    assert experiment.test_events_for_one(fit.mean(axis=1), fit) == "no number is enough"
+    assert experiment.test_events_for_one(half.mean(axis=1) - 0.012, half - 0.012) == "over 5000"
     assert experiment.test_events_for_one(-np.ones(5), half[:5]) is None

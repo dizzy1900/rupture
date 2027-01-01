@@ -245,17 +245,20 @@ def score(  # noqa: PLR0917 - one option each
     """Fit and score a model in made-up worlds, beside fitted ETAS and the best possible score."""
     began = time.monotonic()
     names = list(dict.fromkeys(world or WORLDS))
-    if unknown := [n for n in names if n not in WORLDS]:
-        msg = f"no world {unknown[0]!r}; there are {', '.join(WORLDS)}"
-        raise typer.BadParameter(msg)
+    for wrong, msg in (
+        (set(names) - set(WORLDS), f"the worlds are {', '.join(WORLDS)}"),
+        (training not in SIZES, f"--training must be one of {', '.join(map(str, SIZES))}"),
+        (not minutes >= 0.0, "--minutes must be 0 or more"),
+        (fresh and repeat is not None, "--fresh draws new seeds and --repeat old ones; give one"),
+        (
+            out and (out.exists() or not out.parent.is_dir()),
+            f"{out} exists, or its folder does not",
+        ),
+    ):
+        if wrong:
+            raise typer.BadParameter(msg)
     make = _maker(model)
-    if training not in SIZES:
-        msg = f"--training must be one of {', '.join(map(str, SIZES))}"
-        raise typer.BadParameter(msg)
-    if out and (out.exists() or not out.parent.is_dir()):
-        msg = f"{out} exists already, or its folder does not"
-        raise typer.BadParameter(msg)
-    number = secrets.randbits(40) if fresh and repeat is None else repeat
+    number = secrets.randbits(40) if fresh else repeat
     _say(STATEMENT)
     seeds = "public practice seeds" if number is None else f"seeds of --repeat {number}"
     _say(f"model {model}; {training} training, {TEST_EVENTS} test events a catalogue; {seeds}")
@@ -276,7 +279,7 @@ def score(  # noqa: PLR0917 - one option each
             raise
         _say("stopped early")
     result = table.show()
-    if number is None:
+    if not fresh:
         _say("Choices made by looking at this table fit these seeds: use --fresh for the last word")
     if out:
         body = {"data": LABEL, "statement": STATEMENT, "model": model, "training": training,

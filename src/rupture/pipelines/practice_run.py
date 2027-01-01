@@ -293,8 +293,7 @@ def code_hash() -> str:
 
 
 def run(
-    work: Path, seconds: float, *, purpose: int = JUDGING, sizes: Sequence[int] = SIZES,
-    catalogues: int = CATALOGUES,
+    work: Path, seconds: float, *, purpose: int = JUDGING, catalogues: int = CATALOGUES
 ) -> int:  # fmt: skip
     """Makes index after index until the time is up. 0 when all are made, 3 if not, 4 at the end
     of the processor time."""
@@ -317,7 +316,7 @@ def run(
         cells: Row = {}
         took: Row = {}
         for name in WORLDS:
-            for n in sizes:
+            for n in SIZES:
                 at = time.process_time()
                 cells[f"{name}-{n}"] = one(name, n, purpose, index)
                 took[f"{name}-{n}"] = round(time.process_time() - at, 2)
@@ -325,9 +324,9 @@ def run(
         spent += used
         body = {"data": LABEL, "statement": STATEMENT, "code": code, "index": index,
                 "processor_seconds": round(used, 2), "took": took, "cells": cells}  # fmt: skip
-        partial = path.with_suffix(".partial")
-        partial.write_text(json.dumps(body), encoding="utf-8")
-        partial.replace(path)
+        unfinished = path.with_suffix(".partial")
+        unfinished.write_text(json.dumps(body), encoding="utf-8")
+        unfinished.replace(path)
         print(f"{LABEL} {path.stem}: {used:.0f} s, {spent:.0f} s so far", flush=True)  # noqa: T201
     return 0
 
@@ -361,20 +360,24 @@ def summary(x: FloatArray) -> Row:
             "upper_95": float(x.mean() + stats.t.ppf(0.95, x.size - 1) * error)}  # fmt: skip
 
 
-def test_events_for_one(gain: FloatArray, by_half: FloatArray) -> float | None:
+def test_events_for_one(gain: FloatArray, by_half: FloatArray) -> float | str | None:
     """Test events one catalogue needs to show this gain: 80 % power, 5 % level, known scatter.
 
-    None if there is no gain, if errors were not seen to shrink with length, or above 5e8.
+    None if there is no gain. Where the halves of a test move together, part of the scatter comes
+    from the fit, and no number of test events removes it.
     """
     mean, spread = float(gain.mean()), float(gain.std(ddof=1))
     if mean <= 0.0:
         return None
-    ratio = float(np.mean(by_half.var(axis=0, ddof=1))) / spread**2
-    shrinks = math.log2(ratio) if ratio > 1.0 else 0.0
+    together = np.prod(by_half - by_half.mean(axis=0), axis=1)
+    if together.mean() > 2.0 * stats.sem(together):
+        return "no number is enough"
+    shrinks = math.log2(float(np.mean(by_half.var(axis=0, ddof=1))) / spread**2)
     if shrinks <= 0.0:
-        return None
+        return "no number is enough"
     exponent = math.log(2.487 * spread / mean) * 2.0 / min(shrinks, 1.0)
-    return TEST_EVENTS * math.exp(exponent) if exponent < math.log(1e6) else None
+    longest = 10 * TEST_EVENTS  # further than that from what was tested, no figure
+    return TEST_EVENTS * math.exp(exponent) if exponent < math.log(10.0) else f"over {longest}"
 
 
 def judge_cell(rows: Sequence[Row], name: str, seed: int) -> Row:
