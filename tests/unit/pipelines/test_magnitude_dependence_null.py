@@ -75,7 +75,7 @@ def test_inverse_draws_follow_their_laws() -> None:
     share = np.expm1(-2.2 * (size - M_STAR)) / np.expm1(-2.2 * (M_TOP - M_STAR))
     assert stats.kstest(share, "uniform")[1] > 1e-3
     mother = np.full(n, 2.3)
-    size = worlds.two_branch_magnitude(rng.random(n), rng.random(n), mother, 0.74)
+    size = worlds.two_branch_magnitude(rng.random(n), rng.random(n), mother, 0.74, M_TOP)
     below = integrate.quad(lambda v: math.exp(-1.35 * v), 0.0, 0.805)[0]
     above = math.exp(-1.35 * 0.805) / 2.83
     expected = below / (below + above)
@@ -148,11 +148,69 @@ def test_fillers_count_only_where_error_can_lift_them() -> None:
 
 
 def test_reporting_states_stretch_the_excess() -> None:
+    """Of events above 1.495 only: a filler is reported as it is (amendment 1, section 3)."""
     seen = worlds.observe(drawn("A0"), "A6", SETTINGS)
-    factor = np.array([0.8, 1.2])[seen.state]
+    above = seen.events.u > M_STAR
+    assert set(seen.events.kind[~above].tolist()) == {worlds.FILLER}
+    factor = np.where(above, np.array([0.8, 1.2])[seen.state], 1.0)
     reported = M_STAR + factor * (seen.events.u - M_STAR)
     assert np.abs(seen.k * 0.01 - reported).max() <= 0.005 + 1e-9
     assert set(seen.state.tolist()) == {0, 1}
+
+
+def test_family_r_stops_at_six_and_a_half() -> None:
+    for process, what in worlds.PROCESSES.items():
+        assert what.top == (7.5 if what.family == "A" else 6.5)
+        assert drawn(process).u.max() < what.top
+    # marks close to one reach the top of each law and never pass it
+    mark, mother = np.full(2, 1.0 - 1e-12), np.array([2.0, 6.49])
+    for top in (7.5, 6.5):
+        size = worlds.two_branch_magnitude(np.ones(2), mark, mother, 0.74, top)
+        assert np.all((size > top - 0.01) & (size < top))
+
+
+def test_the_growth_of_a_generation() -> None:
+    """The matrix gives back K_R; its magnitudes count from 1.5 where K_R counts from 1.495."""
+    for alpha in null.ALPHAS_R:
+        k = worlds.BRANCHING / worlds.growth(alpha, None, 6.5)
+        assert k == pytest.approx(worlds.rich_k(alpha) * math.exp(0.005 * alpha), rel=1e-4)
+        assert k == pytest.approx(worlds.rich_k(alpha), rel=0.0101)
+    # with no contrast the two-branch law is the plain one of exponent 2.09, but for the share of
+    # its branches, which formats.md section 2 takes from the law without an upper end
+    assert worlds.growth(1.6, 1e-9, 6.5) == pytest.approx(
+        worlds.growth(1.6, None, 6.5) * _children(2.09) / _children(2.2), rel=3e-3
+    )
+    settings = Settings(alpha_r=1.8)
+    for process, contrast in (("R39", 0.39), ("R74", 0.74)):
+        lam = worlds.growth(1.8, contrast, 6.5)
+        assert settings.occurrence(process).k == pytest.approx(0.49 / lam)
+        assert lam > worlds.growth(1.8, None, 6.5)
+
+
+def _children(beta: float, alpha: float = 1.6) -> float:
+    """Mean of ``exp(alpha (u - 1.495))`` under an exponential law cut off at 6.5."""
+    span, gap = 6.5 - M_STAR, beta - alpha
+    return beta / gap * math.expm1(-gap * span) / math.expm1(-beta * span)
+
+
+def test_patches_of_family_r_are_limited() -> None:
+    settings = replace(SETTINGS, background=dict.fromkeys(worlds.PROCESSES, 6.0))
+    rich, plain = (worlds.draw(p, INDEX, settings).exponent for p in ("R5", "A4"))
+    assert rich is not None
+    assert plain is not None
+    limit = 2.2 * np.exp(np.array([-0.15, 0.15]))
+    assert [rich.min(), rich.max()] == pytest.approx(limit)
+    assert plain.min() < limit[0]
+    assert plain.max() > limit[1]
+
+
+def test_bursts_fall_in_the_clock_they_are_drawn_on() -> None:
+    assert SETTINGS.burst_windows == ((320.0, 520.0), (560.0, 660.0), (680.0, 780.0))
+    assert Settings().burst_windows == worlds.BURST_WINDOWS
+    s = sample("A7")
+    cut = null.make_cuts(s)["C3b"].eligible
+    assert not cut[: s.train].all()
+    assert not cut[s.train :].all()
 
 
 def test_a_runaway_draw_is_given_up(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -489,9 +547,20 @@ def test_the_stamp_covers_every_amendment(settings_file: Path, tmp_path: Path) -
     assert before["program"] == after["program"]
 
 
+def test_the_stamp_covers_the_completeness_curve(
+    settings_file: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = null.stamp(settings_file)
+    (tmp_path / "curve.py").write_text("other")
+    monkeypatch.setattr(null.completeness, "__file__", str(tmp_path / "curve.py"))
+    after = null.stamp(settings_file)
+    assert before["program"] != after["program"]
+    assert before["plan"] == after["plan"]
+
+
 def test_settings_follow_the_plan() -> None:
-    for alpha_r in (1.5, 1.6, 1.7, 1.8):
+    for alpha_r in null.ALPHAS_R:
         law = Settings(alpha_r=alpha_r).occurrence("R0")
-        assert law.k * 2.2 / (2.2 - alpha_r) == pytest.approx(0.4895)
+        assert law.k * _children(2.2, alpha_r) == pytest.approx(0.49)
     assert worlds.cell_shares().sum() == pytest.approx(1.0)
     assert [w.number for w in worlds.WORLDS.values()] == list(range(16))

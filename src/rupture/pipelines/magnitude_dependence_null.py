@@ -1,7 +1,8 @@
 """How much "dependence on the parent" do independent magnitudes show? SYNTHETIC only.
 
 ``experiments/_magnitude-dependence-null/plan.md`` and ``formats.md`` declared the worlds, the
-method, the cuts, the scores and the marks before this code. This module follows a published
+method, the cuts, the scores and the marks before this code; ``amendment-1.md`` corrected them
+before any judged catalogue. This module follows a published
 procedure as those pages read it; it is not the authors' program::
 
     python -m rupture.pipelines.magnitude_dependence_null tune --out FILE
@@ -31,6 +32,7 @@ import numpy as np
 from scipy import optimize, sparse, stats
 from scipy.sparse import csgraph
 
+from rupture.domain import completeness
 from rupture.domain.common import sha256_hex
 from rupture.pipelines import magnitude_dependence_worlds as worlds
 from rupture.pipelines.magnitude_dependence_worlds import (
@@ -72,9 +74,10 @@ PRUNE = 1e-6
 QUARTERS, FORWARD = 16, 10
 SHIFTS = {"down": -0.25, "up": 0.25}
 ETA_BOX, DELTA_BOX, SLOPE_BOX, LEAST_BETA = 0.5, 1.2, 1.0, 0.05
-# ours, not the plan's: a catalogue with more pairs is given up and recorded as failed
+# a catalogue with more pairs is given up and recorded as failed: amendment 1, section 1
 MOST_PAIRS, MOST_REDUCED_PAIRS = 300_000_000, 20_000_000
 SHARE_HOUR, PUBLISHED_TARGETS = 0.057, 9568
+ALPHAS_R = (1.6, 1.7, 1.8, 1.9, 2.0)
 CELL_AREA = CELL_X * CELL_Y
 BLOCK_ROWS, BLOCK_FLOATS, KEEP_PAIRS = 400, 2_000_000, 5_000_000
 CONSTANT_BOX = ((0.01, 5.0), (0.0, 3.0), (1e-6, 1.0), (0.5, 1.5), (1e-5, 10.0))  # K alpha c p d
@@ -1092,7 +1095,7 @@ def read_settings(path: Path | None) -> tuple[dict[str, Any], Settings]:
 
 
 def check_judged(raw: dict[str, Any]) -> None:
-    """The judged run needs every choice of amendment 1 written down."""
+    """The judged run needs every choice of amendment 2 written down."""
     missing = [key for key in SETTINGS_KEYS if key not in raw]
     if missing:
         msg = f"the settings file does not give {', '.join(missing)}"
@@ -1113,7 +1116,7 @@ def check_judged(raw: dict[str, Any]) -> None:
 
 def stamp(settings_file: Path, experiment: Path = EXPERIMENT) -> dict[str, str]:
     """What every result file of a run must share: program, plan with amendments, settings."""
-    program = (Path(str(worlds.__file__)), Path(__file__))
+    program = (Path(str(worlds.__file__)), Path(__file__), Path(str(completeness.__file__)))
     plan = (
         experiment / "plan.md",
         experiment / "formats.md",
@@ -1166,7 +1169,7 @@ TUNED = {"A0": "A1", "A4": "A4", "A7": "A7", "R0": "R2a", "R5": "R5", "A39": "PA
 
 
 def tune(indices: range = range(JUDGED_END, JUDGED_END + 24)) -> dict[str, Any]:
-    """Amendment 1, parts 1 and 2: draws and observes development catalogues, fits nothing."""
+    """Proposes what amendment 2 fixes: draws and observes development catalogues, fits nothing."""
     began = time.process_time()
 
     def samples(world: str, settings: Settings) -> Iterator[tuple[int, Sample | None]]:
@@ -1181,16 +1184,23 @@ def tune(indices: range = range(JUDGED_END, JUDGED_END + 24)) -> dict[str, Any]:
     def medians(each: list[Any], failed: list[int]) -> dict[str, Any]:
         """A draw that was given up has no count; it is above any that has one."""
         ranked = [math.inf if v is None else float(v) for v in each]
-        return {"median": number(float(np.median(ranked))), "each": each, "given_up": failed}
+        drawn = [v for v in ranked if math.isfinite(v)]
+        return {
+            "median": number(float(np.median(ranked))),
+            "mean_of_those_drawn": float(np.mean(drawn)) if drawn else None,
+            "each": each,
+            "given_up": failed,
+        }
 
     shares: dict[float, dict[str, Any]] = {}
-    for alpha_r in (1.5, 1.6, 1.7, 1.8):
+    for alpha_r in ALPHAS_R:
         each, failed = [], []
         for index, s in samples("R2a", Settings(alpha_r=alpha_r)):
             if s is None:
                 failed.append(index)
             each.append(None if s is None else float(follows(s, 4.0, 1.0 / 24.0)[s.train :].mean()))
-        shares[alpha_r] = medians(each, failed)
+        near = [v is not None and 0.5 <= v / SHARE_HOUR <= 2.0 for v in each]
+        shares[alpha_r] = medians(each, failed) | {"within_a_factor_2": float(np.mean(near))}
 
     def distance(alpha_r: float) -> float:
         median = shares[alpha_r]["median"]
@@ -1214,6 +1224,16 @@ def tune(indices: range = range(JUDGED_END, JUDGED_END + 24)) -> dict[str, Any]:
         "share_removed_by_C2_in_R2a": {str(a): v for a, v in shares.items()},
         "published_share": SHARE_HOUR,
         "alpha_r": chosen,
+        "K": {
+            "R0": settings.occurrence("R0").k,
+            **{
+                p: {
+                    "lambda": worlds.growth(chosen, PROCESSES[p].planted, PROCESSES[p].top),
+                    "K": settings.occurrence(p).k,
+                }
+                for p in ("R39", "R74")
+            },
+        },
         "scored_targets": scored,
         "proposed_background": proposed,
         "seconds": time.process_time() - began,
@@ -1469,7 +1489,7 @@ def _tree_tests(process: str, drawn: list[Events], settings: Settings) -> list[d
         )
         distance.append(r2 / (r2 + spread) * (1.0 + spread / REACH_KM**2))
     u, n = np.concatenate(size), np.concatenate(count)
-    for low, high in ((M_STAR, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, M_TOP)):
+    for low, high in ((M_STAR, 2.0), (2.0, 3.0), (3.0, 4.0), (4.0, PROCESSES[process].top)):
         here = (u >= low) & (u < high)
         expected = float(law.mean_children(u[here]).sum())
         z = (n[here].sum() - expected) / math.sqrt(expected)
@@ -1481,7 +1501,7 @@ def _tree_tests(process: str, drawn: list[Events], settings: Settings) -> list[d
 
 
 def _magnitude_tests(process: str, drawn: list[Events]) -> list[dict[str, Any]]:
-    contrast = PROCESSES[process].planted or 0.0
+    contrast, top = PROCESSES[process].planted or 0.0, PROCESSES[process].top
     low, high = worlds.BETA_CENTRE - contrast, worlds.BETA_CENTRE + contrast
     first = np.concatenate([e.u[e.kind == worlds.BACKGROUND] for e in drawn])
     child = [np.flatnonzero(e.kind == worlds.OFFSPRING) for e in drawn]
@@ -1491,8 +1511,8 @@ def _magnitude_tests(process: str, drawn: list[Events]) -> list[dict[str, Any]]:
     under = (1.0 - np.exp(-low * a)) / low
     share = under / (under + np.exp(-low * a) / high)
     below = share * _truncated(np.minimum(u, mother), low, M_STAR, mother)
-    above = (1.0 - share) * _truncated(np.maximum(u, mother), high, mother, M_TOP)
-    plain = _truncated(first, worlds.BETA_BACKGROUND, M_STAR, M_TOP)
+    above = (1.0 - share) * _truncated(np.maximum(u, mother), high, mother, top)
+    plain = _truncated(first, worlds.BETA_BACKGROUND, M_STAR, top)
     return [
         _by_ks(f"{process}: background magnitudes", plain),
         _by_ks(f"{process}: offspring magnitudes under the planted law", below + above),
@@ -1525,21 +1545,15 @@ def _detection_test(world: str, drawn: list[Events], settings: Settings) -> dict
 def _error_tests(drawn: list[Events], settings: Settings) -> list[dict[str, Any]]:
     """Kept events of A3 over A1, and the mean excess of A3.
 
-    The plan gives 1.0245, the effect of the error alone. A3 keeps reported magnitudes from 1.45
-    and A1 from 1.495, which by itself is worth exp(2.2 * 0.045), so the ratio of kept events is
-    tested as written and, apart, against the product.
+    The error alone is worth 1.0245. A3 keeps reported magnitudes from 1.45 and A1 from 1.495,
+    which by itself is worth exp(2.2 * 0.045): amendment 1, section 2.
     """
     plain = [int(observe(e, "A1", settings).kept.sum()) for e in drawn]
     shown = [observe(e, "A3", settings) for e in drawn]
     noisy = [int(s.kept.sum()) for s in shown]
-    out = []
-    lower = math.exp(worlds.BETA * (M_STAR - 1.45))
-    for name, expected in (
-        ("as the plan writes it", 1.0245),
-        ("with its lower cut", 1.0245 * lower),
-    ):
-        gaps = [a - expected * b for a, b in zip(noisy, plain, strict=True)]
-        out.append(_by_spread(f"A3: kept over A1, {name}", gaps, sum(noisy) / sum(plain), expected))
+    expected = 1.0245 * math.exp(worlds.BETA * 0.045)
+    gaps = [a - expected * b for a, b in zip(noisy, plain, strict=True)]
+    out = [_by_spread("A3: kept over A1", gaps, sum(noisy) / sum(plain), expected)]
     step = WORLDS["A3"].step
     excess = np.concatenate([(s.k[s.kept] - least_k(step)) * step for s in shown])
     expected = step / math.expm1(worlds.BETA * step)
@@ -1632,7 +1646,7 @@ def _parser() -> argparse.ArgumentParser:
         step = steps.add_parser(name)
         step.add_argument("--out", type=Path, required=True)
         if name in ("time", "dev-marks"):
-            step.add_argument("--settings", type=Path)
+            step.add_argument("--settings", type=Path, required=name == "dev-marks")
         if name == "time":
             step.add_argument("--worlds", nargs="+", default=list(WORLDS), choices=list(WORLDS))
             step.add_argument("--indices", nargs="+", type=int, default=[900, 901])
@@ -1658,13 +1672,15 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.step == "tune":
         result = tune()
+        shown = {k: result[k] for k in ("alpha_r", "K", "proposed_background")}
+        sys.stdout.write(json.dumps(shown, indent=1) + "\n")
     else:
         began = time.process_time()
         raw, settings = read_settings(args.settings)
         if args.step == "time":
             result = time_worlds(raw, settings, args.worlds, args.indices)
         else:
-            result = {"synthetic": True}
+            result = {"synthetic": True, "stamp": stamp(args.settings)}
             if not args.only_k6:
                 result["K2"] = mark_k2(settings)
             if not args.skip_k6:
