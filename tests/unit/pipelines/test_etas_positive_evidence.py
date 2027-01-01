@@ -1,4 +1,4 @@
-"""``docs/ETAS_POSITIVE.md`` quotes the committed evidence, which follows from its own catalogues."""
+"""``docs/ETAS_POSITIVE.md`` quotes the evidence, which follows from its own catalogues."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ RIVALS = ("N", "E0", "E1", "E1 low", "E1 high")
 def signed(value: float, places: int = 2) -> str:
     """A rounded number with its sign, and a plain zero without one."""
     text = f"{value:+.{places}f}"
-    return (text[1:] if float(text) == 0.0 else text).replace("-", "−")
+    return (text[1:] if float(text) == 0.0 else text).replace("-", "\u2212")
 
 
 def between(ends: list[float], places: int = 2) -> str:
@@ -106,7 +106,3 @@ def test_the_evidence_follows_from_its_own_catalogues() -> None:
     assert judge.moved_by_place(FOUND["catalogues"]) == FOUND["detection_by_place"]
     worlds = FOUND["worlds"]
     assert judge.outcome(worlds, FOUND["marks"]) == FOUND["outcome"]
-
-
-if __name__ == "__main__":
-    print("\n".join(ROWS))
