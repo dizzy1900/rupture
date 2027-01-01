@@ -804,6 +804,8 @@ roughly 7 km/day at a locking boundary), Hyuga-nada 2024 (slow-slip recurrence s
 > The authors of the waveform index named below do not say how many foreshocks they left out, so how many unseen ones remain is not known (§ 3 there).
 >
 > **Added 2027-01-01** ([WAVEFORM_INDEX](WAVEFORM_INDEX.md), [ADR-0110](adr/0110-waveform-index-reading-and-null.md), proposed; its second part SYNTHETIC, no verdict). We could not repeat that index from what is published outside its supplement, which we have not read, so it is "falsifiable" only once its recipe is known. Published order of authors: Lippiello, Petrillo, Godano & Dal Zilio.
+>
+> **Added 2027-01-01** ([TRAFFIC_LIGHT_NULL](TRAFFIC_LIGHT_NULL.md), [ADR-0112](adr/0112-traffic-light-null.md), proposed; SYNTHETIC, all marks met). The traffic light's "95 %" is 20 of 21 rows, one ahead of knowing nothing. With a constant b its procedure still gives red when early aftershocks are missing, and green after a mainshock if the largest window is taken. A real test needs the rule fixed beforehand by someone who has not seen the method's results for the reserved earthquakes, and about 4 to 40 foreshock sequences with 19 others each.
 
 **Who came closest, and where they stopped.** Trugman & Ross (2019) [`contested`] found widespread
 foreshocks; van den Ende & Ampuero (2020) and Moutote et al. (2021) established the ETAS-null

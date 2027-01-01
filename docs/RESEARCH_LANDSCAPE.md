@@ -420,6 +420,9 @@ estimators **all fail under realistic real-time incompleteness and magnitude err
 released an automated b-positive version in 2024 (SRL 95(6), doi 10.1785/0220240163); its prospective
 2016–2024 record exists only as a conference abstract [`unverified`].
 
+> **Note, 2027-01-01** ([TRAFFIC_LIGHT_NULL](TRAFFIC_LIGHT_NULL.md), [ADR-0112](adr/0112-traffic-light-null.md), proposed). No status changes. "95% classification on 58 sequences" above should read: 20 of 21 rows with a colour; 29 of the 58 candidates have a value and 8 of those are yellow and left out. "Every sequence is a mainshock" scores 19 of 21 on the same rows. Li & Luo (2024) was read here by one reader through a summarising tool only, figures unchecked: a maximum-likelihood estimate within 10 % of the true b for 58 % of 1,000 synthetic lists.
+> SYNTHETIC, all marks met: in invented catalogues with a b that never changes, the published procedure as two readers could write it down gave two red rows of two 0.2 to 1 time in 100 in a perfect catalogue and 7 to 15 in 100 with early aftershocks missing (Helmstetter et al. 2006's curve, a blind time of one hour, the cut of the authors' program). The green side of the table came out 33 to 79 in 100 if the value of a mainshock is the largest window, as the authors' program takes it for two sequences, and at most 4 in a million if it is the mean. Which it is for the other 25 is not printed in what was read. Nothing here was run on a real catalogue.
+
 The consequence is sharp and worth stating on its own: **this dispute cannot be settled on archival
 catalogues at all**, because the quantity in question behaves differently in the real-time catalogue
 than in the reprocessed one. It is a latency problem (§ 3.14) wearing a seismology costume.

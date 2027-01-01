@@ -105,12 +105,13 @@ that the published figures and the registrations used.
 | 67 | **Does that measurement mislead when told a badly wrong completeness curve?** (ADR-0109) | SYNTHETIC, one set of exponents, the same 21 simulated histories as row 65. Not found in what was tried: with nothing to find the tool shows +0.0003 (fitted law) and +0.0001 (hard law) nats an event against a bar of 0.0045, and it finds the published differences at 0.0172 where the right curve gave 0.0176. **One condition for that answer was met by 0.0001**, under the hard law with the limit on; other ways of making the interval give "not settled". **A base whose `α` is 0.3 too high does mislead: 0.006 to 0.008 with nothing to find.** ETAS-I told this curve is 0.012 to 0.015 behind plain ETAS, and about a fifth of the gain found is repair of ETAS-I on one sequence. The fifth part (plain ETAS on the right-curve catalogues) was cut off by the ceiling and judges nothing. The runner is unchanged |
 | 68 | **Can the 45-minute waveform index be repeated, and would clustering alone give its result?** (ADR-0110) | A reading, and a SYNTHETIC study with **no verdict** (one mark failed). Two AI agents apart could not write a recipe that gives the authors' number from what is published outside the supplement. As description: with both groups picked alike and equally productive sequences, a plain count of early aftershocks reached "10 of 11 against 4 of 57" about 2 times in a million; with the one published scatter (0.71), 2 to 4 times in 100. Stand-ins of the printed formula do not settle it: in most invented worlds their answer turns on where the station's noise is put. Picking the others from quieter regions or larger magnitudes can do as much as clustering. At that scatter 8 new cases show the published hit rate above a plain count's 3 to 17 times in 100, in an unpaired test |
 | 69 | One command scores anybody's model on made-up catalogues. **Could a learned model find something beyond ETAS if it were there?** (ADR-0111) | SYNTHETIC. In time only, 100,000 test events a size: our network found one of two planted patterns (from 250 training events), the one its form can hold, and no false gain |
+| 70 | **What does the foreshock traffic light say when b never changes?** (ADR-0112) | A reading, and a SYNTHETIC study with all marks met. The published "95 %" is 20 of 21, one row ahead of "every sequence is a mainshock". With a constant b a first earthquake is red for 6 to 7 in 100 in a perfect catalogue, and for 41 to 55 in 100 when early aftershocks are missing and the light is read after an hour, whether or not a larger one followed. Green after a mainshock turns on a value rule that is not printed: 61 to 72 in 100 with the largest window, 8 to 9 with the mean. Nothing on real data; nothing registered |
 
-Every ADR in rows 37 to 69 is proposed, except ADR-0096, which is accepted.
+Every ADR in rows 37 to 70 is proposed, except ADR-0096, which is accepted.
 
 ## What to do next
 
-**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2027-01-01 the next free ADR number was 0112.
+**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2027-01-01 the next free ADR number was 0113.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data). The order is the one proposed, not decided, in [ADR-0104](adr/0104-programme-order-by-power.md):
 
@@ -220,7 +221,7 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
    - *Advised for catalogues and fits:* Cloudflare R2, because it is free at this size, though it needs an account with a payment method. Keep it private until somebody confirms that ISC and GCMT rows may be passed on.
    - *Snapshots* need a private store of their own. Of two options, [SCHEDULER](SCHEDULER.md) calls a private S3 bucket the more dependable.
    - *If nothing is decided:* the exact catalogues exist only on the original machine and in one private copy made on 2027-01-01, which nothing keeps up to date (last section); a clone cannot fetch any, and no snapshots are taken.
-10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0111. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0112. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
     stay refused everywhere, since track T7 may want MAE for a duration.
     - *No general advice.* Several need a seismologist, a geodesist or a statistician. There is no record that one has read any of them, and no rights holder has been asked anything.
     - *If nothing is decided:* they stay proposals. New forecasts already use ADR-0077 and ADR-0087, through ADR-0096.
@@ -285,6 +286,9 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
     - *If nothing is decided:* nothing here is called Q, the paper stays unread, and the drafts stay drafts.
 26. **Accept [ADR-0111](adr/0111-practice-worlds.md)** (SYNTHETIC; [first page](PRACTICE_WORLDS.md)): a learned model first shows on made-up catalogues that it can find the kind of pattern it claims?
     - *Advised:* yes, as a habit and not a gate; the ten-minute run shows strong patterns only. *If nothing is decided:* the command works all the same.
+27. **Accept [ADR-0112](adr/0112-traffic-light-null.md)** (SYNTHETIC; [first page](TRAFFIC_LIGHT_NULL.md)), and may the authors of the traffic light be asked how the values of their 25 single mainshocks were computed? And who may open the unread sources (the 2018 supplement, the 2019 source data), which show earthquakes of the reserved periods?
+    - *Advised:* accept; ask the one question when the owner is ready to write (nobody has been contacted); the sources only by someone who will not choose rules for a real test. The agents of that session have already seen the method's results for six reserved earthquakes and may not choose them either.
+    - *If nothing is decided:* the row stays "wait", "95 %" is quoted as 20 of 21, and nothing is drafted for real data.
 
 **Not ripe yet; each will need a yes when somebody proposes it:** another default for the aftershock service's first day ([AFTERSHOCK](AFTERSHOCK.md) § 8), corrected completeness and `b` values for Nepal and Türkiye (RELEASE_STATUS § Regional inputs), money for T8's second stage,
 and the other decisions of [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13, before that design is built.
