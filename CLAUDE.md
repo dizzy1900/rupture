@@ -115,7 +115,7 @@ stands on rather than something to be discarded:
 | Layer | Question it answers | Method | State |
 |---|---|---|---|
 | F0 Long-term hazard | Exceedance probability of ground motion at a site over 50 years | PSHA via OpenQuake; verified native GSIMs | built |
-| F1 Time-dependent rate forecast | Rate of M ≥ m events per cell over the next day / week / month / year | ETAS baseline; three challengers and an ensemble, CSEP-scored | built; no challenger beat ETAS |
+| F1 Time-dependent rate forecast | Rate of M ≥ m events per cell over the next day / week / month / year | ETAS baseline; two challengers and an ensemble, CSEP-scored | built; no challenger beat ETAS |
 | F2 Ground motion → loss | Expected and avoided loss to a portfolio | OpenQuake scenario and event-based risk; published avoided-loss contract | built |
 | F3 Triggered cascades | What a large event triggers, and where | USGS ground-failure models; shared discriminator with `serac` | built |
 
@@ -236,6 +236,11 @@ How the gates are wired:
   if they disagree, so a gate added without a CI step breaks the build rather than rotting quietly.
   If you add a gate: add its `mk/<name>.mk`, add a step to the offline job, and add its name to
   `covered` in that step.
+- **The deployment image is built and run in CI.** `.github/workflows/image.yml` builds
+  `infra/docker/Dockerfile`, runs the CLI and two gates in it without a network, and asks the API for
+  `/health`. It runs on every push to `main`, by hand, and on a pull request that touches
+  `infra/docker/`, `pyproject.toml`, `uv.lock` or the workflow itself. It is not a gate, pushes no image
+  and uses no secret; it has been tried on amd64 only.
 
 ## CLI verbs
 

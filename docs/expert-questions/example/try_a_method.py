@@ -52,7 +52,8 @@ def my_method(n: Array, a: Array, b: Array) -> tuple[Array, Array]:
     """Return the lower and upper ends of a 95 % interval for theta, one per row of ``n``.
 
     ``n[s, w]`` is the count of window ``w`` in experiment ``s``. ``a[w]`` and ``b[w]`` are the
-    counts that forecasts A and B expected; both were fixed before the counts were seen.
+    counts that forecasts A and B expected; both were fixed before the counts were seen. ``a`` may
+    be smaller than ``b``. Every limit must be a number (or infinite), the lower one first.
     This placeholder is the t interval on the score differences. Replace it.
     """
     return t_interval(n, a, b)
@@ -171,16 +172,24 @@ def textbook_bounds(n: Array, a: Array, b: Array) -> tuple[Array, Array]:
 
 
 # ---------------------------------------------------------------- judging
+def checked(method: Method, n: Array, a: Array, b: Array) -> tuple[Array, Array]:
+    """The method's interval, refused if a limit is not a number or the ends are swapped."""
+    low, high = method(n, a, b)
+    if not np.all(low <= high):  # false for NaN too
+        sys.exit(f"{int((~(low <= high)).sum())} intervals have a NaN limit or low > high: no verdict")
+    return low, high
+
+
 def judge(method: Method, n: Array, means: Array) -> tuple[int, int]:
     """How often an interval lies wholly above, and wholly below, a true theta of 0."""
-    low, high = method(n, A_TIE * means, B_TIE * means)
+    low, high = checked(method, n, A_TIE * means, B_TIE * means)
     return int((low > 0).sum()), int((high < 0).sum())
 
 
 def finds(method: Method, n: Array, means: Array) -> tuple[int, int]:
     """How often the right forecast is shown to be better than one twice, or half, as high."""
-    twice = method(n, means, 2 * means)[0] > 0
-    half = method(n, means, means / 2)[0] > 0
+    twice = checked(method, n, means, 2 * means)[0] > 0
+    half = checked(method, n, means, means / 2)[0] > 0
     return int(twice.sum()), int(half.sum())
 
 
