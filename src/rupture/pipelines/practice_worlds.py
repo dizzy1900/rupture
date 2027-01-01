@@ -120,8 +120,8 @@ class Catalogue:
     factor: FloatArray
     everything: tuple[FloatArray, IntArray]
     """Times and bins of every event up to the last one recorded, the missed ones included."""
-    children: float
-    """Direct aftershocks an event, by the simulator's own count over the whole draw."""
+    children: tuple[int, int]
+    """Direct aftershocks made over the whole draw, and the events that could make them."""
 
     @property
     def magnitudes(self) -> FloatArray:
@@ -172,7 +172,7 @@ def draw(rng: np.random.Generator, name: str, training: int, test: int = TEST_EV
     upto = int(kept[-1]) + 1
     return Catalogue(
         world=world, training=training, times=t[kept], bins=k[kept], factor=f[kept],
-        everything=(t[:upto], k[:upto]), children=born / parents,
+        everything=(t[:upto], k[:upto]), children=(born, parents),
     )  # fmt: skip
 
 

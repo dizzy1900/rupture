@@ -122,12 +122,18 @@ def _mark(passed: bool, **found: Any) -> Row:
     return {"passed": bool(passed), **found}
 
 
-def mark_worlds(catalogues: int = 200, training: int = 500) -> Row:
+def totals(x: FloatArray, n: FloatArray) -> list[float]:
+    """``sum(x) / sum(n)`` over catalogues, and its standard error."""
+    ratio = float(x.sum() / n.sum())
+    return [ratio, float(stats.sem(x - ratio * n) / n.mean())]
+
+
+def mark_worlds(indexes: range = range(200, 400), training: int = 500) -> Row:
     """M1, with M2 in the two worlds that have a true law in slots."""
     out: Row = {}
     for name, world in WORLDS.items():
         whole, children, smallest, slots, kept = [], [], [], [], []
-        for index in range(catalogues):
+        for index in indexes:
             made = draw(generator(MARKS, name, training, index), name, training)
             children.append(made.children)
             smallest.append(float(np.mean(made.everything[1] == 0)))
@@ -147,7 +153,7 @@ def mark_worlds(catalogues: int = 200, training: int = 500) -> Row:
         found: Row = {
             "mean_integral": [float(each.mean()), float(stats.sem(each))],
             "exponential_p": chance,
-            "direct_aftershocks": [float(np.mean(children)), float(stats.sem(children))],
+            "direct_aftershocks": totals(*np.array(children, dtype=np.float64).T),
             "smallest_bin": [float(np.mean(smallest)), float(stats.sem(smallest))],
             "recorded_share": float(np.mean(kept)),
         }
@@ -212,9 +218,7 @@ def windows(name: str, catalogues: int) -> Row:
     constant = n * math.log(mean) - mean * days
     out: Row = {"catalogues": catalogues, "events": [float(n.mean()), float(stats.sem(n))]}
     for label, less in (("over_constant", constant), ("over_etas_best", np.array(other))):
-        gain = np.array(truth) - less
-        ratio = float(gain.sum() / n.sum())
-        out[label] = [ratio, float(stats.sem(gain - ratio * n) / n.mean())]
+        out[label] = totals(np.array(truth) - less, n)
     return out
 
 

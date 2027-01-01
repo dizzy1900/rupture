@@ -64,7 +64,9 @@ def test_where_nothing_is_missed_the_two_told_laws_agree() -> None:
     """With a curve so low that it hides nothing, *missing* is *nothing*."""
     drawn = made("nothing", 50, 100)
     low = worlds.World("low", "a curve that hides nothing", curve=40.0)
-    same = worlds.Catalogue(low, 50, drawn.times, drawn.bins, drawn.factor, drawn.everything, 0.7)
+    same = worlds.Catalogue(
+        low, 50, drawn.times, drawn.bins, drawn.factor, drawn.everything, (7, 10)
+    )
     exact = worlds.exact_score(worlds.BACKGROUND, drawn, worlds.true_jumps(low)[drawn.bins])
     assert worlds.told_what_was_missed(same)[0] == pytest.approx(exact, rel=1e-9)
 
@@ -98,7 +100,7 @@ def test_the_slopes_of_the_etas_likelihood(at: int) -> None:
     score = [worlds.exact_score(share, m, jumps[m.bins]).sum() for m in (drawn, other)]
     assert -loss(x)[0] == pytest.approx(sum(score), rel=1e-9)
     fitted = entrants.fit_etas(t[:1], k[:1])
-    law = worlds.Catalogue(drawn.world, 0, t[0], k[0], drawn.factor, drawn.everything, 0.7)
+    law = worlds.Catalogue(drawn.world, 0, t[0], k[0], drawn.factor, drawn.everything, (7, 10))
     best = worlds.etas_jumps(*fitted.values[1:])[k[0]]
     assert worlds.exact_score(fitted.values[0], law, best).sum() == pytest.approx(max(fitted.ends))
 
