@@ -559,6 +559,12 @@ class Bayes:
         """The most probable law given the training events."""
         return law_of(self.found.top)
 
+    @property
+    def middle(self) -> Law:
+        """The law whose numbers are the averages of the posterior's."""
+        weight = np.exp(self.found.log_weight - log_sum(self.found.log_weight))
+        return law_of(weight @ self.found.x)
+
     def rank(self, x: FloatArray) -> FloatArray:
         """The posterior's chance that each number lies below the one given, after training."""
         weight = np.exp(self.found.log_weight - log_sum(self.found.log_weight))
@@ -636,7 +642,10 @@ def credit(background: float, rate: FloatArray, whole: FloatArray, gap: FloatArr
 
 
 class AdaptivePrior(Adaptive):
-    """``adaptive-prior``: C2 on the most probable law of ``form-prior``, its settings with a prior.
+    """``adaptive-prior``: C2 on the average law of ``form-prior``, its settings with a prior.
+
+    The plan said the most probable law. The average scored higher with few events on validation
+    catalogues, and a stronger opponent was wanted; it was changed before the freeze.
 
     The prior of a setting is how often it was the best one on the prior's laws, plus one.
     """
@@ -652,7 +661,7 @@ class AdaptivePrior(Adaptive):
         if not self.given:
             self.form.fit(times, magnitudes)
         self.form.fit_of(times, magnitudes)
-        law = self.form.law
+        law = self.form.middle
         self.base = Etas()
         Decaying.__init__(self.base, law.background, law.jumps())
         self.base.found = EtasFit(

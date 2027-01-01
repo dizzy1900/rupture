@@ -54,8 +54,8 @@ CELLS = SCALES * COLUMNS
 _, _START_BRANCHING, START_ALPHA, _START_DELAY, _START_POWER = ETAS_STARTS[0]
 START = (math.log(0.5), math.log(_START_BRANCHING), START_ALPHA, math.log(_START_DELAY),
          math.log(_START_POWER - 1.0), 0.0)  # fmt: skip
-"""The published start of fitted ETAS: ln background (at one event a day), ln branching, alpha, ln c,
-ln(p - 1), slope."""
+"""The published start of fitted ETAS, at one event a day: ln background, ln branching, alpha,
+ln c, ln(p - 1), slope."""
 LOWEST = (-7.0, -3.0, -1.0, -10.0, -5.0, -3.0)
 HIGHEST = (4.0, 2.0, 4.0, 4.0, 2.5, 3.0)
 LONGEST = math.log(10.0)
@@ -420,8 +420,9 @@ COUNTS = (0, 2, 4, 7, 11, 16, 24)
 PATIENCE = 2
 """Of these numbers, so many without a better score end the search."""
 PIECES = 250
-SINGLE = Settings(1e-3, 0.0)
-PRETRAINED_FIT = Settings(3e-4, 0.0)
+SINGLE = {125: Settings(3e-4, 0.0), 500: Settings(3e-4, 0.0), 2000: Settings(3e-3, 0.0)}
+PRETRAINED_FIT = {500: Settings(3e-4, 0.0)}
+"""By number of training events, the nearest counts (``experiments/_pretrained-network/settings``)."""
 
 
 def _step(net: Net, h: Histories, stops: Sequence[int], by: torch.optim.Optimizer) -> None:
@@ -469,12 +470,14 @@ def fit_weights(
 class Fitted:
     """Entrants (a) and (c): the weights are fitted to the one catalogue, then it reads."""
 
-    def __init__(self, start: Net, settings: Settings) -> None:
+    def __init__(self, start: Net, settings: dict[int, Settings]) -> None:
         self.start, self.settings, self.steps = start, settings, 0
         self._reader: Reader | None = None
 
     def fit(self, times: FloatArray, magnitudes: FloatArray) -> None:
-        net, self.steps = fit_weights(self.start, times, bins_of(magnitudes), self.settings)
+        near = min(self.settings, key=lambda n: abs(math.log(n / times.size)))
+        bins = bins_of(magnitudes)
+        net, self.steps = fit_weights(self.start, times, bins, self.settings[near])
         self._reader = Reader(net)
         self._reader.fit(times, magnitudes)
 
