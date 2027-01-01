@@ -45,4 +45,4 @@ Written after the freeze (`fa00207`) and the rehearsal, **before any judged seed
 | *far* | 0.001 | 0.002 | 0.000 | 0.001 | 0.002 | 0.003 |
 | *blind* | 0.001 | 0.003 | 0.001 | 0.001 | 0.002 | 0.004 |
 
-With half the catalogues, each of these is 1.4 times what the plan had. A gain over `reacting-prior` of the size seen on the training range (0.003 to 0.004) could be missed in most cells. "Not clearly more" is therefore not "no more".
+With half the catalogues, each of these is 1.4 times what the plan had. A gain over `reacting-prior` of the size seen on the training range (0.003 to 0.004) is at the edge of what some cells can show. "Not clearly more" is therefore not "no more".
