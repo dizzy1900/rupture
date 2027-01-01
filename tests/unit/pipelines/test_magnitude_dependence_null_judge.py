@@ -6,6 +6,8 @@ SYNTHETIC only. The end-to-end run draws catalogues from index 900 on. The run o
 
 from __future__ import annotations
 
+import gzip
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -159,11 +161,12 @@ def invented(
     contrast: float = 0.0,
     by_cut: dict[str, float] | None = None,
     left: float = 0.95,
+    capped: tuple[int, int] = (8000, 8500),
     edge: bool = False,
 ) -> dict[str, Any]:
     """A result file's record with made-up numbers; a small wobble keeps every spread positive."""
     wobble = math.sin(1.0 + index)
-    size = {"C0": 9568, "C1": 9421, "C2": round(9568 * left), "C3a": 8000, "C3b": 8500}
+    size = {"C0": 9568, "C1": 9421, "C2": round(9568 * left), "C3a": capped[0], "C3b": capped[1]}
     cuts = {
         c: {
             "free": _stored((by_cut or {}).get(c, gain) + wobble, n, contrast, whole=True),
@@ -210,7 +213,7 @@ def judged_run(folder: Path, recipe: Recipe, n: int = 96) -> dict[str, Any]:
     work.mkdir()
     stamp = null.stamp(settings)
     for world, how in recipe.items():
-        rest = {k: v for k, v in how.items() if k not in ("gain", "high", "cut")}
+        rest = {k: v for k, v in how.items() if k not in ("gain", "high", "cut", "lost")}
         for i in range(n):
             lifted = i < how.get("high", 0)
             base, top = how.get("gain", -5.0), 40.0
@@ -220,6 +223,8 @@ def judged_run(folder: Path, recipe: Recipe, n: int = 96) -> dict[str, Any]:
             else:
                 value = top if lifted else base
             record = {"stamp": stamp, **invented(world, i, value, **rest)}
+            if i >= n - how.get("lost", 0):
+                record["failed"] = "ValueError('invented')"
             (work / null.result_name(i, world)).write_text(json.dumps(record))
     result = judge.judge(work, settings, DEV, K1)
     json.dumps(result, allow_nan=False)
@@ -321,6 +326,74 @@ def test_a_figure_after_a_cut(tmp_path: Path) -> None:
     (tmp_path / "two").mkdir()
     alone = said(judged_run(tmp_path / "two", PLAIN | {"A3": {"high": 15, "cut": "C3a"}}))
     assert alone["outcome"] == "reached in a way the plan has no sentence for"
+    first = alone["sentences"][0]
+    assert (first["rule"], first["headline"]) == ("reached, and the plan has no sentence", False)
+    assert "rate cap 100 a day (7.55 nats) in 15 of 96" in first["text"]
+    assert "rate cap 200 a day: not found in 96 tried" in first["text"]
+
+
+def test_the_forward_figure_alone_is_said_with_its_numbers(tmp_path: Path) -> None:
+    """About 10.3 nats in the forward window, above 8.82; no other figure is reached."""
+    low = dict.fromkeys(("C1", "C2", "C3a", "C3b"), -5.0)
+    words = said(judged_run(tmp_path, PLAIN | {"A3": {"gain": 16.5, "by_cut": low}}))
+    assert [k for k, v in words["reached"].items() if v] == ["forward"]
+    assert words["outcome"] == "reached in a way the plan has no sentence for"
+    assert "figure forward (8.82 nats) in 96 of 96" in words["sentences"][0]["text"]
+
+
+def test_an_idle_cap_is_not_compared(tmp_path: Path) -> None:
+    """A median share removed under 0.5 % (47 of 9,568) gives the capped figure no word."""
+    recipe = PLAIN | {"A3": {"high": 15, "cut": "C3a", "capped": (9521, 9521)},
+                      "A6": {"contrast": 0.05, "capped": (9520, 9530)},
+                      "PA39": {"gain": 20.0, "contrast": 0.39, "capped": (9500, 9568)}}  # fmt: skip
+    result = judged_run(tmp_path, recipe)
+    table = result["failed_and_without_words"]
+    assert table["A3"]["cap idle here"] == ["C3a", "C3b"]
+    assert table["A6"]["cap idle here"] == ["C3b"]
+    assert result["exposure"]["A3"]["C3a"]["cap idle here"]
+    assert result["exposure"]["A3"]["C3a"]["removed"]["p50"] == pytest.approx(47 / 9568)
+    row = result["figures"]["A3"]["C3a"]["total"]["a gain of that size"]
+    assert (row["count"], row["word"]) == (15, "no word: cap idle here")
+    words = said(result)
+    assert words["reached"]["C3a"] == []
+    first = words["sentences"][0]
+    assert words["outcome"] == "no world reached"
+    assert first["numbers"]["pairs looked at"] == 7 * 6 - 3
+    assert first["numbers"]["count"] == 0  # the 15 of the idle cap are not "the most"
+    assert "Cap idle, so not compared: A3 C3a, A3 C3b, A6 C3b." in first["text"]
+    planted = next(s["text"] for s in words["sentences"] if s["rule"] == "planted worlds")
+    assert "rate cap 200 a day has a cap idle here" in planted
+
+
+@pytest.mark.parametrize(("lost", "silent"), [(1, False), (2, True)])
+def test_a_world_that_lost_more_than_two_percent_has_no_words(
+    tmp_path: Path, lost: int, silent: bool
+) -> None:
+    """One of 96 is 1.04 %, two are 2.08 %."""
+    recipe = PLAIN | {"A3": {"gain": 12.0, "high": 40, "lost": lost}}
+    result = judged_run(tmp_path, recipe)
+    table = result["failed_and_without_words"]
+    assert set(table) == set(recipe)
+    assert [table["A3"][k] for k in ("judged", "failed")] == [96, lost]
+    assert table["A1"]["failed"] == 0
+    assert (table["A3"]["no words"] is not None) is silent
+    words = said(result)
+    assert (words["reached"]["C0"] == []) is silent
+    row = result["figures"]["A3"]["C0"]["total"]["a gain of that size"]
+    assert row["count"] == 40
+    if silent:
+        assert row["word"] == judge.NO_WORD_FAILED
+        text = words["sentences"][0]["text"]
+        assert f"A3: {judge.NO_WORD_FAILED}; its most was 94 of 94" in text
+        adds = [s for s in words["sentences"] if s["rule"] == "what a fault adds"]
+        assert [s["text"] for s in adds] == [f"A3: {judge.NO_WORD_FAILED}."]
+
+
+def test_a_world_that_failed_everywhere_is_named(tmp_path: Path) -> None:
+    result = judged_run(tmp_path, PLAIN | {"R2b": {"lost": 96}})
+    assert result["failed_and_without_words"]["R2b"]["failed"] == 96
+    assert "R2b" not in said(result)["not run"]
+    assert f"R2b: {judge.NO_WORD_FAILED}." in said(result)["sentences"][0]["text"]
 
 
 def test_the_check_against_the_authors_nulls_opens_every_headline(tmp_path: Path) -> None:
@@ -398,37 +471,61 @@ def test_a_small_run_of_the_study_end_to_end(tmp_path: Path) -> None:
         judge.judge(work, settings, DEV, K1)  # the settings list catalogues 0 and 1
     result = judge.judge(work, settings, DEV, K1, indices)
     assert result["verdict"]["verdict"] == "no: development catalogues"
-    out = tmp_path / "evidence.json"
-    judge.write(result, out)
-    again = json.loads(out.read_text())
+    out, beside = tmp_path / "evidence.json", tmp_path / "rows.json.gz"
+    judge.write(result, out, beside)
+    again, content = json.loads(out.read_text()), beside.read_bytes()
     assert again["synthetic"] is True
-    # the table alone gives the means back, to its rounding
-    table = again["per_catalogue"]
+    assert again["per_catalogue"]["file"] == beside.name
+    assert again["per_catalogue"]["sha256"] == hashlib.sha256(content).hexdigest()
+    judge.write(result, out, tmp_path / "other.json.gz")  # no time and no name inside
+    assert (tmp_path / "other.json.gz").read_bytes() == content
+    # the second file alone gives the means back, to its rounding
+    table = json.loads(gzip.decompress(content))
+    assert table["synthetic"] is True
     for world in names:
-        at = table["columns"].index("F.C0.free.G_SM")
-        gains = [row[at] for row in table["rows"][world]]
-        assert np.mean(gains) == pytest.approx(
+        columns = table["worlds"][world]
+        assert columns["index"] == [900, 901]
+        assert ("occurrence.K" in columns) is (world == "A1")  # mark K9 alone reads it
+        assert "counts.events" not in columns
+        assert np.mean(columns["F.C0.free.G_SM"]) == pytest.approx(
             again["gains"][world]["C0"]["SM"]["total"]["mean"], abs=2e-6
         )
 
 
-def test_the_command_line_writes_one_small_file(tmp_path: Path) -> None:
-    """All sixteen worlds, 96 invented catalogues each: the table stays under 6 MB."""
-    settings = write_settings(tmp_path / "settings.json", list(worlds.WORLDS), 96)
-    work, stamp = tmp_path / "work", null.stamp(settings)
+def spread_out(value: Any, rng: np.random.Generator) -> Any:
+    """Every number moved by its own random amount, so that none repeats and all have digits."""
+    if isinstance(value, dict):
+        return {k: spread_out(v, rng) for k, v in value.items()}
+    if isinstance(value, list):
+        return [spread_out(v, rng) for v in value]
+    if isinstance(value, bool | str):
+        return value
+    if isinstance(value, int):
+        return max(0, value + int(rng.integers(-150, 150)))
+    return value + float(rng.normal(0.0, 0.1 + 0.2 * min(abs(value), 20.0)))
+
+
+def test_the_command_line_writes_two_small_files(tmp_path: Path) -> None:
+    """All sixteen worlds, 256 invented catalogues each: the second file stays under 4 MB."""
+    settings = write_settings(tmp_path / "settings.json", list(worlds.WORLDS), 256)
+    work, stamp, rng = tmp_path / "work", null.stamp(settings), np.random.default_rng(900)
     work.mkdir()
     for world in worlds.WORLDS:
-        for i in range(96):
-            gain = -3.123456 * math.cos(i * 1.7)
-            record = {"stamp": stamp, **invented(world, i, gain, contrast=0.1234567)}
-            (work / null.result_name(i, world)).write_text(json.dumps(record))
+        for i in range(256):
+            record = invented(world, i, 3.0, contrast=0.1)
+            if world in null.FINE_WORLDS:
+                record["arms"]["F"]["C0"]["fine"] = record["arms"]["T"]["C0"]["free"]
+            record |= {k: spread_out(record[k], rng) for k in ("counts", "occurrence", "arms")}
+            (work / null.result_name(i, world)).write_text(json.dumps({"stamp": stamp, **record}))
     for name, content in (("dev", DEV), ("k1", K1)):
         (tmp_path / name).write_text(json.dumps(content))
     out = tmp_path / "evidence.json"
     arguments = ["--work", work, "--settings", settings, "--dev-marks", tmp_path / "dev",
                  "--k1", tmp_path / "k1", "--out", out]  # fmt: skip
     assert judge.main([str(a) for a in arguments]) == 0
-    assert out.stat().st_size < 6_000_000
     evidence = json.loads(out.read_text())
-    assert len(evidence["per_catalogue"]["rows"]) == 16
+    beside = tmp_path / "evidence_catalogues.json.gz"
+    assert beside.stat().st_size == evidence["per_catalogue"]["bytes"] < 4_000_000
+    assert out.stat().st_size < 4_000_000
+    assert len(json.loads(gzip.decompress(beside.read_bytes()))["worlds"]) == 16
     assert set(evidence["run"]["sha256"]) == {"judge", "dev_marks", "k1"}

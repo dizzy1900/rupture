@@ -1,11 +1,13 @@
 """Judge the catalogues of :mod:`rupture.pipelines.magnitude_dependence_null`. SYNTHETIC only.
 
 The tables, marks, words and sentences are those of ``plan.md`` sections 5, 6, 8 and 9 in
-``experiments/_magnitude-dependence-null/``, written before any code::
+``experiments/_magnitude-dependence-null/``, written before any code, as ``amendment-1.md`` there
+corrects them::
 
     python -m rupture.pipelines.magnitude_dependence_null_judge --work DIR --settings FILE
-        --dev-marks FILE --k1 FILE --out FILE
+        --dev-marks FILE --k1 FILE --out FILE [--catalogues-out FILE]
 
+The numbers of each catalogue go to the second file, a gzip that the first names with its sha256.
 It reads result files and draws nothing. A file made by other code, another plan or other settings
 is refused; only catalogues that are complete for every listed world are judged. It describes what
 the plan asks for and adds no sentence of its own. Nothing here is about a real earthquake.
@@ -14,11 +16,13 @@ the plan asks for and adds no sentence of its own. Nothing here is about a real 
 from __future__ import annotations
 
 import argparse
+import gzip
+import io
 import json
 import math
 import sys
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -69,6 +73,11 @@ SIZE_Z, POWER_Z = 1.645, 0.842  # section 6
 # ------------------------------------------------------------------------- the plan's rules
 ENOUGH, REACHED = 60, 0.05  # K8; section 9
 MOST_ON_EDGE = 0.1  # K6
+MOST_FAILED = 0.02  # amendment 1, section 1
+CAPS, IDLE = ("C3a", "C3b"), 0.005  # amendment 1, section 5
+NO_WORD_FAILED = "no word: more than 2 % of the judged catalogues failed"
+NO_WORD_EDGE = "no word: more than one occurrence fit in ten ended on an edge"
+NO_WORD_IDLE = "no word: cap idle here"
 ERRORS = 3.0  # "by three standard errors"
 NULLS = ("A1", "A2", "A3", "A4", "A6", "A7", "R1", "R2a", "R2b", "R5")
 MATCHED = {"PA39": "A1", "PA74": "A1", "PR39": "R1", "PR39a": "R2a", "PR39b": "R2b",
@@ -225,8 +234,10 @@ class World:
     index: IntArray
     columns: dict[str, FloatArray]
     failed: list[Row]
+    read: set[str] = field(default_factory=set)  # columns some table has used
 
     def __getitem__(self, column: str) -> FloatArray:
+        self.read.add(column)
         return self.columns[column]
 
     @property
@@ -269,8 +280,11 @@ def _variant(stored: Row, start: str, *, whole: bool) -> Row:
         return out
     out[start + "L"], out[start + "n_train"] = stored["L"], stored["n_train"]
     out |= {f"{start}forward.{k}": stored["forward"][k] for k in (*SCORES, "L")}
-    for key in ("N", "G_SM"):
-        out |= {f"{start}quarter{q}.{key}": v for q, v in enumerate(stored["quarters"][key])}
+    quarters = stored["quarters"]
+    out[start + "quarters_positive"] = sum(g > 0.0 for g in quarters["G_SM"])
+    if start == prefix("C0"):
+        for key in ("N", "G_SM"):
+            out |= {f"{start}quarter{q}.{key}": v for q, v in enumerate(quarters[key])}
     for key in ("shift_loss", "shift_loss_forward"):
         if key in stored:
             out |= {f"{start}{key}.{s}": v for s, v in zip(null.SHIFTS, stored[key], strict=True)}
@@ -354,25 +368,25 @@ def load(
 
 
 def table(worlds: Worlds) -> Row:
-    """One row for each world and catalogue, floats to 6 decimals (the small ``c`` and ``d`` 9)."""
-    columns = sorted({k for w in worlds.values() for k in w.columns})
-    digits = [9 if k in ("occurrence.c", "occurrence.d") else 6 for k in columns]
+    """For each world the columns its tables have read, aligned with ``index``.
+
+    Floats to 6 decimals, the small ``c`` and ``d`` to 9.
+    """
 
     def cell(value: float, places: int) -> float | int | None:
         if not math.isfinite(value):
             return None
         return int(value) if value.is_integer() else round(value, places)
 
-    rows = {}
+    out: Row = {}
     for name, w in worlds.items():
-        by_column = [w[k].tolist() for k in columns]
-        rows[name] = [
-            [int(i), *(cell(c[at], d) for c, d in zip(by_column, digits, strict=True))]
-            for at, i in enumerate(w.index)
-        ]
+        out[name] = {"index": w.index.tolist()}
+        for k in sorted(w.read & set(w.columns)):
+            places = 9 if k in ("occurrence.c", "occurrence.d") else 6
+            out[name][k] = [cell(v, places) for v in w.columns[k].tolist()]
     return {
-        "columns": ["index", *columns],
-        "rows": rows,
+        "synthetic": True,
+        "worlds": out,
         "failed": {k: w.failed for k, w in worlds.items() if w.failed},
     }
 
@@ -390,19 +404,56 @@ def gains(w: World, start: str) -> Row:
     return out
 
 
-def _judged_share(hits: BoolArray, speak: bool) -> Row:
+def on_edge(w: World) -> float:
+    return float(w["occurrence.on_edge"].mean()) if w.n else 1.0
+
+
+def removed(w: World, cut: str) -> Row:
+    """Share of the scored targets a cut removes, over catalogues."""
+    return spread(1.0 - w[prefix(cut) + "N"] / w[prefix("C0") + "N"])
+
+
+def cap_idle(w: World, cut: str) -> bool:
+    """A cap whose median share removed is under 0.5 %: the gain after it is the uncut one."""
+    return cut in CAPS and w.n > 0 and removed(w, cut)["p50"] < IDLE
+
+
+def share_failed(w: World) -> float:
+    return len(w.failed) / (w.n + len(w.failed))
+
+
+def mute(w: World) -> str | None:
+    """Why a world has no words at all, or None."""
+    if share_failed(w) > MOST_FAILED:
+        return NO_WORD_FAILED
+    return NO_WORD_EDGE if on_edge(w) > MOST_ON_EDGE else None
+
+
+def who_has_words(worlds: Worlds) -> Row:
+    """Every listed world: how many of its judged catalogues failed, and why it has no words."""
+    return {
+        name: {
+            "judged": w.n + len(w.failed),
+            "failed": len(w.failed),
+            "share failed": share_failed(w),
+            "share of fits on an edge": on_edge(w) if w.n else None,
+            "no words": mute(w),
+            "cap idle here": [c for c in CAPS if cap_idle(w, c)],
+        }
+        for name, w in worlds.items()
+    }
+
+
+def _judged_share(hits: BoolArray, silence: str | None) -> Row:
     out = share(hits)
-    out["word"] = (
-        word(out["count"], out["of"])
-        if speak
-        else "no word: more than one occurrence fit in ten ended on an edge"
-    )
+    out["word"] = word(out["count"], out["of"]) if silence is None else silence
     return out
 
 
-def compare(w: World, figure: Figure, variant: str = "free", *, speak: bool = True) -> Row:
+def compare(w: World, figure: Figure, variant: str = "free") -> Row:
     """A published figure against one world: a gain of that size, and the published result."""
     start = figure_prefix(figure, variant)
+    silence = mute(w) or (NO_WORD_IDLE if cap_idle(w, figure.cut) else None)
     alike = w[prefix(figure.cut, variant) + "delta"] >= figure.contrast
     full = variant == "free"  # the losses of a moved corner are stored for this variant only
     if figure.name == "primary" and full:
@@ -421,26 +472,16 @@ def compare(w: World, figure: Figure, variant: str = "free", *, speak: bool = Tr
         out[kind] = {
             "published": published,
             "deviations above the mean": (published - row["mean"]) / sd if sd else None,
-            "a gain of that size": _judged_share(g >= published, speak),
+            "a gain of that size": _judged_share(g >= published, silence),
             "at most that gain": share(g <= published),
         }
         if full:
-            out[kind]["the published result"] = _judged_share((g >= published) & alike, speak)
+            out[kind]["the published result"] = _judged_share((g >= published) & alike, silence)
     return out
 
 
-def on_edge(w: World) -> float:
-    return float(w["occurrence.on_edge"].mean()) if w.n else 1.0
-
-
 def compare_all(worlds: Worlds) -> Row:
-    return {
-        name: {
-            k: compare(w, f, speak=on_edge(w) <= MOST_ON_EDGE) for k, f in FIGURES.items()
-        }
-        for name, w in worlds.items()
-        if w.n
-    }  # fmt: skip
+    return {name: {k: compare(w, f) for k, f in FIGURES.items()} for name, w in worlds.items()}
 
 
 def authors_nulls(worlds: Worlds) -> Row:
@@ -478,14 +519,16 @@ def authors_nulls(worlds: Worlds) -> Row:
 
 
 def exposure(w: World) -> Row:
-    """Share of scored targets that C1 and C2 remove. The factor-2 rule uses the median."""
-    whole = w[prefix("C0") + "N"]
+    """Share of scored targets that each cut removes. The factor-2 rule uses the median."""
     out: Row = {}
     for cut, published in (("C1", SHARE_C1), ("C2", SHARE_C2)):
-        removed = spread(1.0 - w[prefix(cut) + "N"] / whole)
-        out[cut] = {"removed": removed, "published": published}
+        row = removed(w, cut)
+        out[cut] = {"removed": row, "published": published}
         for key, of in (("within a factor 2", "p50"), ("within a factor 2, by the mean", "mean")):
-            out[cut][key] = bool(published / 2.0 <= removed[of] <= 2.0 * published)
+            out[cut][key] = bool(published / 2.0 <= row[of] <= 2.0 * published)
+    for cut in CAPS:
+        out[cut] = {"removed": removed(w, cut), "published": None}
+        out[cut]["cap idle here"] = cap_idle(w, cut)
     return out
 
 
@@ -509,12 +552,11 @@ def where_it_sits(w: World) -> Row:
 def claims(w: World, cut: str) -> dict[str, BoolArray]:
     """In which catalogues each rule claims a dependence."""
     start = prefix(cut)
-    positive = sum((w[f"{start}quarter{q}.G_SM"] > 0.0).astype(int) for q in range(null.QUARTERS))
     return {
         "above 8.12 nats": w.gain("SM", start) > NULL_DETECTION,
         "normal test, whole span": w[start + "z_SM"] > SIZE_Z,
         "normal test, forward window": w[start + "forward.z_SM"] > SIZE_Z,
-        "sign count": np.asarray(positive >= 12),
+        "sign count": w[start + "quarters_positive"] >= 12.0,
     }
 
 
@@ -606,6 +648,8 @@ def planted(worlds: Worlds) -> Row:
                 "targets": float(w[start + "N"].mean()),
                 "contrast": spread(w[start + "delta"]),
             }
+            if cut in CAPS:
+                cell["cap idle here"] = cap_idle(w, cut)
             if base is not None and base.n:
                 limit = float(np.percentile(base.gain("SM", start), 95.0))
                 found = g > limit
@@ -1010,10 +1054,28 @@ class Speaker:
     gains: Row
     arms: Row
     check: Row
+    mute: dict[str, str | None]  # of every listed world, why it has no words
 
     @property
     def nulls(self) -> list[str]:
         return [w for w in NULLS if w in self.figures]
+
+    def idle(self, world: str, key: str) -> bool:
+        return bool(self.exposures[world].get(key, {}).get("cap idle here", False))
+
+    @property
+    def pairs(self) -> list[tuple[str, str]]:
+        """Null worlds and figures looked at: not those whose cap is idle."""
+        return [(w, k) for w in self.nulls for k in FIGURES if not self.idle(w, k)]
+
+    def silent(self, rule: str, *worlds: str) -> Row | None:
+        """Instead of a sentence, if one of the worlds it rests on has no words."""
+        for w in worlds:
+            why = self.mute.get(w)
+            if why is not None:
+                text = f"{worlds[0]}: {why}" + (f" in {w}." if w != worlds[0] else ".")
+                return self._say(rule, text, {"world": worlds[0], "no words": {w: why}})
+        return None
 
     def size(self, world: str, key: str) -> Row:
         row: Row = self.figures[world][key]["total"]["a gain of that size"]
@@ -1084,8 +1146,11 @@ class Speaker:
 
     # ---- the outcomes, in the plan's order
     def none_reached(self) -> list[Row]:
-        pairs = [(w, k) for w in self.nulls for k in FIGURES]
-        top = max(pairs, key=lambda p: (self.size(*p)["share"], self.size(*p)["high"]))
+        def most(pairs: list[tuple[str, str]]) -> tuple[str, str]:
+            return max(pairs, key=lambda p: (self.size(*p)["share"], self.size(*p)["high"]))
+
+        pairs = self.pairs
+        top = most([p for p in pairs if self.mute.get(p[0]) is None] or pairs)
         row = self.size(*top)
         faults = "; ".join(f"{w}: {NAMES[w]}" for w in self.nulls)
         text = (
@@ -1100,8 +1165,21 @@ class Speaker:
                     f" {NAMES[w]} ({w}) gave the figure {FIGURES[k].name} in {_of(self.size(w, k))}"
                     ", no more often than the authors' own nulls suggest."
                 )
+        for w in NULLS:
+            if self.mute.get(w) is None:
+                continue
+            text += f" {w}: {self.mute[w]}"
+            if w in self.figures:
+                own = most([p for p in pairs if p[0] == w])
+                text += f"; its most was {_of(self.size(*own))} for the figure "
+                text += FIGURES[own[1]].name
+            text += "."
+        idle = [f"{w} {k}" for w in self.nulls for k in CAPS if self.idle(w, k)]
+        if idle:
+            text += f" Cap idle, so not compared: {', '.join(idle)}."
         silent = [f"{w} {k}" for w, k in pairs if not has_word(self.size(w, k)["word"])]
-        numbers = {"world": top[0], "figure": top[1], **row, "pairs without a word": silent}
+        numbers = {"world": top[0], "figure": top[1], **row, "pairs looked at": len(pairs),
+                   "pairs without a word": silent, "cap idle": idle}  # fmt: skip
         return [self._say("no world reached", text + self.caution(), numbers, headline=True)]
 
     def primary_reached(self, where: list[str]) -> list[Row]:
@@ -1119,7 +1197,7 @@ class Speaker:
                 f"{_of(result)} ({_limits(result)})"
             )
             text += f", {OWN_CLAUSE}. {JOINT}" if own else f". {JOINT}"
-            numbers = {"world": w, "size": size, "result": result}
+            numbers = {"world": w, "figure": "C0", "size": size, "result": result}
             out.append(
                 self._say("a null world reaches the primary", text, numbers, headline=not own)
             )
@@ -1133,10 +1211,10 @@ class Speaker:
     def after_a_cut(self) -> list[Row]:
         out: list[Row] = []
         rule = "a figure after a cut is reached"
-        pairs = len(self.nulls) * len(FIGURES)
+        pairs = len(self.pairs)
         for key in ("C1", "C2", "C3a", "C3b"):
             where = self.having(key, "reached")
-            cap = key in ("C3a", "C3b")
+            cap = key in CAPS
             if cap:  # the word is used only where both caps have it
                 where = [w for w in where if w in self.having("C3b", "reached")
                          and w in self.having("C3a", "reached")]  # fmt: skip
@@ -1159,17 +1237,48 @@ class Speaker:
                                 "pairs looked at": pairs}  # fmt: skip
                 if law is None:
                     text += f"; {name}, the world with the law planted, was not run"
+                elif self.mute.get(name) is not None:
+                    text += f"; {name}, the world with the law planted: {self.mute[name]}"
                 else:
                     least = law[key]["total"]["a gain of that size"]
                     most = law[key]["total"]["at most that gain"]
                     text += (
                         f"; a world with the law planted at its published size ({name}) gave at "
                         f"least that figure in {_of(least)} and at most in {_of(most)}"
+                        f"{' (cap idle there)' if self.idle(name, key) else ''}"
                     )
                     numbers["planted"] = {"world": name, "at least": least, "at most": most}
                 text += f", {OWN_CLAUSE}." if own else "."
                 text += f" World-and-figure pairs looked at: {pairs}.{self.caution()} {JOINT}"
                 out.append(self._say(rule, text, numbers, headline=not own))
+        return out
+
+    def no_sentence(self, reached: dict[str, list[str]], outcome: list[Row]) -> list[Row]:
+        """A figure reached that no sentence of the plan covers: that is said, with the numbers."""
+        out, rule = [], "reached, and the plan has no sentence"
+        said = {(s["numbers"]["world"], s["numbers"]["figure"]) for s in outcome}
+        for key, where in reached.items():
+            for w in where:
+                if (w, key) in said:
+                    continue
+                why = self.blocked(w, key)
+                if why is not None:
+                    out.append(self._instead(rule, w, key, why))
+                    continue
+                size, result, figure = self.size(w, key), self.result(w, key), FIGURES[key]
+                text = (
+                    f"{NAMES[w]} ({w}) gave a gain of the published size for the figure "
+                    f"{figure.name} ({figure.total:.2f} nats) in {_of(size)} ({_limits(size)}), "
+                    f"and the published result in {_of(result)} ({_limits(result)})"
+                )
+                numbers = {"world": w, "figure": key, "size": size, "result": result}
+                if key in CAPS:
+                    other = CAPS[1 - CAPS.index(key)]
+                    numbers["the other cap"] = self.size(w, other)
+                    text += f"; for the figure {FIGURES[other].name}: {self.size(w, other)['word']}"
+                text += f", {OWN_CLAUSE}" if self._own(where) else ""
+                out.append(self._say(rule, f"{text}. The plan has no sentence for this. {JOINT}",
+                                     numbers))  # fmt: skip
         return out
 
     def in_between(self) -> list[Row]:
@@ -1198,6 +1307,10 @@ class Speaker:
             row = self.adds[w][cut]["SM"]["per event"]
             if not row["above zero by three errors"]:
                 continue
+            silent = self.silent("what a fault adds", w, FAULTS[w])
+            if silent is not None:
+                out.append(silent)
+                continue
             why = self.blocked(w, cut)
             if why is not None:
                 out.append(self._instead("what a fault adds", w, cut, why))
@@ -1216,12 +1329,16 @@ class Speaker:
 
     def normal_tests(self) -> list[Row]:
         out = []
-        for w in FAULTS:
+        for w, complete in FAULTS.items():
             if w not in self.claimed:
                 continue
             for window, key in (("whole span", "C0"), ("forward window", "forward")):
                 row = self.claimed[w]["C0"][f"normal test, {window}"]
                 if not row.get("more often, beyond both limits"):
+                    continue
+                silent = self.silent("the normal test", w, complete)
+                if silent is not None:
+                    out.append(silent)
                     continue
                 why = self.blocked(w, key)
                 if why is not None:
@@ -1242,6 +1359,10 @@ class Speaker:
         for w in PUBLISHED_SIZE:
             if w not in self.planted or "found" not in self.planted[w]["C0"]:
                 continue
+            silent = self.silent("planted worlds", w, MATCHED[w])
+            if silent is not None:
+                out.append(silent)
+                continue
             row, reached = self.planted[w], self.size(w, "C0")
             mean = self.gains[w]["C0"]["SM"]["total"]["mean"]
             kept = {c: row[c]["of those found under C0, kept"] for c in null.CUTS[1:]}
@@ -1251,7 +1372,11 @@ class Speaker:
                 "Where the law holds at its published size, a study of the published size finds it "
                 f"in {_of(row['C0']['found'])} (above 95 % of matched nulls; {w} against "
                 f"{row['matched null']}), and of those "
-                + ", ".join(f"{FIGURES[c].name} keeps {_of(v)}" for c, v in kept.items())
+                + ", ".join(
+                    f"{FIGURES[c].name} "
+                    + ("has a cap idle here" if self.idle(w, c) else f"keeps {_of(v)}")
+                    for c, v in kept.items()
+                )
                 + f". The published gain is reached there in {_of(reached)}; the realised 24.84 is "
                 f"{said} what that world gives on average."
             )
@@ -1265,6 +1390,9 @@ class Speaker:
         for w in ("PA39", "PA74"):
             row = self.arms.get(w, {})
             if "T less O" not in row:
+                continue
+            if self.mute.get(w) == NO_WORD_FAILED:  # no arm here uses a fitted constant
+                out.append(self._say("arms", f"{w}: {NO_WORD_FAILED}.", {"world": w}))
                 continue
             true, lost = row["T"]["SM"]["total"]["mean"], row["T less O"]
             if not true > 0.0:
@@ -1289,6 +1417,7 @@ class Speaker:
             outcome, name = self.after_a_cut(), "a figure after a cut is reached"
             if not outcome:
                 name = "reached in a way the plan has no sentence for"
+        outcome = [*outcome, *self.no_sentence(reached, outcome)]
         rules = {
             w: {k: self.missing_rule(w, k) for k in FIGURES} for w in MISSING if w in self.figures
         }
@@ -1301,7 +1430,7 @@ class Speaker:
                 *self.planted_worlds(), *self.parents(),
             ],
             "missing aftershocks, the rule": rules,
-            "not run": [w for w in WORLDS if w not in self.gains],
+            "not run": [w for w in WORLDS if w not in self.mute],
         }  # fmt: skip
 
 
@@ -1328,7 +1457,10 @@ DEFINITIONS = {
     "SM, SEP, S0": "two-branch over smooth; two-branch over separate; smooth over separate",
     "a gain of that size": "the gain is at or above the published one",
     "the published result": "and the contrast too, and for the primary both losses too",
-    "per_catalogue": "floats to 6 decimals, c and d to 9; tables were made before rounding",
+    "per_catalogue": "in the second file: the columns the tables of each world read, floats to 6 "
+    "decimals, c and d to 9; tables were made before rounding",
+    "no word": "a world with more than 2 % of its judged catalogues failed, or with more than one "
+    "occurrence fit in ten on an edge; a cap that removes under 0.5 % of targets by the median",
     "missing catalogues": "one that failed in a world is left out of that world alone",
 }
 
@@ -1344,15 +1476,17 @@ def judge(
     exposures = {k: exposure(w) for k, w in worlds.items()}
     check, rules = authors_nulls(worlds), claimed(worlds)
     law, tree = planted(worlds), arms(worlds)
-    found = marks(listed, settings, dev, k1)
+    found, spoken_for = marks(listed, settings, dev, k1), who_has_words(listed)
     answer = verdict(found, development=account["development"])
-    speaker = Speaker(figures, exposures, adds, rules, law, by_cut, tree, check)
+    silence = {k: v["no words"] for k, v in spoken_for.items()}
+    speaker = Speaker(figures, exposures, adds, rules, law, by_cut, tree, check, silence)
     return {
         "synthetic": True,
         "what": "Synthetic catalogues only. No row of a real catalogue was read, fitted or scored.",
         "plan": "experiments/_magnitude-dependence-null/plan.md",
         "definitions": DEFINITIONS,
         "run": account,
+        "failed_and_without_words": spoken_for,
         "published": {
             "source": "Sornette & Petrillo (2026), as plan.md section 2 prints it "
             "[preprint, single-study, contested]",
@@ -1396,31 +1530,47 @@ def judge(
             },
             "printed scatter": printed_scatter(worlds),
         },
-        "per_catalogue": table(listed),
+        "per_catalogue": table(listed),  # last: it holds what the tables above have read
     }
 
 
-def write(result: Row, out: Path) -> None:
-    """Readable tables, and the long per-catalogue table with one row on each line."""
-    rest = {k: v for k, v in result.items() if k != "per_catalogue"}
-    rows = json.dumps(result["per_catalogue"], allow_nan=False, separators=(",", ":"))
-    text = json.dumps(rest, indent=1, allow_nan=False).removesuffix("\n}")
-    rows = rows.replace("],[", "],\n[")
-    partial = out.with_suffix(".part")
-    partial.write_text(f'{text},\n "per_catalogue": {rows}\n}}\n')
-    partial.replace(out)
+def write(result: Row, out: Path, catalogues_out: Path) -> None:
+    """The tables, and beside them one gzip with the numbers of each catalogue.
+
+    The same numbers always give the same bytes: sorted keys, no time and no file name inside.
+    """
+    text = json.dumps(
+        result["per_catalogue"], allow_nan=False, separators=(",", ":"), sort_keys=True
+    )
+    buffer = io.BytesIO()
+    with gzip.GzipFile(filename="", mode="wb", fileobj=buffer, compresslevel=9, mtime=0) as packed:
+        packed.write(text.encode())
+    content = buffer.getvalue()
+    named = {
+        "file": catalogues_out.name, "sha256": sha256_hex(content), "bytes": len(content)
+    }  # fmt: skip
+    tables = json.dumps(result | {"per_catalogue": named}, indent=1, allow_nan=False) + "\n"
+    for path, data in ((catalogues_out, content), (out, tables.encode())):
+        partial = path.with_name(path.name + ".part")
+        partial.write_bytes(data)
+        partial.replace(path)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("--work", "--settings", "--dev-marks", "--k1", "--out"):
         parser.add_argument(name, type=Path, required=True)
+    parser.add_argument(
+        "--catalogues-out", type=Path, help="default: OUT's name_catalogues.json.gz"
+    )
     args = parser.parse_args(argv)
+    beside = args.catalogues_out or args.out.with_name(f"{args.out.stem}_catalogues.json.gz")
     dev, k1 = (json.loads(p.read_text()) for p in (args.dev_marks, args.k1))
     result = judge(args.work, args.settings, dev, k1)
     files = {"judge": Path(__file__), "dev_marks": args.dev_marks, "k1": args.k1}
     result["run"]["sha256"] = {k: sha256_hex(p.read_bytes()) for k, p in files.items()}
-    write(result, args.out)
+    result["run"]["dev marks made with the same stamp"] = dev.get("stamp") == result["run"]["stamp"]
+    write(result, args.out, beside)
     return 0
 
 
