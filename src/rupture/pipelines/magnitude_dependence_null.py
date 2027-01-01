@@ -78,7 +78,7 @@ SHARE_HOUR, PUBLISHED_TARGETS = 0.057, 9568
 CELL_AREA = CELL_X * CELL_Y
 BLOCK_ROWS, BLOCK_FLOATS, KEEP_PAIRS = 400, 2_000_000, 5_000_000
 CONSTANT_BOX = ((0.01, 5.0), (0.0, 3.0), (1e-6, 1.0), (0.5, 1.5), (1e-5, 10.0))  # K alpha c p d
-LEAST_RATE = 1e-9
+LEAST_RATE, MOST_RATE = 1e-9, 1e6  # a cell, events a day; the upper limit only stops overflow
 LOGGED = np.array([True, False, True, False, True])
 
 
@@ -369,7 +369,7 @@ def fit_occurrence(
         (math.log(a), math.log(b)) if log else (a, b)
         for (a, b), log in zip(CONSTANT_BOX, LOGGED, strict=True)
     ]
-    bounds += [(math.log(LEAST_RATE), math.inf)] * CELLS
+    bounds += [(math.log(LEAST_RATE), math.log(MOST_RATE))] * CELLS
     low, high = np.asarray(bounds).T
     scale = 1.0 / np.sqrt(np.maximum(problem._evaluate(origin)[2], 1.0))
 
