@@ -461,6 +461,13 @@ Gutenberg–Richter, unreplicated and contradicted by Stockman (2023) and by Fus
    diagnostic run on every submitted model, and a reported gain expressed as a fraction of the
    estimated remaining budget rather than as a bare likelihood.
 
+> **Added 2026-12-31** ([PREDICTABILITY_BUDGET](PREDICTABILITY_BUDGET.md), ADR-0105, proposed, SYNTHETIC). Deliverable 3 has been tried. The failure criterion below was
+> **not** met in the cases tried: when ETAS is the true law, two of three estimates of its own budget came within 25 % nine times in ten from 300 events (the simplest needs 1,000). But no estimate of what is *left* beyond ETAS was found, and the diagnostic flagged a richer law worth 0.09 nats an event
+> in 1 of 40 catalogues of 1,000 events and 0 of 12 of 3,000. So the last part of the deliverable, gain as a fraction of what remains, is proposed for dropping, and with it success criterion (b).
+> Corrections to the text above, from reading the sources: the preprint sketches a split into time, space and magnitude and gives no formula, and ETAS has no magnitude part when the catalogue is complete; auxiliary data add *conditional* mutual information, from before the event only;
+> scores in bits an event go back to Kagan & Knopoff (1977), whom Kagan (2007) credits, and he gives numbers for California; Helmstetter & Sornette (2003) simulated the alarm skill of ETAS in time only, call it a lower bound on what is achievable with locations, and prove no upper bound.
+> H(Poisson) − H(ETAS) is what ETAS would take if it were true, and not what remains. Türkiye's published fit, with a branching ratio of 1.044, has no long-run budget.
+
 **Success criterion.** Two numbers and one adoption event. (a) The alarm class merged upstream into
 pyCSEP, or — if upstream declines — used by at least one external group in a published paper. (b)
 A reproducible published table of predictability budgets for 5–10 regions with the
@@ -734,6 +741,8 @@ sequences where the off-the-shelf models collapsed.
 >
 > **Added 2026-12-31:** a second design ([FORECASTER_DESIGN_2.md](FORECASTER_DESIGN_2.md), proposed) finds, on SYNTHETIC
 > catalogues, that no rule tried supports "beats" on the sequences this project may use, and proposes that T5 end in a measured gain.
+> **Added 2026-12-31** ([ADR-0103](adr/0103-fitted-etas-i-and-missing-events.md), proposed, SYNTHETIC): fitted ETAS-I beat plain ETAS that ignores missing events by 0.017 and 0.022 nats an event, and lost by 0.005 and 0.010 to plain ETAS whose fit is told the completeness curve.
+> So a gain over ETAS-I alone is not enough: that second plain ETAS has to be beaten too.
 
 **Failure criterion (abandon).** If gains over plain ETAS are **fully absorbed by ETAS-I on every
 dataset**, the small-event machine-learning result is an artefact of baseline choice. Publish that
@@ -1270,6 +1279,9 @@ a fraction of the estimated remaining gap, with the over-performance diagnostic:
 better on real data than on its own synthetics has not reached the ceiling. The framework is
 five weeks old and unreviewed; adopt it, and label its outputs as provisional until it has been
 independently checked.
+
+> **Added 2026-12-31** (ADR-0105, proposed, SYNTHETIC): the owner is asked to drop this layer and to report paired gains alone. No estimate of what remains
+> beyond ETAS was found, and at up to 3,000 events the diagnostic missed a model that was wrong by 0.09 nats an event. See [PREDICTABILITY_BUDGET](PREDICTABILITY_BUDGET.md).
 
 ### 10.2 Nulls carry bounds
 

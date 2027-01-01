@@ -1,12 +1,11 @@
 # Local development only (ADR-0016): rupture, the HTTP service and the OpenQuake engine.
 #   docker compose -f infra/docker/compose.yml build
-#   docker compose -f infra/docker/compose.yml run --rm rupture hazard check
+#   docker compose -f infra/docker/compose.yml run --rm rupture rupture region list
 #   RUPTURE_API_KEYS=dev-key docker compose -f infra/docker/compose.yml up -d api
 #   curl -s localhost:8000/health | python -m json.tool
 #   curl -s -H "X-API-Key: dev-key" localhost:8000/v1/scenarios
 #   docker compose -f infra/docker/compose.yml up -d openquake   # WebUI on http://127.0.0.1:8800
-# Not used by CI (the hazard-integration job calls `docker run` through the adapter), not a
-# deployment target, and NOT YET EXERCISED (no Docker on the development machine).
+# Not a deployment target. .github/workflows/image.yml exercises `rupture` and `api`, not `openquake`.
 
 services:
   rupture:

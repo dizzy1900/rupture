@@ -52,7 +52,7 @@ inside `run-ensemble-protocol.yaml`, which also runs the protocol that scores th
 
 ## Core-hour estimates
 
-Non-negotiable 7 is *ask before paid API calls*. A confirmation needs something concrete to
+CLAUDE.md principle 9 is *ask before paid API calls*. A confirmation needs something concrete to
 confirm, so every manifest states what one run costs and how it knows. Three required fields:
 
 - **`core_hours_estimate`** — expected cost of ONE invocation in CPU-core-hours, defined as
@@ -73,14 +73,13 @@ confirm, so every manifest states what one run costs and how it knows. Three req
 Every figure in this directory traces to one of three sources: the timed schedule runs under
 `reports/protocol/*.log`, the timed anchor fit of the committed NTPP fixture
 (`tests/fixtures/models/ntpp-fit-2019-07-01`, 7.4 CPU-seconds for 214 events over 538 epochs on an
-arm64 laptop), or an argued guess. One is measured; four are extrapolated; three are guesses. All
+arm64 laptop), or an argued guess. One is measured; the table says which. All
 timings come from one arm64 laptop, single-threaded in practice, so they are indicative for a
 Batch queue rather than authoritative on one.
 
-**What would make more of them measured.** Nothing in the tree records how long a run took: the
-ensemble protocol runner logs each fit's duration to stdout and drops it, and the committed
+**What would make more of them measured.** The committed
 schedule reports (`reports/challenger/<r>/schedule-*.json`,
-`reports/protocol/<r>/eval/schedule-*.json`) carry no elapsed time at all. Adding an
+`reports/protocol/<r>/eval/schedule-*.json`) carry no elapsed time. Adding an
 `elapsed_seconds` to those reports, and to the `RunRecord` outputs written through the Tracker
 port (ADR-0023), would turn every `extrapolated` and `guess` here into a `measured` on the next
 run. Those files belong to other slices; see `docs/DEPLOYMENT.md`.

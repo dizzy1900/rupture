@@ -1,0 +1,115 @@
+name: image
+
+# Builds and runs the deployment image (infra/docker/Dockerfile, ADR-0016). It pushes nothing and
+# uses no secret. It is slow, so a pull request runs it only when it touches the paths
+# below; every push to `main` runs it, which is where a change to `src/`, to a fixture the image
+# copies, or to a floating base tag is caught.
+on:
+  pull_request:
+    paths:
+      - "infra/docker/**"
+      - ".github/workflows/image.yml"
+      - "pyproject.toml"
+      - "uv.lock"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image:
+    name: build the image, run it, ask the API for /health
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # On a pull request github.sha is a merge commit nobody can look up later.
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      OFFLINE: docker run --rm --network none
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Free space before
+        run: df -h /
+      - name: Build both targets
+        run: |
+          start=$SECONDS
+          docker build -f infra/docker/Dockerfile --build-arg GIT_SHA="$SHA" -t rupture:dev .
+          echo "BUILD_SECONDS=$((SECONDS - start))" >> "$GITHUB_ENV"
+          docker build -f infra/docker/Dockerfile --target api --build-arg GIT_SHA="$SHA" \
+            -t rupture-api:dev .
+      - name: What was built
+        if: always()
+        run: |
+          docker history rupture:dev
+          df -h /
+          {
+            echo "commit: $SHA"
+            echo "platform: $(docker image inspect rupture:dev --format '{{.Os}}/{{.Architecture}}')"
+            echo "compressed bytes: $(docker image inspect rupture:dev --format '{{.Size}}')"
+            echo "unpacked megabytes: $($OFFLINE -u 0 rupture:dev du -xsm / | cut -f1)"
+            echo "of which torch and its CUDA libraries: $($OFFLINE rupture:dev sh -c \
+              'cd .venv/lib/python3.12/site-packages && du -csm torch nvidia* cuda* | tail -1' | cut -f1)"
+            echo "build seconds (default target): $BUILD_SECONDS"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: rupture --help
+        timeout-minutes: 3
+        run: $OFFLINE rupture:dev | grep -A3 Usage
+      - name: rupture region list
+        run: $OFFLINE rupture:dev rupture region list
+      - name: Contract gate, no network
+        run: $OFFLINE rupture:dev rupture validate schema
+      - name: Risk gate, no network
+        if: always()
+        run: $OFFLINE rupture:dev rupture validate risk
+      # Jobs write here. A named volume takes its owner from the image.
+      - name: The image's user can write to the three volumes
+        if: always()
+        run: |
+          $OFFLINE -v outputs:/app/reports rupture:dev \
+            sh -c 'id && touch /app/data/x /app/baselines/x /app/reports/x'
+      - name: The API answers /health, refuses without a key, and serves with one
+        if: always()
+        run: |
+          docker run -d --name api -p 127.0.0.1:8000:8000 -e RUPTURE_API_KEYS=throwaway rupture-api:dev
+          curl --silent --show-error --fail --retry 30 --retry-delay 2 --retry-all-errors \
+            localhost:8000/health | tee health.json
+          python3 - <<'PY'
+          import json
+
+          health = json.load(open("health.json"))
+          assert health["status"] == "ok", health
+          for name in ("risk", "aftershock"):
+              assert health["surfaces"][name]["status"] == "ok", (name, health["surfaces"][name])
+          PY
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/v1/scenarios)" = 401
+          curl --silent --show-error --fail -H "X-API-Key: throwaway" localhost:8000/v1/scenarios
+      - name: The image's own HEALTHCHECK turns healthy
+        if: always()
+        run: |
+          for _ in $(seq 30); do
+            state=$(docker inspect api --format '{{.State.Health.Status}}')
+            [ "$state" = healthy ] && exit 0
+            sleep 3
+          done
+          echo "HEALTHCHECK: $state"; exit 1
+      - name: Service log
+        if: always()
+        run: docker logs api
+      # The compose file tags its images as above, so this starts them without a second build.
+      - name: The compose file starts both services
+        env:
+          COMPOSE_FILE: infra/docker/compose.yml
+          RUPTURE_API_KEYS: throwaway
+        run: |
+          docker rm -f api
+          docker compose run --rm rupture rupture --version
+          docker compose up -d --no-build --wait api
+          curl --silent --show-error --fail localhost:8000/health
+          docker compose exec -T api touch /app/reports/grids/x
