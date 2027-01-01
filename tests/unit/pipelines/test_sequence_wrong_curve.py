@@ -3,8 +3,15 @@ numbers, words and runner. Small SYNTHETIC catalogues and numbers made up here."
 
 from __future__ import annotations
 
+import functools
+import inspect
 import json
 import math
+import os
+import signal
+import subprocess
+import sys
+import time
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
@@ -17,8 +24,18 @@ from rupture.pipelines import sequence_check as check
 from rupture.pipelines import sequence_wrong_curve as wc
 from rupture.pipelines import sequence_wrong_curve_judge as judge
 from rupture.pipelines import sequence_wrong_curve_marks as marks
+from rupture.pipelines.sequence_marks import changed
 from rupture.pipelines.sequence_run import over_e0
-from rupture.pipelines.sequence_worlds import _curve, recorded
+from rupture.pipelines.sequence_worlds import (
+    NEVER,
+    Drawn,
+    Planted,
+    World,
+    _curve,
+    box,
+    draw,
+    recorded,
+)
 from rupture.scoring.recorded_event.gradient import ALPHA
 from rupture.scoring.recorded_event.sequences import (
     PSIS,
@@ -231,6 +248,118 @@ def test_the_small_catalogues_have_what_the_slow_score_needs() -> None:
     assert min(raised, under, borders) > 0
 
 
+# ------------------------------------------------------------------- a wrong version is caught
+def load_wrong(monkeypatch: pytest.MonkeyPatch, name: str, right: str, wrong: str) -> None:
+    """Put a function with one piece of its text changed in the place of the right one, in memory.
+    It fails if the piece is no longer there, so that a fault stays a fault of the real code."""
+    text = inspect.getsource(getattr(wc, name))
+    assert text.count(right) == 1, (name, right)
+    made: dict[str, Any] = {}
+    text = "from __future__ import annotations\n" + text.replace(right, wrong)
+    exec(compile(text, str(wc.FILE), "exec"), wc.__dict__, made)
+    for module in (wc, marks):
+        if hasattr(module, name):
+            monkeypatch.setattr(module, name, made[name])
+
+
+NOT_CUT = (
+    "own_rows_fit",
+    "fitted_on(drawn.before(spans.split), model, (spans.start, spans.split))",
+    "fitted_on(drawn, model, (spans.start, spans.end))",
+)
+WRONG_DAYS = ("days_fitted_on", 'spans.split if cell == "S" else BASE_END', "BASE_END")
+
+
+def test_rows_from_the_split_on_reach_nothing_and_a_fit_that_is_not_cut_is_caught(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mark N4, on the function that fits S's counted bases."""
+    made = marks.split_is_closed(1)
+    assert made["passed"], made
+    load_wrong(monkeypatch, *NOT_CUT)
+    made = marks.split_is_closed(1)
+    assert not made["passed"]
+    assert made["changed"] == made["compared"] > 0
+
+
+@functools.cache
+def _sparse(end: float) -> Drawn:
+    """A box with few events over as many days as a counted catalogue has."""
+    planted = tuple(Planted(5.9, a, b) for a, b in ((1100.0, 2400.0), (4400.0, 7000.0)) if b < end)
+    return draw(
+        np.random.default_rng([*marks.SEED, 8000]), "R44", World("M", true_curve=NEVER),
+        geometry=box(3.0), background_a_day=0.02, end=end, planted=planted,
+    )  # fmt: skip
+
+
+def _sparse_catalogue(cell: str, purpose: int, index: int) -> tuple[Drawn, int]:
+    assert index >= check.DEBUG
+    whole = _sparse(check.END if purpose == check.CATALOGUE else check.BASE_END)
+    uniform = marks.uniform_for(8000, whole.days.size)
+    return wc.thinned(whole, wc.flags(whole, wc.CELLS[cell].truth, uniform)), 0
+
+
+def test_the_base_unit_of_s_is_cut_at_the_split(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The unit itself, not the function alone: what comes after the split changes no bit of it."""
+    drawn, _ = _sparse_catalogue("S", check.CATALOGUE, 900)
+    other = changed(drawn, check.SPLIT, np.random.default_rng(1))
+
+    def unit(rows: Drawn) -> Any:
+        monkeypatch.setattr(wc, "make_catalogue", lambda *_: (rows, 0))
+        made = wc.make_base("S", 900)
+        assert not made["empty"], made
+        return {k: v for k, v in made["fits"]["E1"].items() if k != "seconds"}
+
+    first = unit(drawn)
+    assert unit(other) == first
+    load_wrong(monkeypatch, *NOT_CUT)
+    assert unit(drawn) != first
+
+
+def _days_of_the_limit(cell: str, work: Path, monkeypatch: pytest.MonkeyPatch) -> set[float]:
+    """Make a whole unit of a cell in the box, and see how many days its limit is told."""
+    days: list[float] = []
+    highest = wc.highest_multiplier
+
+    def told(base: Any, law: Any, limit: float, fitted_days: float) -> float:
+        days.append(fitted_days)
+        return highest(base, law, limit, fitted_days)
+
+    x = wc.to_unconstrained(check.true_base("R44").parameters).tolist()
+    waits = wc.base_unit(cell, 900)
+    if waits is not None:
+        fits = {"E0": {"x": x}, "E1": {"x": x}}
+        _put(work, waits, {"empty": False, "replaced": [], "fits": fits})
+    with monkeypatch.context() as patch:
+        patch.setattr(wc, "make_catalogue", _sparse_catalogue)
+        patch.setattr(wc, "highest_multiplier", told)
+        made = wc.make(f"cat-{cell}-900", work)
+    assert made["targets"]
+    assert len(days) == len(made["arms"]) + ("plain" in made)
+    return set(days)
+
+
+def test_the_limit_knows_how_long_each_base_was_fitted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for cell in wc.CELLS:
+        expected = 4287.0 if cell == "S" else 2600.0
+        assert _days_of_the_limit(cell, tmp_path, monkeypatch) == {expected}, cell
+    load_wrong(monkeypatch, *WRONG_DAYS)
+    assert _days_of_the_limit("S", tmp_path, monkeypatch) != {4287.0}
+
+
+def test_an_empty_slot_has_no_silent_replacement(tmp_path: Path) -> None:
+    empty = {"empty": True, "replaced": [], "fits": {}}
+    for cell in ("F", "H", "S"):
+        _put(tmp_path, f"base-{cell}-00", empty)
+        with pytest.raises(RuntimeError, match="empty slot"):
+            wc.make(f"cat-{cell}-00", tmp_path)
+    _put(tmp_path, "base-H-01", {**empty, "empty": False})
+    with pytest.raises(KeyError, match="E1"):
+        wc.make("cat-H-01", tmp_path)
+
+
 # --------------------------------------------------------------------------- the rules
 @pytest.mark.parametrize(
     ("value", "low", "high", "said"),
@@ -399,14 +528,15 @@ def _base(models: tuple[str, ...]) -> dict[str, Any]:
     }  # fmt: skip
 
 
-GAINS = {"F": 0.0, "H": 0.0, "A": 0.0, "M": 0.0, "FP": 0.014, "P": 0.014, "S": 0.0}
+GAINS = {"F": 0.0, "H": 0.0, "A": 0.0, "M": 0.0, "FP": 0.014, "P": 0.014, "S": 0.0,
+         "P0": 0.014, "M0": 0.0}  # fmt: skip
 
 
 def _units(
     gains: dict[str, list[float]] | None = None, fixed: dict[str, list[float]] | None = None
 ) -> dict[str, dict[str, Any]]:
     units = {}
-    for name in (n for rank in (1, 2, 3, 4) for n in wc.names_of(rank)):
+    for name in (n for rank in wc.RANKS_RUN for n in wc.names_of(rank)):
         kind, cell, number = name.split("-")
         if kind == "base":
             units[name] = _base(wc.CELLS[cell].fitted)
@@ -432,7 +562,7 @@ def _units(
     return units
 
 
-def _judged(units: dict[str, dict[str, Any]], ranks: tuple[int, ...] = (1, 2, 3, 4)) -> Any:
+def _judged(units: dict[str, dict[str, Any]], ranks: tuple[int, ...] = wc.RANKS_RUN) -> Any:
     return judge.judge(units, ranks)
 
 
@@ -483,7 +613,11 @@ def test_limits_that_disagree_are_said() -> None:
         unit["arms"] = {"E1": {**unit["arms"]["E1"], "0.98": _arm(0.006, 0.0, 0.1)["0.98"]}}
     made = _judged(units)
     assert made["limits"]["none"]["outcome"]["row"] == 3
-    assert made["headline"] == {"row": 1, "hangs_on_the_limit": True, "text": judge.ROWS[1]}
+    said = made["headline"]
+    assert (said["row"], said["hangs_on_the_limit"]) == (1, True)
+    assert said["text"] == judge.ROWS[1]
+    assert said["row_by_limit"] == {"none": 3, "0.98": 1}
+    assert said["the_limits_differ_in"] == ["row"]
 
 
 def test_the_worse_base_is_the_verdict_on_alpha() -> None:
@@ -496,6 +630,92 @@ def test_the_worse_base_is_the_verdict_on_alpha() -> None:
     assert made["alpha_too_high"]["verdict"] == judge.COMPARABLE
     assert made["outcome"]["a_real_run_has_to_show_its_alpha_is_not_too_high"]
     assert made["outcome"]["row"] == 3
+
+
+def test_the_headline_carries_the_riders_and_what_is_said_of_alpha() -> None:
+    units = _units({"FP": _around(0.010)})
+    for i in range(21):
+        arms = {"shifted": _arm(0.006, -0.009, 0.1), "refitted": _arm(0.0, -0.009, 0.0)}
+        arms["shifted"]["none"] = _arm(0.0, -0.009, 0.0)["none"]
+        units[f"cat-A-{i:02d}"]["arms"] = arms
+        one = units[f"cat-FP-{i:02d}"]["arms"]["E1"]
+        units[f"cat-FP-{i:02d}"]["arms"] = {"E1": {**one, "0.98": _arm(0.014, 0.005, 0.1)["0.98"]}}
+    said = _judged(units)["headline"]
+    assert said["row"] == 3
+    assert not said["hangs_on_the_limit"]
+    assert said["riders_by_limit"] == {"none": [judge.SHRUNK], "0.98": []}
+    assert said["the_limits_differ_in"] == ["riders", "alpha_too_high"]
+    alpha = said["alpha_too_high"]
+    assert alpha["verdict"] == judge.COMPARABLE
+    assert [alpha["by_limit"][n]["verdict"] for n in check.LIMITS] == [
+        judge.SMALLER, judge.COMPARABLE,
+    ]  # fmt: skip
+    size = alpha["by_limit"]["0.98"]["shifted_less_M"]
+    assert size["gain"] == pytest.approx(0.006, abs=1e-4)
+    assert len(size["interval_95"]) == 2
+    assert set(alpha["by_limit"]["none"]) == {"verdict", "shifted_less_M", "refitted_less_M"}
+
+
+def test_a_gain_of_rounding_alone_counts_as_nothing() -> None:
+    nats = np.zeros(21)
+    nats[:4] = [1e-15, -1e-15, 1.0, -1.0]
+    made = judge.judged(_column(nats))
+    assert (made["exactly_0"], made["above_0"], made["under_0"]) == (19, 1, 1)
+    assert made["by_catalogue"][0] == 1e-18
+
+
+def test_plain_etas_on_the_twins_is_described_and_changes_no_headline() -> None:
+    units = _units()
+    for i in range(21):
+        plain = units[f"cat-FP-{i:02d}"]["plain"]
+        units[f"cat-FP-{i:02d}"]["plain"] = {**plain, "e_f": [8.0]}
+    made = _judged(units)
+    one = made["limits"]["none"]
+    for cell in ("P0", "M0"):
+        for what in ("e_f", "a_less_e0f", "b_less_e0", "adapting_plain_etas"):
+            assert len(one["plain_etas"][cell][what]["interval_95"]) == 2
+    pairs = one["plain_etas_against_right_curve"]
+    assert set(pairs) == {"FP_less_P0", "F_less_M0"}
+    assert pairs["FP_less_P0"]["e_f"]["gain"] == pytest.approx(0.006)
+    assert pairs["FP_less_P0"]["e_f"]["word"] == judge.ABOVE_BAR
+    assert pairs["FP_less_P0"]["a_less_e0f"]["gain"] == pytest.approx(-0.006)
+    assert pairs["FP_less_P0"]["a_less_e0f"]["word"] == judge.BELOW
+    assert pairs["F_less_M0"]["e_f"]["word"] == judge.NONE_SHOWN
+    del units["cat-M0-20"]
+    less = _judged(units)
+    assert less["headline"] == made["headline"]
+    absent = less["limits"]["none"]["plain_etas_against_right_curve"]
+    assert absent == {
+        "absent": dict.fromkeys(("P0", "M0"), "rank 5 is unfinished and judges nothing")
+    }
+    assert set(less["limits"]["none"]["plain_etas"]) == {"F", "FP"}
+
+
+def test_every_base_and_its_factors_are_told() -> None:
+    units = _units()
+    for i in range(21):
+        arms = {"E1": {n: {**a, "factors": [1.0 + i, 1.0, 2.0]} for n, a in
+                       units[f"cat-F-{i:02d}"]["arms"]["E1"].items()}}  # fmt: skip
+        units[f"cat-F-{i:02d}"]["arms"] = arms
+    bases = judge.bases_told(units)
+    for cell in ("F", "FP", "H", "A", "S", "P0", "M0"):
+        assert f"base-{cell}-06" in bases
+    for kind in ("committed-M", "committed-P", "shifted-M"):
+        for slot in range(7):
+            one = bases[f"{kind}-{slot:02d}"]
+            assert one["replaced"] == []
+            assert set(one["E1"]) == {
+                "alpha", "alpha_true", "tau_days", "branching", "on_the_box",
+            }  # fmt: skip
+    was, now = bases["committed-M-01"]["E1"], bases["shifted-M-01"]["E1"]
+    assert now["alpha"] == pytest.approx(was["alpha"] + 0.3)
+    assert now["branching"] == pytest.approx(was["branching"])
+    assert was["on_the_box"] == ["ln_tau"]
+    told = judge.factors_told(units)
+    assert told["F"]["B_E1"][0] == {"median": 11.0, "range": [1.0, 21.0]}
+    assert len(told["F"]["E0_own"]) == 3
+    assert set(told["A"]) == {"B_shifted", "B_refitted"}
+    assert set(told["H"]) == {"B_E1"}
 
 
 def test_a_missing_or_short_cell_is_said_and_not_judged() -> None:
@@ -525,6 +745,9 @@ def test_a_replaced_slot_is_named_and_left_out_beside() -> None:
     assert made["without_replaced_slots"]["slots"] == [3]
     assert made["without_replaced_slots"]["catalogues"] == 18
     assert made["catalogues"] == 21
+    own = _judged(units)["limits"]["none"]["own_rows"]
+    assert (own["pairs"], own["without_replaced_slots"]["pairs"]) == (7, 6)
+    assert own["without_replaced_slots"]["slots"] == [3]
 
 
 def test_a_twin_has_to_be_as_committed() -> None:
@@ -549,22 +772,55 @@ def test_every_judged_number_can_be_worked_out_from_the_file(
     for name, unit in _units().items():
         _put(tmp_path, name, unit)
     good = {m: {"passed": True} for m in ("N1", "N4", "N6")}
-    check.write(tmp_path / "marks.json", good | {"code": wc.code()})
+    code = {"code": wc.code(), "marks_sha256": judge.marks_digest()}
     monkeypatch.setattr(judge, "twins_come_back", lambda _: {"passed": True})
     out = tmp_path / "out.json"
-    given = ["combine", "--work", str(tmp_path), "--ranks", "1", "2", "3", "4", "--out", str(out)]
+    given = ["combine", "--work", str(tmp_path), "--out", str(out)]
+    for other in ({}, {**code, "code": "0"}, {**code, "marks_sha256": "0"}):
+        check.write(tmp_path / "marks.json", good | other)
+        assert judge.main(given) == 3
+        assert not out.exists()
+    check.write(tmp_path / "marks.json", good | code)
     assert judge.main(given) == 0
     assert "N2" in json.loads(out.read_text())["headline"]["text"]
     assert judge.main([*given, "--n2", "passed", "--n3", "passed"]) == 0
     made = json.loads(out.read_text())
     assert made["label"].startswith("SYNTHETIC")
-    assert made["ranks_left_out"] == [5, 6, 7, 8]
-    again = check.rounded(judge.judge(made["units"], [1, 2, 3, 4]))
+    assert list(made["ranks_run"]) == ["1", "2", "3", "4", "5"]
+    assert list(made["ranks_left_out"]) == ["6", "7", "8"]
+    assert set(made["marks"]["N3"]["sha256"]) == set(judge.SLOW_FILES)
+    assert made["factors"]["F"]
+    assert made["bases"]["shifted-M-00"]
+    again = check.rounded(judge.judge(made["units"]))
     assert again["limits"] == made["limits"]
+    assert again["headline"] == made["headline"]
     (tmp_path / "cat-F-07.json").unlink()
+    out.unlink()
     assert judge.main(given) == 3
+    assert judge.main([*given, "--stopped"]) == 3
+    assert not out.exists()
+    check.write(tmp_path / "lost-cat-F-07-0.json", {"processor_seconds": 4.0 * 3600.0})
+    assert judge.main(given) == 3
+    (tmp_path / "cat-F-07.claim").write_text(str(os.getpid()))
+    assert judge.main([*given, "--stopped"]) == 3
+    (tmp_path / "cat-F-07.claim").unlink()
     assert judge.main([*given, "--stopped"]) == 0
     assert json.loads(out.read_text())["ranks_run"]["1"] == "unfinished"
+
+
+def test_no_rank_can_be_shown_alone_or_added(tmp_path: Path) -> None:
+    """Nothing is shown of rank 1 while rank 2 is not there, and no option asks for it."""
+    for name in wc.names_of(1):
+        _put(tmp_path, name, {"processor_seconds": 1.0, "empty": False})
+    given = ["combine", "--work", str(tmp_path), "--out", str(tmp_path / "out.json")]
+    assert judge.main(given) == 3
+    with pytest.raises(SystemExit):
+        judge.main([*given, "--ranks", "1"])
+    with pytest.raises(SystemExit):
+        wc.main(["run", "--work", str(tmp_path), "--ranks", "6"])
+    with pytest.raises(ValueError, match="left out"):
+        wc.run(tmp_path, 60.0, [1, 6])
+    assert wc.RANKS_RUN == (1, 2, 3, 4, 5)
 
 
 def test_the_ranks_are_the_plans() -> None:
@@ -607,15 +863,99 @@ def test_the_runner_waits_skips_resumes_and_stops(
     assert wc.run(tmp_path, 60.0, [1]) == 4
 
 
-def test_what_breaks_off_still_counts(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def make(name: str, work: Path) -> dict[str, Any]:
-        raise RuntimeError(name)
+def _names(work: Path) -> set[str]:
+    return {p.name for p in work.iterdir()} - {"claims.lock"}
+
+
+@pytest.mark.parametrize("broke", [RuntimeError, KeyboardInterrupt, SystemExit])
+def test_what_breaks_off_still_counts(
+    broke: type[BaseException], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def make(name: str, _: Path) -> dict[str, Any]:
+        assert {f"begun-{name}.json", f"{name}.claim"} <= _names(tmp_path)
+        raise broke(name)
 
     monkeypatch.setattr(wc, "make", make)
-    with pytest.raises(RuntimeError, match="base-F-00"):
-        wc.run(tmp_path, 60.0, [1])
-    assert not (tmp_path / "base-F-00.json").exists()
-    assert (tmp_path / "lost-base-F-00-0.json").exists()
+    for _ in range(2):
+        with pytest.raises(broke, match="base-F-00"):
+            wc.run(tmp_path, 60.0, [1])
+    assert _names(tmp_path) == {"lost-base-F-00-0.json", "lost-base-F-00-1.json"}
+
+
+def test_sigterm_ends_a_unit_as_an_error_does(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def make(name: str, _: Path) -> dict[str, Any]:
+        os.kill(os.getpid(), signal.SIGTERM)
+        return {"empty": False, "name": name}
+
+    before = signal.getsignal(signal.SIGTERM)
+    monkeypatch.setattr(wc, "make", make)
+    with pytest.raises(SystemExit) as ended:
+        wc.main(["run", "--work", str(tmp_path)])
+    assert ended.value.code == 128 + signal.SIGTERM
+    assert _names(tmp_path) == {"lost-base-F-00-0.json"}
+    assert signal.getsignal(signal.SIGTERM) == before
+
+
+def _dead_pid() -> int:
+    made = subprocess.Popen([sys.executable, "-c", ""])
+    made.wait()
+    return made.pid
+
+
+def test_a_killed_unit_is_charged_and_made_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Killed outright: no handler runs, and only what it had begun is left."""
+    monkeypatch.setattr(wc, "make", lambda name, _: {"empty": False, "name": name})
+    begun = tmp_path / "begun-base-H-00.json"
+    wc.write(begun, {"started": 1_000_000.0})
+    os.utime(begun, (1_000_250.0, 1_000_250.0))
+    (tmp_path / "base-H-00.claim").write_text(str(_dead_pid()))
+    assert wc.run(tmp_path, 60.0, [2], ["base-H-00"]) == 0
+    assert _names(tmp_path) == {"lost-base-H-00-0.json", "base-H-00.json"}
+    lost = json.loads((tmp_path / "lost-base-H-00-0.json").read_text())
+    assert lost["processor_seconds"] == 250.0 + wc.HEARTBEAT
+    assert wc.spent_hours(tmp_path) * 3600.0 >= 280.0
+
+
+def test_a_unit_shows_signs_of_life(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(wc, "HEARTBEAT", 0.01)
+    path = tmp_path / "begun"
+    path.touch()
+    os.utime(path, (1.0, 1.0))
+    with wc.signs_of_life(path):
+        for _ in range(500):
+            if path.stat().st_mtime > 1.0:
+                break
+            time.sleep(0.01)
+    assert path.stat().st_mtime > 1.0
+
+
+def test_a_unit_in_other_hands_is_passed_over(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made: list[str] = []
+
+    def make(name: str, _: Path) -> dict[str, Any]:
+        made.append(name)
+        assert not wc.claim(name, tmp_path)
+        return {"empty": False}
+
+    monkeypatch.setattr(wc, "make", make)
+    (tmp_path / "base-H-02.claim").write_text(str(os.getppid()))
+    wc.write(tmp_path / "begun-base-H-02.json", {"started": time.time()})
+    assert wc.run(tmp_path, 60.0, [2]) == 3
+    assert len(made) == 28 - 1 - 3
+    assert not any(name.endswith(("-02", "-09", "-16")) for name in made)
+    assert (tmp_path / "begun-base-H-02.json").exists()
+    assert not list(tmp_path.glob("lost-*"))
+    (tmp_path / "base-H-02.claim").write_text(str(_dead_pid()))
+    assert wc.run(tmp_path, 60.0, [2]) == 0
+    assert len(made) == 28
+    assert not list(tmp_path.glob("*.claim"))
+    assert not wc.claim("base-H-02", tmp_path)
 
 
 def test_a_unit_of_other_code_is_refused(tmp_path: Path) -> None:
@@ -625,7 +965,7 @@ def test_a_unit_of_other_code_is_refused(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError, match="other code"):
         wc.make("cat-H-00", tmp_path)
     with pytest.raises(RuntimeError, match="other code"):
-        judge.gather(tmp_path, [2], stopped=True)
+        judge.gather(tmp_path, stopped=False)
 
 
 def test_timing_shows_seconds_and_counts_alone(

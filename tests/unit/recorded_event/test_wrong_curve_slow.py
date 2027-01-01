@@ -19,6 +19,7 @@ from rupture.pipelines.sequence_worlds import Drawn
 from rupture.scoring.recorded_event.gradient import KAPPA0, MU, model_at, to_unconstrained
 from rupture.scoring.recorded_event.model import IntensityModel
 from rupture.scoring.recorded_event.sequences import PSIS, follow
+from tests.unit.pipelines.test_sequence_wrong_curve import load_wrong
 from tests.unit.recorded_event import slow_wrong_curve as slow
 
 LIMITS = (None, 0.45, 0.65)
@@ -77,6 +78,7 @@ def _package(base: IntensityModel) -> dict[str, float]:
     return {k: v for k, v in base.parameters.as_package().items() if v is not None}
 
 
+@functools.cache
 def _slow_score(index: int, limit: float | None) -> dict[str, Any]:
     drawn, e1, e0 = _case(index)
     rows, steps = drawn.seen()
@@ -102,6 +104,7 @@ def test_the_slow_score_agrees(index: int, monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def _compare(index: int, limit: float | None) -> None:
+    """The slow program against numbers out of a unit as the counted ones are made."""
     drawn, e1, e0 = _case(index)
     quick, by_hand = marks.n3_numbers(drawn, e1, e0, limit), _slow_score(index, limit)
     one, _ = wc.followed(drawn, (e1, e0), marks.SMALL)
@@ -113,6 +116,7 @@ def _compare(index: int, limit: float | None) -> None:
     np.testing.assert_allclose(quick["e_f"], by_hand["e_f"], rtol=0, atol=1e-5)
     highest = wc.highest_for(e1, drawn, limit, marks.SMALL.split)
     assert highest == (None if limit is None else pytest.approx(by_hand["highest_multiplier"]))
+    assert quick["E1"]["highest"] == highest
     for k, psi in enumerate(PSIS):
         theirs, c = by_hand["fixed_psi"][psi], quick["E1"]["c"][k]
         assert c == theirs["c"], psi
@@ -120,6 +124,30 @@ def _compare(index: int, limit: float | None) -> None:
         gains = [float(wc.apply(t, chosen).gain[0]) for t in one.scored]
         np.testing.assert_allclose(gains, theirs["gains"], rtol=0, atol=1e-5)
         assert quick["E1"]["gain"][k] == pytest.approx(sum(gains), abs=1e-9)
+        assert quick["E1"]["gain"][k] == pytest.approx(sum(theirs["gains"]), abs=1e-5)
+
+
+# ------------------------------------------------------------------- a wrong version is caught
+WRONG = {
+    "plain ETAS has the factors of B": (
+        "plain_beside", "fit_factors(e0.fitted)", "fit_factors(e1.fitted)"
+    ),
+    "c at each fixed psi is the chosen c": (
+        "device", "best_at(on_fitted, psi)",
+        "int(np.flatnonzero((combos == (a.scale, psi)).all(axis=1))[0])",
+    ),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("fault", WRONG)
+def test_the_slow_score_catches_a_wrong_version(
+    fault: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The counted path with one line of it wrong, in memory. N3 has to fail."""
+    _compare(0, None)
+    load_wrong(monkeypatch, *WRONG[fault])
+    with pytest.raises(AssertionError):
+        _compare(0, None)
 
 
 def test_the_catalogues_have_what_n3_asks_for() -> None:

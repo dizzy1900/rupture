@@ -4,6 +4,10 @@ N1, N4 and N6 of ``experiments/_sequence-wrong-curve/plan.md`` section 6. SYNTHE
 
     python -m rupture.pipelines.sequence_wrong_curve_marks marks --work DIR
 
+The numbers are made by the functions that make the counted ones,
+:func:`~.sequence_wrong_curve.measured` and :func:`~.sequence_wrong_curve.own_rows_fit`, so that a
+fault in either shows here. ``marks.json`` names the code it was made by, this file included.
+
 It prints pass or fail, counts and the largest difference, never a gain. N2 and N3 compare with
 slow programs by someone who has not read the fast ones, and are tests. What they need is here:
 :func:`n2_case`, :func:`n3_case` and :func:`n3_numbers`. N5 is asked inside every unit.
@@ -23,7 +27,7 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
-from rupture.pipelines.sequence_check import BASE, BASES, CATALOGUE, LIMITS, write
+from rupture.pipelines.sequence_check import BASE, BASES, CATALOGUE, LIMITS
 from rupture.pipelines.sequence_check import make_catalogue as make_earlier
 from rupture.pipelines.sequence_marks import changed, without
 from rupture.pipelines.sequence_worlds import NEVER, Drawn, Planted, World, box, draw, law_of
@@ -32,12 +36,12 @@ from rupture.pipelines.sequence_wrong_curve import (
     ROW,
     Spans,
     Truth,
-    best_at,
     blank,
     by_age,
     code,
     committed,
     committed_base,
+    days_fitted_on,
     fitted_on,
     flags,
     followed,
@@ -45,12 +49,13 @@ from rupture.pipelines.sequence_wrong_curve import (
     make,
     make_catalogue,
     measured,
-    plain_over_b,
+    own_rows_fit,
     thinned,
     totals,
     with_alpha_raised,
+    write,
 )
-from rupture.pipelines.sequence_wrong_curve_judge import like_committed
+from rupture.pipelines.sequence_wrong_curve_judge import like_committed, marks_digest
 from rupture.scoring.recorded_event.gradient import ALPHA, KAPPA0, model_at, to_unconstrained
 from rupture.scoring.recorded_event.kernels import branching_ratio
 from rupture.scoring.recorded_event.model import IntensityModel
@@ -59,7 +64,6 @@ from rupture.scoring.recorded_event.sequences import (
     Adaptation,
     apply,
     combinations,
-    fit_factors,
 )
 
 FloatArray = npt.NDArray[np.float64]
@@ -126,28 +130,27 @@ def n3_numbers(
     spans: Spans = SMALL,
 ) -> dict[str, Any]:  # fmt: skip
     """What a slow score is compared with: the factors of both, ``e_f`` of each scored sequence,
-    and for either base the ``c`` and the gain over the scored sequences at each fixed ``psi``."""
-    one, plain = followed(drawn, (e1, e0), spans)
-    f, f0 = fit_factors(one.fitted), fit_factors(plain.fitted)
-    out: dict[str, Any] = {
+    and for either base the ``c`` and the gain over the scored sequences at each fixed ``psi``.
+
+    All of it is taken out of a unit as :func:`~.sequence_wrong_curve.measured` makes it. Only which
+    rows the sequences and targets are is looked up beside it.
+    """
+    one, _ = followed(drawn, (e1, e0), spans)
+    unit = measured(drawn, {"E1": e1}, e0, spans.split, spans, limits={"asked": limit})
+    plain, mine = unit["plain"], unit["arms"]["E1"]["asked"]
+    return {
         "fitted": [t.sequence.row for t in one.fitted],
         "scored": [t.sequence.row for t in one.scored],
         "targets": [t.target_row[t.target_scored].tolist() for t in one.scored],
-        "factors_b": f,
-        "factors_e0": f0,
-        "e_f": [plain_over_b(t, p, f, f0) for t, p in zip(one.scored, plain.scored, strict=True)],
+        "factors_b": mine["factors"],
+        "factors_e0": plain["factors"],
+        "e_f": plain["e_f"],
         "psi": PSIS,
+        **{
+            name: {"c": a["fixed_scale"], "gain": a["fixed_gain"], "highest": a["highest"]}
+            for name, a in (("E1", mine), ("E0", plain["limits"]["asked"]["adapting"]))
+        },
     }
-    for name, arm, factors in (("E1", one, f), ("E0", plain, f0)):
-        highest = highest_for(arm.base, drawn, limit, spans.split)
-        fitted = totals(arm.fitted, factors, highest)
-        scored = totals(arm.scored, factors, highest)
-        at = [best_at(fitted, psi) for psi in PSIS]
-        out[name] = {
-            "c": [float(combinations()[k, 0]) for k in at],
-            "gain": [float(scored[k]) for k in at],
-        }
-    return out
 
 
 def own_rows_case(index: int) -> Drawn:
@@ -204,12 +207,12 @@ def earlier_results(work: Path) -> dict[str, Any]:
 # --------------------------------------------------------------------------- N4
 def choices(drawn: Drawn, spans: Spans = OWN) -> dict[str, Any]:
     """Everything S's path fits or chooses, as it works it out from the rows it is handed."""
-    made = fitted_on(drawn.before(spans.split), "E1", (spans.start, spans.split))
+    made = own_rows_fit(drawn, "E1", spans)
     fit = {k: made.get(k) for k in ("x", "score", "evaluations", "failure", "targets")}
     if made.get("x") is None:
         return {"fit": fit}
     e1 = model_at(blank("E1", drawn), made["x"])
-    got = measured(drawn, {"E1": e1}, blank("E0", drawn), spans.split, spans)
+    got = measured(drawn, {"E1": e1}, blank("E0", drawn), days_fitted_on("S", spans), spans)
     plain = got["plain"]
     arms = [got["arms"]["E1"][n] for n in LIMITS]
     arms += [plain["limits"][n]["adapting"] for n in LIMITS]
@@ -344,6 +347,7 @@ def all_marks(work: Path) -> dict[str, Any]:
     split, ahead = split_is_closed(), flags_do_not_look_ahead()
     return {
         "code": code(),
+        "marks_sha256": marks_digest(),
         "N1": {"rows": rows, "results": results, "passed": rows["passed"] and results["passed"]},
         "N4": {"split": split, "flags": ahead, "passed": split["passed"] and ahead["passed"]},
         "N6": small_arithmetic(),

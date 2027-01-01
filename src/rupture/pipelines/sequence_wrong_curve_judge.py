@@ -3,12 +3,14 @@
 Section 7 of ``experiments/_sequence-wrong-curve/plan.md``, written before any counted unit::
 
     python -m rupture.pipelines.sequence_wrong_curve_judge combine --work DIR \
-        --ranks 1 2 3 4 --n2 passed --n3 passed --out FILE
+        --n2 passed --n3 passed --out FILE
 
 It works on the units as they go into the file, to seven significant digits, so that every judged
-number can be worked out again from the file alone. It refuses while a unit of the ranks named is
-missing. ``--stopped`` says that the ceiling ended the run: then an unfinished rank is named and
-judges nothing. Ranks that are not named were left out, and are named as such.
+number can be worked out again from the file alone. It judges the ranks of
+:data:`~.sequence_wrong_curve.RANKS_RUN`, which no option changes, and exits 3 while a unit of them
+is missing or being made, or if the marks were made by other code. ``--stopped`` says that the
+ceiling ended the run, and is refused if the hours on disk do not reach it: then an unfinished rank
+is named and judges nothing.
 """
 
 from __future__ import annotations
@@ -26,7 +28,10 @@ from typing import Any
 import numpy as np
 import numpy.typing as npt
 
+from rupture.domain.common import sha256_hex
 from rupture.pipelines.sequence_check import (
+    BASES,
+    CEILING_HOURS,
     LEAST,
     LIMITS,
     RESAMPLES,
@@ -39,17 +44,24 @@ from rupture.pipelines.sequence_check import (
 )
 from rupture.pipelines.sequence_wrong_curve import (
     CELLS,
+    FILE,
     FIXED_PSI,
+    LEFT_OUT,
     OWN,
     RANKS,
+    RANKS_RUN,
     ROW,
+    clear,
     code,
     committed,
+    committed_base,
     names_of,
     read,
     runs,
     slot_of,
     spent_hours,
+    told_of,
+    with_alpha_raised,
 )
 from rupture.scoring.recorded_event.sequences import PSIS
 
@@ -66,6 +78,17 @@ FLAT_BARS = (0.0045, 0.003)
 """Every upper limit is laid beside these two. They judge nothing."""
 WIDE_ERROR = 0.0023
 SAME = 1e-5
+ZERO = 1e-9
+"""Nats a target. A catalogue nearer to 0 than this is counted as exactly 0. Where a limit holds at
+every instant several ``c`` are one model, and the unchanged device takes the largest of sums that
+differ by rounding alone: it can choose ``c = 1.1`` at ``psi = 0`` with a gain of 1e-15 where the
+plan's tie rule gives ``c = 1`` and exactly 0. Only the count of catalogues uses it."""
+RIGHT_CURVE = {"FP": "P0", "F": "M0"}
+"""Where plain ETAS was run on the twin too (rank 5)."""
+MARKS_FILE = FILE.with_name("sequence_wrong_curve_marks.py")
+SLOW_TEST = "tests/unit/recorded_event/test_wrong_curve_slow.py"
+SLOW_FILES = (SLOW_TEST, "tests/unit/recorded_event/slow_wrong_curve.py")
+"""Where N2 and N3 are asked. Their digests stand beside the results that are typed in."""
 TWINS = {"F": "M", "H": "M", "A": "M", "FP": "P", "HP": "P"}
 NEEDED_MARKS = ("N1", "N2", "N3", "N4", "N6")
 NEEDED_CELLS = ("F", "FP", "M", "P")
@@ -88,7 +111,10 @@ ROWS = {
     4: "Not settled.",
 }
 WORST_FIRST = (1, 2, 4, 3)
-"""Found to mislead somewhere is worse than nothing settled, which is worse than nothing found."""
+"""The order of the rows when the two limits differ, worst first. The plan does not say which of
+rows 2 and 4 is worse: experiments/_sequence-wrong-curve/amendment.md settles it, before the first
+counted unit. Found to mislead somewhere is worse than not settled, which is worse than not
+found."""
 LOST = (
     "a real effect of the published size can be lost under this curve, and a small reading would "
     "not mean there is little to find"
@@ -211,6 +237,36 @@ def headline(by_limit: Mapping[str, int | None]) -> dict[str, Any]:
     return {"row": row, "hangs_on_the_limit": len(set(found)) > 1, "text": ROWS[row]}
 
 
+def headline_of(limits: Mapping[str, Unit]) -> dict[str, Any]:
+    """The headline with what the plan puts into the same paragraph: the riders, and A's verdict and
+    size, under each limit. A's own word over both limits is the worse one."""
+    outcomes = {name: made["outcome"] for name, made in limits.items()}
+    riders = {name: list(o["riders"]) for name, o in outcomes.items()}
+    alpha = {
+        name: {
+            "verdict": made["alpha_too_high"]["verdict"],
+            **{
+                pair: {k: v[k] for k in ("gain", "interval_95", "word")}
+                for pair, v in made["alpha_too_high"].items() if pair.endswith("_less_M")
+            },
+        }
+        for name, made in limits.items() if "alpha_too_high" in made
+    }  # fmt: skip
+    told = {
+        "row": [o["row"] for o in outcomes.values()],
+        "riders": list(riders.values()),
+        "alpha_too_high": [a["verdict"] for a in alpha.values()],
+    }
+    return headline({name: o["row"] for name, o in outcomes.items()}) | {
+        "the_limits_differ_in": [k for k, v in told.items() if any(one != v[0] for one in v)],
+        "row_by_limit": {name: o["row"] for name, o in outcomes.items()},
+        "riders_by_limit": riders,
+        "alpha_too_high": {
+            "verdict": worse_verdict([a["verdict"] for a in alpha.values()]), "by_limit": alpha,
+        } if alpha else None,
+    }  # fmt: skip
+
+
 # --------------------------------------------------------------------------- intervals
 @dataclass(frozen=True)
 class Column:
@@ -277,9 +333,9 @@ def judged(c: Column, d: Column | None = None) -> dict[str, Any]:
         "percentile_99.5": higher,
         "standard_error": float(np.std(made, ddof=1)),
         "one_base_left_out": [min(left), max(left)] if left else None,
-        "exactly_0": int(np.sum(each == 0.0)),
-        "above_0": int(np.sum(each > 0.0)),
-        "under_0": int(np.sum(each < 0.0)),
+        "exactly_0": int(np.sum(np.abs(each) < ZERO)),
+        "above_0": int(np.sum(each >= ZERO)),
+        "under_0": int(np.sum(each <= -ZERO)),
         "scored_targets": int(c.targets.sum()),
         "nats": float(c.nats.sum()),
         "median_catalogue": float(np.median(each)),
@@ -566,13 +622,41 @@ def plain_block(units: Units, cell: str, limit: str, bar: float | None) -> dict[
     return out
 
 
+def against_right_curve(units: Units, limit: str, bar: float | None) -> dict[str, Any]:
+    """What a wrong curve does to plain ETAS beside ETAS-I: each cell less its right-curve twin.
+
+    Described only. No outcome, rider or headline reads it.
+    """
+
+    def ahead(u: Unit) -> float:
+        return chosen("E1", limit)(u) - e_f(u)
+
+    return {
+        f"{cell}_less_{twin}": {
+            "e_f": paired(units, (cell, twin), "E1", lambda _: e_f, bar),
+            "a_less_e0f": paired(units, (cell, twin), "E1", lambda _: ahead, bar),
+        }
+        for cell, twin in RIGHT_CURVE.items()
+    }
+
+
 def own_rows(units: Units, limit: str, bar: float | None) -> dict[str, Any]:
     """S: the base fitted on the catalogue's own rows, less F's base on the same catalogue."""
     own, other = (column(units, c, chosen("E1", limit)) for c in ("S", "F"))
     both = sorted(set(own.numbers) & set(other.numbers))
     a, b = own.only(both), other.only(both)
     failed = [n for n, u in units.items() if n.startswith("base-S-") and u["empty"]]
-    made = own_rows_warning((a.nats / a.targets - b.nats / b.targets).tolist(), bar)
+    each = (a.nats / a.targets - b.nats / b.targets).tolist()
+    made = own_rows_warning(each, bar)
+    bad = replaced_slots(units, "F")
+    if bad:
+        left = [v for v, slot in zip(each, b.slot.tolist(), strict=True) if slot not in bad]
+        again = own_rows_warning(left, bar)
+        kept = ("differences", "pairs", "mean", "range", "above_0", "below_0")
+        made["without_replaced_slots"] = {
+            "slots": bad,
+            **{k: again[k] for k in kept},
+        }
     return made | {"catalogues": both, "fits_that_failed": failed}
 
 
@@ -623,6 +707,10 @@ def judge_limit(units: Units, limit: str, skipped: Mapping[str, str]) -> dict[st
     out["plain_etas"] = {
         c: plain_block(units, c, limit, bar) for c in ("F", "FP", "P0", "M0") if c in here
     }
+    lacking = {c: skipped[c] for pair in RIGHT_CURVE.items() for c in pair if c in skipped}
+    out["plain_etas_against_right_curve"] = (
+        {"absent": lacking} if lacking else against_right_curve(units, limit, bar)
+    )
     if "A" in here:
         out["alpha_too_high"] = {
             "verdict": worse_verdict(
@@ -690,7 +778,9 @@ def outcome(made: Unit) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def judge(units: Units, ranks: Sequence[int], failed: Sequence[str] = ()) -> dict[str, Any]:
+def judge(
+    units: Units, ranks: Sequence[int] = RANKS_RUN, failed: Sequence[str] = ()
+) -> dict[str, Any]:
     """Everything, for each limit, and the headline. ``failed`` marks take every verdict away."""
     if failed:
         return {
@@ -700,64 +790,126 @@ def judge(units: Units, ranks: Sequence[int], failed: Sequence[str] = ()) -> dic
     skipped = not_judged(units, ranks)
     limits = {name: judge_limit(units, name, skipped) for name in LIMITS}
     return {
-        "headline": headline({n: m["outcome"]["row"] for n, m in limits.items()}),
+        "headline": headline_of(limits),
         "limits": limits,
     }
 
 
 def failed_marks(marks: Unit) -> list[str]:
     """Marks without which the plan gives no verdict."""
-    bad = [
+    return [
         f"{m} failed or was not run"
         for m in (*NEEDED_MARKS, "N1_in_the_run")
         if not marks.get(m, {}).get("passed", False)
     ]
-    if marks.get("code") != code():
-        bad.append("the marks were run on other code")
-    return bad
+
+
+def marks_digest() -> str:
+    """Of the module that makes the marks, which is not among the code a unit is bound to."""
+    return sha256_hex(MARKS_FILE.read_bytes())
+
+
+def marks_of(work: Path) -> dict[str, Any]:
+    """The marks, refused if the program or the module that makes them has changed since."""
+    path = work / "marks.json"
+    made: dict[str, Any] = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if (made.get("code"), made.get("marks_sha256")) != (code(), marks_digest()):
+        msg = "there are no marks made by this code: run the marks again"
+        raise ValueError(msg)
+    return made
 
 
 def bases_told(units: Units) -> dict[str, Any]:
-    """Every fitted base: what it says of the laws, its bounds and its replacements."""
-    shown = ("alpha", "alpha_true", "tau_days", "branching", "branching_within_rows", "on_the_box")
-    return {
+    """Every base used: what it says of the laws, its bounds and its replacements.
+
+    The fitted ones go by the name of their unit. Then the committed ones, which M and P (and M0 and
+    P0) are judged with, and A's shifted ones, which were not fitted: what is said there of bounds
+    and replacements is said of the committed base each was made from.
+    """
+    shown = ("alpha", "alpha_true", "tau_days", "branching", "on_the_box")
+    within = (*shown, "branching_within_rows")
+    fitted = {
         name: {
             "empty": u["empty"], "index": u["index"], "replaced": u["replaced"],
-            **{m: {k: fit[k] for k in shown} for m, fit in u["fits"].items()},
+            **{m: {k: fit[k] for k in within} for m, fit in u["fits"].items()},
         }
         for name, u in units.items() if name.startswith("base-")
     }  # fmt: skip
+    others = {}
+    for cell, made in (("M", "committed"), ("P", "committed"), ("A", "shifted")):
+        process = CELLS[cell].process
+        users = {c for c in CELLS if c == cell or (cell, c) in {("M", "M0"), ("P", "P0")}}
+        cats = [n.split("-") for n in units if n.startswith("cat-")]
+        for slot in sorted({int(i) % BASES for _, c, i in cats if c in users}):
+            old, x = committed()[f"base-{process}-{ROW}-{slot:02d}"], committed_base(process, slot)
+            facts = told_of(with_alpha_raised(x).tolist() if made == "shifted" else x)
+            others[f"{made}-{process}-{slot:02d}"] = {
+                "empty": False, "index": slot, "replaced": old["replaced"],
+                "E1": {**{k: facts[k] for k in shown[:4]}, "on_the_box": old["on_the_box"]},
+            }  # fmt: skip
+    return fitted | others
+
+
+def factors_told(units: Units) -> dict[str, Any]:
+    """The three age factors of B over the catalogues of each cell, for each base judged, and those
+    of plain ETAS where it was run. They are the same under either limit."""
+
+    def over(rows: Sequence[Sequence[float]]) -> list[dict[str, Any]]:
+        return [
+            {"median": float(np.median(k)), "range": [min(k), max(k)]}
+            for k in zip(*rows, strict=True)
+        ]
+
+    out: dict[str, Any] = {}
+    for cell in CELLS:
+        held = [u for n, u in units.items() if n.startswith(f"cat-{cell}-")]
+        if not held:
+            continue
+        out[cell] = {
+            f"B_{arm}": over([u["arms"][arm]["none"]["factors"] for u in held if arm in u["arms"]])
+            for arm in arms_of(units, cell)
+        }
+        if "E0" in CELLS[cell].fitted:
+            out[cell]["E0_own"] = over([u["plain"]["factors"] for u in held])
+    return out
 
 
 # --------------------------------------------------------------------------- the file
-def gather(work: Path, ranks: Sequence[int], *, stopped: bool) -> dict[str, dict[str, Any]]:
-    """The units of ``ranks``, refused while any is missing unless the ceiling ended the run."""
-    wanted = [n for rank in sorted(set(ranks)) for n in names_of(rank)]
+def gather(work: Path, *, stopped: bool) -> dict[str, dict[str, Any]]:
+    """The units of the ranks that run, refused while any is missing unless the ceiling ended the
+    run."""
+    clear(work)
+    if being_made := sorted(p.stem for p in work.glob("*.claim")):
+        msg = f"still being made: {being_made}"
+        raise ValueError(msg)
+    if stopped and spent_hours(work) < CEILING_HOURS:
+        msg = f"{spent_hours(work):.2f} hours are spent: the ceiling has not stopped the run"
+        raise ValueError(msg)
+    wanted = [n for rank in RANKS_RUN for n in names_of(rank)]
     units = {n: read(work, n) for n in wanted if there(work, n)}
     other = {p.stem for k in ("base", "cat") for p in work.glob(f"{k}-*.json")} - set(units)
     if other:
-        msg = f"units of ranks that were not named: {sorted(other)[:5]}"
+        msg = f"units of ranks that do not run: {sorted(other)[:5]}"
         raise ValueError(msg)
-    unfinished = [r for r in sorted(set(ranks)) if state(units, r) == "unfinished"]
+    unfinished = [r for r in RANKS_RUN if state(units, r) == "unfinished"]
     if unfinished and not stopped:
         msg = f"ranks {unfinished} are unfinished: nothing is shown before every unit is there"
         raise ValueError(msg)
     return units
 
 
-def combine(
-    work: Path, ranks: Sequence[int], slow: Mapping[str, str], *, stopped: bool = False
-) -> dict[str, Any]:
+def combine(work: Path, slow: Mapping[str, str], *, stopped: bool = False) -> dict[str, Any]:
     """The evidence. ``slow`` says how the two comparisons with slow programs, which are tests,
     ended at this code."""
-    full = gather(work, ranks, stopped=stopped)
-    marks: dict[str, Any] = (
-        json.loads((work / "marks.json").read_text(encoding="utf-8"))
-        if there(work, "marks")
-        else {}
-    )
+    full = gather(work, stopped=stopped)
+    marks = marks_of(work)
+    root = FILE.parents[3]
+    sources = {name: sha256_hex((root / name).read_bytes()) for name in SLOW_FILES}
     for name in ("N2", "N3"):
-        marks[name] = {"passed": slow.get(name) == "passed", "where": "tests/unit/pipelines"}
+        said = slow.get(name, "not run")
+        marks[name] = {
+            "passed": said == "passed", "typed": said, "where": SLOW_TEST, "sha256": sources,
+        }  # fmt: skip
     marks["N1_in_the_run"] = twins_come_back(full)
     marks["N5"] = {"passed": True, "where": "a unit that fails it is refused when it is made"}
     dropped = {"code", "label"}
@@ -769,13 +921,14 @@ def combine(
         "plan": "experiments/_sequence-wrong-curve/plan.md",
         "code": code(),
         "processor_hours": spent_hours(work),
-        "ranks_run": {str(r): state(units, r) for r in sorted(set(ranks))},
-        "ranks_left_out": [r for r in range(1, 9) if r not in ranks],
+        "ranks_run": {str(r): state(units, r) for r in RANKS_RUN},
+        "ranks_left_out": {str(r): what for r, what in LEFT_OUT.items()},
         "stopped_at_the_ceiling": stopped,
         "marks": marks,
         "fixed_psi_shown_by_sequence": FIXED_PSI,
         "bases": bases_told(units),
-        **judge(units, ranks, failed_marks(marks)),
+        "factors": factors_told(units),
+        **judge(units, RANKS_RUN, failed_marks(marks)),
         "units": units,
     }
 
@@ -785,14 +938,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("what", choices=("combine",))
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--ranks", type=int, nargs="+", choices=tuple(RANKS), required=True)
     for mark in ("--n2", "--n3"):
         parser.add_argument(mark, choices=("passed", "failed", "not run"), default="not run")
     parser.add_argument("--stopped", action="store_true")
     given = parser.parse_args(argv)
     slow = {"N2": given.n2, "N3": given.n3}
     try:
-        made = combine(given.work, given.ranks, slow, stopped=given.stopped)
+        made = combine(given.work, slow, stopped=given.stopped)
     except ValueError as refused:
         sys.stderr.write(f"refused: {refused}\n")
         return 3

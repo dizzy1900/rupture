@@ -5,11 +5,14 @@ before this code; the constants repeat it. This module makes the units. The judg
 :mod:`~rupture.pipelines.sequence_wrong_curve_judge`'s::
 
     python -m rupture.pipelines.sequence_wrong_curve time --work DIR      # seconds and counts alone
-    python -m rupture.pipelines.sequence_wrong_curve run --work DIR --ranks 1 2 3 4 --seconds 540
+    python -m rupture.pipelines.sequence_wrong_curve run --work DIR --seconds 86400
     python -m rupture.pipelines.sequence_wrong_curve run --work DIR --ranks 1 --only '*-F-*'
 
-``run`` exits 3 while units remain and 4 at the ceiling. A finished unit is not made again, and one
-made by other code is refused. It prints names and seconds, nothing else.
+``run`` makes the units of :data:`RANKS_RUN`, or of some of them, in their order. It exits 3 while
+units remain and 4 at the ceiling. A finished unit is not made again, and one made by other code is
+refused. It prints names and seconds, nothing else. The same command may run twice at a time: each
+runner claims a unit before it makes it. ``--seconds`` is asked between units only, so a time limit
+from outside would kill a unit; its seconds are then charged by the next run.
 
 A catalogue is an earlier one (:mod:`~rupture.pipelines.sequence_worlds`) drawn with nothing missing
 and thinned here, by what came before each event alone. The model is always given the rows and the
@@ -19,13 +22,18 @@ published curve, never the truth.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import fcntl
 import fnmatch
 import functools
 import json
 import math
+import os
+import signal
 import sys
+import threading
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Literal
@@ -59,7 +67,6 @@ from rupture.pipelines.sequence_check import (
     WORLD_NUMBER,
     there,
     true_base,
-    write,
 )
 from rupture.pipelines.sequence_check import summary as summary_of_base
 from rupture.pipelines.sequence_run import over_e0
@@ -105,6 +112,11 @@ BoolArray = npt.NDArray[np.bool_]
 Unit = Mapping[str, Any]
 Truth = Literal["declared", "hard", "fitted"]
 Factors = tuple[float, float, float]
+Limits = Mapping[str, float | None]
+
+RANKS_RUN = (1, 2, 3, 4, 5)
+"""Fixed by experiments/_sequence-wrong-curve/amendment.md before the first counted unit. Do not
+edit after it."""
 
 # Declared in the plan before the first counted run. Do not edit after it.
 ROW = "R44"
@@ -126,6 +138,8 @@ AGE_RANGES = 3
 ADDS_UP = 1e-9
 TIE = 1e-9
 """Nats. Gains over the fitted sequences that are this near differ by rounding alone."""
+HEARTBEAT = 30.0
+"""Seconds between two signs of life of a unit that is being made."""
 EVIDENCE = Path(__file__).resolve().parents[3] / "docs/evidence/sequence_check.json"
 FILE = Path(__file__)
 BOUND = (
@@ -168,6 +182,17 @@ RANKS: Mapping[int, tuple[tuple[str, ...], ...]] = {
 }
 """Cells in one group go together by index, so that a stop leaves them equal. Ranks 7 and 8 of the
 plan lie past any reading of the ceiling and have no code."""
+LEFT_OUT: Mapping[int, str] = {
+    rank: what
+    for rank, what in {
+        5: "plain ETAS on the twins P, then M",
+        6: "HP: the effect under hard U",
+        7: "F in R78, then F on fresh processes",
+        8: "the opposite direction",
+    }.items()
+    if rank not in RANKS_RUN
+}
+"""Ranks of the plan that do not run. The evidence names them."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -343,6 +368,19 @@ def fitted_on(
     return climb(base, start, scored, free) | {"targets": scored.targets}
 
 
+def days_fitted_on(cell: str, spans: Spans = WHOLE) -> float:
+    """The length of the rows a base of ``cell`` was fitted on, which the limit 0.98 needs."""
+    return spans.split if cell == "S" else BASE_END
+
+
+def own_rows_fit(
+    drawn: Drawn, model: Literal["E0", "E1"] = "E1", spans: Spans = WHOLE
+) -> dict[str, Any]:
+    """World S: a base fitted on the catalogue's own rows. Those from the split on are cut off
+    before the fit sees it, and its window ends there."""
+    return fitted_on(drawn.before(spans.split), model, (spans.start, spans.split))
+
+
 def told(model: str, made: Unit, days: float) -> dict[str, Any]:
     """What is kept of a fit."""
     base = model_at(_empty(model), made["x"])
@@ -357,6 +395,11 @@ def told(model: str, made: Unit, days: float) -> dict[str, Any]:
         **facts,
         "branching_within_rows": within,
     }
+
+
+def told_of(x: Sequence[float]) -> dict[str, Any]:
+    """What a base that was not fitted here says of the laws."""
+    return summary_of_base(model_at(_empty("E1"), x), ROW)
 
 
 def _empty(model: str) -> IntensityModel:
@@ -374,13 +417,13 @@ def make_base(cell: str, index: int) -> dict[str, Any]:
     tries = TRIES if "E1" in of.fitted and cell != "S" else 1
     failed: list[dict[str, Any]] = []
     for number in (index + BASES * k for k in range(tries)):
-        if cell == "S":
-            drawn, span = make_catalogue(cell, CATALOGUE, number)[0].before(SPLIT), (START, SPLIT)
-        else:
-            drawn, span = make_catalogue(cell, BASE, number)[0], (START, BASE_END)
+        drawn, _ = make_catalogue(cell, CATALOGUE if cell == "S" else BASE, number)
         fits: dict[str, Any] = {}
         for model in of.fitted:
-            made = fitted_on(drawn, model, span, hold_alpha=cell == "A")
+            if cell == "S":
+                made = own_rows_fit(drawn, model)
+            else:
+                made = fitted_on(drawn, model, (START, BASE_END), hold_alpha=cell == "A")
             if made["failure"] is not None:
                 failed.append(
                     {
@@ -389,7 +432,7 @@ def make_base(cell: str, index: int) -> dict[str, Any]:
                     }
                 )  # fmt: skip
                 break
-            fits[model] = told(model, made, span[1])
+            fits[model] = told(model, made, days_fitted_on(cell))
         else:
             return {"empty": False, "index": number, "replaced": failed, "fits": fits}
     return {"empty": True, "index": None, "replaced": failed, "fits": {}}
@@ -538,37 +581,37 @@ def followed(drawn: Drawn, bases: Sequence[IntensityModel], spans: Spans = WHOLE
     return [Followed(b, *parts(t, spans)) for b, t in zip(bases, made, strict=True)]
 
 
-def arm(one: Followed, drawn: Drawn, fitted_days: float) -> dict[str, Any]:
+def arm(one: Followed, drawn: Drawn, fitted_days: float, limits: Limits) -> dict[str, Any]:
     """The device with one base, for each limit."""
     return {
         name: device(one.fitted, one.scored, highest_for(one.base, drawn, limit, fitted_days))
-        for name, limit in LIMITS.items()
+        for name, limit in limits.items()
     }
 
 
-def plain_beside(
-    e1: Followed, e0: Followed, arm_e1: Unit, drawn: Drawn, fitted_days: float
+def plain_beside(  # noqa: PLR0917 - two bases, then what the first gave
+    e1: Followed, e0: Followed, arm_e1: Unit, drawn: Drawn, fitted_days: float, limits: Limits
 ) -> dict[str, Any]:
     """Plain ETAS on the same targets: with its own factors, without any, and adapting itself."""
     own = fit_factors(e0.fitted)
     pairs = list(zip(e1.scored, e0.scored, strict=True))
-    limits = {}
-    for name, limit in LIMITS.items():
+    under = {}
+    for name, limit in limits.items():
         held = arm_e1[name]
         a = Adaptation(tuple(held["factors"]), held["scale"], held["psi"], held["highest"])
-        limits[name] = {
+        under[name] = {
             "a_less_e0": [over_e0(t, p, a) for t, p in pairs],
             "adapting": device(
                 e0.fitted, e0.scored, highest_for(e0.base, drawn, limit, fitted_days)
             ),
         }
-    # B is the same under either limit.
-    f: Factors = tuple(arm_e1["none"]["factors"])
+    # B is the same under every limit.
+    f: Factors = tuple(next(iter(arm_e1.values()))["factors"])
     return {
         "factors": list(own),
         "e_f": [plain_over_b(t, p, f, own) for t, p in pairs],
         "b_less_e0": [over_e0(t, p, Adaptation(f)) for t, p in pairs],
-        "limits": limits,
+        "limits": under,
     }
 
 
@@ -599,12 +642,18 @@ def measured(
     e0: IntensityModel | None,
     fitted_days: float,
     spans: Spans = WHOLE,
+    *,
+    limits: Limits = LIMITS,
 ) -> dict[str, Any]:
-    """Everything of the plan's section 4 on one catalogue. ``e1`` names each base judged."""
+    """Everything of the plan's section 4 on one catalogue. ``e1`` names each base judged.
+
+    Every counted number is made here, and so is what the marks N3 and N4 look at.
+    """
     bases = [*e1.values(), *([] if e0 is None else [e0])]
     made = followed(drawn, bases, spans)
     arms = {
-        name: arm(one, drawn, fitted_days) for name, one in zip(e1, made[: len(e1)], strict=True)
+        name: arm(one, drawn, fitted_days, limits)
+        for name, one in zip(e1, made[: len(e1)], strict=True)
     }
     out = counts_of(drawn, made[0].scored) | {
         "fitted_sequences": len(made[0].fitted),
@@ -612,7 +661,7 @@ def measured(
     }
     if e0 is not None:
         first = next(iter(arms.values()))
-        out["plain"] = plain_beside(made[0], made[-1], first, drawn, fitted_days)
+        out["plain"] = plain_beside(made[0], made[-1], first, drawn, fitted_days, limits)
     return out
 
 
@@ -648,28 +697,34 @@ def base_unit(cell: str, index: int) -> str | None:
 
 
 def make(name: str, work: Path) -> dict[str, Any]:
-    """One unit, from its name, the committed evidence and the base it waits for."""
+    """One unit, from its name, the committed evidence and the base it waits for.
+
+    Where a cell has fitted bases, no committed one is ever taken in their place.
+    """
     kind, cell, number = name.split("-")
     index = int(number)
     if kind == "base":
         return make_base(cell, index)
     of, waits = CELLS[cell], base_unit(cell, index)
-    held = {"fits": {}} if waits is None else read(work, waits)
+    held: Unit = {"empty": False, "fits": {}} if waits is None else read(work, waits)
+    if held["empty"] and cell != "A":
+        msg = f"{name} has no base: {waits} is an empty slot"
+        raise RuntimeError(msg)
     fits = {model: fit["x"] for model, fit in held["fits"].items()}
     e1: dict[str, Any] = {}
     if cell == "A":
         e1["shifted"] = with_alpha_raised(committed_base(of.process, index % BASES)).tolist()
-        if "E1" in fits:
+        if not held["empty"]:
             e1["refitted"] = fits["E1"]
     else:
-        e1["E1"] = fits.get("E1") or committed_base(of.process, index % BASES)
+        e1["E1"] = fits["E1"] if "E1" in of.fitted else committed_base(of.process, index % BASES)
     e0 = fits["E0"] if "E0" in of.fitted else None
     drawn, again = make_catalogue(cell, CATALOGUE, index)
     made = measured(
         drawn,
         {k: model_at(_empty("E1"), x) for k, x in e1.items()},
         None if e0 is None else model_at(_empty("E0"), e0),
-        SPLIT if cell == "S" else BASE_END,
+        days_fitted_on(cell),
     )
     bases = e1 if e0 is None else e1 | {"E0": e0}
     return {"drawn_again": again, "bases": bases} | made
@@ -701,21 +756,135 @@ def spent_hours(work: Path) -> float:
     return sum(float(json.loads(p.read_text())["processor_seconds"]) for p in units) / 3600.0
 
 
-def finish(name: str, work: Path, keep: Callable[[Unit], Unit] = dict) -> tuple[Unit, float]:
-    """Make a unit and write it. If it breaks off, its seconds still count."""
-    start = time.process_time()
+def write(path: Path, unit: Unit) -> None:
+    """Whole or not at all. Two processes never share a temporary file."""
+    temporary = path.with_name(f"{path.name}.{os.getpid()}.part")
+    temporary.write_text(json.dumps(unit, allow_nan=False) + "\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+@contextlib.contextmanager
+def one_at_a_time(work: Path) -> Iterator[None]:
+    """Claims are made, and dead ones cleared, by one process at a time."""
+    with (work / "claims.lock").open("a", encoding="utf-8") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        yield
+
+
+def holder(work: Path, name: str) -> int | None:
+    """The process that has claimed a unit, if it is alive."""
     try:
-        unit = make(name, work)
-    except Exception:
-        lost = {"processor_seconds": round(time.process_time() - start, 1)}
-        number = len(list(work.glob(f"lost-{name}-*.json")))
-        write(work / f"lost-{name}-{number}.json", lost)
+        pid = int((work / f"{name}.claim").read_text(encoding="utf-8"))
+        os.kill(pid, 0)
+    except (FileNotFoundError, ValueError, ProcessLookupError):
+        return None
+    except PermissionError:
+        pass  # alive, and someone else's
+    return pid
+
+
+def claim(name: str, work: Path) -> bool:
+    """Take a unit, unless it is made already or a living process has it.
+
+    Call :func:`finish` for what was taken: it gives the claim back.
+    """
+    with one_at_a_time(work):
+        _clear(work)
+        if there(work, name) or holder(work, name) is not None:
+            return False
+        with (work / f"{name}.claim").open("x", encoding="utf-8") as made:
+            made.write(str(os.getpid()))
+    return True
+
+
+def clear(work: Path) -> None:
+    """Charge what a killed process had begun, and give its claims back."""
+    with one_at_a_time(work):
+        _clear(work)
+
+
+def _clear(work: Path) -> None:
+    """A unit begun by a process that is gone is *lost*, and charged with the wall-clock seconds
+    from its start to its last sign of life and one :data:`HEARTBEAT` more, the longest it can have
+    lived after that. Wall clock is never less than what one thread can have used."""
+    for path in sorted(work.glob("begun-*.json")):
+        name = path.stem.removeprefix("begun-")
+        if holder(work, name) is not None:
+            continue
+        if not there(work, name):
+            try:
+                started = float(json.loads(path.read_text(encoding="utf-8"))["started"])
+            except ValueError:  # killed while it wrote its first line
+                started = path.stat().st_mtime
+            lived = max(path.stat().st_mtime - started, 0.0) + HEARTBEAT
+            _lost(work, name, lived, "the process was killed; wall-clock seconds")
+        path.unlink()
+    for path in sorted(work.glob("*.claim")):
+        if holder(work, path.stem) is None:
+            path.unlink()
+
+
+def _lost(work: Path, name: str, seconds: float, why: str) -> None:
+    number = len(list(work.glob(f"lost-{name}-*.json")))
+    record = {"processor_seconds": round(seconds, 1), "why": why}
+    write(work / f"lost-{name}-{number}.json", record)
+
+
+@contextlib.contextmanager
+def signs_of_life(path: Path) -> Iterator[None]:
+    """Touch a file every :data:`HEARTBEAT` seconds while something runs."""
+    over = threading.Event()
+
+    def beat() -> None:
+        while not over.wait(HEARTBEAT):
+            path.touch()
+
+    thread = threading.Thread(target=beat, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        over.set()
+        thread.join()
+
+
+def finish(name: str, work: Path, keep: Callable[[Unit], Unit] = dict) -> tuple[Unit, float]:
+    """Make a claimed unit, write it and give the claim back.
+
+    If it breaks off, by an error, by Ctrl-C or by SIGTERM, its seconds are written as *lost* and
+    count. If the process is killed outright, what it had begun stays for :func:`clear`.
+    """
+    begun, start = work / f"begun-{name}.json", time.process_time()
+    try:
+        write(begun, {"started": time.time(), "process_time": start, "pid": os.getpid()})
+        with signs_of_life(begun):
+            unit = make(name, work)
+        used = time.process_time() - start
+        stated = {"label": "SYNTHETIC", "code": code(), "processor_seconds": round(used, 1)}
+        unit = {**keep(unit), **stated}
+        write(work / f"{name}.json", unit)
+    except BaseException as broke:
+        if not there(work, name):
+            _lost(work, name, time.process_time() - start, type(broke).__name__)
         raise
-    used = time.process_time() - start
-    stated = {"label": "SYNTHETIC", "code": code(), "processor_seconds": round(used, 1)}
-    unit = {**keep(unit), **stated}
-    write(work / f"{name}.json", unit)
+    finally:
+        begun.unlink(missing_ok=True)
+        (work / f"{name}.claim").unlink(missing_ok=True)
     return unit, used
+
+
+def _stop(number: int, _: object) -> None:
+    raise SystemExit(128 + number)
+
+
+@contextlib.contextmanager
+def sigterm_raises() -> Iterator[None]:
+    """Let SIGTERM end a unit as an error would, so that its seconds are written."""
+    before = signal.signal(signal.SIGTERM, _stop)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, before)
 
 
 def ready(name: str, work: Path) -> bool:
@@ -734,13 +903,19 @@ def remaining(work: Path, names: Sequence[str]) -> list[str]:
     ]  # fmt: skip
 
 
-def run(work: Path, seconds: float, ranks: Sequence[int], only: Sequence[str] = ()) -> int:
+def run(
+    work: Path, seconds: float, ranks: Sequence[int] = RANKS_RUN, only: Sequence[str] = ()
+) -> int:
     """What is not there yet, in the order of the ranks. No result is shown.
 
-    Two processes may work in one directory if their ``only`` name different units. A catalogue
-    whose base is not there yet is passed over, not failed.
+    Two processes may work in one directory. A unit that the other has claimed, and a catalogue
+    whose base is not there yet, are passed over, not failed.
     """
+    if not set(ranks) <= set(RANKS_RUN):
+        msg = f"ranks {sorted(set(ranks) - set(RANKS_RUN))} were left out by the amendment"
+        raise ValueError(msg)
     work.mkdir(parents=True, exist_ok=True)
+    clear(work)
     began = time.monotonic()
     names = [n for rank in sorted(set(ranks)) for n in names_of(rank)]
     if only:
@@ -750,9 +925,13 @@ def run(work: Path, seconds: float, ranks: Sequence[int], only: Sequence[str] = 
         if spent >= CEILING_HOURS:
             sys.stderr.write(f"{spent:.2f} processor hours are spent: the ceiling is reached\n")
             return 4
-        name = next((n for n in left if ready(n, work)), None)
-        if name is None or time.monotonic() - began > seconds:
-            waiting = "" if name else ", all waiting for a base"
+        late = time.monotonic() - began > seconds
+        name = None if late else next((n for n in left if ready(n, work) and claim(n, work)), None)
+        if name is None:
+            left = remaining(work, names)
+            if not late and not left:
+                return 0  # another runner made the last of them meanwhile
+            waiting = "" if late else ", each waiting for a base or held by another runner"
             sys.stderr.write(f"{len(left)} units remain{waiting}, {spent:.2f} hours spent\n")
             return 3
         _, used = finish(name, work)
@@ -788,6 +967,7 @@ def timing(work: Path, seconds: float, only: Sequence[str] = ()) -> int:
     """Debugging units, in a directory of their own. A catalogue's results are not even kept; a
     base's parameters are, because its catalogues need them, and are not shown."""
     work.mkdir(parents=True, exist_ok=True)
+    clear(work)
     began = time.monotonic()
     for name in only or TIMED:
         if int(name.split("-")[2]) < DEBUG:
@@ -795,7 +975,7 @@ def timing(work: Path, seconds: float, only: Sequence[str] = ()) -> int:
             raise ValueError(msg)
         if there(work, name):
             unit: Unit = read(work, name)
-        elif time.monotonic() - began > seconds:
+        elif time.monotonic() - began > seconds or not claim(name, work):
             return 3
         else:
             is_base = name.startswith("base")
@@ -810,12 +990,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("what", choices=("run", "time"))
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--seconds", type=float, default=540.0)
-    parser.add_argument("--ranks", type=int, nargs="+", choices=tuple(RANKS), default=[1])
+    parser.add_argument(
+        "--ranks", type=int, nargs="+", choices=RANKS_RUN, default=RANKS_RUN, help="some of them"
+    )
     parser.add_argument("--only", nargs="*", default=(), help="globs (run), or names (time)")
     given = parser.parse_args(argv)
-    if given.what == "time":
-        return timing(given.work, given.seconds, given.only)
-    return run(given.work, given.seconds, given.ranks, given.only)
+    with sigterm_raises():
+        if given.what == "time":
+            return timing(given.work, given.seconds, given.only)
+        return run(given.work, given.seconds, given.ranks, given.only)
 
 
 if __name__ == "__main__":
