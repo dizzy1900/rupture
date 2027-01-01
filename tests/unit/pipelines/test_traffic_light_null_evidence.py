@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import statistics
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -836,3 +838,56 @@ def test_what_stands_beside_the_tables() -> None:
     plain = [cells[0] for key, cells in linear.items() if key.split("|")[-1] in NULLS[:7]]
     bent = [cells[0] for key, cells in linear.items() if key.split("|")[-1] in NULLS[7:]]
     assert f"at most {show(max(plain))} of the values in W1 to W5 and {span(bent)} in" in PAGE
+
+
+def _green_side(a: Any, b: Any) -> float:
+    """At least 18 green and at most 1 red of 25 rows with shares ``a`` and 2 with ``b``."""
+
+    def chances(n: int, red: float, green: float) -> dict[tuple[int, int], float]:
+        yellow = max(1.0 - red - green, 0.0)
+        return {
+            (i, j): math.comb(n, i)
+            * math.comb(n - i, j)
+            * green**i
+            * red**j
+            * yellow ** (n - i - j)
+            for i in range(n + 1)
+            for j in range(min(n - i, 1) + 1)
+        }
+
+    pair = chances(2, *b)
+    return sum(
+        p * q
+        for (i, j), p in chances(25, *a).items()
+        for (k, m), q in pair.items()
+        if i + k >= 18 and j + m <= 1
+    )
+
+
+def test_the_green_side_under_the_programs_reference_is_recounted_from_the_stored_counts() -> None:
+    """The evidence file has no mean or median with the program's reference; the counts do."""
+    counts = np.load(ROOT / "experiments" / "_traffic-light-null" / "counts.npz")
+
+    def shares(table: str, world: int, blind: int, ref: int, value: int) -> Any:
+        # axes: world, gap class, size class, blind, reference, value, variant, code from -4 to 2
+        cells = counts[table][world, :, 1:, blind, ref, value, 0]
+        codes = cells.reshape(-1, 7).sum(axis=0)[4:].astype(float)
+        return codes[0] / codes.sum(), codes[2] / codes.sum()
+
+    found = {
+        (skeleton, name, blind, ref, value): _green_side(
+            shares(f"{skeleton}|var_A", world, blind, ref, value),
+            shares(f"{skeleton}|var_B", world, blind, ref, value),
+        )
+        for skeleton in SKELETONS
+        for world, name in enumerate(NULLS)
+        for blind in (0, 1)
+        for ref in (0, 1)
+        for value in (0, 1, 2)
+    }
+    held = FLAT["PM"]["rows"]["PM|GC|W6b|2d|text:mean"][FLAT["PM"]["columns"].index("plain")]
+    assert found["GC", "W6b", 1, 0, 1] == pytest.approx(held, rel=1e-3)
+    assert max(v for k, v in found.items() if k[3] == 0) < 3e-5
+    assert 3e-4 < max(found.values()) < 4e-4
+    assert {k[1] for k, v in found.items() if v > 3e-5} == {"W6a", "W6b"}
+    assert "at most 4 in 10,000, and above 3 in 100,000 only on a bent magnitude scale" in FIRST

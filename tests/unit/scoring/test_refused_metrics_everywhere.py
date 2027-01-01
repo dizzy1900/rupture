@@ -37,6 +37,10 @@ ALLOWED = {
     # P(F > O) between two groups of SYNTHETIC cases, printed beside the hit and false-alarm
     # shares as a description of an index; no claim is scored by it (docs/WAVEFORM_INDEX.md § 3)
     ("pipelines/waveform_null_judge.py", "auc"),
+    # the published claim is an accuracy; the SYNTHETIC null is described in the same unit, with
+    # balanced accuracy and the score of knowing nothing beside it, to show that plain accuracy
+    # cannot tell a working method from none; no claim is scored by it (docs/TRAFFIC_LIGHT_NULL.md)
+    ("pipelines/traffic_light_null_judge.py", "accuracy"),
 }
 
 

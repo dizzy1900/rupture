@@ -52,3 +52,14 @@
 ## Slips by the reviewers, for the record
 
 A ran two short calculations without the check for a free slot returning clear, and read the uncommitted judged work directory (SYNTHETIC). C could not run the two other test files for want of a free slot. No reviewer drew a judged batch or read a real earthquake row.
+
+## Found afterwards, by the coordinating session
+
+2027-01-01, on commit `3c34655`. It recounted the main figures from `counts.npz` with a short script of its own; the shares, chances and accuracies it tried agreed with the page.
+
+| Found | Done |
+|---|---|
+| "At most 3 in 100,000 (every catalogue)" holds with the article's reference only. With the program's rounded reference the largest is 3.3 in 10,000, on the bent scale with missing aftershocks (GC, W6b, median, two days); every value above 3 in 100,000 is on a bent scale. The evidence file has no mean or median with that reference, so the test could not see it. | The page, the ADR and the landscape note name the reference and give the other figure. A new test recounts it from the stored counts. |
+| The repository-wide test of refused metrics failed in CI: the judge names an accuracy. | Listed there with its reason: the published claim is an accuracy, and no claim of ours is scored by it. |
+| `check.json` held full paths of the machine that ran the study. | Cut to file names; the hashes are unchanged. |
+| HANDOVER gave pull request 70 for this study, and a next free ADR number that other open work already uses. | Corrected. |
