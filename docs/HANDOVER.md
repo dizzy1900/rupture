@@ -219,7 +219,7 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
 9. **Where are the private catalogues, the fits and future snapshots stored** (ADR-0072, [DEPLOYMENT](DEPLOYMENT.md), "A real DVC remote")?
    - *Advised for catalogues and fits:* Cloudflare R2, because it is free at this size, though it needs an account with a payment method. Keep it private until somebody confirms that ISC and GCMT rows may be passed on.
    - *Snapshots* need a private store of their own. Of two options, [SCHEDULER](SCHEDULER.md) calls a private S3 bucket the more dependable.
-   - *If nothing is decided:* **the only exact catalogues stay without a backup and can be lost** (last section), a clone cannot fetch any, and no snapshots are taken.
+   - *If nothing is decided:* the exact catalogues exist only on the original machine and in one private copy made on 2027-01-01, which nothing keeps up to date (last section); a clone cannot fetch any, and no snapshots are taken.
 10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0111. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
     stay refused everywhere, since track T7 may want MAE for a duration.
     - *No general advice.* Several need a seismologist, a geodesist or a statistician. There is no record that one has read any of them, and no rights holder has been asked anything.
@@ -302,7 +302,8 @@ The original machine is the owner's main computer. **Checked there on 2026-12-31
 event hashes that the registrations of the simulation-noise audit name. **A new clone holds none of this.**
 
 **Data that cannot be recovered if it is lost.** In the main checkout there, `data/catalogs/` holds the exact Türkiye and
-Nepal catalogues, and `baselines/etas/` and `baselines/etas-i/` the fits. They are not in git and have no backup (decision 9).
+Nepal catalogues, and `baselines/etas/` and `baselines/etas-i/` the fits. They are not in git. Since 2027-01-01 the owner
+holds one private copy of them, of the raw files named below and of the private branches, on a second computer, checked by checksum. It is a single copy, not kept up to date (decision 9).
 **Do not delete or rebuild them**: the simulation-noise audit accepts only these catalogues. The raw provider
 files they were built from are in `data/interim/kept-2026-12-27/`. None of the earthquake rows may be published. Everything
 else of use there is in git: the fits (plain ETAS under `reports/simulation-noise/work/`, ETAS-I under
