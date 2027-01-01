@@ -10,7 +10,7 @@ A model is any object with two methods::
     rates(times, magnitudes, edges)        # events a day expected in each slot from now
 
 Now is ``times[-1]``. Slot ``i`` runs from ``edges[i]`` to ``edges[i + 1]`` days from now, and the
-answer holds for as long as no new event comes. The program integrates the rates, so a model cannot
+answer, the mean rate over each slot, holds for as long as no new event comes. The program integrates the rates, so a model cannot
 gain by a wrong integral, and it never hands over an event that has not happened yet.
 
 :func:`waits_in_slots` is the same score for a training loop, and :func:`more_catalogues` draws
@@ -189,7 +189,7 @@ def more_catalogues(
 
 # ------------------------------------------------------------------------------------ the score
 def waits_in_slots(waits: npt.ArrayLike) -> tuple[FloatArray, IntArray]:
-    """Days each wait spent in each slot, and the slot in which it ended.
+    """Days each wait spent in each slot, one row a wait, and the number of the slot it ended in.
 
     With ``r`` a model's rates, one row a wait, the score of each is
     ``log(r[i, slot[i]]) - (r[i] * spent[i]).sum()``.
