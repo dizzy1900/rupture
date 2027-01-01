@@ -105,7 +105,7 @@ def powers() -> dict[str, Any]:
     for scatter, worlds in (("0", 5), ("35", 5), ("50", 2), ("71", 5)):
         names = [c.name for c in wn.CELLS if c.s100 == int(scatter)]
         assert len(names) == worlds
-        for family, indices in judge.FAMILIES.items():
+        for family in judge.FAMILIES:
             worst = held["power"][family][str(int(scatter) / 100)]["worst_index"]
             shares = [flat[f"{n}|{worst}|plain|h64"] for n in names]
             row: dict[str, Any] = {"index": worst}

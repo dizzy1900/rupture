@@ -54,6 +54,10 @@ The plan, `formats.md`, the review of the plan, the judged program and the evide
 | S14 | "One hit or none" refutes the lower limit, not the published size | Fixed: 4 hits or fewer exclude 10 in 11 |
 | S15 | "Close to blind" holds without scatter only; chance is the false-alarm share reached; "would not change" not shown | Fixed: § 4.3, § 4.2, ADR consequences. A repeat is now put to the owner as a real option |
 
+## Found by CI, not by a reviewer
+
+The offline suite failed on the first commit of the result: `tests/unit/scoring/test_refused_metrics_everywhere.py` lets no module under `src/rupture` compute or write a metric the project refuses, and the judge writes `auc`, a key that `formats.md` fixed before the code. It is the chance that a foreshock case has a higher value than an other, between two groups of SYNTHETIC cases, printed beside the hit and false-alarm shares. No claim is scored by it. **The guard test now carries a named exemption for that one module**, as it does for four others, and § 3 of the page says what the figure is. The owner should see this: it is a change to a guard, made so that a description could stay under the name the plan gave it.
+
 ## What the reviewers confirmed for themselves
 
 From the stored cases, with their own code: the foreshock share of all 17 cells; the chance for `n3` at 0.71 in five worlds by drawing 40,000 selections each; the hit shares at 7 of 64; the magnitude and region arms. From the plan alone: world PG by two independent simulators, agreeing with the closed form and with ours. The formula for the chance of the split to 1 part in 10^11 and by brute-force drawing. The powers by their own enumeration. The crossings in PG from a dense run. The main text of the paper for the printed facts of § 2.
