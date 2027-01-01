@@ -93,11 +93,13 @@ so rather than pretending.
 
 ### Path A — you do machine learning and you have never opened a catalogue
 
-**Ten minutes: score a model of your own.** It needs `make setup` and nothing else: no data, no
-download, no green tree. Practice worlds are made-up (SYNTHETIC) catalogues whose true law is known, so
+**Ten minutes: score a model of your own.** It needs no data, no green tree and no other reading.
+Practice worlds are made-up (SYNTHETIC) catalogues whose true law is known, so
 your model is shown beside fitted ETAS and beside the best score anybody could get.
 
 ```bash
+git clone https://github.com/dizzy1900/rupture && cd rupture
+make setup                                         # about 1.5 GB of Python packages, once
 uv run rupture practice example > my_model.py      # about 30 lines; change them
 uv run rupture practice score my_model.py:MyModel
 ```

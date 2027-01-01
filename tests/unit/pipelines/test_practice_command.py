@@ -43,8 +43,8 @@ def test_the_example_of_the_command_scores_and_every_line_is_labelled(tmp_path: 
 
 def test_nothing_in_the_command_takes_data() -> None:
     command = typer.main.get_command(app).commands["practice"].commands["score"]  # type: ignore[attr-defined]
-    assert {p.name for p in command.params} == {
-        "model", "world", "training", "catalogues", "minutes", "fresh", "out"}  # fmt: skip
+    names = "model world training catalogues minutes fresh repeat out"
+    assert {p.name for p in command.params} == set(names.split())
     assert call("score", "--world", "california")[0] == 2
 
 
@@ -86,6 +86,9 @@ def test_a_look_up_is_refused_on_public_seeds_and_not_on_fresh_ones(
     code, said = call("score", "cheat", *quick, "--fresh")
     assert code == 0, said
     assert re.search(r"nothing +3 +\+0\.000 ±0\.000", said)
+    number = re.search(r"--repeat (\d+)", said)
+    assert number is not None
+    assert call("score", "cheat", *quick, "--repeat", number[1])[1] == said
 
 
 def test_the_reference_is_there_for_every_world() -> None:

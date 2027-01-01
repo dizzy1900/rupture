@@ -44,7 +44,8 @@ from rupture.pipelines.practice_worlds import (
 
 EXAMPLE = '''"""A practice model: a steady rate, plus aftershocks that fade as one over time. SYNTHETIC use only.
 
-Times are in days and rates in events a day. Now is times[-1].
+An event is a time and a magnitude; there are no places. Times are in days from 0, rates in events a
+day, magnitudes start at 2.5. Now is times[-1].
 """
 
 import numpy as np
@@ -63,7 +64,7 @@ def aftershocks(times, magnitudes, edges):
 class MyModel:
     def fit(self, times, magnitudes):
         """Called once for each catalogue, with the training events."""
-        first = 50  # each later event is a wait to learn from
+        first = 50  # learn from the waits that have this much history
         x = np.array([aftershocks(times[:i], magnitudes[:i], EDGES) for i in range(first, len(times))])
         spent, slot = waits_in_slots(np.diff(times[first - 1 :]))
 
@@ -173,16 +174,21 @@ class _Table:
     def show(self) -> dict[str, Any]:
         """Prints the table and returns what it holds."""
         _say("practice score above ETAS fitted to the same events, nats an event")  # fmt: skip
-        _say(f"{'world':8} {'catalogues':>10} {'your model':>14} {'best ETAS':>14} {'ceiling':>14}")
+        heads = ("your model", "best ETAS", "ceiling", "you - best ETAS")
+        _say(f"{'world':8} {'catalogues':>10} " + " ".join(f"{h:>16}" for h in heads))
         notes, result = [], {}
         for name, held in self.scores.items():
             etas = np.array(held["etas"])
             best, top = (np.array(held[k]) - etas for k in ("best ETAS", "ceiling"))
             above = {"best ETAS": best.tolist(), "ceiling": top.tolist()}
-            verdict, cell = self.failed.get(name), "failed"
+            verdict, cell, new = self.failed.get(name), "failed", ""
             if verdict is None:
                 mine = np.array(held["model"]) - etas
-                above["model"], cell = mine.tolist(), _plus_minus(mine)
+                above["model"], cell, new = (
+                    mine.tolist(),
+                    _plus_minus(mine),
+                    _plus_minus(mine - best),
+                )
                 over = mine - top
                 if refused(over):
                     verdict = (
@@ -190,16 +196,18 @@ class _Table:
                     )
                 else:
                     notes.append(f"{name} {smallest_refused(over) - over.mean():.3f}")
-            cells = (cell, _plus_minus(best), _plus_minus(top))
-            shown = " ".join(f"{c:>14}" for c in cells)
+            cells = (cell, _plus_minus(best), _plus_minus(top), new)
+            shown = " ".join(f"{c:>16}" for c in cells)
             _say(f"{name:8} {etas.size:>10} {shown}  {verdict or ''}")
             result[name] = {"above_fitted_etas": above, "verdict": verdict}
+        _say("best ETAS: the one ETAS that does best in that world. Only the last column says "
+             "whether a model found something ETAS cannot.")  # fmt: skip
+        _say("ceiling: the true law; nothing beats it on average. In hidden and missing it is told "
+             "what no catalogue shows.")  # fmt: skip
+        _say("±: one standard error over catalogues. Below about three of them, call it luck.")
         if notes:
-            _say(
-                "a leak that added less than this would not have been noticed: " + ", ".join(notes)
-            )
-        _say("± is one standard error over catalogues. Nothing beats the ceiling on average; in "
-             "hidden and missing it is told what no catalogue shows.")  # fmt: skip
+            _say("leak check: only a leak worth at least this much would have been refused: "
+                 + ", ".join(notes))  # fmt: skip
         return result
 
 
@@ -227,6 +235,9 @@ def score(  # noqa: PLR0917 - one option each
     fresh: Annotated[
         bool, typer.Option("--fresh", help="Draw seeds now that no model can have seen.")
     ] = False,
+    repeat: Annotated[
+        int | None, typer.Option("--repeat", min=0, help="The number an earlier --fresh printed.")
+    ] = None,
     out: Annotated[
         Path | None, typer.Option("--out", help="Also write the scores to this JSON file.")
     ] = None,
@@ -244,31 +255,32 @@ def score(  # noqa: PLR0917 - one option each
     if out and (out.exists() or not out.parent.is_dir()):
         msg = f"{out} exists already, or its folder does not"
         raise typer.BadParameter(msg)
-    entropy = secrets.randbits(60) if fresh else None
+    number = secrets.randbits(40) if fresh and repeat is None else repeat
     _say(STATEMENT)
-    _say(f"model {model}; {training} training and {TEST_EVENTS} test events a catalogue; "
-         f"{'fresh' if fresh else 'public practice'} seeds")  # fmt: skip
+    seeds = "public practice seeds" if number is None else f"seeds of --repeat {number}"
+    _say(f"model {model}; {training} training, {TEST_EVENTS} test events a catalogue; {seeds}")
     table = _Table(names)
     try:
         for index, name in itertools.product(range(catalogues), names):
             if index > 1 and time.monotonic() - began > 60.0 * minutes:
                 break
             rng = generator(PRACTICE, name, training, index)
-            if entropy is not None:
-                rng = np.random.default_rng([SEED, entropy, list(WORLDS).index(name), index])
+            if number is not None:
+                rng = np.random.default_rng([SEED, number, 2**40, list(WORLDS).index(name), index])
             table.add(make, name, draw(rng, name, training))
-            typer.echo(f"{LABEL}  {name}, catalogue {index + 1} of {catalogues}, "
-                       f"{time.monotonic() - began:.0f} s", err=True)  # fmt: skip
+            if name == names[-1]:
+                typer.echo(f"{LABEL}  {index + 1} of {catalogues} catalogues a world, "
+                           f"{time.monotonic() - began:.0f} s", err=True)  # fmt: skip
     except KeyboardInterrupt:
         if min(len(row["etas"]) for row in table.scores.values()) < 2:
             raise
         _say("stopped early")
     result = table.show()
-    if not fresh:
+    if number is None:
         _say("Choices made by looking at this table fit these seeds: use --fresh for the last word")
     if out:
         body = {"data": LABEL, "statement": STATEMENT, "model": model, "training": training,
-                "fresh_entropy": entropy, "worlds": result}  # fmt: skip
+                "repeat": number, "worlds": result}  # fmt: skip
         out.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8")
     if any(r["verdict"] for r in result.values()):
         raise typer.Exit(1)
