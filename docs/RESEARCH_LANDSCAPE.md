@@ -431,6 +431,10 @@ a concrete real-time rule awaiting global pseudo-prospective testing, which is a
 
 > **Note, 2026-12-31.** Read in full (open copy, hal-05773262). The foreshocks seem to have been collected more widely (since 2011) than the other earthquakes (mostly three regions since 2015); the threshold is given with
 > the result on the same events; peaks were counted by hand; and the text gives both 4 of 57 and 7 of 64 false alarms, the second from an earlier version with 75 events and the same 10 hits. How many unseen foreshocks remain is not known. See [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 3.
+>
+> **Note, 2027-01-01** ([WAVEFORM_INDEX](WAVEFORM_INDEX.md), [ADR-0110](adr/0110-waveform-index-reading-and-null.md), proposed). Authors in published order: Lippiello, Petrillo, Godano & Dal Zilio. Two AI agents, working apart from the main text, the earlier papers and the public code, could not write down a complete recipe for the index; nothing was computed. A constant, the plateau rule, the station, the quality rules and the hand-count rules are not printed there; the supplement was not read.
+> The paper's own ROC figure fits about 66 non-foreshocks and reaches 10 of 11 near a false-alarm rate of 0.12, not the headline 57 and 0.07. One later paper by other authors (doi 10.1016/j.eqrea.2026.100457) [`unverified`: not read by us; one reader saw a few fragments of its preprint, not used] says it computes the index, so "awaiting testing" above should be read as "one application exists that we have not read; no independent test is known to us".
+> SYNTHETIC, no verdict (one mark failed): in invented worlds without precursors, with both groups drawn alike, a plain count of early aftershocks (events within 3 magnitude units, or recordable ones) reached the published split about 2 times in a million with equally productive sequences and 2 to 4 times in 100 with a between-sequence scatter of 0.71. Stand-ins of the printed form do not settle it: in most of the invented worlds their answer turns on where the station's noise is put.
 
 **Prospective record.** None for any foreshock discriminator.
 

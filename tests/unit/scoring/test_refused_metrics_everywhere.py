@@ -34,6 +34,9 @@ ALLOWED = {
     # the error of an estimated completeness magnitude, not a forecast score
     ("pipelines/completeness_curve_synthetic.py", "mae"),
     ("pipelines/completeness_validation.py", "mae"),
+    # P(F > O) between two groups of SYNTHETIC cases, printed beside the hit and false-alarm
+    # shares as a description of an index; no claim is scored by it (docs/WAVEFORM_INDEX.md § 3)
+    ("pipelines/waveform_null_judge.py", "auc"),
 }
 
 

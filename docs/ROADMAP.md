@@ -799,6 +799,8 @@ roughly 7 km/day at a locking boundary), Hyuga-nada 2024 (slow-slip recurrence s
 > find acceleration beyond cascades before 9 of 240 large earthquakes and also before 144 of 7,200 ordinary ones, and say it is not unique to large ones. That ratio, 1.9, would need about
 > 750 large earthquakes to confirm, some 78 years of them, 25 already used. The study counts M ≥ 4.5 only, so a signal in smaller events, and the question of slow slip, stay open. [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) proposes to stop T6 as a forecasting track ([ADR-0104](adr/0104-programme-order-by-power.md), proposed).
 > The authors of the waveform index named below do not say how many foreshocks they left out, so how many unseen ones remain is not known (§ 3 there).
+>
+> **Added 2027-01-01** ([WAVEFORM_INDEX](WAVEFORM_INDEX.md), [ADR-0110](adr/0110-waveform-index-reading-and-null.md), proposed; its second part SYNTHETIC, no verdict). We could not repeat that index from what is published outside its supplement, which we have not read, so it is "falsifiable" only once its recipe is known. Published order of authors: Lippiello, Petrillo, Godano & Dal Zilio.
 
 **Who came closest, and where they stopped.** Trugman & Ross (2019) [`contested`] found widespread
 foreshocks; van den Ende & Ampuero (2020) and Moutote et al. (2021) established the ETAS-null
@@ -1219,6 +1221,8 @@ T2 ──► T8 reanalysis ─────────────────�
 
 > **Note, 2026-12-31.** [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4 proposes three next steps in place of parallel building: a check of T5's device on SYNTHETIC catalogues (since done, except with a wrong completeness curve: ADR-0106; done with one on 2027-01-01 for one set of exponents: ADR-0109), a reading and a count for the
 > 45-minute waveform index, and T5's measurement on 1990 to 1998, which it advises not to approve yet. Proposed, not decided.
+>
+> **Note, 2027-01-01.** The reading for the waveform index is done and stops at the supplement ([WAVEFORM_INDEX](WAVEFORM_INDEX.md)); the count still needs a yes.
 
 *T1, T2 and T3 have no upstream dependencies and can run in parallel from day one.* They want
 different contributor profiles (infrastructure, seismology, statistics respectively), which makes
