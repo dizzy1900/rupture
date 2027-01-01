@@ -8,8 +8,14 @@ no earthquake row is read.
     check_reference.py recount --work DIR --out recount.json [--keys FILE]        mark K5
     check_reference.py selftest
 
-`recount --keys FILE` recomputes the flat keys NAMED in FILE (an evidence file, or a list of
-keys); no value in FILE is read. Without it a default list of keys is made (see `default_keys`).
+`recount --keys FILE ...` recomputes the flat keys NAMED in each FILE; no value in it is read. A
+JSON file holds a list of keys (or has them under "flat") and its keys go to recount.json. An .npz
+file holds them as its member `key` (the judge's judged-<skeleton>.npz, over a million each); its
+values go, in the same order, to recount-<name of FILE>.npz beside recount.json. Without --keys a
+default list of keys is made (see `default_keys`).
+
+amendment-1.md (2027-01-01) changed in this program only: the key `rt|<S>|ratio|<index>`, the
+kinds 0 to 3 in `cases|`, the files the stamp covers, and that the study's stamp is read and kept.
 
 Lines in quotation marks inside comments are the plan's, formats.md's or formats-k1.md's words.
 """
@@ -78,11 +84,26 @@ def sha(path):
 
 def stamp(start, plan):
     here = Path(__file__).resolve()
-    plan = Path(plan) if plan else here.parent / "plan.md"
-    return {"program": "check_reference.py", "code_sha256": sha(here), "plan_sha256": sha(plan),
-            "formats_sha256": sha(plan.parent / "formats.md"),
-            "formats_k1_sha256": sha(plan.parent / "formats-k1.md"),
+    folder = Path(plan).parent if plan else here.parent
+    # "plan.md, formats.md, formats-k1.md and every amendment", these by name: one hash of all
+    pages = [folder / name for name in ("plan.md", "formats.md", "formats-k1.md")]
+    pages += sorted(folder.glob("amendment-*.md"), key=lambda page: page.name)
+    joined = b"".join(page.read_bytes() for page in pages)
+    return {"program": "check_reference.py", "code_sha256": sha(here),
+            "plan": hashlib.sha256(joined).hexdigest()[:16],
+            "plan_files_sha256": {page.name: sha(page) for page in pages},
             "processor_seconds": round(time.process_time() - start, 2)}
+
+
+def study_stamp(paths):
+    """What the study's files say of their making: one and the same for all, or an error."""
+    found = []
+    for path in paths:
+        with np.load(path, allow_pickle=False) as z:
+            found.append(json.loads(str(z["meta"]))["stamp"])
+    if any(one != found[0] for one in found):
+        raise ValueError("the study's files were made by different code, plan or sizes")
+    return found[0]
 
 
 # ========================================================================================
@@ -838,6 +859,7 @@ def run_k1(args):
     out = {
         "synthetic": True,
         "stamp": stamp(start, args.plan),
+        "study": study_stamp(args.file),
         "files": {str(path): sha(path) for path in args.file},
         "skeletons": results,
         "rows_with_a_value": {"all_files": pooled, "by_skeleton": each,
@@ -861,7 +883,6 @@ SETS = {"K": (0, 1), "R": (1, 1), "A": (2, 0)}     # first-event blind, mainshoc
 READINGS = {"program": (1, "all", "maxg"), "text": (0, "all", "mean")}   # ref, F and P value, M value
 CLASSES = ["full", "small", "mid", "big", "all", "box", "pool"]
 ROWS = ["F", "F0", "F1", "F2", "F3", "P", "P0", "P1", "P2", "P3", "A", "B", "M"]
-KIND_NAMES = {"A": 0, "F": 1, "chain": 2, "far": 3}
 PSI0 = [1, 2, 3, 5, 10]
 POWER_H = ["0.9", "0.75", "0.5"]
 POWER_F = ["0.04", "0.1", "0.2"]
@@ -912,6 +933,9 @@ class Judged:
     def __init__(self, work, skeleton):
         with np.load(Path(work) / f"rows-{skeleton}.npz", allow_pickle=False) as z:
             self.z = {name: z[name] for name in z.files}
+        # "the first 2,000": a rehearsal says in its stamp how many it takes instead
+        made = json.loads(str(self.z.pop("meta")))["stamp"]
+        self.most = made["sizes"]["foreshocks"] if made.get("development") else 2000
         with np.load(Path(work) / f"labels-{skeleton}.npz", allow_pickle=False) as z:
             self.labels = {name: z[name] for name in z.files}
         kind = self.z["kind"]
@@ -1074,7 +1098,7 @@ class Recount:
     # ---- counts ------------------------------------------------------------------------
 
     def cases(self, s, kind):
-        number = KIND_NAMES[kind] if kind in KIND_NAMES else self.pick(["0", "1", "2", "3"], kind)
+        number = self.pick(["0", "1", "2", "3"], kind)
         return int(sum(1 for k in self.sk(s).labels["kind"].tolist() if k == number))
 
     def judged(self, s, row):
@@ -1246,7 +1270,7 @@ class Recount:
     def rt(self, s, rule_or_world, *rest):
         j = self.sk(s)
         if rule_or_world == "ratio":
-            days = float(["1", "3", "10"][self.pick(["1", "3", "10"], rest[0])])
+            days = RT_TIMES[self.pick(["0", "1", "2"], rest[0])]     # amendment 1, item 7
             kind, t2 = j.labels["kind"], j.labels["t2"]
             later = np.isin(kind, (KIND_F, KIND_CHAIN)) & (np.nan_to_num(t2, nan=-1.0) > days)
             return ratio_or_nan(int((kind == KIND_A).sum()), int(later.sum()))
@@ -1372,7 +1396,7 @@ def selection(j):
     lab = j.labels
     order = np.lexsort((lab["case"], lab["batch"]))
     kind, m1 = lab["kind"][order], lab["m1"][order]
-    f_cases = [i for i in range(len(kind)) if kind[i] in (KIND_F, KIND_CHAIN)][:2000]
+    f_cases = [i for i in range(len(kind)) if kind[i] in (KIND_F, KIND_CHAIN)][:j.most]
     waiting = {}
     for i in range(len(kind)):
         if kind[i] == KIND_A:
@@ -1409,12 +1433,12 @@ def default_keys(skeletons, every_rv):
                                        "program:all", "program:maxg"]
     alls = ["text:all", "program:all"]
     for s in skeletons:
-        for kind in ("0", "1", "2", "3", "A", "F", "chain", "far"):
+        for kind in ("0", "1", "2", "3"):
             yield f"{s}|cases|{kind}"
         for row in "FABP":
             yield f"{s}|judged|{row}"
         yield f"{s}|unpaired"
-        for when in ("1", "3", "10"):
+        for when in ("0", "1", "2"):
             yield f"rt|{s}|ratio|{when}"
         for setting in SETS:
             for name in ("red", "green"):
@@ -1506,12 +1530,26 @@ def run_recount(args):
         raise FileNotFoundError(f"no rows-<skeleton>.npz in {args.work}")
     worlds = {s: Judged(args.work, s) for s in names}
     recount = Recount(worlds)
-    wanted = None
-    if args.keys:
-        listed = json.loads(Path(args.keys).read_text(encoding="utf-8"))
-        listed = listed.get("flat", listed) if isinstance(listed, dict) else listed
-        wanted = list(listed)                                   # the names only
-    flat, unknown = {}, []
+    wanted, large, unknown = None, {}, []
+    for name in args.keys or []:
+        if Path(name).suffix != ".npz":
+            listed = json.loads(Path(name).read_text(encoding="utf-8"))
+            listed = listed.get("flat", listed) if isinstance(listed, dict) else listed
+            wanted = [*(wanted or []), *listed]                 # the names only
+            continue
+        with np.load(name, allow_pickle=False) as z:
+            keys = z["key"]                                     # the names only
+        values = np.full(len(keys), np.nan)
+        for i, key in enumerate(keys.tolist()):
+            try:
+                values[i] = recount.value(key.decode("ascii"))
+            except UnknownKeyError:
+                unknown.append(key.decode("ascii"))
+        target = Path(args.out).parent / f"recount-{Path(name).stem}.npz"
+        np.savez_compressed(target, key=keys, value=values)
+        large[target.name] = {"keys": len(keys), "sha256": sha(target)}
+        print(f"{target.name}: {len(keys)} keys, {time.process_time() - start:.1f} s", flush=True)
+    flat = {}
     for key in wanted if wanted is not None else default_keys(names, args.all_rv):
         try:
             flat[key] = plain(recount.value(key))
@@ -1538,8 +1576,9 @@ def run_recount(args):
             limits[key] = ([float(x) for x in np.percentile(good, [2.5, 97.5])] if len(good)
                            else [None, None])
         j.weights, j.memo = None, {}
-    out = {"synthetic": True, "stamp": stamp(start, args.plan),
-           "selection": {s: selection(worlds[s]) for s in names},
+    paths = [Path(args.work) / f"{kind}-{s}.npz" for s in names for kind in ("rows", "labels")]
+    out = {"synthetic": True, "stamp": stamp(start, args.plan), "study": study_stamp(paths),
+           "large_lists": large, "selection": {s: selection(worlds[s]) for s in names},
            "keys_not_understood": unknown, "limits_seed": [20270101, 112, 77001, "world"],
            "resamples_without_a_value": undefined, "flat": flat, "limits": limits}
     write_json(args.out, out)
@@ -1606,7 +1645,7 @@ def main():
     re = sub.add_parser("recount", help="mark K5 from the rows files")
     re.add_argument("--work", required=True)
     re.add_argument("--out", required=True)
-    re.add_argument("--keys", help="JSON whose flat key NAMES are to be recomputed")
+    re.add_argument("--keys", nargs="+", help="files whose flat key NAMES are to be recomputed")
     re.add_argument("--all-rv", action="store_true", help="all twelve reference-and-value pairs")
     re.add_argument("--plan", help="plan.md, for the stamp (default: beside this file)")
     sub.add_parser("selftest")

@@ -2,7 +2,7 @@
 
 ``experiments/_traffic-light-null/plan.md`` declared the worlds, the procedure, the sizes, the
 seeds and the marks before this code; ``formats.md`` and ``formats-k1.md`` beside it fix the names,
-the conventions and the files::
+the conventions and the files, and ``amendment-1.md`` what those left open::
 
     python -m rupture.pipelines.traffic_light_null time --work DIR
     python -m rupture.pipelines.traffic_light_null k1 --work DIR
@@ -12,7 +12,8 @@ the conventions and the files::
 ``run`` exits 3 while work remains and 4 at the ceiling. A finished part is not made again, and one
 made by other code, sizes or plan is refused. No figure of the result is printed here: the judging
 program reads ``labels-*.npz`` and ``rows-*.npz`` once all are there. ``time`` and ``k1`` draw only
-batches from 900 on, which are never judged.
+batches from 900 on, which are never judged. ``--rehearsal`` takes every step through a small
+programme of such batches, to try the whole chain of programs; its files say that they are that.
 
 No earthquake row is read. Every sequence, magnitude and missing event is drawn.
 """
@@ -56,7 +57,7 @@ Array = npt.NDArray[Any]
 
 SYNTHETIC = "SYNTHETIC. No earthquake row was read, fitted or scored."
 PLAN = Path(__file__).resolve().parents[3] / "experiments/_traffic-light-null"
-PLAN_FILES = ("plan.md", "formats.md", "formats-k1.md")
+PLAN_FILES = ("plan.md", "formats.md", "formats-k1.md")  # and every amendment-*.md
 SEED, EXPERIMENT = 20270101, 112
 # streams of SeedSequence([SEED, EXPERIMENT, world, stream, ...]); ESTIMATOR is mark K3's own
 FIRST, SIMULATOR, SMALL, BACKGROUND, MARKS, ESTIMATOR = 0, 1, 3, 4, 5, 6
@@ -79,11 +80,11 @@ BLIND_FIRST = (1.0 / 24.0, 0.5, 3.0)  # and the rule
 BLIND_MAIN = (1.0, 2.0, 5.0)  # and the rule
 MARGINS = (2, 4)  # tenths
 WIDTHS = ((250, 400), (150, 250))  # (Npre, Npost)
+WIDEST = 400
 PRECUT = (2, 0)  # tenths: plus, same
 PERIODS = (60.0, 30.0)
 READ_AT = (1.0, 3.0, 10.0)
 VALUES = ("all", "mean", "median", "first", "max", "maxg")
-STEPPED_VALUES = np.array([False, True, True, False, True, True])
 LEAST = 50  # events at or above Mc
 LOG_E = math.log10(math.e)
 GRID_F, GRID_M, GRID_RT = 384, 768, 24
@@ -159,6 +160,8 @@ class Sizes:
 
 
 SIZES = Sizes()
+# A small run of the whole chain on batches that are never judged (amendment 1, item 9)
+REHEARSAL = Sizes(foreshocks=60, first_batch=DEVELOPMENT, chunk=10)
 
 
 def generator(world: int, stream: int, *key: int) -> np.random.Generator:
@@ -534,136 +537,143 @@ class Shown:
 
 
 # --------------------------------------------------------------------------- samples and windows
-@dataclass(frozen=True)
-class Table:
-    """Histograms of many windows of one sample. Column ``i`` holds ``lo + i`` tenths; the last
-    may hold everything above too. Growing windows come first."""
-
-    h: Array
-    lo: int
-    size: Array
-    total: Array
-    squares: Array | None
-    growing: int
-    whole: bool  # the last column holds one value only
-    stepped: bool
-
-
-NARROW = 18  # columns that nearly always suffice
-
-
-def table_of(x: Array, lo: int, width: int, *, squares: bool, columns: int = NARROW) -> Table:
-    """Every growing and every full window of ``x``, all at or above ``lo`` tenths."""
-    n = x.size
-    high = int(x.max()) - lo + 1
-    c = min(columns, high)
-    y = np.minimum(x - lo, c - 1).astype(np.intp)
-    wide = n >= 3 * width
-    m = width - 1 if wide else n
-    runs = np.zeros((m + 1, c), dtype=np.int32)
-    np.cumsum(np.eye(c, dtype=np.int32)[y[:m]], axis=0, out=runs[1:])
-    k = x.astype(np.int64)
-    powers = (k, k * k) if squares else (k,)
-    sums = [np.concatenate([[0], np.cumsum(p[:m])]) for p in powers]
-    upto = np.arange(LEAST, min(width - 1, n) + 1)
-    h: list[Array] = [runs[upto]]
-    size: list[Array] = [upto]
-    totals: list[list[Array]] = [[s[upto]] for s in sums]
-    if wide:
-        step = width // 10
-        blocks = (n - width) // step + 10
-        used = blocks * step
-        at = y[:used].reshape(blocks, step) + c * np.arange(blocks)[:, None]
-        runs = np.zeros((blocks + 1, c), dtype=np.int32)
-        by_block = np.bincount(at.ravel(), minlength=blocks * c).reshape(blocks, c)
-        np.cumsum(by_block, axis=0, out=runs[1:], dtype=np.int32)
-        h.append(runs[10:] - runs[:-10])
-        for p, out in zip(powers, totals, strict=True):
-            s = np.concatenate([[0], np.cumsum(p[:used].reshape(blocks, step).sum(axis=1))])
-            out.append(s[10:] - s[:-10])
-        if used < n:  # the last window
-            h.append(np.bincount(y[n - width :], minlength=c)[None])
-            for p, out in zip(powers, totals, strict=True):
-                out.append(p[n - width :].sum(keepdims=True))
-    elif n >= width:
-        h.append(runs[width:] - runs[: n - width + 1])
-        for s, out in zip(sums, totals, strict=True):
-            out.append(s[width:] - s[: n - width + 1])
-    windows = sum(part.shape[0] for part in h[1:])
-    size.append(np.full(windows, width))
-    both = [np.concatenate(out) for out in totals]
-    return Table(
-        np.concatenate(h), lo, np.concatenate(size), both[0], both[1] if squares else None,
-        upto.size, c == high, wide,
-    )  # fmt: skip
-
-
-def table_of_histogram(h: Array, lo: int) -> Table:
-    """One sample as a table of one window, from its histogram ``h`` of ``lo`` tenths and more."""
-    k = lo + np.arange(h.size)
-    row = h[None]
-    return Table(row, lo, row.sum(axis=1), row @ k, row @ (k * k), 0, True, False)
-
-
-def b_value(n: Array, total: Array, mc: Array) -> FloatArray:
+def b_value(n: Array, total: Array, mc: Array | int) -> FloatArray:
     """Plan, section 4 step 3, for ``n`` events of ``total`` tenths at or above ``mc`` tenths."""
     with np.errstate(divide="ignore", invalid="ignore"):
         b = LOG_E / (total / n / 10.0 - mc / 10.0 + 0.05)
     return np.where(n >= LEAST, b, np.nan)
 
 
-def estimates(table: Table) -> tuple[Array, FloatArray, Array] | None:
-    """Fullest bin (a column), b for both margins, and the number at or above ``Mc`` for the
-    first. None if the last column would be needed and holds more than one value."""
-    star = table.h.argmax(axis=1)
-    top = int(star.max()) + MARGINS[-1]
-    if not table.whole and top > table.h.shape[1] - 1:
-        return None
-    h = table.h[:, :top]
-    below = np.cumsum(h, axis=1)
-    weighted = np.cumsum(h * np.arange(table.lo, table.lo + h.shape[1]), axis=1)
-    rows = np.arange(star.size)
-    b, number = [], []
-    for margin in MARGINS:
-        last = np.minimum(star + margin, h.shape[1]) - 1
-        n = table.size - below[rows, last]
-        b.append(b_value(n, table.total - weighted[rows, last], table.lo + star + margin))
-        number.append(n)
-    return star, np.stack(b), number[0]
+@dataclass(frozen=True)
+class Estimates:
+    """Of many samples at once, each a stretch of the same events."""
+
+    b: FloatArray  # [margin, sample]
+    fine: BoolArray | None  # [sample]: linear at the first margin, if that was asked for
+    at_mc: Array  # [sample]: the number at or above ``Mc`` for the first margin
+
+    def after(self, more: Estimates) -> Estimates:
+        """These samples with ``more`` of them behind."""
+        fine = None
+        if self.fine is not None and more.fine is not None:
+            fine = np.concatenate([self.fine, more.fine])
+        return Estimates(
+            np.concatenate([self.b, more.b], axis=1),
+            fine,
+            np.concatenate([self.at_mc, more.at_mc]),
+        )
 
 
-def linear(table: Table, star: Array) -> BoolArray | None:
-    """Plan, section 4, variant *check*, at the first margin. None as in :func:`estimates`."""
-    if table.squares is None:
-        msg = "the table holds no squares"
-        raise ValueError(msg)
-    k = np.arange(table.lo, table.lo + table.h.shape[1])
+class Kept:
+    """The events of one list at or above a cut, in order of time, with running counts and sums.
 
-    def tail(weights: Array, whole: Array) -> Array:
-        out = np.empty(table.h.shape, dtype=np.int64)
-        out[:, 0] = whole
-        np.cumsum(table.h[:, :-1] * weights[:-1], axis=1, out=out[:, 1:])
-        out[:, 1:] = whole[:, None] - out[:, 1:]
-        return out
+    Every window and every period is a stretch of them, and what is at or above any magnitude in
+    a stretch is a difference of two running sums. So a window's b is worked out once, whatever
+    the blind times, periods and margins that use it, and every position can have its window.
+    """
 
-    n = tail(np.ones_like(k), table.size)
-    if not table.whole and (n[:, -1] >= LEAST).any():
-        return None
-    use = int(np.count_nonzero((n >= LEAST).any(axis=0)))
-    if use == 0:
-        return np.ones(star.size, dtype=np.bool_)
-    n = n[:, :use]
-    total, squares = tail(k, table.total)[:, :use], tail(k * k, table.squares)[:, :use]
-    mask = (n >= LEAST) & (np.arange(use) >= (star + MARGINS[0])[:, None])
-    safe = np.maximum(n, 2)
-    b = np.where(mask, b_value(n, total, k[:use]), 0.0)
-    spread = (safe * squares - total * total) / (100.0 * safe)  # sum of (x - mean)^2
-    error = np.where(mask, 2.30 * b * b * np.sqrt(np.maximum(spread, 0.0) / (safe * (safe - 1))), 0)
-    count = mask.sum(axis=1)
+    def __init__(self, x: Array, cut: int) -> None:
+        self.x, self.cut, self.n = x.astype(np.int32), cut, x.size
+        self._running: dict[tuple[int, int], Array] = {}
+        self._full: dict[tuple[int, int], tuple[int, int, Estimates]] = {}
+        self._growing: dict[tuple[int, int], Estimates] = {}
+
+    def running(self, t: int, power: int) -> Array:
+        """Sum of ``k ** power`` over the first 0, 1, 2, ... events, of those with ``k >= t``."""
+        if (t, power) not in self._running:
+            x = self.x if power < 2 else self.x.astype(np.int64)
+            above = x >= t
+            out = np.zeros(self.n + 1, dtype=x.dtype)
+            np.cumsum(above if power == 0 else above * x**power, out=out[1:], dtype=x.dtype)
+            self._running[t, power] = out
+        return self._running[t, power]
+
+    def estimates(self, begin: slice, end: slice, *, check: bool) -> Estimates:
+        """Of the stretches ``[i, j)``, ``i`` from ``begin`` and ``j`` from ``end``; none empty."""
+
+        def among(t: int, power: int) -> Array:
+            running = self.running(t, power)
+            return np.asarray(running[end] - running[begin])
+
+        # The fullest bin, from the lowest up. A bin above those seen holds no more than all that
+        # lies above them, so the search ends, exactly, once that is no more than the fullest; of
+        # equals the lowest counts.
+        t, above = self.cut, among(self.cut, 0)
+        star, most = np.full(above.size, t), np.zeros(above.size, dtype=above.dtype)
+        while (above > most).any():
+            higher = among(t + 1, 0)
+            held = above - higher
+            star[held > most] = t
+            np.maximum(most, held, out=most)
+            t, above = t + 1, higher
+        b = np.full((len(MARGINS), star.size), np.nan)
+        at_mc = np.zeros(star.size, dtype=np.int64)
+        found: list[tuple[FloatArray, FloatArray, BoolArray]] = []
+        t, top, going = int(star.min()) + MARGINS[0], int(star.max()) + MARGINS[-1], True
+        while t <= top or (check and going):
+            n, total = among(t, 0), among(t, 1)
+            here = b_value(n, total, t)
+            for i, margin in enumerate(MARGINS):
+                np.copyto(b[i], here, where=star == t - margin)
+            np.copyto(at_mc, n, where=star == t - MARGINS[0])
+            enough = n >= LEAST
+            going = bool(enough.any())
+            if check and going:
+                use = enough & (t >= star + MARGINS[0])
+                many, whole = np.maximum(n, 2).astype(np.int64), total.astype(np.int64)
+                spread = (many * among(t, 2) - whole * whole) / (100.0 * many)
+                root = np.sqrt(np.maximum(spread, 0.0) / (many * (many - 1)))
+                value = np.where(use, here, 0.0)
+                found.append((value, 2.30 * value * value * root, use))
+            t += 1
+        return Estimates(b, _linear(found, star.size) if check else None, at_mc)
+
+    def full(self, width: int, first: int, stop: int, *, check: bool, group: int) -> Estimates:
+        """The windows of ``width`` that begin at ``first`` up to ``stop``, excluded. What one
+        ``group`` of periods has asked for is kept and only added to."""
+
+        def make(i: int, j: int) -> Estimates:
+            return self.estimates(slice(i, j), slice(i + width, j + width), check=check)
+
+        key = (width, group)
+        if key in self._full:
+            lo, hi, held = self._full[key]
+            check = check or held.fine is not None
+            if check and held.fine is None:
+                held = make(min(lo, first), max(hi, stop))
+            else:
+                if first < lo:
+                    held = make(first, lo).after(held)
+                if stop > hi:
+                    held = held.after(make(hi, stop))
+            lo, hi = min(lo, first), max(hi, stop)
+        else:
+            lo, hi, held = first, stop, make(first, stop)
+        self._full[key] = lo, hi, held
+        part = slice(first - lo, stop - lo)
+        fine = None if held.fine is None else held.fine[part]
+        return Estimates(held.b[:, part], fine, held.at_mc[part])
+
+    def growing(self, first: int, most: int, *, check: bool) -> Estimates:
+        """The windows from ``first`` of 50, 51, ... and ``most`` events."""
+        held = self._growing.get((first, most))
+        if held is None or (check and held.fine is None):
+            begin, end = slice(first, first + 1), slice(first + LEAST, first + most + 1)
+            held = self._growing[first, most] = self.estimates(begin, end, check=check)
+        return held
+
+
+def _linear(found: Sequence[tuple[FloatArray, FloatArray, BoolArray]], size: int) -> BoolArray:
+    """Plan, section 4, variant *check*: b, its error and whether it counts, at each cut-off."""
+    if len(found) < 5:
+        return np.ones(size, dtype=np.bool_)
+    b, error = (np.stack([f[i] for f in found]) for i in (0, 1))
+    use = np.stack([f[2] for f in found])
+    count = use.sum(axis=0)
     many = np.maximum(count, 1)
-    mean = b.sum(axis=1) / many
-    deviation = np.sqrt((np.where(mask, b - mean[:, None], 0.0) ** 2).sum(axis=1) / many)
-    return np.asarray((count < 5) | (deviation <= error.max(axis=1)))
+    mean = b.sum(axis=0) / many
+    deviation = np.sqrt((np.where(use, b - mean, 0.0) ** 2).sum(axis=0) / many)
+    return np.asarray((count < 5) | (deviation <= error.max(axis=0)))
 
 
 @dataclass(frozen=True)
@@ -674,87 +684,82 @@ class Windowed:
     last: FloatArray  # [margin]
     checked: FloatArray  # the same five at the first margin, for windows that are linear
     every: FloatArray  # [margin, 2 (plain, checked)]: the mean over growing and full windows
-    stepped: bool
 
 
-def _summary(b: FloatArray, growing: int) -> tuple[list[float], float]:
-    """mean, median, first, max, maxg; and the mean over growing and full windows."""
-    full = b[growing:]
-    good = np.sort(full[~np.isnan(full)])
-    early = b[:growing]
-    early = early[~np.isnan(early)]
+def _with_b(b: FloatArray) -> FloatArray:
+    none = np.isnan(b)
+    return b[~none] if none.any() else b
+
+
+def _summary(early: FloatArray, full: FloatArray) -> tuple[list[float], float]:
+    """mean, median, first, max, maxg; and the mean over growing (``early``) and full windows."""
+    first = float(full[0]) if full.size else math.nan
+    early, good = _with_b(early), _with_b(full)
     n, every = good.size, good.size + early.size
     if every == 0:
         return [math.nan] * 5, math.nan
     largest = float(early.max()) if early.size else -math.inf
     total = float(early.sum())
-    first = float(full[0]) if full.size else math.nan
     if n == 0:
         return [math.nan, math.nan, first, math.nan, largest], total / every
-    whole = float(good.sum())
-    middle = float(good[(n - 1) // 2] + good[n // 2]) / 2.0
-    top = float(good[-1])
+    whole, top = float(good.sum()), float(good.max())
+    places = ((n - 1) // 2, n // 2)
+    ordered = np.partition(good, places)
+    middle = float(ordered[places[0]] + ordered[places[1]]) / 2.0
     return [whole / n, middle, first, top, max(top, largest)], (total + whole) / every
 
 
-def windowed(x: Array, lo: int, width: int, *, check: bool) -> Windowed:
-    """All windows of the kept events ``x``, in order of time."""
-    nothing = np.full((2, 5), np.nan)
-    if x.size < LEAST:
-        return Windowed(nothing, nothing[:, 0], nothing[0], nothing[:, :2], stepped=False)
-    table = table_of(x, lo, width, squares=check)
-    found = estimates(table)
-    fine = linear(table, found[0]) if check and found else None
-    if found is None or (check and fine is None):  # the narrow table was too narrow
-        table = table_of(x, lo, width, squares=check, columns=256)
-        found = estimates(table)
-        fine = linear(table, found[0]) if check and found else None
-    if found is None or (check and fine is None):
-        msg = "a whole table gave no estimates"
-        raise RuntimeError(msg)
-    b = found[1]
-    values, every = np.empty((2, 5)), np.full((2, 2), np.nan)
-    for i in range(2):
-        values[i], every[i, 0] = _summary(b[i], table.growing)
-    last = b[:, -1] if b.shape[1] > table.growing else nothing[:, 0]
-    checked = nothing[0]
-    if fine is not None:
-        kept, every[0, 1] = _summary(np.where(fine, b[0], np.nan), table.growing)
-        checked = np.array(kept)
-    return Windowed(values, last, checked, every, table.stepped)
-
-
 class Sample:
-    """The events a period keeps, by histogram; windows are worked out when asked for."""
+    """A period or a background: the kept events from ``begin`` up to ``end``, excluded."""
 
-    def __init__(self, x: Array, histogram: Array, cut: int) -> None:
-        self._x, self.cut = x, cut
-        h = histogram[cut:]
-        self.n = int(h.sum())
-        self.b = np.full(2, np.nan)
-        self.at_mc = 0
-        self._whole = table_of_histogram(h, cut) if self.n else None
-        self._star: Array = np.zeros(1, dtype=np.intp)
-        if self._whole is not None and (found := estimates(self._whole)) is not None:
-            self._star, b, number = found
-            self.b, self.at_mc = b[:, 0], int(number[0])
-        self._kept: Array | None = None
+    def __init__(self, kept: Kept, begin: int, end: int, group: int = 0) -> None:
+        self.kept, self.begin, self.end, self.group = kept, begin, end, group
+        self.n = end - begin
+        self.b, self.at_mc = np.full(len(MARGINS), np.nan), 0
         self._windows: dict[tuple[int, bool], Windowed] = {}
+        if self.n:
+            found = self._whole(check=False)
+            self.b, self.at_mc = found.b[:, 0], int(found.at_mc[0])
+
+    def _whole(self, *, check: bool) -> Estimates:
+        ends = slice(self.begin, self.begin + 1), slice(self.end, self.end + 1)
+        return self.kept.estimates(*ends, check=check)
 
     def is_linear(self) -> bool:
-        if self._whole is None:
-            return True
-        fine = linear(self._whole, self._star)
+        fine = self._whole(check=True).fine if self.n else None
         return fine is None or bool(fine[0])
 
     def windows(self, width: int, *, check: bool = False) -> Windowed:
-        if (width, True) in self._windows:
-            return self._windows[width, True]
-        if (width, check) not in self._windows:
-            if self._kept is None:
-                self._kept = self._x[self._x >= self.cut]
-            self._windows[width, check] = windowed(self._kept, self.cut, width, check=check)
-        return self._windows[width, check]
+        """A window at every position, and the growing ones before them."""
+        for key in ((width, True), (width, check)):
+            if key in self._windows:
+                return self._windows[key]
+        self._windows[width, check] = found = self._windowed(width, check)
+        return found
+
+    def _windowed(self, width: int, check: bool) -> Windowed:
+        nothing = np.full((len(MARGINS), 5), np.nan)
+        if self.n < LEAST:
+            return Windowed(nothing, nothing[:, 0], nothing[0], nothing[:, :2])
+        few = min(width - 1, self.n) - LEAST + 1
+        most = min(WIDEST - 1, self.n)
+        early = self.kept.growing(self.begin, most, check=check)
+        full, full_fine = np.empty((len(MARGINS), 0)), np.empty(0, dtype=np.bool_)
+        if self.n >= width:
+            stop = self.end - width + 1
+            found = self.kept.full(width, self.begin, stop, check=check, group=self.group)
+            full, full_fine = found.b, full_fine if found.fine is None else found.fine
+        values, every = np.empty_like(nothing), np.full((len(MARGINS), 2), np.nan)
+        for i in range(len(MARGINS)):
+            values[i], every[i, 0] = _summary(early.b[i, :few], full[i])
+        last, checked = full[:, -1] if full.size else nothing[:, 0], nothing[0]
+        if check and early.fine is not None:
+            kept, every[0, 1] = _summary(
+                np.where(early.fine[:few], early.b[0, :few], np.nan),
+                np.where(full_fine, full[0], np.nan),
+            )
+            checked = np.array(kept)
+        return Windowed(values, last, checked, every)
 
 
 def rounded(b: FloatArray | float) -> Array:
@@ -769,25 +774,23 @@ class Reference:
     b: FloatArray  # [margin, windows, reference]
     checked: FloatArray  # [reference] at the first margin and windows
     pool: BoolArray  # [windows]
-    stepped: BoolArray  # [windows]
     n: int  # at or above Mc in the pool's sample, 0 if the pool was not used
 
 
 def reference_of(background: Array, pool: Array, windows: Sequence[int] = (0, 1)) -> Reference:
     """Plan, section 4 step 4, from tenths with -1 for events that are not listed."""
     x = background[background >= 0]
-    h = np.bincount(x, minlength=1)
-    star = int(h.argmax())
-    own = Sample(x, h, star)
+    star = int(np.bincount(x, minlength=1).argmax())
+    x = x[x >= star]
+    own = Sample(Kept(x, star), 0, x.size)
     b, checked = np.full((2, 2, 2), np.nan), np.full(2, np.nan)
-    from_pool, stepped, number = np.zeros(2, np.bool_), np.zeros(2, np.bool_), 0
+    from_pool, number = np.zeros(2, np.bool_), 0
     for w in windows:
         width = WIDTHS[w][0]
         if own.n >= width:
             found = own.windows(width, check=w == 0)
             b[:, w, 0] = found.values[:, 1]
             b[:, w, 1] = rounded(found.every[:, 0])
-            stepped[w] = found.stepped
             if w == 0:
                 checked[:] = found.checked[1], rounded(found.every[0, 1])
             continue
@@ -797,13 +800,13 @@ def reference_of(background: Array, pool: Array, windows: Sequence[int] = (0, 1)
         y = y[y >= cut][:width]
         if y.size < width:
             continue
-        sample = Sample(y, np.bincount(y), cut)
+        sample = Sample(Kept(y, cut), 0, width)
         b[:, w, 0], b[:, w, 1] = sample.b, rounded(sample.b)
         if w == 0:
             number = sample.at_mc
             if sample.is_linear():
                 checked[:] = b[0, 0]
-    return Reference(star, b, checked, from_pool, stepped, number)
+    return Reference(star, b, checked, from_pool, number)
 
 
 def colours(
@@ -882,11 +885,9 @@ class Raw:
         w, periods = len(CATALOGUES), len(row.lengths)
         self.value = np.full((w, 4, 2, 2, 2, periods, 6), np.nan)
         self.reason = np.full(self.value.shape, NO_ROW, dtype=np.int8)
-        self.step = np.zeros(self.value.shape[:-1], dtype=np.bool_)
         self.kept = np.full((w, 4, 2, periods), NO_ROW, dtype=np.int32)
         self.variant = np.full((w, 4, 6, 4), np.nan)
         self.variant_reason = np.full(self.variant.shape, NO_ROW, dtype=np.int8)
-        self.variant_step = np.zeros((w, 4, 4), dtype=np.bool_)
         self.kept_careful = np.full((w, 4), NO_ROW, dtype=np.int32)
         self.at_mc = np.zeros((w, 4), dtype=np.int32)
 
@@ -896,7 +897,8 @@ class Series:
 
     def __init__(self, t: FloatArray, k: Array) -> None:
         self.t, self.k = t, k
-        self._histograms: dict[tuple[int, int], Array] = {}
+        self._fullest: dict[tuple[int, int], int] = {}
+        self._kept: dict[int, tuple[Array, Kept]] = {}
         self._samples: dict[tuple[int, int, int], Sample] = {}
 
     def part(self, begin: float, end: float, *, closed: bool) -> tuple[int, int]:
@@ -905,15 +907,20 @@ class Series:
         return lo, max(lo, int(np.searchsorted(self.t, end, side="right" if closed else "left")))
 
     def fullest(self, part: tuple[int, int]) -> int:
-        if part not in self._histograms:
-            self._histograms[part] = np.bincount(self.k[slice(*part)], minlength=1)
-        return int(self._histograms[part].argmax())
+        if part not in self._fullest:
+            self._fullest[part] = int(np.bincount(self.k[slice(*part)], minlength=1).argmax())
+        return self._fullest[part]
 
-    def sample(self, part: tuple[int, int], cut: int) -> Sample:
+    def sample(self, part: tuple[int, int], cut: int, group: int) -> Sample:
+        """``group``: periods that overlap, and so share their windows."""
         key = (*part, cut)
         if key not in self._samples:
-            self.fullest(part)
-            self._samples[key] = Sample(self.k[slice(*part)], self._histograms[part], cut)
+            if cut not in self._kept:
+                place = np.flatnonzero(self.k >= cut)
+                self._kept[cut] = place, Kept(self.k[place], cut)
+            place, kept = self._kept[cut]
+            begin, end = np.searchsorted(place, part).tolist()
+            self._samples[key] = Sample(kept, begin, end, group)
         return self._samples[key]
 
 
@@ -938,7 +945,7 @@ def measure(
                     row.start + blind, row.start + row.lengths[q], closed=row.closed
                 )  # fmt: skip
                 level = series.fullest(part) + add
-                sample = series.sample(part, level)
+                sample = series.sample(part, level, row.box)
                 raw.kept[w, i, cut, q] = sample.n
                 variants = cut == 0 and q == 0
                 for n in sizes.windows:
@@ -946,12 +953,11 @@ def measure(
                     raw.value[at][:, n, 0] = sample.b
                     raw.value[at][:, n, 1:] = found.values
                     raw.reason[at][:, n] = TOO_FEW
-                    raw.step[at][:, n] = found.stepped
                 if not variants:
                     continue
                 raw.at_mc[w, i] = sample.at_mc
                 end = careful_cut(world, s.t, s.m, row.start + blind)
-                careful = series.sample(part, max(level, end))
+                careful = series.sample(part, max(level, end), row.box)
                 raw.kept_careful[w, i] = careful.n
                 for v, chosen in ((0, sample), (2, careful)):
                     found = chosen.windows(WIDTHS[0][1], check=True)
@@ -960,7 +966,6 @@ def measure(
                     raw.variant[w, i, 1:, v] = found.values[0]
                     raw.variant[w, i, 1:, v + 1] = found.checked
                     raw.variant_reason[w, i, :, v : v + 2] = TOO_FEW
-                    raw.variant_step[w, i, v : v + 2] = found.stepped
                     if not math.isnan(b):
                         if chosen.is_linear():
                             raw.variant[w, i, 0, v + 1] = b
@@ -978,18 +983,12 @@ def coloured(row: RowKind, raw: Raw, refs: Mapping[str, Array]) -> Columns:
         raw.value[:, :, :, :, :, None], raw.reason[:, :, :, :, :, None], b,
         program[:, None, None],
     )  # fmt: skip
-    step = raw.step[:, :, :, :, :, None, :, None] & STEPPED_VALUES
-    step = step | refs["stepped"][:, row.box][:, None, None, :, None, None, None, None]
-    step = np.broadcast_to(step, code.shape) & (code != NO_ROW) & (code != BLIND)
     # [world, blind, reference, value, variant]
     plain, checked = refs["b"][:, row.box, 0, 0], refs["checked"][:, row.box]
     both = np.stack([plain, checked, plain, checked], axis=-1)[:, None, :, None, :]
     variant, ratio = colours(
         raw.variant[:, :, None], raw.variant_reason[:, :, None], both, program[:, None, None]
     )
-    stepped = raw.variant_step[:, :, None, None] & STEPPED_VALUES[:, None]
-    stepped = stepped | refs["stepped"][:, row.box, 0][:, None, None, None, None]
-    stepped = np.broadcast_to(stepped, variant.shape) & (variant != NO_ROW) & (variant != BLIND)
     name = row.name
     return {
         f"grid_{name}": code.reshape(worlds, -1),
@@ -998,8 +997,6 @@ def coloured(row: RowKind, raw: Raw, refs: Mapping[str, Array]) -> Columns:
         f"rat_{name}": ratio,
         f"nkc_{name}": raw.kept_careful,
         f"fn_{name}": raw.at_mc,
-        f"stepped_grid_{name}": step.reshape(worlds, -1),
-        f"stepped_var_{name}": stepped,
     }
 
 
@@ -1015,13 +1012,13 @@ def judge_case(
     shape = (len(CATALOGUES), 2)
     refs: dict[str, Array] = {
         "b": np.full((*shape, 2, 2, 2), np.nan), "checked": np.full((*shape, 2), np.nan),
-        "stepped": np.zeros((*shape, 2), dtype=np.bool_),
         "pool": np.zeros((*shape, 2), dtype=np.bool_), "n": np.zeros(shape, dtype=np.int32),
     }  # fmt: skip
     live = np.full((len(CATALOGUES), 2, 3, 2, 2), np.nan)
     live_reason = np.full(live.shape, NO_ROW, dtype=np.int8)
     live_kept = np.full((len(CATALOGUES), 2, 3), NO_ROW, dtype=np.int32)
-    held = shown.held()
+    latest = max(*READ_AT, *(r.start + max(r.lengths) for r in rows))
+    held = shown.held() & (shown.t_sorted <= latest)
     known: dict[tuple[str, int], Reference] = {}
     for w, world in enumerate(CATALOGUES):
         if world.name not in sizes.worlds:
@@ -1034,8 +1031,8 @@ def judge_case(
                 known[key] = reference_of(*shown.background(world, box), sizes.windows)
             found = known[key]
             refs["b"][w, box], refs["checked"][w, box] = found.b, found.checked
-            refs["stepped"][w, box], refs["pool"][w, box] = found.stepped, found.pool
-            refs["n"][w, box], stars[box] = found.n, found.star
+            refs["pool"][w, box], refs["n"][w, box] = found.pool, found.n
+            stars[box] = found.star
         k = shown.events(world)[shown.order]
         listed = held & (k >= 0)
         series = Series(shown.t_sorted[listed], k[listed])
@@ -1046,7 +1043,7 @@ def judge_case(
                 if s.t2 <= read:  # False without a follower
                     continue
                 part = series.part(blind, read, closed=True)
-                sample = series.sample(part, series.fullest(part) + PRECUT[0])
+                sample = series.sample(part, series.fullest(part) + PRECUT[0], 0)
                 live[w, i, j, :, 0] = sample.b
                 live[w, i, j, :, 1] = sample.windows(WIDTHS[0][1]).last
                 live_reason[w, i, j] = TOO_FEW
@@ -1058,10 +1055,9 @@ def judge_case(
         out |= coloured(row, raw, refs)
     reference = refs["b"][:, 0, :, 0, 0][:, None, None, :, None]
     code, _ = colours(live, live_reason, reference, np.array(False))
-    step = np.broadcast_to(refs["stepped"][:, 0, 0][:, None, None, None, None], code.shape)
     out |= {
-        "rt": code.reshape(len(CATALOGUES), -1), "rtk": live_kept, "pool": refs["pool"],
-        "stepped_rt": (step & (code != NO_ROW)).reshape(len(CATALOGUES), -1), "refn": refs["n"],
+        "rt": code.reshape(len(CATALOGUES), -1), "rtk": live_kept,
+        "pool": refs["pool"], "refn": refs["n"],
     }  # fmt: skip
     return out | summaries(shown)
 
@@ -1137,11 +1133,19 @@ def code_hash() -> str:
     return sha256_hex(b"".join(Path(str(f)).read_bytes() for f in files))[:16]
 
 
+def plan_hash() -> str:
+    """Of the plan, its formats and every amendment, in that order and the last by name."""
+    amendments = sorted(p.name for p in PLAN.glob("amendment-*.md"))
+    return sha256_hex(b"".join((PLAN / n).read_bytes() for n in (*PLAN_FILES, *amendments)))[:16]
+
+
 def stamp() -> dict[str, Any]:
-    """What every part must share: the code, the plan and the sizes."""
-    plan = sha256_hex(b"".join((PLAN / name).read_bytes() for name in PLAN_FILES))
-    sizes = json.loads(json.dumps(asdict(SIZES)))
-    return {"code": code_hash(), "plan": plan[:16], "sizes": sizes}
+    """What every part must share: the code, the plan and the sizes. ``development`` says that the
+    programme is one of batches that are never judged."""
+    return {
+        "code": code_hash(), "plan": plan_hash(), "sizes": json.loads(json.dumps(asdict(SIZES))),
+        "development": SIZES.first_batch >= DEVELOPMENT,
+    }  # fmt: skip
 
 
 def save(path: Path, columns: Columns, seconds: float) -> None:
@@ -1171,7 +1175,8 @@ def spent_seconds(work: Path) -> float:
     total = 0.0
     for path in work.glob("*.npz"):
         with np.load(path, allow_pickle=False) as file:
-            total += float(_meta(file)["processor_seconds"])
+            if "meta" in file.files:  # the judging program leaves files of its own there
+                total += float(_meta(file)["processor_seconds"])
     return total
 
 
@@ -1228,7 +1233,7 @@ def part_path(work: Path, name: str, kind: str, number: int) -> Path:
     return work / f"part-{name}-{kind}-{number:03d}.npz"
 
 
-NOT_KEPT = ("stepped_", "fn_B", "fn_P")  # worked out for every case, kept for K1 only
+NOT_KEPT = ("fn_B", "fn_P")  # worked out for every case, kept for K1 only
 
 
 def judge_chunk(work: Path, name: str, cases: IntArray, gaps: FloatArray, kind: str) -> Columns:
@@ -1253,7 +1258,6 @@ def no_second_row() -> Columns:
     shape = (len(CATALOGUES), 2)
     refs = {
         "b": np.full((*shape, 2, 2, 2), np.nan), "checked": np.full((*shape, 2), np.nan),
-        "stepped": np.zeros((*shape, 2), dtype=np.bool_),
     }  # fmt: skip
     return coloured(row, Raw(row), refs)
 
@@ -1464,7 +1468,7 @@ def stored_cases(number: int) -> tuple[list[Skeleton], list[float]]:
 
 
 def store_cases(number: int) -> Columns:
-    """``k1-<skeleton>.npz`` as formats-k1.md lays it out."""
+    """``k1-<skeleton>.npz`` as formats-k1.md lays it out. No window is stepped (amendment 1)."""
     skeletons, gaps = stored_cases(number)
     n, worlds = len(skeletons), len(CATALOGUES)
     only = np.array([s.kind in (CHAIN, FAR) for s in skeletons])
@@ -1534,12 +1538,9 @@ def _store_values(out: Columns, i: int, found: Columns) -> None:
     for name, picked in (("F", K1_F), ("P", K1_F), ("A", K1_M), ("B", K1_M)):
         if f"var_{name}" not in found:
             continue
-        for key in (f"var_{name}", f"rat_{name}", f"stepped_var_{name}"):
-            out[key][i] = found[key]
-        for key in (f"grid_{name}", f"stepped_grid_{name}"):
-            out[key][i] = found[key][:, picked]
-    for key in ("rt", "stepped_rt"):
-        out[key][i] = found[key][:, K1_RT]
+        out[f"var_{name}"][i], out[f"rat_{name}"][i] = found[f"var_{name}"], found[f"rat_{name}"]
+        out[f"grid_{name}"][i] = found[f"grid_{name}"][:, picked]
+    out["rt"][i] = found["rt"][:, K1_RT]
 
 
 # --------------------------------------------------------------------------- marks K2 and K3
@@ -1627,14 +1628,20 @@ def check(work: Path, only: Sequence[str]) -> dict[str, Any]:
 
 # --------------------------------------------------------------------------- command line
 def main(argv: Sequence[str] | None = None) -> int:
+    global SIZES  # noqa: PLW0603
     parser = argparse.ArgumentParser(description="SYNTHETIC: the foreshock traffic light's null")
     parser.add_argument("step", choices=("time", "k1", "run", "check"))
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--seconds", type=float, default=540.0, help="of processor time")
     parser.add_argument("--only", nargs="+", choices=SKELETONS, default=list(SIZES.skeletons))
+    parser.add_argument(
+        "--rehearsal", action="store_true", help="a small programme of batches from 900 on"
+    )
     parser.add_argument("--cases", type=int, default=30, help="F cases that `time` takes")
     args = parser.parse_args(argv)
+    if args.rehearsal:
+        SIZES = REHEARSAL
     if args.step == "run":
         return run(args.work, args.seconds, args.only)
     if args.step == "check" and args.out is None:

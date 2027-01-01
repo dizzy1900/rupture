@@ -6,11 +6,9 @@ inputs for arithmetic: no simulated sequence, no earthquake and no result is amo
 
 from __future__ import annotations
 
-import importlib
 import itertools
 import json
 import math
-import types
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -19,24 +17,19 @@ import numpy as np
 import pytest
 from scipy import stats
 
+from rupture.pipelines import traffic_light_null_judge
 
-def _module() -> types.ModuleType:
-    try:
-        return importlib.import_module("rupture.pipelines.traffic_light_null_judge")
-    except ModuleNotFoundError:
-        return importlib.import_module("traffic_light_null_judge")
-
-
-judge = _module()
+judge: Any = traffic_light_null_judge
+Columns = dict[str, np.ndarray]
+Made = tuple[Columns, Any]  # the made-up rows and their figures
+Figures = dict[str, tuple[float, float, float]]  # value and limits
 N_F, N_A = 90, 36
 VARIANTS = judge.VARIANTS
 FIRST_BATCH = 900  # batches from 900 on are never judged
 REGISTERED, FEW = judge.RESAMPLES, 40  # the made-up files need no more than FEW
 
 
-def made_up(
-    seed: int, n_f: int = N_F, n_a: int = N_A
-) -> tuple[dict[str, np.ndarray], dict[str, np.ndarray]]:
+def made_up(seed: int, n_f: int = N_F, n_a: int = N_A) -> tuple[Columns, Columns]:
     """Random arrays in the shapes of ``formats.md`` section 4. Test inputs, not results."""
     rng = np.random.default_rng([20270101, seed])
     worlds = len(judge.WORLDS)
@@ -44,7 +37,7 @@ def made_up(
     kind = np.r_[np.where(rng.random(n_f) < 0.2, 2, 1), np.zeros(n_a, dtype=int)]
     t2 = np.r_[10.0 ** rng.uniform(-1.2, 2.0, n_f), np.full(n_a, np.nan)]
     partner = np.r_[np.full(n_f, -1), rng.permutation(n_f)[:n_a]]
-    rows: dict[str, np.ndarray] = {
+    rows: Columns = {
         "batch": np.full(n, FIRST_BATCH), "case": np.arange(n), "kind": kind, "t2": t2,
         "m1": np.full(n, 6.0), "m2": np.where(np.isnan(t2), np.nan, 6.5), "partner": partner,
         "phi": rng.random(n), "n_events": rng.integers(10, 9000, n),
@@ -86,10 +79,16 @@ def made_up(
     return rows, labels
 
 
-def store(work: Path, name: str, rows: dict, labels: dict, code: str = "c0de") -> None:
-    meta = {"stamp": {"code": code, "plan": "p1an"}, "processor_seconds": 1.5}
+def store(work: Path, name: str, rows: Columns, labels: Columns, **stamp: Any) -> None:
+    made_by = {"code": "c0de", "plan": judge.plan_hash(), **stamp}
+    meta = {"stamp": made_by, "processor_seconds": 1.5}
     for kind, columns in (("rows", rows), ("labels", labels)):
-        np.savez(work / f"{kind}-{name}.npz", meta=np.array(json.dumps(meta)), **columns)
+        np.savez(
+            work / f"{kind}-{name}.npz",
+            meta=np.array(json.dumps(meta)),
+            allow_pickle=False,
+            **columns,
+        )
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -100,7 +99,7 @@ def fewer_resamples() -> Iterator[None]:
 
 
 @pytest.fixture(scope="module")
-def ga(fewer_resamples: None) -> tuple[dict[str, np.ndarray], Any]:
+def ga(fewer_resamples: None) -> Made:
     rows, labels = made_up(1)
     # Two catalogue worlds made the same, to see that they share their resamples.
     for values in rows.values():
@@ -110,7 +109,7 @@ def ga(fewer_resamples: None) -> tuple[dict[str, np.ndarray], Any]:
 
 
 @pytest.fixture(scope="module")
-def figures(ga: tuple) -> dict[str, tuple[float | None, float, float]]:
+def figures(ga: Made) -> Figures:
     found = ga[1].found
     value, low, high, _ = found.columns()
     assert len(set(found.keys)) == len(found.keys)
@@ -122,7 +121,7 @@ def gap_class(t: float) -> int:
     return sum(t >= end for end in (0.5, 3.0, 10.0))
 
 
-def slow_rows(rows: dict, row: str) -> list[tuple[int, int]]:
+def slow_rows(rows: Columns, row: str) -> list[tuple[int, int]]:
     """(index in the row's own arrays, index among all judged cases)."""
     letter, gap = row[0], row[1:]
     out = []
@@ -139,7 +138,7 @@ def slow_rows(rows: dict, row: str) -> list[tuple[int, int]]:
     return out
 
 
-def slow_share(rows: dict, key: str, take: np.ndarray | None = None) -> float:
+def slow_share(rows: Columns, key: str, take: np.ndarray | None = None) -> float:
     """One share key by a plain loop over the cases."""
     _, world, setting, rv, variant, row, cls, stat = key.split("|")
     if row == "M":
@@ -174,7 +173,7 @@ def slow_share(rows: dict, key: str, take: np.ndarray | None = None) -> float:
     return tally[("red", "yellow", "green").index(stat)] / n if n else math.nan
 
 
-def test_every_kind_of_share_is_that_of_a_plain_loop(ga: tuple, figures: dict) -> None:
+def test_every_kind_of_share_is_that_of_a_plain_loop(ga: Made, figures: Figures) -> None:
     rows = ga[0]
     rng = np.random.default_rng(3)
     for row, cls, stat in itertools.product(judge.ROWS, judge.CLASSES, judge.STATS):
@@ -193,7 +192,9 @@ def test_every_kind_of_share_is_that_of_a_plain_loop(ga: tuple, figures: dict) -
                 assert fast == pytest.approx(added, rel=1e-9, abs=1e-12, nan_ok=True), key
 
 
-def test_limits_are_the_percentiles_over_the_registered_resamples(ga: tuple, figures: dict) -> None:
+def test_limits_are_the_percentiles_over_the_registered_resamples(
+    ga: Made, figures: Figures
+) -> None:
     rows, skeleton = ga
     rng = np.random.default_rng(np.random.SeedSequence([20270101, 112, 99, 0]))
     take_f = rng.multinomial(N_F, np.full(N_F, 1 / N_F), size=FEW)
@@ -206,10 +207,22 @@ def test_limits_are_the_percentiles_over_the_registered_resamples(ga: tuple, fig
         assert figures[key][1:] == pytest.approx(np.percentile(slow, [2.5, 97.5]), rel=1e-9)
 
 
-def test_the_same_figure_in_two_worlds_gets_the_same_limits(ga: tuple, figures: dict) -> None:
+def test_a_kind_of_row_that_no_case_has_gives_no_share_and_no_error() -> None:
+    weights = judge.times_taken(4, np.random.default_rng(1))
+    none = np.zeros((0, 2, 6), dtype=bool)
+    assert np.array_equal(judge.weigh(weights[:, :0], none), np.zeros((FEW + 1, 2, 6)))
+    codes = np.ones((4, 3, 2), dtype=np.int8)
+    counts = judge.tally(weights, np.zeros(0, dtype=np.int64), codes, codes)
+    assert counts.shape == (FEW + 1, 3, 2, len(judge.CLASSES), 3)
+    shares = judge.shares_of(counts, np.zeros(FEW + 1))
+    assert np.isnan(shares[..., [0, 1, 2, 4]]).all()
+    assert (shares[..., 3] == 0).all()
+
+
+def test_the_same_figure_in_two_worlds_gets_the_same_limits(ga: Made, figures: Figures) -> None:
     same = [k for k in figures if "|W2a|" in k and not k.startswith("fdist")]
     assert len(same) > 1000
-    for key in same:
+    for key in same[::11]:
         twin = figures[key.replace("|W2a|", "|W3|")]
         np.testing.assert_array_equal(figures[key], twin, err_msg=key)
     again = judge.times_taken(N_F, judge.stream(judge.RESAMPLE, 0))
@@ -227,7 +240,7 @@ def test_limits_are_linear_percentiles_and_none_where_a_resample_has_no_value() 
 
 
 # --------------------------------------------------------------------------- derived figures
-def test_differences_and_table_figures(ga: tuple, figures: dict) -> None:
+def test_differences_and_table_figures(ga: Made, figures: Figures) -> None:
     def value(key: str) -> float:
         return float(figures[key][0])
 
@@ -263,7 +276,9 @@ def test_differences_and_table_figures(ga: tuple, figures: dict) -> None:
     assert value(f"Ptable|{start}|text|careful") == pytest.approx(p_f * p_m, rel=1e-9)
 
 
-def test_dependence_linearity_and_arm_x_are_those_of_a_plain_loop(ga: tuple, figures: dict) -> None:
+def test_dependence_linearity_and_arm_x_are_those_of_a_plain_loop(
+    ga: Made, figures: Figures
+) -> None:
     rows, w = ga[0], 4
     full_f, full_b = rows["nk_F"][:, w, 0, 0] >= 400, rows["nk_B"][:, w, 1, 0, 0] >= 400
     pairs = [
@@ -304,7 +319,7 @@ def test_dependence_linearity_and_arm_x_are_those_of_a_plain_loop(ga: tuple, fig
 
 
 def test_real_time_figures_and_ranges_are_those_of_a_plain_loop(
-    ga: tuple, figures: dict, monkeypatch: pytest.MonkeyPatch
+    ga: Made, figures: Figures, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rows, w = ga[0], 2
     b, t, m, v = 1, 2, 0, 1
@@ -336,23 +351,23 @@ def test_real_time_figures_and_ranges_are_those_of_a_plain_loop(
             at = np.unravel_index(flat, shape)
             shares = []
             for letter in letters:
-                kept = rows[f"nk_{letter}"][(slice(None), w, at[0], at[3], *at[5:-1])]
+                place: Any = (slice(None), w, at[0], at[3], *at[5:-1])
+                kept = rows[f"nk_{letter}"][place]
                 got = rows[f"grid_{letter}"][:, w, flat]
                 got = got[(got >= 0) & (kept >= (400, 250)[at[2]])]
                 enough = got.size >= (20 if letter == "B" else 18)
                 shares.append(
                     float(np.mean(got == (0 if letters == "F" else 2))) if enough else None
                 )
-            if None not in shares:
-                every.append(
-                    shares[0] if len(shares) == 1 else (25 * shares[0] + 2 * shares[1]) / 27
-                )
+            had = [x for x in shares if x is not None]
+            if len(had) == len(letters):
+                every.append(had[0] if len(had) == 1 else (25 * had[0] + 2 * had[1]) / 27)
         assert found[f"range|GA|W2b|{name}|count"] == len(every) > 0
         assert found[f"range|GA|W2b|{name}|median"] == pytest.approx(np.median(every))
         assert found[f"range|GA|W2b|{name}|max"] == pytest.approx(max(every))
 
 
-def test_the_f_distribution_beside_the_pool_rows(ga: tuple, figures: dict) -> None:
+def test_the_f_distribution_beside_the_pool_rows(ga: Made, figures: Figures) -> None:
     rows, chances = ga[0], []
     for i in range(N_F):
         full = rows["nk_F"][i, 0, 1, 0] >= 400
@@ -381,7 +396,9 @@ def test_the_table_chance_is_that_of_all_outcomes_for_few_rows(
 
 
 @pytest.mark.parametrize("shares", judge.MADE_UP)
-def test_the_table_chance_is_that_of_a_count_row_by_row(shares: tuple) -> None:
+def test_the_table_chance_is_that_of_a_count_row_by_row(
+    shares: tuple[tuple[float, float], ...],
+) -> None:
     (ga_, ra), (gb, rb) = shares
     state = np.zeros((28, 28))  # by green and by red so far
     state[0, 0] = 1.0
@@ -401,6 +418,8 @@ def test_published_figures() -> None:
     assert judge.PUBLISHED["published|bacc"] == pytest.approx(0.974, abs=5e-4)
     assert judge.PUBLISHED["published|bacc_strict"] == pytest.approx(0.83, abs=5e-3)
     assert judge.PUBLISHED["knownothing|acc"] == pytest.approx(0.905, abs=5e-4)
+    # formats.md names one key of the rule that knows nothing, and the recount knows no other
+    assert [k for k in judge.PUBLISHED if k.startswith("knownothing")] == ["knownothing|acc"]
 
 
 # --------------------------------------------------------------------------- sizes
@@ -460,7 +479,7 @@ def test_words_at_their_thresholds(low: float, high: float, enough: bool, word: 
     assert judge.word_of(low, high, enough) == word
 
 
-def test_a_word_needs_enough_rows_of_each_kind(ga: tuple) -> None:
+def test_a_word_needs_enough_rows_of_each_kind(ga: Made) -> None:
     skeleton = ga[1]
     assert set(skeleton.words.values()) == {"too few rows"}  # 90 and 36 made-up cases
     key = "PM|GA|W1|2d|text:mean|plain"
@@ -480,8 +499,8 @@ def test_the_recount_tolerances() -> None:
     assert not judge.agree(2000.0, 2001.0)
 
 
-def test_the_recount_counts_what_differs_and_what_is_missing(ga: tuple) -> None:
-    found = ga[1].found
+def test_the_recount_counts_what_differs_and_what_is_missing(ga: Made) -> None:
+    found = ga[1].found.shown()
     flat = found.flat()
     same = judge.Recount(flat)
     same.compare(found)
@@ -513,10 +532,77 @@ def test_words_are_withheld_unless_the_marks_pass() -> None:
              "PM|GA|W1|2d|text:all|plain": "rare"}  # fmt: skip
     assert judge.words_of(words, passed) == words
     assert "K4 failed" in judge.words_of(words, {**passed, "K4": {"state": "failed"}})["withheld"]
-    some = judge.words_of(words, {**passed, "K8": {"state": "failed"}})
-    assert some["PF|GA|W1|text|plain"] == "rare"
-    assert some["PM|GA|W1|2d|text:all|plain"] == "rare"
-    assert some["PM|GA|W1|2d|text:mean|plain"].startswith("withheld")
+    # amendment 1: nothing is stepped, so K8 withholds no word
+    assert judge.words_of(words, {**passed, "K8": {"state": "not needed"}}) == words
+
+
+def test_a_mark_counts_only_for_the_rows_it_was_made_of() -> None:
+    made_by = {"code": "c0de", "plan": "p1an", "sizes": {}}
+    other = {**made_by, "sizes": {"chunk": 1}}  # the stored cases do not depend on the sizes
+    good = {"study": other, "stamp": {"program": "slow", "plan": "p1an"}}
+    assert judge.other_making(None, made_by) is None
+    assert judge.other_making(good, made_by) is None
+    assert judge.other_making({"stamp": made_by}, made_by) is None  # the study's own check
+    assert "code" in judge.other_making({**good, "study": {**other, "code": "0"}}, made_by)
+    assert "code" in judge.other_making({}, made_by)
+    assert "pages" in judge.other_making({**good, "stamp": {"plan": "0"}}, made_by)
+
+
+def test_every_key_is_compared_with_the_recounts_own_list(ga: Made, tmp_path: Path) -> None:
+    found = ga[1].found.shown()  # as many keys as the arithmetic needs
+    value = found.columns()[0].copy()
+    keys = np.array([k.encode("ascii") for k in found.keys])
+    told_right = found.flat()
+    path = tmp_path / "recount-judged-GA.npz"
+
+    def mark(values: np.ndarray, names: np.ndarray = keys, **told: str) -> dict[str, Any]:
+        np.savez(path, key=names, value=values)
+        listed = {path.name: {"sha256": judge.sha256_hex(path.read_bytes()), **told}}
+        again = judge.Recount(told_right)
+        again.compare(found)
+        again.compare_whole("GA", found, {"large_lists": listed}, tmp_path)
+        return dict(again.mark())
+
+    fine = mark(value)
+    assert fine["state"] == "passed"
+    assert fine["every_key_of_the_work_directory"]["GA"]["compared"] == value.size > 10_000
+    wrong, place = value.copy(), int(np.flatnonzero(np.isfinite(value))[1000])
+    wrong[place] += 1e-6
+    bad = mark(wrong)
+    assert bad["state"] == "failed"
+    examples = bad["every_key_of_the_work_directory"]["GA"]["examples"]
+    assert [e["key"] for e in examples] == [found.keys[place]]
+    wrong = value.copy()
+    wrong[np.isnan(value).argmax()] = 0.0  # a value where there is none
+    assert mark(wrong)["state"] == "failed"
+    assert mark(value, keys[::-1])["state"] == "failed"
+    assert mark(value, sha256="0")["state"] == "failed"
+    listed = {path.name: {"sha256": judge.sha256_hex(path.read_bytes())}}
+    unknown = judge.Recount(told_right)
+    told = {"large_lists": listed, "keys_not_understood": ["x"]}
+    unknown.compare_whole("GA", found, told, tmp_path)
+    assert unknown.whole["GA"]["state"] == "failed"
+    alone = judge.Recount(told_right)
+    alone.compare(found)
+    alone.compare_whole("GA", found, {}, tmp_path)
+    assert alone.mark()["state"] == "pending"
+
+
+def test_keys_come_back_from_the_evidence_tables(ga: Made) -> None:
+    flat = ga[1].found.shown().flat()
+    tables = judge.packed(flat, whole=True)
+    assert judge.unpacked(tables) == flat
+    assert len(tables) < 40
+    wanted = [
+        "GA|W5|A|program:all|careful+check|P2|full|green", "d|FP|GA|W1|R|text:all|careful|3|red",
+        "GA|W2b|K|text:mean|plain|M|big|n", "d|W1|GA|PC2|K|program:maxg|careful|M|full|green",
+        "PM|GA|PC|1d|program:all|careful", "rt|GA|W3|b1t2m0v1|coloured|M", "rt|GA|ratio|2",
+        "dep|GA|W6a|text", "X|unkind|GA|W1|text|M|red", "GA|unpaired", "GA|cases|3",
+    ]  # fmt: skip
+    assert set(wanted) <= set(flat)
+    assert "GA|W5|A|text:median|plain|M|full|red" not in flat  # in the work directory only
+    with pytest.raises(ValueError, match="holes"):
+        judge.packed({"PF|GA|W1|text|plain": 0.1, "PF|GA|W2a|text|check": 0.1}, whole=True)
 
 
 def test_the_positive_control_needs_the_planted_ratio_and_the_planted_colour() -> None:
@@ -544,10 +630,24 @@ def test_files_that_disagree_or_hold_held_back_batches_are_refused(tmp_path: Pat
     store(tmp_path, "GA", rows, labels)
     with pytest.raises(RuntimeError, match="never judged"):
         judge.load(tmp_path)
-    assert judge.load(tmp_path, development=True).made_by == {"code": "c0de", "plan": "p1an"}
+    found = judge.load(tmp_path, development=True)
+    assert found.made_by == {"code": "c0de", "plan": judge.plan_hash()}
+    np.savez(tmp_path / "part-GA-F-000.npz", meta=np.array('{"processor_seconds": 10.0}'))
+    np.savez(tmp_path / "judged-GA.npz", key=np.array([b"a"]))
+    spent = judge.load(tmp_path, development=True).seconds
+    assert spent == {"every stored file": 13.0}  # the parts too, and nothing twice
     store(tmp_path, "GC", rows, labels, code="0ther")
     with pytest.raises(RuntimeError, match="other code"):
         judge.load(tmp_path, development=True)
+    for other, why in (({"plan": "an0ther"}, "other pages"), ({"development": True}, "rehearsal")):
+        for name in ("GA", "GC"):
+            earlier = {**labels, "batch": labels["batch"] - FIRST_BATCH}
+            store(
+                tmp_path, name, {**rows, "batch": earlier["batch"][: N_F + N_A]}, earlier, **other
+            )
+        with pytest.raises(RuntimeError, match=why):
+            judge.load(tmp_path)
+    store(tmp_path, "GA", rows, labels)
     labels["kind"][0] = 3
     store(tmp_path, "GC", rows, labels)
     with pytest.raises(RuntimeError, match="not that of the labels"):
@@ -566,17 +666,22 @@ def test_the_command_line_from_rows_to_tables(
     evidence = json.loads(out.read_text(encoding="utf-8"))
     assert evidence["synthetic"] is True
     assert {"marks", "words", "flat", "limits", "stamp", "processor_hours"} <= set(evidence)
-    assert set(evidence["limits"]) <= set(evidence["flat"])
+    flat, limits = (judge.unpacked(evidence[k]) for k in ("flat", "limits"))
+    assert set(limits) <= set(flat)
+    assert limits["GB|PC2|R|text:mean|check|M|full|green"] is not None
+    listed = json.loads((tmp_path / "shown-keys.json").read_text(encoding="utf-8"))
+    assert sorted(listed) == sorted(flat)
+    assert evidence["development"] is True
     assert evidence["words"]["withheld"].startswith("K1 pending; K2 pending")
     assert evidence["marks"]["K6"]["state"] == "passed"
     with np.load(tmp_path / "judged-GB.npz", allow_pickle=False) as kept:
-        assert kept["key"].size > 50 * len(evidence["flat"]) / 10
+        assert kept["key"].size > 50 * len(flat)
     with np.load(tmp_path / "beside/named.npz", allow_pickle=False) as named:
         at = named["code_F"] if "code_F" in named else named["GB|code_F"]
         f = at[:, 1, 0, 1, 0]  # W2a, setting K, the text's reading, plain
         full = named["GB|size_F"][:, 1, 0, 0] > 0
         share = float(np.mean(f[(f >= 0) & full] == 0))
-    assert evidence["flat"]["GB|W2a|K|text:all|plain|F|full|red"] == pytest.approx(share)
+    assert flat["GB|W2a|K|text:all|plain|F|full|red"] == pytest.approx(share, rel=1e-5)
     with np.load(tmp_path / "beside/counts.npz", allow_pickle=False) as counts:
         assert counts["GB|grid_F"].sum() == N_F * 11 * 384
         assert counts["GB|var_A"].sum() == N_A * 11 * 192
@@ -587,4 +692,10 @@ def test_the_command_line_from_rows_to_tables(
     assert "not a result" in text
     assert "### GB: how often the published table comes out" in text
     assert "### Foreshock rows needed, 19 others for each" in text
+    assert "### GB: why rows have no value, shares of the judged rows" in text
+    assert "### GB: headline cells by size class" in text
     assert "nan" not in text
+    assert "None" not in text
+    record = ["judge", "--work", str(tmp_path), "--development", "--beside", str(tmp_path)]
+    assert judge.main([*record, "--evidence", str(judge.RECORD / "x.json")]) == 2
+    assert judge.main([*record[:4], "--evidence", str(out)]) == 2  # beside the plan

@@ -2,16 +2,31 @@
 
 The statistics, marks and words are those of ``experiments/_traffic-light-null/plan.md``, sections
 2, 5, 6, 8 and 9; the arrays read and the keys written those of ``formats.md`` beside it, sections
-1, 4 and 5::
+1, 4 and 5, as ``amendment-1.md`` completes them::
 
     python -m rupture.pipelines.traffic_light_null_judge judge --work DIR --evidence FILE \
         [--check check.json --recount recount.json --program-check FILE]
     python -m rupture.pipelines.traffic_light_null_judge tables --evidence FILE
 
-``judge`` computes every key of section 5 and writes them all to ``judged-<skeleton>.npz`` in the
-work directory; the evidence file holds those a reader of the results needs. A mark whose file is
-not given is pending, and until K1 to K6 have passed every word is withheld. Nothing here says
-whether the published traffic light works: in these catalogues there is nothing for it to find.
+``judge`` computes every key of section 5, over a million for each skeleton world, and writes them
+all to ``judged-<skeleton>.npz`` in the work directory. The evidence file holds those a reader of
+the results needs, rounded to 6 digits and limits to 4, as tables: a key is the name of a row, a
+bar, and the name of a column. The names of its keys go to ``shown-keys.json`` in the work
+directory, for the recount, which is then run as ::
+
+    check_reference.py recount --work DIR --out recount.json \
+        --keys DIR/shown-keys.json DIR/judged-GA.npz DIR/judged-GB.npz DIR/judged-GC.npz
+
+and ``judge`` once more with its file. A mark whose file is not given is pending, and until K1 to
+K6 have passed every word is withheld. ``--development`` judges a rehearsal on batches that are
+never judged, and only into files outside the repository's record. Nothing here says whether the
+published traffic light works: in these catalogues there is nothing for it to find.
+
+``tables`` prints, from the evidence file alone: the headline probabilities with their words, the
+other variants and values beside them, the words by size class, the shares of the named settings,
+why rows have no value, the shares by size and by reference, the table beside the published one,
+what a fault, the label and the short window add, the ranges over the open choices and arm X, the
+real-time rules, and the sizes of a later test.
 """
 
 from __future__ import annotations
@@ -43,7 +58,8 @@ Columns = dict[str, AnyArray]
 
 SYNTHETIC = "SYNTHETIC. No earthquake row was read. Nothing here is a statement about a real event."
 PLAN = waveform_null.PLAN.parent / "_traffic-light-null"
-PAGES = ("plan.md", "formats.md", "formats-k1.md")
+PAGES = ("plan.md", "formats.md", "formats-k1.md")  # and every amendment-*.md
+RECORD = PLAN.parents[1] / "docs/evidence"
 SEED = (20270101, 112)
 RESAMPLE, DRAWN_TABLES = 99, 98  # streams of this program; the study's are 0 to 5
 RESAMPLES = 1000
@@ -57,6 +73,7 @@ REFERENCES = ("text", "program")
 VALUES = ("all", "mean", "median", "first", "max", "maxg")
 READINGS = {"program": (1, 0, 5), "text": (0, 0, 1)}  # reference, value of F and P, of A and B
 VARIANTS = ("plain", "check", "careful", "careful+check")
+BY_HAND = ("plain", "careful")
 CLASSES = ("full", "small", "mid", "big", "all", "box", "pool")
 STATS = ("red", "yellow", "green", "n", "usable")
 N_POST = (400, 250)
@@ -67,9 +84,12 @@ MANY_A, MANY_B = 25, 2  # mainshock rows of the published table: none followed, 
 LEAST_GREEN, MOST_RED = 18, 1  # of those 27 in the published table
 FIRST_ROWS = ("F", "F0", "F1", "F2", "F3", "P", "P0", "P1", "P2", "P3")
 ROWS = (*FIRST_ROWS, "A", "B", "M")
-# What the evidence file shows of the twelve reference-and-value pairs
+# What the evidence file shows of the twelve reference-and-value pairs; the last four of the main
+# ones only in ``PM``
 SHOWN_FIRST = ("program:all", "text:all")
-SHOWN_MAIN = ("program:maxg", "text:mean", "text:median", "text:all", "text:max")
+SHOWN_MAIN = (
+    "program:maxg", "text:mean", "text:median", "text:all", "text:max", "program:all",
+)  # fmt: skip
 READ_MAIN = SHOWN_MAIN[:2]
 REASONS = {-1: "no reference", -2: "blind to the end", -3: "too few events", -4: "not linear"}
 
@@ -97,14 +117,23 @@ PUBLISHED = {
     "published|acc_strict": 20 / 29,
     "published|bacc_strict": 0.5 * (1.0 + 18 / 27),
     "knownothing|acc": 19 / 21,
-    "knownothing|bacc": 0.5,
-    "knownothing|acc_strict": 27 / 29,
-    "knownothing|bacc_strict": 0.5,
 }
+# The same rule by the other three figures of plan, section 2. formats.md has no keys for them.
+KNOWS_NOTHING = {"bacc": 0.5, "acc_strict": 27 / 29, "bacc_strict": 0.5}
 
 
 def stream(*key: int) -> np.random.Generator:
     return np.random.default_rng(np.random.SeedSequence([*SEED, *key]))
+
+
+def plan_pages() -> dict[str, bytes]:
+    """The plan, its formats and every amendment, in that order and the last by name."""
+    names = [*PAGES, *sorted(p.name for p in PLAN.glob("amendment-*.md"))]
+    return {n: (PLAN / n).read_bytes() for n in names}
+
+
+def plan_hash() -> str:
+    return sha256_hex(b"".join(plan_pages().values()))[:16]
 
 
 # --------------------------------------------------------------------------- the stored files
@@ -168,14 +197,28 @@ def load(work: Path, development: bool = False) -> Stored:
             out.made_by = out.made_by or stamp.made_by
             if stamp.made_by != out.made_by:
                 raise RuntimeError(f"{path} was made by other code, sizes or plan than the rest")
-            out.seconds[path.name] = stamp.seconds
             (out.rows if kind == "rows" else out.labels)[name] = columns
         _same_cases(name, out.rows[name], out.labels[name])
         if not development and int(out.labels[name]["batch"].max()) >= FIRST_DEVELOPMENT_BATCH:
             raise RuntimeError(f"{name} holds batches from 900 on, which are never judged")
     if not out.rows:
         raise RuntimeError(f"no rows-<skeleton>.npz in {work}")
+    if out.made_by["plan"] != plan_hash():
+        raise RuntimeError("the rows were made for other pages of the plan than these")
+    if out.made_by.get("development") and not development:
+        raise RuntimeError("the rows are those of a rehearsal")
+    out.seconds["every stored file"] = _seconds_spent(work)
     return out
+
+
+def _seconds_spent(work: Path) -> float:
+    """Processor seconds of every file the study left in the work directory."""
+    total = 0.0
+    for path in sorted(work.glob("*.npz")):
+        with np.load(path, allow_pickle=False) as file:
+            if "meta" in file.files:
+                total += float(json.loads(str(file["meta"])).get("processor_seconds", 0.0))
+    return total
 
 
 def _same_cases(name: str, rows: Columns, labels: Columns) -> None:
@@ -380,7 +423,9 @@ def times_taken(n: int, rng: np.random.Generator) -> npt.NDArray[np.float32]:
 
 def weigh(weights: npt.NDArray[np.float32], flags: AnyArray) -> FloatArray:
     """How many cases carry each flag, in the sample and in each resample (whole numbers)."""
-    summed = weights @ flags.reshape(flags.shape[0], -1).astype(np.float32)
+    # the second length is given, for there may be no case at all
+    wide = flags.reshape(flags.shape[0], math.prod(flags.shape[1:]))
+    summed = weights @ wide.astype(np.float32)
     return summed.reshape(weights.shape[0], *flags.shape[1:]).astype(np.float64)
 
 
@@ -424,18 +469,14 @@ def pooled(a: FloatArray, b: FloatArray) -> FloatArray:
 
 
 def _shown(name: tuple[str, str, str], row: str, cls: str, stat: str) -> bool:
-    """Whether the evidence file shows a share (the work directory keeps all)."""
+    """Whether the evidence file shows a share (the work directory keeps all). Yellow is what red
+    and green leave, and is not written."""
     _, rv, variant = name
-    first, main = row[0] in "FP", row[0] not in "FP"
-    by_hand = variant in ("plain", "careful")
-    read = rv in (SHOWN_FIRST if first else READ_MAIN)
+    if rv not in (SHOWN_FIRST if row[0] in "FP" else READ_MAIN):
+        return False
     if cls == "full":
-        if by_hand:
-            return rv in (SHOWN_MAIN if main else SHOWN_FIRST) and (row[0] != "P" or row == "P")
-        return read and len(row) == 1
-    if cls == "all" and stat == "usable":
-        return read and by_hand and (row[0] != "P" or row == "P")
-    return read and variant == "plain" and row in ("F", "A", "M") and stat in ("red", "green", "n")
+        return stat in ("red", "green", "n") or (stat == "usable" and variant == "plain")
+    return variant == "plain" and len(row) == 1 and cls != "all" and stat in ("red", "green", "n")
 
 
 NAMES = [
@@ -450,7 +491,7 @@ def _tails(row: str) -> tuple[list[str], BoolArray, BoolArray]:
     keys = [f"{s}|{rv}|{x}|{row}|{c}|{stat}" for (s, rv, x), c, stat in every]
     shown = np.array([_shown(n, row, c, stat) for n, c, stat in every])
     added = [
-        c == "full" and stat in ("red", "green") and len(row) == 1 and n[2] in ("plain", "careful")
+        c == "full" and stat in ("red", "green") and row in ("F", "P", "M") and n[2] in BY_HAND
         and n[1] in (SHOWN_FIRST if row in "FP" else READ_MAIN)
         for n, c, stat in every
     ]  # fmt: skip
@@ -469,8 +510,8 @@ class Skeleton:
         self.name, self.rows, self.labels = name, rows, labels
         self.found = Found()
         self.words: dict[str, str] = {}
-        self.behind: dict[str, list[int]] = {}
-        self.by_size: dict[str, dict[str, Any]] = {}
+        self.behind: dict[str, list[int]] = {}  # the rows with a value behind each word
+        self.by_size: dict[str, list[Any]] = {}  # value, its two limits, word
         kind = rows["kind"]
         is_f = (kind == 1) | (kind == 2)
         n_f = int(is_f.sum())
@@ -583,13 +624,15 @@ class Skeleton:
 
     def _differences(self, start: str, kept: Shares) -> None:
         full = {k: v[..., 0, RED] for k, v in kept.items()}
-        shown = np.array([rv in SHOWN_FIRST for _, rv, _ in NAMES])
+        shown = np.array([rv in SHOWN_FIRST and x in BY_HAND for _, rv, x in NAMES])
         for g in ("0", "1", "2", "3", "all"):
             tail = "" if g == "all" else g
             keys = [f"d|FP|{start}|{s}|{rv}|{x}|{g}|red" for s, rv, x in NAMES]
             self.found.put(keys, full[f"F{tail}"] - full[f"P{tail}"], shown)
-        keys = [f"d|PA|{start}|{s}|{rv}|{x}|red" for s, rv, x in NAMES if rv.endswith(":all")]
-        self.found.put(keys, (full["P"] - full["A"])[:, :, :, VALUES.index("all")])
+        every = [n for n in NAMES if n[1].endswith(":all")]
+        keys = [f"d|PA|{start}|{s}|{rv}|{x}|red" for s, rv, x in every]
+        shown = np.array([x in BY_HAND for *_, x in every])
+        self.found.put(keys, (full["P"] - full["A"])[:, :, :, VALUES.index("all")], shown)
 
     def _table(self, start: str, kept: Shares) -> None:
         for reading, (ref, of_f, of_m) in READINGS.items():
@@ -659,12 +702,9 @@ class Skeleton:
             if cls == "full":
                 self.words[keys[i]] = word
                 self.behind[keys[i]] = [int(n) for n in behind[i]]
-            elif keys[i].endswith(("|plain", "|careful")) and "|1d|" not in keys[i]:
-                self.by_size[f"{cls}|{keys[i]}"] = {
-                    "value": _number(value[i], 12),
-                    "limits": _pair(low[i], high[i]),
-                    "word": word,
-                }
+            elif _by_size(keys[i]):
+                ends = _pair(low[i], high[i]) or (None, None)
+                self.by_size[f"{cls}|{keys[i]}"] = [_number(value[i], DIGITS), *ends, word]
 
     def _together(self, start: str, world: int) -> None:
         """Do the two rows of one F case go together?"""
@@ -789,11 +829,11 @@ class Skeleton:
         self.found.put([f"linearity|{start}|removed"], _over(total[:, 1], total[:, 0]))
 
     # ------------------------------------------------------------------ beside the keys
-    def reasons(self) -> dict[str, list[float | None]]:
-        """Of the judged rows, the share without a value for each reason (codes -1 to -4)."""
+    def reasons(self) -> dict[str, list[int]]:
+        """Of the judged rows, how many have no value for each reason (codes -1 to -4)."""
         out = {}
         for world, (s, blinds), (reading, (ref, of_f, of_m)), variant, row in itertools.product(
-            range(len(WORLDS)), SETTINGS.items(), READINGS.items(), (0, 1, 2), "FPAB"
+            range(len(WORLDS)), SETTINGS.items(), READINGS.items(), range(len(VARIANTS)), "FPAB"
         ):
             first = row in "FP"
             codes = self._array("var", row)[:, world, blinds[0 if first else 1], ref]
@@ -803,9 +843,7 @@ class Skeleton:
             elif row == "P":
                 codes = codes[self.partner >= 0]
             key = f"{self.name}|{WORLDS[world]}|{s}|{reading}|{VARIANTS[variant]}|{row}"
-            out[key] = [
-                _number(float(np.mean(codes == c)), 6) if codes.size else None for c in REASONS
-            ]
+            out[key] = [int(np.count_nonzero(codes == c)) for c in REASONS]
         return out
 
     def positive_control(self) -> dict[str, Any]:
@@ -836,6 +874,12 @@ class Skeleton:
             out[s] = row
         return out
 
+    @staticmethod
+    def _three(flat: Mapping[str, float | None], start: str) -> FloatArray:
+        """Red, yellow and green; yellow is what the others leave."""
+        red, green = (flat[f"{start}|{c}"] or 0.0 for c in ("red", "green"))
+        return np.array([red, max(0.0, 1.0 - red - green), green])
+
     def drawn_tables(self) -> list[dict[str, Any]]:
         """Mark K6, second half: the formula against tables drawn from the shares of PC."""
         rng = stream(DRAWN_TABLES, SKELETONS.index(self.name))
@@ -847,10 +891,7 @@ class Skeleton:
             if p is None:
                 out.append({**row, "passed": False, "reason": "no rows with a value"})
                 continue
-            a, b = (
-                np.array([flat[f"{start}|{r}|full|{c}"] for c in STATS[:3]], dtype=np.float64)
-                for r in "AB"
-            )
+            a, b = (self._three(flat, f"{start}|{r}|full") for r in "AB")
             drawn: AnyArray = rng.multinomial(MANY_A, a, size=TABLES_DRAWN)
             drawn = drawn + rng.multinomial(MANY_B, b, size=TABLES_DRAWN)
             share = float(np.mean((drawn[:, GREEN] >= LEAST_GREEN) & (drawn[:, RED] <= MOST_RED)))
@@ -919,8 +960,20 @@ def _count_codes(codes: AnyArray, size: AnyArray, gap: AnyArray, gaps: int) -> A
     return out
 
 
+# Significant digits of the numbers in the evidence file. Those of a limit are finer than what
+# another 1,000 resamples would change.
+DIGITS, LIMIT_DIGITS = 6, 4
+
+
+def _by_size(key: str) -> bool:
+    """The headline cells of the plan's section 9: plain and careful, the mainshock side at 2
+    days and for the two readings."""
+    what, *_, rv, variant = key.split("|")
+    return variant in BY_HAND and (what != "PM" or ("|2d|" in key and rv in READ_MAIN))
+
+
 def _pair(low: float, high: float) -> list[float] | None:
-    ends = (_number(float(low), 6), _number(float(high), 6))
+    ends = (_number(float(low), LIMIT_DIGITS), _number(float(high), LIMIT_DIGITS))
     return None if ends[0] is None or ends[1] is None else [ends[0], ends[1]]
 
 
@@ -949,6 +1002,7 @@ class Recount:
         self.wrong: list[dict[str, Any]] = []
         self.missing: list[str] = []
         self.missing_shown = self.limits_compared = self.limits_near = 0
+        self.whole: dict[str, dict[str, Any]] = {}
 
     def compare(self, found: Found) -> None:
         if self.flat is None:
@@ -974,15 +1028,56 @@ class Recount:
                 off = max(abs(other[0] - low[i]), abs(other[1] - high[i]))
                 self.limits_near += bool(off <= room)
 
+    def compare_whole(self, name: str, found: Found, recount: Mapping[str, Any], at: Path) -> None:
+        """Every key of a skeleton world, from the file that the recount left beside its own."""
+        path = at / f"recount-judged-{name}.npz"
+        listed = recount.get("large_lists", {}).get(path.name)
+        if listed is None or not path.exists():
+            self.whole[name] = {"state": "not recounted"}
+            return
+        if sha256_hex(path.read_bytes()) != listed["sha256"]:
+            self.whole[name] = {"state": "failed", "reason": "not the file the recount wrote"}
+            return
+        if unknown := recount.get("keys_not_understood"):
+            # They stand in the file without a value, and would agree with one that has none.
+            self.whole[name] = {"state": "failed", "reason": f"{len(unknown)} keys not understood"}
+            return
+        with np.load(path, allow_pickle=False) as file:
+            keys, other = file["key"], file["value"]
+        mine = found.columns()[0]
+        if not np.array_equal(keys, np.array([k.encode("ascii") for k in found.keys])):
+            self.whole[name] = {"state": "failed", "reason": "the recount holds other keys"}
+            return
+        none = np.isnan(mine)
+        room = np.maximum(1e-12, 1e-9 * np.maximum(np.abs(mine), np.abs(other)))
+        wrong = np.flatnonzero(~np.where(none, np.isnan(other), np.abs(mine - other) <= room))
+        self.whole[name] = {
+            "state": "failed" if wrong.size else "passed",
+            "compared": int(mine.size),
+            "without_a_value": int(none.sum()),
+            "differing": int(wrong.size),
+            "examples": [
+                {"key": found.keys[i], "here": _number(mine[i]), "recount": _number(other[i])}
+                for i in wrong[:20]
+            ],
+        }
+
     def mark(self) -> dict[str, Any]:
         if self.flat is None:
             return _state(None)
         only_there = len(self.flat) - self.compared
+        states = [w["state"] for w in self.whole.values()]
+        passed: bool | None = bool(
+            self.compared and not self.differing and not self.missing_shown
+            and "failed" not in states
+        )  # fmt: skip
+        if passed and "not recounted" in states:
+            passed = None
         return _state(
-            self.compared > 0 and not self.differing and not self.missing_shown,
+            passed,
             compared=self.compared, differing=self.differing, examples=self.wrong,
             evidence_keys_not_recounted=self.missing_shown, not_recounted_examples=self.missing,
-            keys_only_in_recount=only_there,
+            keys_only_in_recount=only_there, every_key_of_the_work_directory=self.whole,
             limits={
                 "compared": self.limits_compared,
                 "both_ends_within_a_fifth_of_the_width": self.limits_near,
@@ -1034,24 +1129,41 @@ def mark_control(worlds: Sequence[Skeleton]) -> dict[str, Any]:
     return _state(passed, left_out=left, rows=rows)
 
 
+def other_making(file: Any, made_by: Mapping[str, Any]) -> str | None:
+    """Why a file of marks does not speak of the rows at hand, or None. It names the study that it
+    checked, or is the study's own."""
+    if file is None:
+        return None
+    study = file.get("study", file.get("stamp"))
+    if not isinstance(study, Mapping) or any(
+        study.get(k) != made_by.get(k) for k in ("code", "plan")
+    ):
+        return "the check was made of other code or plan"
+    if file.get("stamp", study).get("plan") != made_by["plan"]:
+        return "the checking program read other pages of the plan"
+    return None
+
+
 def marks_of(
-    stored: Stored, worlds: Sequence[Skeleton], recount: Recount, check: Any, program: Any
-) -> dict[str, Any]:
+    stored: Stored, worlds: Sequence[Skeleton], recount: Recount, *,
+    check: Any = None, program: Any = None, counted: Any = None,
+) -> dict[str, Any]:  # fmt: skip
     words = {k: w for skeleton in worlds for k, w in skeleton.words.items()}
-    few = sorted(k for k, w in words.items() if w == TOO_FEW)
+    few = [w for w in words.values() if w == TOO_FEW]
     out = {
         "K1": mark_from(check, "K1"), "K2": mark_from(program, "K2"),
         "K3": mark_from(program, "K3"), "K4": mark_control(worlds), "K5": recount.mark(),
         "K6": mark_formula(worlds),
         "K7": {"state": "applied", "least": {"rows": LEAST_ROWS, "B rows": LEAST_B_ROWS},
-               "cells": len(words), "too_few": few},
-        "K8": mark_from(check, "K8"),
+               "cells": len(words), "too_few": len(few)},
+        "K8": {"state": "not needed", "reason": "no window is stepped (amendment 1, section 1)"},
     }  # fmt: skip
-    if program is not None and "stamp" in program:
-        other = program["stamp"]
-        if any(other.get(k) != stored.made_by[k] for k in ("code", "plan")):
-            for name in ("K2", "K3"):
-                out[name] = _state(False, reason="the check was made by other code or plan")
+    for file, names in ((check, ("K1",)), (program, ("K2", "K3")), (counted, ("K5",))):
+        if reason := other_making(file, stored.made_by):
+            out |= {name: _state(False, reason=reason) for name in names}
+    stepped = (check or {}).get("stepped_all_files", {}).get("entries_with_both_values")
+    if stepped:
+        out["K1"] = _state(False, reason="stepped windows are flagged, and there are to be none")
     return out
 
 
@@ -1061,20 +1173,87 @@ def words_of(words: Mapping[str, str], marks: Mapping[str, Any]) -> dict[str, An
     missing = [f"{k} {s}" for k, s in states.items() if s != "passed"]
     if missing:
         return {"withheld": "; ".join(missing), "by limits, before the marks": dict(words)}
-    if marks["K8"]["state"] == "passed":
-        return dict(words)
-
-    def windowed(key: str) -> bool:
-        return key.startswith("Ptable|") or (key.startswith("PM|") and ":all|" not in key)
-
-    reason = f"withheld: K8 {marks['K8']['state']}"
-    return {k: reason if windowed(k) else w for k, w in words.items()} | {
-        "withheld for windowed values": reason,
-        "by limits, before the marks": dict(words),
-    }
+    return dict(words)
 
 
 # --------------------------------------------------------------------------- the evidence
+def place_of(key: str) -> tuple[str, str, str]:
+    """(table, row, column) of a key in the evidence file; row, bar and column make the key."""
+    what, *rest = key.split("|")
+    table, columns = what, 1
+    if what in SKELETONS and len(rest) == 7:
+        row, cls, stat = rest[4:]
+        table = "F and P rows" if row[0] in "FP" else "A, B and M rows"
+        table = f"shares, {table}" if cls == "full" else f"shares by size and reference, {table}"
+        table, columns = ("usable" if stat == "usable" else table), 3
+        if stat == "usable":
+            table = f"usable, {'F and P rows' if row[0] in 'FP' else 'A, B and M rows'}"
+    elif what in SKELETONS:
+        table, columns = ("accuracy", 1) if len(rest) == 5 else ("cases", len(rest))
+    elif what == "d":
+        table, columns = f"d|{rest[0]}", {"W1": 3, "FP": 2, "PA": 1}[rest[0]]
+        if rest[0] == "W1":
+            table += f", {'F and P rows' if rest[6] in 'FP' else 'A, B and M rows'}"
+    elif what == "rt":
+        table, columns = ("rt ratio", 1) if rest[1] == "ratio" else ("rt", len(rest) - 3)
+    elif what in ("range", "X"):
+        table, columns = (what, 3) if what == "range" else (f"X|{rest[0]}", 2)
+    parts = key.split("|")
+    return table, "|".join(parts[:-columns]), "|".join(parts[-columns:])
+
+
+Packed = dict[str, dict[str, Any]]
+
+
+def packed(cells: Mapping[str, Any], *, whole: bool = False) -> Packed:
+    """Flat keys as tables. ``whole``: no table may have a hole."""
+    tables: dict[str, dict[str, dict[str, Any]]] = {}
+    for key, cell in cells.items():
+        table, row, column = place_of(key)
+        tables.setdefault(table, {}).setdefault(row, {})[column] = cell
+    out: Packed = {}
+    for name, rows in tables.items():
+        columns = list(dict.fromkeys(c for row in rows.values() for c in row))
+        if whole and any(len(row) != len(columns) for row in rows.values()):
+            raise ValueError(f"the table {name} has holes")
+        lines = {row: [held.get(c) for c in columns] for row, held in rows.items()}
+        out[name] = {"columns": columns, "rows": lines}
+    return out
+
+
+def unpacked(tables: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        f"{row}|{column}": cell
+        for table in tables.values()
+        for row, cells in table["rows"].items()
+        for column, cell in zip(table["columns"], cells, strict=True)
+    }
+
+
+LAYOUT = (
+    "flat, limits, words, by_size and no_value are tables: the key of a number in formats.md, "
+    "section 5, is the name of its row, a bar, and the name of its column. Numbers have 6 digits, "
+    "limits 4. The yellow share is what the red and the green one leave. limits: the 2.5 and 97.5 "
+    "percentiles over 1,000 resamples. by_size: value, its limits, the word they alone give. "
+    "no_value: judged rows without a value because of no reference, a blind time to the end of "
+    "the period, too few events, a sample that is not linear. Every other key of section 5 is in "
+    "the work directory, which the seeds make again."
+)
+
+
+def _with_limits(key: str) -> bool:
+    """Whether the evidence shows the limits of a figure that has them. To keep the file small it
+    does not for counts, by size and reference, for a gap class under the linearity check, and in
+    real time for anything but the odds ratio."""
+    what, *rest = key.split("|")
+    if what == "rt":
+        return rest[-1] == "psi"
+    if what not in SKELETONS or len(rest) != 7:
+        return True
+    variant, row, cls, stat = rest[3:]
+    return cls == "full" and stat in STATS[:3] and (len(row) == 1 or variant in BY_HAND)
+
+
 def evidence_of(
     stored: Stored, worlds: Sequence[Skeleton], marks: Mapping[str, Any], sizes_: Found
 ) -> dict[str, Any]:
@@ -1084,47 +1263,61 @@ def evidence_of(
         value, low, high, show = found.columns()
         for i in np.flatnonzero(show):
             key = found.keys[i]
-            flat[key] = _number(float(value[i]), 12)
-            if math.isfinite(low[i]) and not key.endswith(("|n", "|usable")):
+            flat[key] = _number(float(value[i]), DIGITS)
+            if math.isfinite(low[i]) and _with_limits(key):
                 limits[key] = _pair(low[i], high[i])
-    words = {k: v for w in worlds for k, v in w.words.items()}
-    hashes = {f"experiments/{PLAN.name}/{n}": sha256_hex((PLAN / n).read_bytes()) for n in PAGES}
+    words = words_of({k: v for w in worlds for k, v in w.words.items()}, marks)
+    if "withheld" in words:
+        before = "by limits, before the marks"
+        words = {"withheld": words["withheld"], before: packed(words[before])}
+    else:
+        words = {"by the marks and the limits": packed(words)}
+    pages = {f"experiments/{PLAN.name}/{n}": sha256_hex(p) for n, p in plan_pages().items()}
     return {
         "synthetic": True,
         "label": SYNTHETIC,
-        "plan": hashes,
+        "layout": LAYOUT,
+        "plan": pages,
         "stamp": {"study": stored.made_by, "judge": sha256_hex(Path(__file__).read_bytes())[:16]},
-        "processor_hours": _number(sum(stored.seconds.values()) / 3600.0),
-        "processor_seconds": {k: _number(v) for k, v in stored.seconds.items()},
+        "processor_hours": None,
+        "processor_seconds": {k: _number(v, DIGITS) for k, v in stored.seconds.items()},
         "marks": dict(marks),
-        "words": words_of(words, marks),
-        "rows_behind": {k: v for w in worlds for k, v in w.behind.items()},
-        "by_size": {k: v for w in worlds for k, v in w.by_size.items()},
-        "reasons": {k: v for w in worlds for k, v in w.reasons().items()},
-        "flat": flat,
-        "limits": limits,
+        "words": words,
+        "by_size": _by_row({k: v for w in worlds for k, v in w.by_size.items()}, 1),
+        "no_value": _by_row({k: v for w in worlds for k, v in w.reasons().items()}, 2),
+        "flat": packed(flat, whole=True),
+        "limits": packed(limits),
     }
 
 
-_BY_LINE = ("words", "rows_behind", "by_size", "reasons", "flat", "limits")
+def _by_row(cells: Mapping[str, Any], columns: int) -> Packed:
+    """One table, whose columns are the last ``columns`` parts of the keys."""
+    rows: dict[str, dict[str, Any]] = {}
+    for key, cell in cells.items():
+        parts = key.split("|")
+        rows.setdefault("|".join(parts[:-columns]), {})["|".join(parts[-columns:])] = cell
+    names = list(next(iter(rows.values()))) if rows else []
+    lines = {row: [held[c] for c in names] for row, held in rows.items()}
+    return {"all": {"columns": names, "rows": lines}}
 
 
 def write_evidence(path: Path, evidence: Mapping[str, Any]) -> None:
-    """One line a key in the long blocks, so that a change of one figure is one line."""
-    blocks = []
-    for name, block in evidence.items():
-        if name in _BY_LINE:
-            lines = [f"{json.dumps(k)}:{_compact(v)}" for k, v in block.items()]
-            text = "{\n" + ",\n".join(lines) + "\n}"
-        else:
-            text = json.dumps(block, indent=1, allow_nan=False)
-        blocks.append(f"{json.dumps(name)}: {text}")
+    """One line a row of each table, so that a change of one figure is one line."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("{\n" + ",\n".join(blocks) + "\n}\n", encoding="utf-8")
+    path.write_text(_written(evidence) + "\n", encoding="utf-8")
 
 
-def _compact(value: Any) -> str:
+def _written(value: Any) -> str:
+    if isinstance(value, Mapping) and value and not _is_row(value):
+        return (
+            "{\n" + ",\n".join(f"{json.dumps(k)}:{_written(v)}" for k, v in value.items()) + "\n}"
+        )
     return json.dumps(value, separators=(",", ":"), allow_nan=False)
+
+
+def _is_row(value: Mapping[str, Any]) -> bool:
+    """A small group of plain values, which is written on one line."""
+    return not any(isinstance(v, (Mapping, list)) for v in value.values())
 
 
 NAMED_LIMIT = 10_000_000
@@ -1153,19 +1346,25 @@ def write_beside(
 
 def judge(
     stored: Stored, *, check: Any = None, recount: Any = None, program: Any = None,
-    keep: Path | None = None, new_rows: Sequence[int] = NEW_ROWS,
+    keep: Path | None = None, recount_at: Path | None = None,
+    new_rows: Sequence[int] = NEW_ROWS,
 ) -> tuple[dict[str, Any], list[Skeleton]]:  # fmt: skip
     compared, worlds = Recount(recount), []
     for name, rows in stored.rows.items():
         world = Skeleton(name, rows, stored.labels[name])
         compared.compare(world.found)
+        if recount is not None and recount_at is not None:
+            compared.compare_whole(name, world.found, recount, recount_at)
         if keep is not None:
             world.found.save(keep / f"judged-{name}.npz")
         world.found = world.found.shown()
         worlds.append(world)
     fixed = sizes(new_rows)
     compared.compare(fixed)
-    marks = marks_of(stored, worlds, compared, check, program)
+    if keep is not None:
+        shown = [k for found in (*(w.found for w in worlds), fixed) for k in found.keys]
+        (keep / "shown-keys.json").write_text(json.dumps(shown) + "\n", encoding="utf-8")
+    marks = marks_of(stored, worlds, compared, check=check, program=program, counted=recount)
     return evidence_of(stored, worlds, marks, fixed), worlds
 
 
@@ -1174,11 +1373,16 @@ class Reader:
     """An evidence file, as the tables ask for it."""
 
     def __init__(self, evidence: Mapping[str, Any]) -> None:
-        self.flat, self.limits = evidence["flat"], evidence["limits"]
-        words = evidence["words"]
-        self.withheld = words.get("withheld")
-        self.words = words.get("by limits, before the marks", words) if self.withheld else words
-        self.evidence = evidence
+        self.flat, self.limits = unpacked(evidence["flat"]), unpacked(evidence["limits"])
+        for key in [k for k in self.flat if k.endswith("|red") and place_of(k)[0][:6] == "shares"]:
+            start = key.removesuffix("red")
+            red, green = self.flat[key], self.flat[f"{start}green"]
+            self.flat[f"{start}yellow"] = None if red is None else max(0.0, 1.0 - red - green)
+        words = dict(evidence["words"])
+        self.withheld = words.pop("withheld", None)
+        self.words = unpacked(next(iter(words.values())))
+        self.by_size = unpacked(evidence["by_size"])
+        self.no_value = unpacked(evidence["no_value"])
         self.skeletons = [s for s in SKELETONS if f"{s}|cases|0" in self.flat]
 
     def number(self, key: str) -> str:
@@ -1207,7 +1411,7 @@ def _markdown(title: str, head: Sequence[str], rows: Iterable[Sequence[str]]) ->
     return "\n".join(lines) + "\n"
 
 
-BY_HAND = ("plain", "careful")
+SHOWN_CLASSES = tuple(c for c in CLASSES if c not in ("full", "all"))
 
 
 def _cells_of(variants: Sequence[str] = BY_HAND) -> Iterator[tuple[str, str, str]]:
@@ -1263,17 +1467,28 @@ def table_shares(r: Reader, s: str) -> str:
         rows = []
         for w, rd in itertools.product(WORLDS, READINGS):
             for row in ("F", "F0", "F1", "F2", "F3", "P", "A", "B", "M"):
-                start = f"{s}|{w}|{name}|{_reading_rv(rd, row in 'ABM')}|{variant}|{row}"
-                usable = r.flat.get(f"{start}|all|usable")
-                colours = [r.both(f"{start}|full|{c}") for c in STATS[:3]]
-                none = "none" if usable is None else _short(1.0 - usable)
-                seen = [r.number(f"{start}|full|{c}") for c in ("n", "usable")]
-                rows.append([w, rd, row, *colours, *seen, none])
-        head = ["World", "Reading", "Rows", "Red", "Yellow", "Green", "Rows with a value",
-                "Their share of all", "Not usable"]  # fmt: skip
+                start = f"{s}|{w}|{name}|{_reading_rv(rd, row in 'ABM')}|{variant}|{row}|full"
+                colours = [r.both(f"{start}|{c}") for c in STATS[:3]]
+                rows.append([w, rd, row, *colours, r.number(f"{start}|n")])
+        head = ["World", "Reading", "Rows", "Red", "Yellow", "Green", "Rows with a value"]
         title = f"{s}, setting {name}, {variant}: shares among rows with a full window"
         parts.append(_markdown(title, head, rows))
     return "\n".join(parts)
+
+
+def table_no_value(r: Reader, s: str) -> str:
+    """Why rows have no value, as shares of the judged rows, and how many have one and a full
+    window."""
+    rows = []
+    for w, name, rd, x, row in itertools.product(WORLDS, SETTINGS, READINGS, VARIANTS, "FPAB"):
+        counts = r.no_value[f"{s}|{w}|{name}|{rd}|{x}|{row}"]
+        judged = r.flat[f"{s}|judged|{row}"]
+        full = r.flat[f"{s}|{w}|{name}|{_reading_rv(rd, row in 'AB')}|{x}|{row}|full|n"]
+        shares = [c / judged if judged else 0.0 for c in (*counts, sum(counts), full)]
+        rows.append([w, name, rd, x, row, *(_short(v) for v in shares)])
+    head = ["World", "Setting", "Reading", "Variant", "Rows", *REASONS.values(), "No value at all",
+            "A value and a full window"]  # fmt: skip
+    return _markdown(f"{s}: why rows have no value, shares of the judged rows", head, rows)
 
 
 def table_accuracy(r: Reader, s: str) -> str:
@@ -1282,7 +1497,7 @@ def table_accuracy(r: Reader, s: str) -> str:
     rows = [
         ["published", "", "", "2, 0, 0", "1, 8, 18", *(r.number(f"published|{n}") for n in names)],
         ["knows nothing", "", "", "0, 0, 2", "0, 0, 27",
-         *(r.number(f"knownothing|{n}") for n in names)],
+         r.number("knownothing|acc"), *(_short(KNOWS_NOTHING[n]) for n in names[1:])],
     ]  # fmt: skip
     for w, name, (rd, x) in itertools.product(
         WORLDS, SETTINGS, itertools.product(READINGS, BY_HAND)
@@ -1420,7 +1635,7 @@ def table_noise(r: Reader, s: str) -> str:
     head = ["World", "Setting", "Reading", "Class", "Red, F", "Green, F", "rows", "Red, M",
             "Green, M", "A rows"]  # fmt: skip
     rows = []
-    for w, name, rd, c in itertools.product(WORLDS, SETTINGS, READINGS, CLASSES[1:]):
+    for w, name, rd, c in itertools.product(WORLDS, SETTINGS, READINGS, SHOWN_CLASSES):
         f = f"{s}|{w}|{name}|{_reading_rv(rd, False)}|plain|F|{c}"
         m = f"{s}|{w}|{name}|{_reading_rv(rd, True)}|plain|M|{c}"
         cells = [r.both(f"{f}|red"), r.both(f"{f}|green"), r.number(f"{f}|n")]
@@ -1443,21 +1658,21 @@ def table_noise(r: Reader, s: str) -> str:
 def table_sizes(r: Reader, s: str) -> str:
     """The headline cells for middle and large sequences apart: does the word differ?"""
     rows = []
-    for key, cell in r.evidence["by_size"].items():
-        cls, rest = key.split("|", 1)
-        what, skeleton, world, *tail = rest.split("|")
-        if skeleton == s and ("2d" not in tail or tail[1] in READ_MAIN):
-            value = "none" if cell["value"] is None else _short(cell["value"])
-            ends = cell["limits"]
-            shown = value if ends is None else f"{value} ({_short(ends[0])} to {_short(ends[1])})"
-            rows.append([cls, world, what, ", ".join(tail), shown, cell["word"]])
-    head = ["Class", "World", "Figure", "Cell", "Value", "Word by limits"]
+    for key, (value, low, high, word) in r.by_size.items():
+        cls, what, skeleton, world, *tail = key.split("|")
+        if skeleton == s:
+            shown = "none" if value is None else _short(value)
+            if low is not None:
+                shown += f" ({_short(low)} to {_short(high)})"
+            whole = r.words[key.split("|", 1)[1]]
+            rows.append([world, what, ", ".join(tail), cls, shown, word, whole])
+    head = ["World", "Figure", "Cell", "Class", "Value", "Word by limits", "Word of both classes"]
     return _markdown(f"{s}: headline cells by size class", head, rows)
 
 
 PER_SKELETON: tuple[Callable[[Reader, str], str], ...] = (
-    table_headline, table_beside, table_sizes, table_shares, table_noise, table_accuracy,
-    table_faults, table_ranges, table_real_time,
+    table_headline, table_beside, table_sizes, table_shares, table_no_value, table_noise,
+    table_accuracy, table_faults, table_ranges, table_real_time,
 )  # fmt: skip
 
 
@@ -1493,7 +1708,7 @@ def _parser() -> argparse.ArgumentParser:
     one.add_argument("--work", type=Path, required=True)
     for name in ("check", "recount", "program-check"):
         one.add_argument(f"--{name}", type=Path)
-    one.add_argument("--beside", type=Path, default=PLAN, help="for counts.npz and named.npz")
+    one.add_argument("--beside", type=Path, help="for counts.npz and named.npz; beside the plan")
     one.add_argument(
         "--development", action="store_true", help="accept batches from 900 on; never a result"
     )
@@ -1506,25 +1721,35 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write(tables(_read(args.evidence)))
         return 0
     started = time.process_time()
+    beside = args.beside or PLAN
+    if args.development and {beside.resolve(), args.evidence.resolve().parent} & {PLAN, RECORD}:
+        sys.stderr.write("SYNTHETIC: a rehearsal is not written into the repository's record\n")
+        return 2
     try:
         stored = load(args.work, args.development)
     except (OSError, RuntimeError) as error:
         sys.stderr.write(f"SYNTHETIC: nothing is judged: {error}\n")
         return 3
+    check, recount = _read(args.check), _read(args.recount)
+    for name, file in (("reference, stored cases", check), ("reference, recount", recount)):
+        if file is not None:
+            stored.seconds[name] = float(file.get("stamp", {}).get("processor_seconds", 0.0))
     evidence, worlds = judge(
         stored,
-        check=_read(args.check),
-        recount=_read(args.recount),
+        check=check,
+        recount=recount,
         program=_read(args.program_check),
         keep=args.work,
+        recount_at=None if args.recount is None else args.recount.parent,
     )
-    evidence["files"] = write_beside(args.beside, worlds)
+    evidence["files"] = write_beside(beside, worlds)
     if args.development:
         evidence["development"] = True
     spent = time.process_time() - started
     evidence["processor_seconds"]["judge"] = round(spent, 1)
-    if evidence["processor_hours"] is not None:
-        evidence["processor_hours"] += spent / 3600.0
+    evidence["processor_hours"] = _number(
+        sum(evidence["processor_seconds"].values()) / 3600.0, DIGITS
+    )
     write_evidence(args.evidence, evidence)
     states = {k: m["state"] for k, m in evidence["marks"].items()}
     sys.stdout.write(f"SYNTHETIC: {json.dumps(states)}\n")

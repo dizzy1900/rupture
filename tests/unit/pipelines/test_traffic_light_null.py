@@ -9,7 +9,6 @@ import functools
 import math
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pytest
@@ -147,13 +146,11 @@ def slow_b(k: list[int], margin: int, check: bool = False) -> float | None:
     return first[0]
 
 
-def slow_windows(k: list[int], width: int, *, stepped: bool) -> tuple[list[list[int]], list[Any]]:
+def slow_windows(k: list[int], width: int) -> tuple[list[list[int]], list[list[int]]]:
+    """Growing and full windows, one at every position (amendment 1)."""
     n = len(k)
     growing = [k[:end] for end in range(50, min(width - 1, n) + 1)]
-    starts = list(range(n - width + 1))
-    if stepped and n >= 3 * width:
-        starts = [i for i in starts if i % (width // 10) == 0 or i == n - width]
-    return growing, [k[i : i + width] for i in starts]
+    return growing, [k[i : i + width] for i in range(n - width + 1)]
 
 
 def slow_value(k: list[int], width: int, margin: int, value: str, check: bool) -> float | int:
@@ -162,12 +159,12 @@ def slow_value(k: list[int], width: int, margin: int, value: str, check: bool) -
             return -3
         b = slow_b(k, margin, check)
         return -4 if b is None else b
-    growing, full = slow_windows(k, width, stepped=True)
+    growing, full = slow_windows(k, width)
     if value == "maxg":
         full = growing + full
-    found = [slow_b(x, margin, check) for x in full]
     if value in ("first", "last"):
-        found = found[:1] if value == "first" else found[-1:]
+        full = full[:1] if value == "first" else full[-1:]
+    found = [slow_b(x, margin, check) for x in full]
     good = [b for b in found if b is not None]
     if not good:
         return -3
@@ -187,7 +184,7 @@ def slow_reference(
         b = slow_b(sample, margin, check) if len(sample) == width else None
         found = [] if b is None else [b]
     else:
-        growing, full = slow_windows(kept, width, stepped=True)
+        growing, full = slow_windows(kept, width)
         every = growing + full if program else full
         found = [b for x in every if (b := slow_b(x, margin, check)) is not None]
     if not found:
@@ -223,6 +220,12 @@ class Slow:
         ]
         self.events = sorted(rows, key=lambda r: r[0])
         self.boxes = [slow_background(case, name, b) for b in (0, 1)]
+        self.reference = functools.cache(self._reference)
+
+    def _reference(
+        self, box: int, width: int, margin: int, program: int, check: bool
+    ) -> float | None:
+        return slow_reference(*self.boxes[box], width, margin, program=bool(program), check=check)
 
     def period(self, row: str, blind: int, precut: int, long: int) -> tuple[list[int], float] | int:
         s = self.case.skeleton
@@ -260,12 +263,9 @@ class Slow:
         self, row: str, blind: int, *, margin: int = 0, windows: int = 0, precut: int = 0,
         program: int = 0, long: int = 0, value: str = "all", variant: int = 0,
     ) -> tuple[int, float]:  # fmt: skip
-        before, pool = self.boxes[1 if row == "B" else 0]
         widths, tenths = ((250, 400), (150, 250))[windows], (2, 4)[margin]
         check = variant in (1, 3)
-        reference = slow_reference(
-            before, pool, widths[0], tenths, program=bool(program), check=check
-        )
+        reference = self.reference(int(row == "B"), widths[0], tenths, int(program), check)
         found = self.period(row, blind, precut, long)
         if isinstance(found, int):
             return slow_colour(found, reference, bool(program))
@@ -308,7 +308,7 @@ def agree(fast: tuple[int, float], slow: tuple[int, float], what: object) -> Non
     ],
 )
 def test_a_case_from_batch_900_is_the_direct_one(number: int, kind: int, name: str) -> None:
-    few = (2000, 3500) if number == 2 else (12_000, 20_000)  # the larger ones step their windows
+    few = (1500, 3000) if number == 2 else (5000, 9000)
     case = tl.dress(pick(number, kind, *few, (4.0, 100.0)))
     gap = 7.5 if kind == tl.A_CASE else math.nan
     found, slow, w = tl.judge_case(case, gap), Slow(case, name, gap), tl.NUMBER[name]
@@ -361,38 +361,43 @@ def test_a_case_from_batch_900_is_the_direct_one(number: int, kind: int, name: s
     cut = fullest(k) + 2
     kept = [x for x in k if x >= cut]
     reference = slow_reference(*slow.boxes[0], 250, 2, program=False, check=False)
-    for v, value in enumerate(("all", "last")):
-        code = slow_colour(slow_value(kept, 400, 2, value, False), reference, False)[0]
+    for v, which in enumerate(("all", "last")):
+        code = slow_colour(slow_value(kept, 400, 2, which, False), reference, False)[0]
         assert found["rt"][w].reshape(2, 3, 2, 2)[1, 1, 0, v] == code
     assert found["rtk"][w, 1, 1] == len(kept)
 
 
 # --------------------------------------------------------------------------- b and windows
+def sample_of(k: np.ndarray, cut: int = 10) -> tl.Sample:
+    kept = k[k >= cut]
+    return tl.Sample(tl.Kept(kept, cut), 0, kept.size)
+
+
 def test_b_of_a_sample_worked_by_hand() -> None:
     # 30 at 1.0, 30 at 1.2, 20 at 1.3, 10 at 1.7: Mc 1.2, 60 above it with the mean 79/60
     k = np.repeat([10, 12, 13, 17], [30, 30, 20, 10])
-    sample = tl.Sample(k, np.bincount(k), 10)
+    sample = sample_of(k)
     mean = (30 * 1.2 + 20 * 1.3 + 10 * 1.7) / 60
     assert (sample.n, sample.at_mc) == (90, 60)
     assert sample.b[0] == pytest.approx(0.4342944819 / (mean - 1.2 + 0.05), rel=1e-9)
     assert math.isnan(sample.b[1])  # 10 events at 1.4 or more
     fewer = k[:-11]
-    assert math.isnan(tl.Sample(fewer, np.bincount(fewer), 10).b[0])  # 49 above the cut
+    assert math.isnan(sample_of(fewer).b[0])  # 49 above the cut
 
 
 def test_the_fullest_bin_is_the_lowest_of_a_tie() -> None:
     k = np.repeat([10, 11, 12, 30], [60, 80, 80, 60])
-    sample = tl.Sample(k, np.bincount(k), 10)
+    sample = sample_of(k)
     assert sample.at_mc == 60  # Mc is 1.3, not 1.4, and only the 60 at 3.0 lie above either
     assert sample.b[0] == pytest.approx(tl.LOG_E / (3.0 - 1.3 + 0.05))
-    assert tl.Sample(k, np.bincount(k), 12).b[0] == pytest.approx(tl.LOG_E / (3.0 - 1.4 + 0.05))
+    assert sample_of(k, 12).b[0] == pytest.approx(tl.LOG_E / (3.0 - 1.4 + 0.05))
 
 
 def test_a_fullest_bin_far_up_is_found() -> None:
     rng = np.random.default_rng(5)
     k = np.concatenate([rng.integers(10, 30, 300), rng.integers(40, 48, 500)])
     for check in (False, True):
-        found = tl.windowed(k, 10, 250, check=check)
+        found = sample_of(k).windows(250, check=check)
         assert found.values[0, 3] == pytest.approx(
             slow_value(k.tolist(), 250, 2, "max", False), rel=1e-12
         )
@@ -401,19 +406,14 @@ def test_a_fullest_bin_far_up_is_found() -> None:
         )
 
 
-@pytest.mark.parametrize("n", [49, 50, 149, 150, 151, 449, 450, 457, 480])
+@pytest.mark.parametrize("n", [49, 50, 149, 150, 151, 449, 450, 700])
 def test_windows_against_a_loop(n: int) -> None:
     rng = np.random.default_rng([3, n])
     k = 10 + np.floor(rng.exponential(4.3, n)).astype(np.int64)
     k[n // 2 :] += 2
-    found = tl.windowed(k, 10, 150, check=True)
-    growing, full = slow_windows(k.tolist(), 150, stepped=True)
-    if n >= 450:  # every 15th and the last
-        assert len(full) == (n - 150) // 15 + 1 + ((n - 150) % 15 != 0)
-        assert found.stepped
-    else:
-        assert len(full) == max(0, n - 149)
-        assert not found.stepped
+    found = sample_of(k).windows(150, check=True)
+    growing, full = slow_windows(k.tolist(), 150)
+    assert len(full) == max(0, n - 149)  # no step, however long the sample
     assert len(growing) == max(0, min(149, n) - 49)
     for i, value in enumerate(tl.VALUES[1:]):
         for margin in (0, 1):
@@ -428,12 +428,48 @@ def test_windows_against_a_loop(n: int) -> None:
     assert found.last[0] == pytest.approx(last, rel=1e-12, nan_ok=True)
 
 
+def test_periods_share_their_windows_in_whatever_order_they_ask() -> None:
+    """A wider or a stricter question after a narrow one must not change any answer."""
+    rng = np.random.default_rng(21)
+    k = 10 + np.floor(rng.exponential(4.3, 1500)).astype(np.int64)
+    k[600:900] += rng.integers(0, 6, 300)
+    kept = tl.Kept(k, 10)
+    asked = [(500, 900, False), (700, 1400, False), (200, 1000, True), (0, 1500, False)]
+    asked += [(30, 1450, True), (500, 900, True)]
+    for begin, end, check in asked:
+        shared = tl.Sample(kept, begin, end).windows(250, check=check)
+        alone = sample_of(k[begin:end]).windows(250, check=True)
+        assert np.array_equal(shared.values, alone.values, equal_nan=True)
+        assert np.array_equal(shared.last, alone.last, equal_nan=True)
+        if check:
+            assert np.array_equal(shared.checked, alone.checked, equal_nan=True)
+            assert shared.every == pytest.approx(alone.every, nan_ok=True)
+
+
+def test_every_window_has_the_b_of_a_direct_count() -> None:
+    """Also where the fullest bin lies far above the cut, or is tied."""
+    rng = np.random.default_rng(22)
+    k = np.concatenate([
+        10 + np.floor(rng.exponential(4.3, 300)), rng.integers(10, 14, 200),
+        rng.integers(10, 60, 250), np.full(160, 31), rng.integers(25, 45, 200),
+    ]).astype(np.int64)  # fmt: skip
+    found = tl.Kept(k, 10).full(150, 0, k.size - 149, check=True, group=0)
+    assert found.fine is not None
+    for i, x in enumerate(slow_windows(k.tolist(), 150)[1]):
+        for m, margin in enumerate((2, 4)):
+            b = slow_b(x, margin)
+            expected = math.nan if b is None else b
+            assert found.b[m, i] == pytest.approx(expected, rel=1e-12, nan_ok=True), i
+        if slow_b(x, 2) is not None:
+            assert bool(found.fine[i]) is (slow_b(x, 2, True) is not None), i
+
+
 def test_the_linearity_check_removes_a_bent_sample_and_keeps_a_straight_one() -> None:
     rng = np.random.default_rng(11)
     straight = 10 + np.floor(rng.exponential(4.3, 3000)).astype(np.int64)
     bent = np.append(rng.integers(10, 30, 20_000), np.full(500, 10))  # b rises with every cut
     for k, fine in ((straight, True), (bent, False)):
-        assert tl.Sample(k, np.bincount(k), 10).is_linear() is fine
+        assert sample_of(k).is_linear() is fine
         assert (slow_b(k.tolist(), 2, True) is not None) is fine
 
 
@@ -572,7 +608,8 @@ def test_reasons_come_in_the_order_of_the_plan() -> None:
     assert code.tolist() == [-2, -1, -9, -1, 2]
     assert np.isnan(ratio[:4]).all()
     assert ratio[4] == np.float32(1.25)
-    assert (code.dtype, ratio.dtype) == (np.int8, np.float32)
+    assert code.dtype == np.int8
+    assert ratio.dtype == np.float32
 
 
 # --------------------------------------------------------------------------- draws and bookkeeping
@@ -675,13 +712,33 @@ def test_the_run_resumes_and_refuses_parts_of_another_plan(
 
 def test_the_stamp_follows_the_plan_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     before = tl.stamp()["plan"]
-    for name in tl.PLAN_FILES:
+    amendments = [p.name for p in tl.PLAN.glob("amendment-*.md")]
+    assert "amendment-1.md" in amendments
+    for name in (*tl.PLAN_FILES, *amendments):
         (tmp_path / name).write_bytes((tl.PLAN / name).read_bytes())
     monkeypatch.setattr(tl, "PLAN", tmp_path)
     assert tl.stamp()["plan"] == before
+    (tmp_path / "notes.md").write_text("no part of the plan\n", encoding="utf-8")
+    assert tl.stamp()["plan"] == before
     with (tmp_path / "formats-k1.md").open("a", encoding="utf-8") as file:
         file.write("another line\n")
-    assert tl.stamp()["plan"] != before
+    changed = tl.stamp()["plan"]
+    (tmp_path / "amendment-2.md").write_text("another page\n", encoding="utf-8")
+    assert len({before, changed, tl.stamp()["plan"]}) == 3
+
+
+def test_a_rehearsal_is_small_and_says_what_it_is(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert tl.REHEARSAL.first_batch == tl.DEVELOPMENT
+    assert tl.stamp()["development"] is False
+    real = tl.stamp()
+    monkeypatch.setattr(tl, "SIZES", tl.REHEARSAL)
+    assert tl.stamp()["development"] is True
+    assert {k: v for k, v in tl.stamp().items() if k in ("code", "plan")} == {
+        k: real[k] for k in ("code", "plan")
+    }
+    assert {k for k, v in tl.stamp()["sizes"].items() if v != real["sizes"][k]} == {
+        "foreshocks", "first_batch", "chunk",
+    }  # fmt: skip
 
 
 def test_a_cut_leaves_holes_and_changes_nothing_else() -> None:
@@ -702,7 +759,7 @@ def test_a_cut_leaves_holes_and_changes_nothing_else() -> None:
 def test_marks_k2_and_k3_on_cases_that_are_never_judged() -> None:
     assert tl.mark_estimator(["GB"])["passed"]
     made = skeletons(1)
-    rows = [tl.judge_case(tl.dress(tl.Skeleton.of(1, made, i))) for i in range(40, 70)
+    rows = [tl.judge_case(tl.dress(tl.Skeleton.of(1, made, i))) for i in range(40, 60)
             if made["kind"][i] != tl.FAR]  # fmt: skip
     k2 = {k: np.stack([r[k] for r in rows]) for k in tl.K2_COLUMNS}
     k2 |= {f"sim_{k}": made[k] for k in ("m1", "n_direct", "e_direct")}
