@@ -19,6 +19,7 @@ until the amendment is committed. No earthquake catalogue is read.
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import math
 import subprocess
@@ -36,6 +37,7 @@ from scipy import stats
 from rupture.domain.common import sha256_hex
 from rupture.models.challengers.ntpp import kernels
 from rupture.models.challengers.ntpp import model as older_network
+from rupture.models.data import normalise
 from rupture.pipelines import (
     etas_prior,
     practice_entrants,
@@ -79,11 +81,14 @@ from rupture.pipelines.pretrained_worlds import (
 
 # Declared in the plan. Do not edit after the judged run.
 CATALOGUES = dict.fromkeys(SIZES, 200) | {8000: 100}
+CEILING_SECONDS = 3.0 * 3600.0
 NETWORKS = ("single", "pretrained", "pretrained-fit")
-TOLD = ("etas-prior", "form-prior", "adaptive-prior")
+TOLD = ("etas-prior", "form-prior", "adaptive-prior", "reacting-prior")
 STILL = ("pretrained-still", "etas-prior-still", "form-prior-still")
-PATTERN, EMPTY = ("clock", "hidden", "blind"), ("nothing", "far")
+PATTERN = ("clock", "hidden", "blind")
 DEEP_LOSS, DEEP_SHARE, BAD = 0.1, 0.02, 0.01
+CHAIN = SIZES[:5]
+"""The sizes on which the answer about events needed rests."""
 ROOT = Path(__file__).resolve().parents[3]
 FOLDER = ROOT / "experiments" / "_pretrained-network"
 BLIND = ROOT / "docs" / "evidence" / "pretrained_blind_world.py"
@@ -92,7 +97,23 @@ Row = dict[str, Any]
 
 @cache
 def _blind() -> Row:
+    """The opened world, if it is the file whose hash was pushed before any training."""
+    sealed = (FOLDER / "blind-world.sha256").read_text(encoding="utf-8")
+    if f"{sha256_hex(BLIND.read_bytes())}  law.py" not in sealed.splitlines():
+        msg = "this is not the sealed blind world"
+        raise RuntimeError(msg)
     return pretrained_worlds.blind_law(BLIND)
+
+
+@cache
+def _cuts() -> Row:
+    """What the amendment cut, by the plan's list: fewer catalogues, and entrants left out."""
+    file = FOLDER / "cuts.json"
+    return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {}
+
+
+def catalogues_at(size: int) -> int:
+    return int(_cuts().get("catalogues", {}).get(str(size), CATALOGUES[size]))
 
 
 @cache
@@ -111,6 +132,7 @@ def reference(world: str, training: int) -> Decaying:
 
 def references() -> Row:
     """The best ETAS of the new worlds, as ``practice_run.reference`` makes it for the others."""
+    must_be_frozen()
     out: Row = {}
     for world in ("far", "blind"):
         out[world] = {}
@@ -135,6 +157,7 @@ def entrants() -> dict[str, Model]:
         "form-prior": form,
         "form-prior-still": etas_prior.FormPrior(still=True, fitted=form),
         "adaptive-prior": etas_prior.AdaptivePrior(form),
+        "reacting-prior": etas_prior.ReactingPrior(fitted=form),
         "pretrained": Reader(net),
         "pretrained-still": Reader(net, still=True),
         "single": Fitted(Net(), pretrained_network.SINGLE),
@@ -162,8 +185,12 @@ def _same(model: Model) -> Model:
 
 def one(world: str, training: int, purpose: int, index: int) -> tuple[Row, Row]:
     """Every entrant on one catalogue of a judged world."""
+    must_be_frozen()
+    if purpose == JUDGING:
+        may_judge()
     made, truth = judged(purpose, world, training, index, _blind() if world == "blind" else None)
-    models = entrants()
+    out = _cuts().get("left_out", {}).get(str(training), [])
+    models = {k: m for k, m in entrants().items() if k not in out}
     row, took = score_all(made, {"etas-best": reference(world, training), **models})
     row["truth"] = halves(truth())
     if world == "hidden":
@@ -326,58 +353,121 @@ def fingerprint(answers: dict[str, list[FloatArray]]) -> str:
     return sha256_hex(b"".join(a.tobytes() for rows in answers.values() for a in rows))
 
 
-def mark_plain(catalogues: int, first: int, *, sizes: Sequence[int] = SIZES[:5]) -> Row:
-    """P4, its scores: plain ETAS laws of the range at five sizes, and the whole range at 2,000."""
-    chosen = ("etas", "etas-prior", "form-prior", "adaptive-prior", *NETWORKS)
-    out: Row = {}
-    for kind, plain, at in (("plain", True, sizes), ("whole", False, (2000,))):
-        for n in at:
-            rows = []
-            for i in range(first, first + catalogues):
-                models = {k: m for k, m in entrants().items() if k in chosen}
-                if not plain:
-                    models = {k: m for k, m in models.items() if k not in NETWORKS}
-                made = drawn(CHECKS, n, i, plain=plain)
-                row, _ = score_all(made, models)
-                rows.append({k: float(np.mean(v)) for k, v in row.items()})
-            out[f"{kind}-{n}"] = {k: [round(r[k], 6) for r in rows] for k in rows[0]}
-    return out
+def _means(row: Row) -> dict[str, float]:
+    """Mean scores, nan for a failed answer."""
+    return {k: float(np.mean(v)) if v is not None else float("nan")
+            for k, v in row.items() if k != "fits" and not k.startswith("failed")}  # fmt: skip
 
 
-def judge_plain(scores: Row) -> Row:
-    """P4, its verdict."""
+def mark_plain(catalogues: int, first: int, training: int, *, plain: bool, fitted: int) -> Row:
+    """P4, its scores in one cell. Only the first ``fitted`` catalogues have (a) and (c)."""
+    rows = []
+    for i in range(first, first + catalogues):
+        chosen = {"etas", *TOLD, "pretrained"}
+        if i < first + fitted:
+            chosen |= set(NETWORKS)
+        models = {k: m for k, m in entrants().items() if k in chosen}
+        rows.append(_means(score_all(drawn(CHECKS, training, i, plain=plain), models)[0]))
+    labels = [k for k in ("etas", *TOLD, *NETWORKS) if k in rows[0]]
+    return {"plain": plain, "training": training, "first": first,
+            "scores": {k: [round(r[k], 6) for r in rows if k in r] for k in labels}}  # fmt: skip
+
+
+def judge_plain(files: Sequence[Path]) -> Row:
+    """P4, its verdict, from the files of its cells."""
     out: Row = {}
     good = True
-    for k, (cell, held) in enumerate(scores.items()):
-        x = {label: np.array(v) for label, v in held.items()}
+    for k, file in enumerate(files):
+        held = json.loads(file.read_text(encoding="utf-8"))
+        x = {label: np.array(v, dtype=np.float64) for label, v in held["scores"].items()}
+        if any(np.isnan(v).any() for v in x.values()):
+            msg = f"a model failed in {file.name}"
+            raise RuntimeError(msg)
+        n = {label: v.size for label, v in x.items()}
+        found: Row = {m: summary(v - x["etas"][: n[m]]) for m, v in x.items() if m != "etas"}
         over = clearly(x["etas-prior"] - x["etas"], 7000 + k)
-        found: Row = {label: summary(v - x["etas"]) for label, v in x.items() if label != "etas"}
-        found["etas_prior_over_etas"] = over
         below = [p for p in ("etas-prior", "form-prior")
                  if clearly(x["etas"] - x[p], 7100 + k) == "yes"]  # fmt: skip
-        above = [m for m in NETWORKS
-                 if m in x and clearly(x[m] - x["etas-prior"], 7200 + k) == "yes"]  # fmt: skip
-        found |= {"plain_models_clearly_below_etas": below, "networks_clearly_above": above}
-        good &= (
-            not below and not above and (over == "yes" or cell not in {"plain-125", "plain-250"})
-        )
-        out[cell] = found
+        over_prior = {m: x[m] - x["etas-prior"][: n[m]] for m in NETWORKS if m in x}
+        above = [m for m, d in over_prior.items() if clearly(d, 7200 + k) == "yes"]
+        found["pretrained less etas-prior"] = summary(x["pretrained"] - x["etas-prior"])
+        found |= {"etas_prior_clearly_over_etas": over, "clearly_below_etas": below}
+        good &= not below
+        if held["plain"]:
+            found["networks_clearly_above_etas_prior"] = above
+            good &= not above and (over == "yes" or held["training"] > 250)
+        out[f"{'plain' if held['plain'] else 'whole'}-{held['training']}"] = found
     return {"passed": bool(good), **out}
 
 
-# ------------------------------------------------------------------------ freeze, rehearse, run
-def code_hashes() -> Row:
-    """A: weights, prior, settings and the code of the models. B: what feeds and scores them."""
-    models = (pretrained_network, etas_prior, pretrained_worlds)
-    feeding = (practice_worlds, practice_entrants, practice_run, sequence_worlds, kernels,
-               older_network)  # fmt: skip
-    a = [Path(str(m.__file__)) for m in models] + [pretrained_network.WEIGHTS, etas_prior.FILE]
-    b = [Path(str(m.__file__)) for m in feeding] + [Path(__file__)]
+def mark_ranks(catalogues: int = 200) -> Row:
+    """P4: on laws drawn from the prior, each true number's rank in its posterior is even."""
     out: Row = {}
-    for name, files in (("A", a), ("B", b)):
-        each = {str(f.resolve().relative_to(ROOT)): sha256_hex(f.read_bytes()) for f in files}
-        out[name] = {"hash": sha256_hex("".join(each.values()).encode()), "files": each}
-    return out
+    for f, (family, make) in enumerate(
+        (("etas", etas_prior.EtasPrior), ("form", etas_prior.FormPrior))
+    ):
+        for n in (125, 500, 2000):
+            ranks = []
+            for i in range(catalogues):
+                rng = generator(CHECKS, None, n, 50_000 + 10_000 * f + i)
+                x, made = etas_prior.from_prior(rng, family, n)
+                model = make()
+                model.fit(made.times[:n], made.magnitudes[:n])
+                ranks.append(model.rank(x))
+            out[f"{family}-{n}"] = [float(stats.kstest(r, "uniform").pvalue)
+                                    for r in np.array(ranks).T]  # fmt: skip
+    return {"passed": all(p > 1e-3 for v in out.values() for p in v), "p": out}
+
+
+# ------------------------------------------------------------------------ freeze, rehearse, run
+def _hashes(files: Sequence[Path]) -> Row:
+    each = {str(f.resolve().relative_to(ROOT)): sha256_hex(f.read_bytes()) for f in files}
+    return {"hash": sha256_hex("".join(each.values()).encode()), "files": each}
+
+
+def code_hashes() -> Row:
+    """A: weights, prior, settings and all code the models stand on. B: what feeds and scores them.
+
+    C, made after the freeze: the opened blind world, its references and the amendment's cuts.
+    """
+    models = (pretrained_network, etas_prior, pretrained_worlds, practice_worlds,
+              practice_entrants, sequence_worlds)  # fmt: skip
+    feeding = (practice_run, kernels, older_network, normalise)
+    later = (BLIND, FOLDER / "references.json", FOLDER / "cuts.json")
+    return {
+        "A": _hashes([*(Path(str(m.__file__)) for m in models), pretrained_network.WEIGHTS,
+                      etas_prior.FILE]),
+        "B": _hashes([*(Path(str(m.__file__)) for m in feeding), Path(__file__)]),
+        "C": _hashes([f for f in later if f.exists()]),
+    }  # fmt: skip
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True
+    ).stdout
+
+
+@cache
+def must_be_frozen() -> None:
+    """No judged world is run before the freeze is committed, nor with other models."""
+    frozen = json.loads(_git("show", "HEAD:experiments/_pretrained-network/freeze.json"))
+    if code_hashes()["A"]["hash"] != frozen["A"]["hash"]:
+        msg = "these are not the frozen models"
+        raise RuntimeError(msg)
+
+
+@cache
+def may_judge() -> None:
+    """The judged seeds are drawn only from a clean tree that holds the amendment."""
+    must_be_frozen()
+    if _git("status", "--porcelain", "--", "src", "experiments", "docs/evidence").strip():
+        msg = "commit first: the tree is not clean"
+        raise RuntimeError(msg)
+    amendment = _git("show", "HEAD:experiments/_pretrained-network/amendment.md")
+    if code_hashes()["B"]["hash"] not in amendment:
+        msg = "the amendment does not name this code"
+        raise RuntimeError(msg)
 
 
 def rehearse(world: str, catalogues: int) -> Row:
@@ -385,10 +475,10 @@ def rehearse(world: str, catalogues: int) -> Row:
     out: Row = {}
     for n in SIZES:
         rows, times = zip(*(one(world, n, REHEARSAL, i) for i in range(catalogues)), strict=True)
-        x = {k: np.array([np.mean(r[k]) for r in rows]) for k in rows[0]
-             if k != "fits" and not k.startswith("failed")}  # fmt: skip
+        means = [_means(r) for r in rows]
+        x = {k: np.array([m[k] for m in means]) for k in means[0]}
         scatter = {
-            f"{a} less {b}": round(float(np.std(x[a] - x[b], ddof=1)), 5)
+            f"{a} less {b}": round(float(np.nanstd(x[a] - x[b], ddof=1)), 5)
             for a in (*NETWORKS, *TOLD) for b in ("etas", "etas-best", *TOLD) if a != b
         }  # fmt: skip
         out[str(n)] = {
@@ -399,45 +489,35 @@ def rehearse(world: str, catalogues: int) -> Row:
     return out
 
 
-def may_judge() -> None:
-    def git(*args: str) -> str:
-        return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True,
-                              check=True).stdout  # fmt: skip
-
-    if git("status", "--porcelain", "--", "src", "experiments", "docs/evidence").strip():
-        msg = "commit first: the tree is not clean"
-        raise RuntimeError(msg)
-    git("cat-file", "-e", "HEAD:experiments/_pretrained-network/amendment.md")
-    frozen = json.loads((FOLDER / "freeze.json").read_text(encoding="utf-8"))
-    now = code_hashes()
-    if now["A"]["hash"] != frozen["A"]["hash"]:
-        msg = "the networks are not the frozen ones"
-        raise RuntimeError(msg)
-
-
-def run(work: Path, seconds: float, catalogues: dict[int, int]) -> int:
-    """Index after index until the time is up: 0 when all are made, 3 if not."""
+def run(work: Path, seconds: float) -> int:
+    """Index after index: 0 when all are made, 3 when the time is up, 4 at the ceiling."""
     may_judge()
     work.mkdir(parents=True, exist_ok=True)
     began, code, weights = time.monotonic(), code_hashes(), weights_hash(pretrained())
-    for index in range(max(catalogues.values())):
+    spent, wanted = 0.0, {n: catalogues_at(n) for n in SIZES}
+    for index in range(max(wanted.values())):
         path = work / f"judged-{index:03d}.json"
         if path.exists():
-            if json.loads(path.read_text(encoding="utf-8"))["code"] != _short(code):
+            held = json.loads(path.read_text(encoding="utf-8"))
+            if held["code"] != _short(code):
                 msg = f"{path.name} was made by other code"
                 raise RuntimeError(msg)
+            spent += held["processor_seconds"]
             continue
+        if spent >= CEILING_SECONDS:
+            return 4
         if time.monotonic() - began > seconds:
             return 3
         start = time.process_time()
         cells = {
             f"{world}-{n}": one(world, n, JUDGING, index)[0]
-            for world in WORLDS for n in SIZES if index < catalogues[n]
+            for world in WORLDS for n in SIZES if index < wanted[n]
         }  # fmt: skip
         if weights_hash(pretrained()) != weights:
             msg = "the weights learned beforehand were changed"
             raise RuntimeError(msg)
         used = round(time.process_time() - start, 1)
+        spent += used
         body = {"data": LABEL, "statement": STATEMENT, "code": _short(code), "index": index,
                 "processor_seconds": used, "cells": cells}  # fmt: skip
         unfinished = path.with_suffix(".partial")
@@ -452,138 +532,231 @@ def _short(code: Row) -> Row:
 
 
 # ---------------------------------------------------------------------------------- the verdicts
-def judge_cell(rows: Sequence[Row], world: str, seed: int) -> Row:
-    labels = [k for k in rows[0] if k != "fits" and not k.startswith("failed")]
-    raw = {k: np.array([r[k] if r[k] is not None else [np.nan] * 2 for r in rows]) for k in labels}
-    x = {k: v.mean(axis=1) for k, v in raw.items()}
-    bad = {k: np.isnan(v) for k, v in x.items()}
-    numbers = {k: i for i, k in enumerate(sorted(labels))}
+SAYS = {"clock": "found", "hidden": "found", "blind": "found", "missing": "learned the gap",
+        "nothing": "false pattern", "far": "false pattern"}  # fmt: skip
+"""What being clearly above fitted ETAS and the best ETAS is called in each world."""
+WITHOUT = ("single", "learned", "adaptive")
+"""The entrants that were told nothing beforehand."""
 
-    def gain(a: str, b: str, *, lowest: bool = False) -> FloatArray:
-        d = np.asarray(x[a] - x[b])
-        if bad[a].any():
-            d[bad[a]] = np.nanmin(d) if lowest else (x["etas"] - x[b])[bad[a]]
-        return d
 
-    def clear(a: str, b: str, sign: float = 1.0) -> str:
-        at = 10_000 * seed + 100 * numbers[a] + numbers[b]
-        found = {clearly(sign * gain(a, b, lowest=low), at) for low in (False, True)}
+class Cell:
+    """The scores of one cell, with every failed answer filled in by both of the plan's rules."""
+
+    def __init__(self, rows: Sequence[Row], seed: int) -> None:
+        raw = [_means(r) for r in rows]
+        self.seed, self.labels = seed, sorted(raw[0])
+        x = {k: np.array([r[k] for r in raw]) for k in self.labels}
+        if any(np.isnan(x[k]).any() for k in ("etas", "etas-best", "truth")):
+            msg = "a reference failed: there is no rule for that, so no verdict"
+            raise RuntimeError(msg)
+        self.failed = {k: int(np.isnan(v).sum()) for k, v in x.items()}
+        self.tables = []
+        for lowest in (False, True):
+            filled = {}
+            for k, v in x.items():
+                gain = v - x["etas"]
+                worst = float(np.nanmin(gain)) if np.isfinite(gain).any() else -math.inf
+                filled[k] = np.where(np.isnan(v), x["etas"] + (min(worst, 0.0) if lowest else 0), v)
+            self.tables.append(filled)
+        self.refused = [k for k in self.labels if k not in {"etas", "etas-best", "truth", "filter"}
+                        and refused(self.gain(k, "truth"))]  # fmt: skip
+
+    def gain(self, a: str, b: str, table: int = 0) -> FloatArray:
+        return np.asarray(self.tables[table][a] - self.tables[table][b])
+
+    def clear(self, a: str, b: str, sign: float = 1.0) -> str:
+        """Whether ``a`` is clearly above ``b``, or below it with ``sign`` -1, both ways."""
+        at = 10_000 * self.seed + 100 * self.labels.index(a) + self.labels.index(b)
+        both = (0, 1) if self.failed[a] or self.failed[b] else (0,)
+        found = {clearly(sign * self.gain(a, b, t), at) for t in both}
         return found.pop() if len(found) == 1 else "unclear"
 
-    def all_clear(a: str, others: Sequence[str]) -> str:
-        each = [clear(a, b) for b in others]
-        return "yes" if set(each) == {"yes"} else "no" if "no" in each else "unclear"
+    def above_all(self, a: str, others: Sequence[str]) -> str:
+        each = {self.clear(a, b) for b in others}
+        return "yes" if each == {"yes"} else "no" if "no" in each else "unclear"
 
+    def harm(self, a: str) -> Row:
+        below, found, floors, shares = self.clear(a, "etas", -1.0), set(), [], []
+        for t in (0, 1):
+            loss = self.gain(a, "etas", t)
+            shares.append(float(np.mean(loss < -DEEP_LOSS)))
+            floors.append(_limits(loss)["lower_95"])
+            deep = shares[-1] >= DEEP_SHARE
+            found.add("yes" if below == "yes" or deep else below)
+        return {"harm": found.pop() if len(found) == 1 else "unclear", "harm_by_mean": below,
+                "share_deep_below_etas": max(shares), "worst": float(self.gain(a, "etas", 1).min()),
+                "floor": min(floors), "bad": min(floors) < -BAD}  # fmt: skip
+
+
+def _limits(x: FloatArray) -> Row:
+    found = summary(x)
+    return found | {"lower_95": 2.0 * found["mean"] - found["upper_95"]}
+
+
+def judge_cell(rows: Sequence[Row], world: str, size: int, seed: int) -> Row:
+    cell = Cell(rows, seed)
     visible = 0.28 * math.sqrt(200.0 / len(rows))
-    out: Row = {"catalogues": len(rows)}
-    for a in labels:
-        out[a] = {"failed": int(bad[a].sum())}
+    out: Row = {"catalogues": len(rows), "refused": cell.refused}
+    for a in cell.labels:
+        out[a] = {"failed": cell.failed[a]}
         for b in ("etas", "etas-best", "truth", *TOLD):
-            if a != b:
-                d = gain(a, b)
-                out[a][f"over {b}"] = summary(d) | {
-                    "lower_95": 2.0 * float(d.mean()) - summary(d)["upper_95"],
-                    "visible": visible * float(d.std(ddof=1)),
-                }
-        if a not in {"truth", "filter"}:
-            out[a]["refused"] = refused(gain(a, "truth"))
-    for a in (*NETWORKS, *TOLD, *STILL, "learned", "adaptive"):
-        over_etas, over_best = clear(a, "etas"), clear(a, "etas-best")
-        both = all_clear(a, ("etas", "etas-best"))
-        loss = gain(a, "etas")
-        deep = float(np.mean(loss < -DEEP_LOSS))
-        below = clear(a, "etas", -1.0)
-        floor = out[a]["over etas"]["lower_95"]
-        out[a] |= {
-            "clearly_over_etas": over_etas, "clearly_over_etas_best": over_best,
-            "both": both, "share_deep_below_etas": deep, "worst": float(loss.min()),
-            "harm": "yes" if below == "yes" or deep >= DEEP_SHARE else "no",
-            "harm_by_mean": below, "bad": floor < -BAD,
-        }  # fmt: skip
-        if a not in NETWORKS and a != "pretrained-still":
+            if a != b and b in cell.labels:
+                d = cell.gain(a, b)
+                out[a][f"over {b}"] = _limits(d) | {"visible": visible * float(d.std(ddof=1))}
+    entrants_here = [a for a in (*NETWORKS, *TOLD, *STILL, *WITHOUT[1:]) if a in cell.labels]
+    good = [a for a in entrants_here if a not in cell.refused]
+    told = [b for b in TOLD if b in good]
+    for a in entrants_here:
+        if a in cell.refused:
+            out[a]["verdict"] = "refused as a leak"
             continue
-        best = max(TOLD, key=lambda k: float(x[k].mean()))
-        more = all_clear(a, TOLD)
-        edge = out[a][f"over {best}"]
-        out[a] |= {
-            "more_than_etas_prior": clear(a, "etas-prior"), "more_than_told": more,
-            "best_of_the_told": best,
-            "only_what_it_was_told": over_etas == "yes" and more != "yes"
-            and edge["upper_95"] < edge["visible"],
-        }  # fmt: skip
+        both = cell.above_all(a, ("etas", "etas-best"))
+        out[a] |= {"clearly_over_etas": cell.clear(a, "etas"), "both": both,
+                   "clearly_over_etas_best": cell.clear(a, "etas-best"),
+                   "verdict": SAYS[world] if both == "yes" else f"not {SAYS[world]}" if both == "no"
+                   else "unclear"} | cell.harm(a)  # fmt: skip
+        if a in NETWORKS or a == "pretrained-still":
+            best = max(told, key=lambda k: float(cell.tables[0][k].mean()))
+            more, edge = cell.above_all(a, told), out[a][f"over {best}"]
+            out[a] |= {
+                "clearly_over": {b: cell.clear(a, b) for b in told}, "more_than_told": more,
+                "best_of_the_told": best,
+                "only_what_it_was_told": out[a]["clearly_over_etas"] == "yes" and more != "yes"
+                and edge["upper_95"] < edge["visible"],
+            }  # fmt: skip
     if world in PATTERN:
         top = "filter" if world == "hidden" else "truth"
-        room = float((x[top] - x["etas-best"]).mean())
-        out["to_be_found"] = room
-        for a in (*NETWORKS, *TOLD, *STILL, "learned", "adaptive"):
-            out[a]["share"] = float(gain(a, "etas-best").mean()) / room
-        plain = max(("single", "learned", "adaptive"), key=lambda k: float(np.nanmean(x[k])))
+        out["to_be_found"] = room = float(cell.gain(top, "etas-best").mean())
+        for a in good:
+            out[a]["share"] = float(cell.gain(a, "etas-best").mean()) / room
+        plain = [k for k in WITHOUT if k in good]
         for a in ("pretrained", "pretrained-fit"):
-            none = all(out[k]["both"] != "yes" for k in ("single", "learned", "adaptive"))
-            ahead = clear(a, plain)
+            if a not in good or not plain or world == "blind" or size not in CHAIN:
+                continue
+            best = max(plain, key=lambda k: float(cell.tables[0][k].mean()))
+            ahead = cell.clear(a, best)
             out[a] |= {
-                "best_without_beforehand": plain, "clearly_ahead_of_it": ahead,
-                "ahead": summary(gain(a, plain)),
-                "earlier": out[a]["both"] == "yes" and none and ahead == "yes"
-                and out["pretrained-still"]["both"] == "yes",
+                "best_without_beforehand": best, "clearly_ahead_of_it": ahead,
+                "ahead": _limits(cell.gain(a, best)),
+                "earlier": out[a]["both"] == ahead == out["pretrained-still"].get("both") == "yes"
+                and all(out[k]["both"] != "yes" for k in plain),
             }  # fmt: skip
     return out
 
 
-def combine(work: Path) -> Row:
+def events_for(cells: Row, world: str, label: str) -> float | str:
+    """How many training events fitted ETAS needs to lie as near the truth as another at 125."""
+    near = cells[f"{world}-{SIZES[0]}"][label]["over truth"]["mean"]
+    line = [(math.log(n), cells[f"{world}-{n}"]["etas"]["over truth"]["mean"]) for n in SIZES]
+    if near <= line[0][1]:
+        return f"{SIZES[0]} or fewer"
+    for (n0, a), (n1, b) in itertools.pairwise(line):
+        if a < near <= b:
+            return round(math.exp(n0 + (n1 - n0) * (near - a) / (b - a)))
+    return f"more than {SIZES[-1]}"
+
+
+def answers(cells: Row) -> Row:
+    """The three answers of the plan's section 5, in its own words."""
+    found: Row = {
+        f"{a} in {w}": [n for n in SIZES if cells[f"{w}-{n}"].get(a, {}).get("both") == "yes"]
+        for w in WORLDS for a in (*NETWORKS, *TOLD, *STILL, *WITHOUT[1:])
+    }  # fmt: skip
+    events: Row = {}
+    for w in ("clock", "hidden"):
+        for a in ("pretrained", "pretrained-fit"):
+            at = [n for n in CHAIN if cells[f"{w}-{n}"].get(a, {}).get("earlier")]
+            more = [n for n in at if cells[f"{w}-{n}"][a]["more_than_told"] == "yes"]
+            says = (
+                "yes, more than being told" if more
+                else "yes, and a plain model told the same does it too" if at else "not shown"
+            )  # fmt: skip
+            limits = {n: cells[f"{w}-{n}"][a]["ahead"]["upper_95"] for n in CHAIN
+                      if "ahead" in cells[f"{w}-{n}"].get(a, {})}  # fmt: skip
+            events[f"{a} in {w}"] = {
+                "says": says, "earlier_at": at, "more_than_told_at": more,
+                "largest_lead_not_excluded": limits,
+            }  # fmt: skip
+    outside = {
+        f"{a} in {w}-{n}": {k: cells[f"{w}-{n}"][a].get(k) for k in ("harm", "floor", "bad")}
+        for w in ("far", "blind") for n in SIZES for a in (*NETWORKS, *TOLD)
+        if a in cells[f"{w}-{n}"]
+    }  # fmt: skip
+    as_good = {
+        w: {a: events_for(cells, w, a) for a in ("pretrained", *TOLD, "centre")}
+        | {"centre_does_as_well": bool(
+            cells[f"{w}-125"]["centre"]["over truth"]["mean"]
+            >= cells[f"{w}-125"]["pretrained"]["over truth"]["mean"])}
+        for w in WORLDS
+    }  # fmt: skip
+    return {"1 above fitted and best ETAS at": found, "2 fewer events": events,
+            "2 etas needs as many events to score as it does at 125": as_good,
+            "3 outside the range": outside}  # fmt: skip
+
+
+def combine(work: Path, *, short: bool = False) -> Row:
+    """All verdicts. Refused while catalogues are missing, unless the run is declared cut short."""
     units = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(work.glob("judged-*.json"))]
     if not units or any(u["code"] != units[0]["code"] for u in units):
         msg = "no units, or units made by different code"
         raise RuntimeError(msg)
-    if [u["index"] for u in units] != list(range(len(units))):
-        msg = "the units are not the first catalogues without a gap"
+    wanted = max(catalogues_at(n) for n in SIZES)
+    if [u["index"] for u in units] != list(range(len(units) if short else wanted)):
+        msg = "the units are not the declared catalogues"
         raise RuntimeError(msg)
-    cells: Row = {}
-    for k, cell in enumerate(units[0]["cells"]):
-        rows = [u["cells"][cell] for u in units if cell in u["cells"]]
-        cells[cell] = judge_cell(rows, cell.split("-")[0], k)
+    names = list(units[0]["cells"])
+    held = {c: [u["cells"][c] for u in units if c in u["cells"]] for c in names}
+    cells = {
+        c: judge_cell(rows, c.split("-")[0], int(c.split("-")[1]), k)
+        for k, (c, rows) in enumerate(held.items())
+    }
     return {
-        "data": LABEL, "statement": STATEMENT, "code": units[0]["code"],
+        "data": LABEL, "statement": STATEMENT, "code": units[0]["code"], "cut_short": short,
         "processor_seconds": round(sum(u["processor_seconds"] for u in units), 1),
-        "cells": cells,
+        "answers": answers(cells), "cells": cells,
         "scores": {
-            c: {k: [[round(v, 5) for v in u["cells"][c][k] or []] for u in units if c in u["cells"]]
-                for k in units[0]["cells"][c] if k != "fits" and not k.startswith("failed")}
-            for c in cells
+            c: {k: [[round(v, 5) for v in r[k] or []] for r in rows]
+                for k in rows[0] if k != "fits" and not k.startswith("failed")}
+            for c, rows in held.items()
         },
-        "steps": {c: {k: [u["cells"][c]["fits"]["steps"][k] for u in units if c in u["cells"]]
-                      for k in ("single", "pretrained-fit")} for c in cells},
+        "steps": {c: {k: [r["fits"]["steps"][k] for r in rows] for k in rows[0]["fits"]["steps"]}
+                  for c, rows in held.items()},
     }  # fmt: skip
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("verb", choices=(
-        "settings", "marks", "plain", "blind-mark", "freeze", "references", "rehearse", "run",
-        "combine",
+        "settings", "marks", "plain", "ranks", "judge-plain", "blind-mark", "freeze",
+        "references", "rehearse", "run", "combine",
     ))  # fmt: skip
     parser.add_argument("--work", type=Path)
     parser.add_argument("--world", choices=WORLDS)
     parser.add_argument("--first", type=int, default=0)
+    parser.add_argument("--fitted", type=int, default=50)
     parser.add_argument("--catalogues", type=int, default=20)
+    parser.add_argument("--whole", action="store_true", help="of P4: laws of the whole range")
+    parser.add_argument("--cut-short", action="store_true")
     parser.add_argument("--size", type=int, choices=SIZES)
     parser.add_argument("--seconds", type=float, default=540.0)
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     torch.set_num_threads(1)
     if args.verb == "run":
-        return run(args.work, args.seconds, CATALOGUES)
-    sizes = (args.size,) if args.size else SIZES[:5]
+        return run(args.work, args.seconds)
     verbs: dict[str, Callable[[], Row]] = {
         "settings": settings,
         "marks": lambda: {"P1": mark_simulator(), "P2": mark_answers(),
                           "P3": mark_nothing_carried()},
-        "plain": lambda: mark_plain(args.catalogues, args.first, sizes=sizes),
+        "plain": lambda: mark_plain(args.catalogues, args.first, args.size, plain=not args.whole,
+                                    fitted=args.fitted),
+        "ranks": mark_ranks,
+        "judge-plain": lambda: judge_plain(sorted(args.work.glob("plain-*.json"))),
         "blind-mark": mark_blind,
         "freeze": code_hashes,
         "references": references,
         "rehearse": lambda: rehearse(args.world, args.catalogues),
-        "combine": lambda: combine(args.work),
+        "combine": lambda: combine(args.work, short=args.cut_short),
     }  # fmt: skip
     text = json.dumps({"data": LABEL, "statement": STATEMENT} | verbs[args.verb](), sort_keys=True)
     if args.out:

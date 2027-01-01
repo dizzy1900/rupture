@@ -422,7 +422,7 @@ PATIENCE = 2
 PIECES = 250
 SINGLE = {125: Settings(3e-4, 0.0), 500: Settings(3e-4, 0.0), 2000: Settings(3e-3, 0.0)}
 PRETRAINED_FIT = {500: Settings(3e-4, 0.0)}
-"""By number of training events, the nearest counts (``experiments/_pretrained-network/settings``)."""
+"""By number of training events; the nearest counts (``_pretrained-network/settings.json``)."""
 
 
 def _step(net: Net, h: Histories, stops: Sequence[int], by: torch.optim.Optimizer) -> None:

@@ -187,3 +187,33 @@ def test_the_file_is_labelled_and_whole() -> None:
         for prior in plain.TOLD.priors[family].values():
             assert prior.points.shape == (plain.LAWS, numbers)
             assert prior.mixture.weights.sum() == pytest.approx(1.0)
+
+
+def test_the_reacting_model_is_form_prior_where_nothing_reacts(
+    tell: plain.Told, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(plain, "TOGETHER", plain.DRAWS)  # the same draws in both
+    monkeypatch.setattr(plain, "REFIT_BELOW", 0.0)
+    only_off = {n: np.eye(1, 24)[0] + 1e-12 for n in tell.settings}
+    quiet = plain.Told(**{**vars(tell), "settings": only_off})
+    drawn = made()
+    form = plain.FormPrior(tell=quiet)
+    score = practice.fit_and_score(lambda: form, drawn)
+    both = practice.fit_and_score(lambda: plain.ReactingPrior(tell=quiet, fitted=form), drawn)
+    assert both == pytest.approx(score, abs=5e-3)
+
+
+def test_the_reacting_model_answers_only_from_the_past(tell: plain.Told) -> None:
+    drawn, other = made(0), made(1)
+    t, m, n = drawn.times, drawn.magnitudes, drawn.training
+
+    def answers(times: practice.FloatArray) -> list[practice.FloatArray]:
+        model = plain.ReactingPrior(tell=tell)
+        model.fit(times[:n], m[:n])
+        return [model.rates(times[:k], m[:k], practice.EDGES) for k in range(n, n + 30)]
+
+    first = answers(t)
+    practice.fit_and_score(lambda: plain.ReactingPrior(tell=tell), other)
+    later = t.copy()
+    later[n + 30 :] += 3.0
+    assert all(np.array_equal(a, b) for a, b in zip(first, answers(later), strict=True))

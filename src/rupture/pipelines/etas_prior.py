@@ -73,6 +73,8 @@ POOL, DRAWS, TAIL = 512, 160, 6.0
 """Draws tried, draws kept, and the degrees of freedom of the Student laws they are tried from."""
 ROUNDS, ENOUGH, REFIT_BELOW = 6, 200.0, 48.0
 """At most so many rounds of trying, until so many draws' worth; and when to begin anew."""
+TOGETHER, PAIRS = 80, 150
+"""``reacting-prior``: draws of the law, and how many pairs of a draw and a setting answer."""
 
 # The sum of exponentials of ``practice_worlds.MODES`` with a step of 1 in place of 0.5: 29 rates,
 # and the decay is still right within 0.4 %.
@@ -533,7 +535,7 @@ class Bayes:
         if known is None:
             msg = f"{FILE.name} is not there: python -m rupture.pipelines.etas_prior build"
             raise RuntimeError(msg)
-        self.priors = known.priors[self.family]
+        self.told, self.priors = known, known.priors[self.family]
         self.training: tuple[FloatArray, FloatArray] | None = None
 
     def fit(self, times: FloatArray, magnitudes: FloatArray) -> None:
@@ -676,6 +678,76 @@ class AdaptivePrior(Adaptive):
         self._seen, self._counts, self._last = 0, (0.0, 0.0), 0.0
         self._law = Decaying(0.0, self.base.jumps)
         self._state = np.zeros(MODES.size)
+
+
+class ReactingPrior(FormPrior):
+    """``reacting-prior``: ``form-prior`` and C2 in one posterior, so it averages and reacts.
+
+    Every draw of the law with every setting of C2, their weights updated by each event. Added
+    before the freeze, after a reviewer saw that no plain model did both things the network does.
+    """
+
+    def _use(self, found: Posterior) -> None:
+        if self.training is None:
+            return
+        super()._use(found)
+        self._restart(found, *self.training)
+
+    def _restart(self, found: Posterior, times: FloatArray, magnitudes: FloatArray) -> None:
+        """Follows the events so far under fewer draws of the law, with every setting."""
+        known = self.told.settings[nearest(list(self.told.settings), times.size)]
+        counts = np.asarray(known, dtype=np.float64)
+        off = len(HALF_LIVES)  # a strength of 0 is one setting, whatever the half-life
+        counts = np.concatenate(([counts[:off].sum()], counts[off:]))
+        psi, half = (a.ravel() for a in np.meshgrid(STRENGTHS, HALF_LIVES, indexing="ij"))
+        self._psi, self._half = psi[off - 1 :], half[off - 1 :]
+        chosen, log = thinned(found.log_weight, TOGETHER)
+        self._steady, self._jumps = found.background[chosen], found.jumps[chosen]
+        shape = (chosen.size, self._psi.size)
+        self._left = np.zeros((chosen.size, COARSE.size))
+        self._came, self._due, self._both = np.zeros(shape), np.zeros(shape), np.zeros(shape)
+        self._alone, self._at = np.zeros(chosen.size), 0.0
+        for t, k in zip(times.tolist(), bins_of(magnitudes).tolist(), strict=True):
+            self._follow(t, k)
+        # The draws stand for the posterior without the reaction: its likelihood is taken out.
+        self._both += (log - self._alone)[:, None] + np.log(counts / counts.sum())
+        # With the reaction the draws are worth less than without from the start; begin anew only
+        # when they have lost most of that again.
+        self._enough = worth(log_sum(self._both)) * REFIT_BELOW / DRAWS
+
+    def _follow(self, time: float, size: int) -> None:
+        gap = time - self._at
+        left = self._left * np.exp(-COARSE * gap)
+        rate, whole = left.sum(axis=1), (self._left - left) @ (1.0 / COARSE)
+        g = (1.0 + self._psi * self._came) / (1.0 + self._psi * self._due)
+        triggered = g * rate[:, None]
+        every = self._steady[:, None] + triggered
+        self._both += np.log(every) - (self._steady * gap)[:, None] - g * whole[:, None]
+        self._alone += np.log(self._steady + rate) - self._steady * gap - whole
+        fade = np.exp2(-gap / self._half)
+        self._came = self._came * fade + triggered / every
+        self._due = self._due * fade + whole[:, None]
+        self._left, self._at = left + self._jumps[:, size], time
+
+    def rates(self, times: FloatArray, magnitudes: FloatArray, edges: FloatArray) -> FloatArray:
+        del edges  # always EDGES
+        for i in range(self._seen, times.size):
+            self._follow(float(times[i]), int(bins_of(magnitudes[i])))
+            if worth(log_sum(self._both)) < self._enough:
+                past = times[: i + 1], magnitudes[: i + 1]
+                found = posterior(past[0], bins_of(past[1]), self.prior, self.draws)
+                self._restart(found, *past)
+        self._seen = times.size
+        kept, log = thinned(self._both.ravel(), PAIRS)
+        weight = np.exp(log - log_sum(log))
+        draw, setting = np.divmod(kept, self._psi.size)
+        g = (1.0 + self._psi[setting] * self._came[draw, setting]) / (
+            1.0 + self._psi[setting] * self._due[draw, setting]
+        )
+        whole = g[:, None] * (self._left @ UNTIL_EDGE)[draw] + np.outer(self._steady[draw], EDGES)
+        least = whole.min(axis=0)
+        none_yet = least - np.log(weight @ np.exp(least - whole))
+        return np.asarray(np.maximum(np.diff(none_yet) / WIDTHS, 1e-9))
 
 
 # ----------------------------------------------------------------- catalogues of the prior's laws
