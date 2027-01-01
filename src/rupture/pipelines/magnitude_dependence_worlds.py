@@ -429,7 +429,7 @@ def detect(events: Events, detection: tuple[float, float, float]) -> BoolArray:
     i, j = np.concatenate(sources)[order], j[order]
     found = [True] * events.t.size
     later, starts = np.unique(j, return_index=True)
-    blinders, stops = i.tolist(), [*starts[1:].tolist(), j.size]
+    blinders, stops = i.tolist(), np.append(starts[1:], j.size)[: later.size].tolist()
     for event, a, b in zip(later.tolist(), starts.tolist(), stops, strict=True):
         found[event] = not any(found[k] for k in blinders[a:b])
     return np.asarray(found, np.bool_)
