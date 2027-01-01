@@ -96,7 +96,7 @@ Every ADR in rows 37 to 57 is proposed, except ADR-0096, which is accepted. So a
 Items 1 and 2 have nothing left that is free to start, so item 3 is what is.
 
 **Proposed 2026-12-31, not decided** ([ADR-0104](adr/0104-programme-order-by-power.md)): first the check of T5's device on SYNTHETIC catalogues ([FORECASTER_DESIGN_2](FORECASTER_DESIGN_2.md) § 7 step 3), which needs nobody's yes.
-**Done 2026-12-31** ([SEQUENCE_CHECK](SEQUENCE_CHECK.md), [ADR-0106](adr/0106-sequence-measurement-check.md), proposed): the check does not stop the measurement, and we still advise against asking for it now. Free to start: a new plan for the same check with a wrong completeness curve, in both directions, and plain ETAS beside it.
+**Done 2026-12-31, except the wrong completeness curve** ([SEQUENCE_CHECK](SEQUENCE_CHECK.md), [ADR-0106](adr/0106-sequence-measurement-check.md), proposed): the check does not stop the measurement, and we still advise against asking for it now, and so against approving the first fit for its sake (item 18). Free to start: a new plan for the same check with a wrong completeness curve, plain ETAS beside it and the two gaps of SEQUENCE_CHECK § 5.
 Then whether the 45-minute waveform index can be checked at all. The review advises against item 4 below, and against approving the first fit (item 18) until the synthetic check is done.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data):

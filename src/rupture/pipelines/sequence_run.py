@@ -116,7 +116,9 @@ class NoScorerError(ComparisonRefusedError):
 
 # ------------------------------------------------------------------ the settings and the refusals
 def settings_of(limit: str) -> dict[str, Any]:
-    """Everything that decides what the run does. The owner's one free choice here is the limit."""
+    """Everything that decides what the run does. The one setting here is the limit:
+    the base (E1) and the curve (published, 2006) are fixed in this code, so that another choice of
+    the owner's needs a change of it."""
     if limit not in LIMITS:
         msg = f"the limit is one of {', '.join(LIMITS)}, not {limit!r}"
         raise ComparisonRefusedError(msg)

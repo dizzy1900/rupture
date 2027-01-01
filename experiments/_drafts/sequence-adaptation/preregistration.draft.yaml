@@ -10,6 +10,9 @@
 #   2. the first fit (ADR-0097) approved and run;
 #   3. the owner's word that it may go ahead while gate S2(a) is undecided (ADR-0078, ADR-0102 decision 6);
 #   4. C3 (ADR-0101) beside it, if the owner wants it. The runner lays only plain ETAS beside it.
+#   5. the owner's choice of base: E1, as built, or E2, or plain ETAS told the curve, which beat E1 on SYNTHETIC catalogues (ADR-0103).
+#      The runner has E1 and the published curve; another base or curve needs a change of code;
+#   6. the owner's word on the relevance threshold: 0.02 nats an event is proposed (FORECASTER_DESIGN section 8.3) and not confirmed.
 # By the frozen marks of experiments/_forecaster-redesign/plan.md no rule supports a "beats" claim. This draft makes none.
 #
 # To register: copy to experiments/sequence-adaptation-comcat25-1990-1998/preregistration.yaml, resolve every <<OWNER>>, put the
@@ -22,7 +25,7 @@ hypothesis: >
 arm: "<<OWNER: the format knows five arms and none is a continuous-time log score; item 1 above settles it>>"
 region_id: earthquakenpp-comcat-25  # the benchmark's polygon, from recorded_event_data.benchmark_region
 magnitude_min: 2.5
-magnitude_max: 8.95  # the top of the magnitude law, as in the first fit. The SYNTHETIC check used 7.95
+magnitude_max: "<<OWNER: 8.95, the top of the magnitude law in the first fit, is what the runner has. The SYNTHETIC check used 7.95>>"
 magnitude_scale: "<<OWNER: the benchmark publishes no magnitude type (ADR-0075 decision 4)>>"
 lead_time: "<<OWNER: the format wants more than 0 and nothing is issued ahead. One step ahead has no lead time>>"
 horizon: 30d  # one step ahead inside the window, not a 30-day forecast issued at its start
@@ -37,7 +40,7 @@ scoring_rule: >
   fitted on the same sequences on the declared grid. Reported: total, per sequence, per target, the largest sequence, the range
   with one left out, times and places apart, A and B less plain ETAS, first events under M 6 alone, and the part gathered while
   the completeness level is at the reference magnitude.
-  run-settings.json sha256 <<the hash that `sequence_run settings` prints, with the owner's choice of limit: none, or 0.98>>
+  run-settings.json sha256 <<the hash that `sequence_run settings` prints, with the limit chosen: <<OWNER: none, or 0.98>> >>
 reference_baseline: >
   B as above. Beside it: plain ETAS (E0), which scored above ETAS-I on SYNTHETIC catalogues (ADR-0078).
 as_of: "<<OWNER: the snapshot date>>"
@@ -45,14 +48,15 @@ data_vintage: >
   ComCat_25 at the pinned EarthquakeNPP commit (ADR-0075), read only through load_before_cut, which stops at 1998-01-01. The rows
   predate any registration, so the registration is weak (ADR-0056 decision 6). The completeness curve that would run is the
   published constant of 2006 (M - 4.5 - 0.75 log10 days), as in ADR-0097: later sequences than the fitted span may have shaped it.
-  "<<OWNER: that curve, or the one fitted on 1981-1990 (completeness_curve_comcat25.json), which lies 0.9 higher at one day>>"
+  "<<OWNER: that curve, or the one fitted on 1981-1990 (completeness_curve_comcat25.json), which lies 1.6 higher at one hour and 0.9 at one day. On 1990-1998 the published
+  one failed this project's checks and the fitted one passed>>"
 statistical_power:
   alpha: 0.025
   target_power: 0.8
   effect: >
     No test is used, and alpha and target_power stand only because the format needs them. SYNTHETIC, times only (ADR-0102): the mean
     gain is 0.009 to 0.018 nats an event if productivity scatters as published. With nothing to find the
-    device shows -0.0002 to +0.0007, and one catalogue in 126 shows 0.009 or more (ADR-0106). The number of sequences, about 42, is assumed, not counted.
+    device shows -0.0002 to +0.0007; of 36 catalogues in which it adapted at all, 4 show 0.0045 or more (ADR-0106). The number of sequences, about 42, is assumed, not counted.
 failure_criterion: >
   "<<OWNER: what counts against the hypothesis. Proposed: a total gain at or below zero, or a fitted psi of zero>>".
   Neither would show that the models are equal. A gain would not show why: a base with the wrong productivity law, missing early

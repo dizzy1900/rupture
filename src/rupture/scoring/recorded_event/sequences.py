@@ -28,7 +28,6 @@ import functools
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from itertools import pairwise
 from typing import Any
 
 import numpy as np
@@ -207,13 +206,17 @@ def _disc(lon: float, lat: float, radius_km: float) -> list[Point]:
     return [_point_at(lon, lat, radius_km, turn * k) for k in range(ZONE_CORNERS)]
 
 
+def _length(v: FloatArray) -> float:
+    return math.sqrt(math.fsum(float(c) * float(c) for c in v))
+
+
 def _divide(mine: OpenedSequence, other: OpenedSequence) -> tuple[Point, Point]:
     """The line between two first events, with the first one on its left."""
     x0, y0, x1, y1 = map(math.radians, (mine.lon, mine.lat, other.lon, other.lat))
     a = np.array([math.cos(y0) * math.cos(x0), math.cos(y0) * math.sin(x0), math.sin(y0)])
     b = np.array([math.cos(y1) * math.cos(x1), math.cos(y1) * math.sin(x1), math.sin(y1)])
-    middle = (a + b) / float(np.linalg.norm(a + b))
-    along = (b - a) / float(np.linalg.norm(b - a))
+    middle = (a + b) / _length(a + b)
+    along = (b - a) / _length(b - a)
     across = np.array(
         [
             middle[1] * along[2] - middle[2] * along[1],
@@ -254,7 +257,8 @@ def zones_of(
                     cuts[ns] = day
         instants = sorted(cuts.items())
         made = []
-        for (a_ns, a), (b_ns, b) in pairwise(instants):
+        for k, (a_ns, a) in enumerate(instants[:-1]):
+            b_ns, b = instants[k + 1]
             mine = whole
             for o in near:
                 if o.opens_ns <= a_ns and o.closes_ns >= b_ns:
@@ -294,7 +298,7 @@ def _zone_nodes(corners: tuple[Point, ...]) -> tuple[FloatArray, FloatArray] | N
     powers = [(i, j) for i in range(NODE_DEGREE + 1) for j in range(NODE_DEGREE + 1 - i)]
     cheb = [np.polynomial.chebyshev.chebvander(at[:, k], NODE_DEGREE) for k in (0, 1)]
     moments = np.stack([cheb[0][:, i] * cheb[1][:, j] for i, j in powers])
-    kept, left = nnls(moments, moments @ area, maxiter=20 * moments.shape[1])
+    kept, left = nnls(moments, (moments * area).sum(axis=1), maxiter=20 * moments.shape[1])
     if not left <= 1e-11 * float(area.sum()):
         return None
     chosen = np.flatnonzero(kept > 0.0)
@@ -328,7 +332,7 @@ def _clear_mass(  # noqa: PLR0917 - a zone, then its sources by column
     sin_y, cos_y = in_fixed_blocks(np.sin, y), in_fixed_blocks(np.cos, y)
     out, clear = np.zeros(lon.size), np.zeros(lon.size, dtype=bool)
 
-    def dot(points: FloatArray, *axis: FloatArray) -> FloatArray:
+    def onto(points: FloatArray, *axis: FloatArray) -> FloatArray:
         total: FloatArray = points[None, :, 0] * axis[0][:, None]
         for k in (1, 2):
             total = total + points[None, :, k] * axis[k][:, None]
@@ -338,11 +342,11 @@ def _clear_mass(  # noqa: PLR0917 - a zone, then its sources by column
         rows = np.arange(first, first + CLEAR_BLOCK)
         rows[rows >= lon.size] = first
         here = xyz[rows].T
-        gap2 = 2.0 - 2.0 * dot(pieces.middle, *here)
+        gap2 = 2.0 - 2.0 * onto(pieces.middle, *here)
         good = (gap2 > (FAR_RATIO * pieces.reach) ** 2 + 1e-12).all(axis=1)
         east = (-sin_x[rows], cos_x[rows], np.zeros(CLEAR_BLOCK))
         north = (-sin_y[rows] * cos_x[rows], -sin_y[rows] * sin_x[rows], cos_y[rows])
-        px, py, dx, dy = dot(at, *east), dot(at, *north), dot(slope, *east), dot(slope, *north)
+        px, py, dx, dy = onto(at, *east), onto(at, *north), onto(slope, *east), onto(slope, *north)
         flat = np.maximum(px * px + py * py, 1e-30)
         r2 = np.square(EARTH_RADIUS_KM * np.arcsin(np.minimum(np.sqrt(flat), 1.0)))
         mass = radial_mass(r2, delta[rows][:, None], rho, earth_radius_km=EARTH_RADIUS_KM)
