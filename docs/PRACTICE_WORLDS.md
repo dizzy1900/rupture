@@ -6,22 +6,23 @@
 
 **The question.** No learned model has beaten ETAS, the standard aftershock model, in this project. Is that because there is nothing more to find, or because our tools could not find it? On real earthquakes nobody can tell. So we made catalogues in which we had hidden something, and looked.
 
-**The answer: it found one planted pattern and missed the other.** The model is the repository's own neural network, without its map.
+**The answer, on made-up catalogues and in time only: it found one planted pattern and missed the other.** The model is the repository's own neural network, without its map. Every size below was judged on 200 catalogues, 100,000 test events in all.
 
-| What we made | What the network did |
+| What we planted in the made-up catalogues | What the network did |
 |---|---|
-| **Nothing to find:** ETAS is exactly right | **No false gain** at any size. It scored slightly below fitted ETAS, by 0.001 to 0.003 |
-| **Pattern 1:** the larger an earthquake, the later its aftershocks start | **Found, from 250 training events on**, not at 125. It got a fifth of what was there at 250 events, two thirds at 1,000 and about 85 % from 4,000 |
-| **Pattern 2:** some earthquakes have seven times as many aftershocks as others of the same size, and nobody is told which | **Not found, even with 8,000 training events.** A much simpler model that adapts as it goes found a quarter to a third of what can be found, from 2,000 events |
+| **Nothing:** ETAS is exactly right | **No false gain** at any size. It scored slightly below fitted ETAS, by 0.001 to 0.003 |
+| **Planted pattern 1** (invented): in these catalogues, the larger an event, the later its aftershocks start | **Planted pattern found from 250 training events on**, not at 125. It got a fifth of what was there at 250 events, two thirds at 1,000 and about 85 % from 4,000 |
+| **Planted pattern 2:** in these catalogues, some events have seven times as many aftershocks as others of the same size, and nobody is told which | **Not found at any size up to 8,000 training events.** A much simpler model that adapts as it goes found a quarter to a third of what can be found, from 2,000 events |
 | **Small events missing** just after large ones, nothing else to find | **No false pattern** |
 
-**How much data?** Two numbers, and both are needed. The 250 is for learning, and holds only because we then had 100,000 later events to judge by. Somebody with **one** catalogue and 1,000 events to learn from would need **about 900 more, at least,** to show the gain; with 250 to learn from, hundreds of thousands.
+**How much data would one catalogue need?** With 1,000 events to learn from, about 900 later ones, at least, to show a gain over the best ETAS. But nobody with one real catalogue has that best ETAS; over the ETAS fitted to the same events, it takes about 700, and such a gain can also come from that fit being poor. With 250 events to learn from, **no number of later events is enough**: in about three catalogues of ten the network was no better than the best ETAS. "Found from 250" is true of the average of 200 fits, not of any one.
 
 **What it means**
 
-- **A model finds only what its form can express.** The network treats all earthquakes of one size alike, so it has no way to say that one of them is unusually productive, and more data would not change that. The simple adapting model was blind to the first pattern in the same way. "The network found nothing" therefore says little about what is there.
-- **The pattern was strong, and we chose it.** Knowing it fully is worth 0.03 nats an event (about 3 % more probability given to each event). A weaker one needs more data.
-- **Two traps showed up.** With 125 events the network clearly beat the ETAS fitted to the same events, and had found nothing: the best possible ETAS was better still. And a network allowed to see the test events looked better than ETAS where there was nothing to find, at sizes up to 4,000 events; our check for leaks noticed it only up to 250.
+- **A model finds only what its form can express.** The network treats all events of one size alike, so it has no way to say that one of them is unusually productive, and more data would not change that. That can be read from its code; the run confirmed it. The simple adapting model is blind to the first pattern in the same way. "The network found nothing" therefore says little about what is there.
+- **Its one success depends on where we put the pattern.** We chose a strong pattern (knowing it fully is worth 0.03 nats an event, about 3 % more probability given to each) of a kind the network can express, with delays on the time scales built into it. Trial runs had shown it being found before the plan was written. So this was a check that tool and network work, not a blind test.
+  Afterwards we moved the same pattern in time: with all delays ten times shorter there is more to find, and the network did not find it with 250 or 1,000 events; with delays three or ten times longer it needed more than 250 (§ 3).
+- **Two traps showed up.** With 125 events the network scored clearly above the ETAS fitted to the same events, and had found nothing: the best ETAS we could fit for that world was better still. And a network allowed to see the test events looked better than fitted ETAS where there was nothing to find, at sizes up to 4,000 events; our check for leaks noticed it only up to 250.
 
 **What it does not mean.** *These are made-up catalogues. This says how a method behaves. It says nothing about real earthquakes or whether they can be predicted.* Nothing here shows that real earthquakes hold either pattern.
 
@@ -30,7 +31,7 @@
 **What you have to decide**
 
 1. **Accept ADR-0111?** It keeps the tool as an optional first step for newcomers, not a gate. We advise yes.
-2. **Should a learned model first show here that it can find a planted pattern of the kind it claims, before it asks for a test on real earthquakes?** We advise yes, as a habit and not a rule: it costs minutes, and it would have told us that this network cannot learn the second pattern.
+2. **Should a learned model first show here that it can find a planted pattern of the kind it claims, before it asks for a test on real earthquakes?** We advise yes, as a habit and not a rule. The ten-minute run is enough for a pattern as strong as the first. A gain like the adapting model's in the second needed 200 catalogues: with 10 catalogues and 1,000 events it would have shown in about one run of eight.
 
 Nothing breaks if you do not answer.
 
@@ -88,61 +89,82 @@ Each row: 200 catalogues, a new one each time, and 500 test events in each. Mean
 
 ### The network (`learned`)
 
-| World | Training events | Above fitted ETAS | Above the best ETAS | Verdict | Share of what could be found | Test events one catalogue needs, at least |
-|---|---|---|---|---|---|---|
-| *nothing* | 125 | −0.0013 ± 0.0022 | −0.0298 ± 0.0023 | no false gain | – | – |
-| *nothing* | 250 | −0.0034 ± 0.0015 | −0.0179 ± 0.0013 | no false gain | – | – |
-| *nothing* | 500 | −0.0033 ± 0.0006 | −0.0097 ± 0.0006 | no false gain | – | – |
-| *nothing* | 1,000 | −0.0023 ± 0.0004 | −0.0052 ± 0.0004 | no false gain | – | – |
-| *nothing* | 2,000 | −0.0021 ± 0.0003 | −0.0032 ± 0.0003 | no false gain | – | – |
-| *nothing* | 4,000 | −0.0013 ± 0.0002 | −0.0022 ± 0.0002 | no false gain | – | – |
-| *nothing* | 8,000 | −0.0016 ± 0.0002 | −0.0019 ± 0.0002 | no false gain | – | – |
-| *clock* | 125 | +0.0113 ± 0.0021 | −0.0137 ± 0.0023 | not found: above the fitted ETAS, not clearly above the best | – | – |
-| *clock* | 250 | +0.0187 ± 0.0014 | +0.0062 ± 0.0013 | **found** | 19 % | 270,000 |
-| *clock* | 500 | +0.0247 ± 0.0012 | +0.0167 ± 0.0009 | **found** | 52 % | 1,800 |
-| *clock* | 1,000 | +0.0253 ± 0.0008 | +0.0207 ± 0.0008 | **found** | 66 % | 870 |
-| *clock* | 2,000 | +0.0281 ± 0.0008 | +0.0251 ± 0.0007 | **found** | 77 % | 500 |
-| *clock* | 4,000 | +0.0299 ± 0.0009 | +0.0274 ± 0.0009 | **found** | 85 % | 590 |
-| *clock* | 8,000 | +0.0300 ± 0.0010 | +0.0282 ± 0.0009 | **found** | 87 % | 640 |
-| *hidden* | 125 | −0.0009 ± 0.0041 | −0.0469 ± 0.0053 | not found | – | – |
-| *hidden* | 250 | −0.0022 ± 0.0012 | −0.0225 ± 0.0020 | not found | – | – |
-| *hidden* | 500 | −0.0024 ± 0.0008 | −0.0130 ± 0.0014 | not found | – | – |
-| *hidden* | 1,000 | −0.0020 ± 0.0004 | −0.0068 ± 0.0010 | not found | – | – |
-| *hidden* | 2,000 | −0.0019 ± 0.0003 | −0.0047 ± 0.0009 | not found | – | – |
-| *hidden* | 4,000 | −0.0012 ± 0.0003 | −0.0028 ± 0.0005 | not found | – | – |
-| *hidden* | 8,000 | −0.0013 ± 0.0002 | −0.0020 ± 0.0003 | not found | – | – |
-| *missing* | 125 | +0.0066 ± 0.0109 | −0.0375 ± 0.0065 | no false gain | – | – |
-| *missing* | 250 | −0.0014 ± 0.0012 | −0.0181 ± 0.0018 | no false gain | – | – |
-| *missing* | 500 | −0.0006 ± 0.0009 | −0.0088 ± 0.0022 | no false gain | – | – |
-| *missing* | 1,000 | −0.0006 ± 0.0003 | −0.0055 ± 0.0008 | no false gain | – | – |
-| *missing* | 2,000 | −0.0001 ± 0.0002 | −0.0025 ± 0.0004 | no false gain | – | – |
-| *missing* | 4,000 | −0.0001 ± 0.0002 | −0.0009 ± 0.0003 | no false gain | – | – |
-| *missing* | 8,000 | −0.0002 ± 0.0002 | −0.0010 ± 0.0002 | no false gain | – | – |
+| World | Training events | Above fitted ETAS | Above the best ETAS | Verdict | Share of what could be found | Test events one catalogue needs, at least: against the best ETAS | against its own fitted ETAS |
+|---|---|---|---|---|---|---|---|
+| *nothing* | 125 | −0.0013 ± 0.0022 | −0.0298 ± 0.0023 | no false gain | – | – | – |
+| *nothing* | 250 | −0.0034 ± 0.0015 | −0.0179 ± 0.0013 | no false gain | – | – | – |
+| *nothing* | 500 | −0.0033 ± 0.0006 | −0.0097 ± 0.0006 | no false gain | – | – | – |
+| *nothing* | 1,000 | −0.0023 ± 0.0004 | −0.0052 ± 0.0004 | no false gain | – | – | – |
+| *nothing* | 2,000 | −0.0021 ± 0.0003 | −0.0032 ± 0.0003 | no false gain | – | – | – |
+| *nothing* | 4,000 | −0.0013 ± 0.0002 | −0.0022 ± 0.0002 | no false gain | – | – | – |
+| *nothing* | 8,000 | −0.0016 ± 0.0002 | −0.0019 ± 0.0002 | no false gain | – | – | – |
+| *clock* | 125 | +0.0113 ± 0.0021 | −0.0137 ± 0.0023 | not found: above the fitted ETAS, not clearly above the best | – | – | – |
+| *clock* | 250 | +0.0187 ± 0.0014 | +0.0062 ± 0.0013 | **found** | 19 % | none is enough | none is enough |
+| *clock* | 500 | +0.0247 ± 0.0012 | +0.0167 ± 0.0009 | **found** | 52 % | 1,800 | 1,800 |
+| *clock* | 1,000 | +0.0253 ± 0.0008 | +0.0207 ± 0.0008 | **found** | 66 % | 870 | 710 |
+| *clock* | 2,000 | +0.0281 ± 0.0008 | +0.0251 ± 0.0007 | **found** | 77 % | 500 | 450 |
+| *clock* | 4,000 | +0.0299 ± 0.0009 | +0.0274 ± 0.0009 | **found** | 85 % | 590 | 560 |
+| *clock* | 8,000 | +0.0300 ± 0.0010 | +0.0282 ± 0.0009 | **found** | 87 % | 640 | 620 |
+| *hidden* | 125 | −0.0009 ± 0.0041 | −0.0469 ± 0.0053 | not found | – | – | – |
+| *hidden* | 250 | −0.0022 ± 0.0012 | −0.0225 ± 0.0020 | not found | – | – | – |
+| *hidden* | 500 | −0.0024 ± 0.0008 | −0.0130 ± 0.0014 | not found | – | – | – |
+| *hidden* | 1,000 | −0.0020 ± 0.0004 | −0.0068 ± 0.0010 | not found | – | – | – |
+| *hidden* | 2,000 | −0.0019 ± 0.0003 | −0.0047 ± 0.0009 | not found | – | – | – |
+| *hidden* | 4,000 | −0.0012 ± 0.0003 | −0.0028 ± 0.0005 | not found | – | – | – |
+| *hidden* | 8,000 | −0.0013 ± 0.0002 | −0.0020 ± 0.0003 | not found | – | – | – |
+| *missing* | 125 | +0.0066 ± 0.0109 | −0.0375 ± 0.0065 | no false gain | – | – | – |
+| *missing* | 250 | −0.0014 ± 0.0012 | −0.0181 ± 0.0018 | no false gain | – | – | – |
+| *missing* | 500 | −0.0006 ± 0.0009 | −0.0088 ± 0.0022 | no false gain | – | – | – |
+| *missing* | 1,000 | −0.0006 ± 0.0003 | −0.0055 ± 0.0008 | no false gain | – | – | – |
+| *missing* | 2,000 | −0.0001 ± 0.0002 | −0.0025 ± 0.0004 | no false gain | – | – | – |
+| *missing* | 4,000 | −0.0001 ± 0.0002 | −0.0009 ± 0.0003 | no false gain | – | – | – |
+| *missing* | 8,000 | −0.0002 ± 0.0002 | −0.0010 ± 0.0002 | no false gain | – | – | – |
 
-The share is of the distance between the best ETAS and the true law in *clock*, and between the best ETAS and a filter that knows the law in *hidden*. The last column is for 80 % power at the 5 % level, against the best ETAS.
+The share is of the distance between the best ETAS and the true law in *clock*, and between the best ETAS and a filter that knows the law in *hidden*. The last two columns are for 80 % power at the 5 % level. "None is enough": the two halves of one catalogue's test move together, so part of the scatter comes from the fit, and more test events do not remove it. No figure is given beyond 5,000, ten times what was tested.
+
+In *hidden* the network is clearly below the best ETAS at every size: the upper 95 % limit of its gain is −0.038 at 125 events and −0.0014 at 8,000. The two starts of fitted ETAS ended more than 0.01 nats apart in 0 to 11 of 200 catalogues a cell. The skewness and the upper limit of every row are in the evidence file.
 
 In *nothing* the network was ahead of fitted ETAS in 26 to 46 % of single catalogues. One catalogue proves little.
 
 ### The simple model that adapts (`adaptive`)
 
-| World | Training events | Above fitted ETAS | Above the best ETAS | Verdict | Share of what could be found | Test events one catalogue needs, at least |
-|---|---|---|---|---|---|---|
-| *clock* | 125 | +0.0003 ± 0.0003 | −0.0246 ± 0.0018 | not found | – | – |
-| *clock* | 250 | +0.0005 ± 0.0003 | −0.0120 ± 0.0009 | not found | – | – |
-| *clock* | 500 | −0.0001 ± 0.0002 | −0.0081 ± 0.0007 | not found | – | – |
-| *clock* | 1,000 | +0.0002 ± 0.0001 | −0.0044 ± 0.0004 | not found | – | – |
-| *clock* | 2,000 | +0.0001 ± 0.0001 | −0.0029 ± 0.0002 | not found | – | – |
-| *clock* | 4,000 | +0.0003 ± 0.0002 | −0.0021 ± 0.0002 | not found | – | – |
-| *clock* | 8,000 | +0.0005 ± 0.0002 | −0.0013 ± 0.0002 | not found | – | – |
-| *hidden* | 125 | +0.0099 ± 0.0018 | −0.0361 ± 0.0079 | not found: above the fitted ETAS, not clearly above the best | – | – |
-| *hidden* | 250 | +0.0096 ± 0.0016 | −0.0107 ± 0.0014 | not found: above the fitted ETAS, not clearly above the best | – | – |
-| *hidden* | 500 | +0.0085 ± 0.0011 | −0.0020 ± 0.0013 | not found: above the fitted ETAS, not clearly above the best | – | – |
-| *hidden* | 1,000 | +0.0074 ± 0.0008 | +0.0026 ± 0.0010 | not found: above the fitted ETAS, not clearly above the best | – | – |
-| *hidden* | 2,000 | +0.0080 ± 0.0012 | +0.0052 ± 0.0008 | **found** | 25 % | 140,000 |
-| *hidden* | 4,000 | +0.0079 ± 0.0008 | +0.0063 ± 0.0008 | **found** | 31 % | 18,000 |
-| *hidden* | 8,000 | +0.0062 ± 0.0007 | +0.0055 ± 0.0007 | **found** | 30 % | 9,700 |
+| World | Training events | Above fitted ETAS | Above the best ETAS | Verdict | Share of what could be found | Test events one catalogue needs, at least: against the best ETAS | against its own fitted ETAS |
+|---|---|---|---|---|---|---|---|
+| *clock* | 125 | +0.0003 ± 0.0003 | −0.0246 ± 0.0018 | not found | – | – | – |
+| *clock* | 250 | +0.0005 ± 0.0003 | −0.0120 ± 0.0009 | not found | – | – | – |
+| *clock* | 500 | −0.0001 ± 0.0002 | −0.0081 ± 0.0007 | not found | – | – | – |
+| *clock* | 1,000 | +0.0002 ± 0.0001 | −0.0044 ± 0.0004 | not found | – | – | – |
+| *clock* | 2,000 | +0.0001 ± 0.0001 | −0.0029 ± 0.0002 | not found | – | – | – |
+| *clock* | 4,000 | +0.0003 ± 0.0002 | −0.0021 ± 0.0002 | not found | – | – | – |
+| *clock* | 8,000 | +0.0005 ± 0.0002 | −0.0013 ± 0.0002 | not found | – | – | – |
+| *hidden* | 125 | +0.0099 ± 0.0018 | −0.0361 ± 0.0079 | not found: above the fitted ETAS, not clearly above the best | – | – | – |
+| *hidden* | 250 | +0.0096 ± 0.0016 | −0.0107 ± 0.0014 | not found: above the fitted ETAS, not clearly above the best | – | – | – |
+| *hidden* | 500 | +0.0085 ± 0.0011 | −0.0020 ± 0.0013 | not found: above the fitted ETAS, not clearly above the best | – | – | – |
+| *hidden* | 1,000 | +0.0074 ± 0.0008 | +0.0026 ± 0.0010 | not found: above the fitted ETAS, not clearly above the best | – | – | – |
+| *hidden* | 2,000 | +0.0080 ± 0.0012 | +0.0052 ± 0.0008 | **found** | 25 % | over 5,000 | over 5,000 |
+| *hidden* | 4,000 | +0.0079 ± 0.0008 | +0.0063 ± 0.0008 | **found** | 31 % | over 5,000 | over 5,000 |
+| *hidden* | 8,000 | +0.0062 ± 0.0007 | +0.0055 ± 0.0007 | **found** | 30 % | over 5,000 | over 5,000 |
 
 In *nothing* and *missing* it is never clearly above either reference. At 1,000 events in *hidden* it is +0.0026 above the best ETAS, p = 0.005 and 0.001: not enough by the rule. Its correction is clipped nowhere and it switched itself off in 113 to 139 of 200 catalogues of *nothing*.
+
+### The same planted pattern at other times (after the result, not judged)
+
+A reviewer saw that the network's time scales are fixed at 0.001, 0.01, 0.1, 1, 10 and 100 days, and that the planted delays run from 0.001 to 1 day. So every delay was multiplied by one factor, with 200 new catalogues and a new best ETAS each time ([program](evidence/practice_worlds_delays.py), [results](evidence/practice_worlds_delays.json)).
+
+| Delays planted, days | Training events | To be found | Network above the best ETAS | Share |
+|---|---|---|---|---|
+| 0.0001 to 0.1 | 250 | 0.050 | −0.0071 ± 0.0013 | – |
+| 0.0001 to 0.1 | 1,000 | 0.049 | +0.0016 ± 0.0011 | 3 % |
+| 0.0003 to 0.3 | 250 | 0.043 | +0.0146 ± 0.0015 | 34 % |
+| 0.0003 to 0.3 | 1,000 | 0.043 | +0.0271 ± 0.0009 | 64 % |
+| **0.001 to 1, as judged** | 250 | 0.033 | +0.0062 ± 0.0013 | 19 % |
+| **0.001 to 1, as judged** | 1,000 | 0.031 | +0.0207 ± 0.0008 | 66 % |
+| 0.003 to 3 | 250 | 0.022 | −0.0015 ± 0.0011 | – |
+| 0.003 to 3 | 1,000 | 0.022 | +0.0132 ± 0.0008 | 59 % |
+| 0.01 to 10 | 250 | 0.013 | −0.0088 ± 0.0011 | – |
+| 0.01 to 10 | 1,000 | 0.012 | +0.0031 ± 0.0006 | 27 % |
+
+Found here means clearly above both references by the paired t test alone, p < 0.001. So the network finds the pattern at both sizes only as judged and with delays three times shorter. With longer delays it finds it at 1,000 events and not at 250. With delays ten times shorter it finds it at neither, though more is there to find. Larger sizes were not tried.
 
 ### The leak
 
@@ -161,7 +183,7 @@ In *nothing* everything above 0 is false. The check sees only what rises above t
 
 **The worlds.** Each begins empty on day 0: 0.2 background events a day, magnitudes from 2.5 with b = 1, and 0.7 direct aftershocks an event on average, whose rate falls as `(1 + t/c)^−1.2`. `c` is 0.01 days, except in *clock*, where it grows from 0.001 days at magnitude 2.5 to 1 day from magnitude 4.5. In *hidden* one event in four has 2.8 times the usual number of aftershocks and the others 0.4 times. In *missing* about 4 % of events go unrecorded. No map, no depth.
 
-**The entrants.** *Fitted ETAS*: five numbers, by maximum likelihood on the training events, from two starts. *Best ETAS*: one for each world and size, fitted to the test stretches of 100 other catalogues. *The network*: the part in time of `NeuralKernelHawkes` ([CHALLENGER_NTPP](CHALLENGER_NTPP.md)), its own starting values, optimiser and stopping rule, one setting of its four chosen on 40 tuning catalogues. *The adapting model*: fitted ETAS whose aftershock rate is multiplied by how many were seen against how many were expected, comparator C2 of [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 4.3.
+**The entrants.** *Fitted ETAS*: five numbers, by maximum likelihood on the training events, from two starts. *Best ETAS*: one for each world and size, fitted to the test stretches of 100 other catalogues. *The network*: the part in time of `NeuralKernelHawkes` ([CHALLENGER_NTPP](CHALLENGER_NTPP.md)), its own starting values, optimiser and stopping rule, one setting of its four chosen on 40 tuning catalogues. It has six fixed time scales, from 0.001 to 100 days, and a fixed `p` of 1.15. *The adapting model*: fitted ETAS whose aftershock rate is multiplied by how many were seen against how many were expected, comparator C2 of [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 4.3.
 
 **What could be found, by two routes.** An agent that had not seen the tool calculated it with a program of its own ([program](evidence/practice_worlds_ceiling.py), [results](evidence/practice_worlds_ceiling.json)).
 
@@ -175,15 +197,16 @@ In *nothing* everything above 0 is false. The check sees only what rises above t
 
 The last row answers a question ADR-0105 left open: most of its 0.09 nats could not have been had from a catalogue by this filter.
 
-**Cost.** The judged run took 1.15 processor hours, all 28 cells at full size; nothing was left out.
+**Cost.** The judged run took 1.15 processor hours, all 28 cells at full size; nothing was left out. It used the code of commit `f1aa07f`, whose hash is in the evidence. Small changes since (a type annotation, refusals of odd answers) alter that hash and no score: one index of all 28 cells repeated to the last digit after the first, and a reviewer's five cells agree.
 
 ## 5. Limits
 
 - **We knew what was hidden.** Trial runs made while the worlds were being designed, and the 50 debugging catalogues, already showed the network finding the first pattern. The worlds, sizes and rules were fixed before any judged catalogue was drawn, but this was no blind test.
-- **One network, one setting, two patterns, one strength each.** Another network could find the second pattern if its form allowed it. That was not tried. "Not found" means not found by what was tried.
+- **The best ETAS was made stronger before judging.** On the judged catalogues of *clock* the one first planned scores lower by 0.023 nats at 125 events, 0.012 at 1,000 and 0.004 at 8,000, so the change made "found" harder.
+- **One network, one setting, two patterns, one strength each.** The 250 events and the shares hold for the delays we planted, not for every pattern of this kind (§ 3). Another network could find the second pattern if its form allowed it. That was not tried. "Not found" means not found by what was tried.
 - **A pattern in time only.** Real catalogues have places, depths, changing completeness, magnitude errors and a changing background, and processes nobody has thought of.
-- **How small a gain could be seen** differs by cell: 0.0004 to 0.015 nats ([amendment](../experiments/_practice-worlds/amendment-sizes.md)). At 125 events *hidden* and *missing* were worse than that list says: the scatter was up to four times that of the debugging catalogues.
-- **"Clearly" can be wrong by chance** in an estimated 0.1 to 0.3 of the 56 verdicts. The heaviest figures are far from the edge; *clock* at 250 events is the nearest, with p = 0.000003 and 0.0001.
+- **How small a gain could be seen** differs by cell: 0.0004 to 0.015 nats by the [amendment](../experiments/_practice-worlds/amendment-sizes.md). The judged scatter was larger in places: in *missing* about four times at 125 events, three times at 500 and twice at 250. At 125 events only gains of 0.02 to 0.06 would have been seen in *hidden* and *missing*.
+- **"Clearly" can be wrong by chance** in an estimated 0.1 to 0.3 of the 56 verdicts, and perhaps more: the judged differences were more skewed than those the estimate was made for. Of the patterns found, *clock* at 250 events is nearest the edge (p = 0.000003 and 0.0001). Two results on the other side are nearer (0.0011 and 0.0014, both `adaptive`); another random seed could call one of them unclear.
 - The "best ETAS" has seen the kind of stretch it is scored on, which no fitted model has. That makes "found" harder, not easier.
 - One mark failed once by a fault in the check, and the reference was changed before judging; the amendment says how.
 - No seismologist or statistician has read this. The review was by AI agents.

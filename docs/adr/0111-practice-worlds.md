@@ -20,8 +20,9 @@ Made-up catalogues answer both. Their law is known, they cost nothing, and there
 In time only, 200 catalogues a cell, 125 to 8,000 training events, 500 test events each, against ETAS fitted to the same events and against the best ETAS for that world and size:
 
 1. **Where ETAS is right, the network shows no false gain,** and none where small events are missing.
-2. **Aftershocks that start later after larger events: found from 250 training events on,** with 100,000 test events to judge by. 19 % of what could be found at 250, 66 % at 1,000, 87 % at 8,000. One catalogue with 1,000 training events needs about 900 test events or more.
-3. **Productivity that differs between events of one size: not found at any size.** The network's form cannot hold it. The adapting comparator C2 found 25 to 31 % of it from 2,000 events.
+2. **The first planted pattern (aftershocks made to start later after larger events): found from 250 training events on,** with 100,000 test events to judge by. 19 % of what could be found at 250, 66 % at 1,000, 87 % at 8,000. One catalogue with 1,000 training events needs about 900 test events or more. With 250, no number of test events is enough for one catalogue: about three fits in ten are no better than the best ETAS.
+   **It depends on where the pattern lies.** Afterwards, not judged, all delays were moved. Ten times shorter: not found at 250 or 1,000 events, though more was there to find. Three and ten times longer: found at 1,000, not at 250. The network's six time scales are fixed, and the planted delays lie on them.
+3. **The second planted pattern (productivity made to differ between events of one size): not found at any size up to 8,000.** The network's form cannot hold it. The adapting comparator C2 found 25 to 31 % of it from 2,000 events.
 4. **A gain over fitted ETAS is not a finding.** With 125 events the network gained 0.011 clearly, and the best ETAS gained more.
 5. **A leak looks like a small gain.** Fitted on the test events as well, the network "gained" 0.005 over ETAS at 1,000 events where nothing was to be found. The check against the true law noticed it at 125 and 250 events only.
 6. Of the 0.10 nats in ADR-0105's world with a map, a filter that knows the law gets about a tenth from the catalogue.
@@ -53,3 +54,5 @@ The page lists them (§ 5). The heaviest: we knew what was hidden and how strong
 ## Review
 
 Two agents attacked the plan before it was committed, one its statistics and one its design. A third calculated the ceilings with its own program. A fourth attacked the code before any judged seed was drawn. A fifth used the tool as a newcomer. What they changed is in the plan § 9, the amendment and the history.
+
+Three more attacked the finished result. One recounted every figure and found none wrong. One repeated the main finding with its own simulator and score (+0.024 ± 0.002 over the best ETAS at 1,000 events, against our 0.021 ± 0.001), and saw that the planted delays lie on the network's own time scales; the trial at other delays was made because of it. One attacked the wording: the figure of 270,000 test events for one catalogue at 250 training events is withdrawn, since no number is enough there.

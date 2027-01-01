@@ -78,6 +78,37 @@ def test_the_first_page(evidence: dict[str, Any]) -> None:
     assert at_1000["test_events_for_one_catalogue"] == pytest.approx(870, rel=0.01)
 
 
+def test_no_figure_where_more_test_events_cannot_help(evidence: dict[str, Any]) -> None:
+    for world, model in (("clock", "learned"), ("hidden", "adaptive")):
+        for n in SIZES[1:]:
+            units = evidence["units"][f"{world}-{n}"]
+            halves = np.array(units[model]) - np.array(units["etas-best"])
+            together = np.prod(halves - halves.mean(axis=0), axis=1)
+            said = evidence["cells"][f"{world}-{n}"][model]["over_etas_best"]
+            stuck = halves.mean() > 0 and together.mean() > 2 * stats.sem(together)
+            assert (said["test_events_for_one_catalogue"] == "no number is enough") == stuck
+    alone = np.mean(_gain(evidence, "clock-250", "learned", "etas-best") > 0)
+    assert round(float(alone), 2) == 0.68
+
+
+def test_the_pattern_at_other_times() -> None:
+    made = json.loads(
+        (ROOT / "docs/evidence/practice_worlds_delays.json").read_text(encoding="utf-8")
+    )
+    assert made["data"] == "SYNTHETIC"
+    part = PAGE.split("### The same planted pattern at other times")[1].split("\n### ")[0]
+    cells = list(made["cells"].values())
+    rows = [
+        [c.strip() for c in r.split("|")[1:-1]] for r in part.splitlines() if r.startswith("| 0.0")
+    ]
+    assert len(rows) == len(cells) == 8
+    for (_, _, room, shown, share), cell in zip(rows, cells, strict=True):
+        gain = cell["over_etas_best"]
+        assert float(room) == pytest.approx(cell["there_to_find"]["mean"], abs=6e-4)
+        assert float(shown.split()[0]) == pytest.approx(gain["mean"], abs=6e-5)
+        assert (share == "–") == (gain["mean"] <= 0)  # noqa: RUF001 - the page's own dash
+
+
 def test_the_leak_as_the_page_shows_it(evidence: dict[str, Any]) -> None:
     for name, *cells in _rows("### The leak"):
         world, kind = re.split(r"\*?, ", name)
