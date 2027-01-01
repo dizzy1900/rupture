@@ -557,9 +557,19 @@ def words(found: Measured, marks: Mapping[str, Any]) -> dict[str, Any]:
     """Every fixed word, or why none is given."""
     missing = [f"{k} {marks[k]['state']}" for k in ("K1", "K2", "K5", "K6", "K7")]
     missing = [m for m in missing if not m.endswith("passed")]
+    by_rule = _words_by_rule(found)
     if missing:
-        return {"withheld": "; ".join(missing)}
-    powers, out = power_table(found), {}
+        # No verdict. What the rules alone would read is kept beside it as description.
+        return {
+            "withheld": "; ".join(missing),
+            "by rule, before the marks are applied": by_rule,
+        }
+    return by_rule
+
+
+def _words_by_rule(found: Measured) -> dict[str, Any]:
+    powers: dict[str, Any] = power_table(found)
+    out: dict[str, Any] = {}
     for family in FAMILIES:
         rows = {}
         for s100 in sorted({c.s100 for c in CELLS}):
