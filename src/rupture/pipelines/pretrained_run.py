@@ -479,7 +479,7 @@ def rehearse(world: str, catalogues: int) -> Row:
         x = {k: np.array([m[k] for m in means]) for k in means[0]}
         scatter = {
             f"{a} less {b}": round(float(np.nanstd(x[a] - x[b], ddof=1)), 5)
-            for a in (*NETWORKS, *TOLD) for b in ("etas", "etas-best", *TOLD) if a != b
+            for a in (*NETWORKS, *TOLD) for b in ("etas", "etas-best", *TOLD) if a != b and a in x
         }  # fmt: skip
         out[str(n)] = {
             "seconds": {k: round(float(np.mean([t[k] for t in times])), 3) for k in times[0]},
