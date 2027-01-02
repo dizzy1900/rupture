@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import random
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytest
 
@@ -41,7 +41,7 @@ def two_versions(tmp_path):
     The other lies in ``chain/`` as a stray last file, as ADR-0081 describes the attack.
     """
     at = [T0 + timedelta(days=30 * k + 3) for k in range(9)]
-    quakes = [quake(k, t, 30.05, 38.05, 5.0, "mww") for k, t in enumerate(at)]
+    quakes = [quake(k, t, (30.05, 38.05), 5.0, "mww") for k, t in enumerate(at)]
     got = term(
         tmp_path / "x", box(), {"new": first_cell, "old": even}, quakes, n_units=9, n_slots=9
     )
@@ -70,15 +70,16 @@ def test_attack_a_shortened_page_hides_a_second_version(two_versions, monkeypatc
 
 
 # --------------------------------------------------------------- 2. won on rounding alone
-def scattered(rng: random.Random, n_slots: int, each: int, floor: float) -> list[dict]:
-    """``each`` earthquakes a month, anywhere in the box alike, all reported as mb to 0.1."""
+def scattered(rng: random.Random, n_slots: int, each: int, digits: int = 3) -> list[dict]:
+    """``each`` earthquakes a month, anywhere in the box alike, all reported as mb to 0.1.
+
+    Their places are written down to ``digits`` decimals.
+    """
     out = []
     for k in range(n_slots * each):
         t = T0 + timedelta(days=30 * (k // each) + 1 + 28 * rng.random())
-        lon, lat = (round(c + 0.5 * rng.random(), 3) for c in (30.0, 38.0))
-        out.append(
-            quake(k, t, min(lon, 30.499), min(lat, 38.499), reported_as_mb(rng, floor), "mb")
-        )
+        place = tuple(min(round(c + 0.499 * rng.random(), digits), c + 0.49) for c in (30.0, 38.0))
+        out.append(quake(k, t, place, reported_as_mb(rng, 4.6), "mb"))
     return out
 
 
@@ -99,10 +100,28 @@ def test_attack_a_copy_that_knows_only_the_rounding_wins(tmp_path, monkeypatch):
     region = box(width=0.02)
     got = term(
         tmp_path / "x", region, {"copy": knows_the_rounding, "old": even},
-        scattered(random.Random(1), 20, 2, 4.6), n_units=20, n_slots=20,
+        scattered(random.Random(1), 20, 2), n_units=20, n_slots=20,
     )  # fmt: skip
     rep = judged(got, monkeypatch)
     assert rep.problems == []
     claim = rep.cohorts[0].claims[0]
     assert claim.verdict == "supported"
     assert claim.evidence["old"] > 2 * claim.needed_evidence
+
+
+def knows_where_places_are_rounded(_slot, cells, edges):
+    """Cells of 0.05 degrees, places written to 0.1: only every other row and column is ever hit."""
+    side = round(cells**0.5)
+    hit = [i % side % 2 == 0 and i // side % 2 == 0 for i in range(cells)]
+    return [[x * (1 if h else 1e-3) for x in richter(edges)] for h in hit]
+
+
+def test_attack_the_same_trick_in_space_with_small_cells(tmp_path, monkeypatch):
+    """THE FAULT's twin, found while planning: any cell size may be registered too."""
+    got = term(
+        tmp_path / "x", box(dh=0.05), {"copy": knows_where_places_are_rounded, "old": even},
+        scattered(random.Random(1), 20, 2, digits=1), n_units=20, n_slots=20,
+    )  # fmt: skip
+    rep = judged(got, monkeypatch)
+    assert rep.problems == []
+    assert rep.cohorts[0].claims[0].verdict == "supported"

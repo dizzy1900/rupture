@@ -12,6 +12,7 @@ import math
 import random
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timedelta
+from itertools import pairwise
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -43,7 +44,7 @@ def box(*, width: float = 0.1, dh: float = 0.1, floor: float = 4.6) -> Region:
     )
 
 
-def quake(k: int, t: datetime, lon: float, lat: float, mag: float, scale: str) -> dict:
+def quake(k: int, t: datetime, place: tuple[float, float], mag: float, scale: str) -> dict:
     """One invented ComCat feature."""
     return {
         "type": "Feature",
@@ -52,7 +53,7 @@ def quake(k: int, t: datetime, lon: float, lat: float, mag: float, scale: str) -
             "mag": mag, "magType": scale, "time": int(t.timestamp() * 1000),
             "type": "earthquake", "status": "reviewed",
         },
-        "geometry": {"type": "Point", "coordinates": [lon, lat, 10.0]},
+        "geometry": {"type": "Point", "coordinates": [*place, 10.0]},
     }  # fmt: skip
 
 
@@ -68,7 +69,7 @@ def reported_as_mb(rng: random.Random, floor: float) -> float:
 def richter(edges: Sequence[float], b: float = 1.0) -> list[float]:
     """The exact share of each bin, the last one open, under Gutenberg-Richter."""
     above = [10 ** (-b * (m - edges[0])) for m in edges] + [0.0]
-    return [lo - hi for lo, hi in zip(above, above[1:], strict=False)]
+    return [lo - hi for lo, hi in pairwise(above)]
 
 
 class Rehearsal(Ledger):
