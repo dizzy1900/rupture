@@ -209,7 +209,10 @@ def test_only_an_on_time_forecast_can_win(status):
     state = judge([even(0.6)] * 9, statuses={3: (status, "why")})
     assert (state.wins["old"], state.units[3].counted) == (8, False)
     assert state.evidence["old"] == pytest.approx(8 * 0.6 - 2.0)
-    assert state.verdict == "not supported"
+    if status == v.UNCONFIRMED:  # the checker brought no proof, which is no defeat
+        assert state.verdict.startswith("not checked")
+    else:
+        assert state.verdict == "not supported"
 
 
 def test_a_lost_month_costs_its_own_score_when_that_is_worse():
@@ -242,16 +245,17 @@ def test_an_unscored_slot_hides_every_slot_after_it():
 
 
 def test_a_score_behind_an_unscored_slot_is_not_used(term):
-    """The same on a whole ledger: slot 1 has no proof of time, and slots 2 to 5 are scored."""
+    """The same on a whole ledger: slot 1 has no proof of time yet, and slots 2 to 5 are scored."""
     entries = v.read_chain(term.root)[0]
-    del term.sealed[
-        next(e.digest for e in entries if e.kind == "score" and e.body["slot"] == 1)
-    ]  # fmt: skip
-    rep = v.Verifier(term.root, now=LATE, tsa_ca=CA, public_log=term.log).run()
+    one = next(e.digest for e in entries if e.kind == "score" and e.body["slot"] == 1)
+    del term.sealed[one]
+    log = [x for x in term.log if x[0] != one]
+    limit = v.calendar(entries[0].body)[1].end + timedelta(days=120)
+    rep = v.Verifier(term.root, now=limit, tsa_ca=CA, public_log=log).run()
     claim = rep.cohorts[0].claims[0]
     assert rep.cohorts[0].scored == {0, 2, 3, 4, 5}
     assert [u.slot for u in claim.units] == [0]
-    assert claim.verdict == "undecided: scoring stopped at slot 1"
+    assert claim.verdict == "running"
 
 
 def test_units_after_the_registered_number_are_never_looked_at():

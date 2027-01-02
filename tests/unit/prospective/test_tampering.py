@@ -360,11 +360,12 @@ def score_digest(term, slot) -> str:
     )  # fmt: skip
 
 
-def test_score_without_a_token_is_not_a_score(term):
+def test_score_without_a_token_loses_the_slot(term):
+    """It used to read "undecided: scoring stopped", so taking a token away undid a loss."""
     del term.sealed[score_digest(term, 1)]
     rep, claim = outcome(term)
     assert any("slot 1: score not accepted" in n for n in rep.notes)
-    assert claim.verdict == "undecided: scoring stopped at slot 1"
+    assert (claim.units[1].counted, claim.units[1].why) == (False, "the score has no proof of time")
 
 
 def test_score_sealed_or_published_too_late_loses_the_slot(term):

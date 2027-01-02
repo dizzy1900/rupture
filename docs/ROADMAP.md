@@ -1579,6 +1579,8 @@ Stated rather than smoothed over.
     invented for it; its decisions 2, 3 and 4 (multi-arm scoring, as-of reads, continuous
     baselines) are unaffected because ADR-0055, ADR-0054 and ADR-0059 already carry them and T1
     and T3 build them. T3 delivers the scorers a board would need and nothing more.
+    *(2027-01-01: the smaller ledger of ADR-0081 is off too. Its two known faults were closed as far as
+    was tried, [ADR-0116](adr/0116-ledger-weaknesses.md), proposed. That starts nothing.)*
     ADR-0053's third falsification condition, ADR-0057's failure criterion and the § 10.3 12-month
     question "has any external group submitted a model or a hypothesis card?" are all stated
     against a board that nothing here plans to switch on, so none of them can currently fire in
