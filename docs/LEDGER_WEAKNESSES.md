@@ -27,7 +27,7 @@ case, but up to 92 % in the most favourable of three. One who is better at both 
    supported: stopped" instead, if the registration says so. *Our advice: make that the rule for everybody,* since an operator who
    means to quit would not choose it. Until you decide, the old reading is the default, and the page says what it can hide.
    The prices: an honest operator who falls ill is also printed as "not supported: stopped". Scoring on rescues a good claim only if the stop
-   came in the last few months (§ 4). And a repair of the rule during a term means a new registration, so under this reading it costs every running claim, or has to wait for the end of the term.
+   came within about the last three region-months (§ 4). And a repair of the rule during a term means a new registration, so under this reading it costs every running claim, or has to wait for the end of the term.
 2. **Whether to accept [ADR-0116](adr/0116-ledger-weaknesses.md)**, which records the changed rule.
 3. **Nothing about a launch.** The open questions of ADR-0081 (who runs it, who watches the public log) are as they were.
 
@@ -45,7 +45,7 @@ A version made earlier for the same place cannot be put in later without changin
 - An entry that the checker's listing holds and the chain does not voids **every** reading, shortened ones too.
 - A shortened page names the entries it leaves out, the files that do not belong, and the verdicts of the whole ledger. A
   month for which a left-out entry holds a second forecast is lost there as well.
-- A void page says so if a claim had already been lost before the fault, or, where a loss may be hidden by the damage, that this can no longer be told. It never says that one had been won.
+- A void page names the claims that had already been lost before the fault. Of all others it always says the same: that this cannot be told. It never says that one had been won.
 - Entries have a closed list of fields, so a second forecast cannot lie inside a "gap" entry.
 
 **It still takes the checker's own complete listing of the public log.** Without it, no page can show that there is no second version.
@@ -67,7 +67,7 @@ Chance that such a copy was "supported" under the old rule, 33 region-months, by
 | 0.5 | under 0.01 % | under 0.01 % | under 0.01 % | under 0.01 % |
 
 The mixes are invented, so this gives the size of the fault in cases like these and not in a real catalogue. With mb and steps of 0.1 it rises to
-7.6 % at 108 region-months. The error budget is 3.0 %. Which side of a step a converted value falls on depends on how ties are
+7.6 % at 108 region-months, and with steps of 0.2 to 25 %. The error budget is 3.0 %. Which side of a step a converted value falls on depends on how ties are
 rounded; the [independent recalculation](../experiments/_ledger-weaknesses/recalculation.md) found 5.2 % in place of 3.6 % with the other convention.
 
 **Two repairs were compared**, and the choice was made by argument, in the plan, before any number.
@@ -132,7 +132,7 @@ These hold once that many region-months with an earthquake are reached, with no 
 | D. Judge the months so far | Invites stopping while ahead | Spends the one look early |
 
 B adds no false success: a stop can only lower the score. Too few earthquakes stays "undecided", since no operator decides that.
-A and B are built, as `stop_before_look` in the registration. B applies to closing, to replacing the cohort, and to falling silent: whenever the last two months or more have no forecast, or the scoring stops. Nobody can
+A and B are built, as `stop_before_look` in the registration. B applies to closing, to replacing the cohort, and to falling silent: whenever the last two months or more have no forecast sealed in time, or the scoring stops. Nobody can
 tell an honest outage of two months at the end from a departure. One missed month at the end is a loss like any other.
 
 How often would a good forecaster that stops early be safe already, because its claim could be scored to the end and still be supported? Of the claims that would have been supported over 33 region-months (simulated, 20,000 trials, friendly case):
@@ -143,7 +143,7 @@ How often would a good forecaster that stops early be safe already, because its 
 | 0.3 | 0 % | 7 % | 40 % | 83 % |
 | 0.5 | 6 % | 29 % | 62 % | 90 % |
 
-So stopping more than about three months early costs the claim in practice.
+So stopping more than about three region-months early mostly costs the claim. With three regions that can be a single calendar month.
 
 ## 5. What is still weak
 
@@ -187,7 +187,7 @@ So stopping more than about three months early costs the claim in practice.
 
 ## 6. What was tried against the repair
 
-Three agents that did not write the repair attacked it one after the other, after the two that attacked the plan, and a fourth checked the last changes. All of it was on SYNTHETIC ledgers
+Three agents that did not write the repair attacked it one after the other, after the two that attacked the plan, and a fourth checked the last changes. What it found was fixed as well; nobody but the author has looked at those last few lines. All of it was on SYNTHETIC ledgers
 or committed fixtures, with stand-ins for the time tokens. Each finding has its own test in `tests/unit/prospective/test_weaknesses.py` unless it says otherwise.
 
 **Tried for a win without skill in place, and not found:** an exact copy; a copy that knows the rounding, with one law of magnitudes or
@@ -202,10 +202,11 @@ catalogue then contradicts on the page. **A second version** kept as a stray fil
 | Taking away the time token of one score | A printed loss became "undecided" | The month is lost |
 | Scoring the empty months after a stop, or after just falling silent | "Undecided: too few" in place of "not supported: stopped" | It stays a stop |
 | One damaged file | A good claim was said to have been lost before the fault | The page says that it cannot be told |
-| Damaging a payload or an entry after a loss | The loss was not mentioned | The same sentence |
+| Damaging a payload or an entry, or cutting off the last score, after a loss | The loss was not mentioned | The same sentence |
+| A late or unproven forecast for the last month | A cohort that had stopped looked as if it had gone on | It does not count |
 | A second version inside a date or an input field of an entry | The page did not show it | Values are checked, not only names |
 | The shortened page ignored the checker's own catalogue | "Supported" without its contradiction | Both verdicts are printed |
-| Dead links, folders, pipes and huge numbers in the ledger | No page at all, or an endless run | A page. A registration can no longer ask for endless work, but one large payload can still need a lot of memory |
+| Dead links, folders, pipes and huge numbers in the ledger | No page at all, or an endless run | A page. The sizes in a registration are limited one by one; together they can still ask for days of work, and one large payload for a lot of memory |
 | Files left by macOS, by folder synchronisation or by git on Windows | An honest ledger was void | Harmless |
 | An outage in the last month; closing after the last forecast; a token some hours late | An honest operator was called stopped or lost for a while | No longer |
 

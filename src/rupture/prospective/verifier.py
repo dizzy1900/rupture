@@ -123,8 +123,8 @@ INCONSISTENT = "inconsistent_times"
 UNREGISTERED = "registered_too_late"
 COUNTED = (ON_TIME, DRY_RUN)
 CANNOT_TELL = (
-    "Whether a claim had been lost before the fault cannot be told from these files. Compare an "
-    "earlier copy of the ledger."
+    "Whether a claim had been lost before the fault cannot be told from this page, except where a "
+    "line above says so. Compare an earlier copy of the ledger."
 )
 NO_PROOF = "the score has no proof of time"
 NO_FORECAST = "no forecast was sealed for this slot"
@@ -1161,7 +1161,7 @@ class Verifier:
             left_out=self.left_out, strays=sorted(self.strays),
         )  # fmt: skip
         if void and not self.probe:
-            rep.lost = self._lost_before(rep.first_fault) or self._unknown(rep.first_fault)
+            rep.lost = [*self._lost_before(rep.first_fault), CANNOT_TELL]
         if self.before is not None and not self.probe:
             rep.whole = self._again(None, probe=False).run()
         return rep
@@ -1196,7 +1196,8 @@ class Verifier:
     def _lost_before(self, fault: int | None) -> list[str]:
         """Claims that the entries before the fault had already lost. A void must not hide them.
 
-        Nothing is said of a claim that was not lost: a void ledger must not print a success.
+        Every void page ends this with the same sentence about all other claims, so that neither a
+        loss that the damage hides nor a success can be read from its silence.
         """
         end = len(self.known) + 1 if self.before is None else min(self.before, len(self.known) + 1)
         end = end if fault is None else min(fault, end)
@@ -1206,20 +1207,12 @@ class Verifier:
         if self.public_log is not None:  # the undisclosed entries are the fault, not the past
             then.public_log = [(d, t) for d, t in self.public_log if d in self.known]
         states = [(c.cohort, x) for c in then.run().cohorts for x in c.claims]
-        lost = [(k, x) for k, x in states if "not supported" in x.verdict]
         # a score that only seems to be overdue may be what was damaged, so it proves no loss
-        sure = [(k, x) for k, x in lost if "scoring stopped" not in x.verdict]
         return [
             f"Cohort {k}, claim {code(x.id)}, had been lost before the fault: {x.verdict}."
-            for k, x in sure
-        ] or ([CANNOT_TELL] if lost else [])
-
-    def _unknown(self, fault: int | None) -> list[str]:
-        """A file may be damaged long after its entry, so what was judged in between is gone."""
-        later = any(e.kind == "score" and e.seq >= (fault or 0) for e in self.entries)
-        if fault is None or not (later or self.strays):
-            return []
-        return [CANNOT_TELL]
+            for k, x in states
+            if "not supported" in x.verdict and "scoring stopped" not in x.verdict
+        ]
 
     def _first_fault(self) -> int | None:
         """The entry N such that the ledger is whole before it and is not whole with it.
@@ -1487,9 +1480,9 @@ class Verifier:
     def _left_at(
         self, slots: Sequence[Slot], statuses: Mapping[int, tuple[str, str]], issued: Iterable[int]
     ) -> int | None:
-        """The last slot with a forecast, when at least the last two slots have none.
+        """The last slot with a forecast sealed in time, when at least the last two have none.
 
-        A forecast sealed long before its window does not show that the cohort went on. One missed
+        One sealed too late, far too early or without a proof shows nothing. One missed
         month at the end is a loss like any other and no departure, whoever closes or replaces the
         cohort; nobody can tell an outage of two from a departure.
         """
@@ -1498,7 +1491,7 @@ class Verifier:
             k
             for k in issued
             if 0 <= k <= last
-            and statuses[k][0] not in (STALE, INCONSISTENT)
+            and statuses[k][0] in (*COUNTED, UNCONFIRMED, UNPUBLISHED, UNREGISTERED)
             and slots[k].start <= self.now + reach
         ]
         at = max(made, default=-1)
@@ -1719,7 +1712,7 @@ class Verifier:
         if key in self._cell_lists:
             return self._cell_lists[key]
         raw = read_payload(self.root, spec["cells"])
-        if raw.count(b"\n") > MOST_CELLS:
+        if raw.count(b",") > MOST_CELLS:
             msg = f"{region}: more than {MOST_CELLS} cells are registered"
             raise LedgerError(msg)
         cells = [(float(a), float(b)) for a, b in (x.split(",") for x in raw.decode().split())]
@@ -1818,7 +1811,9 @@ class Verifier:
             last = f"after slot {c.left}" if c.left >= 0 else "before its first forecast"
             why = f"abandoned {last}, replaced by cohort {c.superseded}"
         elif c.left is not None and state.final:
-            why = f"no forecast after slot {c.left}" if c.left >= 0 else "no forecast at all"
+            why = (
+                f"no forecast in time after slot {c.left}" if c.left >= 0 else "no forecast in time"
+            )
         elif state.final:
             return "undecided: too few region-months with an earthquake"
         elif c.overdue is not None:

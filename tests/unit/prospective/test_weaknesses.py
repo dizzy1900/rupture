@@ -463,7 +463,7 @@ def test_falling_silent_and_scoring_on_is_a_stop_too(raw, tmp_path):
     for s in v.calendar(led.registration()):
         led.score(s.index, scoring(raw, s), LATE)
     verdict = v.Verifier(led.root).run().cohorts[0].claims[0].verdict
-    assert verdict.endswith("not supported: no forecast after slot 0")
+    assert verdict.endswith("not supported: no forecast in time after slot 0")
 
 
 @pytest.mark.parametrize("change", [{"step_days": 0, "n_slots": 10**12}, {"n_slots": 10**12}])
@@ -700,3 +700,42 @@ def test_still_open_a_rule_of_the_catalogue_that_differs_by_place_wins(
     forecasts = {"copy": copy, "old": even}
     got = term_of(tmp_path / "x", box(), forecasts, quakes, n_units=20, n_slots=20)
     assert judged(got, monkeypatch).cohorts[0].claims[0].verdict == "supported"
+
+
+def test_a_late_or_unproven_last_forecast_does_not_undo_a_stop(raw, tmp_path):
+    """Its entry used to make a cohort that had stopped look as if it had gone on."""
+    claim = replace(plan(raw).claims[0], n_units=7)
+    led = Ledger(tmp_path / "x")
+    led.register(
+        plan(raw, stop_before_look="not supported", claims=[claim]), T0 - timedelta(days=14)
+    )
+    slots = v.calendar(led.registration())
+    for status in (v.LATE, v.UNWITNESSED, v.NOT_UNIQUE, v.STALE, v.INCONSISTENT, v.MISSING):
+        statuses = {0: (v.ON_TIME, ""), 5: (status, "")}
+        assert v.Verifier(led.root, now=LATE)._left_at(slots, statuses, [0, 5]) == 0
+    statuses[5] = (v.ON_TIME, "")
+    assert v.Verifier(led.root, now=LATE)._left_at(slots, statuses, [0, 5]) is None
+
+
+def test_cutting_off_the_last_score_does_not_hide_a_loss(term, monkeypatch):
+    """Under the default reading the page used to say nothing of it."""
+    last = v.chain_files(term.root)[-1]
+    last.unlink()
+    rep = reading(term, monkeypatch)
+    assert rep.void
+    assert rep.lost == [v.CANNOT_TELL]
+
+
+def test_every_void_page_says_the_same_about_other_claims(two_versions, monkeypatch):
+    """So that silence does not stand for a success."""
+    assert judged(two_versions, monkeypatch).lost == [v.CANNOT_TELL]
+
+
+@pytest.mark.parametrize(
+    "change", [{"n_slots": 601}, {"n_slots": 0}, {"models": {f"m{i}": {} for i in range(101)}}]
+)
+def test_the_library_seals_nothing_that_the_limits_would_void(raw, tmp_path, change):
+    led = Ledger(tmp_path / "x")
+    with pytest.raises((RefusedError, LookupError)):
+        led.register(plan(raw, **change), T0 - timedelta(days=14))
+    assert v.chain_files(led.root) == []

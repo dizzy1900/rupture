@@ -429,6 +429,8 @@ class Ledger:
             "tsa_url": plan.tsa_url,
             "verifier_sha256": v.sha256(rule),
         }  # fmt: skip
+        if fault := v.size_fault(json.loads(v.canonical(body))):
+            raise RefusedError(fault)
         judge = v.Verifier(self.root)  # what it would void for ever must not be sealed
         judge.check_registration(cohort, json.loads(v.canonical(body)))
         if judge.problems:
