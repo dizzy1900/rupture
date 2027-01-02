@@ -97,6 +97,7 @@ class Plan:
     tsa_expires: datetime | None = None
     public_log_identity: str | None = None
     n_slots: int = 36
+    stop_before_look: str = v.STOPS[0]  # what quitting reads as: "undecided" or "not supported"
 
 
 def grid_bytes(grid: ForecastGrid, times: IssueTimes, uniform_share: float) -> bytes:
@@ -367,6 +368,11 @@ class Ledger:
             if twice := v.shared_ground(c.regions, ground):
                 msg = f"claim {c.id}: an earthquake would count twice in {'; '.join(twice)}"
                 raise RefusedError(msg)
+            if c.n_units > v.TERMS["max_claim_units"]:
+                msg = (
+                    f"claim {c.id}: at most {v.TERMS['max_claim_units']} region-months are allowed"
+                )
+                raise RefusedError(msg)
             need = v.wins_needed(c.n_units, share)
             if need > c.n_units:
                 msg = f"claim {c.id}: {c.n_units} units cannot reach significance at {share:.4f}"
@@ -417,7 +423,7 @@ class Ledger:
             "container_digest": plan.container_digest, "mode": plan.mode,
             "models": {k: dict(m) for k, m in plan.models.items()}, "n_slots": plan.n_slots,
             "public_log_identity": plan.public_log_identity, "regions": regions,
-            "t0": v.iso(plan.t0),
+            "stop_before_look": plan.stop_before_look, "t0": v.iso(plan.t0),
             "tsa_ca_sha256": plan.tsa_ca_sha256,
             "tsa_expires": v.iso(plan.tsa_expires) if plan.tsa_expires else None,
             "tsa_url": plan.tsa_url,

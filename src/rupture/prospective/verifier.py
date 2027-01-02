@@ -66,6 +66,13 @@ KINDS = {  # what the body of each kind of entry must hold
     "score": ("catalogs", "cohort", "not_reproduced", "reproduction_checked", "slot"),
     "closure": ("cohort", "reason"),
 }
+ALSO = {"issue": ("window_end", "window_start")}  # what it may hold besides
+REGISTRATION = (  # besides the fields above and the terms
+    "code_commit", "container_digest", "public_log_identity", "stop_before_look", "tsa_ca_sha256",
+    "tsa_expires", "tsa_url", "verifier_sha256",
+)  # fmt: skip
+PAYLOAD = ("bytes", "path", "sha256")
+READ = (*PAYLOAD, "days_late", "fetched_at", "query")  # a payload that was read from ComCat
 # The terms of every cohort. A registration repeats them so that it can be read alone; one that
 # states any other value gets no verdict. To change a term, change this file: that changes its
 # hash, which is what a cohort registers.
@@ -78,7 +85,14 @@ TERMS: dict[str, float] = {
     "score_grace_days": 30,  # a later score forfeits the slot
     "missed_unit_charge": 2.0,  # nats of evidence that a forfeited region-month costs
     "uniform_share": 0.001,  # of every forecast, spread evenly so that no cell is zero
+    "cell_size_deg": 0.1,  # smaller cells would pay for knowing how places are rounded
+    "strict_floor": 4.08,  # Mw from which mb and Ms are both converted; see ``check_registration``
+    "max_claim_units": 108,  # region-months in a claim; with thousands any tiny difference wins
+    "win_margin": 1e-5,  # nats; less than this is the rounding of the sealed digits
 }
+# What a stop before the registered look reads as. The registration chooses; the first is the rule
+# when it says nothing.
+STOPS = ("undecided", "not supported")
 # sha256 of each rule that a tagged Rupture release has published, and the release. A file cannot
 # hold its own hash, so this one is recognised by comparing itself with the registration.
 EARLIER_RULES: dict[str, str] = {}
@@ -102,6 +116,7 @@ STALE = "stale_snapshot"
 INCONSISTENT = "inconsistent_times"
 UNREGISTERED = "registered_too_late"
 COUNTED = (ON_TIME, DRY_RUN)
+NO_FORECAST = "no forecast was sealed for this slot"
 
 
 class LedgerError(ValueError):
@@ -180,41 +195,81 @@ def chain_files(root: Path) -> list[Path]:
     return sorted((root / "chain").glob("*.json"))
 
 
+def _entry(path: Path, i: int, prev: str) -> tuple[Entry | None, list[str]]:
+    """Entry ``i`` and its faults of form. ``None`` when it cannot be read at all."""
+    raw = path.read_bytes()
+    try:
+        doc = load_json(raw)
+        unchanged = canonical(doc) == raw
+    except (ValueError, RecursionError) as exc:
+        return None, [f"{path.name}: not JSON ({exc})"]
+    if not isinstance(doc, dict) or not isinstance(doc.get("body"), dict):
+        return None, [f"{path.name}: not a ledger entry"]
+    kind, out = str(doc.get("kind")), []
+    if doc.get("seq") != i:
+        out.append(f"{path.name}: expected entry {i}; an entry was removed or renamed")
+    if not unchanged:
+        out.append(f"{path.name}: bytes are not in canonical form")
+    if doc.get("prev") != prev:
+        out.append(f"{path.name}: does not follow the entry before it (hash chain broken)")
+    if doc.get("format") != FORMAT or kind not in KINDS:
+        out.append(f"{path.name}: unknown format or kind")
+    if absent := [k for k in KINDS.get(kind, ()) if k not in doc["body"]]:
+        out.append(f"{path.name}: the entry lacks {', '.join(absent)}")
+    if doc.get("notice") != NOTICE or doc.get("research_only") is not True:
+        out.append(f"{path.name}: the research-only notice is missing")
+    return Entry(i, kind, doc["body"], sha256(raw), path), out
+
+
 def read_chain(root: Path, before: int | None = None) -> tuple[list[Entry], list[str]]:
-    """Every entry in order (or those before entry ``before``), and how the chain is broken."""
+    """Every entry in order (or those before entry ``before``), and how the chain is broken.
+
+    Entry i is the file named i. Any other file in ``chain/`` is a fault, unless it is a copy of an
+    entry; a reading that stops at ``before`` leaves those files to the shortened page.
+    """
     entries: list[Entry] = []
     problems: list[str] = []
-    prev = GENESIS
-    files = chain_files(root)
-    for i, path in enumerate(files if before is None else files[: before - 1], start=1):
-        raw = path.read_bytes()
-        try:
-            doc = load_json(raw)
-            unchanged = canonical(doc) == raw
-        except (ValueError, RecursionError) as exc:
-            problems.append(f"{path.name}: not JSON ({exc})")
-            break
-        if not isinstance(doc, dict) or not isinstance(doc.get("body"), dict):
-            problems.append(f"{path.name}: not a ledger entry")
-            break
-        if path.name != f"{i:06d}.json" or doc.get("seq") != i:
-            problems.append(f"{path.name}: expected entry {i}; an entry was removed or renamed")
-        if not unchanged:
-            problems.append(f"{path.name}: bytes are not in canonical form")
-        if doc.get("prev") != prev:
-            problems.append(f"{path.name}: does not follow the entry before it (hash chain broken)")
-        if doc.get("format") != FORMAT or str(doc.get("kind")) not in KINDS:
-            problems.append(f"{path.name}: unknown format or kind")
-        absent = [k for k in KINDS.get(str(doc.get("kind")), ()) if k not in doc["body"]]
-        if absent:
-            problems.append(f"{path.name}: the entry lacks {', '.join(absent)}")
-        if doc.get("notice") != NOTICE or doc.get("research_only") is not True:
-            problems.append(f"{path.name}: the research-only notice is missing")
-        prev = sha256(raw)
-        entries.append(Entry(i, str(doc.get("kind")), doc["body"], prev, path))
+    files = {p.name: p for p in chain_files(root)}
+    i, prev, unread = 1, GENESIS, False
+    while not unread and (before is None or i < before) and f"{i:06d}.json" in files:
+        e, faults = _entry(files.pop(f"{i:06d}.json"), i, prev)
+        problems += faults
+        if e is None:
+            unread = True
+        else:
+            entries.append(e)
+            i, prev = i + 1, e.digest
+    if before is None or i < before:
+        digests = {e.digest for e in entries}
+        others = [p for p in files.values() if sha256(p.read_bytes()) not in digests]
+        for p in others[:5] if not unread else ():
+            why = f"{one_line(p.name, 60)}: expected entry {i}; an entry was removed or renamed"
+            problems.append(f"{why}, or this file is no entry")
+            problems += [x for x in _entry(p, i, prev)[1] if "not JSON" in x]
+        if others and (unread or len(others) > 5):
+            problems.append(f"{len(others)} files in chain/ could not be read as entries")
     if not entries:
         problems.append("the ledger has no entries")
     return entries, problems
+
+
+def disclosed(root: Path) -> tuple[list[Entry], dict[str, str]]:
+    """The entries that count as disclosed, and the other files in ``chain/``: name to sha256.
+
+    Disclosed means: in the unbroken run from entry 1, each without a fault of form. An entry holds
+    the hash of the one before it, so a version made earlier for the same place cannot be put in
+    later; lying in the directory is not enough. A copy of a disclosed entry is not listed.
+    """
+    run: list[Entry] = []
+    files = {p.name: p for p in chain_files(root)}
+    while (path := files.get(f"{len(run) + 1:06d}.json")) is not None:
+        e, faults = _entry(path, len(run) + 1, run[-1].digest if run else GENESIS)
+        if e is None or faults:
+            break
+        run.append(e)
+    known = {e.digest for e in run}
+    rest = {name: sha256(p.read_bytes()) for name, p in files.items()}
+    return run, {name: d for name, d in rest.items() if d not in known}
 
 
 def payload_refs(body: Any) -> list[Mapping[str, Any]]:
@@ -230,6 +285,30 @@ def payload_refs(body: Any) -> list[Mapping[str, Any]]:
         elif isinstance(node, list):
             todo += node
     return out
+
+
+def unknown_fields(e: Entry, reg: Mapping[str, Any]) -> list[str]:
+    """Fields, regions and models of an entry that its kind or its registration does not name."""
+    out = sorted(set(e.body) - {*KINDS[e.kind], *ALSO.get(e.kind, ())})
+    named: dict[str, tuple[Any, Sequence[str]]] = {}  # where a payload may stand, and its fields
+    regions = reg.get("regions") or {}
+    for part in ("inputs", "catalogs"):
+        if isinstance(e.body.get(part), dict):
+            named.update((f"{part}/{r}", (x, READ)) for r, x in e.body[part].items())
+    if isinstance(e.body.get("forecasts"), dict):
+        for r, per_model in e.body["forecasts"].items():
+            for m, x in per_model.items() if isinstance(per_model, dict) else ():
+                named[f"forecasts/{r}/{m}"] = (x, (*PAYLOAD, "failed"))
+                if (reg.get("models") or {}).get(m, {}).get("type", "tempered") == "tempered":
+                    out.append(f"a forecast of {m}")
+            if r not in regions:
+                out.append(f"a forecast for {r}")
+    for where, (ref, fields) in named.items():
+        if where.split("/")[1] not in regions:
+            out.append(where)
+        if isinstance(ref, dict):
+            out += [f"{where}/{k}" for k in sorted(set(ref) - set(fields))]
+    return list(dict.fromkeys(out))
 
 
 def rule_file(cohort: int) -> str:
@@ -733,8 +812,10 @@ def shared_ground(
 class PairScore:
     """One model against one other in one region and slot.
 
-    ``allocation`` is the summed log ratio of the two *normalised* forecasts at the target
-    events, so multiplying either forecast by a constant changes nothing. ``joint`` keeps the
+    ``allocation`` decides claims. It is the summed log ratio of the two *normalised* forecasts in
+    the CELLS of the target events, over all magnitudes, so neither a constant factor nor anything
+    said about magnitudes changes it. Bins of magnitude would pay a copy of the reference that
+    knows only how catalogue magnitudes are rounded (ADR-0116). ``joint`` keeps the bins and the
     totals in and is reported only.
     """
 
@@ -744,10 +825,12 @@ class PairScore:
 
 
 def pair_score(a: Grid, b: Grid, targets: Sequence[tuple[int, int]]) -> PairScore:
-    ratio = math.fsum(math.log(a.rates[i][j]) - math.log(b.rates[i][j]) for i, j in targets)
-    ta, tb = a.total(), b.total()
-    n = len(targets)
-    return PairScore(n, ratio - n * math.log(ta / tb), ratio - (ta - tb))
+    ta, tb, n = a.total(), b.total(), len(targets)
+    space = math.fsum(
+        math.log(math.fsum(a.rates[i])) - math.log(math.fsum(b.rates[i])) for i, _ in targets
+    )
+    bins = math.fsum(math.log(a.rates[i][j]) - math.log(b.rates[i][j]) for i, j in targets)
+    return PairScore(n, space - n * math.log(ta / tb), bins - (ta - tb))
 
 
 def binomial_tail(n: int, k: int) -> float:
@@ -808,6 +891,7 @@ class ClaimState:
     runs: int = 0
     pooled: dict[str, tuple[float, float, int] | None] = field(default_factory=dict)
     on_own_catalog: ClaimState | None = None
+    reachable: int = 1 << 30  # the most region-months that the term can hold for it
 
 
 @dataclass(frozen=True)
@@ -823,6 +907,7 @@ class Cohort:
     closed: str | None
     superseded: int | None  # the later cohort that replaced this one
     overdue: int | None  # the first slot whose score is later than the registration allows
+    more: bool = False  # a shortened reading left out some of its scores
 
 
 @dataclass
@@ -836,6 +921,7 @@ class CohortReport:
     gaps_recorded: dict[int, str]
     scored: set[int]
     claims: list[ClaimState]
+    stop: str | None = None  # what a stop before the look reads as, as registered
 
 
 @dataclass
@@ -849,6 +935,10 @@ class Report:
     void: bool = False  # a problem that voids every claim, whoever caused it
     first_fault: int | None = None  # the entry with which the ledger stopped being whole
     before: int | None = None  # set when the checker asked for a part of the chain
+    lost: list[str] = field(default_factory=list)  # claims that were lost before the fault
+    whole: Report | None = None  # of a shortened reading: what the whole ledger reads
+    left_out: list[Entry] = field(default_factory=list)  # valid entries that it did not read
+    strays: list[str] = field(default_factory=list)  # files in chain/ that are not disclosed
 
 
 class Verifier:
@@ -884,8 +974,11 @@ class Verifier:
     # ----------------------------------------------------------------- top level
     def run(self) -> Report:
         self.entries, broken = read_chain(self.root, self.before)
-        self.known = {sha256(p.read_bytes()) for p in chain_files(self.root)}
+        run, self.strays = disclosed(self.root)
+        self.known = {e.digest for e in run}
+        self.left_out = [e for e in run if self.before is not None and e.seq >= self.before]
         self.problems += broken
+        self._check_disclosure()
         cohorts: list[CohortReport] = []
         regs = [e for e in self.entries if e.kind == "registration"]
         if not broken:
@@ -893,8 +986,8 @@ class Verifier:
                 self.problems.append("cohorts are not numbered 1, 2, 3, ... in the chain")
             else:
                 self._check_all_payloads()
-                self._check_disclosure()
                 self._check_order(regs)
+                self._check_fields(regs)
                 for e in regs:
                     try:
                         cohorts.append(self._cohort(e, len(regs)))
@@ -916,6 +1009,20 @@ class Verifier:
         void = bool(self.problems)
         self.problems += self.rule_problems
         head = self.entries[-1].digest if self.entries else GENESIS
+        self._say_what_was_not_brought(regs)
+        rep = Report(
+            len(self.entries), head, self.problems, self.notes, cohorts,
+            [] if broken else self._provenance(regs) + self._own_query(regs, void=void),
+            void, self._first_fault() if void and not self.probe else None, self.before,
+            left_out=self.left_out, strays=sorted(self.strays),
+        )  # fmt: skip
+        if void and not self.probe:
+            rep.lost = self._lost_before(rep.first_fault)
+        if self.before is not None and not self.probe:
+            rep.whole = self._again(None, probe=False).run()
+        return rep
+
+    def _say_what_was_not_brought(self, regs: Sequence[Entry]) -> None:
         if self.public_log is None:
             self.notes.append(
                 "No independent public-log listing was given, so publication before the window "
@@ -935,11 +1042,31 @@ class Verifier:
                 "them was judged on yours, because no scoring catalogue of your own was given for: "
                 f"{', '.join(lacking)}."
             )
-        return Report(
-            len(self.entries), head, self.problems, self.notes, cohorts,
-            [] if broken else self._provenance(regs) + self._own_query(regs, void=void),
-            void, self._first_fault() if void and not self.probe else None, self.before,
+
+    def _again(self, before: int | None, *, probe: bool) -> Verifier:
+        return Verifier(
+            self.root, now=self.now, public_log=self.public_log, tsa_ca=self.tsa_ca,
+            openssl=self.openssl, before=before, probe=probe,
         )  # fmt: skip
+
+    def _lost_before(self, fault: int | None) -> list[str]:
+        """Claims that the entries before the fault had already lost. A void must not hide them.
+
+        Nothing is said of a claim that was not lost: a void ledger must not print a success.
+        """
+        end = len(self.known) + 1 if self.before is None else min(self.before, len(self.known) + 1)
+        end = end if fault is None else min(fault, end)
+        if end < 2:
+            return []
+        then = self._again(end, probe=True)
+        if self.public_log is not None:  # the undisclosed entries are the fault, not the past
+            then.public_log = [(d, t) for d, t in self.public_log if d in self.known]
+        return [
+            f"Cohort {c.cohort}, claim {code(x.id)}, had been lost before the fault: {x.verdict}."
+            for c in then.run().cohorts
+            for x in c.claims
+            if "not supported" in x.verdict
+        ]
 
     def _first_fault(self) -> int | None:
         """The entry N such that the ledger is whole before it and is not whole with it.
@@ -949,10 +1076,7 @@ class Verifier:
         """
 
         def bad(n: int) -> bool:
-            return Verifier(
-                self.root, now=self.now, public_log=self.public_log, tsa_ca=self.tsa_ca,
-                openssl=self.openssl, before=n + 1, probe=True,
-            ).run().void  # fmt: skip
+            return self._again(n + 1, probe=True).run().void
 
         files = len(chain_files(self.root)[: None if self.before is None else self.before - 1])
         if not files or not bad(files):
@@ -999,10 +1123,40 @@ class Verifier:
         return out
 
     def _check_disclosure(self) -> None:
-        """A logged entry that is not in the chain was replaced, removed or kept back."""
-        for d, t in self.public_log or () if not self.probe else ():
-            if d not in self.known:
+        """A logged entry that is not disclosed was replaced, removed or kept back.
+
+        This holds for every reading, a shortened one too, and for a broken chain.
+        """
+        if self.probe:
+            return
+        names = {d: name for name, d in self.strays.items()}
+        lying = []
+        for d, t in self.public_log or ():
+            if d in names:
+                lying.append(one_line(names[d], 60))
+            elif d not in self.known:
                 self.problems.append(f"the public log holds {d} ({iso(t)}), absent from the chain")
+        if lying:
+            self.problems.append(
+                f"the public log holds {len(lying)} files that lie in chain/ but do not follow "
+                f"validly there, so they were not disclosed: {', '.join(lying[:5])}"
+            )
+
+    def _check_fields(self, regs: Sequence[Entry]) -> None:
+        """Nothing but the fields of its kind: a second forecast could lie in a "gap" entry."""
+        mine = sha256(Path(__file__).read_bytes())
+        for e in self.entries:
+            c = e.body["cohort"]
+            if type(c) is not int or not 1 <= c <= len(regs) or e.kind == "registration":
+                continue
+            reg = regs[c - 1].body
+            if reg.get("verifier_sha256") == mine:
+                extra = unknown_fields(e, reg)
+                if extra:
+                    names = ", ".join(one_line(x, 60) for x in extra[:5])
+                    self.problems.append(
+                        f"entry {e.seq}: a {e.kind} entry has no place for {names}"
+                    )
 
     def _check_order(self, regs: Sequence[Entry]) -> None:
         """Each entry follows its cohort's registration, and no forecast follows a closure."""
@@ -1025,9 +1179,13 @@ class Verifier:
                     read_payload(self.root, ref)
                 except LedgerError as exc:
                     self.problems.append(str(exc))
-        if self.before is not None:  # the later entries may name the others
-            return
         on_disk = {str(p.relative_to(self.root)) for p in (self.root / "payloads").rglob("*.gz")}
+        if self.before is not None:  # the whole ledger is judged on these, and not this part of it
+            listed |= {str(ref["path"]) for e in self.left_out for ref in payload_refs(e.body)}
+            if unnamed := sorted(on_disk - listed):
+                names = ", ".join(one_line(x, 100) for x in unnamed[:5])
+                self.notes.append(f"{len(unnamed)} payloads that no disclosed entry names: {names}")
+            return
         for extra in sorted(on_disk - listed):
             self.problems.append(f"payload {extra} is in the directory but not in the chain")
 
@@ -1049,7 +1207,7 @@ class Verifier:
         if slot.start > self.now and not issues:
             return PENDING, "the window has not opened"
         if not issues:
-            return MISSING, "no forecast was sealed for this slot"
+            return MISSING, NO_FORECAST
         if len(issues) > 1:
             return NOT_UNIQUE, "the chain holds two forecasts for this slot"
         e = issues[0]
@@ -1116,11 +1274,11 @@ class Verifier:
         for s in slots:
             issues = [x for x in mine if x.kind == "issue" and int(x.body["slot"]) == s.index]
             since = slots[s.index - 1].start if s.index else None
-            status = self._status(s, issues, reg, since)
+            status = self._with_later(cohort, s, issues, self._status(s, issues, reg, since))
             if not early and status[0] not in (PENDING, MISSING):
                 status = UNREGISTERED, f"no proof of registration {reg['min_notice_days']} d ahead"
             statuses[s.index] = status
-            if status[0] == MISSING and s.index not in gaps:
+            if status == (MISSING, NO_FORECAST) and s.index not in gaps:
                 self.notes.append(
                     f"cohort {cohort} slot {s.index}: gap not recorded by the operator"
                 )
@@ -1135,12 +1293,15 @@ class Verifier:
             if k in issued and not x.body["reproduction_checked"]
         )
         due = timedelta(days=int(reg["score_lag_days"]) + int(reg["score_grace_days"]))
-        overdue = [s.index for s in slots if s.end + due < self.now and s.index not in scores]
+        more = [s.index for s in slots if self._left_out("score", cohort, s.index)]
+        known = {*scores, *more}
+        overdue = [s.index for s in slots if s.end + due < self.now and s.index not in known]
         if overdue:
             self.notes.append(f"cohort {cohort}: scoring is overdue for slots {overdue}")
         ctx = Cohort(
             reg, slots, statuses, issued, scores, lost, closed,
             cohort + 1 if cohort < n_cohorts else None, overdue[0] if overdue else None,
+            any(k not in scores for k in more),
         )  # fmt: skip
         self._compare_catalogs(ctx)
         claims = [self._claim(c, ctx) for c in reg["claims"]]
@@ -1148,8 +1309,28 @@ class Verifier:
             if set(c["regions"]) <= set(self.own_catalogs):
                 state.on_own_catalog = self._claim(c, ctx, own=True)
         return CohortReport(
-            cohort, reg["mode"], registered, closed, statuses, slots, gaps, set(scores), claims
-        )
+            cohort, reg["mode"], registered, closed, statuses, slots, gaps, set(scores), claims,
+            reg.get("stop_before_look", STOPS[0]),
+        )  # fmt: skip
+
+    def _with_later(
+        self, cohort: int, s: Slot, issues: Sequence[Entry], status: tuple[str, str]
+    ) -> tuple[str, str]:
+        """The status of a slot, in the light of the entries that a shortened reading left out."""
+        later = self._left_out("issue", cohort, s.index)
+        if later and issues:
+            return NOT_UNIQUE, f"entry {later[0]}, left out of this reading, is a second forecast"
+        if later and status[0] == MISSING:
+            return MISSING, f"its forecast is entry {later[0]}, left out of this reading"
+        return status
+
+    def _left_out(self, kind: str, cohort: int, slot: int) -> list[int]:
+        """Entries that follow validly after the part that a shortened reading covers."""
+        return [
+            e.seq
+            for e in self.left_out
+            if (e.kind, e.body["cohort"], e.body.get("slot")) == (kind, cohort, slot)
+        ]
 
     def _first_scores(self, mine: Sequence[Entry], reg: Mapping[str, Any]) -> dict[int, Entry]:
         first: dict[int, Entry] = {}
@@ -1191,6 +1372,8 @@ class Verifier:
                     self.problems.append(f"slot {k} {r}: the scoring query is unfit: {gap}")
             sealed, why = self._witness(x, reg)
             if sealed is None:
+                if self.public_log is not None and (shown := self._published(x)) is not None:
+                    why += f"; the public log holds it since {iso(shown)}"
                 self.notes.append(f"cohort {cohort} slot {k}: score not accepted: {why}")
                 continue
             scores[k] = x
@@ -1259,24 +1442,62 @@ class Verifier:
                 self.problems.append(f"cohort {cohort}: {k} is {reg.get(k)}, but the rule says {x}")
         if reg["mode"] not in MODES:
             self.problems.append(f"cohort {cohort}: there is no mode {reg['mode']}")
+        if extra := sorted(set(reg) - {*KINDS["registration"], *REGISTRATION, *TERMS}):
+            self.problems.append(f"cohort {cohort}: a registration has no place for {extra[:5]}")
+        if reg.get("stop_before_look", STOPS[0]) not in STOPS:
+            self.problems.append(f"cohort {cohort}: a stop can only read {' or '.join(STOPS)}")
         spent = [c["alpha"] for c in reg["claims"]]
         share = cohort_alpha(cohort, TERMS["alpha_total"])
         if not all(a > 0 for a in spent) or math.fsum(spent) > share * (1 + 1e-9):
             self.problems.append(f"cohort {cohort}: claims spend more than their error budget")
-        for name, m in reg["models"].items():  # or a failed re-run of the base would go unseen
-            if m["type"] == "tempered" and reg["models"][m["base"]]["type"] == "tempered":
-                self.problems.append(f"cohort {cohort}: {name} tempers a tempered model")
         ground = {r: (self._cells(r, x), x["cell_size_deg"]) for r, x in reg["regions"].items()}
         for r, x in reg["regions"].items():
             if x["region"]["id"] != r:
                 self.problems.append(f"cohort {cohort}: region {r} is another region's record")
+            self._check_scales(cohort, r, x)
             for fault in lattice_faults(x, ground[r][0]):
                 self.problems.append(f"cohort {cohort}: region {r}: {fault}")
+        self._check_claims(cohort, reg, ground)
+
+    def _check_claims(
+        self,
+        cohort: int,
+        reg: Mapping[str, Any],
+        ground: Mapping[str, tuple[Sequence[tuple[float, float]], float]],
+    ) -> None:
+        for name, m in reg["models"].items():  # or a failed re-run of the base would go unseen
+            if m["type"] == "tempered" and reg["models"][m["base"]]["type"] == "tempered":
+                self.problems.append(f"cohort {cohort}: {name} tempers a tempered model")
         for c in reg["claims"]:
+            if not 0 < c["n_units"] <= TERMS["max_claim_units"]:
+                self.problems.append(
+                    f"cohort {cohort}: claim {c['id']} asks for {c['n_units']} region-months, but "
+                    f"the rule allows {TERMS['max_claim_units']}"
+                )
+                continue
             if c["wins_needed"] != wins_needed(c["n_units"], c["alpha"]):
                 self.problems.append(f"cohort {cohort}: claim {c['id']} states a wrong win count")
             for pair in shared_ground(c["regions"], ground):
                 self.problems.append(f"cohort {cohort}: claim {c['id']} counts {pair} twice")
+
+    def _check_scales(self, cohort: int, r: str, x: Mapping[str, Any]) -> None:
+        """Terms of a region that would pay for knowing how a catalogue is written down."""
+        if x["cell_size_deg"] != TERMS["cell_size_deg"]:
+            self.problems.append(
+                f"cohort {cohort}: region {r}: cells of {x['cell_size_deg']} degrees, but the rule "
+                f"says {TERMS['cell_size_deg']}"
+            )
+        floor = TERMS["strict_floor"]
+        if x["magnitude_edges"] and x["magnitude_edges"][0] < floor - 1e-9:
+            why = f"Mw {floor} is the lowest to which both mb and Ms are converted"
+            if x["magnitude_policy"] == "strict":
+                self.problems.append(f"cohort {cohort}: region {r}: the floor is too low: {why}")
+            else:
+                self.notes.append(
+                    f"region {r}: {why}, and its floor is {x['magnitude_edges'][0]:g}. An "
+                    "earthquake below that is a target only where a network gives another scale, "
+                    "and a forecast gains by knowing where that is."
+                )
 
     def _cells(self, region: str, spec: Mapping[str, Any]) -> list[tuple[float, float]]:
         rows = read_payload(self.root, spec["cells"]).decode().split()
@@ -1307,6 +1528,10 @@ class Verifier:
                 if bad or cells_sha256(g.cells) != reg["regions"][region]["cells_sha256"]:
                     msg = f"grid {name} is not on the registered grid ({', '.join(bad) or 'cells'})"
                     raise LedgerError(msg)
+                least = TERMS["uniform_share"] * g.total() / len(g.cells)
+                if min(math.fsum(row) for row in g.rates) < least * (1 - 1e-4):
+                    msg = "a cell holds less than its even share of the forecast"
+                    raise LedgerError(msg)
                 self._grids[key] = g
             except (LedgerError, ValueError, KeyError, IndexError) as exc:
                 self.problems.append(f"{name}: {exc}")
@@ -1325,6 +1550,7 @@ class Verifier:
         state = ClaimState(
             claim["id"], "", [], int(claim["n_units"]), int(claim["wins_needed"]),
             math.log(1 / claim["alpha"]), float(c.reg["missed_unit_charge"]),
+            reachable=len(c.slots) * len(claim["regions"]),
         )  # fmt: skip
         if self.problems:
             state.verdict = "not computed: integrity failed"
@@ -1350,7 +1576,8 @@ class Verifier:
     def _verdict(state: ClaimState, rivals: Sequence[str], c: Cohort) -> str:
         """Only the newest cohort issues, so one replaced before its last forecast is abandoned.
 
-        One replaced after it is an ordinary handover and goes on being scored.
+        One replaced after it is an ordinary handover and goes on being scored. A stop reads as
+        registered. Too few earthquakes is no stop: no operator decides that.
         """
         if len(state.units) >= state.needed_units:
             won = all(
@@ -1358,17 +1585,22 @@ class Verifier:
                 for r in rivals
             )
             return "supported" if won else "not supported"
-        why = None
         if state.final:
-            why = "too few region-months with an earthquake"
-        elif c.closed is not None:
+            return "undecided: too few region-months with an earthquake"
+        if c.more:
+            return "not judged here: the entries left out of this reading hold more scores"
+        why = None
+        # a forecast sealed long before its window does not show that the cohort went on
+        made = [k for k in c.issues if c.statuses[k][0] not in (STALE, INCONSISTENT)]
+        if c.closed is not None:
             why = "the operator stopped the cohort"
-        elif c.superseded is not None and max(c.issues, default=-1) < len(c.slots) - 1:
-            last = f"after slot {max(c.issues)}" if c.issues else "before its first forecast"
+        elif c.superseded is not None and max(made, default=-1) < len(c.slots) - 1:
+            last = f"after slot {max(made)}" if made else "before its first forecast"
             why = f"abandoned {last}, replaced by cohort {c.superseded}"
         elif c.overdue is not None:
             why = f"scoring stopped at slot {c.overdue}"
-        return "running" if why is None else f"undecided: {why}"
+        stop = c.reg.get("stop_before_look", STOPS[0])
+        return "running" if why is None else f"{stop}: {why}"
 
     def _events(
         self, region: str, s: Slot, c: Cohort, *, own: bool
@@ -1412,7 +1644,9 @@ class Verifier:
                     counted, why = False, "a forecast is missing or invalid"
                     continue
                 got = pair_score(a, b, hits)
-                means[r] = got.allocation / got.n
+                mean = got.allocation / got.n
+                # two forecasts that differ only by the rounding of the sealed digits are equal
+                means[r] = mean if abs(mean) > TERMS["win_margin"] else 0.0
                 joint = got.joint if r == claim["reference"] else joint
             models = c.reg["models"]
             used = {claim["model"], *rivals}
@@ -1489,14 +1723,7 @@ def render(rep: Report) -> str:
     out += _integrity(rep)
     out += [f"- {plain(n)}" for n in rep.notes]
     for c in rep.cohorts:
-        out.append(f"\n## Cohort {c.cohort} ({code(c.mode)})\n")
-        if c.mode == "dry-run":
-            out.append("**DRY RUN on past data. Nothing here was forecast in advance.**\n")
-        out.append(
-            f"Terms, fixed by the rule: {', '.join(f'{k} {x:g}' for k, x in TERMS.items())}.\n"
-        )
-        if c.closed:
-            out.append(f"**Stopped by the operator, who says:** {quoted(c.closed)}\n")
+        out += _cohort_head(c)
         tally: dict[str, int] = {}
         for status, _ in c.statuses.values():
             tally[status] = tally.get(status, 0) + 1
@@ -1509,6 +1736,11 @@ def render(rep: Report) -> str:
                 why += f"; operator says: {quoted(c.gaps_recorded[s.index])}"
             done = "yes" if s.index in c.scored else "no"
             out.append(f"| {s.index} | {s.start:%Y-%m-%d} | {status} | {done} | {why} |")
+        if rep.whole is not None and rep.whole.void and not rep.void:
+            out.append(
+                f"\n**THE WHOLE LEDGER IS VOID. Below is how it stood before entry {rep.before}, "
+                "and not its result.**"
+            )
         for cl in c.claims:
             out.append(f"\n### Claim {code(cl.id)}: {plain(cl.verdict)}\n")
             if cl.verdict.startswith("not computed"):
@@ -1517,6 +1749,8 @@ def render(rep: Report) -> str:
                 continue
             if "undecided" in cl.verdict:
                 out.append("**No result. This claim has not been tested to its registered end.**")
+            elif "not supported: " in cl.verdict:
+                out.append("**Stopped before its registered look, which counts as not supported.**")
             out += _claim_lines(cl)
             if cl.on_own_catalog is not None:
                 mine = cl.on_own_catalog
@@ -1526,6 +1760,24 @@ def render(rep: Report) -> str:
     return "\n".join(out) + "\n"
 
 
+def _cohort_head(c: CohortReport) -> list[str]:
+    out = []
+    out.append(f"\n## Cohort {c.cohort} ({code(c.mode)})\n")
+    if c.mode == "dry-run":
+        out.append("**DRY RUN on past data. Nothing here was forecast in advance.**\n")
+    out.append(f"Terms, fixed by the rule: {', '.join(f'{k} {x:g}' for k, x in TERMS.items())}.\n")
+    if c.stop is not None:
+        meaning = (
+            "the operator reserved the right to stop without a result, which can hide a loss"
+            if c.stop == STOPS[0]
+            else "stopping does not avoid a defeat"
+        )
+        out.append(f"A stop before the registered look reads as {plain(c.stop)}: {meaning}.\n")
+    if c.closed:
+        out.append(f"**Stopped by the operator, who says:** {quoted(c.closed)}\n")
+    return out
+
+
 def _integrity(rep: Report) -> list[str]:
     out = []
     if rep.before is not None:
@@ -1533,6 +1785,7 @@ def _integrity(rep: Report) -> list[str]:
             f"**Only the entries before entry {rep.before} were read, as the checker asked. This "
             "is not the state of the whole ledger.**\n"
         )
+        out += _rest(rep)
     if rep.void:
         out.append(
             "**INTEGRITY FAILED. Read this ledger as failed, not as untested.** No claim gets a "
@@ -1540,6 +1793,7 @@ def _integrity(rep: Report) -> list[str]:
             "a claim is lost, so it is never a neutral outcome.\n"
         )
         out += [f"- {plain(p)}" for p in rep.problems]
+        out += [f"- **{x}**" for x in rep.lost]
         out += ["", _how_it_stood(rep), ""]
     elif rep.problems:
         out.append("**A cohort could not be judged.**\n")
@@ -1550,6 +1804,35 @@ def _integrity(rep: Report) -> list[str]:
             "written or that the catalogues are genuine."
         )
     return out
+
+
+def _rest(rep: Report) -> list[str]:
+    """What a shortened page has to say about everything that it does not show."""
+    out = []
+    if rep.left_out:
+        tally: dict[str, int] = {}
+        for e in rep.left_out:
+            tally[e.kind] = tally.get(e.kind, 0) + 1
+        kinds = ", ".join(f"{k} {n}" for k, n in sorted(tally.items()))
+        span = f"{rep.left_out[0].seq} to {rep.left_out[-1].seq}"
+        out.append(f"- Left out, and part of the chain: entries {span} ({kinds}).")
+    if rep.strays:
+        names = ", ".join(code(one_line(x, 60)) for x in rep.strays[:5])
+        out.append(
+            f"- **In chain/ but NOT part of the chain: {len(rep.strays)} files ({names}).** Each "
+            "may be another version of an entry. Only your listing of the public log can tell."
+        )
+    if (whole := rep.whole) is not None:
+        said = "holds together" if not whole.void else "is VOID: INTEGRITY FAILED"
+        out.append(f"- **The whole ledger, {whole.entries} entries, {said}.**")
+        out += [f"  - {plain(p)}" for p in whole.problems[:5]]
+        out += [f"  - **{x}**" for x in whole.lost]
+        out += [
+            f"  - cohort {c.cohort}, claim {code(x.id)}, on the whole ledger: {plain(x.verdict)}"
+            for c in whole.cohorts
+            for x in c.claims
+        ]
+    return [*out, ""]
 
 
 def _how_it_stood(rep: Report) -> str:
@@ -1567,6 +1850,8 @@ def _how_it_stood(rep: Report) -> str:
 
 def _claim_lines(cl: ClaimState) -> list[str]:
     out = [f"{len(cl.units)} of {cl.needed_units} region-months with an earthquake."]
+    if cl.needed_units > cl.reachable:
+        out.append(f"The term holds at most {cl.reachable}, so this claim can never be decided.")
     if not cl.final:
         return [*out, "Wins are not shown before the single registered look."]
     for r in cl.wins:
