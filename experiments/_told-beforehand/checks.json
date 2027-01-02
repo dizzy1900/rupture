@@ -1,0 +1,294 @@
+{
+ "checks": {
+  "K1 nesting": {
+   "catalogues_a_size": 20,
+   "largest_difference_of_a_score": {
+    "B": 7.425367825713904e-11,
+    "none": 1.5532138041152598e-10
+   },
+   "largest_relative_difference_of_a_rate": {
+    "B": 4.118934748831293e-09,
+    "none": 4.528577735030126e-09
+   },
+   "passed": false,
+   "processor_seconds": 69,
+   "the_other_program_from_itself_in_reverse_order": {
+    "B": 4.530755326470626e-09,
+    "none": 3.651947189098337e-09
+   }
+  },
+  "K2 its own intervals": {
+   "by_size": {
+    "125": {
+     "above 75 %": 0.2515,
+     "above 97.5 %": 0.0255,
+     "below 2.5 %": 0.0243,
+     "below 25 %": 0.2492
+    },
+    "2000": {
+     "above 75 %": 0.2531,
+     "above 97.5 %": 0.0258,
+     "below 2.5 %": 0.024,
+     "below 25 %": 0.2436
+    },
+    "500": {
+     "above 75 %": 0.2495,
+     "above 97.5 %": 0.0257,
+     "below 2.5 %": 0.0246,
+     "below 25 %": 0.2512
+    }
+   },
+   "catalogues_a_size": 100,
+   "passed": false,
+   "processor_seconds": 310,
+   "ranks": {
+    "alpha": {
+     "error": 0.0176,
+     "mean_folded_rank": 0.629,
+     "passed": false
+    },
+    "ln background": {
+     "error": 0.0174,
+     "mean_folded_rank": 0.5885,
+     "passed": false
+    },
+    "ln branching": {
+     "error": 0.0188,
+     "mean_folded_rank": 0.5801,
+     "passed": false
+    },
+    "ln c": {
+     "error": 0.0175,
+     "mean_folded_rank": 0.5601,
+     "passed": false
+    },
+    "ln(p-1)": {
+     "error": 0.0185,
+     "mean_folded_rank": 0.5659,
+     "passed": false
+    },
+    "s": {
+     "error": 0.0177,
+     "mean_folded_rank": 0.5968,
+     "passed": false
+    },
+    "scatter": {
+     "error": 0.0167,
+     "mean_folded_rank": 0.4889,
+     "passed": true
+    },
+    "whether events are missed": {
+     "error": 0.0159,
+     "mean_folded_rank": 0.485,
+     "passed": true
+    }
+   },
+   "shares": {
+    "above 75 %": {
+     "error": 0.0011,
+     "passed": true,
+     "share": 0.2514,
+     "stated": 0.25
+    },
+    "above 97.5 %": {
+     "error": 0.0004,
+     "passed": true,
+     "share": 0.0257,
+     "stated": 0.025
+    },
+    "below 2.5 %": {
+     "error": 0.0004,
+     "passed": true,
+     "share": 0.0243,
+     "stated": 0.025
+    },
+    "below 25 %": {
+     "error": 0.0012,
+     "passed": true,
+     "share": 0.248,
+     "stated": 0.25
+    }
+   }
+  },
+  "K2b the ranks again": {
+   "catalogues_a_size": 100,
+   "draws": 160,
+   "passed": true,
+   "processor_seconds": 61,
+   "ranks": {
+    "alpha": {
+     "error": 0.0209,
+     "mean_folded_rank": 0.5131,
+     "passed": true
+    },
+    "ln background": {
+     "error": 0.0201,
+     "mean_folded_rank": 0.4796,
+     "passed": true
+    },
+    "ln branching": {
+     "error": 0.0217,
+     "mean_folded_rank": 0.5048,
+     "passed": true
+    },
+    "ln c": {
+     "error": 0.0211,
+     "mean_folded_rank": 0.5114,
+     "passed": true
+    },
+    "ln(p-1)": {
+     "error": 0.0221,
+     "mean_folded_rank": 0.5115,
+     "passed": true
+    },
+    "s": {
+     "error": 0.0225,
+     "mean_folded_rank": 0.4965,
+     "passed": true
+    }
+   },
+   "sizes": [
+    125,
+    500
+   ]
+  },
+  "K3 a second calculation": {
+   "catalogues_a_size": 20,
+   "passed": true,
+   "processor_seconds": 57,
+   "sizes": {
+    "125": {
+     "mean_less_fifth": -0.00022,
+     "part_A_alone": 7e-05,
+     "the_same_with_no_scatter_in_both": -0.0003
+    },
+    "500": {
+     "mean_less_fifth": -8e-05,
+     "part_A_alone": -3e-05,
+     "the_same_with_no_scatter_in_both": -5e-05
+    }
+   }
+  },
+  "K4 the missing part": {
+   "catalogues": 30,
+   "errors_from_1": 1.59,
+   "events": 1000,
+   "largest_mean_distance_from_the_simulator": 0.00013,
+   "mean": 1.0092,
+   "p": 0.0732,
+   "passed": true,
+   "processor_seconds": 3,
+   "waits": 30000
+  },
+  "K5 nothing carried over": {
+   "catalogues": 5,
+   "later_events_change_nothing": true,
+   "passed": true,
+   "processor_seconds": 3,
+   "same_in_a_fresh_program": true,
+   "same_in_any_order": true
+  },
+  "K6 near": {
+   "catalogues": 100,
+   "errors_from_1": -1.85,
+   "mean": 0.9918,
+   "p": 0.0803,
+   "passed": true,
+   "processor_seconds": 0,
+   "training": 500,
+   "waits": 50000
+  },
+  "K7 the warning is not dead": {
+   "catalogues_a_size": 100,
+   "drawn_again": 50,
+   "passed": true,
+   "processor_seconds": 130,
+   "warned": {
+    "2000": 88,
+    "500": 91
+   }
+  },
+  "K8 the generic rivals": {
+   "a_useful_generic_penalty_was_found": false,
+   "catalogues_a_size": 100,
+   "passed": true,
+   "processor_seconds": 154,
+   "range": {
+    "125": {
+     "etas-penalised": {
+      "ahead_in": 75,
+      "clearly_above": "yes",
+      "clearly_below": "no",
+      "clipped_mean_less_etas": 0.01265
+     },
+     "etas-wide": {
+      "ahead_in": 85,
+      "clearly_above": "yes",
+      "clearly_below": "no",
+      "clipped_mean_less_etas": 0.02473
+     }
+    },
+    "2000": {
+     "etas-penalised": {
+      "ahead_in": 57,
+      "clearly_above": "no",
+      "clearly_below": "no",
+      "clipped_mean_less_etas": 0.00016
+     },
+     "etas-wide": {
+      "ahead_in": 47,
+      "clearly_above": "no",
+      "clearly_below": "no",
+      "clipped_mean_less_etas": 0.00029
+     }
+    },
+    "250": {
+     "etas-penalised": {
+      "ahead_in": 70,
+      "clearly_above": "no",
+      "clearly_below": "no",
+      "clipped_mean_less_etas": 0.00223
+     },
+     "etas-wide": {
+      "ahead_in": 80,
+      "clearly_above": "yes",
+      "clearly_below": "no",
+      "clipped_mean_less_etas": 0.00829
+     }
+    }
+   },
+   "wide_law": {
+    "125": {
+     "etas-penalised": {
+      "ahead_in": 21,
+      "clearly_above": "no",
+      "clearly_below": "no",
+      "clipped_mean_less_etas": 0.00696
+     },
+     "etas-wide": {
+      "ahead_in": 32,
+      "clearly_above": "yes",
+      "clearly_below": "no",
+      "clipped_mean_less_etas": 0.02006
+     }
+    },
+    "2000": {
+     "etas-penalised": {
+      "ahead_in": 16,
+      "clearly_above": "no",
+      "clearly_below": "no",
+      "clipped_mean_less_etas": 0.00036
+     },
+     "etas-wide": {
+      "ahead_in": 19,
+      "clearly_above": "no",
+      "clearly_below": "no",
+      "clipped_mean_less_etas": 0.00082
+     }
+    }
+   }
+  }
+ },
+ "data": "SYNTHETIC",
+ "statement": "Made-up catalogues. This says how a method behaves. It says nothing about real earthquakes or whether they can be predicted."
+}
