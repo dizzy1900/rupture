@@ -47,7 +47,7 @@ import shutil
 import subprocess
 import sys
 import zlib
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from itertools import combinations
@@ -93,6 +93,7 @@ TERMS: dict[str, float] = {
     "win_margin": 1e-5,  # nats; less than this is the rounding of the sealed digits
 }
 MOST_SLOTS = 600  # almost fifty years
+MOST_CLAIMS = 100
 # What a stop before the registered look reads as. The registration chooses; the first is the rule
 # when it says nothing.
 STOPS = ("undecided", "not supported")
@@ -119,6 +120,7 @@ STALE = "stale_snapshot"
 INCONSISTENT = "inconsistent_times"
 UNREGISTERED = "registered_too_late"
 COUNTED = (ON_TIME, DRY_RUN)
+NO_PROOF = "the score has no proof of time"
 NO_FORECAST = "no forecast was sealed for this slot"
 
 
@@ -148,8 +150,16 @@ def load_json(data: str | bytes) -> Any:
         raise LedgerError(msg) from exc
 
 
+_TIME = re.compile(
+    r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d(\.\d{3}|\.\d{6})?)?([Zz]|[+-]\d\d:\d\d)?", re.ASCII
+)
+
+
 def when(text: str) -> datetime:
-    """An ISO 8601 time with its zone. ``Z`` is spelled out because Python 3.9 does not know it."""
+    """An ISO 8601 time with its zone, in the one form that every Python reads alike."""
+    if not isinstance(text, str) or _TIME.fullmatch(text) is None:
+        msg = f"not a time with its zone: {one_line(text, 60)}"
+        raise LedgerError(msg)
     t = datetime.fromisoformat(text[:-1] + "+00:00" if text[-1:] in ("Z", "z") else text)
     if t.tzinfo is None:
         msg = f"timestamp without a timezone: {text}"
@@ -166,10 +176,15 @@ def read_payload(root: Path, ref: Mapping[str, Any]) -> bytes:
     try:
         path = (root / str(ref["path"])).resolve()
         inside = path.is_relative_to(root.resolve())
+        if inside and not path.is_file():
+            msg = f"payload {ref['path']} cannot be read: not a file"
+            raise LedgerError(msg)
         if inside:
             with gzip.open(path) as f:
                 data = f.read(MAX_PAYLOAD + 1)
-    except (OSError, EOFError, ValueError, zlib.error) as exc:
+    except LedgerError:
+        raise
+    except (OSError, EOFError, ValueError, RuntimeError, zlib.error) as exc:  # a loop of links
         msg = f"payload {ref['path']} cannot be read: {exc}"
         raise LedgerError(msg) from exc
     if not inside:
@@ -202,12 +217,12 @@ def chain_files(root: Path) -> list[Path]:
 def file_bytes(path: Path) -> bytes:
     """A dead link, a directory or a locked file is a fault of the ledger, not of the reading."""
     try:
-        if path.is_file():  # so that a pipe is never waited for
+        if path.is_file() and path.stat().st_size <= MAX_PAYLOAD:  # a pipe is never waited for
             return path.read_bytes()
-    except OSError as exc:
-        msg = f"cannot be read: {exc.strerror}"
+    except (OSError, RuntimeError) as exc:
+        msg = f"cannot be read: {type(exc).__name__}"
         raise LedgerError(msg) from exc
-    msg = "cannot be read: not a file"
+    msg = "cannot be read: not a file, or too large"
     raise LedgerError(msg)
 
 
@@ -330,7 +345,7 @@ def payload_refs(body: Any) -> list[Mapping[str, Any]]:
 
 
 def unknown_fields(e: Entry, reg: Mapping[str, Any]) -> list[str]:
-    """Fields, regions and models of an entry that its kind or its registration does not name."""
+    """What an entry holds that its kind or its registration has no place for."""
     out = sorted(set(e.body) - {*KINDS[e.kind], *ALSO.get(e.kind, ())})
     named: dict[str, tuple[Any, Sequence[str]]] = {}  # where a payload may stand, and its fields
     regions = reg.get("regions") or {}
@@ -348,9 +363,38 @@ def unknown_fields(e: Entry, reg: Mapping[str, Any]) -> list[str]:
     for where, (ref, fields) in named.items():
         if where.split("/")[1] not in regions:
             out.append(where)
-        if isinstance(ref, dict):
-            out += [f"{where}/{k}" for k in sorted(set(ref) - set(fields))]
-    return list(dict.fromkeys(out))
+        if not isinstance(ref, dict):
+            out.append(f"{where} as a {type(ref).__name__}")
+            continue
+        out += [f"{where}/{k}" for k in sorted(set(ref) - set(fields))]
+        out += [f"{where}/{k} as a table or list" for k in ref if isinstance(ref[k], (dict, list))]
+    return list(dict.fromkeys(out + _odd_values(e, reg)))
+
+
+def _odd_values(e: Entry, reg: Mapping[str, Any]) -> list[str]:
+    """Simple fields that hold something else, where another version could be noted down."""
+    b, k = e.body, e.body.get("slot")
+    good: dict[str, Callable[[Any], bool]] = {
+        "reason": lambda x: isinstance(x, str),
+        "reproduction_checked": lambda x: isinstance(x, bool),
+        "not_reproduced": lambda x: isinstance(x, list) and all(isinstance(y, str) for y in x),
+        "snapshot_time": lambda x: isinstance(x, str) and _TIME.fullmatch(x) is not None,
+        "inputs": lambda x: isinstance(x, dict),
+        "catalogs": lambda x: isinstance(x, dict),
+        "forecasts": lambda x: isinstance(x, dict) and all(isinstance(y, dict) for y in x.values()),
+    }
+    out = [f"this value of {f}" for f, ok in good.items() if f in b and not ok(b[f])]
+    if "window_start" in b or "window_end" in b:
+        slots = [] if size_fault(reg) else calendar(reg)
+        want = {}
+        if type(k) is int and 0 <= k < len(slots):
+            want = {"window_start": iso(slots[k].start), "window_end": iso(slots[k].end)}
+        out += [
+            f"this value of {f}"
+            for f in ("window_start", "window_end")
+            if f in b and b[f] != want.get(f)
+        ]
+    return out
 
 
 def rule_file(cohort: int) -> str:
@@ -366,8 +410,14 @@ class Slot:
     end: datetime
 
 
-def calendar_fault(reg: Mapping[str, Any]) -> str | None:
-    """Checked before the calendar is laid out, which a huge number of slots would make endless."""
+def size_fault(reg: Mapping[str, Any]) -> str | None:
+    """Checked before anything is laid out, which a huge number would make endless."""
+    for c in reg["claims"]:
+        names = [*c["regions"], "", *c["controls"]]
+        if len(set(names)) != len(names):
+            return "a claim names a region or a control twice"
+    if len(reg["claims"]) > MOST_CLAIMS:
+        return f"it has more than {MOST_CLAIMS} claims"
     if reg["step_days"] != TERMS["step_days"]:
         return f"step_days is {reg['step_days']}, but the rule says {TERMS['step_days']}"
     if type(reg["n_slots"]) is not int or not 0 < reg["n_slots"] <= MOST_SLOTS:
@@ -381,6 +431,26 @@ def calendar(reg: Mapping[str, Any]) -> list[Slot]:
 
 
 # --------------------------------------------------------------------------- time evidence
+def _run(*cmd: str) -> tuple[bool, str]:
+    """A command that is given nothing to wait for."""
+    try:
+        done = subprocess.run(
+            cmd, capture_output=True, text=True, errors="replace", check=False, timeout=60,
+            stdin=subprocess.DEVNULL,
+        )  # fmt: skip
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return False, type(exc).__name__
+    return done.returncode == 0, done.stdout + done.stderr
+
+
+def _is_file(path: Path) -> bool:
+    try:
+        file_bytes(path)
+    except LedgerError:
+        return False
+    return True
+
+
 def token_time(
     digest: str, token: Path, ca: Path, untrusted: Path | None, openssl: str | None = None
 ) -> tuple[datetime | None, str]:
@@ -395,14 +465,11 @@ def token_time(
     exe = openssl or shutil.which("openssl")
     if exe is None:
         return None, "openssl is not installed, so no timestamp can be checked"
-    if not token.exists():
+    if not _is_file(token):
         return None, "no timestamp token"
-    if not ca.exists():
+    if not _is_file(ca):
         return None, "no authority certificate"
-    text = subprocess.run(
-        [exe, "ts", "-reply", "-in", str(token), "-token_out", "-text"],
-        capture_output=True, text=True, check=False,
-    ).stdout  # fmt: skip
+    text = _run(exe, "ts", "-reply", "-in", str(token), "-token_out", "-text")[1]
     clock = r"Time stamp:\s*(\w{3})\s+(\d+) (\d\d):(\d\d):(\d\d)(?:\.\d+)? (\d{4}) GMT"
     m = re.search(clock, text)
     if m is None:
@@ -411,11 +478,11 @@ def token_time(
     t = datetime(int(m[6]), month, int(m[2]), int(m[3]), int(m[4]), int(m[5]), tzinfo=UTC)
     cmd = [exe, "ts", "-verify", "-digest", digest, "-in", str(token), "-CAfile", str(ca)]
     cmd += ["-attime", str(int(t.timestamp()))]
-    if untrusted is not None and untrusted.exists():
+    if untrusted is not None and _is_file(untrusted):
         cmd += ["-untrusted", str(untrusted)]
-    done = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if done.returncode != 0 or "Verification: OK" not in done.stdout + done.stderr:
-        name = subprocess.run([exe, "version"], capture_output=True, text=True, check=False).stdout
+    good, said = _run(*cmd)
+    if not good or "Verification: OK" not in said:
+        name = _run(exe, "version")[1]
         hint = "; this is LibreSSL, use OpenSSL (--openssl)" if name.startswith("LibreSSL") else ""
         return None, f"the timestamp token does not verify for this entry{hint}"
     return t, "ok"
@@ -423,12 +490,11 @@ def token_time(
 
 def certificate_facts(path: Path, openssl: str | None = None) -> str:
     """Hash, name and expiry of a certificate file. Anyone can choose the name, not the hash."""
-    if not path.exists():
+    if not _is_file(path):
         return "no certificate file"
     exe, text = openssl or shutil.which("openssl"), ""
     if exe is not None:
-        cmd = [exe, "x509", "-in", str(path), "-noout", "-subject", "-enddate"]
-        text = subprocess.run(cmd, capture_output=True, text=True, check=False).stdout
+        text = _run(exe, "x509", "-in", str(path), "-noout", "-subject", "-enddate")[1]
     facts = "; ".join(text.split("\n")[:2])
     return f"sha256 `{sha256(path.read_bytes())}` ({code(facts) if facts else 'unread'})"
 
@@ -958,6 +1024,7 @@ class Cohort:
     closed: str | None
     superseded: int | None  # the later cohort that replaced this one
     overdue: int | None  # the first slot whose score is later than the registration allows
+    left: int | None = None  # the last slot issued, when the operator left before the last of all
     more: bool = False  # a shortened reading left out some of its scores
 
 
@@ -1111,7 +1178,7 @@ class Verifier:
     def _again(self, before: int | None, *, probe: bool) -> Verifier:
         return Verifier(
             self.root, now=self.now, public_log=self.public_log, tsa_ca=self.tsa_ca,
-            openssl=self.openssl, before=before, probe=probe,
+            own_catalogs=self.own_catalogs, openssl=self.openssl, before=before, probe=probe,
         )  # fmt: skip
 
     def _lost_before(self, fault: int | None) -> list[str]:
@@ -1126,16 +1193,18 @@ class Verifier:
         then = self._again(end, probe=True)
         if self.public_log is not None:  # the undisclosed entries are the fault, not the past
             then.public_log = [(d, t) for d, t in self.public_log if d in self.known]
+        # a score that only seems to be overdue may be what was damaged, so it proves no loss
         return [
             f"Cohort {c.cohort}, claim {code(x.id)}, had been lost before the fault: {x.verdict}."
             for c in then.run().cohorts
             for x in c.claims
-            if "not supported" in x.verdict
+            if "not supported" in x.verdict and "scoring stopped" not in x.verdict
         ]
 
     def _unknown(self, fault: int | None) -> list[str]:
         """A file may be damaged long after its entry, so what was judged in between is gone."""
-        if fault is None or not any(e.kind == "score" and e.seq >= fault for e in self.entries):
+        later = any(e.kind == "score" and e.seq >= (fault or 0) for e in self.entries)
+        if fault is None or not (later or self.strays):
             return []
         return [
             "Whether a claim had been lost before the fault cannot be told from these files. "
@@ -1225,7 +1294,11 @@ class Verifier:
                 continue
             reg = regs[c - 1].body
             if reg.get("verifier_sha256") == mine:
-                extra = unknown_fields(e, reg)
+                try:
+                    extra = unknown_fields(e, reg)
+                except (LookupError, TypeError, ValueError, ArithmeticError) as exc:
+                    self.problems.append(f"entry {e.seq} cannot be read: {type(exc).__name__}")
+                    continue
                 if extra:
                     names = ", ".join(one_line(x, 60) for x in extra[:5])
                     self.problems.append(
@@ -1246,9 +1319,13 @@ class Verifier:
 
     def _check_all_payloads(self) -> None:
         listed: set[str] = set()
+        seen: set[tuple[str, str]] = set()  # an entry may name one payload a thousand times
         for e in self.entries:
             for ref in payload_refs(e.body):
                 listed.add(str(ref["path"]))
+                if (key := (str(ref["path"]), str(ref["sha256"]))) in seen:
+                    continue
+                seen.add(key)
                 try:
                     read_payload(self.root, ref)
                 except LedgerError as exc:
@@ -1274,7 +1351,7 @@ class Verifier:
     # ----------------------------------------------------------------- when was it sealed
     def _witness(self, e: Entry, reg: Mapping[str, Any]) -> tuple[datetime | None, str]:
         ca = self.tsa_ca or self.root / "witness" / "tsa-ca.pem"
-        if self.tsa_ca is None and ca.exists() and sha256(ca.read_bytes()) != reg["tsa_ca_sha256"]:
+        if self.tsa_ca is None and _is_file(ca) and file_hash(ca) != reg["tsa_ca_sha256"]:
             return None, "the stored authority certificate is not the registered one"
         token = self.root / "witness" / f"{e.seq:06d}.tsr"
         return token_time(e.digest, token, ca, self.root / "witness" / "tsa.crt", self.openssl)
@@ -1313,25 +1390,30 @@ class Verifier:
             return LATE, f"sealed at {iso(sealed)}, after the window opened"
         if sealed < snap - CLOCK_SKEW:
             return INCONSISTENT, f"sealed at {iso(sealed)}, before its input was read"
+        shown = None
+        if self.public_log is not None:  # what the listing disproves needs no certificate
+            shown = self._published(e)
+            if shown is None or shown >= slot.start:
+                return UNPUBLISHED, "not in the public log before the window opened"
+            if shown < snap - CLOCK_SKEW:
+                return INCONSISTENT, f"public at {iso(shown)}, before its input was read"
+            lo = since or datetime.min.replace(tzinfo=UTC)
+            if any(lo <= t < slot.start and d not in self.known for d, t in self.public_log):
+                return (
+                    NOT_UNIQUE,
+                    "the public log holds an entry that this ledger does not disclose",
+                )
         if self.tsa_ca is None:
             return UNCONFIRMED, f"token says {iso(sealed)}; authority not identified (--tsa-ca)"
-        if self.public_log is None:
+        if shown is None:
             return UNCONFIRMED, f"sealed at {iso(sealed)}; publication not checked"
-        shown = self._published(e)
-        if shown is None or shown >= slot.start:
-            return UNPUBLISHED, "not in the public log before the window opened"
-        if shown < snap - CLOCK_SKEW:
-            return INCONSISTENT, f"public at {iso(shown)}, before its input was read"
-        lo = since or datetime.min.replace(tzinfo=UTC)
-        if any(lo <= t < slot.start and d not in self.known for d, t in self.public_log):
-            return NOT_UNIQUE, "the public log holds an entry that this ledger does not disclose"
         return ON_TIME, f"sealed at {iso(sealed)}, public at {iso(shown)}"
 
     # ----------------------------------------------------------------- one cohort
     def _cohort(self, e: Entry, n_cohorts: int) -> CohortReport:
         reg = e.body
         cohort = int(reg["cohort"])
-        if fault := calendar_fault(reg):
+        if fault := size_fault(reg):
             self.problems.append(f"cohort {cohort}: {fault}")
             return _blank(reg, "not computed: integrity failed")
         slots = calendar(reg)
@@ -1375,13 +1457,12 @@ class Verifier:
         overdue = [s.index for s in slots if s.end + due < self.now and s.index not in known]
         if overdue:
             self.notes.append(f"cohort {cohort}: scoring is overdue for slots {overdue}")
-        # a forecast that the operator reports as missed after its time is a loss, and no departure
-        ended = len(slots) - 1 in gaps and slots[-1].start <= self.now
-        replaced = cohort + 1 if cohort < n_cohorts and not ended else None
         ctx = Cohort(
             reg, slots, statuses, issued, scores, lost, closed,
-            replaced, overdue[0] if overdue else None,
-            any(k not in scores for k in more),
+            cohort + 1 if cohort < n_cohorts else None, overdue[0] if overdue else None,
+            self._left_at(cohort, mine, slots, statuses),
+            any(k not in scores for k in more)
+            or bool(self.before is not None and self.strays and overdue),
         )  # fmt: skip
         self._compare_catalogs(ctx)
         claims = [self._claim(c, ctx) for c in reg["claims"]]
@@ -1392,6 +1473,37 @@ class Verifier:
             cohort, reg["mode"], registered, closed, statuses, slots, gaps, set(scores), claims,
             reg.get("stop_before_look", STOPS[0]),
         )  # fmt: skip
+
+    def _left_at(
+        self, cohort: int, mine: Sequence[Entry], slots: Sequence[Slot],
+        statuses: Mapping[int, tuple[str, str]],
+    ) -> int | None:  # fmt: skip
+        """The last slot with a forecast, if the operator left before the last slot of all.
+
+        A forecast sealed long before its window does not show that the cohort went on. A gap
+        reported for the last slot after it opened, and before the operator closed or replaced the
+        cohort, does: that slot is a loss, and no departure.
+        """
+        last, reach = len(slots) - 1, timedelta(hours=float(TERMS["max_snapshot_age_hours"]))
+        ends = [x.seq for x in mine if x.kind == "closure"]
+        ends += [
+            x.seq
+            for x in self.entries
+            if x.kind == "registration" and x.body["cohort"] == cohort + 1
+        ]
+        gap = [x.seq for x in mine if x.kind == "gap" and x.body["slot"] == last]
+        if gap and slots[last].start <= self.now and min(gap) < min(ends, default=min(gap) + 1):
+            return None
+        made = [
+            int(x.body["slot"])
+            for x in mine
+            if x.kind == "issue"
+            and 0 <= x.body["slot"] <= last
+            and statuses[x.body["slot"]][0] not in (STALE, INCONSISTENT)
+            and slots[x.body["slot"]].start <= self.now + reach
+        ]
+        at = max(made, default=-1)
+        return at if at < last else None
 
     def _registered_in_time(self, e: Entry) -> bool:
         reg = e.body
@@ -1473,10 +1585,12 @@ class Verifier:
                 if logged is not None:
                     why += f"; the public log holds it since {iso(logged)}"
                 self.notes.append(f"cohort {cohort} slot {k}: score not accepted: {why}")
-                if (
-                    logged is not None or self.now > limit
-                ):  # or a token taken away would undo a loss
-                    scores[k], lost[k] = x, "the score has no proof of time"
+                late = self.now > limit
+                if logged is not None or late:  # or a token taken away would undo a loss
+                    scores[k] = x
+                    lost[k] = (
+                        NO_PROOF if late else f"{NO_PROOF} yet, and is lost after {iso(limit)}"
+                    )
                 continue
             scores[k] = x
             fetched = max(when(c["fetched_at"]) for c in x.body["catalogs"].values())
@@ -1678,8 +1792,9 @@ class Verifier:
     def _verdict(state: ClaimState, rivals: Sequence[str], c: Cohort) -> str:
         """Only the newest cohort issues, so one replaced before its last forecast is abandoned.
 
-        One replaced after it is an ordinary handover and goes on being scored. A stop reads as
-        registered. Too few earthquakes is no stop: no operator decides that.
+        One replaced or closed after it is an ordinary end and goes on being scored. A stop reads as
+        registered, also when the empty slots are scored and hold too few earthquakes. Too few in a
+        term that was issued to its end is no stop: no operator decides that.
         """
         if len(state.units) >= state.needed_units:
             won = all(
@@ -1687,18 +1802,16 @@ class Verifier:
                 for r in rivals
             )
             return "supported" if won else _lost_or_unchecked(state, rivals, c)
-        if state.final:
-            return "undecided: too few region-months with an earthquake"
-        if c.more:
-            return "not judged here: the entries left out of this reading hold more scores"
+        if c.more and not state.final:
+            return "not judged here: what this reading leaves out may hold more scores"
         why = None
-        # a forecast sealed long before its window does not show that the cohort went on
-        made = [k for k in c.issues if c.statuses[k][0] not in (STALE, INCONSISTENT)]
-        if c.closed is not None:
+        if c.left is not None and c.closed is not None:
             why = "the operator stopped the cohort"
-        elif c.superseded is not None and max(made, default=-1) < len(c.slots) - 1:
-            last = f"after slot {max(made)}" if made else "before its first forecast"
+        elif c.left is not None and c.superseded is not None:
+            last = f"after slot {c.left}" if c.left >= 0 else "before its first forecast"
             why = f"abandoned {last}, replaced by cohort {c.superseded}"
+        elif state.final:
+            return "undecided: too few region-months with an earthquake"
         elif c.overdue is not None:
             why = f"scoring stopped at slot {c.overdue}"
         stop = c.reg.get("stop_before_look", STOPS[0])
@@ -1786,16 +1899,22 @@ class Verifier:
 
 
 def _lost_or_unchecked(state: ClaimState, rivals: Sequence[str], c: Cohort) -> str:
-    """Whether it is lost whatever the checker brings, or only for want of what they bring."""
+    """Whether it is lost whatever is still brought, or only for want of a proof."""
+    waits = {u.why for u in state.units if u.why.startswith(f"{NO_PROOF} yet")}
     for r in rivals:
         wins, evidence = state.wins[r], state.evidence[r]
         for u in state.units:
-            m = u.mean_scores[r]
-            if (UNCONFIRMED, u.why) == c.statuses[u.slot] and m is not None:
+            m, (status, why) = u.mean_scores[r], c.statuses[u.slot]
+            open_ = (status == UNCONFIRMED and u.why == why) or (
+                u.why in waits and status in (*COUNTED, UNCONFIRMED)
+            )
+            if open_ and m is not None:
                 wins += m > 0
                 evidence += m - min(-state.missed_charge, m)
         if wins < state.needed_wins or evidence < state.needed_evidence:
             return "not supported"
+    if waits:
+        return f"not judged yet: {min(waits)}"
     return "not checked: it takes your own --tsa-ca and --public-log"
 
 
@@ -1949,6 +2068,13 @@ def _rest(rep: Report) -> list[str]:
             f"  - cohort {c.cohort}, claim {code(x.id)}, on the whole ledger: {plain(x.verdict)}"
             for c in whole.cohorts
             for x in c.claims
+        ]
+        out += [
+            f"  - cohort {c.cohort}, claim {code(x.id)}, on YOUR scoring catalogue: "
+            f"**{plain(x.on_own_catalog.verdict)}**"
+            for c in whole.cohorts
+            for x in c.claims
+            if x.on_own_catalog is not None
         ]
     return [*out, ""]
 

@@ -13,6 +13,7 @@ twice, rounded down and rounded up, and the two results bracket the chance.
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import math
 import time
@@ -462,6 +463,16 @@ def marks(out: dict[str, Any]) -> dict[str, bool]:
     }
 
 
+def scoring_sha256() -> str:
+    """Of the parts of the verifier that these figures rest on. The rest of it may still change."""
+    parts = (
+        v.Grid, v.Quake, v.parse_grid, v.moment_magnitude, v.targets, v.target_bins, v.pair_score,
+        v.binomial_tail, v.wins_needed, v.cohort_alpha,
+    )  # fmt: skip
+    text = "\n".join(inspect.getsource(x) for x in parts) + json.dumps(v.TERMS, sort_keys=True)
+    return v.sha256(text.encode())
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--judge", action="store_true")
@@ -472,6 +483,7 @@ def main() -> None:
     out["label"] = "SYNTHETIC. Invented magnitudes and forecasts; no earthquake was read"
     out["seeds"] = [20270102, 20270103] if judge else [11, 12]
     out["verifier_sha256"] = v.sha256(Path(v.__file__).read_bytes())
+    out["scoring_sha256"] = scoring_sha256()
     out["processor_minutes"] = round(spent / 60, 1)
     text = json.dumps(out, indent=1) + "\n"
     if judge:

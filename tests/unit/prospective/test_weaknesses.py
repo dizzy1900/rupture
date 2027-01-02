@@ -9,8 +9,11 @@ SYNTHETIC throughout: invented earthquakes, invented forecasts, stand-in token t
 from __future__ import annotations
 
 import json
+import os
 import random
+from dataclasses import replace
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 
@@ -18,7 +21,7 @@ from rupture.prospective import verifier as v
 from rupture.prospective.ledger import Ledger, RefusedError
 
 from .conftest import CA, LATE, T0, R, plan, rechain, scoring, snapshot, stand_in
-from .synthetic import box, quake, reported_as_mb, richter
+from .synthetic import BOX, box, quake, reported_as_mb, richter
 from .synthetic import term as term_of
 from .test_decision import swap_grid
 
@@ -357,7 +360,9 @@ def test_a_last_forecast_sealed_early_does_not_hide_an_abandoned_cohort(raw, tmp
     led = Ledger(tmp_path / "x")
     led.register(plan(raw), T0 - timedelta(days=14))
     at = T0 - timedelta(hours=6)
-    body = {**led.issue(snapshot(raw, at), at).body, "slot": 5}
+    last = v.calendar(led.registration())[5]
+    ends = {"window_start": v.iso(last.start), "window_end": v.iso(last.end)}
+    body = {**led.issue(snapshot(raw, at), at).body, "slot": 5, **ends}
     led.append("issue", body, at)
     led.register(plan(raw, t0=T0 + timedelta(days=30), claims=[]), T0)
     verdict = v.Verifier(led.root, now=T0).run().cohorts[0].claims[0].verdict
@@ -380,7 +385,7 @@ def test_taking_a_token_away_does_not_undo_a_loss(term, monkeypatch, which):
     for kw in ({}, {"now": soon}):
         rep = reading(term, monkeypatch, **kw)
         assert rep.cohorts[0].claims[0].verdict == "not supported"
-        unit = [u for u in rep.cohorts[0].claims[0].units if u.why.endswith("no proof of time")]
+        unit = [u for u in rep.cohorts[0].claims[0].units if "no proof of time" in u.why]
         assert unit
         assert not unit[0].counted
 
@@ -478,3 +483,152 @@ def test_a_reader_without_proofs_is_not_told_that_a_good_claim_was_lost(
         assert rep.cohorts[0].claims[0].verdict.startswith("not checked: it takes your own")
         rep = reading(term, monkeypatch, **kw)
         assert rep.cohorts[0].claims[0].verdict == "not supported"
+
+
+# --------------------------------------------------------------- what a breaker of the change found
+def good_term(root, n: int = 9, **kw):
+    """One earthquake a month in the first cell; the challenger says so, and wins."""
+    quakes = scattered(random.Random(3), n, 1)
+    for q in quakes:
+        q["geometry"]["coordinates"][:2] = [30.05, 38.05]
+    forecasts = kw.pop("forecasts", {"new": first_cell, "old": even})
+    return term_of(root, box(), forecasts, quakes, n_units=kw.pop("n_units", n), n_slots=n, **kw)
+
+
+def test_damage_does_not_make_a_good_claim_a_lost_one(tmp_path, monkeypatch):
+    """One empty file, as a disk or a half-finished copy leaves it."""
+    got = good_term(tmp_path / "x", stop_before_look="not supported")
+    assert reading(got, monkeypatch).cohorts[0].claims[0].verdict == "supported"
+    (got.root / "chain/000012.json").write_bytes(b"")
+    page = v.render(reading(got, monkeypatch))
+    assert "had been lost before the fault:" not in page
+    assert "Whether a claim had been lost before the fault cannot be told" in page
+    rep = reading(got, monkeypatch, before=12, public_log=None)
+    assert rep.cohorts[0].claims[0].verdict.startswith("not judged here")
+
+
+def test_scoring_the_empty_slots_does_not_turn_a_stop_into_undecided(raw, tmp_path):
+    """The claim asks for more months than the term holds, so its look is never reached."""
+    claim = replace(plan(raw).claims[0], n_units=7)
+    choice = {"stop_before_look": "not supported", "claims": [claim]}
+    quitter(raw, tmp_path / "x", "close", **choice)
+    led = Ledger(tmp_path / "x")
+    for s in v.calendar(led.registration()):
+        led.score(s.index, scoring(raw, s), LATE)
+    verdict = v.Verifier(led.root).run().cohorts[0].claims[0].verdict
+    assert verdict.endswith("not supported: the operator stopped the cohort")
+
+
+def test_closing_after_the_last_forecast_is_an_ordinary_end(raw, tmp_path):
+    led = Ledger(tmp_path / "x")
+    led.register(plan(raw, stop_before_look="not supported"), T0 - timedelta(days=14))
+    slots = v.calendar(led.registration())
+    for s in slots:
+        at = s.start - timedelta(hours=6)
+        led.issue(snapshot(raw, at), at)
+    led.close("the term is over", slots[-1].start + timedelta(days=2))
+    now = slots[-1].start + timedelta(days=3)
+    claim = v.Verifier(led.root, now=now).run().cohorts[0].claims[0]
+    assert claim.verdict.endswith("running") or "scoring stopped" in claim.verdict
+    assert "stopped the cohort" not in claim.verdict
+
+
+def test_a_forecast_for_a_far_slot_does_not_hide_an_abandoned_cohort(raw, tmp_path):
+    led = Ledger(tmp_path / "x")
+    led.register(plan(raw), T0 - timedelta(days=14))
+    at = T0 - timedelta(hours=6)
+    body = dict(led.issue(snapshot(raw, at), at).body)
+    last = v.calendar(led.registration())[5]
+    body |= {"slot": 5, "window_start": v.iso(last.start), "window_end": v.iso(last.end)}
+    body["snapshot_time"] = v.iso(last.start - timedelta(hours=5))
+    led.append("issue", body, at)
+    led.register(plan(raw, t0=T0 + timedelta(days=30), claims=[]), T0)
+    verdict = v.Verifier(led.root, now=T0).run().cohorts[0].claims[0].verdict
+    assert verdict.endswith("abandoned after slot 0, replaced by cohort 2")
+
+
+def test_the_whole_ledger_is_also_judged_on_the_catalogue_of_the_checker(tmp_path, monkeypatch):
+    got = good_term(tmp_path / "x")
+    mine = scattered(random.Random(3), 9, 1)
+    for q in mine:
+        q["geometry"]["coordinates"][:2] = [30.45, 38.45]
+    raw = json.dumps({"type": "FeatureCollection", "features": mine}).encode()
+    page = v.render(reading(got, monkeypatch, before=19, own_catalogs={BOX: [raw]}))
+    assert "on the whole ledger: supported" in page
+    assert "on YOUR scoring catalogue: **not supported**" in page
+
+
+def test_a_listing_that_proves_a_forecast_late_needs_no_certificate(tmp_path, monkeypatch):
+    got = good_term(tmp_path / "x")
+    late = [(d, t + timedelta(days=5)) for d, t in got.log]
+    rep = reading(got, monkeypatch, public_log=late, tsa_ca=None)
+    assert rep.cohorts[0].claims[0].verdict == "not supported"
+
+
+def test_a_token_that_is_late_by_hours_gives_no_verdict_yet(tmp_path, monkeypatch):
+    """One registered look must not read "not supported" first and "supported" afterwards."""
+    got = good_term(tmp_path / "x")
+    for e in [e for e in v.read_chain(got.root)[0] if e.kind == "score"][-2:]:
+        at = got.sealed.pop(e.digest)  # with one month lost it would still be supported
+    soon = reading(got, monkeypatch, now=at + timedelta(hours=1)).cohorts[0].claims[0]
+    assert soon.verdict.startswith("not judged yet: the score has no proof of time yet")
+    assert reading(got, monkeypatch).cohorts[0].claims[0].verdict == "not supported"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda b: b.update(window_end={"second": "a"}),
+        lambda b: b.update(window_start="2019-07-02T00:00:00+00:00"),
+        lambda b: b["inputs"].update({R: [b["inputs"][R], "a"]}),
+        lambda b: b["inputs"][R].update(query={"second": "a"}),
+    ],
+)
+def test_a_second_version_has_no_place_inside_a_value(finished, change):
+    rechain(finished, lambda d: d["kind"] == "issue" and change(d["body"]))
+    assert any("has no place for" in p for p in v.Verifier(finished).run().problems)
+
+
+@pytest.mark.parametrize("where", ["payload", "token", "certificate", "entry"])
+def test_a_pipe_or_a_loop_of_links_neither_hangs_nor_crashes(term, capsys, where):
+    """These would wait for ever. The reading is done by the real program, without a stand-in."""
+    first = Ledger(term.root).issued()[0]
+    path = {
+        "payload": term.root / first.body["forecasts"][R]["narrow"]["path"],
+        "token": term.root / f"witness/{first.seq:06d}.tsr",
+        "certificate": term.root / "witness/tsa-ca.pem",
+        "entry": term.root / "chain/zz.json",
+    }[where]
+    path.parent.mkdir(exist_ok=True)
+    for make in (os.mkfifo, lambda p: p.symlink_to(p.name), Path.mkdir):
+        path.unlink(missing_ok=True)
+        make(path)
+        assert v.main([str(term.root)]) in (0, 1)
+        assert "Forecast ledger status" in capsys.readouterr().out
+
+
+def test_one_payload_named_a_thousand_times_is_read_once(finished, monkeypatch):
+    ref = Ledger(finished).issued()[0].body["inputs"][R]
+    rechain(finished, lambda d: d["kind"] == "gap" and d["body"].update(reason=[ref] * 1000))
+    seen = []
+    real = v.read_payload
+    monkeypatch.setattr(v, "read_payload", lambda r, x: seen.append(x["path"]) or real(r, x))
+    v.Verifier(finished, probe=True).run()
+    assert seen.count(ref["path"]) < 5
+
+
+@pytest.mark.parametrize(
+    "text", ["2019-07-01T00+0000", "2019-07-01T00:00:00.0+00:00", "20190701", 5]
+)
+def test_a_time_that_only_some_pythons_read_is_refused(text):
+    with pytest.raises(v.LedgerError, match="not a time"):
+        v.when(text)
+
+
+def test_a_claim_may_not_repeat_a_region(finished):
+    def edit(doc):
+        if doc["kind"] == "registration":
+            doc["body"]["claims"][0]["regions"] *= 2
+
+    rechain(finished, edit)
+    assert any("twice" in p for p in v.Verifier(finished).run().problems)
