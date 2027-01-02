@@ -88,7 +88,7 @@ def phrases_page() -> list[str]:
         f"{k5['cases']['0.5']} sequences for half a magnitude unit, {k5['cases']['0.25']} for a "
         "quarter",
         f"needs only {k5['cases']['0.5']} sequences †",
-        f"needs {k2['cases_published']} new great earthquakes",
+        f"needs {k2['cases_published']} new earthquakes of M ≥ 7.5",
         # the nearest candidate
         f"{per_cent(averaged[0])} in subduction zones, {per_cent(averaged[1])} in shallow "
         f"continental crust and {per_cent(averaged[2])} at oceanic boundaries",
