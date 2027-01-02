@@ -20,7 +20,7 @@ Three reasons come back again and again:
 
 **The three things we would do next**
 
-*Added 2026-12-31:* the first is done except with a wrong completeness curve ([SEQUENCE_CHECK](SEQUENCE_CHECK.md), ADR-0106). It did not stop the third, and the advice there is still to wait.
+*Added 2026-12-31:* the first is done except with a wrong completeness curve ([SEQUENCE_CHECK](SEQUENCE_CHECK.md), ADR-0106). It did not stop the third, and the advice there is still to wait. *Added 2027-01-01:* the advice on the third is now to stop ([ADR-0114](adr/0114-sequence-go-or-stop.md), proposed).
 
 | | What | What a yes commits the owner to |
 |---|---|---|

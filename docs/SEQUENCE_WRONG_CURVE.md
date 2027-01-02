@@ -3,6 +3,8 @@
 **SYNTHETIC catalogues only. No earthquake row was read, fitted or scored, and nothing is registered.** Written 2027-01-01 with proposed
 [ADR-0109](adr/0109-sequence-wrong-curve.md). It carries out decision 3 of proposed [ADR-0106](adr/0106-sequence-measurement-check.md). [Plan](../experiments/_sequence-wrong-curve/plan.md), committed before the code; [amendment](../experiments/_sequence-wrong-curve/amendment.md), committed before the first counted catalogue; [evidence](evidence/sequence_wrong_curve.json).
 
+> **Added 2027-01-01:** the advice here, to wait, is replaced by [SEQUENCE_GO_OR_STOP](SEQUENCE_GO_OR_STOP.md) ([ADR-0114](adr/0114-sequence-go-or-stop.md), proposed): stop.
+
 ## 1. One page for the owner
 
 **The question.** Track T5 might measure, once, on California 1990 to 1998, how much a forecast gains by correcting itself from what each aftershock sequence has done so far. The [earlier check](SEQUENCE_CHECK.md) found that our tool shows almost nothing when there is nothing to find.
