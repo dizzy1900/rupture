@@ -755,6 +755,8 @@ sequences where the off-the-shelf models collapsed.
 > The measurement is not ruled out and not asked for: a wrong completeness curve is almost untested, a base with too high an `α` was not met, and plain ETAS was not run beside it.
 > **Added 2027-01-01** ([SEQUENCE_WRONG_CURVE](SEQUENCE_WRONG_CURVE.md), [ADR-0109](adr/0109-sequence-wrong-curve.md), proposed, SYNTHETIC, one set of exponents, the same 21 simulated histories): told the published curve where the truth is the curve that passed our checks, the device shows +0.0003 nats an event where nothing differs (bar 0.0045) and 0.0172 where sequences differ as published. By the plan's rule it was not found to mislead; one condition of that rule, under a harsher law, was met by 0.0001.
 > A base whose `α` is 0.3 too high shows 0.006 to 0.008 where nothing differs. ETAS-I told this curve is 0.012 to 0.015 behind plain ETAS, and about a fifth of the gain found is repair of ETAS-I on one sequence, so a gain over ETAS-I would not show a forecast better than plain ETAS. Still not asked for.
+> **Added 2027-01-01** ([SEQUENCE_GO_OR_STOP](SEQUENCE_GO_OR_STOP.md), [ADR-0114](adr/0114-sequence-go-or-stop.md), proposed, SYNTHETIC): **the advice is now to stop.** On plain ETAS the device shows −0.0003 nats an event where nothing differs and 0.0110 where sequences differ as published, and a guard catches an `α` 0.3 too high, at its limit.
+> But no action was found that depends on the number, and 15 of 21 single catalogues with the effect reach the line where 17 were asked. Only a use named before any reading reopens it.
 >
 > **Added 2026-12-31** ([ADR-0107](adr/0107-positive-targets.md), accepted 2027-01-02, SYNTHETIC): a fit that needs no completeness curve, built from the abstracts of ETAS-positive, was tried. It is no substitute for a completeness field in the cases tried:
 > events missed as *parents* still bias it, and its simpler form (P1) forecast worse than plain ETAS whose fit is told the right curve, by 0.007 to 0.015 nats an event, mostly below the 0.02 the design calls relevant. See [ETAS_POSITIVE](ETAS_POSITIVE.md).
@@ -1229,7 +1231,7 @@ T2 ──► T8 reanalysis ─────────────────�
 **What unblocks what, in words.**
 
 > **Note, 2026-12-31.** [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) § 4 proposes three next steps in place of parallel building: a check of T5's device on SYNTHETIC catalogues (since done, except with a wrong completeness curve: ADR-0106; done with one on 2027-01-01 for one set of exponents: ADR-0109), a reading and a count for the
-> 45-minute waveform index, and T5's measurement on 1990 to 1998, which it advises not to approve yet. Proposed, not decided.
+> 45-minute waveform index, and T5's measurement on 1990 to 1998, which it advises not to approve yet. Proposed, not decided. *Since 2027-01-01 the advice on the third is to stop ([ADR-0114](adr/0114-sequence-go-or-stop.md), proposed).*
 >
 > **Note, 2027-01-01.** The reading for the waveform index is done and stops at the supplement ([WAVEFORM_INDEX](WAVEFORM_INDEX.md)); the count still needs a yes.
 
@@ -1417,6 +1419,8 @@ rather than suspected.
 The strongest case that this whole programme is misconceived, stated as well as its proponents would
 state it, with the observation that would confirm it. This section is not a formality; if one of
 these is right, the correct response is to stop.
+
+> **Added 2027-01-02** ([WHERE_IT_CAN_BE_SEEN](WHERE_IT_CAN_BE_SEEN.md), [ADR-0118](adr/0118-search-by-cases.md), proposed; a reading, no earthquake read or counted). A search for where a clear yes or no could be seen, by independent cases and whoever's idea it is, found no experiment that could be a go among 29 candidates. That is not evidence for objection 1: for the six on the short list every count of independent cases came back "missing", not "too few", because the search was not allowed to count. The nearest candidate checks a published aftershock probability and would not, by itself, show that earthquakes can be foreseen.
 
 **Objection 1 — the ceiling is where the field says it is, and this is a well-instrumented way of
 finding nothing.** The null hypothesis that predictability beyond clustering is negligible is

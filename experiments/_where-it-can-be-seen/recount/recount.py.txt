@@ -1,0 +1,137 @@
+"""Independent recount of power figures. Own program; numpy and scipy only; reads no file."""
+import json
+from math import comb, log, log10, sqrt
+from pathlib import Path
+
+import numpy as np
+from scipy.optimize import brentq
+from scipy.stats import binom, norm
+
+A, POW, RUN = 0.025, 0.80, 50
+ZA, ZB = norm.isf(A), norm.ppf(POW)
+ZZ = (ZA + ZB) ** 2
+
+
+def crit(n, p0):
+    """Smallest k with P(X >= k | n, p0) <= A (arrays allowed)."""
+    n = np.asarray(n)
+    k = binom.isf(A, n, p0).astype(int) + 1  # start near, then step to the exact place
+    for _ in range(5):
+        k = np.where(binom.sf(k - 1, n, p0) > A, k + 1, k)
+        k = np.where((k > 0) & (binom.sf(k - 2, n, p0) <= A), k - 1, k)
+    assert np.all(binom.sf(k - 1, n, p0) <= A) and np.all(binom.sf(k - 2, n, p0) > A)
+    return k
+
+
+def power(n, p1, p0):
+    return binom.sf(crit(n, p0) - 1, n, p1)
+
+
+def limit_chance(n, truth, value):
+    """Upper limit U(x) < value  <=>  P(X <= x | value) < A, as the cdf falls in p."""
+    n = np.asarray(n)
+    x = binom.ppf(A, n, value).astype(int)
+    for _ in range(5):
+        x = np.where((x >= 0) & (binom.cdf(x, n, value) >= A), x - 1, x)
+        x = np.where(binom.cdf(x + 1, n, value) < A, x + 1, x)
+    assert np.all((x < 0) | (binom.cdf(x, n, value) < A)) and np.all(binom.cdf(x + 1, n, value) >= A)
+    return np.where(x >= 0, binom.cdf(x, n, truth), 0.0)
+
+
+RUNS = {}
+
+
+def stable(f, name, top=40000):
+    ns = np.arange(1, top + 1)
+    ok = f(ns) >= POW
+    c = np.concatenate([[0], np.cumsum(ok)])
+    full = np.flatnonzero(c[RUN:] - c[:-RUN] == RUN)
+    n = int(ns[full[0]])
+    RUNS[name] = {"stable": n, "first_single_n": int(ns[np.argmax(ok)]),
+                  "last_failing_n": int(ns[~ok][-1])}
+    return n
+
+
+def st(p1, p0, name):
+    return stable(lambda n: power(n, p1, p0), name)
+
+
+def sl(truth, value, name):
+    return stable(lambda n: limit_chance(n, truth, value), name)
+
+
+def smallest(n, p0):
+    k = int(crit(n, p0))
+    return brentq(lambda p: binom.sf(k - 1, n, p) - POW, p0, 1 - 1e-12, xtol=1e-14)
+
+
+def fisher_power(n1, n0, p1, p0):
+    tot = 0.0
+    for x1 in range(n1 + 1):
+        for x0 in range(n0 + 1):
+            t = x1 + x0
+            num = sum(comb(n1, i) * comb(n0, t - i) for i in range(x1, min(n1, t) + 1))
+            if num / comb(n1 + n0, t) <= A:
+                tot += (comb(n1, x1) * p1**x1 * (1 - p1) ** (n1 - x1)
+                        * comb(n0, x0) * p0**x0 * (1 - p0) ** (n0 - x0))
+    return tot
+
+
+def q(d):
+    return 0.5 ** (10 ** (-d))
+
+
+# self-checks by direct sums over outcomes
+for n, p1, p0 in ((5, .6, .5), (20, .8, .5), (60, .194, .1), (300, .1, .05)):
+    def pm(x, p): return comb(n, x) * p**x * (1 - p) ** (n - x)
+    k = next(k for k in range(n + 2) if sum(pm(x, p0) for x in range(k, n + 1)) <= A)
+    assert k == int(crit(n, p0))
+    assert abs(sum(pm(x, p1) for x in range(k, n + 1)) - float(power(n, p1, p0))) < 1e-10
+    # limit: solve each Clopper-Pearson limit itself by root finding
+    c = 0.0
+    for x in range(n):
+        u = brentq(lambda p: sum(pm(i, p) for i in range(x + 1)) - A, 1e-12, 1 - 1e-12, xtol=1e-14)
+        c += pm(x, p0) if u < p1 else 0.0
+    assert abs(c - float(limit_chance(n, p0, p1))) < 1e-10
+
+F = {}
+F["A1"] = {n: smallest(n, .5) for n in (94, 206, 332)}
+F["A2"] = {p: st(p, .5, f"A2 {p}") for p in (.60, .65, .67)}
+F["A3"] = {p: sl(.5, p, f"A3 {p}") for p in (.60, .65, .67)}
+P0 = (.03, .05, .07)
+F["B1"] = {p: st(2 * p, p, f"B1 {p}") for p in P0}
+F["B2"] = {p: st(sqrt(2) * p, p, f"B2 {p}") for p in P0}
+F["B3"] = {p: sl(p, 2 * p, f"B3 {p}") for p in P0}
+F["C1"] = st(.194, .10, "C1")
+F["C2"] = st(.147, .10, "C2")
+F["C3"] = sl(.10, .194, "C3")
+F["C4"] = {n: float(power(n, .194, .10)) for n in (15, 20, 100, 150)}
+mu = 3 * (1319 + 134 + 15 + 1) / 365.25
+F["C5"] = {"mu": mu, **{f"phi={f}": ZZ * f / (mu * log(1.15) ** 2) for f in (1, 3, 10)}}
+F["D1"] = {d: q(d) for d in (.5, .25)}
+F["D2"] = {d: st(q(d), .5, f"D2 {d}") for d in (.5, .25)}
+F["D3"] = {}
+for n in (19, 38):
+    p = smallest(n, .5)
+    F["D3"][n] = {"share": p, "d": -log10(log(p) / log(.5))}
+F["D4"] = sl(.5, q(.5), "D4")
+F["E1"] = {"T": ZZ / 2, **{f"T/{g}": ZZ / 2 / g for g in (.14, .09, .07)}}
+
+
+def kl(p):
+    return p * log(2 * p) + (1 - p) * log(2 * (1 - p))
+
+
+F["E2"] = {}
+for g in (.14, .07):
+    for s in (1, .5, .25, .1):
+        p = brentq(lambda x: kl(x) - s * g, .5, 1 - 1e-12, xtol=1e-14)
+        F["E2"][f"g={g},s={s}"] = {"p": p, "n": st(p, .5, f"E2 g={g} s={s}")}
+F["F"] = {p: st(p, .5, f"F {p}") for p in (.60, .625, .70)}
+F["G"] = {d: 2 * ZZ / d**2 for d in (1.0, .5)}
+F["H1"] = smallest(150, .20352685) / .20352685
+F["H2"] = fisher_power(8, 80, .5, .07)
+
+text = json.dumps({"figures": F, "stable_n_detail": RUNS}, indent=1)
+Path(__file__).with_name("output.json").write_text(text + "\n")
+print(text)

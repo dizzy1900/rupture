@@ -43,7 +43,7 @@ cannot say *why*: adapting partly repairs ETAS-I's own guess about missing early
 
 The first fit of E0, E1 and E2 (ADR-0097) has to come first in any case.
 
-**Our recommendation.** *Replaced 2026-12-31 by [ADR-0106](adr/0106-sequence-measurement-check.md): not now.* Make the measurement once on 1990 to 1998, as a description. Do not use L1. Do not spend the years from 1998 on for this question unless the measured gain is at least 0.02.
+**Our recommendation.** *Replaced 2026-12-31 by [ADR-0106](adr/0106-sequence-measurement-check.md): not now; since 2027-01-01 [ADR-0114](adr/0114-sequence-go-or-stop.md), proposed, advises not at all.* Make the measurement once on 1990 to 1998, as a description. Do not use L1. Do not spend the years from 1998 on for this question unless the measured gain is at least 0.02.
 
 ## 2. The contrast
 
