@@ -1,0 +1,46 @@
+"""M4: our programs against the slow one"""
+import sys,json,math,os
+sys.path.insert(0,os.environ['SLOW'])
+import numpy as np
+import slow_map as S
+from rupture.pipelines import practice_map_entrants as E, practice_map_worlds as W, practice_map_run as R
+S.BLURRED_BACKGROUND_WHOLE=True
+def box(centres,b):  # the plan as settled: a cloud is widened by the error, then cut off and made whole
+    x0,x1,y0,y1=b;o=.4*(x1-x0)*(y1-y0)/1e4
+    for cx,cy in centres:
+        sx,sy=math.hypot(10,4),math.hypot(10,1);f=lambda a,z,m,s:S.normal_between(a,z,m,s)
+        o=o+.2*f(x0,x1,cx,sx)*f(y0,y1,cy,sy)/(f(0,100,cx,sx)*f(0,100,cy,sy))
+    return o
+S.blurred_box=box
+def out(c):
+    h=c.hidden
+    return dict(world=c.world.name,training=c.training,times=c.times.tolist(),bins=c.bins.tolist(),x=c.x.tolist(),y=c.y.tolist(),true_x=h.x.tolist(),true_y=h.y.tolist(),centres=h.centres.tolist(),direction=h.direction,jumps=h.jumps.tolist(),spots=h.spots.tolist())
+res={}
+def comp(k,a,b):
+    d=float(np.abs(a-np.column_stack(b)).max());res[k]=d;print(k,'%.2e'%d,flush=True)
+n,m=int(sys.argv[1]),int(sys.argv[2])
+for w in W.MAP_WORLDS:
+    c=W.draw_map(W.map_generator(W.MARKS,w,n,950),w,n,m);o=out(c)
+    comp(w+' ceiling',W.map_ceiling(c),S.ceiling(o));comp(w+' limit',W.map_limit(c),S.limit(o))
+    st=E.fit_etas_map(c.times[:n],c.bins[:n],c.x[:n],c.y[:n])
+    from dataclasses import replace
+    sizes=1.7*np.exp(.55*W.ABOVE);tail=.8;made=replace(st.map,mix=np.array([.3,.2,.3,.2]))
+    each=W.productivity(.6,1.1)
+    base=dict(background=.17,c=.02,p=1.3,branching=.6,alpha=1.1,sizes=sizes.tolist(),tail=tail,map=dict(weights=made.mix.tolist(),chances=made.chances.tolist()),form=None)
+    em=dict(weights=st.found.map.mix.tolist(),chances=st.map.chances.tolist())
+    def build(shape=E.Shape(),sz=sizes):return W.Law(.17,each,.02,1.3,W.Zones(W.zone_weights(sz,tail),shape.points,shape.chances,(shape.widen**2,)*2))
+    steps=np.exp(E.CLASS_DESIGN@np.array([.1,.4,1.,1.2,2.]))
+    mix=np.array([.2,.1,.2,.1])
+    forms={'etas':(E.Found(build(),made),{}),
+     'classes':(E.Found(build(sz=steps),made),dict(sizes=steps.tolist())),
+     'line':(E.Found(build(E.line_shape(np.array([.7,.3]),sizes)),made),dict(form={'line':[.7,math.exp(.3)]})),
+     'error':(E.Found(build(E.error_shape(np.array([.4,1.2,.9]),sizes)),made),dict(form={'error':[.4,math.exp(1.2),.9]})),
+     'recent':(E.Found(build(),replace(made,mix=mix),follows=np.array([.1,.1,.2])),dict(map=dict(weights=mix.tolist(),chances=made.chances.tolist()),form={'recent':[.1,.1,.2]})),
+     'spot':(E.Found(build(),made,cloud=(120.,3.5,.55)),dict(form={'spot':[120.,3.5,.55]}))}
+    for k,(f,more) in forms.items():
+        q=E.Fitted(f);q.chances=made.chances
+        comp(f'{w} {k}',q.quick(c),S.given(o,base|more))
+    for k,own in (('learned',None),('learned+map',st)):
+        q=E.MapNetwork().begin(c.times[:n],c.magnitudes[:n],c.x[:n],c.y[:n],own)
+        comp(f'{w} {k}',q.quick(c),S.network(o,dict(background=q.law.background,amount=q.law.amount.tolist(),map=None if own is None else em)))
+json.dump(res,open(sys.argv[3],'w'));print('worst',max(res.values()))

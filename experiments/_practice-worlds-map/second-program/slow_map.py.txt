@@ -1,0 +1,860 @@
+"""SYNTHETIC. A slow, plain second program for the practice worlds with a map.
+
+Written from experiments/_practice-worlds-map/plan.md alone. Made-up catalogues only: nothing here
+says anything about real earthquakes. Every function returns (WHEN, WHERE), one number a test event.
+"""
+
+import heapq
+import json
+import math
+import sys
+import time
+
+import numpy as np
+from scipy.special import ndtr
+
+# ------------------------------------------------------------------ numbers of the plan
+SIDE, CELLS, CELL = 100.0, 25, 4.0
+EDGES = 10.0 ** (-4.0 + 0.1 * np.arange(71))
+EDGES[0] = 0.0
+BINS = 50
+ABOVE = 0.1 * np.arange(BINS)  # magnitude minus 2.5
+SHARES = 10.0 ** (-ABOVE)
+SHARES = SHARES / SHARES.sum()
+BACKGROUND, BRANCHING, ALPHA, C, P = 0.2, 0.7, 1.3, 0.01, 1.2
+TAIL = 0.6
+CLOUDS = 0.25 * 2.0 ** np.arange(10)
+EVEN, CLOUD_KM = 0.4, 10.0
+SPOT_KM, SPOT_SHARE, STAY = 3.0, 0.6, 100.0
+ERROR_X, ERROR_Y = 4.0, 1.0
+
+# In *blurred* a background event whose recorded place falls outside does not exist, so fewer than
+# 0.2 a day are seen. Set to True for the other reading: 0.2 a day are seen.
+BLURRED_BACKGROUND_WHOLE = False
+
+MIDDLES = np.array([[CELL * (i + 0.5), CELL * (j + 0.5)] for i in range(CELLS) for j in range(CELLS)])
+
+
+# ------------------------------------------------------------------ small pieces
+def productivity(branching, alpha):
+    size = np.exp(alpha * ABOVE)
+    return branching * size / np.sum(SHARES * size)
+
+
+def survival(t, c, p):
+    """Chance that a delay is longer than t."""
+    return (1.0 + t / c) ** (1.0 - p)
+
+
+def delay_density(t, c, p):
+    return (p - 1.0) / c * (1.0 + t / c) ** (-p)
+
+
+def delay_between(a, b, c, p):
+    """Chance of a delay between a and b, written so that nothing is lost when b - a is small."""
+    return survival(a, c, p) * -np.expm1((1.0 - p) * np.log1p((b - a) / (c + a)))
+
+
+def normal_between(a, b, middle, s):
+    """Chance that a normal number lies between a and b."""
+    lo, hi = (a - middle) / s, (b - middle) / s
+    right = lo > 0.0  # use the small tail, by symmetry
+    return ndtr(np.where(right, -lo, hi)) - ndtr(np.where(right, -hi, lo))
+
+
+def normal_density(x, y, mx, my, sx, sy):
+    return np.exp(-0.5 * (((x - mx) / sx) ** 2 + ((y - my) / sy) ** 2)) / (2 * math.pi * sx * sy)
+
+
+def cell_of(x, y):
+    i = min(int(math.floor(x / CELL)), CELLS - 1)
+    j = min(int(math.floor(y / CELL)), CELLS - 1)
+    return i, j
+
+
+def box_of(cell):
+    i, j = cell
+    return CELL * i, CELL * (i + 1), CELL * j, CELL * (j + 1)
+
+
+SQUARE = (0.0, SIDE, 0.0, SIDE)
+
+
+def slot_of(wait):
+    if not 0.0 <= wait < EDGES[-1]:
+        raise ValueError("a wait must lie between 0 and 1000 days")
+    return int(np.searchsorted(EDGES, wait, side="right")) - 1
+
+
+def world_sizes(world):
+    if world == "steps":
+        return np.array([1.0 if b < 8 else 15.0 for b in range(BINS)])
+    return 2.0 * np.exp(0.7 * ABOVE)
+
+
+# ------------------------------------------------------------------ zones
+def make_zone(sizes, tail, offsets=None, point_weights=None, vx=0.0, vy=0.0):
+    """offsets[b, q] is the place of point q relative to a parent of bin b."""
+    sizes = np.asarray(sizes, float)
+    if offsets is None:
+        offsets, point_weights = np.zeros((BINS, 1, 2)), [1.0]
+    weights = np.zeros((BINS, CLOUDS.size))
+    for b in range(BINS):
+        ratio = sizes[b] ** 2 / CLOUDS**2
+        logs = tail * np.log(ratio) - ratio / 2.0
+        w = np.exp(logs - logs.max())
+        weights[b] = w / w.sum()
+    return {"weights": weights, "offsets": offsets, "points": np.asarray(point_weights, float),
+            "vx": vx, "vy": vy}
+
+
+def along(sizes, angle, multiples):
+    """Points at multiples of d(m) along an angle."""
+    out = np.zeros((BINS, len(multiples), 2))
+    for b in range(BINS):
+        for q, k in enumerate(multiples):
+            out[b, q] = k * sizes[b] * math.cos(angle), k * sizes[b] * math.sin(angle)
+    return out
+
+
+def zone_in_box(zone, bins, px, py, box):
+    """For each parent, the share of its zone that falls in a box."""
+    x0, x1, y0, y1 = box
+    total = np.zeros(len(px))
+    for q, pw in enumerate(zone["points"]):
+        mx, my = px + zone["offsets"][bins, q, 0], py + zone["offsets"][bins, q, 1]
+        for j, s in enumerate(CLOUDS):
+            sx, sy = math.sqrt(s * s + zone["vx"]), math.sqrt(s * s + zone["vy"])
+            total += (pw * zone["weights"][bins, j] * normal_between(x0, x1, mx, sx)
+                      * normal_between(y0, y1, my, sy))
+    return total
+
+
+def zone_density(zone, bins, px, py, x, y):
+    """For each parent, the density of its zone at one place."""
+    total = np.zeros(len(px))
+    for q, pw in enumerate(zone["points"]):
+        mx, my = px + zone["offsets"][bins, q, 0], py + zone["offsets"][bins, q, 1]
+        for j, s in enumerate(CLOUDS):
+            sx, sy = math.sqrt(s * s + zone["vx"]), math.sqrt(s * s + zone["vy"])
+            total += pw * zone["weights"][bins, j] * normal_density(x, y, mx, my, sx, sy)
+    return total
+
+
+def true_zone(world, direction=None, error_times=1.0):
+    sizes = world_sizes(world)
+    if world == "stretched":
+        angle = math.radians(15.0 * direction)
+        return make_zone(sizes, TAIL, along(sizes, angle, [-4, -2, 0, 2, 4]), [0.2] * 5)
+    if world == "blurred":
+        return make_zone(sizes, TAIL, vx=error_times * ERROR_X**2, vy=error_times * ERROR_Y**2)
+    return make_zone(sizes, TAIL)
+
+
+# ------------------------------------------------------------------ maps
+def whole_cloud_box(mx, my, s, box):
+    """Share of a round cloud, made whole inside the square, that lies in a box."""
+    x0, x1, y0, y1 = box
+    inside = normal_between(0.0, SIDE, mx, s) * normal_between(0.0, SIDE, my, s)
+    return normal_between(x0, x1, mx, s) * normal_between(y0, y1, my, s) / inside
+
+
+def whole_cloud_density(mx, my, s, x, y):
+    inside = normal_between(0.0, SIDE, mx, s) * normal_between(0.0, SIDE, my, s)
+    return normal_density(x, y, mx, my, s, s) / inside
+
+
+def even_box(box):
+    return (box[1] - box[0]) * (box[3] - box[2]) / SIDE**2
+
+
+def still_box(centres, box):
+    """The still map: 40 % even, 20 % in each of three clouds."""
+    value = EVEN * even_box(box)
+    for cx, cy in centres:
+        value += (1.0 - EVEN) / len(centres) * whole_cloud_box(cx, cy, CLOUD_KM, box)
+    return float(value)
+
+
+def still_density(centres, x, y):
+    value = EVEN / SIDE**2
+    for cx, cy in centres:
+        value += (1.0 - EVEN) / len(centres) * whole_cloud_density(cx, cy, CLOUD_KM, x, y)
+    return float(value)
+
+
+_nodes, _node_weights = np.polynomial.legendre.leggauss(12)
+TRUE_AXIS = np.concatenate([i + 0.5 + 0.5 * _nodes for i in range(100)])  # 1 km panels, 12 points
+TRUE_WEIGHT = np.tile(0.5 * _node_weights, 100)
+
+
+def blurred_line(centre, error, a, b):
+    """One axis: true place even (centre None) or in a cut and whole cloud; recorded in [a, b]."""
+    if centre is None:
+        density = np.full(TRUE_AXIS.size, 1.0 / SIDE)
+    else:
+        density = np.exp(-0.5 * ((TRUE_AXIS - centre) / CLOUD_KM) ** 2)
+        density /= CLOUD_KM * math.sqrt(2 * math.pi) * normal_between(0.0, SIDE, centre, CLOUD_KM)
+    return float(np.sum(TRUE_WEIGHT * density * normal_between(a, b, TRUE_AXIS, error)))
+
+
+def blurred_box(centres, box):
+    """Chance that a true background event, truly inside, is recorded in a box."""
+    x0, x1, y0, y1 = box
+
+    def one(cx, cy):
+        return blurred_line(cx, ERROR_X, x0, x1) * blurred_line(cy, ERROR_Y, y0, y1)
+
+    return EVEN * one(None, None) + sum((1 - EVEN) / len(centres) * one(*c) for c in centres)
+
+
+def smoothed_box(x, y, chances, s, box):
+    """Training events smoothed with width s, each cloud made whole."""
+    return float(np.sum(chances * whole_cloud_box(x, y, s, box)) / np.sum(chances))
+
+
+def fitted_still_box(x, y, chances, weights, box):
+    value = weights[0] * even_box(box)
+    for w, s in zip(weights[1:4], (4.0, 8.0, 16.0)):
+        value += w * smoothed_box(x, y, chances, s, box)
+    return value
+
+
+# ------------------------------------------------------------------ the score
+def read(cat):
+    t = np.asarray(cat["times"], float)
+    return (int(cat["training"]), t, np.asarray(cat["bins"], int),
+            np.asarray(cat["x"], float), np.asarray(cat["y"], float))
+
+
+def slot_means(ages, c, p, slots):
+    """(slots, events): the mean delay density over each slot, for events of these ages."""
+    return np.array([delay_between(ages + EDGES[s], ages + EDGES[s + 1], c, p)
+                     / (EDGES[s + 1] - EDGES[s]) for s in range(slots)])
+
+
+def when_score(total_rates, wait):
+    """total_rates: R of slots 0 .. s, where s is the slot of the wait."""
+    s = len(total_rates) - 1
+    spent = np.append(np.diff(EDGES[: s + 1]), wait - EDGES[s])
+    return math.log(total_rates[s]) - float(np.sum(total_rates * spent))
+
+
+def plain_score(cat, background, map_box, map_inside, number, c, p, zone, px=None, py=None,
+                after=None):
+    """Score of: background * map + sum of number * delay * zone.
+
+    map_box(i, slot, cell) is the share of the background in a cell, map_inside(i) in the square.
+    px, py: places that zones lie around, if not the recorded ones.
+    after(i, slot, cell, share, rate) is told each answer, for laws that remember.
+    """
+    n, t, bins, x, y = read(cat)
+    px, py = (x if px is None else px), (y if py is None else py)
+    G = zone_in_box(zone, bins, px, py, SQUARE)
+    when, where = [], []
+    for i in range(n, len(t)):
+        wait, now = t[i] - t[i - 1], t[i - 1]
+        s, cell = slot_of(wait), cell_of(x[i], y[i])
+        means = slot_means(now - t[:i], c, p, s + 1)
+        R = background * map_inside(i) + means @ (number[bins[:i]] * G[:i])
+        in_cell = zone_in_box(zone, bins[:i], px[:i], py[:i], box_of(cell))
+        share = map_box(i, s, cell)
+        rate = background * share + float(np.sum(means[s] * number[bins[:i]] * in_cell))
+        when.append(when_score(R, wait))
+        where.append(math.log(rate / R[s]))
+        if after is not None:
+            after(i, s, cell, share, rate)
+    return np.array(when), np.array(where)
+
+
+def remembered(function):
+    """A map that does not change: work each cell out once."""
+    known = {}
+
+    def look(i, s, cell):
+        if cell not in known:
+            known[cell] = function(box_of(cell))
+        return known[cell]
+
+    return look
+
+
+# ------------------------------------------------------------------ ceilings
+def ceiling(cat, branching=BRANCHING):
+    world = cat["world"]
+    n, t, bins, x, y = read(cat)
+    number = productivity(branching, ALPHA)
+    if world == "moving":
+        jumps, spots = np.asarray(cat["jumps"], float), np.asarray(cat["spots"], float)
+
+        def map_box(i, s, cell):
+            k = int(np.searchsorted(jumps, t[i], side="right")) - 1
+            cloud = float(whole_cloud_box(spots[k, 0], spots[k, 1], SPOT_KM, box_of(cell)))
+            return (1 - SPOT_SHARE) * even_box(box_of(cell)) + SPOT_SHARE * cloud
+
+        return plain_score(cat, BACKGROUND, map_box, lambda i: 1.0, number, C, P,
+                           true_zone(world))
+    if world == "blurred":
+        return blurred_score(cat, 1.0, np.asarray(cat["true_x"], float),
+                             np.asarray(cat["true_y"], float), number)
+    map_box = remembered(lambda box: still_box(cat["centres"], box))
+    return plain_score(cat, BACKGROUND, map_box, lambda i: 1.0, number, C, P,
+                       true_zone(world, cat.get("direction")))
+
+
+def blurred_score(cat, error_times, px, py, number):
+    inside = blurred_box(cat["centres"], SQUARE)
+    background = BACKGROUND / inside if BLURRED_BACKGROUND_WHOLE else BACKGROUND
+    return plain_score(cat, background, remembered(lambda box: blurred_box(cat["centres"], box)),
+                       lambda i: inside, number, C, P,
+                       true_zone("blurred", error_times=error_times), px, py)
+
+
+# ------------------------------------------------------------------ limits
+def limit(cat):
+    world = cat["world"]
+    if world in ("nothing", "steps"):
+        return ceiling(cat)
+    n, t, bins, x, y = read(cat)
+    number = productivity(BRANCHING, ALPHA)
+    if world == "blurred":
+        return blurred_score(cat, 2.0, x, y, number)
+    if world == "moving":
+        return tracked_score(cat, BACKGROUND, number, C, P, true_zone(world), STAY, SPOT_KM,
+                             SPOT_SHARE, at_slot_middle=False)
+    return stretched_limit(cat)[:2]
+
+
+def stretched_limit(cat):
+    """A mixture over the twelve directions, weighted by everything seen since day 0."""
+    n, t, bins, x, y = read(cat)
+    number = productivity(BRANCHING, ALPHA)
+    map_box = remembered(lambda box: still_box(cat["centres"], box))
+    scores, logs = [], []
+    for k in range(12):
+        zone = true_zone("stretched", k)
+        scores.append(plain_score(cat, BACKGROUND, map_box, lambda i: 1.0, number, C, P, zone))
+        mass = number[bins] * zone_in_box(zone, bins, x, y, SQUARE)
+        log, total = [], 0.0
+        for i in range(len(t)):
+            log.append(total)  # ln L_k of all before event i
+            before = t[i - 1] if i else 0.0
+            integral = BACKGROUND * (t[i] - before) + float(np.sum(
+                mass[:i] * delay_between(before - t[:i], t[i] - t[:i], C, P)))
+            rate = BACKGROUND * still_density(cat["centres"], x[i], y[i]) + float(np.sum(
+                number[bins[:i]] * delay_density(t[i] - t[:i], C, P)
+                * zone_density(zone, bins[:i], x[:i], y[:i], x[i], y[i])))
+            total += math.log(rate) - integral
+        logs.append(log[n:])
+    logs = np.array(logs)
+    weights = np.exp(logs - logs.max(axis=0))
+    weights /= weights.sum(axis=0)
+    when_k = np.array([s[0] for s in scores])
+    total_k = when_k + np.array([s[1] for s in scores])
+    when = np.log(np.sum(weights * np.exp(when_k), axis=0))
+    total = np.log(np.sum(weights * np.exp(total_k), axis=0))
+    return when, total - when, weights
+
+
+def tracked_score(cat, background, number, c, p, zone, stay, width, share, at_slot_middle,
+                  keep=None):
+    """A cloud at an unknown one of 625 places. Chances of the places follow every event."""
+    n, t, bins, x, y = read(cat)
+    chances = np.full(len(MIDDLES), 1.0 / len(MIDDLES))
+    after_event = []  # chances just after each event
+    for i in range(len(t)):
+        wait = t[i] - (t[i - 1] if i else 0.0)
+        kept = math.exp(-wait / stay)
+        now = kept * chances + (1.0 - kept) / len(MIDDLES)
+        aftershocks = float(np.sum(number[bins[:i]] * delay_density(t[i] - t[:i], c, p)
+                                   * zone_density(zone, bins[:i], x[:i], y[:i], x[i], y[i])))
+        clouds = whole_cloud_density(MIDDLES[:, 0], MIDDLES[:, 1], width, x[i], y[i])
+        rate = background * ((1 - share) / SIDE**2 + share * clouds) + aftershocks
+        chances = now * rate
+        chances = chances / chances.sum()
+        after_event.append(chances)
+        if keep is not None:
+            keep.append(chances)
+
+    def map_box(i, s, cell):
+        u = 0.5 * (EDGES[s] + EDGES[s + 1]) if at_slot_middle else t[i] - t[i - 1]
+        kept = math.exp(-u / stay)
+        now = kept * after_event[i - 1] + (1.0 - kept) / len(MIDDLES)
+        box = box_of(cell)
+        clouds = whole_cloud_box(MIDDLES[:, 0], MIDDLES[:, 1], width, box)
+        return (1 - share) * even_box(box) + share * float(np.sum(now * clouds))
+
+    return plain_score(cat, background, map_box, lambda i: 1.0, number, c, p, zone)
+
+
+# ------------------------------------------------------------------ given laws
+def zone_of_law(law):
+    sizes, form = np.asarray(law["sizes"], float), law.get("form") or {}
+    if "line" in form:
+        angle, spacing = form["line"]
+        return make_zone(sizes, law["tail"], along(sizes, angle, [j * spacing for j in range(-3, 4)]),
+                         [1.0 / 7.0] * 7)
+    if "error" in form:
+        angle, long, short = form["error"]
+        steps = 0.8 * np.arange(-3, 4)
+        weights = np.exp(-(steps**2) / 2.0)
+        offsets = along(np.ones(BINS), angle, [z * long for z in steps])
+        return make_zone(sizes, law["tail"], offsets, weights / weights.sum(), short**2, short**2)
+    return make_zone(sizes, law["tail"])
+
+
+def given(cat, law):
+    n, t, bins, x, y = read(cat)
+    background, form = float(law["background"]), law.get("form") or {}
+    number = productivity(law["branching"], law["alpha"])
+    c, p, zone = law["c"], law["p"], zone_of_law(law)
+    if "spot" in form:
+        stay, width, share = form["spot"]
+        return tracked_score(cat, background, number, c, p, zone, stay, width, share, True)
+    weights = np.asarray(law["map"]["weights"], float)
+    chances = np.asarray(law["map"]["chances"], float)
+    if len(chances) != n:
+        raise ValueError("one chance for each training event")
+    still = remembered(lambda box: fitted_still_box(x[:n], y[:n], chances, weights, box))
+    recent = [float(w) for w in form.get("recent", [0.0, 0.0, 0.0])]
+    if abs(weights.sum() + sum(recent) - 1.0) > 1e-6:
+        raise ValueError("the weights of the maps must sum to 1")
+    if "recent" not in form:
+        return plain_score(cat, background, still, lambda i: 1.0, number, c, p, zone)
+
+    known = np.append(chances, np.full(len(t) - n, np.nan))  # filled in as events come
+
+    def map_box(i, s, cell):
+        box = box_of(cell)
+        value = still(i, s, cell)
+        clouds = whole_cloud_box(x[:i], y[:i], 4.0, box)
+        for w, fading in zip(recent, (25.0, 80.0, 250.0)):
+            amount = known[:i] * np.exp(-(t[i - 1] - t[:i]) / fading)
+            value += w * (float(np.sum(amount * clouds)) + even_box(box)) / (float(amount.sum()) + 1)
+        return value
+
+    def after(i, s, cell, share, rate):
+        known[i] = background * share / rate
+
+    return plain_score(cat, background, map_box, lambda i: 1.0, number, c, p, zone, after=after)
+
+
+# ------------------------------------------------------------------ the network
+NET_C = np.geomspace(1e-3, 100.0, 6)
+NET_D = np.geomspace(0.5, 50.0, 5)
+NET_P = 1.15
+
+
+def net_density(r2, d):
+    return (1.0 + r2 / d**2) ** -1.5 / (2 * math.pi * d**2)
+
+
+def net_corner(u, v, d):
+    """An indefinite integral of net_density over u and v: differentiate it in both to see."""
+    return np.arctan(u * v / (d * np.sqrt(d * d + u * u + v * v))) / (2 * math.pi)
+
+
+def net_box(px, py, d, box):
+    x0, x1, y0, y1 = box
+    return (net_corner(x1 - px, y1 - py, d) - net_corner(x0 - px, y1 - py, d)
+            - net_corner(x1 - px, y0 - py, d) + net_corner(x0 - px, y0 - py, d))
+
+
+def network(cat, law):
+    n, t, bins, x, y = read(cat)
+    background, amount = float(law["background"]), np.asarray(law["amount"], float)
+    if law.get("map") is None:
+        def own(box):
+            return float(np.mean(normal_between(box[0], box[1], x[:n], 10.0)
+                                 * normal_between(box[2], box[3], y[:n], 10.0)))
+        inside = own(SQUARE)
+    else:
+        weights, chances = np.asarray(law["map"]["weights"], float), np.asarray(law["map"]["chances"])
+        inside = 1.0
+
+        def own(box):
+            return fitted_still_box(x[:n], y[:n], chances, weights, box)
+    share_of = remembered(own)
+    G = np.array([net_box(x, y, d, SQUARE) for d in NET_D])
+    when, where = [], []
+    for i in range(n, len(t)):
+        wait, now = t[i] - t[i - 1], t[i - 1]
+        s, cell = slot_of(wait), cell_of(x[i], y[i])
+        R = np.full(s + 1, background * inside)
+        rate = background * share_of(i, s, cell)
+        for a, c in enumerate(NET_C):
+            means = slot_means(now - t[:i], c, NET_P, s + 1)
+            for l, d in enumerate(NET_D):
+                size = amount[bins[:i], a, l]
+                R += means @ (size * G[l, :i])
+                rate += float(np.sum(means[s] * size * net_box(x[:i], y[:i], d, box_of(cell))))
+        when.append(when_score(R, wait))
+        where.append(math.log(rate / R[s]))
+    return np.array(when), np.array(where)
+
+
+# ------------------------------------------------------------------ drawing
+def draw_in_square(rng, mx, my, s):
+    while True:
+        x, y = rng.normal(mx, s), rng.normal(my, s)
+        if 0.0 <= x < SIDE and 0.0 <= y < SIDE:
+            return x, y
+
+
+def draw(world, n_events, rng, training=None, branching=BRANCHING):
+    """Event after event in order of time, so no end of the world has to be chosen."""
+    training = n_events // 2 if training is None else training
+    number = productivity(branching, ALPHA)
+    centres = [[rng.uniform(0, SIDE), rng.uniform(0, SIDE)] for _ in range(3)]
+    direction = int(rng.integers(12))
+    angle = math.radians(15.0 * direction)
+    zone_weights, sizes = make_zone(world_sizes(world), TAIL)["weights"], world_sizes(world)
+
+    def random_middle():
+        return [CELL * (rng.integers(CELLS) + 0.5), CELL * (rng.integers(CELLS) + 0.5)]
+
+    jumps, spots = [0.0], [random_middle()]
+    next_jump = rng.exponential(STAY)
+    waiting = [(rng.exponential(1.0 / BACKGROUND), 0, None)]  # time, a tie breaker, parent
+    made, rows = 0, []
+    while len(rows) < n_events:
+        when, _, parent = heapq.heappop(waiting)
+        while next_jump <= when:
+            jumps.append(next_jump)
+            spots.append(random_middle())
+            next_jump += rng.exponential(STAY)
+        if parent is None:
+            made += 1
+            heapq.heappush(waiting, (when + rng.exponential(1.0 / BACKGROUND), made, None))
+            if world == "moving":
+                even, clouds, width = 1.0 - SPOT_SHARE, [spots[-1]], SPOT_KM
+            else:
+                even, clouds, width = EVEN, centres, CLOUD_KM
+            if rng.random() < even:
+                x, y = rng.uniform(0, SIDE), rng.uniform(0, SIDE)
+            else:
+                x, y = draw_in_square(rng, *clouds[rng.integers(len(clouds))], width)
+        else:
+            px, py, b = parent
+            if world == "stretched":
+                k = [-4, -2, 0, 2, 4][rng.integers(5)]
+                px, py = px + k * sizes[b] * math.cos(angle), py + k * sizes[b] * math.sin(angle)
+            s = CLOUDS[rng.choice(CLOUDS.size, p=zone_weights[b])]
+            x, y = rng.normal(px, s), rng.normal(py, s)
+        rx, ry = x, y
+        if world == "blurred":
+            rx, ry = x + rng.normal(0, ERROR_X), y + rng.normal(0, ERROR_Y)
+        if not (0.0 <= rx < SIDE and 0.0 <= ry < SIDE):
+            continue  # it does not exist
+        b = int(rng.choice(BINS, p=SHARES))
+        rows.append((when, b, rx, ry, x, y))
+        for _ in range(rng.poisson(number[b])):
+            made += 1
+            delay = C * ((1.0 - rng.random()) ** (-1.0 / (P - 1.0)) - 1.0)
+            heapq.heappush(waiting, (when + delay, made, (x, y, b)))
+    t, b, rx, ry, x, y = (list(column) for column in zip(*rows))
+    return {"world": world, "training": training, "times": t, "bins": b, "x": rx, "y": ry,
+            "true_x": x, "true_y": y, "centres": centres, "direction": direction,
+            "jumps": jumps, "spots": [[float(u), float(v)] for u, v in spots]}
+
+
+# ------------------------------------------------------------------ checks of its own pieces
+def report(name, value, bar):
+    good = bool(value <= bar)
+    print(f"SYNTHETIC {'ok  ' if good else 'FAIL'} {name}: {value:.3g} (bar {bar:.3g})", flush=True)
+    return good
+
+
+def box_by_force(f, box, panels):
+    """Gauss-Legendre with 12 points on panels x panels pieces of a box."""
+    x0, x1, y0, y1 = box
+    hx, hy = (x1 - x0) / panels, (y1 - y0) / panels
+    gx = np.concatenate([x0 + hx * (i + 0.5 + 0.5 * _nodes) for i in range(panels)])
+    gy = np.concatenate([y0 + hy * (i + 0.5 + 0.5 * _nodes) for i in range(panels)])
+    w = np.tile(0.5 * _node_weights, panels)
+    return float(np.sum(np.outer(w * hx, w * hy) * f(gx[:, None], gy[None, :])))
+
+
+def density_field(zone, b, px, py):
+    def f(x, y):
+        value = 0.0
+        for q, pw in enumerate(zone["points"]):
+            mx, my = px + zone["offsets"][b, q, 0], py + zone["offsets"][b, q, 1]
+            for j, s in enumerate(CLOUDS):
+                value = value + pw * zone["weights"][b, j] * normal_density(
+                    x, y, mx, my, math.sqrt(s * s + zone["vx"]), math.sqrt(s * s + zone["vy"]))
+        return value
+    return f
+
+
+def example_law(cat, form=None, recent=None):
+    n = cat["training"]
+    rng = np.random.default_rng(5)
+    weights = np.array([0.3, 0.2, 0.3, 0.2])
+    if recent is not None:
+        weights, form = weights * (1 - sum(recent)), {"recent": recent}
+    return {"background": 0.21, "branching": 0.65, "alpha": 1.2, "c": 0.012, "p": 1.22,
+            "sizes": (1.8 * np.exp(0.65 * ABOVE)).tolist(), "tail": 0.7,
+            "map": {"weights": weights.tolist(), "chances": rng.uniform(0.05, 1, n).tolist()},
+            "form": form}
+
+
+def check_pieces():
+    good = []
+    zones = [("round", true_zone("nothing")), ("stretched", true_zone("stretched", 2)),
+             ("blurred", true_zone("blurred")),
+             ("line", zone_of_law({"sizes": world_sizes("nothing"), "tail": 0.7,
+                                   "form": {"line": [0.4, 1.3]}})),
+             ("error", zone_of_law({"sizes": world_sizes("steps"), "tail": 0.7,
+                                    "form": {"error": [1.1, 4.0, 1.0]}}))]
+    for name, zone in zones:
+        for b in (0, 12, 40):
+            px, py = np.array([3.3]), np.array([57.1])
+            one = np.array([b])
+            f = density_field(zone, b, px[0], py[0])
+            box = (0.0, 4.0, 56.0, 60.0)
+            good.append(report(f"zone {name} bin {b}, one cell",
+                               abs(box_by_force(f, box, 40) - zone_in_box(zone, one, px, py, box)[0]),
+                               1e-9))
+            whole = zone_in_box(zone, one, px, py, (-9e3, 9e3, -9e3, 9e3))[0]
+            good.append(report(f"zone {name} bin {b}, whole plane", abs(whole - 1), 1e-9))
+            cells = sum(zone_in_box(zone, one, px, py, box_of((i, j)))[0]
+                        for i in range(CELLS) for j in range(CELLS))
+            G = zone_in_box(zone, one, px, py, SQUARE)[0]
+            good.append(report(f"zone {name} bin {b}, cells against G = {G:.4f}", abs(cells - G), 1e-9))
+            at = zone_density(zone, one, px, py, 2.0, 58.0)[0]
+            good.append(report(f"zone {name} bin {b}, density", abs(at / f(2.0, 58.0) - 1), 1e-12))
+    for d in NET_D:
+        for box in ((0.0, 4.0, 56.0, 60.0), (40.0, 44.0, 20.0, 24.0), SQUARE):
+            force = box_by_force(lambda x, y: net_density((x - 3.3) ** 2 + (y - 57.1) ** 2, d), box,
+                                 150 if box is SQUARE else 20)
+            good.append(report(f"network zone {d:.3g} km", abs(force - net_box(3.3, 57.1, d, box)), 1e-8))
+    centres = [[3.0, 50.0], [60.0, 98.0], [40.0, 30.0]]
+    for name, f in (("still", still_box), ("blurred", blurred_box)):
+        cells = sum(f(centres, box_of((i, j))) for i in range(CELLS) for j in range(CELLS))
+        good.append(report(f"{name} map, cells against {f(centres, SQUARE):.4f} inside",
+                           abs(cells - f(centres, SQUARE)), 1e-10))
+    good.append(report("still map inside", abs(still_box(centres, SQUARE) - 1), 1e-12))
+    good.append(report("still map, one cell", abs(
+        box_by_force(np.vectorize(lambda x, y: still_density(centres, x, y)), (0, 4, 48, 52), 2)
+        - still_box(centres, (0, 4, 48, 52))), 1e-10))
+    # The even part blurred has a closed form: the integral of ndtr is z ndtr(z) + phi(z).
+    def whole(z):
+        return z * ndtr(z) + np.exp(-z * z / 2) / math.sqrt(2 * math.pi)
+    closed = (whole(4 / 4.0) - whole(-96 / 4.0) - whole(0.0) + whole(-100 / 4.0)) * 4.0 / 100
+    good.append(report("even part blurred, closed form", abs(closed - blurred_line(None, 4, 0, 4)), 1e-12))
+    for age in (0.0, 3.0, 2e4):
+        for c, p in ((C, P), (100.0, 1.15)):
+            a, b = age + EDGES[30], age + EDGES[31]
+            g = 0.5 * (a + b) + 0.5 * (b - a) * _nodes
+            force = np.sum(_node_weights * delay_density(g, c, p)) * 0.5 * (b - a)
+            good.append(report(f"delay over a slot, age {age:g}", abs(
+                delay_between(a, b, c, p) / force - 1), 1e-9))
+    return good
+
+
+def interface_score(cat, i, background, map_cells, number, c, p, zone):
+    """Event i scored through the whole answer (70, 25, 25), as section 2 tells it."""
+    n, t, bins, x, y = read(cat)
+    answer = np.zeros((70, CELLS, CELLS))
+    lines = CELL * np.arange(CELLS + 1)
+    cells = map_cells * background
+    answer += cells
+    for k in range(i):
+        zone_cells = np.zeros((CELLS, CELLS))
+        for q, pw in enumerate(zone["points"]):
+            mx, my = x[k] + zone["offsets"][bins[k], q, 0], y[k] + zone["offsets"][bins[k], q, 1]
+            for j, s in enumerate(CLOUDS):
+                fx = np.diff(ndtr((lines - mx) / math.sqrt(s * s + zone["vx"])))
+                fy = np.diff(ndtr((lines - my) / math.sqrt(s * s + zone["vy"])))
+                zone_cells += pw * zone["weights"][bins[k], j] * np.outer(fx, fy)
+        fall = np.diff(-survival(t[i - 1] - t[k] + EDGES, c, p)) / np.diff(EDGES)
+        answer += number[bins[k]] * fall[:, None, None] * zone_cells
+    R, u = answer.sum(axis=(1, 2)), t[i] - t[i - 1]
+    s = int(np.argmax(EDGES > u)) - 1
+    spent = np.clip(u - EDGES[:-1], 0, np.diff(EDGES))
+    a, b = int(x[i] // 4), int(y[i] // 4)
+    return math.log(R[s]) - R @ spent, math.log(answer[s, a, b] / R[s]), answer
+
+
+def check_scores():
+    good = []
+    rng = np.random.default_rng([31415, 1])
+    cat = draw("stretched", 90, rng, training=60)
+    n, t, bins, x, y = read(cat)
+    grid = [[box_of((i, j)) for j in range(CELLS)] for i in range(CELLS)]
+    still = np.array([[still_box(cat["centres"], b) for b in row] for row in grid])
+    got = ceiling(cat)
+    for i in (60, 75, 89):
+        w, v, _ = interface_score(cat, i, BACKGROUND, still, productivity(0.7, 1.3), C, P,
+                                  true_zone("stretched", cat["direction"]))
+        good.append(report(f"truth in stretched through the whole answer, event {i}",
+                           max(abs(w - got[0][i - 60]), abs(v - got[1][i - 60])), 1e-8))
+    for form in (None, {"line": [0.5, 1.4]}, {"error": [0.3, 4.0, 1.0]}):
+        law = example_law(cat, form)
+        ch, we = np.array(law["map"]["chances"]), law["map"]["weights"]
+        fitted = np.array([[fitted_still_box(x[:n], y[:n], ch, we, b) for b in r] for r in grid])
+        good.append(report("fitted map inside", abs(fitted.sum() - 1), 1e-10))
+        got = given(cat, law)
+        w, v, _ = interface_score(cat, 80, law["background"], fitted,
+                                  productivity(law["branching"], law["alpha"]), law["c"], law["p"],
+                                  zone_of_law(law))
+        good.append(report(f"given law {form} through the whole answer",
+                           max(abs(w - got[0][20]), abs(v - got[1][20])), 1e-8))
+
+    def apart(a, b):
+        return max(np.abs(a[0] - b[0]).max(), np.abs(a[1] - b[1]).max())
+
+    plain = given(cat, example_law(cat))
+    good.append(report("line of spacing 0 is round", apart(plain, given(
+        cat, example_law(cat, {"line": [1.0, 0.0]}))), 1e-10))
+    good.append(report("error of 0 is none", apart(plain, given(
+        cat, example_law(cat, {"error": [1.0, 0.0, 0.0]}))), 1e-10))
+    good.append(report("recent with weights 0 is still", apart(plain, given(
+        cat, example_law(cat, recent=[0.0, 0.0, 0.0]))), 1e-10))
+    moved = given(cat, example_law(cat, recent=[0.2, 0.1, 0.1]))
+    good.append(report("recent leaves WHEN alone", np.abs(plain[0] - moved[0]).max(), 1e-10))
+    # The network made into a law with one zone and one delay, by force, for one event.
+    net = {"background": 0.2, "amount": np.zeros((50, 6, 5)), "map": None}
+    net["amount"][:, 2, 1] = productivity(0.6, 1.0)
+    w, v = network(cat, net)
+    i, c, d = 70, NET_C[2], NET_D[1]
+    R, here = np.zeros(70), 0.0
+    for a in range(CELLS):
+        for b in range(CELLS):
+            box = box_of((a, b))
+            rate = 0.2 * np.mean(normal_between(box[0], box[1], x[:n], 10.0)
+                                 * normal_between(box[2], box[3], y[:n], 10.0))
+            fall = np.diff(-survival((t[i - 1] - t[:i])[:, None] + EDGES, c, 1.15)) / np.diff(EDGES)
+            rate = rate + (net["amount"][bins[:i], 2, 1] * net_box(x[:i], y[:i], d, box)) @ fall
+            R += rate
+            if (a, b) == cell_of(x[i], y[i]):
+                here = rate
+    u = t[i] - t[i - 1]
+    s = slot_of(u)
+    when = math.log(R[s]) - R @ np.clip(u - EDGES[:-1], 0, np.diff(EDGES))
+    good.append(report("network through the whole answer",
+                       max(abs(when - w[10]), abs(math.log(here[s] / R[s]) - v[10])), 1e-8))
+    assert all(np.isfinite(network(cat, {**net, "map": example_law(cat)["map"]})[1]))
+    json.loads(json.dumps(cat))
+    # spot with the true numbers is the limit, but for the slot's middle
+    cat = draw("moving", 160, rng, training=80)
+    law = {"background": 0.2, "branching": 0.7, "alpha": 1.3, "c": C, "p": P, "tail": 0.6,
+           "sizes": world_sizes("moving"), "map": None, "form": {"spot": [100.0, 3.0, 0.6]}}
+    a, b = limit(cat), given(cat, law)
+    good.append(report("spot, told the truth, against the limit: WHEN", np.abs(a[0] - b[0]).max(), 1e-12))
+    good.append(report("spot, told the truth, against the limit: WHERE", np.abs(a[1] - b[1]).max(), 0.02))
+    return good
+
+
+def check_known():
+    """M3a: no aftershocks."""
+    good = []
+    for world in ("nothing", "blurred"):
+        when, where = [], []
+        for index in range(12):
+            cat = draw(world, 410, np.random.default_rng([31415, 2, index]), training=10, branching=0.0)
+            a, b = ceiling(cat, branching=0.0)
+            box = still_box if world == "nothing" else blurred_box
+            q = np.array([box(cat["centres"], box_of((i, j))) for i in range(25) for j in range(25)])
+            rate = BACKGROUND * (1.0 if world == "nothing" or BLURRED_BACKGROUND_WHOLE else q.sum())
+            q = q / q.sum()
+            when += list(a - (math.log(rate) - 1))
+            where += list(b - np.sum(q * np.log(q)))
+        for name, v in (("WHEN", when), ("WHERE", where)):
+            good.append(report(f"M3a {world} {name}, errors from the known answer",
+                               abs(np.mean(v)) / (np.std(v) / math.sqrt(len(v))), 3))
+    return good
+
+
+def place_rank(cells, cell, rng):
+    """M1: chance of a lower column, then of a lower row in it, each made continuous."""
+    i, j = cell
+    column = cells.sum(axis=1)
+    a = (column[:i].sum() + rng.random() * column[i]) / column.sum()
+    b = (cells[i, :j].sum() + rng.random() * cells[i, j]) / column[i]
+    return a, b
+
+
+def check_truth(world):
+    """Truth against wrong laws, integrals that average 1, and places that are even on 0 to 1."""
+    from scipy.stats import kstest
+    good, diffs, integrals, ranks, gap = [], {}, [], [], []
+    for index in range(6):
+        rng = np.random.default_rng([31415, 3, WORLDS.index(world), index])
+        cat = draw(world, 260, rng, training=130)
+        n, t, bins, x, y = read(cat)
+        truth = ceiling(cat)
+        gap += list(sum(truth) - sum(limit(cat))) if index < 2 or world != "stretched" else []
+        number = productivity(0.7, 1.3)
+        if world == "blurred":
+            share, px, py = blurred_box, np.array(cat["true_x"]), np.array(cat["true_y"])
+        else:
+            share, px, py = still_box, x, y
+        if world != "moving":
+            inside = share(cat["centres"], SQUARE)
+            look = remembered(lambda b: share(cat["centres"], b))
+            zone = true_zone(world, cat["direction"])
+            wrong = {"branching a third up": (productivity(0.7 * 4 / 3, 1.3), zone, px, py),
+                     "zones a third larger": (number, dict(zone, weights=make_zone(
+                         world_sizes(world) * 4 / 3, TAIL)["weights"]), px, py)}
+            if world == "stretched":
+                wrong["next direction"] = (number, true_zone(world, cat["direction"] + 1), px, py)
+            if world == "blurred":
+                wrong["axes exchanged"] = (number, dict(zone, vx=1.0, vy=16.0), px, py)
+                wrong["around recorded places"] = (number, zone, x, y)
+            for name, (num, z, ax, ay) in wrong.items():
+                got = plain_score(cat, 0.2, look, lambda i: inside, num, C, P, z, ax, ay)
+                diffs.setdefault(name, []).extend(sum(truth) - sum(got))
+            cells = np.array([[share(cat["centres"], box_of((i, j))) for j in range(25)]
+                              for i in range(25)]) * 0.2
+            lines = CELL * np.arange(26)
+            G = zone_in_box(zone, bins, px, py, SQUARE) * number[bins]
+            for i in range(n, len(t)):
+                integrals.append(0.2 * inside * (t[i] - t[i - 1]) + np.sum(
+                    G[:i] * delay_between(t[i - 1] - t[:i], t[i] - t[:i], C, P)))
+            for i in range(n, len(t), 2):
+                h = number[bins[:i]] * delay_density(t[i] - t[:i], C, P)
+                now = cells.copy()
+                for q, pw in enumerate(zone["points"]):
+                    mx = px[:i] + zone["offsets"][bins[:i], q, 0]
+                    my = py[:i] + zone["offsets"][bins[:i], q, 1]
+                    for j, s in enumerate(CLOUDS):
+                        fx = np.diff(ndtr((lines[:, None] - mx) / math.hypot(s, math.sqrt(zone["vx"]))), axis=0)
+                        fy = np.diff(ndtr((lines[:, None] - my) / math.hypot(s, math.sqrt(zone["vy"]))), axis=0)
+                        now += (fx * (h * pw * zone["weights"][bins[:i], j])) @ fy.T
+                ranks.append(place_rank(now, cell_of(x[i], y[i]), rng))
+        else:
+            for name, change in (("cloud one cell off", 4.0),):
+                spots = [[u + change if u < 50 else u - change, v] for u, v in cat["spots"]]
+                diffs.setdefault(name, []).extend(sum(truth) - sum(ceiling(dict(cat, spots=spots))))
+            G = zone_in_box(true_zone(world), bins, x, y, SQUARE) * number[bins]
+            for i in range(n, len(t)):
+                integrals.append(0.2 * (t[i] - t[i - 1]) + np.sum(
+                    G[:i] * delay_between(t[i - 1] - t[:i], t[i] - t[:i], C, P)))
+    for name, v in diffs.items():
+        z = np.mean(v) / (np.std(v) / math.sqrt(len(v)))
+        print(f"SYNTHETIC {world}: truth above '{name}' by {np.mean(v):.4f} nats, {z:.1f} errors")
+        good.append(z > -3)
+    z = (np.mean(integrals) - 1) / (np.std(integrals) / math.sqrt(len(integrals)))
+    good.append(report(f"{world}: integrals average 1, errors off", abs(z), 3))
+    good.append(report(f"{world}: integrals exponential, 0.001 / p", 0.001 / kstest(integrals, "expon").pvalue, 1))
+    for k, v in enumerate(zip(*ranks)):
+        good.append(report(f"{world}: places even, {'xy'[k]}, 0.001 / p", 0.001 / kstest(v, "uniform").pvalue, 1))
+    print(f"SYNTHETIC {world}: ceiling above limit by {np.mean(gap):.4f} +- "
+          f"{np.std(gap) / math.sqrt(len(gap)):.4f} nats")
+    return good
+
+
+WORLDS = ["nothing", "stretched", "steps", "moving", "blurred"]
+
+if __name__ == "__main__":
+    wanted = sys.argv[1:] or ["pieces", "scores", "known", *WORLDS]
+    results = []
+    for part in wanted:
+        began = time.process_time()
+        results += {"pieces": check_pieces, "scores": check_scores, "known": check_known}[part]() \
+            if part not in WORLDS else check_truth(part)
+        print(f"SYNTHETIC {part}: {time.process_time() - began:.1f} s", flush=True)
+    print(f"SYNTHETIC {sum(results)} of {len(results)} checks passed")
+    sys.exit(0 if all(results) else 1)
