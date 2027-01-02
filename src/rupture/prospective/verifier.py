@@ -71,6 +71,8 @@ REGISTRATION = (  # besides the fields above and the terms
     "code_commit", "container_digest", "public_log_identity", "stop_before_look", "tsa_ca_sha256",
     "tsa_expires", "tsa_url", "verifier_sha256",
 )  # fmt: skip
+ENTRY = ("body", "clock", "format", "kind", "notice", "prev", "research_only", "seq")
+CLOCK = ("operator_time", "warning")
 PAYLOAD = ("bytes", "path", "sha256")
 READ = (*PAYLOAD, "days_late", "fetched_at", "query")  # a payload that was read from ComCat
 # The terms of every cohort. A registration repeats them so that it can be read alone; one that
@@ -90,6 +92,7 @@ TERMS: dict[str, float] = {
     "max_claim_units": 108,  # region-months in a claim; with thousands any tiny difference wins
     "win_margin": 1e-5,  # nats; less than this is the rounding of the sealed digits
 }
+MOST_SLOTS = 600  # almost fifty years
 # What a stop before the registered look reads as. The registration chooses; the first is the rule
 # when it says nothing.
 STOPS = ("undecided", "not supported")
@@ -192,12 +195,50 @@ class Entry:
 
 
 def chain_files(root: Path) -> list[Path]:
-    return sorted((root / "chain").glob("*.json"))
+    """What lies in ``chain/`` as an entry would. Hidden files are left by other programs."""
+    return sorted(p for p in (root / "chain").glob("*.json") if not p.name.startswith("."))
+
+
+def file_bytes(path: Path) -> bytes:
+    """A dead link, a directory or a locked file is a fault of the ledger, not of the reading."""
+    try:
+        if path.is_file():  # so that a pipe is never waited for
+            return path.read_bytes()
+    except OSError as exc:
+        msg = f"cannot be read: {exc.strerror}"
+        raise LedgerError(msg) from exc
+    msg = "cannot be read: not a file"
+    raise LedgerError(msg)
+
+
+def file_hash(path: Path) -> str:
+    """The sha256, or a text that no hash equals."""
+    try:
+        return sha256(file_bytes(path))
+    except LedgerError as exc:
+        return str(exc)
+
+
+def _shape(doc: Mapping[str, Any], name: str) -> list[str]:
+    """Fields that an entry has no place for, and tables that are none."""
+    out = []
+    clock = doc.get("clock")
+    if set(doc) - set(ENTRY) or not isinstance(clock, dict) or set(clock) - set(CLOCK):
+        out.append(f"{name}: the entry has no place for other fields")
+    if doc.get("kind") == "registration":
+        for k in ("models", "regions"):
+            table = doc["body"].get(k)
+            if not isinstance(table, dict) or not all(isinstance(x, dict) for x in table.values()):
+                out.append(f"{name}: {k} is not a table")
+    return out
 
 
 def _entry(path: Path, i: int, prev: str) -> tuple[Entry | None, list[str]]:
     """Entry ``i`` and its faults of form. ``None`` when it cannot be read at all."""
-    raw = path.read_bytes()
+    try:
+        raw = file_bytes(path)
+    except LedgerError as exc:
+        return None, [f"{path.name}: {exc}"]
     try:
         doc = load_json(raw)
         unchanged = canonical(doc) == raw
@@ -218,6 +259,7 @@ def _entry(path: Path, i: int, prev: str) -> tuple[Entry | None, list[str]]:
         out.append(f"{path.name}: the entry lacks {', '.join(absent)}")
     if doc.get("notice") != NOTICE or doc.get("research_only") is not True:
         out.append(f"{path.name}: the research-only notice is missing")
+    out += _shape(doc, path.name)
     return Entry(i, kind, doc["body"], sha256(raw), path), out
 
 
@@ -241,11 +283,11 @@ def read_chain(root: Path, before: int | None = None) -> tuple[list[Entry], list
             i, prev = i + 1, e.digest
     if before is None or i < before:
         digests = {e.digest for e in entries}
-        others = [p for p in files.values() if sha256(p.read_bytes()) not in digests]
+        others = [p for p in files.values() if file_hash(p) not in digests]
         for p in others[:5] if not unread else ():
             why = f"{one_line(p.name, 60)}: expected entry {i}; an entry was removed or renamed"
             problems.append(f"{why}, or this file is no entry")
-            problems += [x for x in _entry(p, i, prev)[1] if "not JSON" in x]
+            problems += [x for x in _entry(p, i, prev)[1] if "not JSON" in x or "cannot be" in x]
         if others and (unread or len(others) > 5):
             problems.append(f"{len(others)} files in chain/ could not be read as entries")
     if not entries:
@@ -268,7 +310,7 @@ def disclosed(root: Path) -> tuple[list[Entry], dict[str, str]]:
             break
         run.append(e)
     known = {e.digest for e in run}
-    rest = {name: sha256(p.read_bytes()) for name, p in files.items()}
+    rest = {name: file_hash(p) for name, p in files.items()}
     return run, {name: d for name, d in rest.items() if d not in known}
 
 
@@ -322,6 +364,15 @@ class Slot:
     index: int
     start: datetime
     end: datetime
+
+
+def calendar_fault(reg: Mapping[str, Any]) -> str | None:
+    """Checked before the calendar is laid out, which a huge number of slots would make endless."""
+    if reg["step_days"] != TERMS["step_days"]:
+        return f"step_days is {reg['step_days']}, but the rule says {TERMS['step_days']}"
+    if type(reg["n_slots"]) is not int or not 0 < reg["n_slots"] <= MOST_SLOTS:
+        return f"n_slots is {reg['n_slots']}, but the rule allows 1 to {MOST_SLOTS}"
+    return None
 
 
 def calendar(reg: Mapping[str, Any]) -> list[Slot]:
@@ -941,6 +992,20 @@ class Report:
     strays: list[str] = field(default_factory=list)  # files in chain/ that are not disclosed
 
 
+def _blank(reg: Mapping[str, Any], why: str) -> CohortReport:
+    """A cohort that nothing is said about."""
+    claims = [ClaimState(str(c["id"]), why, [], 0, 0, 0.0, 0.0) for c in reg["claims"]]
+    return CohortReport(int(reg["cohort"]), reg["mode"], None, None, {}, [], {}, set(), claims)
+
+
+def _is_rule(copy: Path, digest: str) -> bool:
+    """Git on Windows may have changed the line ends."""
+    try:
+        return sha256(file_bytes(copy).replace(b"\r\n", b"\n")) == digest
+    except LedgerError:
+        return False
+
+
 class Verifier:
     """Reads a ledger directory and derives everything from it. Trusts no computed value in it."""
 
@@ -1009,7 +1074,7 @@ class Verifier:
         void = bool(self.problems)
         self.problems += self.rule_problems
         head = self.entries[-1].digest if self.entries else GENESIS
-        self._say_what_was_not_brought(regs)
+        self._say_what_was_not_brought([] if broken else regs)
         rep = Report(
             len(self.entries), head, self.problems, self.notes, cohorts,
             [] if broken else self._provenance(regs) + self._own_query(regs, void=void),
@@ -1017,7 +1082,7 @@ class Verifier:
             left_out=self.left_out, strays=sorted(self.strays),
         )  # fmt: skip
         if void and not self.probe:
-            rep.lost = self._lost_before(rep.first_fault)
+            rep.lost = self._lost_before(rep.first_fault) or self._unknown(rep.first_fault)
         if self.before is not None and not self.probe:
             rep.whole = self._again(None, probe=False).run()
         return rep
@@ -1066,6 +1131,15 @@ class Verifier:
             for c in then.run().cohorts
             for x in c.claims
             if "not supported" in x.verdict
+        ]
+
+    def _unknown(self, fault: int | None) -> list[str]:
+        """A file may be damaged long after its entry, so what was judged in between is gone."""
+        if fault is None or not any(e.kind == "score" and e.seq >= fault for e in self.entries):
+            return []
+        return [
+            "Whether a claim had been lost before the fault cannot be told from these files. "
+            "Compare an earlier copy of the ledger."
         ]
 
     def _first_fault(self) -> int | None:
@@ -1179,14 +1253,22 @@ class Verifier:
                     read_payload(self.root, ref)
                 except LedgerError as exc:
                     self.problems.append(str(exc))
-        on_disk = {str(p.relative_to(self.root)) for p in (self.root / "payloads").rglob("*.gz")}
+        on_disk = {
+            str(p.relative_to(self.root))
+            for p in (self.root / "payloads").rglob("*.gz")
+            if not p.name.startswith(".")
+        }
         if self.before is not None:  # the whole ledger is judged on these, and not this part of it
             listed |= {str(ref["path"]) for e in self.left_out for ref in payload_refs(e.body)}
-            if unnamed := sorted(on_disk - listed):
-                names = ", ".join(one_line(x, 100) for x in unnamed[:5])
-                self.notes.append(f"{len(unnamed)} payloads that no disclosed entry names: {names}")
+            if others := sorted(on_disk - listed):
+                names = ", ".join(one_line(x, 100) for x in others[:5])
+                self.notes.append(f"{len(others)} payloads that no disclosed entry names: {names}")
             return
-        for extra in sorted(on_disk - listed):
+        unnamed = sorted(on_disk - listed)
+        named = {file_hash(self.root / x) for x in listed} if unnamed else set()
+        for extra in unnamed:
+            if file_hash(self.root / extra) in named:  # a copy, as file synchronisation makes them
+                continue
             self.problems.append(f"payload {extra} is in the directory but not in the chain")
 
     # ----------------------------------------------------------------- when was it sealed
@@ -1248,22 +1330,19 @@ class Verifier:
     # ----------------------------------------------------------------- one cohort
     def _cohort(self, e: Entry, n_cohorts: int) -> CohortReport:
         reg = e.body
-        cohort, slots = int(reg["cohort"]), calendar(reg)
-        dry = reg["mode"] == "dry-run"
+        cohort = int(reg["cohort"])
+        if fault := calendar_fault(reg):
+            self.problems.append(f"cohort {cohort}: {fault}")
+            return _blank(reg, "not computed: integrity failed")
+        slots = calendar(reg)
         mine = [x for x in self.entries if x.body.get("cohort") == cohort]
-        registered = None if dry else self._witness(e, reg)[0]
-        notice = when(reg["t0"]) - timedelta(days=int(reg["min_notice_days"]))
-        early = dry or (registered is not None and registered <= notice)
-        if early and not dry and self.public_log is not None:
-            shown = self._published(e)
-            early = shown is not None and shown <= notice
+        early = self._registered_in_time(e)
+        registered = None if reg["mode"] == "dry-run" else self._witness(e, reg)[0]
         copy = self.root / rule_file(cohort)
-        if not copy.exists() or sha256(copy.read_bytes()) != reg["verifier_sha256"]:
-            self.problems.append(f"cohort {cohort}: {copy.name} is not the registered rule")
+        if not _is_rule(copy, reg["verifier_sha256"]):  # a record that no verdict rests on
+            self.rule_problems.append(f"cohort {cohort}: {copy.name} is not the registered rule")
         if self._other_rule(cohort, reg):
-            why = "not computed: registered with another rule"
-            blank = [ClaimState(str(c["id"]), why, [], 0, 0, 0.0, 0.0) for c in reg["claims"]]
-            return CohortReport(cohort, reg["mode"], None, None, {}, [], {}, set(), blank)
+            return _blank(reg, "not computed: registered with another rule")
         self.check_registration(cohort, reg)
         for x in mine:
             k = x.body.get("slot", 0)
@@ -1279,9 +1358,7 @@ class Verifier:
                 status = UNREGISTERED, f"no proof of registration {reg['min_notice_days']} d ahead"
             statuses[s.index] = status
             if status == (MISSING, NO_FORECAST) and s.index not in gaps:
-                self.notes.append(
-                    f"cohort {cohort} slot {s.index}: gap not recorded by the operator"
-                )
+                self.notes.append(f"cohort {cohort} slot {s.index}: {self._no_gap(cohort, s)}")
             if s.index in gaps and issues:
                 self.problems.append(f"cohort {cohort} slot {s.index}: both a gap and a forecast")
         scores, lost = self._scores(cohort, mine, reg, slots)
@@ -1298,9 +1375,12 @@ class Verifier:
         overdue = [s.index for s in slots if s.end + due < self.now and s.index not in known]
         if overdue:
             self.notes.append(f"cohort {cohort}: scoring is overdue for slots {overdue}")
+        # a forecast that the operator reports as missed after its time is a loss, and no departure
+        ended = len(slots) - 1 in gaps and slots[-1].start <= self.now
+        replaced = cohort + 1 if cohort < n_cohorts and not ended else None
         ctx = Cohort(
             reg, slots, statuses, issued, scores, lost, closed,
-            cohort + 1 if cohort < n_cohorts else None, overdue[0] if overdue else None,
+            replaced, overdue[0] if overdue else None,
             any(k not in scores for k in more),
         )  # fmt: skip
         self._compare_catalogs(ctx)
@@ -1312,6 +1392,22 @@ class Verifier:
             cohort, reg["mode"], registered, closed, statuses, slots, gaps, set(scores), claims,
             reg.get("stop_before_look", STOPS[0]),
         )  # fmt: skip
+
+    def _registered_in_time(self, e: Entry) -> bool:
+        reg = e.body
+        if reg["mode"] == "dry-run":
+            return True
+        sealed = self._witness(e, reg)[0]
+        notice = when(reg["t0"]) - timedelta(days=int(reg["min_notice_days"]))
+        if sealed is None or sealed > notice or self.public_log is None:
+            return sealed is not None and sealed <= notice
+        shown = self._published(e)
+        return shown is not None and shown <= notice
+
+    def _no_gap(self, cohort: int, s: Slot) -> str:
+        if later := self._left_out("gap", cohort, s.index):
+            return f"its gap is entry {later[0]}, left out of this reading"
+        return "gap not recorded by the operator"
 
     def _with_later(
         self, cohort: int, s: Slot, issues: Sequence[Entry], status: tuple[str, str]
@@ -1350,8 +1446,9 @@ class Verifier:
     ) -> tuple[dict[int, Entry], dict[int, str]]:
         """The first score of each slot, and why some of them forfeit the slot.
 
-        A score is sealed and logged like a forecast. Without a token it is not a score yet; one
-        that came too late, or was not public in time, can lose a claim but never help it.
+        A score is sealed and logged like a forecast. One that came too late, was not public in
+        time or has no token can lose a claim but never help it. Until it is due, one that has no
+        token and is not in the log is not a score yet.
         """
         scores: dict[int, Entry] = {}
         lost: dict[int, str] = {}
@@ -1372,9 +1469,14 @@ class Verifier:
                     self.problems.append(f"slot {k} {r}: the scoring query is unfit: {gap}")
             sealed, why = self._witness(x, reg)
             if sealed is None:
-                if self.public_log is not None and (shown := self._published(x)) is not None:
-                    why += f"; the public log holds it since {iso(shown)}"
+                logged = None if self.public_log is None else self._published(x)
+                if logged is not None:
+                    why += f"; the public log holds it since {iso(logged)}"
                 self.notes.append(f"cohort {cohort} slot {k}: score not accepted: {why}")
+                if (
+                    logged is not None or self.now > limit
+                ):  # or a token taken away would undo a loss
+                    scores[k], lost[k] = x, "the score has no proof of time"
                 continue
             scores[k] = x
             fetched = max(when(c["fetched_at"]) for c in x.body["catalogs"].values())
@@ -1584,7 +1686,7 @@ class Verifier:
                 state.wins[r] >= state.needed_wins and state.evidence[r] >= state.needed_evidence
                 for r in rivals
             )
-            return "supported" if won else "not supported"
+            return "supported" if won else _lost_or_unchecked(state, rivals, c)
         if state.final:
             return "undecided: too few region-months with an earthquake"
         if c.more:
@@ -1681,6 +1783,20 @@ class Verifier:
             state.pooled[r] = pooled_gain(state.units, r)
         signs = [u.counted and (u.mean_scores[rivals[0]] or 0) > 0 for u in state.units]
         state.runs = sum(1 for i, v in enumerate(signs) if i == 0 or v != signs[i - 1])
+
+
+def _lost_or_unchecked(state: ClaimState, rivals: Sequence[str], c: Cohort) -> str:
+    """Whether it is lost whatever the checker brings, or only for want of what they bring."""
+    for r in rivals:
+        wins, evidence = state.wins[r], state.evidence[r]
+        for u in state.units:
+            m = u.mean_scores[r]
+            if (UNCONFIRMED, u.why) == c.statuses[u.slot] and m is not None:
+                wins += m > 0
+                evidence += m - min(-state.missed_charge, m)
+        if wins < state.needed_wins or evidence < state.needed_evidence:
+            return "not supported"
+    return "not checked: it takes your own --tsa-ca and --public-log"
 
 
 # --------------------------------------------------------------------------- printing
@@ -1796,7 +1912,9 @@ def _integrity(rep: Report) -> list[str]:
         out += [f"- **{x}**" for x in rep.lost]
         out += ["", _how_it_stood(rep), ""]
     elif rep.problems:
-        out.append("**A cohort could not be judged.**\n")
+        unjudged = any(x.verdict.startswith("not computed") for c in rep.cohorts for x in c.claims)
+        what = "A cohort could not be judged." if unjudged else "No verdict rests on this fault."
+        out.append(f"**{what}**\n")
         out += [f"- {plain(p)}" for p in rep.problems]
     else:
         out.append(
@@ -1840,6 +1958,11 @@ def _how_it_stood(rep: Report) -> str:
         return (
             "No entry is at fault by itself; the fault lies in a file that no entry names or in "
             f"the public log. To judge the entries alone, add `--before {rep.entries + 1}`."
+        )
+    if rep.first_fault == 1:
+        return (
+            "The fault is in entry 1 or in a file that it names, so there is nothing before it. A "
+            "damaged or missing file may have been changed later than the entry that names it."
         )
     return (
         f"The first entry at fault is **entry {rep.first_fault}**. To see how the ledger stood "

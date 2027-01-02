@@ -364,8 +364,117 @@ def test_a_last_forecast_sealed_early_does_not_hide_an_abandoned_cohort(raw, tmp
     assert verdict.endswith("undecided: abandoned after slot 0, replaced by cohort 2")
 
 
-def test_taking_a_token_away_is_seen_in_the_listing(term):
-    gone = next(e for e in v.read_chain(term.root)[0] if e.kind == "score")
-    del term.sealed[gone.digest]
-    rep = v.Verifier(term.root, now=LATE, tsa_ca=CA, public_log=term.log).run()
-    assert any("score not accepted" in n and "log holds it since" in n for n in rep.notes)
+# --------------------------------------------------------------- what a fresh operator then found
+def reading(got, monkeypatch, **kw) -> v.Report:
+    monkeypatch.setattr(v, "token_time", stand_in(got.sealed))
+    kw = {"now": LATE, "tsa_ca": CA, "public_log": got.log} | kw
+    return v.Verifier(got.root, **kw).run()
+
+
+@pytest.mark.parametrize("which", [0, -1])
+def test_taking_a_token_away_does_not_undo_a_loss(term, monkeypatch, which):
+    """It used to read "undecided: scoring stopped", or "running" before the score was overdue."""
+    scores = [e for e in v.read_chain(term.root)[0] if e.kind == "score"]
+    assert reading(term, monkeypatch).cohorts[0].claims[0].verdict == "not supported"
+    soon = term.sealed.pop(scores[which].digest) + timedelta(days=1)
+    for kw in ({}, {"now": soon}):
+        rep = reading(term, monkeypatch, **kw)
+        assert rep.cohorts[0].claims[0].verdict == "not supported"
+        unit = [u for u in rep.cohorts[0].claims[0].units if u.why.endswith("no proof of time")]
+        assert unit
+        assert not unit[0].counted
+
+
+def test_a_damaged_file_cannot_hide_whether_a_claim_was_lost(term, monkeypatch):
+    ref = Ledger(term.root).issued()[0].body["forecasts"][R]["narrow"]
+    (term.root / ref["path"]).write_bytes(b"")
+    page = v.render(reading(term, monkeypatch))
+    assert "INTEGRITY FAILED" in page
+    assert "Whether a claim had been lost before the fault cannot be told" in page
+
+
+def test_the_record_of_the_rule_carries_no_verdict(term, monkeypatch):
+    """Its loss is reported, but it can neither void a lost claim nor fail a checkout on Windows."""
+    copy = term.root / v.rule_file(1)
+    copy.write_bytes(copy.read_bytes().replace(b"\n", b"\r\n"))
+    assert reading(term, monkeypatch).problems == []
+    copy.unlink()
+    rep = reading(term, monkeypatch)
+    assert (rep.void, len(rep.problems)) == (False, 1)
+    assert rep.cohorts[0].claims[0].verdict == "not supported"
+
+
+@pytest.mark.parametrize("name", ["zz.json", "000099.json"])
+@pytest.mark.parametrize("kind", ["dead link", "directory"])
+def test_something_else_than_a_file_still_gives_a_page(finished, capsys, name, kind):
+    path = finished / "chain" / name
+    path.symlink_to("nowhere") if kind == "dead link" else path.mkdir()
+    for args in ([], ["--before", "4"]):
+        assert v.main([str(finished), *args]) == (0 if args else 1)
+        assert name in capsys.readouterr().out
+
+
+def test_what_file_programs_leave_behind_is_harmless(finished):
+    (finished / "chain/._000003.json").write_bytes(b"\0\5\x16\7")
+    grid = finished / Ledger(finished).issued()[0].body["forecasts"][R]["narrow"]["path"]
+    (grid.parent / f"._{grid.name}").write_bytes(b"\0\5\x16\7")
+    copy = grid.with_name("narrow.grid.csv (conflicted copy).gz")
+    copy.write_bytes(grid.read_bytes())
+    assert v.Verifier(finished).run().problems == []
+    copy.write_bytes(b"another forecast")
+    assert any("conflicted copy" in p for p in v.Verifier(finished).run().problems)
+
+
+def test_an_outage_at_the_last_slot_is_not_a_departure(raw, tmp_path):
+    led = Ledger(tmp_path / "x")
+    led.register(plan(raw, stop_before_look="not supported"), T0 - timedelta(days=14))
+    last = v.calendar(led.registration())[-1]
+    led.append("gap", {"cohort": 1, "slot": last.index, "reason": "outage"}, last.start)
+    led.register(plan(raw, t0=last.end + timedelta(days=30), claims=[]), last.end)
+    for now, left in (
+        (last.end, False),
+        (T0, True),
+    ):  # a gap reported in advance counts for nothing
+        verdict = v.Verifier(led.root, now=now).run().cohorts[0].claims[0].verdict
+        assert ("abandoned before its first forecast" in verdict) == left
+
+
+@pytest.mark.parametrize("change", [{"step_days": 0, "n_slots": 10**12}, {"n_slots": 10**12}])
+def test_an_endless_calendar_is_never_laid_out(finished, change):
+    rechain(finished, lambda d: d["kind"] == "registration" and d["body"].update(change))
+    assert any(f"{next(iter(change))} is " in p for p in v.Verifier(finished).run().problems)
+
+
+@pytest.mark.parametrize("change", [{"models": {"a": 5}}, {"models": [1]}, {"regions": [{}]}])
+def test_a_table_that_is_none_gives_a_page(finished, change):
+    rechain(finished, lambda d: d["kind"] == "registration" and d["body"].update(change))
+    assert "is not a table" in v.render(v.Verifier(finished).run())
+
+
+@pytest.mark.parametrize("where", [(), ("clock",)])
+def test_a_second_forecast_has_no_place_beside_the_body(finished, where):
+    def edit(doc):
+        for k in where:
+            doc = doc[k]
+        doc["second"] = "a forecast"
+
+    rechain(finished, edit)
+    assert any("no place for other fields" in p for p in v.Verifier(finished).run().problems)
+
+
+def test_a_gap_that_was_left_out_is_not_called_unrecorded(finished):
+    gap = next(e.seq for e in v.read_chain(finished)[0] if e.kind == "gap")
+    page = v.render(v.Verifier(finished, before=gap).run())
+    assert f"its gap is entry {gap}, left out of this reading" in page
+    assert "gap not recorded" not in page
+
+
+def test_a_reader_without_proofs_is_not_told_that_a_good_claim_was_lost(
+    two_versions, term, monkeypatch
+):
+    (two_versions.root / "chain/000099.json").unlink()
+    for kw in ({"tsa_ca": None, "public_log": None}, {"public_log": None}):
+        rep = reading(two_versions, monkeypatch, **kw)
+        assert rep.cohorts[0].claims[0].verdict.startswith("not checked: it takes your own")
+        rep = reading(term, monkeypatch, **kw)
+        assert rep.cohorts[0].claims[0].verdict == "not supported"
