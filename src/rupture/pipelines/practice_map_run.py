@@ -3,9 +3,9 @@
 ``experiments/_practice-worlds-map/plan.md`` declared sizes, seeds, marks and verdicts before this
 code (ADR-0119, proposed); the constants repeat it::
 
-    python -m rupture.pipelines.practice_map_run best --work DIR --seconds 540   # etas-best
+    python -m rupture.pipelines.practice_map_run best --work DIR --seconds 540   # then: numbers
     python -m rupture.pipelines.practice_map_run tune --out FILE
-    python -m rupture.pipelines.practice_map_run marks --work DIR --seconds 540
+    python -m rupture.pipelines.practice_map_run marks --work DIR --seconds 540  # then: read
     python -m rupture.pipelines.practice_map_run run --work DIR --seconds 540 --judging
     python -m rupture.pipelines.practice_map_run combine --work DIR --judging --out FILE
 
@@ -216,15 +216,22 @@ def spots_cells(made: MapCatalogue) -> FloatArray:
     return np.asarray(EVEN_SHARE * EVEN + (1.0 - EVEN_SHARE) * whole_clouds(spot, (SPOT, SPOT)))
 
 
+OUTER = np.ones((ACROSS, ACROSS), bool)
+OUTER[2:-2, 2:-2] = False
+OUTER_NUMBER = np.cumsum(OUTER).reshape(ACROSS, ACROSS) - 1
+
+
 def exact(made: MapCatalogue, law: Law, *, edge: bool = True) -> tuple[FloatArray, ...]:
     """For each test event, with no slots: the integral of the whole rate since the last event, the
-    WHEN and WHERE, and the chances below its column and of it, and the same for its row."""
+    WHEN and WHERE, the chances below its column and of it, the same for its row in that column, the
+    chance of the two outer rows all round, and for an event there the chances of the cells of them
+    before its own and of its own."""
     n, t, b, h = made.training, made.times, made.bins, made.hidden
     cells = law.zones.cells(h.x, h.y, b).reshape(t.size, -1)
     inside = cells.sum(axis=1) if edge else np.ones(t.size)
     amount, maps = law.each[b], spots_cells(made)
     column, row = cell_of(made.x), cell_of(made.y)
-    out = np.empty((t.size - n, 7))
+    out = np.full((t.size - n, 10), np.nan)
     less = law.power - 1.0
     for q in range(t.size - n):
         i = n + q
@@ -238,26 +245,32 @@ def exact(made: MapCatalogue, law: Law, *, edge: bool = True) -> tuple[FloatArra
         share = rate / rate.sum()
         c, r = column[i], row[i]
         columns, rows = share.sum(axis=1), share[c] / share[c].sum()
-        out[q] = (integral, math.log(whole) - integral, math.log(rate[c, r] / whole),
-                  columns[:c].sum(), columns[c], rows[:r].sum(), rows[r])  # fmt: skip
+        out[q, :7] = (integral, math.log(whole) - integral, math.log(rate[c, r] / whole),
+                      columns[:c].sum(), columns[c], rows[:r].sum(), rows[r])  # fmt: skip
+        out[q, 7] = share[OUTER].sum()
+        if OUTER[c, r]:
+            before = np.cumsum(share[OUTER]) / out[q, 7]
+            own = share[c, r] / out[q, 7]
+            out[q, 8:] = before[OUTER_NUMBER[c, r]] - own, own
     return tuple(out.T)
 
 
 def world_piece(name: str, part: int, catalogues: int = 50, training: int = 250) -> Row:
     """What M1, M2 and M3(c) need from 50 catalogues of one world."""
     out: dict[str, list[Any]] = {k: [] for k in ("waits", "no_edge", "column", "row", "edge",
-                                                 "slots")}  # fmt: skip
+                                                 "outer", "slots")}  # fmt: skip
     for index in range(catalogues * part, catalogues * (part + 1)):
         rng = map_generator(MARKS, name, training, index)
         made = draw_map(rng, name, training, 250)
         law = hidden_law(made)
-        integral, when, where, a, da, r, dr = exact(made, law)
+        integral, when, where, a, da, r, dr, due, below, own = exact(made, law)
         out["waits"].append(integral.round(5).tolist())
         out["no_edge"].append(float(_no_edge(made, law).mean()))
         out["column"].append((a + da * rng.random(a.size)).round(5).tolist())
         out["row"].append((r + dr * rng.random(a.size)).round(5).tolist())
-        c = np.column_stack((cell_of(made.x[training:]), cell_of(made.y[training:])))
-        out["edge"].append(((c < 2) | (c >= ACROSS - 2)).any(axis=1).astype(int).tolist())
+        there = np.isfinite(own)
+        out["edge"].append([float(there.mean()), float((there - due).mean())])
+        out["outer"] += (below + own * rng.random(own.size))[there].round(5).tolist()
         slots = map_ceiling(made).mean(axis=0) - (when.mean(), where.mean())
         out["slots"].append(slots.tolist())
     return {name: out}
@@ -266,19 +279,20 @@ def world_piece(name: str, part: int, catalogues: int = 50, training: int = 250)
 def judge_world(name: str, pieces: Sequence[Row]) -> Row:
     """M1, M2 and M3(c) from the pieces of one world."""
     held = {k: np.array([v for piece in pieces for v in piece[name][k]]) for k in pieces[0][name]}
-    at_edge = held["edge"].ravel() == 1
-    chance = {
-        "waits": float(stats.kstest(held["waits"].ravel(), "expon").pvalue),
-        **{f"{axis}, {which}": float(stats.kstest(held[axis].ravel()[kept], "uniform").pvalue)
-           for axis in ("column", "row")
-           for which, kept in (("all", at_edge | ~at_edge), ("near the edge", at_edge))},
-    }  # fmt: skip
+    chance = {"waits": float(stats.kstest(held["waits"].ravel(), "expon").pvalue)} | {
+        k: float(stats.kstest(held[k].ravel(), "uniform").pvalue)
+        for k in ("column", "row", "outer")
+    }
+    at_edge = _mean(held["edge"][:, 1])
     mean, wrong = _mean(held["waits"].mean(axis=1)), _mean(held["no_edge"])
     when, where = held["slots"].mean(axis=0).tolist()
     return {
         f"M1 {name}": _mark(
-            abs(mean[0] - 1.0) <= 3.0 * mean[1] and min(chance.values()) > CLEARLY,
-            mean_integral=mean, chances=chance, share_near_the_edge=float(at_edge.mean()),
+            abs(mean[0] - 1.0) <= 3.0 * mean[1] and min(chance.values()) > CLEARLY
+            and abs(at_edge[0]) <= 3.0 * at_edge[1],
+            mean_integral=mean, chances=chance,
+            share_in_outer_rows=float(held["edge"][:, 0].mean()),
+            share_less_expected=at_edge,
             catalogues=int(held["no_edge"].size),
         ),
         f"M2 {name}": _mark(abs(wrong[0] - 1.0) > 3.0 * wrong[1], mean_integral_no_edge=wrong),
@@ -681,7 +695,7 @@ def weaker(catalogues: int = 50, training: int = 1000) -> list[Row]:
 def code_hash() -> str:
     used = (worlds, entrants, practice_worlds, network, kernels)
     files = [__file__, *(str(module.__file__) for module in used), str(entrants.BEST_FILE)]
-    return sha256_hex(b"".join(Path(f).read_bytes() for f in files))
+    return sha256_hex(b"".join(Path(f).read_bytes() for f in files if Path(f).exists()))
 
 
 def pieces_done(
@@ -835,6 +849,17 @@ def combine(work: Path, purpose: int = JUDGING) -> Row:
     }  # fmt: skip
 
 
+def read_numbers(work: Path) -> Row:
+    """``etas-best`` and ``etas-told`` by world and size, from the pieces of ``best``."""
+    out: Row = {"etas-best": {}, "etas-told": {}}
+    for name in MAP_WORLDS:
+        for n in SIZES:
+            text = (work / f"best-{name}-{n}.json").read_text(encoding="utf-8")
+            for label, z in json.loads(text)["made"].items():
+                out[label].setdefault(name, {})[str(n)] = z
+    return out
+
+
 def read_marks(work: Path) -> Row:
     """The pieces of the marks put together. The worlds' checks are judged on all 200 catalogues."""
     made = {p.stem: json.loads(p.read_text(encoding="utf-8"))["made"]
@@ -858,7 +883,9 @@ def read_marks(work: Path) -> Row:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("verb", choices=("best", "tune", "marks", "run", "weaker", "combine"))
+    parser.add_argument(
+        "verb", choices=("best", "numbers", "tune", "marks", "read", "run", "weaker", "combine")
+    )
     parser.add_argument("--work", type=Path)
     parser.add_argument("--seconds", type=float, default=540.0)
     parser.add_argument("--catalogues", type=int, default=CATALOGUES)
@@ -879,7 +906,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         }
         return pieces_done(args.work, each, args.seconds)
     made: Row
-    if args.verb == "tune":
+    if args.verb == "numbers":
+        made = {"numbers": read_numbers(args.work)}
+    elif args.verb == "read":
+        made = read_marks(args.work)
+    elif args.verb == "tune":
         made = tune()
     elif args.verb == "weaker":
         made = {"rows": weaker()}
