@@ -1,0 +1,186 @@
+{
+ "label": "SYNTHETIC. No earthquake row was read, fitted or scored.",
+ "synthetic": true,
+ "stamp": {
+  "code": "bc6c41e1710435a0",
+  "plan": "54c062046ca5b842",
+  "sizes": {
+   "skeletons": [
+    "GA",
+    "GB",
+    "GC"
+   ],
+   "worlds": [
+    "W1",
+    "W2a",
+    "W2b",
+    "W3",
+    "W4a",
+    "W4b",
+    "W5",
+    "W6a",
+    "W6b",
+    "PC",
+    "PC2"
+   ],
+   "windows": [
+    0,
+    1
+   ],
+   "periods": [
+    0,
+    1
+   ],
+   "foreshocks": 2000,
+   "paired": [
+    0,
+    1
+   ],
+   "batch": 2000,
+   "most_batches": 120,
+   "first_batch": 0,
+   "chunk": 50
+  },
+  "development": false
+ },
+ "processor_hours": 0.41167002027777766,
+ "K2": {
+  "passed": true,
+  "skeletons": {
+   "GA": {
+    "direct_followers": {
+     "found": 59314.0,
+     "expected": 59083.949495046196,
+     "z": 0.9464298553315101
+    },
+    "small_events": {
+     "found": 138610857.0,
+     "expected": 138604992.12264258,
+     "z": 0.49816074087678186
+    },
+    "skeleton_kept": {
+     "found": 2773.0,
+     "expected": 2755.544642148283,
+     "z": 0.467395269204921
+    },
+    "background_sizes": {
+     "found": 7795461.0,
+     "expected": 7742688.257453619,
+     "z": 0.5492493714597406
+    },
+    "recorded_W2a": {
+     "found": 37454649.0,
+     "expected": 37454053.882486016,
+     "z": 0.14427057138832014
+    },
+    "recorded_W2b": {
+     "found": 40397199.0,
+     "expected": 40394441.05552013,
+     "z": 0.6432736087752402
+    },
+    "p_small_magnitudes": 0.24142270508325636,
+    "p_mark_u": 0.24142270508331765,
+    "p_mark_det": 0.6805899542786495,
+    "passed": true
+   },
+   "GB": {
+    "direct_followers": {
+     "found": 48195.0,
+     "expected": 48169.0343970888,
+     "z": 0.11830808943289729
+    },
+    "small_events": {
+     "found": 27659241.0,
+     "expected": 27659387.951280702,
+     "z": -0.027941652839917886
+    },
+    "skeleton_kept": {
+     "found": 1980.0,
+     "expected": 1990.4475439443188,
+     "z": -0.3362767506181544
+    },
+    "background_sizes": {
+     "found": 7657224.0,
+     "expected": 7742688.257453619,
+     "z": -0.8894968770557512
+    },
+    "recorded_W2a": {
+     "found": 5521747.0,
+     "expected": 5520907.079972872,
+     "z": 0.5338898672587268
+    },
+    "recorded_W2b": {
+     "found": 7213648.0,
+     "expected": 7214061.317139405,
+     "z": -0.23831333619641873
+    },
+    "p_small_magnitudes": 0.07570628961359527,
+    "p_mark_u": 0.07570628961361958,
+    "p_mark_det": 0.8267434549987256,
+    "passed": true
+   },
+   "GC": {
+    "direct_followers": {
+     "found": 22776.0,
+     "expected": 23011.37129302801,
+     "z": -1.5516088327613107
+    },
+    "small_events": {
+     "found": 22495993.0,
+     "expected": 22494417.27868381,
+     "z": 0.3322324405932512
+    },
+    "skeleton_kept": {
+     "found": 701.0,
+     "expected": 670.3939403671901,
+     "z": 1.683989382404135
+    },
+    "background_sizes": {
+     "found": 7674255.0,
+     "expected": 7742688.257453619,
+     "z": -0.712241241021496
+    },
+    "recorded_W2a": {
+     "found": 6376669.0,
+     "expected": 6374976.3373220675,
+     "z": 1.0095307814917442
+    },
+    "recorded_W2b": {
+     "found": 7798397.0,
+     "expected": 7797239.398828384,
+     "z": 0.6389653540174277
+    },
+    "p_small_magnitudes": 0.34015552036252483,
+    "p_mark_u": 0.34015552036255114,
+    "p_mark_det": 0.6677054580682547,
+    "passed": true
+   }
+  }
+ },
+ "K3": {
+  "passed": true,
+  "skeletons": {
+   "GA": {
+    "b_mean": 1.1642677092125626,
+    "b_true": 1.1682521563197472,
+    "relative": -0.0034106053951027393,
+    "fullest_bin": 1.0,
+    "passed": true
+   },
+   "GB": {
+    "b_mean": 0.9969351876719645,
+    "b_true": 1.0,
+    "relative": -0.00306481232803546,
+    "fullest_bin": 1.0,
+    "passed": true
+   },
+   "GC": {
+    "b_mean": 0.9982646315597659,
+    "b_true": 1.0,
+    "relative": -0.0017353684402341418,
+    "fullest_bin": 1.0,
+    "passed": true
+   }
+  }
+ }
+}
