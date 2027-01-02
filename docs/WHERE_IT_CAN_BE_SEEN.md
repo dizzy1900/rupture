@@ -29,7 +29,7 @@ A yes to the experiment itself would be a later and separate question. It would 
 
 **What the owner has to decide** is one question, not urgent: § 9.
 
-**What is weak here.** The search read abstracts and open copies; 64 sources could not be opened, and two figures that decide the second-nearest candidate could not be read at all. All agents are the same kind of model. One mark failed: a second program found three wrong figures in ours, which are corrected (§ 7).
+**What is weak here.** Nobody but its author has reviewed this page yet (§ 10). The search read abstracts and open copies; 64 sources could not be opened, and two figures that decide the second-nearest candidate could not be read at all. All agents are the same kind of model. One mark failed: a second program found three wrong figures in ours, which are corrected (§ 7).
 
 ## 1. How this search was built
 
@@ -200,4 +200,5 @@ One question, [decision 31 in the handover](HANDOVER.md). Nothing breaks if it w
 - The scores are one agent's judgement, and only the nearest candidate was attacked.
 - The arithmetic of the table's selection assumes that the table's own model is right. Only the null of § 4 can replace it.
 - Every yearly figure quoted for 2017 to 2026 is an event count from a table whose source is not named; none was used in a verdict.
-- The agents used were 6 searchers, 2 checkers, one for the recount, 3 advocates, a judge and an attacker, and the reviewers of the pull request ([findings.md](../experiments/_where-it-can-be-seen/findings.md)).
+- The agents used were 14: 6 searchers, 2 checkers, one for the recount, 3 advocates, a judge and an attacker.
+- **The pull request has not been reviewed by agents that did not write it.** The shared machine's free disk fell under the 5 GB at which this task had to stop, before that review could start ([findings.md](../experiments/_where-it-can-be-seen/findings.md)). The attack of § 6 was on the result, and is not a review of this page.
