@@ -138,7 +138,9 @@ class MapTable:
              + "  |" + " ".join(f"{h:>13}" for h in last))  # fmt: skip
         notes, result = [], {}
         for name, held in self.scores.items():
-            score = {k: np.array(v) for k, v in held.items() if v}
+            # A model that failed on any catalogue gets no mean, not even over the others.
+            bad = {"model"} if name in self.failed else set()
+            score = {k: np.array(v) for k, v in held.items() if v and k not in bad}
             total = {k: v.sum(axis=1) for k, v in score.items()}
             above = {k: total[k] - total["etas"] for k in total if k != "etas"}
             verdict, over_best = self.failed.get(name), None
@@ -155,7 +157,7 @@ class MapTable:
                     least = smallest_refused(each["in all"]) - each["in all"].mean()
                     notes.append(f"{name} {least:.3f}")
             left = [
-                "failed" if verdict and k == "model" and k not in above
+                "failed" if k in bad
                 else _plus_minus(above[k]) if k in above else "-"
                 for k in ("model", "best ETAS", "rival", "limit")
             ]  # fmt: skip

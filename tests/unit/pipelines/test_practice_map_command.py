@@ -5,10 +5,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 from typer.testing import CliRunner
 
 from rupture.cli import app
+from rupture.commands import practice_map
 from rupture.pipelines.practice_map_worlds import MAP_WORLDS
 
 QUICK = ["--map", "--training", "250", "--catalogues", "2", "--world"]
@@ -66,3 +68,26 @@ def test_a_model_without_places_is_told_so(tmp_path: Path) -> None:
     code, said = call("score", f"{mine}:Elder", *QUICK, "nothing")
     assert code == 1
     assert "failed on catalogue 1" in said
+
+
+def test_a_model_that_fails_later_gets_no_mean() -> None:
+    table = practice_map.MapTable(["nothing"])
+    made = [practice_map.MapArena.catalogue("nothing", 250, k, 7) for k in range(3)]
+    answers = iter([1.0, 0.0, 1.0])
+
+    class Once:
+        def __init__(self) -> None:
+            self.rate = next(answers)
+
+        def fit(self, *columns: object) -> None:
+            del columns
+
+        def rates(self, *given: object) -> np.ndarray:
+            del given
+            return np.full((70, 25, 25), self.rate / 625)
+
+    for each in made:
+        table.add(Once, "nothing", each)
+    held = table.show()["nothing"]
+    assert "failed on catalogue 2" in held["verdict"]
+    assert "model" not in held["above_fitted_etas"]

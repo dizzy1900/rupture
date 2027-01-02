@@ -369,11 +369,11 @@ class _Likely:
 
 def _search_shape(start: EtasStart, make: Any, starts: list[list[float]], steps: list[float],
                   first_sizes: list[float]) -> tuple[PairLoss, FloatArray, Shape]:  # fmt: skip
-    """Twice: a search of the shape and the zone size over likely pairs, then a fit of all else."""
+    """Three times: a search of shape and zone size over likely pairs, then a fit of all else."""
     loss, z = copy.copy(start.loss), start.z.copy()
     options = {"maxiter": 200, "xatol": 1e-2, "fatol": 1e-2}
     found: FloatArray | None = None
-    for _ in range(2):
+    for _ in range(3):
         likely = _Likely(loss, z)
 
         def misfit(q: FloatArray, likely: _Likely = likely) -> float:
@@ -453,7 +453,7 @@ def fit_recent(start: EtasStart) -> tuple[Found, FloatArray]:
     k = len(SMOOTHING) + 1
     z = np.concatenate((start.z[:k], np.zeros(len(FADING)), start.z[k:]))
     chances, held = start.chances, start.loss.maps
-    for _ in range(3):
+    for _ in range(8):  # with 3 it was still climbing
         made = [
             following(loss.x[i : i + 1], loss.y[i : i + 1], t[i - 1] if i else 0.0, t[:i],
                       loss.x[:i], loss.y[:i], chances[:i])
