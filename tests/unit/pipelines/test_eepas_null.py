@@ -1,4 +1,4 @@
-"""The synthetic worlds and the bookkeeping of the EEPAS null (ADR-0108, proposed)."""
+"""The synthetic worlds and the bookkeeping of the EEPAS null (ADR-0108)."""
 
 from __future__ import annotations
 

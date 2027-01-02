@@ -1,7 +1,8 @@
 # ADR-0112: With a b that never changes, the traffic-light procedure's colours depend on an unprinted value rule, on the length of the sequence and on missing early aftershocks; a later test fixes the rule beforehand
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2027-01-01 (UTC)
+- **Decided by:** the owner, 2027-01-02 (UTC), who was asked to "mark proposals 0105, 0107, 0108, 0110, 0111 and 0112 as accepted, in one pull request" and answered "Accept all six". No outside expert has read this record, and accepting it allows no run on real earthquakes. It does not say whether the authors are asked, or who may open the unread sources
 - **Related:** [ADR-0104](0104-programme-order-by-power.md) (the order of the programme; the traffic light is the row it marks "wait"); [ADR-0083](0083-batched-etas-simulator.md) (the simulator used); [ADR-0082](0082-inference-under-clustering.md) (intervals suspended); [ADR-0064](0064-data-vintage-and-the-second-clock.md) (the catalogue as it stood); [ADR-0108](0108-eepas-null.md) and [ADR-0110](0110-waveform-index-reading-and-null.md) (nulls of the same kind)
 - **Results:** [TRAFFIC_LIGHT_NULL](../TRAFFIC_LIGHT_NULL.md), whose first page is for the owner
 - **Plan and evidence:** [plan](../../experiments/_traffic-light-null/plan.md), committed before the code and attacked before it was committed; two amendments, both before any judged batch; [the two readings compared](../../experiments/_traffic-light-null/reading/comparison.md); [evidence](../evidence/traffic_light_null.json)
@@ -24,7 +25,7 @@ Gulia & Wiemer (2019, Nature 574) [`contested`] report that the b-value falls by
    - **Real time.** Over 24 rules, the odds of red for first earthquakes that a larger one followed were 0.6 to 2.9 times those of the others in the catalogues with an ordinary scale (40 of 392 upper limits lie above 3), and up to 15 times with a bent one.
 4. **A fair test** against odds of 3 needs 4 foreshock rows and 76 others if the light is as good as the table at face value, 10 and 190 if it is red for 3 in 4 with 1 false alarm in 10, and at most 40 and 760 if it is red for half. Odds of 3 are a floor that this null does not establish. At the table's own rate of usable foreshock rows, 2 in about 34 years in four regions, 4 rows are 68 years (19 to 561).
 
-## Decision proposed
+## Decision
 
 1. **Rupture does not quote "95 %" for this method without "20 of 21, ahead of knowing nothing by one row"**, and gives balanced accuracy beside plain accuracy, with yellow counted, for any claim about foreshocks, where one kind is about 1 in 20.
 2. **The published result is not called an artefact, and not called confirmed.** If the mainshock values are means, medians or single values, the null does not reproduce the green side with the program's cut, which is a point in its favour; a bent scale is the one exception found. If they are largest windows, green says little for long sequences and more for short ones, and even then the null gives neither the published red mainshock row often nor the size of the published rises, which we did not compare. Which rule it is, and how long the sequences are, is not printed.
@@ -36,7 +37,7 @@ Gulia & Wiemer (2019, Nature 574) [`contested`] report that the b-value falls by
 ## Consequences
 
 - The programme review, the research landscape, the roadmap, the ledger and the handover get dated notes; the figure "95 % of 58 sequences" is corrected by note.
-- The owner is asked whether to accept this ADR, whether to ask the authors how the 25 values were computed and how long those sequences are, and who may open the unread sources. Nothing is drafted for real data.
+- The owner is asked whether to accept this ADR (accepted 2027-01-02; the rest is open), whether to ask the authors how the 25 values were computed and how long those sequences are, and who may open the unread sources. Nothing is drafted for real data.
 - Not covered: the method's record after 2020, including the 2024 version with another estimator; selection of sequences by b, the 3 km box, the choice of plane, the start date of the background, revised catalogues. "Not found" does not extend to them.
 
 ## Alternatives considered

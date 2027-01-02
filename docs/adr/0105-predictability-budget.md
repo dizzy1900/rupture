@@ -1,7 +1,8 @@
 # ADR-0105: The predictability budget describes ETAS; no way was found to measure what is left beyond it
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-31 (UTC)
+- **Decided by:** the owner, 2027-01-02 (UTC), who was asked to "mark proposals 0105, 0107, 0108, 0110, 0111 and 0112 as accepted, in one pull request" and answered "Accept all six". No outside expert has read this record, and accepting it allows no run on real earthquakes
 - **Related:** [ROADMAP](../ROADMAP.md) T3 deliverable 3 and § 10.1 Layer 4; [ADR-0055](0055-hypothesis-sum-type-and-scorer-registry.md); [ADR-0078](0078-recorded-event-log-score.md) (the score); [ADR-0082](0082-inference-under-clustering.md) (intervals suspended); [ADR-0104](0104-programme-order-by-power.md)
 - **Results:** [PREDICTABILITY_BUDGET](../PREDICTABILITY_BUDGET.md), whose first page is for the owner
 - **Plan and evidence:** [plan](../../experiments/_predictability-budget/plan.md), committed before the code; [first run](../evidence/predictability_budget.json); [repaired run](../evidence/predictability_budget_repaired.json)
@@ -19,7 +20,7 @@ The roadmap wants each gain reported as a share of the predictability that is le
 4. As a warning sign, the over-performance diagnostic flagged a richer law worth 0.09 nats an event in 1 of 40 catalogues of 1,000 events and 0 of 12 of 3,000. Our form of it is conservative; a rough correction still falls far short. At California's size (55,828) it was not tested and might fire.
 5. A paired score found the same law in 40 of 40, when the richer forecaster was given the true parameters and every hidden sign. That is a best case. Between fitted ETAS and ETAS-I, which differ by 0.002 or less, the paired score was not reliable.
 
-## Decision proposed
+## Decision
 
 1. **Gain is reported as a paired difference, never as a share of a remaining budget.** Layer 4 of § 10.1, the last part of deliverable 3 and success criterion (b) of T3 (a table of budgets for 5 to 10 regions) are dropped.
 2. **The budget may be reported as a description of a fitted model**, with its region, window, reference and order of parts, and with the words "under ETAS". It is not called a ceiling.

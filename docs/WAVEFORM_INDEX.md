@@ -1,6 +1,6 @@
 # The 45-minute waveform index: can it be repeated, and would ordinary clustering give its result?
 
-**Status: proposed with [ADR-0110](adr/0110-waveform-index-reading-and-null.md).** Written 2027-01-01. Two parts.
+**Status: accepted 2027-01-02 with [ADR-0110](adr/0110-waveform-index-reading-and-null.md).** Written 2027-01-01. Two parts.
 Part 1 is a reading of one paper's main text, the earlier papers it builds on and its public code. The supplement was not opened, no list of earthquakes was read, and no index value of a named earthquake is written down.
 Part 2 is **SYNTHETIC**: invented sequences drawn from published parameter values. No real earthquake row was read, fitted or scored. Its limits are spreads over invented cases, not calibrated intervals for real data ([ADR-0082](adr/0082-inference-under-clustering.md)).
 
@@ -29,7 +29,7 @@ So 8 cases can refute the published size (4 hits or fewer exclude a hit share of
 
 - **Fetch the supplement** (decision 19)? Still advised: it is the most direct way to most of the recipe. Whoever reads it may not choose rules afterwards. New from this work: it is said to list the 68 earthquakes, and their sizes and regions are what point 4 turns on.
 - **May the later paper be read, and by whom?** (doi 10.1016/j.eqrea.2026.100457.) It may repeat what the supplement says. Advised: by the same person who reads the supplement, and nobody else. The fragments one reader saw are in the history of this branch (commit `4930352`) and nowhere in the tree. Because the session that wrote the two drafts saw them too, the owner may want someone else to fill the drafts' open fields on the constant, the band and the exponent.
-- **Accept [ADR-0110](adr/0110-waveform-index-reading-and-null.md)?** It proposes that nothing here is called Q until the authors' own values have been repeated; that a later test compares the index with a plain count from the same records; and that "8 cases" is read as enough to refute the published size, and against a plain count enough only if sequences differ little. Advised: yes.
+- **Accept [ADR-0110](adr/0110-waveform-index-reading-and-null.md)?** It proposes that nothing here is called Q until the authors' own values have been repeated; that a later test compares the index with a plain count from the same records; and that "8 cases" is read as enough to refute the published size, and against a plain count enough only if sequences differ little. Advised: yes. **Decided 2027-01-02: yes.**
 - **Repeat the invented study under a new plan?** Two unlucky draws in one run are a reason to. It costs minutes of computing. Advised: only if the owner wants a formal verdict on stand-ins, which would still say nothing about Q.
 - **The count of unused earthquakes** (step B) still needs its own yes. Its rule and the later test are [drafted](../experiments/_drafts/waveform-index-count-rule.md) with open fields. Nothing was listed or counted.
 - **Writing to the authors** for their code and their counting rules is a separate choice. Nobody has been contacted.
