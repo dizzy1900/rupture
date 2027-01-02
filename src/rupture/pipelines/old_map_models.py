@@ -43,6 +43,7 @@ GRID, ACROSS = 0.5, 201
 NODES: FloatArray = np.asarray(np.arange(ACROSS) * GRID, np.float64)
 RADII: FloatArray = np.exp(np.linspace(math.log(0.25), math.log(142.0), 128))
 LOG_RADII: FloatArray = np.log(RADII)
+_STEP_RADII = float(LOG_RADII[1] - LOG_RADII[0])
 RING_WAYS: FloatArray = 2.0 * math.pi * (np.arange(256) + 0.5) / 256
 RING: FloatArray = np.stack(
     (np.outer(RADII, np.cos(RING_WAYS)), np.outer(RADII, np.sin(RING_WAYS)))
@@ -589,8 +590,16 @@ def true_means(
     return out
 
 
+def _true_table(guide: Faults, past: Past) -> FloatArray:
+    """Circle means of the structure about every event, from its values on the grid."""
+    gx, gy = np.meshgrid(NODES, NODES, indexing="ij")
+    grid = guide.density(gx.ravel(), gy.ravel()).reshape(ACROSS, ACROSS)
+    return np.array([circle_means(grid, float(a), float(b)) for a, b in
+                     zip(past.x, past.y, strict=True)])  # fmt: skip
+
+
 def score_truth(
-    c: Catalogue, law: Numbers, first: int, turns: int = TURNS, least: float = 1e-6
+    c: Catalogue, law: Numbers, first: int, turns: int = 4 * TURNS, least: float = 1e-3
 ) -> FloatArray:
     """The true law told its numbers and the structure, where recorded places are true.
 
@@ -603,6 +612,7 @@ def score_truth(
     past, hidden = Past.of(c), c.hidden
     when, whole = when_score(past, law, first)
     rate, flat = np.empty(whole.size), np.empty(whole.size)
+    tables: dict[int, FloatArray] = {}
     for q, j in enumerate(range(first, past.t.size)):
         era = int(past.t[j] > hidden.renewed)
         dx, dy, k = past.x[j] - past.x[:j], past.y[j] - past.y[:j], past.k[:j]
@@ -622,11 +632,18 @@ def score_truth(
         if c.world.follows:
             guide, part = hidden.guide[era], gives / (here + gives.sum())
             there = float(guide.density(past.x[j : j + 1], past.y[j : j + 1])[0])
-            # Finer circles where much hangs on them; the smallest parts stay round.
-            for some, finer in ((part > 1e-3, 4), ((part > least) & (part <= 1e-3), 1)):
-                at = past.x[:j][some], past.y[:j][some], np.hypot(dx, dy)[some]
-                lean = there / true_means(guide, *at, finer * turns)
-                gives[some] *= 1.0 - c.world.follows + c.world.follows * lean
+            # Exact circles where much hangs on them, a table on the grid for the small parts.
+            if era not in tables:
+                tables[era] = _true_table(guide, past)
+            r = np.hypot(dx, dy)
+            at = np.clip(np.searchsorted(LOG_RADII, np.log(np.maximum(r, 1e-9))) - 1, 0,
+                         RADII.size - 2)  # fmt: skip
+            on = np.clip((np.log(np.maximum(r, 1e-9)) - LOG_RADII[at]) / _STEP_RADII, 0.0, 1.0)
+            each, table = np.arange(j), tables[era]
+            mean = (1.0 - on) * table[each, at] + on * table[each, at + 1]
+            some = part > least
+            mean[some] = true_means(guide, past.x[:j][some], past.y[:j][some], r[some], turns)
+            gives *= 1.0 - c.world.follows + c.world.follows * there / mean
         rate[q] = here + gives.sum()
     round_where = np.log(flat) - np.log(whole)
     if c.world.stretched:  # the whole rate has the stretched zone's share inside

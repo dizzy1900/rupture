@@ -152,18 +152,15 @@ def k2(parents: int = 200) -> dict[str, Any]:
         lean = bracket(here, circle_means(grid, float(x[i]), float(y[i])), near)
         zone = clouds_at(r2) @ law.clouds[k[i]]
         worst["oldmap"] = max(worst["oldmap"], abs(float((zone * lean) @ size) - share))
-        if i % 10 == 0:
-            one = Past(np.zeros(2), np.array([k[i], 0]), np.array([x[i], 50.0]),
-                       np.array([y[i], 50.0]), np.ones(2, np.bool_))  # fmt: skip
-            way = float(rng.random()) * math.pi
-            out = np.zeros(gx.size)
-            for point in (-2.0, -1.0, 0.0, 1.0, 2.0):
-                far = point * 2.0 * law.sizes[k[i]]
-                ex, ey = gx - x[i] - far * math.cos(way), gy - y[i] - far * math.sin(way)
-                out += 0.2 * (
-                    clouds_at(ex * ex + ey * ey) @ (law.clouds[k[i]] * _scale(one, law, way))
-                )
-            worst["stretch"] = max(worst["stretch"], abs(float(out @ size) - share))
+        one = Past(np.zeros(2), np.array([k[i], 0]), np.array([x[i], 50.0]),
+                   np.array([y[i], 50.0]), np.ones(2, np.bool_))  # fmt: skip
+        way = float(rng.random()) * math.pi
+        out = np.zeros(gx.size)
+        for point in (-2.0, -1.0, 0.0, 1.0, 2.0):
+            far = point * 2.0 * law.sizes[k[i]]
+            ex, ey = gx - x[i] - far * math.cos(way), gy - y[i] - far * math.sin(way)
+            out += 0.2 * (clouds_at(ex * ex + ey * ey) @ (law.clouds[k[i]] * _scale(one, law, way)))
+        worst["stretch"] = max(worst["stretch"], abs(float(out @ size) - share))
     fits = Fits({"map": GIVEN, "oldmap": GIVEN, "stretch": GIVEN, "round": GIVEN})
     rows = score(past, fits, 700, ("map", "oldmap", "stretch"))
     same = all(np.array_equal(rows["map"], rows[m]) for m in ("oldmap", "stretch"))

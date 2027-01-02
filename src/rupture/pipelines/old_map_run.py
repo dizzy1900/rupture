@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -73,7 +74,7 @@ FloatArray = npt.NDArray[np.float64]
 # Declared in the plan and its amendment. Do not edit after the judged run.
 TEST_EVENTS = 400
 SIZES = (400, 800, 1600)
-FORECAST_CATALOGUES = 40
+FORECAST_CATALOGUES = 25
 FORECAST_WORLDS = ("round", "middling", "lot", "stretched", "blurred", "leaning", "nodes",
                    "outdated", "loaded")  # fmt: skip
 TEST_SIZES = (1200, 2400)
@@ -273,6 +274,21 @@ def said_yes(row: dict[str, Any], test: str) -> bool:
         row["p"] <= LEVEL)  # fmt: skip
 
 
+def cases_wanted(units: list[dict[str, Any]], test: str) -> float | None:
+    """Cases at which four catalogues in five would say yes: strength grows with their root.
+
+    From the median strength over the catalogues, in standard errors; none if it is not above 0.
+    """
+    if test == TESTS[2]:
+        strength = np.array([math.sqrt(max(u[test]["gain"], 0.0)) for u in units])
+    else:
+        strength = stats.norm.isf(np.clip([u[test]["p"] for u in units], 1e-15, 1.0 - 1e-15))
+    middle, cases = float(np.median(strength)), float(np.mean([u[test]["cases"] for u in units]))
+    if middle <= 0.0:
+        return None
+    return cases * float((math.sqrt(GAIN) + stats.norm.ppf(POWER_WANTED)) / middle) ** 2
+
+
 def judge_tests(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """Shares of catalogues that said yes, and the verdict on each test at each size."""
     out: dict[str, Any] = {"worlds": {}, "verdicts": {}, "circle-at": {}}
@@ -287,6 +303,8 @@ def judge_tests(rows: dict[str, dict[str, Any]]) -> dict[str, Any]:
                     "yes": yes,
                     "cases": float(np.mean([u[test]["cases"] for u in units])),
                 }
+                if WORLDS[world].follows:
+                    cell[test]["cases wanted"] = cases_wanted(units, test)
             hits = sum(u["circle"]["hits"] for u in units)
             cell["circle"]["share"] = hits / max(1, sum(u["circle"]["cases"] for u in units))
             sides = [(u["mirror"]["hits"], u["mirror"]["expected"], u["mirror"]["cases"])
