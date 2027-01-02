@@ -1420,6 +1420,8 @@ The strongest case that this whole programme is misconceived, stated as well as 
 state it, with the observation that would confirm it. This section is not a formality; if one of
 these is right, the correct response is to stop.
 
+> **Added 2027-01-02** ([WHERE_IT_CAN_BE_SEEN](WHERE_IT_CAN_BE_SEEN.md), [ADR-0118](adr/0118-search-by-cases.md), proposed; a reading, no earthquake read or counted). A search for where a clear yes or no could be seen, by independent cases and whoever's idea it is, found no experiment that could be a go among 29 candidates. That is not evidence for objection 1: every count of independent cases came back "missing", not "too few", because the search was not allowed to count. The nearest candidate checks a published aftershock probability and would not, by itself, show that earthquakes can be foreseen.
+
 **Objection 1 — the ceiling is where the field says it is, and this is a well-instrumented way of
 finding nothing.** The null hypothesis that predictability beyond clustering is negligible is
 consistent with every observation in `RESEARCH_LANDSCAPE.md`. Clustering gives probability gains in
