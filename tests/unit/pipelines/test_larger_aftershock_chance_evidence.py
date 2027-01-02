@@ -1,0 +1,329 @@
+"""The evidence of proposed ADR-0120 says what its units say, and its page quotes the evidence.
+
+SYNTHETIC worlds only. Nothing here draws a world: the units are recounted, the plan's marks are
+applied again by code that shares nothing with ``larger_aftershock_chance_judge.combine``, and
+every figure of the page's tables is looked for in the page.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from rupture.pipelines import larger_aftershock_chance as chance
+
+ROOT = Path(__file__).resolve().parents[3]
+Made = Mapping[str, Any]
+SIZES = (250, 500, 1000)
+TESTS = ("T1", "T2", "T3", "T4")
+RIGHT = (
+    ("A", "printed"),
+    ("B25", "printed"),
+    ("B50", "printed"),
+    ("B100", "printed"),
+    ("C", "corrected"),
+    ("C50", "corrected"),
+)
+NUISANCE = ("D", "K", "K50", "Z50", "Z100")
+REPETITIONS = dict.fromkeys(("A", "B25", "B50", "B100", "C", "C50"), 3000) | {
+    "F2": 2000,
+    "G2": 2000,
+}
+ROWS = (
+    ("A", "printed", "A"),
+    ("B25", "printed", "B25"),
+    ("B50", "printed", "B50"),
+    ("B100", "printed", "B100"),
+    ("C", "corrected", "C, against the corrected chance"),
+    ("C50", "corrected", "C50, against the corrected chance"),
+    ("C", "printed", "C, against the printed chance"),
+    ("C50", "printed", "C50, against the printed chance"),
+    ("D", "printed", "D"),
+    ("Z50", "printed", "Z50"),
+    ("Z100", "printed", "Z100"),
+    ("K", "printed", "K"),
+    ("K50", "printed", "K50"),
+    ("F141", "printed", "F141"),
+    ("G141", "printed", "G141"),
+    ("F2", "printed", "F2"),
+    ("G2", "printed", "G2"),
+    ("G2full", "printed", "G2full"),
+    ("K2", "printed", "K2"),
+    ("F3", "printed", "F3"),
+    ("G3", "printed", "G3"),
+    ("E", "printed", "E"),
+)
+OWNER = {
+    "T1": "T1, the exact sum of coin tosses",
+    "T2": "T2, one case a zone",
+    "T3": "T3, zone-robust",
+    "T4": "T4, the table's own worst case",
+}
+
+
+@pytest.fixture(scope="module")
+def evidence() -> Made:
+    text = (ROOT / "docs/evidence/larger_aftershock_chance.json").read_text(encoding="utf-8")
+    made: Made = json.loads(text)
+    return made
+
+
+@pytest.fixture(scope="module")
+def reference() -> Made:
+    text = (ROOT / "docs/evidence/larger_aftershock_reference.json").read_text(encoding="utf-8")
+    made: Made = json.loads(text)
+    return made
+
+
+@pytest.fixture(scope="module")
+def page() -> str:
+    return (ROOT / "docs/LARGER_AFTERSHOCK_CHANCE.md").read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def first(page: str) -> str:
+    """The owner's page alone."""
+    return page[page.index("## 1. One page for the owner") : page.index("## 2. ")]
+
+
+@pytest.fixture(scope="module")
+def record() -> str:
+    return (ROOT / "docs/adr/0120-larger-aftershock-chance.md").read_text(encoding="utf-8")
+
+
+def _unit(evidence: Made, world: str, size: int) -> Made:
+    found = [u for u in evidence["units"] if u["world"] == world and u["size"] == size]
+    assert len(found) == 1
+    unit: Made = found[0]
+    return unit
+
+
+def _said(evidence: Made, world: str, size: int, test: str, *which: str) -> int:
+    """``which`` is the reference, then "too_low" or "too_high"."""
+    reference, way = which
+    return int(_unit(evidence, world, size)["says"][test][reference][way])
+
+
+def percent(count: int, out_of: int) -> str:
+    """One decimal, halves upwards, in whole numbers so that no rounding of floats decides."""
+    tenths = (2000 * count + out_of) // (2 * out_of)
+    return f"{tenths // 10}.{tenths % 10}"
+
+
+def _cell(evidence: Made, world: str, test: str, reference: str, way: str) -> str:
+    return ", ".join(
+        percent(
+            _said(evidence, world, size, test, reference, way),
+            _unit(evidence, world, size)["repetitions"],
+        )
+        for size in SIZES
+    )
+
+
+def table_row(evidence: Made, world: str, reference: str, name: str, way: str) -> str:
+    """A row of the full tables of the page: per cent at 250, 500 and 1,000 cases, test by test."""
+    cells = " | ".join(_cell(evidence, world, test, reference, way) for test in TESTS)
+    return f"| {name} | {cells} |"
+
+
+def _worst(evidence: Made, test: str, size: int | None = None) -> tuple[int, int]:
+    """The largest share of "too low" in a right world, as a count and its repetitions."""
+    sizes = SIZES if size is None else (size,)
+    return max(
+        (
+            (
+                _said(evidence, world, at, test, ref, "too_low"),
+                _unit(evidence, world, at)["repetitions"],
+            )
+            for world, ref in RIGHT
+            for at in sizes
+        ),
+        key=lambda pair: pair[0] / pair[1],
+    )
+
+
+def owner_row(evidence: Made, test: str) -> str:
+    """A row of the owner's table: worst right world, then a table low by 2 at 1,000 cases."""
+    found = [
+        percent(
+            _said(evidence, world, 1000, test, "printed", "too_low"),
+            _unit(evidence, world, 1000)["repetitions"],
+        )
+        for world in ("F2", "G2")
+    ]
+    return f"| {OWNER[test]} | {percent(*_worst(evidence, test))} % | {found[0]} % | {found[1]} % |"
+
+
+def _holds(evidence: Made, test: str, size: int) -> bool:
+    """Marks M1 and M2 of the plan, with three standard errors on M1 as the 3.4 % it names."""
+    right = all(
+        1000 * _said(evidence, world, size, test, ref, "too_low")
+        <= 34 * _unit(evidence, world, size)["repetitions"]
+        for world, ref in RIGHT
+    )
+    nuisance = all(
+        10 * _said(evidence, world, size, test, "printed", "too_low")
+        <= _unit(evidence, world, size)["repetitions"]
+        for world in NUISANCE
+    )
+    return right and nuisance
+
+
+def _finds(evidence: Made, test: str, size: int) -> bool:
+    return all(
+        10 * _said(evidence, world, size, test, "printed", "too_low")
+        >= 8 * _unit(evidence, world, size)["repetitions"]
+        for world in ("F2", "G2")
+    )
+
+
+def _passes_from(evidence: Made, test: str) -> int | None:
+    for at, size in enumerate(SIZES):
+        if (
+            _holds(evidence, test, size)
+            and _finds(evidence, test, size)
+            and all(_holds(evidence, test, larger) for larger in SIZES[at + 1 :])
+        ):
+            return size
+    return None
+
+
+def test_what_ran(evidence: Made) -> None:
+    assert evidence["label"] == "SYNTHETIC"
+    assert evidence["seeds"] == "judged"
+    assert len(evidence["units"]) == 60
+    assert {(u["world"], u["size"]) for u in evidence["units"]} == {
+        (world, size) for world in chance.WORLDS for size in SIZES
+    }
+    for unit in evidence["units"]:
+        assert unit["repetitions"] == REPETITIONS.get(unit["world"], 1000)
+        for test in TESTS:
+            for said in unit["says"][test].values():
+                assert 0 <= said["too_low"] + said["too_high"] <= unit["repetitions"]
+    assert evidence["processor_seconds"] < 2 * 3600
+
+
+def test_the_code_that_drew_the_units_is_the_code_here(evidence: Made, reference: Made) -> None:
+    """An edit to either module after the judged run would show here."""
+    assert evidence["units_code_sha256"] == chance.code()
+    assert evidence["combined_by_code_sha256"] == chance.code()
+    assert reference["code_sha256"] == chance.code()
+
+
+def test_the_marks_applied_again(evidence: Made) -> None:
+    passes = {test: _passes_from(evidence, test) for test in TESTS}
+    assert passes == {"T1": None, "T2": None, "T3": 1000, "T4": None}
+    assert passes == {test: evidence["tests"][test]["passes_from_size"] for test in TESTS}
+    assert evidence["outcome"] == "PASS"
+    assert evidence["a_pass_is_for"] == "ties up to one half"
+    for test in TESTS:
+        for size in SIZES:
+            stored = evidence["tests"][test]["by_size"][str(size)]
+            assert stored["holds"] == _holds(evidence, test, size)
+            assert stored["finds_2"] == _finds(evidence, test, size)
+    # What the page says of each test in words.
+    assert not any(_holds(evidence, "T1", size) for size in SIZES)
+    assert all(_holds(evidence, test, size) for test in ("T2", "T3", "T4") for size in SIZES)
+    assert not any(_finds(evidence, test, size) for test in ("T2", "T4") for size in SIZES)
+    assert [_finds(evidence, "T3", size) for size in SIZES] == [False, False, True]
+
+
+@pytest.mark.parametrize("way", ["too_low", "too_high"])
+@pytest.mark.parametrize("row", ROWS, ids=[f"{r[0]}-{r[1]}" for r in ROWS])
+def test_every_row_of_the_full_tables_is_in_the_page(
+    evidence: Made, page: str, row: tuple[str, str, str], way: str
+) -> None:
+    start = "### Too low" if way == "too_low" else "### Too high"
+    section = page[page.index(start) :]
+    section = section[: section.index("\n### ", 5)]
+    assert table_row(evidence, *row, way) in section
+
+
+@pytest.mark.parametrize("test", TESTS)
+def test_the_owners_table(evidence: Made, first: str, test: str) -> None:
+    assert owner_row(evidence, test) in first
+
+
+def test_the_owners_sentences(evidence: Made, first: str, record: str) -> None:
+    def share(world: str, size: int, test: str = "T3", ref: str = "printed") -> str:
+        unit = _unit(evidence, world, size)
+        return percent(_said(evidence, world, size, test, ref, "too_low"), unit["repetitions"])
+
+    near = _unit(evidence, "G2", 500)
+    p = _said(evidence, "G2", 500, "T3", "printed", "too_low") / near["repetitions"]
+    error = percent(round(math.sqrt(near["repetitions"] * p * (1 - p))), near["repetitions"])
+    for text in (first, record):
+        assert f"{share('G2', 500)} %" in text  # the near miss at 500
+        assert f"{share('G2full', 1000)} %" in text  # a full tie
+        assert f"{share('C', 1000)} %" in text  # the table as its own rule would fit it
+    assert f"{share('F2', 500)} %" in first
+    assert f"{share('E', 1000)} %" in first
+    assert f"±{error}" in first
+    assert share("G2", 500) == "79.6"
+    assert 800 - 1000 * p < 3 * 1000 * math.sqrt(p * (1 - p) / near["repetitions"])
+
+
+def test_the_rule_adds_a_little_in_world_k(evidence: Made, page: str) -> None:
+    unit = _unit(evidence, "K", 1000)
+    over = unit["mean_successes"] / unit["mean_expected_successes"]["printed"]
+    assert f"{over:.2f}" in page
+    assert 1.02 < over < 1.06
+
+
+def test_the_reference_figures_are_the_pages(reference: Made, page: str, first: str) -> None:
+    rows = {(r["region"], r["magnitude"]): r for r in reference["three_readings"]}
+    subduction = rows[("SZ-GENERIC", 6.0)]
+    for key in ("at_mean_a", "at_most_likely_a", "as_the_software_averages"):
+        assert f"{100 * subduction[key]:.2f} %" in first
+    assert f"{subduction['over_mean_a']:.1f} times" in first
+    for row in rows.values():
+        assert f"{100 * row['as_the_software_averages']:.2f} %" in page
+    mix = reference["mix_mean_chance"]
+    assert f"{100 * mix['ten_days_from_the_origin']:.2f} %" in first
+    assert f"{100 * mix['a_week_from_thirty_minutes']:.2f} %" in first
+    assert f"{100 * mix['a_week_from_the_origin']:.2f} %" in page
+    window = reference["felzer_2004_window"]
+    assert f"{window['published_share']:.4f}" in first
+    assert f"{window['two_days_strictly_larger_from_M6.0']:.3f}" in first
+    assert f"{window['two_days_strictly_larger_from_M5.6']:.3f}" in first
+    larger = {row["cut"]: row for row in reference["selection"]["larger"]}
+    assert f"{larger[-0.5]['over_the_mix']:.2f}" in first
+    for cut in (-0.5, -0.8, -1.0):
+        assert f"{larger[cut]['over_the_mix']:.2f}" in page
+    assert f"{larger[-0.5]['subduction_M6']:.2f}" in page
+    known = reference["known_answers"]
+    for key in ("most_likely_a", "distribution_of_a", "mean_a_against_their_distribution"):
+        assert f"{known['largest_difference'][key]:.3f}" in page
+    where = reference["region_of_a_place"]
+    assert where["returned_as_expected"] == where["points"] == 37
+    assert where["wrong"] == []
+    kept = ROOT / "data/reference/oaf_tectonic_regime/provenance.json"
+    assert where["sha256"] in kept.read_text(encoding="utf-8")
+
+
+def test_one_decision_and_the_advice_fixed_beforehand(first: str, record: str) -> None:
+    plan = (ROOT / "experiments/_larger-aftershock-chance/plan.md").read_text(encoding="utf-8")
+    assert "the advice to the owner is fixed now: do not run the count" in plan
+    assert first.count("**The one decision") == 1
+    assert "**Our advice: no.**" in first
+    assert "- **Status:** proposed" in record
+    assert "accepted" not in record.split("## Context", maxsplit=1)[0].lower()
+
+
+def test_nothing_real_and_nothing_approved(evidence: Made, reference: Made) -> None:
+    assert not (ROOT / "experiments/_larger-aftershock-chance/approval.json").exists()
+    rule = (ROOT / "experiments/_drafts/larger-aftershock-count-rule.md").read_text(
+        encoding="utf-8"
+    )
+    assert "\nStatus: DRAFT\n" in rule
+    for name in ("larger_aftershock_chance.json", "larger_aftershock_reference.json"):
+        raw = (ROOT / "docs/evidence" / name).read_bytes()
+        assert len(raw) < 2_000_000
+        assert b"/Users/" not in raw
+        assert b"/home/" not in raw
+    assert "no earthquake is read" in reference["label"]
