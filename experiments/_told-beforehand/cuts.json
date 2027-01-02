@@ -1,0 +1,8 @@
+{
+ "fifth_at": [125, 250, 500],
+ "no_adaptive_prior": true,
+ "switched_first": 20,
+ "switched_at": [125, 500],
+ "fewer_catalogues": true,
+ "no_large_outside": true
+}

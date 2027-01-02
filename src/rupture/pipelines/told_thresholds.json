@@ -1,0 +1,21 @@
+{
+ "catalogues_a_size": 300,
+ "data": "SYNTHETIC",
+ "false_alarms": 0.05,
+ "model": "bd28456aa986fb64d18f4a4cf3cde736cb6cd13d9d14d6f9a5aedce9c3b10fd9",
+ "settings": {
+  "draws": 12,
+  "exact": 4,
+  "gaps": 1,
+  "renew": 0.3333333333333333,
+  "window": 32
+ },
+ "statement": "Made-up catalogues. This says how a method behaves. It says nothing about real earthquakes or whether they can be predicted.",
+ "thresholds": {
+  "1000": 0.0306778,
+  "125": 0.0392726,
+  "2000": 0.0286728,
+  "250": 0.0568874,
+  "500": 0.0503814
+ }
+}
