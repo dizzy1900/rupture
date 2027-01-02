@@ -1,0 +1,120 @@
+{
+ "K2": {
+  "oldmap": 0.0007462325376663692,
+  "stretch": 0.001556530336363604,
+  "same bits": true,
+  "passes": true
+ },
+ "K4": {
+  "middling round": 5.506706202140776e-13,
+  "middling map": 5.333511410299252e-13,
+  "middling stretch": 5.426770144367765e-13,
+  "middling oldmap": 5.551115123125783e-13,
+  "middling cases differ": 0.0,
+  "middling chance 0": 8.37108160567368e-14,
+  "middling chance 0.55": 4.107825191113079e-14,
+  "middling circle": 0.0,
+  "middling number of cases": 43.0,
+  "leaning round": 3.943512183468556e-13,
+  "leaning map": 3.82804898890754e-13,
+  "leaning stretch": 3.694822225952521e-13,
+  "leaning oldmap": 3.8458125573015423e-13,
+  "leaning cases differ": 0.0,
+  "leaning chance 0": 2.170486013142181e-14,
+  "leaning chance 0.55": 4.2521541843143495e-14,
+  "leaning circle": 0.0,
+  "leaning number of cases": 27.0,
+  "nodes round": 8.86846152070575e-13,
+  "nodes map": 8.659739592076221e-13,
+  "nodes stretch": 8.828493491819245e-13,
+  "nodes oldmap": 8.86846152070575e-13,
+  "nodes cases differ": 0.0,
+  "nodes chance 0": 4.4075854077618715e-14,
+  "nodes chance 0.55": 7.821521208484228e-14,
+  "nodes circle": 0.0,
+  "nodes number of cases": 36.0,
+  "lot truth": 0.0003286921934133602,
+  "stretched truth": 3.89910326248355e-13,
+  "loaded structure": 5.440092820663282e-15,
+  "passes": true
+ },
+ "K5": {
+  "same bits": true,
+  "passes": true
+ },
+ "K3": {
+  "little": {
+   "mean": 0.22145,
+   "error": 0.017067277863918734
+  },
+  "middling": {
+   "mean": 0.39105,
+   "error": 0.017187124158570138
+  },
+  "lot": {
+   "mean": 0.8974499999999999,
+   "error": 0.012819901264091412
+  },
+  "passes": true
+ },
+ "K1": {
+  "round": {
+   "mean wait": 1.0152247955275333,
+   "p": [
+    0.7693222457277941,
+    0.44409270651450006,
+    0.11329923901571459
+   ],
+   "waits": 4000,
+   "places": 120
+  },
+  "middling": {
+   "mean wait": 0.9997831900529259,
+   "p": [
+    0.8928688786715274,
+    0.7569769848230434,
+    0.5950722118939578
+   ],
+   "waits": 4000,
+   "places": 120
+  },
+  "lot": {
+   "mean wait": 0.9882826246246268,
+   "p": [
+    0.841993392430257,
+    0.9483575747392018,
+    0.24559868555443976
+   ],
+   "waits": 4000,
+   "places": 120
+  },
+  "stretched": {
+   "mean wait": 1.0027223667483227,
+   "p": [
+    0.3130255079579831,
+    0.07927621578947153,
+    0.7243163943102771
+   ],
+   "waits": 4000,
+   "places": 120
+  },
+  "loaded": {
+   "mean wait": 1.0110240902877927,
+   "p": [
+    0.9409481745541353,
+    0.17350917527356569,
+    0.8438377587973628
+   ],
+   "waits": 4000,
+   "places": 120
+  },
+  "passes": true
+ },
+ "K6": {
+  "round": -0.00017916716623022478,
+  "map": 9.634027722881021e-05,
+  "stretch": 3.6055579994447414e-05,
+  "oldmap": 0.00012985990021850214,
+  "passes": true
+ }
+}
