@@ -1,6 +1,6 @@
 # Practice worlds: could a learned model find something beyond ETAS, if it were there?
 
-**SYNTHETIC catalogues only. No earthquake row was read, fitted or scored, and nothing is registered.** To score a model of your own, go to [§ 2](#2-score-a-model-of-your-own). Written 2027-01-01 with proposed [ADR-0111](adr/0111-practice-worlds.md). [Plan](../experiments/_practice-worlds/plan.md), committed before the code; [the one amendment](../experiments/_practice-worlds/amendment-sizes.md), before the judged run; [evidence](evidence/practice_worlds.json).
+**SYNTHETIC catalogues only. No earthquake row was read, fitted or scored, and nothing is registered.** To score a model of your own, go to [§ 2](#2-score-a-model-of-your-own). Written 2027-01-01 with [ADR-0111](adr/0111-practice-worlds.md), accepted 2027-01-02. [Plan](../experiments/_practice-worlds/plan.md), committed before the code; [the one amendment](../experiments/_practice-worlds/amendment-sizes.md), before the judged run; [evidence](evidence/practice_worlds.json).
 
 ## 1. One page for the owner
 
@@ -30,8 +30,8 @@
 
 **What you have to decide**
 
-1. **Accept ADR-0111?** It keeps the tool as an optional first step for newcomers, not a gate. We advise yes.
-2. **Should a learned model first show here that it can find a planted pattern of the kind it claims, before it asks for a test on real earthquakes?** We advise yes, as a habit and not a rule. The ten-minute run is enough for a pattern as strong as the first. A gain like the adapting model's in the second needed 200 catalogues: with 10 catalogues and 1,000 events it would have shown in about one run of eight.
+1. **Accept ADR-0111?** It keeps the tool as an optional first step for newcomers, not a gate. We advise yes. **Decided 2027-01-02: yes.**
+2. **Should a learned model first show here that it can find a planted pattern of the kind it claims, before it asks for a test on real earthquakes?** We advise yes, as a habit and not a rule. The ten-minute run is enough for a pattern as strong as the first. A gain like the adapting model's in the second needed 200 catalogues: with 10 catalogues and 1,000 events it would have shown in about one run of eight. **Decided 2027-01-02: yes.**
 
 Nothing breaks if you do not answer.
 

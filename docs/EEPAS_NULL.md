@@ -1,6 +1,6 @@
 # Does the published EEPAS gain need precursors? A test on invented catalogues
 
-**Status: proposed with [ADR-0108](adr/0108-eepas-null.md). Everything here is SYNTHETIC**: catalogues drawn from laws we chose. No real earthquake row was read, fitted or scored; the only real numbers are ones printed in papers.
+**Status: accepted 2027-01-02 with [ADR-0108](adr/0108-eepas-null.md). Everything here is SYNTHETIC**: catalogues drawn from laws we chose. No real earthquake row was read, fitted or scored; the only real numbers are ones printed in papers.
 Intervals are spreads over simulated catalogues, not calibrated intervals for real data ([ADR-0082](adr/0082-inference-under-clustering.md)).
 
 ## For the owner: one page
@@ -24,7 +24,7 @@ means about 2.2 times the probability, on average, on each large earthquake that
 
 **What you have to decide.**
 
-- **Accept [ADR-0108](adr/0108-eepas-null.md)?** It proposes no test of EEPAS on these 19 earthquakes, and that any later one must beat a sharp fixed map and ETAS, not only PPE. We advise yes.
+- **Accept [ADR-0108](adr/0108-eepas-null.md)?** It proposes no test of EEPAS on these 19 earthquakes, and that any later one must beat a sharp fixed map and ETAS, not only PPE. We advise yes. **Decided 2027-01-02: yes.**
 - **Repeat the run with a better main geography, on new random numbers?** About 2 to 3 processor hours. We advise no: the answer depends mostly on an invented geography, and a repeat would only pick another one. But it could come out either way. Without the failed mark the first rule would read "undecided" only because one variant of EEPAS reached both numbers in 1 world of 50, and two of our three clustering laws were not run in a geography that passed.
 
 ---

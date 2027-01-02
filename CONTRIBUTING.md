@@ -108,7 +108,9 @@ A model is a class with two methods. `fit(times, magnitudes)` is given the train
 `rates(times, magnitudes, edges)` is called before each of 500 later events, with everything up to now, and
 returns the rate you expect in each time slot until the next one. Times are in days.
 [PRACTICE_WORLDS](docs/PRACTICE_WORLDS.md) says how to read the table. A good score there says that
-your method works on made-up catalogues. It says nothing about earthquakes.
+your method works on made-up catalogues. It says nothing about earthquakes. Before you propose a
+learned model for real data, show here that it finds a planted pattern of the kind you claim, and nothing
+where there is nothing. That is a habit and not a gate (ADR-0111).
 
 **A weekend.** Get the tree green, then go and look at the leakage evidence, because it is the
 thing that will decide whether your model is real.

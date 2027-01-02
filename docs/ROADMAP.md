@@ -93,7 +93,7 @@ Note the direction. Proposition 2 predicts a negative. If Rupture is right about
 is a definitive null that closes catalogue-only neural forecasting as a line, and that is worth more
 to the field than another parity claim.
 
-> **Added 2027-01-01** ([PRACTICE_WORLDS](PRACTICE_WORLDS.md), [ADR-0111](adr/0111-practice-worlds.md), proposed, SYNTHETIC, in time only). A null from one network would not close the line. On made-up catalogues this repository's network found one planted pattern (from 250 training events, with 100,000 test events to judge by) and not the other, at up to 8,000, because its form
+> **Added 2027-01-01** ([PRACTICE_WORLDS](PRACTICE_WORLDS.md), [ADR-0111](adr/0111-practice-worlds.md), accepted 2027-01-02, SYNTHETIC, in time only). A null from one network would not close the line. On made-up catalogues this repository's network found one planted pattern (from 250 training events, with 100,000 test events to judge by) and not the other, at up to 8,000, because its form
 > has no way to express it; a much simpler model that adapts found a quarter to a third of the second, from 2,000 events, and none of the first. Where nothing was planted it showed no false gain. So a null has to say what the models tried could have expressed. This says nothing about real earthquakes.
 > **Next step, same day** ([PRETRAINED_NETWORK](PRETRAINED_NETWORK.md), [ADR-0113](adr/0113-pretrained-network.md), proposed, SYNTHETIC): a network trained beforehand on made-up catalogues, which then only reads the new one, found both patterns from 125 events. Plain models told the same beforehand did as well or better, so for these patterns what helps is being told and not the network; it kept a lead only where it had learned the gaps in the catalogue. It lost outside what it practised. Not proposed for real data.
 
@@ -466,11 +466,12 @@ Gutenberg–Richter, unreplicated and contradicted by Stockman (2023) and by Fus
 3. **A predictability-budget library** on top of pyCSEP: per-region H(Poisson), H(ETAS), H(ETAS-I)
    with confidence intervals and the time/space/magnitude decomposition, the over-performance
    diagnostic run on every submitted model, and a reported gain expressed as a fraction of the
-   estimated remaining budget rather than as a bare likelihood.
+   estimated remaining budget rather than as a bare likelihood. *(Dropped on 2027-01-02, ADR-0105: the gain as a
+   fraction, and running the diagnostic on every submitted model. It may be used to catch gross faults; a model it does not flag is not thereby shown complete.)*
 
-> **Added 2026-12-31** ([PREDICTABILITY_BUDGET](PREDICTABILITY_BUDGET.md), ADR-0105, proposed, SYNTHETIC). Deliverable 3 has been tried. The failure criterion below was
+> **Added 2026-12-31** ([PREDICTABILITY_BUDGET](PREDICTABILITY_BUDGET.md), ADR-0105, accepted 2027-01-02, SYNTHETIC). Deliverable 3 has been tried. The failure criterion below was
 > **not** met in the cases tried: when ETAS is the true law, two of three estimates of its own budget came within 25 % nine times in ten from 300 events (the simplest needs 1,000). But no estimate of what is *left* beyond ETAS was found, and the diagnostic flagged a richer law worth 0.09 nats an event
-> in 1 of 40 catalogues of 1,000 events and 0 of 12 of 3,000. So the last part of the deliverable, gain as a fraction of what remains, is proposed for dropping, and with it success criterion (b).
+> in 1 of 40 catalogues of 1,000 events and 0 of 12 of 3,000. So the last part of the deliverable, gain as a fraction of what remains, is dropped (accepted by the owner, 2027-01-02), and with it success criterion (b).
 > Corrections to the text above, from reading the sources: the preprint sketches a split into time, space and magnitude and gives no formula, and ETAS has no magnitude part when the catalogue is complete; auxiliary data add *conditional* mutual information, from before the event only;
 > scores in bits an event go back to Kagan & Knopoff (1977), whom Kagan (2007) credits, and he gives numbers for California; Helmstetter & Sornette (2003) simulated the alarm skill of ETAS in time only, call it a lower bound on what is achievable with locations, and prove no upper bound.
 > H(Poisson) − H(ETAS) is what ETAS would take if it were true, and not what remains. Türkiye's published fit, with a branching ratio of 1.044, has no long-run budget.
@@ -478,7 +479,7 @@ Gutenberg–Richter, unreplicated and contradicted by Stockman (2023) and by Fus
 **Success criterion.** Two numbers and one adoption event. (a) The alarm class merged upstream into
 pyCSEP, or — if upstream declines — used by at least one external group in a published paper. (b)
 A reproducible published table of predictability budgets for 5–10 regions with the
-time/space/magnitude decomposition and confidence intervals. (c) Every score this repository emits
+time/space/magnitude decomposition and confidence intervals *(dropped 2027-01-02, ADR-0105)*. (c) Every score this repository emits
 carries its power and its minimum detectable effect, enforced by a gate rather than by review.
 
 **Failure criterion (abandon), per deliverable.** For the alarm class: if after twelve months it is
@@ -755,7 +756,7 @@ sequences where the off-the-shelf models collapsed.
 > **Added 2027-01-01** ([SEQUENCE_WRONG_CURVE](SEQUENCE_WRONG_CURVE.md), [ADR-0109](adr/0109-sequence-wrong-curve.md), proposed, SYNTHETIC, one set of exponents, the same 21 simulated histories): told the published curve where the truth is the curve that passed our checks, the device shows +0.0003 nats an event where nothing differs (bar 0.0045) and 0.0172 where sequences differ as published. By the plan's rule it was not found to mislead; one condition of that rule, under a harsher law, was met by 0.0001.
 > A base whose `α` is 0.3 too high shows 0.006 to 0.008 where nothing differs. ETAS-I told this curve is 0.012 to 0.015 behind plain ETAS, and about a fifth of the gain found is repair of ETAS-I on one sequence, so a gain over ETAS-I would not show a forecast better than plain ETAS. Still not asked for.
 >
-> **Added 2026-12-31** ([ADR-0107](adr/0107-positive-targets.md), proposed, SYNTHETIC): a fit that needs no completeness curve, built from the abstracts of ETAS-positive, was tried. It is no substitute for a completeness field in the cases tried:
+> **Added 2026-12-31** ([ADR-0107](adr/0107-positive-targets.md), accepted 2027-01-02, SYNTHETIC): a fit that needs no completeness curve, built from the abstracts of ETAS-positive, was tried. It is no substitute for a completeness field in the cases tried:
 > events missed as *parents* still bias it, and its simpler form (P1) forecast worse than plain ETAS whose fit is told the right curve, by 0.007 to 0.015 nats an event, mostly below the 0.02 the design calls relevant. See [ETAS_POSITIVE](ETAS_POSITIVE.md).
 
 **Failure criterion (abandon).** If gains over plain ETAS are **fully absorbed by ETAS-I on every
@@ -804,9 +805,9 @@ roughly 7 km/day at a locking boundary), Hyuga-nada 2024 (slow-slip recurrence s
 > 750 large earthquakes to confirm, some 78 years of them, 25 already used. The study counts M ≥ 4.5 only, so a signal in smaller events, and the question of slow slip, stay open. [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md) proposes to stop T6 as a forecasting track ([ADR-0104](adr/0104-programme-order-by-power.md), proposed).
 > The authors of the waveform index named below do not say how many foreshocks they left out, so how many unseen ones remain is not known (§ 3 there).
 >
-> **Added 2027-01-01** ([WAVEFORM_INDEX](WAVEFORM_INDEX.md), [ADR-0110](adr/0110-waveform-index-reading-and-null.md), proposed; its second part SYNTHETIC, no verdict). We could not repeat that index from what is published outside its supplement, which we have not read, so it is "falsifiable" only once its recipe is known. Published order of authors: Lippiello, Petrillo, Godano & Dal Zilio.
+> **Added 2027-01-01** ([WAVEFORM_INDEX](WAVEFORM_INDEX.md), [ADR-0110](adr/0110-waveform-index-reading-and-null.md), accepted 2027-01-02; its second part SYNTHETIC, no verdict). We could not repeat that index from what is published outside its supplement, which we have not read, so it is "falsifiable" only once its recipe is known. Published order of authors: Lippiello, Petrillo, Godano & Dal Zilio.
 >
-> **Added 2027-01-01** ([TRAFFIC_LIGHT_NULL](TRAFFIC_LIGHT_NULL.md), [ADR-0112](adr/0112-traffic-light-null.md), proposed; SYNTHETIC, all marks met). The traffic light's "95 %" is 20 of 21 rows, one ahead of knowing nothing. With a constant b its procedure still gives red when early aftershocks are missing, and green after a mainshock if the largest window is taken and the sequence is long. With a mean the green side was not found, but for one catalogue of our own construction. A real test needs the rule fixed beforehand by someone who has not seen the method's results for the reserved earthquakes, and about 4 to 40 foreshock sequences with 19 others each.
+> **Added 2027-01-01** ([TRAFFIC_LIGHT_NULL](TRAFFIC_LIGHT_NULL.md), [ADR-0112](adr/0112-traffic-light-null.md), accepted 2027-01-02; SYNTHETIC, all marks met). The traffic light's "95 %" is 20 of 21 rows, one ahead of knowing nothing. With a constant b its procedure still gives red when early aftershocks are missing, and green after a mainshock if the largest window is taken and the sequence is long. With a mean the green side was not found, but for one catalogue of our own construction. A real test needs the rule fixed beforehand by someone who has not seen the method's results for the reserved earthquakes, and about 4 to 40 foreshock sequences with 19 others each.
 
 **Who came closest, and where they stopped.** Trugman & Ross (2019) [`contested`] found widespread
 foreshocks; van den Ende & Ampuero (2020) and Moutote et al. (2021) established the ETAS-null
@@ -1138,7 +1139,7 @@ host it; it will not open it speculatively.
 > **Note, 2026-12-24.** T7 is not recommended as a running forecast, so it would not supply this
 > stream. The live one belongs to another forecaster and states no licence. See the notes under T7.
 
-> **Added 2026-12-31** ([EEPAS_NULL](EEPAS_NULL.md), [ADR-0108](adr/0108-eepas-null.md), proposed, SYNTHETIC): **EEPAS**, the slow build-up before large earthquakes, is not a track, and the ADR proposes not to open one on the 19 published targets.
+> **Added 2026-12-31** ([EEPAS_NULL](EEPAS_NULL.md), [ADR-0108](adr/0108-eepas-null.md), accepted 2027-01-02, SYNTHETIC): **EEPAS**, the slow build-up before large earthquakes, is not a track, and none is opened on the 19 published targets.
 > A gain over the smooth map PPE also appeared in invented worlds without precursors. One mark failed, so this is description and not a verdict. The published gain over strain-rate models was not examined.
 
 **Instrumentation of any kind.** Borehole observatories, drilling, dense fibre-geodesy field
@@ -1303,7 +1304,7 @@ better on real data than on its own synthetics has not reached the ceiling. The 
 five weeks old and unreviewed; adopt it, and label its outputs as provisional until it has been
 independently checked.
 
-> **Added 2026-12-31** (ADR-0105, proposed, SYNTHETIC): the owner is asked to drop this layer and to report paired gains alone. No estimate of what remains
+> **Added 2026-12-31** (ADR-0105, accepted 2027-01-02, SYNTHETIC): this layer is dropped and gains are reported in pairs alone. No estimate of what remains
 > beyond ETAS was found, and at up to 3,000 events the diagnostic missed a model that was wrong by 0.09 nats an event. See [PREDICTABILITY_BUDGET](PREDICTABILITY_BUDGET.md).
 
 ### 10.2 Nulls carry bounds

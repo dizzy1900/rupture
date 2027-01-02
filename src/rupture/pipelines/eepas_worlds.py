@@ -1,4 +1,4 @@
-"""Synthetic global catalogues for the EEPAS null (ADR-0108, proposed). SYNTHETIC only.
+"""Synthetic global catalogues for the EEPAS null (ADR-0108). SYNTHETIC only.
 
 ``experiments/_eepas-null/plan.md``, sections 1 and 2, declared the sphere, the zones, the laws and
 the clock before this code. Nothing here reads a catalogue.

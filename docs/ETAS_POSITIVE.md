@@ -1,6 +1,6 @@
 # ETAS-positive: does counting only record-breaking aftershocks give a sounder fit?
 
-**Status: proposed with [ADR-0107](adr/0107-positive-targets.md). Everything here is SYNTHETIC**: catalogues drawn from laws we chose. No real earthquake was read, fitted or scored.
+**Status: accepted 2027-01-02 with [ADR-0107](adr/0107-positive-targets.md). Everything here is SYNTHETIC**: catalogues drawn from laws we chose. No real earthquake was read, fitted or scored.
 **The published method could not be read.** We tested our own construction from its authors' open abstracts. A failure here is a failure of our reading, not evidence against theirs.
 
 ## For the owner: one page
@@ -31,7 +31,7 @@ That is a small lead. For P1 it lies inside the ±0.02 our design calls irreleva
 
 **What you have to decide.**
 
-1. **Accept [ADR-0107](adr/0107-positive-targets.md)?** It changes nothing in the first fit's protocol (ADR-0097).
+1. **Accept [ADR-0107](adr/0107-positive-targets.md)?** It changes nothing in the first fit's protocol (ADR-0097). **Decided 2027-01-02: yes.**
 2. **Would you open the paper?** [doi 10.1785/0120260082](https://doi.org/10.1785/0120260082) is marked open access, but its site refuses our requests. Four questions in § 7 decide whether our reading is theirs. If it is not, this test has to be repeated.
 
 ---
