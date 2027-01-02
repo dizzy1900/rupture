@@ -19,13 +19,13 @@ Gains in nats per scored earthquake; 21 fresh catalogues a cell; plain ETAS as t
 1. **The tool is not what stands in the way.** With nothing to find it shows −0.0003 [−0.0008, +0.0001] with R44, −0.0001 [−0.0004, 0.0000] with R78, and 0.0000 under the harsher law of missing events. It finds the published differences: 0.0110 [0.0058, 0.0164] and 0.0386 [0.0290, 0.0528]. Under the harsher law they show 0.0061 [0.0022, 0.0098], above zero and not settled against the line.
 2. **An `α` too high by 0.3 misleads; by 0.1 or 0.2, up or down, it was not found to** on average. At +0.2, 2 of 21 single catalogues still reach the line.
 3. **A guard that reads only the fitted years catches an error of 0.3**, in 19 of 21 cases on the path and 19 of 21 off it, with 2 of 42 honest runs stopped. It passes exactly at two of its limits, both through the same two catalogues. It does not catch 0.2 reliably. Moving `α` to what the sequences prefer removed the false gain of 0.3 and kept the effect. The fit's own stated error is no guard.
-4. **The value question fails on all three counts.** No action in the tree is taken at 0.009 to 0.018 and not under 0.0045; none needs the reading; and 15 of 21 single catalogues with the published differences reach the line, where 17 were asked.
+4. **The value question fails on all three counts.** No action in the tree is taken at 0.009 to 0.018 and not under 0.0045; none needs the reading; and 15 of 21 single catalogues with the published differences reach the line, where 17 were asked. The first two were unmet before the run, and the plan said so: the simulations could give STOP and not GO. The third hangs on the line: at 0.003, looked at afterwards, 17 of 21 reach it.
 
 ## Decision (proposed)
 
 1. **T5's one measurement on California 1990 to 1998 is not made**, and those years stay unread. This ends the "wait" of ADR-0106 and ADR-0109, and replaces decision 2 of ADR-0102 if that is accepted.
-2. **It is reopened by one thing: a use named by the owner and committed before any reading**, saying who does what at which gain. A new plan then has to show that one reading can tell, that the effect under the harsher law is settled, and that the guard works on models fitted on the years it reads.
-3. Another check of false gains alone does not reopen it. Lowering the 17, or widening the band after this result, does not either.
+2. **It is reopened by one thing: a use named by the owner and committed before any reading**, saying who does what at which gain. That gain sets the line. A new plan then has to show that one reading can tell there, that the effect under the harsher law is settled, and that the guard works on models fitted on the years it reads.
+3. Another check of false gains alone does not reopen it. Lowering the 17, moving the line or widening the band after this result, without such a use, does not either.
 4. The runner for real rows stays as it is and keeps refusing. If this is ever reopened, it would have to correct plain ETAS in place of ETAS-I, with the guard and the repair in it. Nothing of that is built.
 
 ## Consequences
@@ -42,4 +42,4 @@ Gains in nats per scored earthquake; 21 fresh catalogues a cell; plain ETAS as t
 
 ## Limits
 
-One mark failed as worded, through the rounding of a stored input, and was read on the full input by an amendment made before the first counted catalogue. The runs with models fitted on a catalogue's own nine years were left out for room. Errors of `α` were put in by hand; no cause for one was found. Fits start at the truth and the distribution of magnitudes is given. Nobody but AI agents has read this.
+One mark failed as worded, through the rounding of a stored input, and was read on the full input, which is not in the repository, by an amendment made before the first counted catalogue. The runs with models fitted on a catalogue's own nine years were left out for room. Errors of `α` were put in by hand; no cause for one was found. Fits start at the truth and the distribution of magnitudes is given. Nobody but AI agents has read this.

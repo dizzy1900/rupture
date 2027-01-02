@@ -109,7 +109,8 @@ def test_the_owners_table(evidence: Made, first: str) -> None:
     for line, (cell, at) in zip(table, rows, strict=True):
         made = gains[cell][at]
         low, high = (_signed(v) for v in made["interval_95"])
-        assert line.endswith(f"| {_signed(made['gain'])} | {low} to {high} |")
+        false = ", false" if (cell, at) == ("FR44", "0.3") else ""
+        assert line.endswith(f"| {_signed(made['gain'])}{false} | {low} to {high} |")
 
 
 def test_the_guard_recounted(evidence: Made, page: str, first: str) -> None:
@@ -160,7 +161,13 @@ def test_the_value_question(evidence: Made, page: str, first: str) -> None:
     assert sum(g >= LINE for g in each) == 15
     assert sum(g >= 0.02 for g in each) == 5
     assert f"ran from {_signed(min(each))} to {_signed(max(each))}" in page
-    assert "15 of 21 single catalogues reached the line; we had asked for 17" in first
+    assert "15 of 21 single catalogues reached the line, and we had asked for 17" in first
+    for cell in ("FR44", "FR78", "HR44"):
+        assert max(_each(evidence, cell, "0.0")[1]) < LINE
+    columns = (("FPR44", "0.0"), ("HPR44", "0.0"), ("FR44", "0.0"), ("FR44", "0.2"))
+    for line in (0.002, 0.003, LINE, 0.009, 0.02):
+        reach = [sum(g >= line for g in _each(evidence, c, at)[1]) for c, at in columns]
+        assert f"| {line} | " + " | ".join(map(str, reach)) + " |" in page
     _, harsher = _each(evidence, "HPR44", "0.0")
     assert sum(h < g for h, g in zip(harsher, each, strict=True)) == 19
 
