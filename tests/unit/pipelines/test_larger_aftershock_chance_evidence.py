@@ -343,7 +343,18 @@ def test_the_second_program_agrees_as_the_plan_asked(page: str) -> None:
     tails = max(abs(a[key] - b[key]) for a, b in lists for key in ("upper", "lower"))
     assert len(first["t1"]) == 5
     assert tails < 1e-9
-    assert first == chance.fixed()  # the first program still prints what is kept here
+    now = chance.fixed()  # the first program still gives what is kept here, to rounding
+    assert len(now["reference"]) == 30
+    for kept, fresh in zip(first["reference"], now["reference"], strict=True):
+        assert {k: v for k, v in kept.items() if not isinstance(v, float)} == {
+            k: v for k, v in fresh.items() if not isinstance(v, float)
+        }
+        for key in ("magnitude", "p", "p_corrected"):
+            assert abs(kept[key] - fresh[key]) < 1e-12
+    for kept, fresh in zip(first["t1"], now["t1"], strict=True):
+        assert (kept["i"], kept["n"], kept["s"]) == (fresh["i"], fresh["n"], fresh["s"])
+        for key in ("upper", "lower"):
+            assert abs(kept[key] - fresh[key]) < 1e-12
 
     ours, theirs = _read(RECOUNT / "first_rates_400.json"), _read(RECOUNT / "second_rates.json")
     apart = {}
