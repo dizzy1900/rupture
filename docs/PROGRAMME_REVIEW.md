@@ -3,6 +3,8 @@
 **Status: proposed, with [ADR-0104](adr/0104-programme-order-by-power.md). Nothing here is decided, registered or run.** It uses arithmetic on committed counts and published values.
 No earthquake row was read, fitted or scored. No seismologist, geodesist or statistician has read it.
 
+*Added 2027-01-02:* a second search was built the other way, from where independent cases are many and not from this project's lines of work ([WHERE_IT_CAN_BE_SEEN](WHERE_IT_CAN_BE_SEEN.md), [ADR-0118](adr/0118-search-by-cases.md), proposed; a reading, no earthquake read or counted). It found no go either. Of 29 candidates, six were argued over, and the same thing is missing in all six: a printed count of independent cases, which that search was not allowed to make. The additions it proposes to this review's rule are in ADR-0118; the rule itself is unchanged.
+
 ## The first page
 
 The project wants to measure how far earthquakes can be predicted. Before building more, we asked of every line of work: **how big an effect can we expect, and could we see an effect that small?**
