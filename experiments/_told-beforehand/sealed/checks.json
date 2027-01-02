@@ -1,0 +1,32 @@
+{
+ "checks": {
+  "K6 sealed-a": {
+   "catalogues": 100,
+   "errors_from_1": -0.01,
+   "mean": 1.0,
+   "p": 0.923,
+   "passed": true,
+   "training": 500,
+   "waits": 50000
+  },
+  "K6 sealed-b": {
+   "catalogues": 100,
+   "errors_from_1": 0.94,
+   "mean": 1.0042,
+   "p": 0.506,
+   "passed": true,
+   "training": 500,
+   "waits": 50000
+  },
+  "K6 sealed-c": {
+   "catalogues": 100,
+   "errors_from_1": 0.09,
+   "mean": 1.0004,
+   "p": 0.894,
+   "passed": true,
+   "training": 500,
+   "waits": 50000
+  }
+ },
+ "data": "SYNTHETIC"
+}

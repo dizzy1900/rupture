@@ -1,0 +1,203 @@
+{
+ "data": "SYNTHETIC",
+ "statement": "Made-up catalogues. This says how a method behaves. It says nothing about real earthquakes or whether they can be predicted.",
+ "what": "Mean score of the model with parts A, B and C under one setting, less the same model under the reference setting, on the same 40 catalogues a size of the told range (purpose 0). No rival was scored.",
+ "dearest_in_plan": {
+  "draws": 32,
+  "exact": 0,
+  "gaps": 0,
+  "renew": 0.5,
+  "window": 0
+ },
+ "dearest_in_plan_was_run": false,
+ "reference": {
+  "draws": 32,
+  "exact": 16,
+  "gaps": 2,
+  "renew": 0.5,
+  "window": 128
+ },
+ "1 before the code was attacked, three sizes": {
+  "125": {
+   "reference_seconds_a_catalogue": 4.41,
+   "16 draws, window 64, exact 8": {
+    "largest_difference": 0.009482,
+    "mean_less_reference": -0.001158,
+    "seconds_a_catalogue": 1.05,
+    "settings": {
+     "draws": 16,
+     "exact": 8,
+     "gaps": 1,
+     "renew": 0.3333333333333333,
+     "window": 64
+    }
+   },
+   "12 draws, window 32, exact 4": {
+    "largest_difference": 0.013551,
+    "mean_less_reference": -0.000754,
+    "seconds_a_catalogue": 0.67,
+    "settings": {
+     "draws": 12,
+     "exact": 4,
+     "gaps": 1,
+     "renew": 0.3333333333333333,
+     "window": 32
+    }
+   }
+  },
+  "2000": {
+   "reference_seconds_a_catalogue": 4.87,
+   "16 draws, window 64, exact 8": {
+    "largest_difference": 0.004543,
+    "mean_less_reference": 9.4e-05,
+    "seconds_a_catalogue": 1.29,
+    "settings": {
+     "draws": 16,
+     "exact": 8,
+     "gaps": 1,
+     "renew": 0.3333333333333333,
+     "window": 64
+    }
+   },
+   "12 draws, window 32, exact 4": {
+    "largest_difference": 0.004218,
+    "mean_less_reference": -0.00019,
+    "seconds_a_catalogue": 0.86,
+    "settings": {
+     "draws": 12,
+     "exact": 4,
+     "gaps": 1,
+     "renew": 0.3333333333333333,
+     "window": 32
+    }
+   }
+  },
+  "500": {
+   "reference_seconds_a_catalogue": 4.62,
+   "16 draws, window 64, exact 8": {
+    "largest_difference": 0.00827,
+    "mean_less_reference": 9.1e-05,
+    "seconds_a_catalogue": 1.03,
+    "settings": {
+     "draws": 16,
+     "exact": 8,
+     "gaps": 1,
+     "renew": 0.3333333333333333,
+     "window": 64
+    }
+   },
+   "12 draws, window 32, exact 4": {
+    "largest_difference": 0.00558,
+    "mean_less_reference": -0.0003,
+    "seconds_a_catalogue": 0.66,
+    "settings": {
+     "draws": 12,
+     "exact": 4,
+     "gaps": 1,
+     "renew": 0.3333333333333333,
+     "window": 32
+    }
+   }
+  }
+ },
+ "2 before the code was attacked, one setting changed at a time from 16 draws, 125 events": {
+  "reference": {
+   "mean_less_reference": 0.0,
+   "error": 0.0,
+   "largest_difference": 0.0,
+   "seconds_a_catalogue": 4.38,
+   "fits_a_catalogue": 7.325
+  },
+  "16 draws, window 64, exact 8": {
+   "mean_less_reference": -0.001158,
+   "error": 0.000389,
+   "largest_difference": 0.00948,
+   "seconds_a_catalogue": 1.04,
+   "fits_a_catalogue": 4.5
+  },
+  "draws 32": {
+   "mean_less_reference": 9e-06,
+   "error": 0.000274,
+   "largest_difference": 0.00437,
+   "seconds_a_catalogue": 1.77,
+   "fits_a_catalogue": 4.675
+  },
+  "renew 1/2": {
+   "mean_less_reference": -0.00068,
+   "error": 0.000385,
+   "largest_difference": 0.00781,
+   "seconds_a_catalogue": 1.25,
+   "fits_a_catalogue": 6.55
+  },
+  "gaps 2": {
+   "mean_less_reference": -0.001191,
+   "error": 0.00036,
+   "largest_difference": 0.00791,
+   "seconds_a_catalogue": 1.36,
+   "fits_a_catalogue": 4.5
+  },
+  "draws 24, renew 1/2": {
+   "mean_less_reference": -0.000448,
+   "error": 0.000316,
+   "largest_difference": 0.00539,
+   "seconds_a_catalogue": 1.75,
+   "fits_a_catalogue": 7.3
+  }
+ },
+ "3 after the model was mended, 125 events": {
+  "reference": {
+   "mean_less_reference": 0.0,
+   "error": 0.0,
+   "largest_difference": 0.0,
+   "seconds_a_catalogue": 4.76,
+   "fits_a_catalogue": 7.45,
+   "settings": {
+    "draws": 32,
+    "window": 128,
+    "gaps": 2,
+    "renew": 0.5,
+    "exact": 16
+   }
+  },
+  "16 draws, window 64, exact 8": {
+   "mean_less_reference": -0.001314,
+   "error": 0.000341,
+   "largest_difference": 0.00794,
+   "seconds_a_catalogue": 1.2,
+   "fits_a_catalogue": 4.725,
+   "settings": {
+    "draws": 16,
+    "window": 64,
+    "gaps": 1,
+    "renew": 0.3333333333333333,
+    "exact": 8
+   }
+  },
+  "12 draws, window 32, exact 4": {
+   "mean_less_reference": -0.000582,
+   "error": 0.000472,
+   "largest_difference": 0.00724,
+   "seconds_a_catalogue": 0.77,
+   "fits_a_catalogue": 4.225,
+   "settings": {
+    "draws": 12,
+    "window": 32,
+    "gaps": 1,
+    "renew": 0.3333333333333333,
+    "exact": 4
+   }
+  }
+ },
+ "chosen": {
+  "draws": 12,
+  "window": 32,
+  "gaps": 1,
+  "renew": 0.3333333333333333,
+  "exact": 4
+ },
+ "meets_the_plans_rule": {
+  "125": false,
+  "500": "yes, measured before the mends only",
+  "2000": "yes, measured before the mends only"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "A": {
+  "files": {
+   "src/rupture/pipelines/etas_prior.json": "f02f8f9f98e2fe0ede2c8901d61aef1fd792fc1ed3ba65168ea221ffdc02d568",
+   "src/rupture/pipelines/etas_prior.py": "a29e939d3a1455b0b2f02ee44099028e52626c968281f034e7ffed32fb653913",
+   "src/rupture/pipelines/practice_entrants.py": "0320f6f75cc9af612fe2fe2ba1f2fd6790ce37c9f4e53448a42ac73647946a18",
+   "src/rupture/pipelines/practice_worlds.py": "4b92fc7f369e715180da15647b66bd31011ea29978881d52d92f5bf7a3e27de5",
+   "src/rupture/pipelines/pretrained_worlds.py": "23650c88533b947398e9605aa88b992e6f4a3445d1bf3be0b863cb38906492a3",
+   "src/rupture/pipelines/sequence_worlds.py": "1bb584c85214ee3a906df910d688b66a4f522f712d8b562472d225e2d2d63896",
+   "src/rupture/pipelines/told_model.py": "bd28456aa986fb64d18f4a4cf3cde736cb6cd13d9d14d6f9a5aedce9c3b10fd9",
+   "src/rupture/pipelines/told_thresholds.json": "10f24c0bedfe2eaed9a4016c0f88aecd2f7cbf36297331353e3b4d31889943c5",
+   "src/rupture/pipelines/told_worlds.py": "50e1a0eb9665fa2af335f3a8ff4f4a9d3327d05d282948288ee8a3d1eaf59c2e"
+  },
+  "hash": "35f3dd6193ab61f5156aedf73f2b85c86b80550a05ae239d2593cc2240d95777"
+ },
+ "B": {
+  "files": {
+   "docs/evidence/pretrained_blind_world.py": "6ed2f43a86d23e2b14a293063169f400e3e4d39ec52f8965a134213fae098c69",
+   "docs/evidence/pretrained_fifth_model.py": "1a91b2e58d5cfc655334327c04bca4bb8f518a4f645639dc0284750abfe910c7",
+   "experiments/_pretrained-network/references.json": "ed4d6e0b6b456502670aff75a9a75647e07965e4f94716c566f607fccc3f6c49",
+   "experiments/_told-beforehand/sealed/sha256.txt": "feb3abe28a6a0ff85748c31372e504c87635d13c0629b657e2fb29d681d38794",
+   "src/rupture/pipelines/practice_run.py": "5702b57d41de2cff0e16f3a45e4a6ab2a434e3364b8af4020de7844386b4244d",
+   "src/rupture/pipelines/pretrained_network.npz": "9d37b7111c2080a2ff8f6b873eeeb4b9066f67d4c4f840d8466635afa13d217a",
+   "src/rupture/pipelines/pretrained_network.py": "51796bbdd4ca126cc2c967d30b985a45699f696d4d0af9e64b3b34888f74b365",
+   "src/rupture/pipelines/pretrained_run.py": "2521985bcd0c8426b808069d65104485e60656ad75b7fc96b06838a8ea8e2e68",
+   "src/rupture/pipelines/told_run.py": "8b88075f629c5d56802aa80eeb40fae4a3845a082e6eb179e265327406cff0e2"
+  },
+  "hash": "332c9f27fec22c051a395784f9cba2fac87e147779fe386f47b5ab9cd15163ec"
+ },
+ "data": "SYNTHETIC"
+}
