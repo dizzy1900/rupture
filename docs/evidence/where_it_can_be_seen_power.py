@@ -17,7 +17,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-from scipy import optimize, stats
+from scipy import integrate, optimize, stats
 
 HERE = Path(__file__).resolve().parent
 ALPHA = 0.025
@@ -39,10 +39,10 @@ REVIEW = _review()
 # ---- the formulas --------------------------------------------------------------------------------
 def critical_count(n: int, p0: float, alpha: float = ALPHA) -> int:
     """Smallest k with P(X >= k) <= alpha for X ~ Binomial(n, p0); n + 1 if there is none."""
-    for k in range(n + 2):
-        if stats.binom.sf(k - 1, n, p0) <= alpha:
-            return k
-    return n + 1
+    k = max(0, int(stats.binom.isf(alpha, n, p0)) - 1)
+    while k <= n and stats.binom.sf(k - 1, n, p0) > alpha:
+        k += 1
+    return k
 
 
 def share_power(n: int, p1: float, p0: float, alpha: float = ALPHA) -> float:
@@ -68,19 +68,27 @@ def sign_power(n: int, p: float, alpha: float = ALPHA) -> float:
     return share_power(n, p, 0.5, alpha)
 
 
+def _first_stable(reached: list[bool], run: int) -> int | None:
+    """First index from which ``run`` values in a row are true (indices count from 1)."""
+    streak = 0
+    for n, ok in enumerate(reached, start=1):
+        streak = streak + 1 if ok else 0
+        if streak == run:
+            return n - run + 1
+    return None
+
+
 def cases_for_share(
-    p1: float, p0: float, alpha: float = ALPHA, power: float = POWER, limit: int = 200_000
+    p1: float, p0: float, alpha: float = ALPHA, power: float = POWER, limit: int = 6000
 ) -> int | None:
-    """Smallest n from which G2 keeps the stated power for every larger n up to n + 50."""
+    """Smallest n from which G2 keeps the stated power for every larger n up to n + 49.
+
+    The search starts at 1. A first version started at a guess that was too high where p0 is
+    small, and printed three figures too large (mark W6).
+    """
     if p1 <= p0:
         return None
-    guess = ((stats.norm.isf(alpha) + stats.norm.ppf(power)) ** 2) / (2 * (p1 - p0) ** 2)
-    n = max(1, int(guess / 8))
-    while n < limit:
-        if all(share_power(m, p1, p0, alpha) >= power for m in range(n, n + 50)):
-            return n
-        n += 1
-    return None
+    return _first_stable([share_power(n, p1, p0, alpha) >= power for n in range(1, limit + 1)], 50)
 
 
 def upper_limit(x: int, n: int, alpha: float = ALPHA) -> float:
@@ -89,23 +97,28 @@ def upper_limit(x: int, n: int, alpha: float = ALPHA) -> float:
 
 
 def limit_below(n: int, truth: float, value: float, alpha: float = ALPHA) -> float:
-    """G3: chance that the upper limit lies below ``value`` when the true share is ``truth``."""
-    good = [x for x in range(n + 1) if upper_limit(x, n, alpha) < value]
-    return float(sum(stats.binom.pmf(x, n, truth) for x in good))
+    """G3: chance that the upper limit lies below ``value`` when the true share is ``truth``.
+
+    The limit after x hits is below ``value`` exactly when P(X <= x | value) < alpha, and that
+    holds for every x up to some largest one.
+    """
+    x = int(stats.binom.ppf(alpha, n, value))
+    while x >= 0 and stats.binom.cdf(x, n, value) >= alpha:
+        x -= 1
+    while x + 1 <= n and stats.binom.cdf(x + 1, n, value) < alpha:
+        x += 1
+    return float(stats.binom.cdf(x, n, truth)) if x >= 0 else 0.0
 
 
 def cases_for_limit(
-    truth: float, value: float, alpha: float = ALPHA, power: float = POWER, limit: int = 200_000
+    truth: float, value: float, alpha: float = ALPHA, power: float = POWER, limit: int = 6000
 ) -> int | None:
-    """Smallest n from which G3 keeps the stated chance for every larger n up to n + 50."""
+    """Smallest n from which G3 keeps the stated chance for every larger n up to n + 49."""
     if value <= truth:
         return None
-    n = 1
-    while n < limit:
-        if all(limit_below(m, truth, value, alpha) >= power for m in range(n, n + 50)):
-            return n
-        n += 1
-    return None
+    return _first_stable(
+        [limit_below(n, truth, value, alpha) >= power for n in range(1, limit + 1)], 50
+    )
 
 
 def effective_cases(n: float, group: float, rho: float) -> float:
@@ -140,12 +153,10 @@ def marks() -> dict[str, Any]:
         w2_size = max(w2_size, _direct_power(n, 0.5, k))
     w3_error = 0.0
     for n, truth, value in ((8, 0.1, 0.6), (30, 0.2, 0.45), (100, 0.5, 0.65)):
-        # direct search: the largest x whose exact lower-tail probability at ``value`` is <= alpha
-        best = -1
-        for x in range(n + 1):
-            if stats.binom.cdf(x, n, value) <= ALPHA:
-                best = x
-        direct = float(stats.binom.cdf(best, n, truth)) if best >= 0 else 0.0
+        # the other way round: add up the outcomes whose Clopper-Pearson limit is below value
+        direct = float(
+            sum(stats.binom.pmf(x, n, truth) for x in range(n + 1) if upper_limit(x, n) < value)
+        )
         w3_error = max(w3_error, abs(limit_below(n, truth, value) - direct))
     fisher = REVIEW.fisher_power(8, 80, 0.5, 0.07)
     return {
@@ -177,14 +188,17 @@ INPUTS: dict[str, Any] = {
     # K2, the rest of the world after a large earthquake. Zhang et al. 2024 (arXiv 2310.02560):
     # 0.194 of M >= 7.5 sources are followed by a remote count below the 10 % quantile.
     # Yearly numbers: the USGS long-term averages (M 5 to 5.9, 6 to 6.9, 7 to 7.9, 8 and above).
-    # "scatter" is assumed: how much more the count in a window varies than a Poisson count.
+    # "scatter": how much more the count in a window varies than a Poisson count. 1, 3 and 10
+    # are assumed. 7.0 was added after the recount and is not among its 52 figures: Kagan 2016
+    # (arXiv 1609.08217, Table 3, line 15) prints a mean of 7.013 and a variance of 48.92 for
+    # worldwide M >= 5 counts in two-day windows, and 3.506 and 17.94 for one day (5.1).
     "K2": {
         "share": 0.194,
         "reference": 0.10,
         "per_year": [1319, 134, 15, 1],
         "window_days": 3,
         "ratio": 1.15,
-        "scatter": [1.0, 3.0, 10.0],
+        "scatter": [1.0, 3.0, 7.0, 10.0],
     },
     # K3, escalation in a recognised cluster. Nishikawa 2017 (thesis): 453 swarms, 332 of them
     # clustered in time, 206 and 94 at stricter detection levels. Thresholds: the searcher's,
@@ -194,6 +208,9 @@ INPUTS: dict[str, Any] = {
     # the generic Californian model "by a factor of approximately 2". The forecast chance itself,
     # 3 to 7 %, is a searcher's arithmetic from the 2016 table: assumed.
     "K4": {"chance": [0.03, 0.05, 0.07], "factor": 2.0},
+    # The chance the committed generic table itself gives (GENERIC_RJ in
+    # src/rupture/services/aftershock/generic.py, from Page et al. 2016): see table_chance().
+    "K4_table": {"regimes": ["SZ-GENERIC", "ANSR-SHALCON", "ANSR-OCEANBD"], "days": [7, 10, 30]},
     # K4b, productivity by region. Page et al. 2016 as copied in this repository: oceanic classes
     # lie 0.55 to 0.75 in log10 below subduction and continental ones, about one spread between
     # sequences (0.60 to 0.68).
@@ -232,6 +249,23 @@ def windows_for_ratio(ratio: float, mean: float, scatter: float) -> float:
     """G5 for a count: windows needed to see a rate ratio, the count varying ``scatter`` times
     as much as a Poisson count of the same mean."""
     return cases_for_mean(math.log(ratio), math.sqrt(scatter / mean))
+
+
+def table_chance(regime: str, magnitude: float, days: float) -> float:
+    """Chance of an aftershock at least as large as the mainshock within ``days``, as the
+    committed generic table gives it: the rate 10**a (t + c)**-p, averaged over the table's
+    spread of a between sequences. Arithmetic on committed values; no earthquake is read."""
+    from rupture.services.aftershock.generic import GENERIC_RJ, omori_integral  # noqa: PLC0415
+
+    row = GENERIC_RJ[regime]
+    spread = row.a_sigma_for(magnitude)
+    time = omori_integral(row.p_value, row.c_value_days, 0.0, days)
+    value, _ = integrate.quad(
+        lambda a: stats.norm.pdf(a, row.a_mean, spread) * (1 - math.exp(-(10**a) * time)),
+        row.a_mean - 8 * spread,
+        row.a_mean + 8 * spread,
+    )
+    return float(value)
 
 
 def results() -> dict[str, Any]:
@@ -289,6 +323,15 @@ def results() -> dict[str, Any]:
         "cases_shrunk": {str(c): cases_for_share(root * c, c) for c in k4["chance"]},
         "cases_for_a_no": {str(c): cases_for_limit(c, k4["factor"] * c) for c in k4["chance"]},
     }
+    out["K4_table"] = {
+        regime: {
+            f"M{magnitude}": {
+                str(t): table_chance(regime, magnitude, t) for t in i["K4_table"]["days"]
+            }
+            for magnitude in (6.0, 7.0)
+        }
+        for regime in i["K4_table"]["regimes"]
+    }
     d = i["K4b"]["contrast_in_spreads"]
     out["K4b"] = {
         "each_group_published": 2 * cases_for_mean(d, 1.0),
@@ -316,8 +359,77 @@ def results() -> dict[str, Any]:
     return out
 
 
+# ---- W6: a second program, written by an agent that had not seen this one -----------------------
+RECOUNT = HERE.parents[1] / "experiments" / "_where-it-can-be-seen" / "recount" / "output.json"
+# What this program printed before the recount, and what the recount gave. The search for the
+# number of cases started at a guess that was too high where the chance is small.
+FIRST_VERSION_WRONG = {
+    "K4 cases_published 0.03": {"first_version": 545, "recount": 392},
+    "K4 cases_shrunk 0.03": {"first_version": 3176, "recount": 1859},
+    "K4 cases_shrunk 0.05": {"first_version": 1143, "recount": 1084},
+}
+
+
+def _pairs(found: dict[str, Any], theirs: dict[str, Any]) -> list[tuple[str, float, float]]:
+    out: list[tuple[str, float, float]] = []
+    k1, k2, k3, k4, k5 = (found[k] for k in ("K1", "K2", "K3", "K4", "K5"))
+    for n in ("94", "206", "332"):
+        out.append((f"A1 {n}", k3["smallest_share"][n], theirs["A1"][n]))
+    for share in ("0.6", "0.65", "0.67"):
+        out.append((f"A2 {share}", k3["cases"][share], theirs["A2"][share]))
+        out.append((f"A3 {share}", k3["cases_for_a_no"][share], theirs["A3"][share]))
+    for chance in ("0.03", "0.05", "0.07"):
+        out.append((f"B1 {chance}", k4["cases_published"][chance], theirs["B1"][chance]))
+        out.append((f"B2 {chance}", k4["cases_shrunk"][chance], theirs["B2"][chance]))
+        out.append((f"B3 {chance}", k4["cases_for_a_no"][chance], theirs["B3"][chance]))
+    out.append(("C1", k2["cases_published"], theirs["C1"]))
+    out.append(("C2", k2["cases_shrunk"], theirs["C2"]))
+    out.append(("C3", k2["cases_for_a_no"], theirs["C3"]))
+    for n in ("15", "20", "100", "150"):
+        out.append((f"C4 {n}", k2["power_at"][n], theirs["C4"][n]))
+    out.append(("C5 mean", k2["mean_count_in_window"], theirs["C5"]["mu"]))
+    for scatter, key in (("1.0", "phi=1"), ("3.0", "phi=3"), ("10.0", "phi=10")):
+        out.append((f"C5 {key}", k2["windows_for_ratio"][scatter], theirs["C5"][key]))
+    for units in ("0.5", "0.25"):
+        out.append((f"D1 {units}", k5["share_below_median"][units], theirs["D1"][units]))
+        out.append((f"D2 {units}", k5["cases"][units], theirs["D2"][units]))
+    for n in ("19", "38"):
+        out.append((f"D3 {n}", k5["units_seen"][n], theirs["D3"][n]["d"]))
+    out.append(("D4", k5["cases_for_a_no"], theirs["D4"]))
+    for gain in ("0.14", "0.09", "0.07"):
+        out.append((f"E1 {gain}", k1["best_case_events"][gain], theirs["E1"][f"T/{gain}"]))
+    for kept, key in (("1.0", "1"), ("0.5", "0.5"), ("0.25", "0.25"), ("0.1", "0.1")):
+        for gain in ("0.14", "0.07"):
+            mine = k1["split"][kept][gain]["cases"]
+            out.append((f"E2 {gain} {kept}", mine, theirs["E2"][f"g={gain},s={key}"]["n"]))
+    for share in ("0.6", "0.625", "0.7"):
+        out.append((f"F {share}", found["K6"]["cases"][share], theirs["F"][share]))
+    out.append(("G 1.0", found["K4b"]["each_group_published"], theirs["G"]["1.0"]))
+    out.append(("G 0.5", found["K4b"]["each_group_shrunk"], theirs["G"]["0.5"]))
+    return out
+
+
+def recount_mark(found: dict[str, Any]) -> dict[str, Any]:
+    """W6. It failed: three figures of the first version were wrong. This compares what the
+    corrected program prints with the recount, within 2 % (0.01 for a probability)."""
+    theirs = json.loads(RECOUNT.read_text(encoding="utf-8"))["figures"]
+    pairs = _pairs(found, theirs)
+    apart = {
+        name: [mine, other]
+        for name, mine, other in pairs
+        if abs(mine - other) > (0.01 if other <= 1 else 0.02 * abs(other))
+    }
+    return {
+        "compared": len(pairs),
+        "apart_after_correction": apart,
+        "first_version_wrong": FIRST_VERSION_WRONG,
+        "pass": False,
+    }
+
+
 def main() -> None:
-    record = {"marks": marks(), "inputs": INPUTS, "results": results()}
+    found = results()
+    record = {"marks": {**marks(), "W6": recount_mark(found)}, "inputs": INPUTS, "results": found}
     text = json.dumps(record, indent=1, default=float)
     (HERE / "where_it_can_be_seen_power.json").write_text(text + "\n", encoding="utf-8")
     sys.stdout.write(text + "\n")
