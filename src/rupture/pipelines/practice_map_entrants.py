@@ -447,19 +447,33 @@ def followed(t: FloatArray, x: FloatArray, y: FloatArray) -> FloatArray:
 
 
 def fit_recent(start: EtasStart) -> tuple[Found, FloatArray]:
-    """Also the chance of each training event being background, which the maps go on from."""
-    loss, t = copy.copy(start.loss), start.loss.t
-    k = len(SMOOTHING) + 1
-    z = np.concatenate((start.z[:k], np.zeros(len(FADING)), start.z[k:]))
-    chances, held = start.chances, start.loss.maps
-    past = followed(t, loss.x, loss.y)
-    for _ in range(8):  # with 3 it was still climbing
-        weight, near = np.moveaxis(past @ chances, 1, 0)
-        loss.maps = np.vstack((held, (near + 1.0 / SIDE**2) / (weight + 1.0)))
-        z = loss.best(z, 40)
-        chances = loss.terms(z)[2]
-    mix = loss.split(z)[1]
-    return Found(loss.law(z), replace(start.map, mix=mix[:k]), follows=mix[k:]), chances
+    """Also the chance of each training event being background, which the maps go on from.
+
+    From two starts, and the one that fits the training events better: from fitted ETAS alone it
+    stayed there in many small catalogues of *moving*.
+    """
+    t, k, follow = start.loss.t, len(SMOOTHING) + 1, len(FADING)
+    held = start.loss.maps
+    past = followed(t, start.loss.x, start.loss.y)
+    bare = np.concatenate((
+        [LOG(0.5 * t.size / t[-1])], np.full(k - 1, -1.0), np.ones(follow),
+        [LOG(0.5), 1.0, LOG(0.03), LOG(0.1)], start.z[k + 4:],
+    ))  # fmt: skip
+    near_etas = np.concatenate((start.z[:k], np.zeros(follow), start.z[k:]))
+    best: tuple[float, Found, FloatArray] | None = None
+    for first, share in ((near_etas, start.chances), (bare, np.full(t.size, 0.5))):
+        loss, z, chances = copy.copy(start.loss), first, share
+        for _ in range(8):  # with 3 it was still climbing
+            weight, near = np.moveaxis(past @ chances, 1, 0)
+            loss.maps = np.vstack((held, (near + 1.0 / SIDE**2) / (weight + 1.0)))
+            z = loss.best(z, 40)
+            value, _, chances, _ = loss.terms(z)
+        if best is None or value > best[0]:
+            mix = loss.split(z)[1]
+            found = Found(loss.law(z), replace(start.map, mix=mix[:k]), follows=mix[k:])
+            best = value, found, chances
+    assert best is not None
+    return best[1], best[2]
 
 
 def follow_training(  # noqa: PLR0917 - a cloud, and the columns of a catalogue
@@ -926,19 +940,6 @@ class MapNetwork:
 
 CHOSEN_MAP = NTPPConfig(hidden=16, weight_decay=1e-3)
 """Chosen on tuning catalogues alone (``practice_map_run tune``)."""
-
-
-class Smoothed:
-    """The map of fitted ETAS and one rate: no aftershocks. For scale."""
-
-    def __init__(self, start: EtasStart) -> None:
-        loss = start.loss
-        self.rate, self.cells = loss.t.size / float(loss.t[-1]), start.found.map.cells()
-
-    def quick(self, catalogue: MapCatalogue) -> FloatArray:
-        wait = np.diff(catalogue.times[catalogue.training - 1 :])
-        when = math.log(self.rate) - self.rate * wait
-        return np.column_stack((when, np.log(still(catalogue, self.cells))))
 
 
 __all__ = [

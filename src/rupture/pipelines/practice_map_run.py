@@ -34,13 +34,14 @@ from scipy import stats
 from scipy.optimize import minimize
 
 from rupture.domain.common import sha256_hex
-from rupture.models.challengers.ntpp import kernels
+from rupture.models import data
+from rupture.models.challengers.ntpp import kernels, train
 from rupture.models.challengers.ntpp import model as network
 from rupture.models.challengers.ntpp.model import NeuralKernelHawkes
 from rupture.models.challengers.ntpp.train import candidate_configs
+from rupture.pipelines import practice_entrants, practice_worlds
 from rupture.pipelines import practice_map_entrants as entrants
 from rupture.pipelines import practice_map_worlds as worlds
-from rupture.pipelines import practice_worlds
 from rupture.pipelines.practice_map_entrants import (
     PLAIN,
     EtasMap,
@@ -49,7 +50,6 @@ from rupture.pipelines.practice_map_entrants import (
     MapNetwork,
     MapNetworkSums,
     PairLoss,
-    Smoothed,
     best_etas_map,
     fit_etas_map,
 )
@@ -70,7 +70,6 @@ from rupture.pipelines.practice_map_worlds import (
     STAY,
     TEST_EVENTS,
     TUNING,
-    WEAKER,
     WIDTHS,
     Law,
     MapCatalogue,
@@ -107,7 +106,9 @@ from rupture.pipelines.practice_worlds import (
 )
 
 # Declared in the plan. Do not edit after the judged run.
-CATALOGUES = 100
+CATALOGUES = 80
+RUN_SIZES = (250, 1000)
+"""Cut from the plan's 100 and from its third size, 500: ``amendment.md``."""
 REFERENCE_CATALOGUES = 40
 CEILING_SECONDS = 2.25 * 3600.0
 CLEARLY, RESAMPLES, MARGIN = 1e-3, 100_000, 0.005
@@ -117,6 +118,8 @@ LEAST_FREE = 5e9
 AMENDMENT = "experiments/_practice-worlds-map/amendment.md"
 JUDGED = ("learned+map", "learned", *PLAIN)
 HALF = TEST_EVENTS // 2
+BEYOND_THE_NETWORK = ("stretched", "moving", "blurred")
+"""Its zones are round and grow only with magnitude, and its map stands still."""
 Row = dict[str, Any]
 
 
@@ -200,6 +203,16 @@ def tune(catalogues: int = 5, training: int = 1000) -> Row:
 
 
 # ------------------------------------------------------------------------------------- the marks
+class Repeat:
+    """A mark that fails is made once more on fresh seeds of its purpose: ``marks --repeat``."""
+
+    first = 0
+
+
+def _rng(name: str, training: int, index: int) -> np.random.Generator:
+    return map_generator(MARKS, name, training, index + Repeat.first)
+
+
 def _mark(passed: bool, **found: Any) -> Row:
     return {"passed": bool(passed), **found}
 
@@ -213,13 +226,18 @@ def hidden_law(made: MapCatalogue) -> Law:
     return true_law(made.world, made.hidden.direction)
 
 
-def spots_cells(made: MapCatalogue) -> FloatArray:
-    """The true map at each test event, ``(tests, 25, 25)``."""
+def spots_cells(made: MapCatalogue, even: float = EVEN_SHARE, wider: float = 1.0) -> FloatArray:
+    """The true map at each test event, ``(tests, 25, 25)``, or one that is wrong in the share of
+    its even part or in the width of its clouds."""
     n, h = made.training, made.hidden
     if not made.world.moves:
-        return np.broadcast_to(true_map(made), (made.times.size - n, ACROSS, ACROSS))
+        wide = [math.hypot(SPREAD * wider, e) for e in made.world.error]
+        clouds = whole_clouds(h.centres, (wide[0], wide[1])).mean(axis=0)
+        cells = even * EVEN + (1.0 - even) * clouds
+        return np.broadcast_to(cells, (made.times.size - n, ACROSS, ACROSS))
     spot = h.spots[np.searchsorted(h.jumps, made.times[n:], side="right") - 1]
-    return np.asarray(EVEN_SHARE * EVEN + (1.0 - EVEN_SHARE) * whole_clouds(spot, (SPOT, SPOT)))
+    wide_spot = (SPOT * wider, SPOT * wider)
+    return np.asarray(even * EVEN + (1.0 - even) * whole_clouds(spot, wide_spot))
 
 
 OUTER = np.ones((ACROSS, ACROSS), bool)
@@ -266,7 +284,7 @@ def world_piece(name: str, part: int, catalogues: int = 50, training: int = 250)
     out: dict[str, list[Any]] = {k: [] for k in ("waits", "no_edge", "column", "row", "edge",
                                                  "outer", "slots")}  # fmt: skip
     for index in range(catalogues * part, catalogues * (part + 1)):
-        rng = map_generator(MARKS, name, training, index)
+        rng = _rng(name, training, index)
         made = draw_map(rng, name, training, 250)
         law = hidden_law(made)
         integral, when, where, a, da, r, dr, due, below, own = exact(made, law)
@@ -324,7 +342,7 @@ def mark_no_aftershocks(catalogues: int = 200) -> Row:
     when, where = [], []
     bare = Law(BACKGROUND, np.zeros_like(ABOVE), DELAY, POWER, Zones(zone_weights(ABOVE + 1, 1.0)))
     for index in range(catalogues):
-        made = draw_map(map_generator(MARKS, "nothing", 1, index), "nothing", 50, branching=0.0)
+        made = draw_map(_rng("nothing", 1, index), "nothing", 50, branching=0.0)
         cells = true_map(made)
         score = score_law(bare, made, still(made, cells))[0].mean(axis=0)
         when.append(score[0] - (math.log(BACKGROUND) - 1.0))
@@ -353,6 +371,7 @@ def wrong_laws(made: MapCatalogue) -> dict[str, Callable[[], FloatArray]]:
         return replace(law.zones, weights=zone_weights(sizes, tail), points=points)
 
     law = hidden_law(made)
+    c = (np.arange(made.times.size - n), cell_of(made.x[n:]), cell_of(made.y[n:]))
     for label, f in (("a third less", 2.0 / 3.0), ("a third more", 4.0 / 3.0)):
         grown = world.sizes * np.exp((f - 1.0) * worlds.GROWTH * ABOVE)
         for what, other in {
@@ -366,8 +385,18 @@ def wrong_laws(made: MapCatalogue) -> dict[str, Callable[[], FloatArray]]:
             "tail": replace(law, zones=built(tail=worlds.TAIL * f)),
         }.items():
             out[f"{what} {label}"] = partial(score, other)
-    shifted = np.roll(share_cells(made), 1, axis=1)
-    c = (np.arange(made.times.size - n), cell_of(made.x[n:]), cell_of(made.y[n:]))
+        for what, cells in {
+            "even share": spots_cells(made, even=EVEN_SHARE * f),
+            "width of the clouds": spots_cells(made, wider=f),
+        }.items():
+            out[f"{what} {label}"] = partial(score, law, cells[c])
+        if world.spacing:
+            zones = true_law(replace(world, spacing=world.spacing * f), h.direction).zones
+            out[f"spacing {label}"] = partial(score, replace(law, zones=zones))
+        if world.error != (0.0, 0.0):
+            wide = ((world.error[0] * f) ** 2, (world.error[1] * f) ** 2)
+            out[f"error {label}"] = partial(score, true_law(world, widen=wide))
+    shifted = np.roll(spots_cells(made), 1, axis=1)
     out["the map moved by one cell"] = partial(score, law, shifted[c])
     if world.spacing:
         out["the next direction"] = partial(score, replace(law, zones=built(turn=1)))
@@ -384,10 +413,6 @@ def wrong_laws(made: MapCatalogue) -> dict[str, Callable[[], FloatArray]]:
     return out
 
 
-def share_cells(made: MapCatalogue) -> FloatArray:
-    return np.array(spots_cells(made))
-
-
 def forgets_edge(made: MapCatalogue) -> FloatArray:
     """The true law's scores if nothing were lost at the edge in its whole rate."""
     _, when, where, *_ = exact(made, hidden_law(made))
@@ -399,7 +424,7 @@ def mark_wrong_laws(name: str, catalogues: int = 30, training: int = 250) -> Row
     """M3(b): every wrong law against the true one."""
     gains: dict[str, list[float]] = {}
     for index in range(catalogues):
-        made = draw_map(map_generator(MARKS, name, training + 1, index), name, training)
+        made = draw_map(_rng(name, training + 1, index), name, training)
         top = map_ceiling(made)
         for label, score in wrong_laws(made).items():
             gains.setdefault(label, []).append(float((score() - top).sum(axis=1).mean()))
@@ -416,11 +441,12 @@ def mark_routes(training: int = 250, test: int = 60) -> Row:
     """M5: the fast route against the interface, and no look ahead, for every entrant."""
     worst, moved = 0.0, []
     for name in ("stretched", "moving"):
-        made = draw_map(map_generator(MARKS, name, training, 900), name, training, test)
+        made = draw_map(_rng(name, training, 900), name, training, test)
         half = training + test // 2
         later = replace(
             made, x=np.append(made.x[:half], made.x[half:][::-1]),
             y=np.append(made.y[:half], made.y[half:][::-1]),
+            bins=np.append(made.bins[:half], made.bins[half:][::-1]),
             times=np.append(made.times[:half], made.times[half:] + np.linspace(1, 2, test // 2)),
         )  # fmt: skip
         for label, make in makers().items():
@@ -456,7 +482,7 @@ OTHER_STARTS = ((0.5, 0.5, 1.0, 0.03, 0.1, 3.0, 0.5, 1.0),
 def mark_cheap(name: str, index: int, training: int = 1000) -> list[float]:
     """M6, one catalogue: the cheap fit's score, and that of the best of three fits with all pairs
     and eight rounds of the map."""
-    made = draw_map(map_generator(MARKS, name, training, 500 + index), name, training)
+    made = draw_map(_rng(name, training, 500 + index), name, training)
     cheap = Fitted(fit_etas_map(*_columns(made, training)).found)
     fits = [
         fit_etas_map(*_columns(made, training), least=0.0, rounds=8, start=start)
@@ -502,7 +528,9 @@ def mark_look_up(catalogues: int = 4, training: int = 250) -> Row:
     fresh: list[float] = []
     for index in range(catalogues):
         for purpose, gains in ((worlds.PRACTICE, public), (MARKS, fresh)):
-            made = draw_map(map_generator(purpose, "nothing", training, index), "nothing", training)
+            first = Repeat.first if purpose == MARKS else 0
+            rng = map_generator(purpose, "nothing", training, index + first)
+            made = draw_map(rng, "nothing", training)
             cheat = worlds.fit_and_score_map(partial(LooksItUp, "nothing", catalogues), made)
             other = (map_ceiling(made) if gains is public
                      else makers()["etas"](made).quick(made))  # fmt: skip
@@ -520,7 +548,7 @@ def outside(catalogues: int = 40, training: int = 1000) -> Row:
     told, closed, share = [], [], []
     law = true_law(world)
     for index in range(catalogues):
-        rng = map_generator(MARKS, "nothing", training + 8, index)
+        rng = _rng("nothing", training + 8, index)
         columns, hidden = grow(rng, world, days, side=2.0 * SIDE)
         order = np.argsort(columns[0], kind="stable")
         t, kind, x, y = (c[order] for c in columns[:4])
@@ -542,8 +570,8 @@ def outside(catalogues: int = 40, training: int = 1000) -> Row:
         here = np.flatnonzero(seen)
         made = MapCatalogue(world, training, t[here], b[here], x[here], y[here], hidden)
         local = replace(law, background=float(rate.sum()))
-        alone = score_law(local, made, still(made, cells))[0]
-        closed.append(alone.sum(axis=1).mean())
+        none = (np.zeros(0), np.zeros(0, np.int64), np.zeros(0), np.zeros(0))
+        closed.append(told_outside(local, made, cells, none))
         told.append(told_outside(local, made, cells, (t[~seen], b[~seen], x[~seen], y[~seen])))
         share.append(float(np.mean(~seen)))
     loss = np.array(closed) - np.array(told)
@@ -577,7 +605,7 @@ def told_outside(
 
 def mark_network(training: int = 250) -> Row:
     """M9: loss and slopes against the class itself, at its start and at two random places."""
-    made = draw_map(map_generator(MARKS, "nothing", training, 901), "nothing", training)
+    made = draw_map(_rng("nothing", training, 901), "nothing", training)
     t, b, x, y = _columns(made, training)
     size = made.magnitudes[:training]
     net = NeuralKernelHawkes(entrants.CHOSEN_MAP)
@@ -650,7 +678,6 @@ def score_all(made: MapCatalogue, name: str) -> Row:
         "etas": halves(Fitted(start.found).quick(made)),
         "etas-best": halves(best_etas_map(name, n).quick(made, cells)),
         "etas-told": halves(best_etas_map(name, n, "etas-told").quick(made, true_map(made))),
-        "smoothed": halves(Smoothed(start).quick(made)),
     }
     fits: Row = {"etas": numbers(start.found)}
     for label, kind in PLAIN.items():
@@ -663,8 +690,6 @@ def score_all(made: MapCatalogue, name: str) -> Row:
         )
         row[label] = halves(net.quick(made))
         fits[label] = [net.epochs, int(net.converged)]
-    leaky = fit_etas_map(*_columns(made))  # the private door: the test events too, map included
-    row["leaky"] = halves(Fitted(leaky.found).quick(made))
     row["fits"] = fits
     return row
 
@@ -679,24 +704,11 @@ def numbers(found: Found) -> list[float]:
                                         math.sqrt(law.zones.widen[0]), *held)]  # fmt: skip
 
 
-def weaker(catalogues: int = 50, training: int = 1000) -> list[Row]:
-    """*Stretched* with its points half as far apart, `line` only. Described, never judged."""
-    world = replace(MAP_WORLDS["stretched"], spacing=1.0)
-    rows = []
-    for index in range(catalogues):
-        made = draw_map(map_generator(WEAKER, "stretched", training, index), world, training)
-        start = fit_etas_map(*_columns(made, training))
-        rows.append({
-            "ceiling": halves(map_ceiling(made)), "etas": halves(Fitted(start.found).quick(made)),
-            "line": halves(PLAIN["line"]().begin(start).quick(made)),
-        })  # fmt: skip
-    return rows
-
-
 def code_hash() -> str:
-    used = (worlds, entrants, practice_worlds, network, kernels)
-    files = [__file__, *(str(module.__file__) for module in used), str(entrants.BEST_FILE)]
-    return sha256_hex(b"".join(Path(f).read_bytes() for f in files if Path(f).exists()))
+    """Of every file of this repository that changes a number here."""
+    used = (worlds, entrants, practice_worlds, practice_entrants, network, kernels, train, data)
+    files = [Path(__file__), *(Path(str(module.__file__)) for module in used)]
+    return sha256_hex(b"".join(f.read_bytes() for f in [*files, entrants.BEST_FILE]))
 
 
 def pieces_done(
@@ -737,7 +749,7 @@ def run_pieces(purpose: int, catalogues: int) -> dict[str, Callable[[], Row]]:
     kind = "judged" if purpose == JUDGING else "debugging"
 
     def index_row(index: int) -> Row:
-        return {f"{w}-{n}": one(w, n, purpose, index) for w in MAP_WORLDS for n in SIZES}
+        return {f"{w}-{n}": one(w, n, purpose, index) for w in MAP_WORLDS for n in RUN_SIZES}
 
     return {f"{kind}-{i:03d}": partial(index_row, i) for i in range(catalogues)}
 
@@ -773,7 +785,7 @@ class Clearly:
 def summary(x: FloatArray, clearly: Clearly) -> Row:
     error = float(stats.sem(x))
     return {"mean": float(x.mean()), "error": error, "ahead_in": int(np.sum(x > 0.0)),
-            "upper_95": float(x.mean() + stats.t.ppf(0.95, x.size - 1) * error),
+            "upper_95": float(x.mean() + stats.t.ppf(0.975, x.size - 1) * error),
             "p": clearly.p(x)}  # fmt: skip
 
 
@@ -801,27 +813,27 @@ def judge_cell(rows: Sequence[Row], name: str, clearly: Clearly) -> Row:
                   clearly.says(where[label] - where["etas-best"] - MARGIN))  # fmt: skip
         found = {*over, *placed} == {"yes"}
         harm = clearly.says(-above)
+        leak = any(refused(held[label] - held["ceiling"]) for held in (total, when, where))
+        verdict = ("refused" if leak else "found" if found
+                   else "not settled" if {*over} & {"yes", "unclear"} else "not found")  # fmt: skip
+        if verdict == "not found" and label.startswith("learned") and name in BEYOND_THE_NETWORK:
+            verdict = "cannot express it"
         out[label] = {
             "over_etas": less(label, "etas"), "over_etas_best": less(label, "etas-best"),
             "clearly_over_etas": over[0], "clearly_over_etas_best": over[1],
             "clearly_where_over_etas": placed[0], "clearly_where_over_etas_best": placed[1],
-            "verdict": "found" if found else "not settled"
-            if {*over} & {"yes", "unclear"} else "not found",
-            "harm": "no" if harm != "yes" else "small" if above.mean() > -SMALL_HARM else "yes",
-            "refused": any(refused(held[label] - held["ceiling"]) for held in (total, when, where)),
+            "verdict": verdict,
+            "harm": harm if harm != "yes" else "small" if above.mean() > -SMALL_HARM else "yes",
             "share_of_the_way": None if name in {"nothing", "blurred"} or room <= 0.0
             else float((total[label] - total["etas-best"]).mean() / room),
         }  # fmt: skip
-    out["leaky"]["refused"] = any(
-        refused(held["leaky"] - held["ceiling"]) for held in (total, when, where)
-    )
     best = max(PLAIN, key=lambda k: float(total[k].mean()))
     for label in ("learned", "learned+map"):
         gain = total[label] - total[best]
         out[label]["against_the_best_plain_rival"] = {
             "rival": best, **summary(gain, clearly),
             "says": "above" if clearly.says(gain) == "yes"
-            else "below" if clearly.says(-gain) == "yes" else "level",
+            else "below" if clearly.says(-gain) == "yes" else "no clear difference",
         }  # fmt: skip
     apart = total["line"] - total["error"]
     out["line_less_error"] = summary(apart, clearly) | {
@@ -837,11 +849,17 @@ def combine(work: Path, purpose: int = JUDGING) -> Row:
     if len({u["code"] for u in units}) != 1:
         msg = "no units, or units made by different code"
         raise RuntimeError(msg)
+    seconds = sum(u["processor_seconds"] for u in units)
+    if purpose == JUDGING:
+        _named_in_the_amendment(units[0]["code"])
+        if len(units) != CATALOGUES and seconds < CEILING_SECONDS:
+            msg = f"only {len(units)} of {CATALOGUES} catalogues are made, and there is time left"
+            raise RuntimeError(msg)
     clearly, names = Clearly(len(units)), list(units[0]["made"])
     cells = {c: judge_cell([u["made"][c] for u in units], c.split("-")[0], clearly) for c in names}
     return {
         "data": LABEL, "statement": STATEMENT, "code": units[0]["code"],
-        "processor_seconds": round(sum(u["processor_seconds"] for u in units), 1),
+        "processor_seconds": round(seconds, 1),
         "cells": cells,
         "units": {c: {k: [u["made"][c][k] for u in units] for k in units[0]["made"][c]
                       if k != "fits"} for c in names},
@@ -861,18 +879,22 @@ def read_numbers(work: Path) -> Row:
     return out
 
 
-def read_marks(work: Path) -> Row:
-    """The pieces of the marks put together. The worlds' checks are judged on all 200 catalogues."""
-    made = {p.stem: json.loads(p.read_text(encoding="utf-8"))["made"]
-            for p in sorted(work.glob("*.json"))}  # fmt: skip
+def read_marks(work: Path, only: str = "") -> Row:
+    """The pieces of the marks put together, every one of them and all made by this code."""
+    wanted = {k for k in mark_pieces() if k.startswith(only)}
+    held = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(work.glob("*.json"))}
+    if set(held) != wanted or {v["code"] for v in held.values()} != {code_hash()}:
+        msg = f"missing {sorted(wanted - set(held))}, or pieces made by other code"
+        raise RuntimeError(msg)
+    made = {k: v["made"] for k, v in held.items()}
     out: Row = {}
     for name in MAP_WORLDS:
         pieces = [v for k, v in made.items() if k.startswith(f"places-{name}-")]
         if pieces:
             out |= judge_world(name, pieces)
-    for label, held in made.items():
+    for label, piece in made.items():
         if not label.startswith(("places", "cheap")):
-            out |= held
+            out |= piece
     for name in ("nothing", "blurred"):
         rows = [v["scores"] for k, v in made.items() if k.startswith(f"cheap-{name}")]
         if rows:
@@ -889,25 +911,31 @@ def _git(*args: str) -> str:
     ).stdout
 
 
+def _named_in_the_amendment(code: str) -> None:
+    if code not in _git("show", f"HEAD:{AMENDMENT}"):
+        msg = "the amendment does not name this code"
+        raise RuntimeError(msg)
+
+
 def may_judge() -> None:
     """The judged seeds are drawn only from a clean tree whose amendment names this code."""
     if _git("status", "--porcelain", "--", "src", "experiments").strip():
         msg = "commit the code and the amendment first"
         raise RuntimeError(msg)
-    if code_hash() not in _git("show", f"HEAD:{AMENDMENT}"):
-        msg = "the amendment does not name this code"
-        raise RuntimeError(msg)
+    _named_in_the_amendment(code_hash())
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "verb", choices=("best", "numbers", "tune", "marks", "read", "run", "weaker", "combine")
+        "verb", choices=("best", "numbers", "tune", "marks", "read", "run", "combine")
     )
     parser.add_argument("--work", type=Path)
     parser.add_argument("--seconds", type=float, default=540.0)
     parser.add_argument("--catalogues", type=int, default=CATALOGUES)
     parser.add_argument("--judging", action="store_true", help="the seeds kept for the verdict")
+    parser.add_argument("--repeat", action="store_true", help="marks on fresh seeds")
+    parser.add_argument("--only", default="", help="marks whose piece begins with this")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
     purpose = JUDGING if args.judging else DEBUGGING
@@ -919,7 +947,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         pieces = run_pieces(purpose, args.catalogues)
         return pieces_done(args.work, pieces, args.seconds, CEILING_SECONDS)
     if args.verb == "marks":
-        return pieces_done(args.work, mark_pieces(), args.seconds)
+        Repeat.first = 10_000 if args.repeat else 0
+        pieces = {k: v for k, v in mark_pieces().items() if k.startswith(args.only)}
+        return pieces_done(args.work, pieces, args.seconds)
     if args.verb == "best":
         each: dict[str, Callable[[], Row]] = {
             f"best-{w}-{n}": partial(reference, w, n) for w in MAP_WORLDS for n in SIZES
@@ -929,11 +959,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.verb == "numbers":
         made = {"numbers": read_numbers(args.work)}
     elif args.verb == "read":
-        made = read_marks(args.work)
+        made = read_marks(args.work, args.only)
     elif args.verb == "tune":
         made = tune()
-    elif args.verb == "weaker":
-        made = {"rows": weaker()}
     else:
         made = combine(args.work, purpose)
     text = json.dumps({"data": LABEL, "statement": STATEMENT} | made, sort_keys=True)

@@ -177,19 +177,19 @@ class MapTable:
     def _explain(self, notes: list[str]) -> None:
         _say("best ETAS: the one set of ETAS numbers that does best in that world, with the map "
              "fitted to the same events.")  # fmt: skip
-        _say("Only the right-hand side says whether a model found something round ETAS cannot; "
-             "only WHERE, whether it is about where.")  # fmt: skip
+        _say("Only the right-hand side says whether a model found something round ETAS cannot, or "
+             "has a better map; only WHERE, whether it is about where.")  # fmt: skip
         rivals = ", ".join(f"{own.RIVAL[n]} in {n}" for n in self.scores if n in own.RIVAL)
         if rivals:
             _say(f"plain rival: fitted ETAS with one thing added, made for that world: {rivals}.")
         _say("limit: the best a model can do that knows the world and sees only the catalogue. "
              "In blurred it is a lower bound.")  # fmt: skip
         if "nothing" in self.scores:
-            _say("nothing: round ETAS is the truth here. A gain over the best ETAS is luck or a "
-                 "fault, one over fitted ETAS only a better fit.")  # fmt: skip
+            _say("nothing: round ETAS is the truth here. A gain over the best ETAS is luck, "
+                 "a better map or a fault; over fitted ETAS, maybe just a better fit.")  # fmt: skip
         if "blurred" in self.scores:
-            _say("blurred: aftershocks are round here. Any gain is about how places were recorded, "
-                 "not about the Earth.")  # fmt: skip
+            _say("blurred: aftershocks are round here. A gain larger than in nothing is about how "
+                 "places were recorded, not about the Earth.")  # fmt: skip
         _say("±: one standard error over catalogues. Below about three of them, call it luck.")
         if notes:
             _say("leak check: only a leak worth at least this much in all would have been refused: "
