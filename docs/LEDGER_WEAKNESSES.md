@@ -1,7 +1,8 @@
 # Two faults of the forecast ledger, and what was done about them
 
-**The ledger is still OFF, and this does not switch it on.** Everything here was tried on SYNTHETIC ledgers, apart from
-counts that were already published. No real earthquake row was read, and nothing was registered, fetched, stamped or logged.
+**The ledger is still OFF, and this does not switch it on.** Everything here was tried on SYNTHETIC ledgers, or on the
+small real catalogues that the repository's own rehearsals and tests already used. No other real earthquake row was read, no figure on this page rests on one except the published counts
+of § 7, and nothing was registered, fetched, stamped or logged.
 
 ## For the owner, in one page
 
@@ -15,7 +16,7 @@ before anybody could launch it.
 | **2. A claim could be won by knowing how magnitudes are rounded.** A copy of the old forecast, with nothing new to say about where earthquakes happen, could "beat" it | **Closed for magnitudes.** Cousins of the trick, by place, are **not** all closed (§ 5) | A claim is now decided on **where** earthquakes happen and on nothing else |
 
 **How bad was the second fault?** With magnitudes given to one decimal and very fine steps, the copy won practically always. With the usual steps of 0.1
-it won 3.6 % of the time over 33 region-months and 7.6 % over 108 in the worst of four invented ways of reporting (all mb), where at most 3.0 % is allowed. In the other three it stayed under 0.1 % over 33.
+it won 3.6 % of the time over 33 region-months and 7.6 % over 108 in the worst of four invented ways of reporting (all converted from body-wave magnitude, mb), where at most 3.0 % is allowed. In the other three it stayed under 0.1 % over 33.
 
 **What does the repair cost an honest forecaster?** Nothing, if the skill is in saying where. But **the ledger can no longer test any claim
 about how large earthquakes will be.** Under the old rule a forecaster who was better only at that won at most 0.4 % of the time in one
