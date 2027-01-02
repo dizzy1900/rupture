@@ -1,0 +1,31 @@
+{
+ "A": {
+  "files": {
+   "src/rupture/pipelines/etas_prior.json": "f02f8f9f98e2fe0ede2c8901d61aef1fd792fc1ed3ba65168ea221ffdc02d568",
+   "src/rupture/pipelines/etas_prior.py": "a29e939d3a1455b0b2f02ee44099028e52626c968281f034e7ffed32fb653913",
+   "src/rupture/pipelines/practice_entrants.py": "e75d4d1a0c9ed91cb407e7928f4ba293c18b0634a13960700718290184ed987b",
+   "src/rupture/pipelines/practice_worlds.py": "4b92fc7f369e715180da15647b66bd31011ea29978881d52d92f5bf7a3e27de5",
+   "src/rupture/pipelines/pretrained_network.npz": "9d37b7111c2080a2ff8f6b873eeeb4b9066f67d4c4f840d8466635afa13d217a",
+   "src/rupture/pipelines/pretrained_network.py": "51796bbdd4ca126cc2c967d30b985a45699f696d4d0af9e64b3b34888f74b365",
+   "src/rupture/pipelines/pretrained_worlds.py": "23650c88533b947398e9605aa88b992e6f4a3445d1bf3be0b863cb38906492a3",
+   "src/rupture/pipelines/sequence_worlds.py": "1bb584c85214ee3a906df910d688b66a4f522f712d8b562472d225e2d2d63896"
+  },
+  "hash": "3177ead4b132be6f29ff29df9ed708b1417aa60b141a0c6fb01cd69cda34d60b"
+ },
+ "B": {
+  "files": {
+   "src/rupture/models/challengers/ntpp/kernels.py": "b26ebe442b0ac7aeda2fccfc0f3a60db1a2a98bd10051f01619c0129ab615a57",
+   "src/rupture/models/challengers/ntpp/model.py": "1432c82aa8aa9018f96d45919d32c8abed2839858c4179f70c9f29cfde15650b",
+   "src/rupture/models/data/normalise.py": "05954ec9e0220e3da567dbd2744d19e77b7791c90818c819833b333e30f4618b",
+   "src/rupture/pipelines/practice_run.py": "680244ea70914ebb9aa944c305bb3e5c99e869b41a9d8820f0d63d379602d2df",
+   "src/rupture/pipelines/pretrained_run.py": "0ec851da0e1fd0ce4820e99fc28f6d6fcc9d6d61abe9186450a1cdf22553c796"
+  },
+  "hash": "77260f1a0f9188ff1cf81e99654c982389b8fc54a9f7d625e9f7370582bac5e8"
+ },
+ "C": {
+  "files": {},
+  "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "data": "SYNTHETIC",
+ "statement": "Made-up catalogues. This says how a method behaves. It says nothing about real earthquakes or whether they can be predicted."
+}
