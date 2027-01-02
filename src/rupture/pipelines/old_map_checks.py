@@ -28,6 +28,7 @@ from scipy import stats
 from rupture.pipelines.old_map_models import (
     LEAST_SHARE,
     MODELS,
+    WAYS,
     Between,
     Fits,
     Numbers,
@@ -154,7 +155,7 @@ def k2(parents: int = 200) -> dict[str, Any]:
         if i % 10 == 0:
             one = Past(np.zeros(2), np.array([k[i], 0]), np.array([x[i], 50.0]),
                        np.array([y[i], 50.0]), np.ones(2, np.bool_))  # fmt: skip
-            way = float(rng.integers(12)) * math.pi / 12.0  # a tabled direction
+            way = float(rng.random()) * math.pi
             out = np.zeros(gx.size)
             for point in (-2.0, -1.0, 0.0, 1.0, 2.0):
                 far = point * 2.0 * law.sizes[k[i]]
@@ -171,8 +172,10 @@ def k2(parents: int = 200) -> dict[str, Any]:
 
 def _scale(one: Past, law: Numbers, way: float) -> FloatArray:
     """The factor that gives each stretched cloud the round one's share inside."""
-    shares = spread_shares(one, law.sizes, 2.0)[0, round(way * 12.0 / math.pi)]
-    return np.asarray(share_inside(one.x[0], one.y[0], CLOUDS) / shares)
+    shares, turn = spread_shares(one, law.sizes, 2.0)[0], way * WAYS / math.pi
+    low = int(turn)
+    there = (low + 1 - turn) * shares[low] + (turn - low) * shares[low + 1]
+    return np.asarray(share_inside(one.x[0], one.y[0], CLOUDS) / there)
 
 
 def k3(catalogues: int = 20, events: int = 2000, last: int = 500) -> dict[str, Any]:
@@ -239,7 +242,7 @@ def k4(slow: Path) -> dict[str, Any]:
         theirs = other.mirror_terms(*args)
         for pull, follows in (((1.0, 0.0, 1.0), 0.0), ((3.0, -1.2, 0.4), 0.55)):
             matrix = np.array([[pull[0], pull[1]], [pull[1], pull[2]]])
-            there = np.array([other.mirror_chance(t, matrix, follows) for t in theirs])
+            there = np.asarray(other.mirror_chance(theirs, matrix, follows))
             gap = np.abs(terms.chance(np.array(pull), follows) - there).max()
             out[f"{world} chance {follows:g}"] = float(gap)
         out[f"{world} circle"] = float(np.abs(terms.above - np.array(other.circle(*args))).max())

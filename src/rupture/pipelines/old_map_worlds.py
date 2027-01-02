@@ -303,6 +303,8 @@ class _Maker:
         for some in np.array_split(again, max(1, again.size // 400)):
             r = np.hypot(step[0, some], step[1, some])
             along = np.cumsum(self.guide[era].circle(tx[some], ty[some], r), axis=1)
+            seen = along[:, -1] > 0.0  # else a sliver only is inside, and the first place stays
+            some, r, along = some[seen], r[seen], along[seen]  # noqa: PLW2901
             pick = (along < (rng.random(some.size) * along[:, -1])[:, None]).sum(axis=1)
             jitter = rng.random(some.size)
             for first in (True, False):

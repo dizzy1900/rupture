@@ -74,11 +74,11 @@ FloatArray = npt.NDArray[np.float64]
 TEST_EVENTS = 400
 SIZES = (400, 800, 1600)
 FORECAST_CATALOGUES = 40
-FORECAST_WORLDS = ("round", "little", "middling", "lot", "stretched", "blurred", "leaning", "nodes",
+FORECAST_WORLDS = ("round", "middling", "lot", "stretched", "blurred", "leaning", "nodes",
                    "outdated", "loaded")  # fmt: skip
 TEST_SIZES = (1200, 2400)
 TEST_CATALOGUES = 200
-TEST_WORLDS = (*NULL_WORLDS, "little", "middling", "lot", "middling-leaning")
+TEST_WORLDS = (*NULL_WORLDS, "middling", "lot", "middling-leaning")
 OTHER_ERRORS = (2.0, 5.0, 10.0)
 """Smallest distances, in stated errors, at which ``circle`` is described."""
 TESTS = ("circle", "mirror", "mirror-pull")
@@ -195,7 +195,10 @@ def run(what: str, work: Path, seconds: float, *, judging: bool, catalogues: int
         key = f"{world}/{size}/{index}"
         if key in done:
             continue
-        if time.monotonic() - begun > seconds or shutil.disk_usage(work).free < LEAST_FREE:
+        if shutil.disk_usage(work).free < LEAST_FREE:
+            sys.stderr.write("stopped: the disk is nearly full\n")
+            return 3
+        if time.monotonic() - begun > seconds:
             return 3
         start = time.process_time()
         row = {"key": key, **unit(purpose if judging else TUNING, world, size, index)}

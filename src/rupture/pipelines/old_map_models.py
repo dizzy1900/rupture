@@ -49,7 +49,7 @@ RING: FloatArray = np.stack(
 )
 SPREAD = (-2.0, -1.0, 0.0, 1.0, 2.0)
 SPACINGS, NEAR = (0.5, 1.0, 2.0, 3.0), (3.0, 10.0)
-WAYS = 12
+WAYS = 48
 LEAST_SHARE = 1e-5
 """Pairs of events that give less than this share of a rate after the first fit are dropped."""
 BURN = 50
@@ -267,7 +267,7 @@ class Stretched:
 
 
 def spread_shares(past: Past, sizes: FloatArray, spacing: float) -> FloatArray:
-    """Share inside the square of each stretched cloud, ``(events, 13 directions, 10)``."""
+    """Share inside the square of each stretched cloud, ``(events, WAYS + 1, 10)``."""
     ways = math.pi * np.arange(WAYS + 1) / WAYS
     far = spacing * sizes[past.k]
     out = np.zeros((past.t.size, WAYS + 1, CLOUDS.size))
@@ -583,11 +583,14 @@ def true_means(
         these = (r >= low) & (r < high)
         circle = guide.circle(x[these], y[these], r[these], some)
         out[these] = circle.sum(axis=1) / np.maximum((circle > 0.0).sum(axis=1), 1)
+    for i in np.flatnonzero(out == 0.0):  # a sliver of the circle is inside
+        fine = guide.circle(x[i : i + 1], y[i : i + 1], r[i : i + 1], 100 * turns)
+        out[i] = fine[fine > 0.0].mean() if fine.any() else math.inf
     return out
 
 
 def score_truth(
-    c: Catalogue, law: Numbers, first: int, turns: int = TURNS, least: float = 1e-4
+    c: Catalogue, law: Numbers, first: int, turns: int = TURNS, least: float = 1e-6
 ) -> FloatArray:
     """The true law told its numbers and the structure, where recorded places are true.
 
@@ -617,10 +620,13 @@ def score_truth(
                 zone += np.einsum("ic,ic->i", clouds_at(ex * ex + ey * ey), law.clouds[k]) / 5.0
         gives = amount * zone
         if c.world.follows:
-            guide, some = hidden.guide[era], np.flatnonzero(gives > least * (here + gives.sum()))
-            mean = true_means(guide, past.x[some], past.y[some], np.hypot(dx, dy)[some], turns)
-            lean = float(guide.density(past.x[j : j + 1], past.y[j : j + 1])[0]) / mean
-            gives[some] *= 1.0 - c.world.follows + c.world.follows * lean
+            guide, part = hidden.guide[era], gives / (here + gives.sum())
+            there = float(guide.density(past.x[j : j + 1], past.y[j : j + 1])[0])
+            # Finer circles where much hangs on them; the smallest parts stay round.
+            for some, finer in ((part > 1e-3, 4), ((part > least) & (part <= 1e-3), 1)):
+                at = past.x[:j][some], past.y[:j][some], np.hypot(dx, dy)[some]
+                lean = there / true_means(guide, *at, finer * turns)
+                gives[some] *= 1.0 - c.world.follows + c.world.follows * lean
         rate[q] = here + gives.sum()
     round_where = np.log(flat) - np.log(whole)
     if c.world.stretched:  # the whole rate has the stretched zone's share inside

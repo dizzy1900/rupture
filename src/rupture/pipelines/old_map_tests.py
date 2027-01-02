@@ -64,12 +64,12 @@ def find_cases(past: Past, stated: float, errors: float = ERRORS, first: int = F
     for i in openers:
         until = int(np.searchsorted(t, t[i] + OPEN_DAYS, side="right"))
         r = np.hypot(x[i + 1 : until] - x[i], y[i + 1 : until] - y[i])
-        found = np.flatnonzero((r >= errors * stated) & (r <= AROUND))
+        found = np.flatnonzero((r >= errors * stated) & (r <= AROUND) & past.kept[i + 1 : until])
         if not found.size:
             continue
         j = i + 1 + int(found[0])
         ox, oy = 2.0 * x[i] - x[j], 2.0 * y[i] - y[j]
-        if j < first or not past.kept[j] or not inside(np.array(ox), np.array(oy)):
+        if j < first or not inside(np.array(ox), np.array(oy)):
             continue
         others = heads[(heads != i) & (heads < j) & (t[heads] + OPEN_DAYS >= t[j])]
         near = np.minimum(np.hypot(x[others] - x[j], y[others] - y[j]),
@@ -161,7 +161,7 @@ def case_terms(past: Past, base: Numbers, cases: IntArray) -> Terms:
                 ends = np.array([[past.x[e], past.y[e]]] * 2)
                 ends[:, axis] = np.clip(ends[:, axis] + [STEP_KM, -STEP_KM], 0.0, SIDE)
                 high, low = np.log(Between(ends[:, 0], ends[:, 1])(grid))
-                slope[c, axis] = (high - low) / (2.0 * STEP_KM)
+                slope[c, axis] = (high - low) / (ends[0, axis] - ends[1, axis])
         for c in comes.get(e, []):
             steady = base.mu * (base.mix @ grown.parts(Between(there[c, :, 0], there[c, :, 1])))
             k, amount = past.k[:e], each[past.k[:e]] * base.rate(past.t[e] - past.t[:e])
