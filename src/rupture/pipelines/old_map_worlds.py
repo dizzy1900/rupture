@@ -305,12 +305,12 @@ class _Maker:
             along = np.cumsum(self.guide[era].circle(tx[some], ty[some], r), axis=1)
             pick = (along < (rng.random(some.size) * along[:, -1])[:, None]).sum(axis=1)
             jitter = rng.random(some.size)
-            for shift, which in ((jitter, slice(None)), (0.5, None)):
-                way = 2.0 * math.pi * (pick + shift) / TURNS
+            for first in (True, False):
+                way = 2.0 * math.pi * (pick + (jitter if first else 0.5)) / TURNS
                 new = np.stack((tx[some] + r * np.cos(way), ty[some] + r * np.sin(way)))
-                if which is None:  # the jitter left the square: the middle of the turn is inside
-                    which = ~inside(at[0, some], at[1, some])
-                at[:, some[which]] = new[:, which]
+                # Where the jitter left the square: the middle of the turn, which is inside.
+                these = np.full(some.size, True) if first else ~inside(at[0, some], at[1, some])
+                at[:, some[these]] = new[:, these]
         return np.asarray(at)
 
     def descend(self, rows: _Rows, stop: float, era: int, since: float | None = None) -> _Rows:
@@ -344,8 +344,11 @@ def _sorted(rows: _Rows, count: int) -> _Rows:
     rank = np.empty(order.size, np.int64)
     rank[order] = np.arange(order.size)
     parent = np.where(rows.parent < 0, -1, rank[np.maximum(rows.parent, 0)])
-    return _Rows(*(a[order][:count] for a in
-                   (rows.t, rows.k, rows.x, rows.y, rows.tx, rows.ty, parent)))  # fmt: skip
+    some = order[:count]
+    return _Rows(
+        rows.t[some], rows.k[some], rows.x[some], rows.y[some], rows.tx[some], rows.ty[some],
+        np.asarray(parent[some], np.int64),
+    )  # fmt: skip
 
 
 def draw(rng: np.random.Generator, name: str, events: int, training: int = 0) -> Catalogue:

@@ -40,11 +40,13 @@ Mask = npt.NDArray[np.bool_]
 WIDTHS = (1.0, 2.0, 4.0, 8.0, 16.0)
 ONE_WIDTH = (10.0,)
 GRID, ACROSS = 0.5, 201
-NODES: FloatArray = np.arange(ACROSS) * GRID
-RADII: FloatArray = np.exp(np.linspace(math.log(0.25), math.log(142.0), 64))
+NODES: FloatArray = np.asarray(np.arange(ACROSS) * GRID, np.float64)
+RADII: FloatArray = np.exp(np.linspace(math.log(0.25), math.log(142.0), 128))
 LOG_RADII: FloatArray = np.log(RADII)
 RING_WAYS: FloatArray = 2.0 * math.pi * (np.arange(256) + 0.5) / 256
-RING: FloatArray = np.stack((np.outer(RADII, np.cos(RING_WAYS)), np.outer(RADII, np.sin(RING_WAYS))))
+RING: FloatArray = np.stack(
+    (np.outer(RADII, np.cos(RING_WAYS)), np.outer(RADII, np.sin(RING_WAYS)))
+)
 SPREAD = (-2.0, -1.0, 0.0, 1.0, 2.0)
 SPACINGS, NEAR = (0.5, 1.0, 2.0, 3.0), (3.0, 10.0)
 WAYS = 12
@@ -571,12 +573,26 @@ def score(past: Past, fits: Fits, first: int, models: tuple[str, ...] = MODELS
     return out
 
 
+def true_means(
+    guide: Faults, x: FloatArray, y: FloatArray, r: FloatArray, turns: int = TURNS
+) -> FloatArray:
+    """Mean of the structure along circles, inside the square: more directions on larger ones."""
+    out = np.empty(r.size)
+    for low, high, some in ((0.0, 5.0, turns // 8), (5.0, 25.0, turns // 2),
+                            (25.0, math.inf, turns)):  # fmt: skip
+        these = (r >= low) & (r < high)
+        circle = guide.circle(x[these], y[these], r[these], some)
+        out[these] = circle.sum(axis=1) / np.maximum((circle > 0.0).sum(axis=1), 1)
+    return out
+
+
 def score_truth(
-    c: Catalogue, law: Numbers, first: int, turns: int = TURNS, least: float = 1e-5
+    c: Catalogue, law: Numbers, first: int, turns: int = TURNS, least: float = 1e-4
 ) -> FloatArray:
     """The true law told its numbers and the structure, where recorded places are true.
 
-    WHEN, WHERE, and the WHERE of a round ETAS told the same: what lies between is the pattern.
+    Columns: WHEN, WHERE, the WHERE of a round ETAS told the same (what lies between is the
+    pattern), and the whole rate's integral since the event before.
     """
     if not c.world.exact:
         msg = f"{c.world.name}: the true law of recorded places is not calculated"
@@ -602,15 +618,15 @@ def score_truth(
         gives = amount * zone
         if c.world.follows:
             guide, some = hidden.guide[era], np.flatnonzero(gives > least * (here + gives.sum()))
-            circle = guide.circle(past.x[some], past.y[some], np.hypot(dx[some], dy[some]), turns)
-            mean = circle.sum(axis=1) / np.maximum((circle > 0.0).sum(axis=1), 1)
+            mean = true_means(guide, past.x[some], past.y[some], np.hypot(dx, dy)[some], turns)
             lean = float(guide.density(past.x[j : j + 1], past.y[j : j + 1])[0]) / mean
             gives[some] *= 1.0 - c.world.follows + c.world.follows * lean
         rate[q] = here + gives.sum()
     round_where = np.log(flat) - np.log(whole)
     if c.world.stretched:  # the whole rate has the stretched zone's share inside
         when, whole = _stretched_when(past, law, first, hidden.guide[0])
-    return np.column_stack((when, np.log(rate) - np.log(whole), round_where))
+    came = np.log(whole) - when
+    return np.column_stack((when, np.log(rate) - np.log(whole), round_where, came))
 
 
 def _stretched_when(past: Past, law: Numbers, first: int, guide: Faults
@@ -649,7 +665,7 @@ class OldMap:
         models = tuple(dict.fromkeys(("map", self.model)))
         self.fits = fit_all(self._past(times, magnitudes, x, y), models)
 
-    def log_density(  # noqa: PLR0917 - the past, and where and when to look
+    def log_density(
         self, times: FloatArray, magnitudes: FloatArray, x: FloatArray, y: FloatArray,
         at: tuple[float, float, float],
     ) -> tuple[float, float]:  # fmt: skip
