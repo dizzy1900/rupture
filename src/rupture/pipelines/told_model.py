@@ -89,16 +89,18 @@ GONE = -1e300
 class Settings:
     """What section 2 of the plan leaves to be settled before the freeze, and nothing else."""
 
-    draws: int = 16
+    draws: int = 12
     """Draws of the law kept where A is on: 12, 16, 24 or 32."""
-    window: int = 64
+    window: int = 32
     """Events whose factor is still followed: 32, 64, 128, or 0 for all. When there are more, the
     one whose factor matters least for what is still to come keeps its last mean."""
     gaps: int = 1
     """Values of ``G`` followed at once: 1, 2, or 0 for all that are still possible."""
     renew: float = 1.0 / 3.0
-    """The draws are made anew when their worth falls under this share of their number."""
-    exact: int = 8
+    """The draws are made anew when their worth falls under this share of what it was at the last
+    fit: 1/4, 1/3 or 1/2. (The plan says "of their number". With a part on, draws made without
+    it are worth less than their number from the start, and that rule would never stop.)"""
+    exact: int = 4
     """Parents treated exactly within one forecast: 4, 8, 16, or 0 for all."""
 
 
@@ -238,8 +240,9 @@ class Thinning:
     """For every ``G`` of the grid, what missing events take from the likelihood of a catalogue."""
 
     events: FloatArray
-    """The sum of the logs of the recorded shares at the events; GONE if an event came that this
-    ``G`` says could not have been recorded."""
+    """0, or GONE if an event came that this ``G`` says could not have been recorded. The recorded
+    share itself does not enter: an event's size is part of what was seen, and the share in its
+    rate cancels against the chance of that size among the sizes that are recorded."""
     whole: FloatArray
     """What is taken from :attr:`Sums.whole`."""
     days: FloatArray
@@ -264,9 +267,7 @@ def thinning(sums: Sums, bins: IntArray, waits: Waits) -> Thinning:
         if cut is None or i == 0:
             continue
         level = np.clip(cut[1][None, :] - which, 0, BINS)
-        here = BELOW[level[:, -1]]
-        ok = (bins[i] >= level[:, -1]) & (events > GONE)
-        events = np.where(ok, events + np.log(np.where(ok, here, 1.0)), GONE)
+        events = np.where(bins[i] >= level[:, -1], events, GONE)
         lost = 1.0 - BELOW[level]
         if not lost.any():
             continue
@@ -280,8 +281,40 @@ def thinning(sums: Sums, bins: IntArray, waits: Waits) -> Thinning:
 
 # --------------------------------------------------------------------------- the laws followed
 COARSER = 4
-"""The exact part of a forecast is worked out at every fourth edge and drawn straight between."""
+"""The exact part of a forecast is worked out at every fourth edge and drawn between them."""
 BETWEEN: FloatArray = np.arange(COARSER) / COARSER
+
+
+def _cubic() -> FloatArray:
+    """Catmull and Rom's weights of four neighbours, for each place between the middle two."""
+    f = BETWEEN
+    return 0.5 * np.array(
+        [-(f**3) + 2 * f**2 - f, 3 * f**3 - 5 * f**2 + 2, -3 * f**3 + 4 * f**2 + f, f**3 - f**2]
+    )
+
+
+CUBIC: FloatArray = _cubic()
+
+
+def between(few: FloatArray) -> FloatArray:
+    """An integral that only rises, given at every fourth edge, at every edge.
+
+    Up to the first of them in proportion to the time. After it a smooth curve is laid through
+    the logarithms, four of them at a time, and whatever would fall is held level, so that no
+    rate that comes of it is negative.
+    """
+    logs = np.log(np.maximum(few[..., 1:], 1e-300))
+    # Beyond each end, the point a parabola through the last three would give.
+    first = 3 * logs[..., :1] - 3 * logs[..., 1:2] + logs[..., 2:3]
+    last = 3 * logs[..., -1:] - 3 * logs[..., -2:-1] + logs[..., -3:-2]
+    padded = np.concatenate((first, logs, last), axis=-1)
+    fours = np.lib.stride_tricks.sliding_window_view(padded, 4, axis=-1)
+    rise = fours.reshape(-1, 4) @ CUBIC
+    out = np.empty((*few.shape[:-1], EDGES.size))
+    out[..., :COARSER] = few[..., 1:2] * (EDGES[:COARSER] / EDGES[COARSER])
+    out[..., COARSER:-1] = np.exp(rise.reshape(*few.shape[:-1], -1))
+    out[..., -1] = few[..., -1]
+    return np.asarray(np.maximum.accumulate(out, axis=-1))
 
 
 class Branch:
@@ -332,7 +365,8 @@ class Branch:
         here: float | FloatArray = 0.0
         if self.thin and cut is not None:
             seen, level = shares(cut[1], self.which)
-            here = np.where(size >= level, np.log(np.maximum(BELOW[level], 1e-300)), GONE)
+            # The size is part of what was seen, so the recorded share cancels at the event.
+            here = np.where(size >= level, 0.0, GONE)
             if seen.min() < 1.0:
                 between = np.exp(-np.outer(cut[0], COARSE))
                 by_mode = seen @ ((between[:-1] - between[1:]) / COARSE)
@@ -445,9 +479,11 @@ class Branch:
             moves = (self.amount * self.kept / self.b.min(axis=0)).max(axis=0)
             hot = np.argpartition(-moves, self.settings.exact)[: self.settings.exact]
         mean = (self.a / self.b - 1.0).transpose(1, 0, 2)
+        # For the few, a log(1 + due / b) in place of the mean times what is due: their whole
+        # share is taken out here and put back exactly below.
+        mean[:, :, hot] = -1.0
         trace = self.jumps[:, self.sizes] * np.exp(-np.outer(ages, COARSE))
         out = (self.more + (mean @ trace).transpose(1, 0, 2)) @ UNTIL_EDGE
-        # For the few, a log(1 + due / b) in place of the mean times what is due.
         later = np.exp(
             -self.less[:, None, None]
             * np.log1p((ages[hot, None] + EDGES[::COARSER]) / self.delay[:, hot, None])
@@ -455,11 +491,8 @@ class Branch:
         part = (self.amount[:, hot, None] * (self.kept[:, hot, None] - later)) / self.b[
             :, :, hot, None
         ]
-        few = (self.a[:, :, hot, None] * (np.log(1.0 + part) - part)).sum(axis=2)
-        rise = few[:, :, :-1, None] + np.diff(few, axis=2)[:, :, :, None] * BETWEEN
-        out[:, :, :-1] += rise.reshape(*few.shape[:2], -1)
-        out[:, :, -1] += few[:, :, -1]
-        return np.asarray(out)
+        few = (self.a[:, :, hot, None] * np.log(1.0 + np.maximum(part, 0.0))).sum(axis=2)
+        return np.asarray(out + between(few))
 
 
 # ------------------------------------------------------------------------ one copy of the model
@@ -480,6 +513,8 @@ class Copy:
         self.followed: list[int] = [-1]
         """The values of ``G`` that are followed, -1 for "nothing is missed"."""
         self.height, self.enough, self.seen, self.fits = 0.0, 0.0, 0, 0
+        self.worth = 0.0
+        """What the draws were worth at the last fit, as a number of equal draws."""
         self.waits = Waits()
 
     def fit(self, times: FloatArray, magnitudes: FloatArray) -> None:
@@ -515,10 +550,11 @@ class Copy:
         # Plain, it is etas-prior and renews as that does. With a part on, the draws are worth
         # less from the start; begin anew only when they have lost a set share of that again.
         self.fits += 1
+        self.worth = float(worth(self._by_draw()))
         if self.plain:
             self.enough = REFIT_BELOW * self.draws / DRAWS
         else:
-            self.enough = self.settings.renew * worth(self._by_draw())
+            self.enough = self.settings.renew * self.worth
 
     def _gaps(
         self, sums: Sums, bins: IntArray, waits: Waits, found: Posterior, height: float
@@ -669,13 +705,15 @@ class ToldSoft:
         self.answers: dict[int, dict[str, FloatArray]] = {}
 
     def fit(self, times: FloatArray, magnitudes: FloatArray) -> None:
-        self.training, self.answers = (times.copy(), magnitudes.copy()), {}
+        # Nothing is lent to a view, and no warning stands, until the fit has been made.
+        self.training, self.answers, self.warning = None, {}, None
         if self.like is not None:
             self.like.fit_of(times, magnitudes)
             self.copies = copy.deepcopy(self.like.at_fit)
             for made in self.copies:
                 made.still = self.still
             self.before, self.warning = self.like.before, self.like.warning
+            self.training = (times.copy(), magnitudes.copy())
             return
         numbers = etas_prior.FAMILIES[self.family]
         told = self.priors[nearest(list(self.priors), times.size)]
@@ -695,6 +733,7 @@ class ToldSoft:
             made.fit(times, magnitudes)
         self.at_fit = copy.deepcopy(self.copies)
         self.warning = self._warning(times.size)
+        self.training = (times.copy(), magnitudes.copy())
 
     def fit_of(self, times: FloatArray, magnitudes: FloatArray) -> None:
         """Refuses to lend its fit for other events."""

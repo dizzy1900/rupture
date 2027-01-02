@@ -60,8 +60,15 @@ BLIND = EVIDENCE / "pretrained_blind_world.py"
 Truth = Callable[[], FloatArray] | None
 
 
+JUDGING_ALLOWED = False
+"""Set by ``told_run.may_judge`` alone: after the freeze, the opening and the amendment."""
+
+
 def generator(purpose: int, world: str, n: int, index: int) -> np.random.Generator:
     """Always five numbers. Catalogues of the told range for design and checks use *home*."""
+    if purpose == JUDGING and not JUDGING_ALLOWED:
+        msg = "the judged seeds are drawn only after the freeze and the amendment are committed"
+        raise RuntimeError(msg)
     return np.random.default_rng([SEED, purpose, WORLDS.index(world), n, index])
 
 
@@ -234,7 +241,7 @@ def own(  # noqa: PLR0917
 
 
 def drawn_own(
-    rng: np.random.Generator, training: int, *, parts: str = "ABC"
+    rng: np.random.Generator, training: int, *, parts: str = "ABC", test: int = TEST_EVENTS
 ) -> tuple[Catalogue, FloatArray, int | None, int | None]:
     """A catalogue of the model's own prior with part D off, and the truth behind it."""
     if etas_prior.TOLD is None:
@@ -249,7 +256,7 @@ def drawn_own(
     gap = None if "C" not in parts or rng.random() < told_model.NOTHING_MISSED else int(
         rng.integers(GAPS.size)
     )  # fmt: skip
-    times, bins, _ = own(rng, x, scatter, gap, training)
+    times, bins, _ = own(rng, x, scatter, gap, training, test)
     made = Catalogue(
         world=World("own", ""), training=training, times=times, bins=bins,
         factor=np.ones(times.size), everything=(times, bins), children=(0, 0),
