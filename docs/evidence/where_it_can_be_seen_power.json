@@ -104,6 +104,7 @@
     30
    ]
   },
+  "K4_low_chance": 0.015,
   "K4b": {
    "contrast_in_spreads": 1.0
   },
@@ -268,6 +269,49 @@
      "10": 0.008766039910676034,
      "30": 0.009864093931409225
     }
+   }
+  },
+  "K4_readings": {
+   "SZ-GENERIC": {
+    "at_mean_a": 0.019600838090536477,
+    "at_most_likely_a": 0.046376227996654196,
+    "spread_averaged": 0.06398872842792924,
+    "spread_averaged_in_table_range": 0.060373221807731796,
+    "before_selection": 0.08673966712460847,
+    "low_by_selection_factor": 1.4367241721974826
+   },
+   "ANSR-SHALCON": {
+    "at_mean_a": 0.023364932341035538,
+    "at_most_likely_a": 0.042109461719371466,
+    "spread_averaged": 0.0736590543135022,
+    "spread_averaged_in_table_range": 0.06920844445363936,
+    "before_selection": 0.10295735032712407,
+    "low_by_selection_factor": 1.4876414452009838
+   },
+   "ANSR-OCEANBD": {
+    "at_mean_a": 0.004408145586985546,
+    "at_most_likely_a": 0.013873459303865188,
+    "spread_averaged": 0.01497198049509611,
+    "spread_averaged_in_table_range": 0.015383070622547955,
+    "before_selection": 0.017893462139205344,
+    "low_by_selection_factor": 1.1631918345988574
+   }
+  },
+  "K4_low_chance": {
+   "chance": 0.015,
+   "cases_published": 822,
+   "cases_for_a_no": 903
+  },
+  "K4_expected_hits": {
+   "yes": {
+    "0.03": 11.76,
+    "0.05": 11.700000000000001,
+    "0.07": 11.13
+   },
+   "no": {
+    "0.03": 12.84,
+    "0.05": 12.75,
+    "0.07": 12.040000000000001
    }
   },
   "K4b": {

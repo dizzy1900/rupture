@@ -211,6 +211,7 @@ INPUTS: dict[str, Any] = {
     # The chance the committed generic table itself gives (GENERIC_RJ in
     # src/rupture/services/aftershock/generic.py, from Page et al. 2016): see table_chance().
     "K4_table": {"regimes": ["SZ-GENERIC", "ANSR-SHALCON", "ANSR-OCEANBD"], "days": [7, 10, 30]},
+    "K4_low_chance": 0.015,
     # K4b, productivity by region. Page et al. 2016 as copied in this repository: oceanic classes
     # lie 0.55 to 0.75 in log10 below subduction and continental ones, about one spread between
     # sequences (0.60 to 0.68).
@@ -266,6 +267,45 @@ def table_chance(regime: str, magnitude: float, days: float) -> float:
         row.a_mean + 8 * spread,
     )
     return float(value)
+
+
+def table_readings(regime: str, magnitude: float, days: float) -> dict[str, float]:
+    """Three readings of one row of the table, and what its own selection would do.
+
+    Added after the attack on the result; none of these is among the 52 recounted figures.
+    ``at_mean_a`` and ``at_most_likely_a`` use one productivity; ``spread_averaged`` is
+    :func:`table_chance`. Page et al. (2016) kept only mainshocks with no larger earthquake in
+    the ten days after. ``before_selection`` is the chance in a world where the table's spread of
+    productivity describes the sequences that were *kept*: the kept ones have density
+    proportional to truth times (1 - chance), so the truth is the table's density over
+    (1 - chance). Arithmetic on the table's own model, not a simulation.
+    """
+    from rupture.services.aftershock.generic import GENERIC_RJ, omori_integral  # noqa: PLC0415
+
+    row = GENERIC_RJ[regime]
+    spread = row.a_sigma_for(magnitude)
+    time = omori_integral(row.p_value, row.c_value_days, 0.0, days)
+
+    def chance(a: float) -> float:
+        return 1 - math.exp(-(10**a) * time)
+
+    def density(a: float) -> float:
+        return float(stats.norm.pdf(a, row.a_mean, spread))
+
+    # The table's own range of a, as the USGS code uses it (a_min to a_max).
+    lo, hi = row.a_min, row.a_max
+    kept, _ = integrate.quad(density, lo, hi)
+    averaged, _ = integrate.quad(lambda a: density(a) * chance(a), lo, hi)
+    hits, _ = integrate.quad(lambda a: density(a) * chance(a) / (1 - chance(a)), lo, hi)
+    whole, _ = integrate.quad(lambda a: density(a) / (1 - chance(a)), lo, hi)
+    return {
+        "at_mean_a": chance(row.a_mean),
+        "at_most_likely_a": chance(row.a_max_likelihood),
+        "spread_averaged": table_chance(regime, magnitude, days),
+        "spread_averaged_in_table_range": averaged / kept,
+        "before_selection": hits / whole,
+        "low_by_selection_factor": (hits / whole) / (averaged / kept),
+    }
 
 
 def results() -> dict[str, Any]:
@@ -331,6 +371,21 @@ def results() -> dict[str, Any]:
             for magnitude in (6.0, 7.0)
         }
         for regime in i["K4_table"]["regimes"]
+    }
+    out["K4_readings"] = {
+        regime: table_readings(regime, 6.0, 10.0) for regime in i["K4_table"]["regimes"]
+    }
+    # Added after the attack, not recounted by the second agent: the need at the chance the
+    # table gives for oceanic boundaries, and the hits expected at each need.
+    low = i["K4_low_chance"]
+    out["K4_low_chance"] = {
+        "chance": low,
+        "cases_published": cases_for_share(k4["factor"] * low, low),
+        "cases_for_a_no": cases_for_limit(low, k4["factor"] * low),
+    }
+    out["K4_expected_hits"] = {
+        "yes": {c: float(c) * n for c, n in out["K4"]["cases_published"].items()},
+        "no": {c: float(c) * n for c, n in out["K4"]["cases_for_a_no"].items()},
     }
     d = i["K4b"]["contrast_in_spreads"]
     out["K4b"] = {
