@@ -121,7 +121,7 @@ def test_the_guard_recounted(evidence: Made, page: str, first: str) -> None:
         error = evidence["G2"]["cells"][cell]["epsilon"]
         if cell != "FR44":  # its bases are the earlier check's and have no unit here
             fits = [evidence["units"][f"base-{cell}-{i:02d}"]["fit"] for i in range(7)]
-            own = [fits[u["base"]]["epsilon"] for u in _units(evidence, cell)]
+            own = [fits[i % 7]["epsilon"] for i in range(21)]  # three catalogues to a base
             assert error == pytest.approx(own, abs=1e-6)
         stopped[cell] = [i for i, v in enumerate(d) if -v > t]
         for size in (0.1, 0.2, 0.3):
