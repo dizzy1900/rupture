@@ -1,0 +1,54 @@
+{
+  "synthetic": true,
+  "what": "after the judged run, not judged: arm T, world A1, cut C0, development catalogues",
+  "indices": [
+    900,
+    1667
+  ],
+  "local": "the procedure's regularised exponent of each cell",
+  "one": "the regional exponent given to every cell",
+  "summary": {
+    "local": {
+      "contrast": {
+        "mean": -0.011123320682427057,
+        "se": 0.0023034982192566586
+      },
+      "slope": {
+        "mean": 0.009724034403314702,
+        "se": 0.0011056682987214753
+      },
+      "G_SM": {
+        "mean": 0.13417267476094977,
+        "se": 0.08416354464939256
+      }
+    },
+    "one": {
+      "contrast": {
+        "mean": -0.0008574348605642398,
+        "se": 0.0023161595241256083
+      },
+      "slope": {
+        "mean": 0.0029311084699542352,
+        "se": 0.0011194453705132114
+      },
+      "G_SM": {
+        "mean": 0.083336216919954,
+        "se": 0.07815630826247505
+      }
+    },
+    "local less one": {
+      "contrast": {
+        "mean": -0.010265885821862815,
+        "se": 0.00016226092207716599
+      },
+      "slope": {
+        "mean": 0.006792925933360468,
+        "se": 0.00013227451981023401
+      },
+      "G_SM": {
+        "mean": 0.05083645784099574,
+        "se": 0.020344322474924487
+      }
+    }
+  }
+}

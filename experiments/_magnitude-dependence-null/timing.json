@@ -1,0 +1,3057 @@
+{
+ "synthetic": true,
+ "settings": {
+  "alpha_r": 2.0,
+  "background": {
+   "A0": 3.32,
+   "A4": 3.29,
+   "A7": 2.82,
+   "R0": 3.47,
+   "R5": 3.07,
+   "A39": 3.37,
+   "A74": 3.37,
+   "R39": 4.71,
+   "R74": 5.79
+  }
+ },
+ "note": "three commands of `time`, by world, merged",
+ "rows": [
+  {
+   "index": 900,
+   "world": "A1",
+   "seconds": 1.0433340000000002,
+   "seconds_by_part": {
+    "draw and observe": 0.010966000000000031,
+    "pairs": 0.27664600000000006,
+    "occurrence fit": 0.09419399999999989,
+    "weights": 0.3678539999999999,
+    "cuts and links": 0.003914000000000195,
+    "magnitudes F": 0.21734500000000012,
+    "magnitudes O": 0.0460020000000001,
+    "magnitudes T": 0.025328000000000017
+   },
+   "counts": {
+    "events": 57335,
+    "events_from_day_0": 15636,
+    "kept": 15636,
+    "train": 3927,
+    "test": 9880,
+    "share_not_detected": 0.0,
+    "pairs": 4864993,
+    "cuts": {
+     "C0": {
+      "train": 3927,
+      "test": 9880
+     },
+     "C1": {
+      "train": 3909,
+      "test": 9828
+     },
+     "C2": {
+      "train": 3914,
+      "test": 9814
+     },
+     "C3a": {
+      "train": 3927,
+      "test": 9880
+     },
+     "C3b": {
+      "train": 3927,
+      "test": 9880
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 35448
+  },
+  {
+   "index": 900,
+   "world": "A2",
+   "seconds": 0.7696780000000001,
+   "seconds_by_part": {
+    "draw and observe": 0.004682999999999993,
+    "pairs": 0.2398950000000002,
+    "occurrence fit": 0.08753199999999994,
+    "weights": 0.18133900000000036,
+    "cuts and links": 0.006514000000000131,
+    "magnitudes F": 0.23051900000000014,
+    "magnitudes T": 0.01804300000000003
+   },
+   "counts": {
+    "events": 57335,
+    "events_from_day_0": 15636,
+    "kept": 15609,
+    "train": 3921,
+    "test": 9862,
+    "share_not_detected": 0.0017267843438218966,
+    "pairs": 4843067,
+    "cuts": {
+     "C0": {
+      "train": 3921,
+      "test": 9862
+     },
+     "C1": {
+      "train": 3909,
+      "test": 9828
+     },
+     "C2": {
+      "train": 3913,
+      "test": 9809
+     },
+     "C3a": {
+      "train": 3921,
+      "test": 9862
+     },
+     "C3b": {
+      "train": 3921,
+      "test": 9862
+     }
+    }
+   },
+   "evaluations": 15,
+   "pairs_reduced": 35287
+  },
+  {
+   "index": 900,
+   "world": "A3",
+   "seconds": 1.1861170000000003,
+   "seconds_by_part": {
+    "draw and observe": 0.0002250000000003638,
+    "pairs": 0.3166340000000001,
+    "occurrence fit": 0.18114000000000008,
+    "weights": 0.47765499999999994,
+    "cuts and links": 0.004446999999999868,
+    "magnitudes F": 0.17890099999999975,
+    "magnitudes T": 0.026018000000000097
+   },
+   "counts": {
+    "events": 57335,
+    "events_from_day_0": 15636,
+    "kept": 17706,
+    "train": 4438,
+    "test": 11193,
+    "share_not_detected": 0.0,
+    "pairs": 6246436,
+    "cuts": {
+     "C0": {
+      "train": 4438,
+      "test": 11193
+     },
+     "C1": {
+      "train": 4415,
+      "test": 11127
+     },
+     "C2": {
+      "train": 4428,
+      "test": 11117
+     },
+     "C3a": {
+      "train": 4435,
+      "test": 11193
+     },
+     "C3b": {
+      "train": 4437,
+      "test": 11193
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 43076
+  },
+  {
+   "index": 900,
+   "world": "A4",
+   "seconds": 0.8215579999999996,
+   "seconds_by_part": {
+    "draw and observe": 0.00378999999999996,
+    "pairs": 0.2035429999999998,
+    "occurrence fit": 0.07540600000000008,
+    "weights": 0.16859300000000044,
+    "cuts and links": 0.0053589999999994475,
+    "magnitudes F fine": 0.0990499999999992,
+    "magnitudes F": 0.3355870000000003,
+    "magnitudes T": 0.02880000000000038
+   },
+   "counts": {
+    "events": 18596,
+    "events_from_day_0": 15024,
+    "kept": 15024,
+    "train": 3877,
+    "test": 9277,
+    "share_not_detected": 0.0,
+    "pairs": 4718262,
+    "cuts": {
+     "C0": {
+      "train": 3877,
+      "test": 9277
+     },
+     "C1": {
+      "train": 3849,
+      "test": 9226
+     },
+     "C2": {
+      "train": 3850,
+      "test": 9237
+     },
+     "C3a": {
+      "train": 3877,
+      "test": 9277
+     },
+     "C3b": {
+      "train": 3877,
+      "test": 9277
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 34339
+  },
+  {
+   "index": 900,
+   "world": "A6",
+   "seconds": 0.7872580000000005,
+   "seconds_by_part": {
+    "draw and observe": 0.007695000000000007,
+    "pairs": 0.23041400000000056,
+    "occurrence fit": 0.08423300000000022,
+    "weights": 0.18743400000000054,
+    "cuts and links": 0.003964999999999996,
+    "magnitudes F": 0.2369349999999999,
+    "magnitudes T": 0.03556999999999988
+   },
+   "counts": {
+    "events": 57335,
+    "events_from_day_0": 15636,
+    "kept": 15636,
+    "train": 3927,
+    "test": 9880,
+    "share_not_detected": 0.0,
+    "pairs": 4864993,
+    "cuts": {
+     "C0": {
+      "train": 3927,
+      "test": 9880
+     },
+     "C1": {
+      "train": 3906,
+      "test": 9813
+     },
+     "C2": {
+      "train": 3911,
+      "test": 9820
+     },
+     "C3a": {
+      "train": 3927,
+      "test": 9880
+     },
+     "C3b": {
+      "train": 3927,
+      "test": 9880
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 35692
+  },
+  {
+   "index": 900,
+   "world": "A7",
+   "seconds": 1.679585,
+   "seconds_by_part": {
+    "draw and observe": 0.004317999999999933,
+    "pairs": 0.24662300000000004,
+    "occurrence fit": 0.535974,
+    "weights": 0.44106599999999996,
+    "cuts and links": 0.00491599999999992,
+    "magnitudes F": 0.4176190000000002,
+    "magnitudes T": 0.028653999999999957
+   },
+   "counts": {
+    "events": 18909,
+    "events_from_day_0": 15872,
+    "kept": 15872,
+    "train": 4103,
+    "test": 10002,
+    "share_not_detected": 0.0,
+    "pairs": 5629350,
+    "cuts": {
+     "C0": {
+      "train": 4103,
+      "test": 10002
+     },
+     "C1": {
+      "train": 4042,
+      "test": 9904
+     },
+     "C2": {
+      "train": 4046,
+      "test": 9887
+     },
+     "C3a": {
+      "train": 3817,
+      "test": 9415
+     },
+     "C3b": {
+      "train": 4046,
+      "test": 9816
+     }
+    }
+   },
+   "evaluations": 38,
+   "pairs_reduced": 298326
+  },
+  {
+   "index": 900,
+   "world": "R1",
+   "seconds": 1.6409150000000001,
+   "seconds_by_part": {
+    "draw and observe": 0.004017999999999855,
+    "pairs": 0.20099299999999998,
+    "occurrence fit": 0.152949,
+    "weights": 0.84686,
+    "cuts and links": 0.006317999999999824,
+    "magnitudes F": 0.33978600000000014,
+    "magnitudes O": 0.06442899999999963,
+    "magnitudes T": 0.025020000000000042
+   },
+   "counts": {
+    "events": 18935,
+    "events_from_day_0": 15638,
+    "kept": 15638,
+    "train": 3819,
+    "test": 9773,
+    "share_not_detected": 0.0,
+    "pairs": 5289112,
+    "cuts": {
+     "C0": {
+      "train": 3819,
+      "test": 9773
+     },
+     "C1": {
+      "train": 3654,
+      "test": 9199
+     },
+     "C2": {
+      "train": 3618,
+      "test": 9240
+     },
+     "C3a": {
+      "train": 3694,
+      "test": 9255
+     },
+     "C3b": {
+      "train": 3745,
+      "test": 9378
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 66153
+  },
+  {
+   "index": 900,
+   "world": "R2a",
+   "seconds": 0.9100979999999996,
+   "seconds_by_part": {
+    "draw and observe": 0.001851000000000269,
+    "pairs": 0.2326640000000002,
+    "occurrence fit": 0.0879689999999993,
+    "weights": 0.2145349999999997,
+    "cuts and links": 0.006435999999999886,
+    "magnitudes F": 0.34273500000000023,
+    "magnitudes T": 0.02335400000000032
+   },
+   "counts": {
+    "events": 18935,
+    "events_from_day_0": 15638,
+    "kept": 15201,
+    "train": 3742,
+    "test": 9440,
+    "share_not_detected": 0.02794474996802665,
+    "pairs": 4851202,
+    "cuts": {
+     "C0": {
+      "train": 3742,
+      "test": 9440
+     },
+     "C1": {
+      "train": 3654,
+      "test": 9198
+     },
+     "C2": {
+      "train": 3612,
+      "test": 9190
+     },
+     "C3a": {
+      "train": 3673,
+      "test": 9228
+     },
+     "C3b": {
+      "train": 3713,
+      "test": 9346
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 58561
+  },
+  {
+   "index": 900,
+   "world": "R2b",
+   "seconds": 0.7735859999999999,
+   "seconds_by_part": {
+    "draw and observe": 0.002987000000000073,
+    "pairs": 0.21224299999999996,
+    "occurrence fit": 0.06390399999999996,
+    "weights": 0.16640500000000014,
+    "cuts and links": 0.006006000000000178,
+    "magnitudes F": 0.2861140000000004,
+    "magnitudes T": 0.03524999999999956
+   },
+   "counts": {
+    "events": 18935,
+    "events_from_day_0": 15638,
+    "kept": 14651,
+    "train": 3589,
+    "test": 9123,
+    "share_not_detected": 0.06311548791405552,
+    "pairs": 4445461,
+    "cuts": {
+     "C0": {
+      "train": 3589,
+      "test": 9123
+     },
+     "C1": {
+      "train": 3577,
+      "test": 9025
+     },
+     "C2": {
+      "train": 3542,
+      "test": 9012
+     },
+     "C3a": {
+      "train": 3581,
+      "test": 9086
+     },
+     "C3b": {
+      "train": 3589,
+      "test": 9122
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 48493
+  },
+  {
+   "index": 900,
+   "world": "R5",
+   "seconds": 0.8923429999999994,
+   "seconds_by_part": {
+    "draw and observe": 0.07401299999999988,
+    "pairs": 0.17259199999999986,
+    "occurrence fit": 0.06279500000000038,
+    "weights": 0.156034,
+    "cuts and links": 0.003169999999999895,
+    "magnitudes F fine": 0.10235600000000034,
+    "magnitudes F": 0.39943299999999926,
+    "magnitudes T": 0.023271000000000264
+   },
+   "counts": {
+    "events": 77790,
+    "events_from_day_0": 15307,
+    "kept": 14719,
+    "train": 3289,
+    "test": 9460,
+    "share_not_detected": 0.06206310838178608,
+    "pairs": 4302293,
+    "cuts": {
+     "C0": {
+      "train": 3289,
+      "test": 9460
+     },
+     "C1": {
+      "train": 3277,
+      "test": 9384
+     },
+     "C2": {
+      "train": 3251,
+      "test": 9330
+     },
+     "C3a": {
+      "train": 3282,
+      "test": 9356
+     },
+     "C3b": {
+      "train": 3289,
+      "test": 9444
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 56533
+  },
+  {
+   "index": 900,
+   "world": "PA39",
+   "seconds": 0.9574380000000001,
+   "seconds_by_part": {
+    "draw and observe": 0.004753999999999925,
+    "pairs": 0.20110300000000003,
+    "occurrence fit": 0.07197500000000001,
+    "weights": 0.36792400000000014,
+    "cuts and links": 0.004774999999999974,
+    "magnitudes F": 0.2341709999999999,
+    "magnitudes O": 0.04705300000000001,
+    "magnitudes T": 0.025066000000000033
+   },
+   "counts": {
+    "events": 19163,
+    "events_from_day_0": 15322,
+    "kept": 15322,
+    "train": 3863,
+    "test": 9528,
+    "share_not_detected": 0.0,
+    "pairs": 4799447,
+    "cuts": {
+     "C0": {
+      "train": 3863,
+      "test": 9528
+     },
+     "C1": {
+      "train": 3849,
+      "test": 9491
+     },
+     "C2": {
+      "train": 3850,
+      "test": 9494
+     },
+     "C3a": {
+      "train": 3863,
+      "test": 9528
+     },
+     "C3b": {
+      "train": 3863,
+      "test": 9528
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 35101
+  },
+  {
+   "index": 900,
+   "world": "PA74",
+   "seconds": 0.9636419999999999,
+   "seconds_by_part": {
+    "draw and observe": 0.004358000000000084,
+    "pairs": 0.21754699999999993,
+    "occurrence fit": 0.07325099999999996,
+    "weights": 0.3538509999999999,
+    "cuts and links": 0.003266999999999687,
+    "magnitudes F": 0.24312400000000034,
+    "magnitudes O": 0.0471499999999998,
+    "magnitudes T": 0.020738000000000145
+   },
+   "counts": {
+    "events": 19171,
+    "events_from_day_0": 15490,
+    "kept": 15490,
+    "train": 4174,
+    "test": 9506,
+    "share_not_detected": 0.0,
+    "pairs": 4982982,
+    "cuts": {
+     "C0": {
+      "train": 4174,
+      "test": 9506
+     },
+     "C1": {
+      "train": 4164,
+      "test": 9464
+     },
+     "C2": {
+      "train": 4156,
+      "test": 9475
+     },
+     "C3a": {
+      "train": 4174,
+      "test": 9506
+     },
+     "C3b": {
+      "train": 4174,
+      "test": 9506
+     }
+    }
+   },
+   "evaluations": 14,
+   "pairs_reduced": 39424
+  },
+  {
+   "index": 900,
+   "world": "PR39",
+   "seconds": 0.9678210000000003,
+   "seconds_by_part": {
+    "draw and observe": 0.021314000000000277,
+    "pairs": 0.19035000000000002,
+    "occurrence fit": 0.05801299999999987,
+    "weights": 0.33376399999999995,
+    "cuts and links": 0.0037250000000002004,
+    "magnitudes F": 0.27187499999999964,
+    "magnitudes O": 0.06139299999999981,
+    "magnitudes T": 0.026772999999999936
+   },
+   "counts": {
+    "events": 18678,
+    "events_from_day_0": 15238,
+    "kept": 15238,
+    "train": 4040,
+    "test": 9543,
+    "share_not_detected": 0.0,
+    "pairs": 4705984,
+    "cuts": {
+     "C0": {
+      "train": 4040,
+      "test": 9543
+     },
+     "C1": {
+      "train": 3915,
+      "test": 9300
+     },
+     "C2": {
+      "train": 3885,
+      "test": 9273
+     },
+     "C3a": {
+      "train": 3976,
+      "test": 9348
+     },
+     "C3b": {
+      "train": 3988,
+      "test": 9396
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 44626
+  },
+  {
+   "index": 900,
+   "world": "PR39a",
+   "seconds": 0.7402100000000003,
+   "seconds_by_part": {
+    "draw and observe": 0.0015089999999999826,
+    "pairs": 0.21699899999999994,
+    "occurrence fit": 0.07013900000000017,
+    "weights": 0.17305300000000035,
+    "cuts and links": 0.0033649999999996183,
+    "magnitudes F": 0.24817999999999962,
+    "magnitudes T": 0.026529000000000025
+   },
+   "counts": {
+    "events": 18678,
+    "events_from_day_0": 15238,
+    "kept": 15035,
+    "train": 3968,
+    "test": 9412,
+    "share_not_detected": 0.013321958262239142,
+    "pairs": 4567548,
+    "cuts": {
+     "C0": {
+      "train": 3968,
+      "test": 9412
+     },
+     "C1": {
+      "train": 3915,
+      "test": 9300
+     },
+     "C2": {
+      "train": 3882,
+      "test": 9261
+     },
+     "C3a": {
+      "train": 3952,
+      "test": 9324
+     },
+     "C3b": {
+      "train": 3959,
+      "test": 9363
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 38254
+  },
+  {
+   "index": 900,
+   "world": "PR39b",
+   "seconds": 0.6882929999999998,
+   "seconds_by_part": {
+    "draw and observe": 0.002195000000000391,
+    "pairs": 0.20803999999999956,
+    "occurrence fit": 0.05892500000000034,
+    "weights": 0.15556600000000032,
+    "cuts and links": 0.004242999999999775,
+    "magnitudes F": 0.2365029999999999,
+    "magnitudes T": 0.02244000000000046
+   },
+   "counts": {
+    "events": 18678,
+    "events_from_day_0": 15238,
+    "kept": 14736,
+    "train": 3871,
+    "test": 9227,
+    "share_not_detected": 0.03294395589972432,
+    "pairs": 4383788,
+    "cuts": {
+     "C0": {
+      "train": 3871,
+      "test": 9227
+     },
+     "C1": {
+      "train": 3859,
+      "test": 9195
+     },
+     "C2": {
+      "train": 3839,
+      "test": 9169
+     },
+     "C3a": {
+      "train": 3871,
+      "test": 9211
+     },
+     "C3b": {
+      "train": 3871,
+      "test": 9227
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 32714
+  },
+  {
+   "index": 900,
+   "world": "PR74b",
+   "seconds": 1.1652139999999997,
+   "seconds_by_part": {
+    "draw and observe": 0.036777000000000726,
+    "pairs": 0.261514,
+    "occurrence fit": 0.12459799999999976,
+    "weights": 0.44016000000000055,
+    "cuts and links": 0.0035809999999996123,
+    "magnitudes F": 0.2683390000000001,
+    "magnitudes T": 0.029904999999999404
+   },
+   "counts": {
+    "events": 21531,
+    "events_from_day_0": 17502,
+    "kept": 16753,
+    "train": 3989,
+    "test": 10791,
+    "share_not_detected": 0.04279510913038509,
+    "pairs": 5644812,
+    "cuts": {
+     "C0": {
+      "train": 3989,
+      "test": 10791
+     },
+     "C1": {
+      "train": 3988,
+      "test": 10672
+     },
+     "C2": {
+      "train": 3980,
+      "test": 10694
+     },
+     "C3a": {
+      "train": 3989,
+      "test": 10767
+     },
+     "C3b": {
+      "train": 3989,
+      "test": 10790
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 11760
+  },
+  {
+   "index": 901,
+   "world": "A1",
+   "seconds": 0.992388,
+   "seconds_by_part": {
+    "draw and observe": 0.011390000000000455,
+    "pairs": 0.19583700000000004,
+    "occurrence fit": 0.08863600000000016,
+    "weights": 0.3594249999999999,
+    "cuts and links": 0.005205000000000126,
+    "magnitudes F": 0.2300209999999998,
+    "magnitudes O": 0.0672410000000001,
+    "magnitudes T": 0.033635999999999555
+   },
+   "counts": {
+    "events": 57039,
+    "events_from_day_0": 15290,
+    "kept": 15290,
+    "train": 3850,
+    "test": 9560,
+    "share_not_detected": 0.0,
+    "pairs": 4815952,
+    "cuts": {
+     "C0": {
+      "train": 3850,
+      "test": 9560
+     },
+     "C1": {
+      "train": 3837,
+      "test": 9511
+     },
+     "C2": {
+      "train": 3836,
+      "test": 9505
+     },
+     "C3a": {
+      "train": 3850,
+      "test": 9560
+     },
+     "C3b": {
+      "train": 3850,
+      "test": 9560
+     }
+    }
+   },
+   "evaluations": 19,
+   "pairs_reduced": 37272
+  },
+  {
+   "index": 901,
+   "world": "A2",
+   "seconds": 0.7779179999999997,
+   "seconds_by_part": {
+    "draw and observe": 0.005183999999999855,
+    "pairs": 0.2352540000000003,
+    "occurrence fit": 0.08201099999999961,
+    "weights": 0.2015399999999996,
+    "cuts and links": 0.0029460000000005593,
+    "magnitudes F": 0.23052400000000084,
+    "magnitudes T": 0.0187280000000003
+   },
+   "counts": {
+    "events": 57039,
+    "events_from_day_0": 15290,
+    "kept": 15255,
+    "train": 3845,
+    "test": 9534,
+    "share_not_detected": 0.00228907782864618,
+    "pairs": 4787739,
+    "cuts": {
+     "C0": {
+      "train": 3845,
+      "test": 9534
+     },
+     "C1": {
+      "train": 3837,
+      "test": 9510
+     },
+     "C2": {
+      "train": 3835,
+      "test": 9497
+     },
+     "C3a": {
+      "train": 3845,
+      "test": 9534
+     },
+     "C3b": {
+      "train": 3845,
+      "test": 9534
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 37156
+  },
+  {
+   "index": 901,
+   "world": "A3",
+   "seconds": 1.0680250000000004,
+   "seconds_by_part": {
+    "draw and observe": 0.00031400000000036954,
+    "pairs": 0.2719490000000002,
+    "occurrence fit": 0.154528,
+    "weights": 0.4442490000000001,
+    "cuts and links": 0.007584999999999731,
+    "magnitudes F": 0.1618649999999997,
+    "magnitudes T": 0.026005000000001388
+   },
+   "counts": {
+    "events": 57039,
+    "events_from_day_0": 15290,
+    "kept": 17345,
+    "train": 4366,
+    "test": 10857,
+    "share_not_detected": 0.0,
+    "pairs": 6208973,
+    "cuts": {
+     "C0": {
+      "train": 4366,
+      "test": 10857
+     },
+     "C1": {
+      "train": 4349,
+      "test": 10792
+     },
+     "C2": {
+      "train": 4348,
+      "test": 10790
+     },
+     "C3a": {
+      "train": 4366,
+      "test": 10857
+     },
+     "C3b": {
+      "train": 4366,
+      "test": 10857
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 45805
+  },
+  {
+   "index": 901,
+   "world": "A4",
+   "seconds": 1.1628000000000007,
+   "seconds_by_part": {
+    "draw and observe": 0.007374999999999687,
+    "pairs": 0.19597199999999937,
+    "occurrence fit": 0.20185100000000133,
+    "weights": 0.40399099999999954,
+    "cuts and links": 0.0031239999999996826,
+    "magnitudes F fine": 0.09432200000000002,
+    "magnitudes F": 0.32671399999999906,
+    "magnitudes T": 0.02337400000000045
+   },
+   "counts": {
+    "events": 19580,
+    "events_from_day_0": 15759,
+    "kept": 15759,
+    "train": 4112,
+    "test": 9687,
+    "share_not_detected": 0.0,
+    "pairs": 5115100,
+    "cuts": {
+     "C0": {
+      "train": 4112,
+      "test": 9687
+     },
+     "C1": {
+      "train": 4094,
+      "test": 9619
+     },
+     "C2": {
+      "train": 4094,
+      "test": 9607
+     },
+     "C3a": {
+      "train": 4112,
+      "test": 9687
+     },
+     "C3b": {
+      "train": 4112,
+      "test": 9687
+     }
+    }
+   },
+   "evaluations": 33,
+   "pairs_reduced": 39985
+  },
+  {
+   "index": 901,
+   "world": "A6",
+   "seconds": 0.7379879999999996,
+   "seconds_by_part": {
+    "draw and observe": 0.003814000000000206,
+    "pairs": 0.21716599999999886,
+    "occurrence fit": 0.0699949999999987,
+    "weights": 0.18935100000000027,
+    "cuts and links": 0.0059640000000005244,
+    "magnitudes F": 0.22139699999999962,
+    "magnitudes T": 0.028981999999999175
+   },
+   "counts": {
+    "events": 57039,
+    "events_from_day_0": 15290,
+    "kept": 15290,
+    "train": 3850,
+    "test": 9560,
+    "share_not_detected": 0.0,
+    "pairs": 4815952,
+    "cuts": {
+     "C0": {
+      "train": 3850,
+      "test": 9560
+     },
+     "C1": {
+      "train": 3834,
+      "test": 9494
+     },
+     "C2": {
+      "train": 3833,
+      "test": 9485
+     },
+     "C3a": {
+      "train": 3850,
+      "test": 9560
+     },
+     "C3b": {
+      "train": 3850,
+      "test": 9560
+     }
+    }
+   },
+   "evaluations": 19,
+   "pairs_reduced": 38099
+  },
+  {
+   "index": 901,
+   "world": "A7",
+   "seconds": 1.4601360000000003,
+   "seconds_by_part": {
+    "draw and observe": 0.0072270000000003165,
+    "pairs": 0.22831699999999966,
+    "occurrence fit": 0.34140999999999977,
+    "weights": 0.3723700000000001,
+    "cuts and links": 0.008708999999999634,
+    "magnitudes F": 0.4741100000000005,
+    "magnitudes T": 0.02759000000000089
+   },
+   "counts": {
+    "events": 19195,
+    "events_from_day_0": 15850,
+    "kept": 15850,
+    "train": 4450,
+    "test": 9709,
+    "share_not_detected": 0.0,
+    "pairs": 5234044,
+    "cuts": {
+     "C0": {
+      "train": 4450,
+      "test": 9709
+     },
+     "C1": {
+      "train": 4403,
+      "test": 9648
+     },
+     "C2": {
+      "train": 4374,
+      "test": 9623
+     },
+     "C3a": {
+      "train": 4110,
+      "test": 9245
+     },
+     "C3b": {
+      "train": 4330,
+      "test": 9603
+     }
+    }
+   },
+   "evaluations": 15,
+   "pairs_reduced": 429149
+  },
+  {
+   "index": 901,
+   "world": "R1",
+   "seconds": 1.8870570000000004,
+   "seconds_by_part": {
+    "draw and observe": 0.006880000000000663,
+    "pairs": 0.21109600000000128,
+    "occurrence fit": 0.2200110000000013,
+    "weights": 0.9675759999999993,
+    "cuts and links": 0.00975000000000037,
+    "magnitudes F": 0.35774600000000056,
+    "magnitudes O": 0.08153800000000011,
+    "magnitudes T": 0.03200000000000003
+   },
+   "counts": {
+    "events": 21325,
+    "events_from_day_0": 15471,
+    "kept": 15471,
+    "train": 4083,
+    "test": 9734,
+    "share_not_detected": 0.0,
+    "pairs": 6383560,
+    "cuts": {
+     "C0": {
+      "train": 4083,
+      "test": 9734
+     },
+     "C1": {
+      "train": 3894,
+      "test": 9152
+     },
+     "C2": {
+      "train": 3910,
+      "test": 9207
+     },
+     "C3a": {
+      "train": 3935,
+      "test": 9190
+     },
+     "C3b": {
+      "train": 3975,
+      "test": 9308
+     }
+    }
+   },
+   "evaluations": 19,
+   "pairs_reduced": 113713
+  },
+  {
+   "index": 901,
+   "world": "R2a",
+   "seconds": 1.19834,
+   "seconds_by_part": {
+    "draw and observe": 0.0022910000000013753,
+    "pairs": 0.2461890000000011,
+    "occurrence fit": 0.18360299999999974,
+    "weights": 0.41431299999999993,
+    "cuts and links": 0.006674999999999542,
+    "magnitudes F": 0.31150399999999934,
+    "magnitudes T": 0.03338300000000061
+   },
+   "counts": {
+    "events": 21325,
+    "events_from_day_0": 15471,
+    "kept": 15017,
+    "train": 3994,
+    "test": 9374,
+    "share_not_detected": 0.02934522655290539,
+    "pairs": 5778029,
+    "cuts": {
+     "C0": {
+      "train": 3994,
+      "test": 9374
+     },
+     "C1": {
+      "train": 3894,
+      "test": 9152
+     },
+     "C2": {
+      "train": 3903,
+      "test": 9171
+     },
+     "C3a": {
+      "train": 3921,
+      "test": 9170
+     },
+     "C3b": {
+      "train": 3957,
+      "test": 9282
+     }
+    }
+   },
+   "evaluations": 18,
+   "pairs_reduced": 95542
+  },
+  {
+   "index": 901,
+   "world": "R2b",
+   "seconds": 1.1067239999999998,
+   "seconds_by_part": {
+    "draw and observe": 0.008741999999999805,
+    "pairs": 0.2160700000000002,
+    "occurrence fit": 0.18569000000000102,
+    "weights": 0.39226700000000037,
+    "cuts and links": 0.006622000000000128,
+    "magnitudes F": 0.27640500000000046,
+    "magnitudes T": 0.02056699999999978
+   },
+   "counts": {
+    "events": 21325,
+    "events_from_day_0": 15471,
+    "kept": 14524,
+    "train": 3850,
+    "test": 9067,
+    "share_not_detected": 0.06121129855859353,
+    "pairs": 5284451,
+    "cuts": {
+     "C0": {
+      "train": 3850,
+      "test": 9067
+     },
+     "C1": {
+      "train": 3820,
+      "test": 8995
+     },
+     "C2": {
+      "train": 3819,
+      "test": 8981
+     },
+     "C3a": {
+      "train": 3831,
+      "test": 9044
+     },
+     "C3b": {
+      "train": 3848,
+      "test": 9064
+     }
+    }
+   },
+   "evaluations": 18,
+   "pairs_reduced": 78410
+  },
+  {
+   "index": 901,
+   "world": "R5",
+   "seconds": 3.7226540000000004,
+   "seconds_by_part": {
+    "draw and observe": 0.05723200000000084,
+    "pairs": 0.3073069999999998,
+    "occurrence fit": 1.3806399999999996,
+    "weights": 0.7830309999999994,
+    "cuts and links": 0.007102999999998971,
+    "magnitudes F fine": 0.25685,
+    "magnitudes F": 1.145093000000001,
+    "magnitudes T": 0.04069699999999976
+   },
+   "counts": {
+    "events": 70558,
+    "events_from_day_0": 21753,
+    "kept": 19064,
+    "train": 4316,
+    "test": 12137,
+    "share_not_detected": 0.13786604146554493,
+    "pairs": 12425197,
+    "cuts": {
+     "C0": {
+      "train": 4316,
+      "test": 12137
+     },
+     "C1": {
+      "train": 4300,
+      "test": 11884
+     },
+     "C2": {
+      "train": 4278,
+      "test": 11890
+     },
+     "C3a": {
+      "train": 4295,
+      "test": 11810
+     },
+     "C3b": {
+      "train": 4316,
+      "test": 12087
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 1776082
+  },
+  {
+   "index": 901,
+   "world": "PA39",
+   "seconds": 0.9398550000000006,
+   "seconds_by_part": {
+    "draw and observe": 0.004137000000000057,
+    "pairs": 0.19225000000000048,
+    "occurrence fit": 0.05413400000000035,
+    "weights": 0.33321100000000037,
+    "cuts and links": 0.003129999999999633,
+    "magnitudes F": 0.2611429999999997,
+    "magnitudes O": 0.052514999999999645,
+    "magnitudes T": 0.03884800000000066
+   },
+   "counts": {
+    "events": 18879,
+    "events_from_day_0": 15216,
+    "kept": 15216,
+    "train": 3929,
+    "test": 9371,
+    "share_not_detected": 0.0,
+    "pairs": 4609332,
+    "cuts": {
+     "C0": {
+      "train": 3929,
+      "test": 9371
+     },
+     "C1": {
+      "train": 3913,
+      "test": 9335
+     },
+     "C2": {
+      "train": 3916,
+      "test": 9337
+     },
+     "C3a": {
+      "train": 3929,
+      "test": 9371
+     },
+     "C3b": {
+      "train": 3929,
+      "test": 9371
+     }
+    }
+   },
+   "evaluations": 15,
+   "pairs_reduced": 35318
+  },
+  {
+   "index": 901,
+   "world": "PA74",
+   "seconds": 1.0543249999999995,
+   "seconds_by_part": {
+    "draw and observe": 0.006403999999999854,
+    "pairs": 0.23660000000000014,
+    "occurrence fit": 0.06492500000000057,
+    "weights": 0.3601130000000001,
+    "cuts and links": 0.005397000000000318,
+    "magnitudes F": 0.28269900000000003,
+    "magnitudes O": 0.060441000000000855,
+    "magnitudes T": 0.037198999999999316
+   },
+   "counts": {
+    "events": 19471,
+    "events_from_day_0": 15695,
+    "kept": 15695,
+    "train": 3958,
+    "test": 9740,
+    "share_not_detected": 0.0,
+    "pairs": 4657891,
+    "cuts": {
+     "C0": {
+      "train": 3958,
+      "test": 9740
+     },
+     "C1": {
+      "train": 3952,
+      "test": 9679
+     },
+     "C2": {
+      "train": 3942,
+      "test": 9697
+     },
+     "C3a": {
+      "train": 3958,
+      "test": 9740
+     },
+     "C3b": {
+      "train": 3958,
+      "test": 9740
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 34245
+  },
+  {
+   "index": 901,
+   "world": "PR39",
+   "seconds": 2.087985999999999,
+   "seconds_by_part": {
+    "draw and observe": 0.0063469999999998805,
+    "pairs": 0.2576160000000005,
+    "occurrence fit": 0.37775599999999976,
+    "weights": 0.9198940000000011,
+    "cuts and links": 0.004773000000000138,
+    "magnitudes F": 0.39206899999999933,
+    "magnitudes O": 0.09973199999999949,
+    "magnitudes T": 0.029367000000000587
+   },
+   "counts": {
+    "events": 19316,
+    "events_from_day_0": 15879,
+    "kept": 15879,
+    "train": 4618,
+    "test": 9439,
+    "share_not_detected": 0.0,
+    "pairs": 5293959,
+    "cuts": {
+     "C0": {
+      "train": 4618,
+      "test": 9439
+     },
+     "C1": {
+      "train": 4264,
+      "test": 9215
+     },
+     "C2": {
+      "train": 4311,
+      "test": 9171
+     },
+     "C3a": {
+      "train": 4262,
+      "test": 9307
+     },
+     "C3b": {
+      "train": 4343,
+      "test": 9342
+     }
+    }
+   },
+   "evaluations": 18,
+   "pairs_reduced": 297842
+  },
+  {
+   "index": 901,
+   "world": "PR39a",
+   "seconds": 1.0159700000000011,
+   "seconds_by_part": {
+    "draw and observe": 0.0014590000000005432,
+    "pairs": 0.22404599999999952,
+    "occurrence fit": 0.17780600000000035,
+    "weights": 0.18048399999999987,
+    "cuts and links": 0.005339000000001093,
+    "magnitudes F": 0.40106200000000136,
+    "magnitudes T": 0.02537099999999981
+   },
+   "counts": {
+    "events": 19316,
+    "events_from_day_0": 15879,
+    "kept": 15537,
+    "train": 4410,
+    "test": 9318,
+    "share_not_detected": 0.021537880219157368,
+    "pairs": 4984714,
+    "cuts": {
+     "C0": {
+      "train": 4410,
+      "test": 9318
+     },
+     "C1": {
+      "train": 4264,
+      "test": 9215
+     },
+     "C2": {
+      "train": 4282,
+      "test": 9157
+     },
+     "C3a": {
+      "train": 4251,
+      "test": 9292
+     },
+     "C3b": {
+      "train": 4352,
+      "test": 9307
+     }
+    }
+   },
+   "evaluations": 19,
+   "pairs_reduced": 190843
+  },
+  {
+   "index": 901,
+   "world": "PR39b",
+   "seconds": 0.9738330000000008,
+   "seconds_by_part": {
+    "draw and observe": 0.002501999999999782,
+    "pairs": 0.2043539999999986,
+    "occurrence fit": 0.1364990000000006,
+    "weights": 0.18565599999999982,
+    "cuts and links": 0.005074000000000467,
+    "magnitudes F": 0.4053709999999988,
+    "magnitudes T": 0.03392000000000017
+   },
+   "counts": {
+    "events": 19316,
+    "events_from_day_0": 15879,
+    "kept": 15129,
+    "train": 4237,
+    "test": 9122,
+    "share_not_detected": 0.0472321934630644,
+    "pairs": 4680261,
+    "cuts": {
+     "C0": {
+      "train": 4237,
+      "test": 9122
+     },
+     "C1": {
+      "train": 4188,
+      "test": 9096
+     },
+     "C2": {
+      "train": 4189,
+      "test": 9047
+     },
+     "C3a": {
+      "train": 4203,
+      "test": 9119
+     },
+     "C3b": {
+      "train": 4237,
+      "test": 9122
+     }
+    }
+   },
+   "evaluations": 18,
+   "pairs_reduced": 142199
+  },
+  {
+   "index": 901,
+   "world": "PR74b",
+   "seconds": 0.7010229999999993,
+   "seconds_by_part": {
+    "draw and observe": 0.009307999999998984,
+    "pairs": 0.19601000000000113,
+    "occurrence fit": 0.07272299999999987,
+    "weights": 0.16904700000000084,
+    "cuts and links": 0.003245999999998972,
+    "magnitudes F": 0.2258849999999999,
+    "magnitudes T": 0.024271000000000598
+   },
+   "counts": {
+    "events": 18901,
+    "events_from_day_0": 14957,
+    "kept": 14837,
+    "train": 3692,
+    "test": 9220,
+    "share_not_detected": 0.008022999264558406,
+    "pairs": 4507655,
+    "cuts": {
+     "C0": {
+      "train": 3692,
+      "test": 9220
+     },
+     "C1": {
+      "train": 3690,
+      "test": 9214
+     },
+     "C2": {
+      "train": 3688,
+      "test": 9205
+     },
+     "C3a": {
+      "train": 3692,
+      "test": 9220
+     },
+     "C3b": {
+      "train": 3692,
+      "test": 9220
+     }
+    }
+   },
+   "evaluations": 19,
+   "pairs_reduced": 10177
+  },
+  {
+   "index": 902,
+   "world": "A1",
+   "seconds": 1.5685199999999995,
+   "seconds_by_part": {
+    "draw and observe": 0.01161600000000007,
+    "pairs": 0.20842399999999905,
+    "occurrence fit": 0.18861799999999995,
+    "weights": 0.8603170000000002,
+    "cuts and links": 0.004106999999999417,
+    "magnitudes F": 0.21822099999999978,
+    "magnitudes O": 0.048657999999999646,
+    "magnitudes T": 0.027663000000000437
+   },
+   "counts": {
+    "events": 58157,
+    "events_from_day_0": 15843,
+    "kept": 15843,
+    "train": 4054,
+    "test": 9846,
+    "share_not_detected": 0.0,
+    "pairs": 5240992,
+    "cuts": {
+     "C0": {
+      "train": 4054,
+      "test": 9846
+     },
+     "C1": {
+      "train": 4025,
+      "test": 9772
+     },
+     "C2": {
+      "train": 4033,
+      "test": 9785
+     },
+     "C3a": {
+      "train": 4054,
+      "test": 9846
+     },
+     "C3b": {
+      "train": 4054,
+      "test": 9846
+     }
+    }
+   },
+   "evaluations": 33,
+   "pairs_reduced": 40009
+  },
+  {
+   "index": 902,
+   "world": "A2",
+   "seconds": 1.1242020000000004,
+   "seconds_by_part": {
+    "draw and observe": 0.0031690000000015317,
+    "pairs": 0.23982499999999973,
+    "occurrence fit": 0.17244499999999974,
+    "weights": 0.43049499999999874,
+    "cuts and links": 0.0030300000000007543,
+    "magnitudes F": 0.24421400000000126,
+    "magnitudes T": 0.03005500000000083
+   },
+   "counts": {
+    "events": 58157,
+    "events_from_day_0": 15843,
+    "kept": 15791,
+    "train": 4044,
+    "test": 9811,
+    "share_not_detected": 0.0032822066527804505,
+    "pairs": 5222156,
+    "cuts": {
+     "C0": {
+      "train": 4044,
+      "test": 9811
+     },
+     "C1": {
+      "train": 4025,
+      "test": 9772
+     },
+     "C2": {
+      "train": 4031,
+      "test": 9779
+     },
+     "C3a": {
+      "train": 4044,
+      "test": 9811
+     },
+     "C3b": {
+      "train": 4044,
+      "test": 9811
+     }
+    }
+   },
+   "evaluations": 33,
+   "pairs_reduced": 39718
+  },
+  {
+   "index": 902,
+   "world": "A3",
+   "seconds": 1.3032310000000003,
+   "seconds_by_part": {
+    "draw and observe": 0.00015199999999992997,
+    "pairs": 0.2949079999999995,
+    "occurrence fit": 0.24248099999999972,
+    "weights": 0.5352119999999996,
+    "cuts and links": 0.007279999999999731,
+    "magnitudes F": 0.1957349999999991,
+    "magnitudes T": 0.026080000000000325
+   },
+   "counts": {
+    "events": 58157,
+    "events_from_day_0": 15843,
+    "kept": 17823,
+    "train": 4549,
+    "test": 11073,
+    "share_not_detected": 0.0,
+    "pairs": 6597448,
+    "cuts": {
+     "C0": {
+      "train": 4549,
+      "test": 11073
+     },
+     "C1": {
+      "train": 4512,
+      "test": 10988
+     },
+     "C2": {
+      "train": 4513,
+      "test": 11002
+     },
+     "C3a": {
+      "train": 4549,
+      "test": 11073
+     },
+     "C3b": {
+      "train": 4549,
+      "test": 11073
+     }
+    }
+   },
+   "evaluations": 38,
+   "pairs_reduced": 48063
+  },
+  {
+   "index": 902,
+   "world": "A4",
+   "seconds": 0.849062,
+   "seconds_by_part": {
+    "draw and observe": 0.004563000000000983,
+    "pairs": 0.1897940000000009,
+    "occurrence fit": 0.1071150000000003,
+    "weights": 0.1925150000000002,
+    "cuts and links": 0.006822000000001438,
+    "magnitudes F fine": 0.09020199999999967,
+    "magnitudes F": 0.32588600000000056,
+    "magnitudes T": 0.022042000000000783
+   },
+   "counts": {
+    "events": 19580,
+    "events_from_day_0": 15778,
+    "kept": 15778,
+    "train": 3988,
+    "test": 9798,
+    "share_not_detected": 0.0,
+    "pairs": 4944862,
+    "cuts": {
+     "C0": {
+      "train": 3988,
+      "test": 9798
+     },
+     "C1": {
+      "train": 3967,
+      "test": 9669
+     },
+     "C2": {
+      "train": 3965,
+      "test": 9696
+     },
+     "C3a": {
+      "train": 3988,
+      "test": 9790
+     },
+     "C3b": {
+      "train": 3988,
+      "test": 9796
+     }
+    }
+   },
+   "evaluations": 33,
+   "pairs_reduced": 39298
+  },
+  {
+   "index": 902,
+   "world": "A6",
+   "seconds": 1.1439260000000004,
+   "seconds_by_part": {
+    "draw and observe": 0.0038679999999988723,
+    "pairs": 0.19296699999999944,
+    "occurrence fit": 0.1776529999999994,
+    "weights": 0.43990999999999936,
+    "cuts and links": 0.0066499999999987125,
+    "magnitudes F": 0.28710399999999936,
+    "magnitudes T": 0.034805000000002195
+   },
+   "counts": {
+    "events": 58157,
+    "events_from_day_0": 15843,
+    "kept": 15843,
+    "train": 4054,
+    "test": 9846,
+    "share_not_detected": 0.0,
+    "pairs": 5240992,
+    "cuts": {
+     "C0": {
+      "train": 4054,
+      "test": 9846
+     },
+     "C1": {
+      "train": 4025,
+      "test": 9769
+     },
+     "C2": {
+      "train": 4017,
+      "test": 9767
+     },
+     "C3a": {
+      "train": 4054,
+      "test": 9846
+     },
+     "C3b": {
+      "train": 4054,
+      "test": 9846
+     }
+    }
+   },
+   "evaluations": 36,
+   "pairs_reduced": 40146
+  },
+  {
+   "index": 902,
+   "world": "A7",
+   "seconds": 1.5632889999999993,
+   "seconds_by_part": {
+    "draw and observe": 0.006717999999999336,
+    "pairs": 0.20662299999999867,
+    "occurrence fit": 0.640587,
+    "weights": 0.19184399999999968,
+    "cuts and links": 0.006270000000000664,
+    "magnitudes F": 0.47886700000000104,
+    "magnitudes T": 0.0317670000000021
+   },
+   "counts": {
+    "events": 18530,
+    "events_from_day_0": 15442,
+    "kept": 15442,
+    "train": 4324,
+    "test": 9583,
+    "share_not_detected": 0.0,
+    "pairs": 4915057,
+    "cuts": {
+     "C0": {
+      "train": 4324,
+      "test": 9583
+     },
+     "C1": {
+      "train": 4285,
+      "test": 9476
+     },
+     "C2": {
+      "train": 4265,
+      "test": 9449
+     },
+     "C3a": {
+      "train": 4009,
+      "test": 8989
+     },
+     "C3b": {
+      "train": 4250,
+      "test": 9430
+     }
+    }
+   },
+   "evaluations": 36,
+   "pairs_reduced": 470627
+  },
+  {
+   "index": 902,
+   "world": "R1",
+   "seconds": 7.711497999999999,
+   "seconds_by_part": {
+    "draw and observe": 0.004691999999998586,
+    "pairs": 0.36481900000000067,
+    "occurrence fit": 4.689147000000002,
+    "weights": 1.392398,
+    "cuts and links": 0.012152000000000385,
+    "magnitudes F": 0.9808299999999974,
+    "magnitudes O": 0.23010999999999981,
+    "magnitudes T": 0.03669800000000123
+   },
+   "counts": {
+    "events": 22546,
+    "events_from_day_0": 18660,
+    "kept": 18660,
+    "train": 6763,
+    "test": 10223,
+    "share_not_detected": 0.0,
+    "pairs": 9560739,
+    "cuts": {
+     "C0": {
+      "train": 6763,
+      "test": 10223
+     },
+     "C1": {
+      "train": 5473,
+      "test": 9614
+     },
+     "C2": {
+      "train": 5881,
+      "test": 9641
+     },
+     "C3a": {
+      "train": 5493,
+      "test": 9653
+     },
+     "C3b": {
+      "train": 5700,
+      "test": 9737
+     }
+    }
+   },
+   "evaluations": 37,
+   "pairs_reduced": 3090577
+  },
+  {
+   "index": 902,
+   "world": "R2a",
+   "seconds": 4.0569880000000005,
+   "seconds_by_part": {
+    "draw and observe": 0.002296000000001186,
+    "pairs": 0.2991400000000013,
+    "occurrence fit": 2.372032000000001,
+    "weights": 0.5311230000000009,
+    "cuts and links": 0.006396000000002289,
+    "magnitudes F": 0.8136950000000027,
+    "magnitudes T": 0.031868000000002894
+   },
+   "counts": {
+    "events": 22546,
+    "events_from_day_0": 18660,
+    "kept": 17428,
+    "train": 5900,
+    "test": 9876,
+    "share_not_detected": 0.06602357984994645,
+    "pairs": 7387010,
+    "cuts": {
+     "C0": {
+      "train": 5900,
+      "test": 9876
+     },
+     "C1": {
+      "train": 5473,
+      "test": 9614
+     },
+     "C2": {
+      "train": 5675,
+      "test": 9610
+     },
+     "C3a": {
+      "train": 5495,
+      "test": 9622
+     },
+     "C3b": {
+      "train": 5736,
+      "test": 9713
+     }
+    }
+   },
+   "evaluations": 37,
+   "pairs_reduced": 1637952
+  },
+  {
+   "index": 902,
+   "world": "R2b",
+   "seconds": 3.662162999999996,
+   "seconds_by_part": {
+    "draw and observe": 0.013415000000001953,
+    "pairs": 0.2518779999999978,
+    "occurrence fit": 2.156587000000002,
+    "weights": 0.497676000000002,
+    "cuts and links": 0.006180000000000518,
+    "magnitudes F": 0.7038770000000056,
+    "magnitudes T": 0.031784999999999286
+   },
+   "counts": {
+    "events": 22546,
+    "events_from_day_0": 18660,
+    "kept": 16715,
+    "train": 5594,
+    "test": 9500,
+    "share_not_detected": 0.10423365487674174,
+    "pairs": 6617753,
+    "cuts": {
+     "C0": {
+      "train": 5594,
+      "test": 9500
+     },
+     "C1": {
+      "train": 5329,
+      "test": 9411
+     },
+     "C2": {
+      "train": 5500,
+      "test": 9398
+     },
+     "C3a": {
+      "train": 5394,
+      "test": 9413
+     },
+     "C3b": {
+      "train": 5581,
+      "test": 9496
+     }
+    }
+   },
+   "evaluations": 39,
+   "pairs_reduced": 1391783
+  },
+  {
+   "index": 902,
+   "world": "R5",
+   "seconds": 4.353234999999998,
+   "seconds_by_part": {
+    "draw and observe": 0.08280700000000252,
+    "pairs": 0.4347009999999969,
+    "occurrence fit": 1.2036080000000027,
+    "weights": 1.1350480000000047,
+    "cuts and links": 0.01678799999999825,
+    "magnitudes F fine": 0.32394299999999987,
+    "magnitudes F": 1.4196700000000035,
+    "magnitudes T": 0.05692900000000378
+   },
+   "counts": {
+    "events": 86043,
+    "events_from_day_0": 24858,
+    "kept": 21794,
+    "train": 5169,
+    "test": 14596,
+    "share_not_detected": 0.14482259232440264,
+    "pairs": 16941145,
+    "cuts": {
+     "C0": {
+      "train": 5169,
+      "test": 14596
+     },
+     "C1": {
+      "train": 5058,
+      "test": 14114
+     },
+     "C2": {
+      "train": 5069,
+      "test": 14251
+     },
+     "C3a": {
+      "train": 5049,
+      "test": 13755
+     },
+     "C3b": {
+      "train": 5161,
+      "test": 14313
+     }
+    }
+   },
+   "evaluations": 40,
+   "pairs_reduced": 720880
+  },
+  {
+   "index": 902,
+   "world": "PA39",
+   "seconds": 0.9420970000000004,
+   "seconds_by_part": {
+    "draw and observe": 0.005081000000000557,
+    "pairs": 0.22227199999999847,
+    "occurrence fit": 0.06457100000000082,
+    "weights": 0.3446339999999992,
+    "cuts and links": 0.0042960000000000775,
+    "magnitudes F": 0.21719299999999997,
+    "magnitudes O": 0.05507300000000015,
+    "magnitudes T": 0.02842399999999934
+   },
+   "counts": {
+    "events": 19241,
+    "events_from_day_0": 15433,
+    "kept": 15433,
+    "train": 3890,
+    "test": 9566,
+    "share_not_detected": 0.0,
+    "pairs": 4362828,
+    "cuts": {
+     "C0": {
+      "train": 3890,
+      "test": 9566
+     },
+     "C1": {
+      "train": 3875,
+      "test": 9512
+     },
+     "C2": {
+      "train": 3880,
+      "test": 9510
+     },
+     "C3a": {
+      "train": 3890,
+      "test": 9566
+     },
+     "C3b": {
+      "train": 3890,
+      "test": 9566
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 34300
+  },
+  {
+   "index": 902,
+   "world": "PA74",
+   "seconds": 1.0440129999999996,
+   "seconds_by_part": {
+    "draw and observe": 0.004085999999999146,
+    "pairs": 0.20179599999999986,
+    "occurrence fit": 0.06657500000000027,
+    "weights": 0.3810400000000005,
+    "cuts and links": 0.006527999999999423,
+    "magnitudes F": 0.28915699999999944,
+    "magnitudes O": 0.06236900000000034,
+    "magnitudes T": 0.03200800000000115
+   },
+   "counts": {
+    "events": 19343,
+    "events_from_day_0": 15541,
+    "kept": 15541,
+    "train": 3998,
+    "test": 9603,
+    "share_not_detected": 0.0,
+    "pairs": 4930834,
+    "cuts": {
+     "C0": {
+      "train": 3998,
+      "test": 9603
+     },
+     "C1": {
+      "train": 3981,
+      "test": 9565
+     },
+     "C2": {
+      "train": 3984,
+      "test": 9554
+     },
+     "C3a": {
+      "train": 3998,
+      "test": 9603
+     },
+     "C3b": {
+      "train": 3998,
+      "test": 9603
+     }
+    }
+   },
+   "evaluations": 14,
+   "pairs_reduced": 37765
+  },
+  {
+   "index": 902,
+   "world": "PR39",
+   "seconds": 0.8526989999999994,
+   "seconds_by_part": {
+    "draw and observe": 0.003656000000001214,
+    "pairs": 0.2028540000000003,
+    "occurrence fit": 0.07818599999999876,
+    "weights": 0.2979869999999991,
+    "cuts and links": 0.0030799999999988614,
+    "magnitudes F": 0.20478800000000064,
+    "magnitudes O": 0.03916300000000028,
+    "magnitudes T": 0.022643000000000413
+   },
+   "counts": {
+    "events": 18706,
+    "events_from_day_0": 15093,
+    "kept": 15093,
+    "train": 3952,
+    "test": 9265,
+    "share_not_detected": 0.0,
+    "pairs": 4625131,
+    "cuts": {
+     "C0": {
+      "train": 3952,
+      "test": 9265
+     },
+     "C1": {
+      "train": 3825,
+      "test": 9128
+     },
+     "C2": {
+      "train": 3806,
+      "test": 9092
+     },
+     "C3a": {
+      "train": 3878,
+      "test": 9204
+     },
+     "C3b": {
+      "train": 3888,
+      "test": 9225
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 42153
+  },
+  {
+   "index": 902,
+   "world": "PR39a",
+   "seconds": 0.6616340000000012,
+   "seconds_by_part": {
+    "draw and observe": 0.001172000000000395,
+    "pairs": 0.1923320000000004,
+    "occurrence fit": 0.051904000000000394,
+    "weights": 0.17122299999999768,
+    "cuts and links": 0.0028629999999978395,
+    "magnitudes F": 0.21801400000000015,
+    "magnitudes T": 0.02364599999999939
+   },
+   "counts": {
+    "events": 18706,
+    "events_from_day_0": 15093,
+    "kept": 14949,
+    "train": 3875,
+    "test": 9201,
+    "share_not_detected": 0.009540846750149101,
+    "pairs": 4502188,
+    "cuts": {
+     "C0": {
+      "train": 3875,
+      "test": 9201
+     },
+     "C1": {
+      "train": 3825,
+      "test": 9128
+     },
+     "C2": {
+      "train": 3802,
+      "test": 9084
+     },
+     "C3a": {
+      "train": 3862,
+      "test": 9177
+     },
+     "C3b": {
+      "train": 3873,
+      "test": 9191
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 33712
+  },
+  {
+   "index": 902,
+   "world": "PR39b",
+   "seconds": 0.6361279999999994,
+   "seconds_by_part": {
+    "draw and observe": 0.004107000000001193,
+    "pairs": 0.1796420000000012,
+    "occurrence fit": 0.05172499999999758,
+    "weights": 0.15904899999999955,
+    "cuts and links": 0.002753999999999479,
+    "magnitudes F": 0.215167000000001,
+    "magnitudes T": 0.02314699999999803
+   },
+   "counts": {
+    "events": 18706,
+    "events_from_day_0": 15093,
+    "kept": 14698,
+    "train": 3793,
+    "test": 9058,
+    "share_not_detected": 0.02617107268270058,
+    "pairs": 4348399,
+    "cuts": {
+     "C0": {
+      "train": 3793,
+      "test": 9058
+     },
+     "C1": {
+      "train": 3783,
+      "test": 9048
+     },
+     "C2": {
+      "train": 3768,
+      "test": 9016
+     },
+     "C3a": {
+      "train": 3793,
+      "test": 9058
+     },
+     "C3b": {
+      "train": 3793,
+      "test": 9058
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 28856
+  },
+  {
+   "index": 902,
+   "world": "PR74b",
+   "seconds": 0.7989040000000003,
+   "seconds_by_part": {
+    "draw and observe": 0.011892000000003122,
+    "pairs": 0.2123740000000005,
+    "occurrence fit": 0.09065999999999974,
+    "weights": 0.19171200000000255,
+    "cuts and links": 0.0030979999999978247,
+    "magnitudes F": 0.25915700000000186,
+    "magnitudes T": 0.02958900000000142
+   },
+   "counts": {
+    "events": 20218,
+    "events_from_day_0": 16440,
+    "kept": 15909,
+    "train": 3851,
+    "test": 9528,
+    "share_not_detected": 0.032299270072992714,
+    "pairs": 4966537,
+    "cuts": {
+     "C0": {
+      "train": 3851,
+      "test": 9528
+     },
+     "C1": {
+      "train": 3850,
+      "test": 9499
+     },
+     "C2": {
+      "train": 3844,
+      "test": 9485
+     },
+     "C3a": {
+      "train": 3851,
+      "test": 9525
+     },
+     "C3b": {
+      "train": 3851,
+      "test": 9528
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 30670
+  },
+  {
+   "index": 903,
+   "world": "A1",
+   "seconds": 0.9922070000000005,
+   "seconds_by_part": {
+    "draw and observe": 0.014891000000002208,
+    "pairs": 0.19745999999999952,
+    "occurrence fit": 0.12432799999999844,
+    "weights": 0.36194599999999966,
+    "cuts and links": 0.00640600000000191,
+    "magnitudes F": 0.21783399999999986,
+    "magnitudes O": 0.04836699999999894,
+    "magnitudes T": 0.019675999999996918
+   },
+   "counts": {
+    "events": 56917,
+    "events_from_day_0": 15486,
+    "kept": 15486,
+    "train": 4053,
+    "test": 9402,
+    "share_not_detected": 0.0,
+    "pairs": 4794069,
+    "cuts": {
+     "C0": {
+      "train": 4053,
+      "test": 9402
+     },
+     "C1": {
+      "train": 4037,
+      "test": 9363
+     },
+     "C2": {
+      "train": 4029,
+      "test": 9360
+     },
+     "C3a": {
+      "train": 4053,
+      "test": 9402
+     },
+     "C3b": {
+      "train": 4053,
+      "test": 9402
+     }
+    }
+   },
+   "evaluations": 34,
+   "pairs_reduced": 41475
+  },
+  {
+   "index": 903,
+   "world": "A2",
+   "seconds": 0.7224679999999992,
+   "seconds_by_part": {
+    "draw and observe": 0.004912999999998391,
+    "pairs": 0.21930500000000208,
+    "occurrence fit": 0.10940800000000195,
+    "weights": 0.16801200000000094,
+    "cuts and links": 0.005527000000000726,
+    "magnitudes F": 0.1912590000000023,
+    "magnitudes T": 0.023006000000002302
+   },
+   "counts": {
+    "events": 56917,
+    "events_from_day_0": 15486,
+    "kept": 15464,
+    "train": 4044,
+    "test": 9391,
+    "share_not_detected": 0.0014206379956089865,
+    "pairs": 4783364,
+    "cuts": {
+     "C0": {
+      "train": 4044,
+      "test": 9391
+     },
+     "C1": {
+      "train": 4037,
+      "test": 9363
+     },
+     "C2": {
+      "train": 4028,
+      "test": 9356
+     },
+     "C3a": {
+      "train": 4044,
+      "test": 9391
+     },
+     "C3b": {
+      "train": 4044,
+      "test": 9391
+     }
+    }
+   },
+   "evaluations": 33,
+   "pairs_reduced": 41258
+  },
+  {
+   "index": 903,
+   "world": "A3",
+   "seconds": 1.1471729999999987,
+   "seconds_by_part": {
+    "draw and observe": 0.00011200000000144428,
+    "pairs": 0.2457659999999997,
+    "occurrence fit": 0.24871300000000218,
+    "weights": 0.43820300000000145,
+    "cuts and links": 0.0072800000000015075,
+    "magnitudes F": 0.18346000000000018,
+    "magnitudes T": 0.02195700000000045
+   },
+   "counts": {
+    "events": 56917,
+    "events_from_day_0": 15486,
+    "kept": 17544,
+    "train": 4613,
+    "test": 10629,
+    "share_not_detected": 0.0,
+    "pairs": 6154291,
+    "cuts": {
+     "C0": {
+      "train": 4613,
+      "test": 10629
+     },
+     "C1": {
+      "train": 4591,
+      "test": 10585
+     },
+     "C2": {
+      "train": 4583,
+      "test": 10579
+     },
+     "C3a": {
+      "train": 4613,
+      "test": 10628
+     },
+     "C3b": {
+      "train": 4613,
+      "test": 10629
+     }
+    }
+   },
+   "evaluations": 33,
+   "pairs_reduced": 50420
+  },
+  {
+   "index": 903,
+   "world": "A4",
+   "seconds": 0.8212649999999968,
+   "seconds_by_part": {
+    "draw and observe": 0.007950000000001012,
+    "pairs": 0.18838599999999772,
+    "occurrence fit": 0.08614800000000145,
+    "weights": 0.17306600000000216,
+    "cuts and links": 0.0033050000000010016,
+    "magnitudes F fine": 0.07978800000000064,
+    "magnitudes F": 0.334387999999997,
+    "magnitudes T": 0.027391999999998973
+   },
+   "counts": {
+    "events": 19061,
+    "events_from_day_0": 15320,
+    "kept": 15320,
+    "train": 3778,
+    "test": 9578,
+    "share_not_detected": 0.0,
+    "pairs": 4603940,
+    "cuts": {
+     "C0": {
+      "train": 3778,
+      "test": 9578
+     },
+     "C1": {
+      "train": 3768,
+      "test": 9511
+     },
+     "C2": {
+      "train": 3766,
+      "test": 9513
+     },
+     "C3a": {
+      "train": 3778,
+      "test": 9578
+     },
+     "C3b": {
+      "train": 3778,
+      "test": 9578
+     }
+    }
+   },
+   "evaluations": 33,
+   "pairs_reduced": 33283
+  },
+  {
+   "index": 903,
+   "world": "A6",
+   "seconds": 0.7671150000000004,
+   "seconds_by_part": {
+    "draw and observe": 0.008554000000000173,
+    "pairs": 0.18947999999999965,
+    "occurrence fit": 0.11041200000000018,
+    "weights": 0.17596799999999746,
+    "cuts and links": 0.00601999999999947,
+    "magnitudes F": 0.25206700000000026,
+    "magnitudes T": 0.022787999999998476
+   },
+   "counts": {
+    "events": 56917,
+    "events_from_day_0": 15486,
+    "kept": 15486,
+    "train": 4053,
+    "test": 9402,
+    "share_not_detected": 0.0,
+    "pairs": 4794069,
+    "cuts": {
+     "C0": {
+      "train": 4053,
+      "test": 9402
+     },
+     "C1": {
+      "train": 4028,
+      "test": 9358
+     },
+     "C2": {
+      "train": 4027,
+      "test": 9368
+     },
+     "C3a": {
+      "train": 4053,
+      "test": 9402
+     },
+     "C3b": {
+      "train": 4053,
+      "test": 9402
+     }
+    }
+   },
+   "evaluations": 35,
+   "pairs_reduced": 42297
+  },
+  {
+   "index": 903,
+   "world": "A7",
+   "seconds": 1.236850000000004,
+   "seconds_by_part": {
+    "draw and observe": 0.005290000000002237,
+    "pairs": 0.22746500000000225,
+    "occurrence fit": 0.333796999999997,
+    "weights": 0.22000899999999746,
+    "cuts and links": 0.004504000000004282,
+    "magnitudes F": 0.415967000000002,
+    "magnitudes T": 0.029119999999998925
+   },
+   "counts": {
+    "events": 19122,
+    "events_from_day_0": 15815,
+    "kept": 15815,
+    "train": 4294,
+    "test": 9922,
+    "share_not_detected": 0.0,
+    "pairs": 4980040,
+    "cuts": {
+     "C0": {
+      "train": 4294,
+      "test": 9922
+     },
+     "C1": {
+      "train": 4243,
+      "test": 9822
+     },
+     "C2": {
+      "train": 4228,
+      "test": 9831
+     },
+     "C3a": {
+      "train": 3976,
+      "test": 9346
+     },
+     "C3b": {
+      "train": 4233,
+      "test": 9790
+     }
+    }
+   },
+   "evaluations": 15,
+   "pairs_reduced": 417362
+  },
+  {
+   "index": 903,
+   "world": "R1",
+   "seconds": 2.1574919999999977,
+   "seconds_by_part": {
+    "draw and observe": 0.007592999999999961,
+    "pairs": 0.23397900000000504,
+    "occurrence fit": 0.4259930000000054,
+    "weights": 0.913651999999999,
+    "cuts and links": 0.006680000000002906,
+    "magnitudes F": 0.4360969999999966,
+    "magnitudes O": 0.10481400000000463,
+    "magnitudes T": 0.028240999999994187
+   },
+   "counts": {
+    "events": 25599,
+    "events_from_day_0": 17428,
+    "kept": 17428,
+    "train": 4443,
+    "test": 9687,
+    "share_not_detected": 0.0,
+    "pairs": 6145458,
+    "cuts": {
+     "C0": {
+      "train": 4443,
+      "test": 9687
+     },
+     "C1": {
+      "train": 4165,
+      "test": 9324
+     },
+     "C2": {
+      "train": 4188,
+      "test": 9333
+     },
+     "C3a": {
+      "train": 4162,
+      "test": 9383
+     },
+     "C3b": {
+      "train": 4200,
+      "test": 9450
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 383692
+  },
+  {
+   "index": 903,
+   "world": "R2a",
+   "seconds": 1.3538470000000018,
+   "seconds_by_part": {
+    "draw and observe": 0.0033850000000015257,
+    "pairs": 0.19424899999999923,
+    "occurrence fit": 0.3262280000000004,
+    "weights": 0.44020100000000184,
+    "cuts and links": 0.003695000000000448,
+    "magnitudes F": 0.35658699999999754,
+    "magnitudes T": 0.028905000000001735
+   },
+   "counts": {
+    "events": 25599,
+    "events_from_day_0": 17428,
+    "kept": 16812,
+    "train": 4293,
+    "test": 9503,
+    "share_not_detected": 0.03534542116134953,
+    "pairs": 5680304,
+    "cuts": {
+     "C0": {
+      "train": 4293,
+      "test": 9503
+     },
+     "C1": {
+      "train": 4165,
+      "test": 9324
+     },
+     "C2": {
+      "train": 4169,
+      "test": 9319
+     },
+     "C3a": {
+      "train": 4151,
+      "test": 9358
+     },
+     "C3b": {
+      "train": 4203,
+      "test": 9425
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 289251
+  },
+  {
+   "index": 903,
+   "world": "R2b",
+   "seconds": 1.2921679999999967,
+   "seconds_by_part": {
+    "draw and observe": 0.019489999999997565,
+    "pairs": 0.21025799999999606,
+    "occurrence fit": 0.2724639999999994,
+    "weights": 0.3960039999999978,
+    "cuts and links": 0.003157999999999106,
+    "magnitudes F": 0.37049000000000376,
+    "magnitudes T": 0.019831000000003485
+   },
+   "counts": {
+    "events": 25599,
+    "events_from_day_0": 17428,
+    "kept": 16208,
+    "train": 4109,
+    "test": 9227,
+    "share_not_detected": 0.07000229515721823,
+    "pairs": 5276860,
+    "cuts": {
+     "C0": {
+      "train": 4109,
+      "test": 9227
+     },
+     "C1": {
+      "train": 4064,
+      "test": 9167
+     },
+     "C2": {
+      "train": 4057,
+      "test": 9161
+     },
+     "C3a": {
+      "train": 4053,
+      "test": 9197
+     },
+     "C3b": {
+      "train": 4099,
+      "test": 9226
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 249830
+  },
+  {
+   "index": 903,
+   "world": "R5",
+   "seconds": 0.945600000000006,
+   "seconds_by_part": {
+    "draw and observe": 0.015316999999996028,
+    "pairs": 0.16307300000000424,
+    "occurrence fit": 0.15383399999999625,
+    "weights": 0.1484440000000049,
+    "cuts and links": 0.0031480000000030373,
+    "magnitudes F fine": 0.11574600000000146,
+    "magnitudes F": 0.43885500000000377,
+    "magnitudes T": 0.02175799999999839
+   },
+   "counts": {
+    "events": 51212,
+    "events_from_day_0": 14657,
+    "kept": 14119,
+    "train": 3925,
+    "test": 8385,
+    "share_not_detected": 0.061335880466671266,
+    "pairs": 3891144,
+    "cuts": {
+     "C0": {
+      "train": 3925,
+      "test": 8385
+     },
+     "C1": {
+      "train": 3894,
+      "test": 8334
+     },
+     "C2": {
+      "train": 3866,
+      "test": 8313
+     },
+     "C3a": {
+      "train": 3890,
+      "test": 8357
+     },
+     "C3b": {
+      "train": 3917,
+      "test": 8385
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 205679
+  },
+  {
+   "index": 903,
+   "world": "PA39",
+   "seconds": 0.9334580000000017,
+   "seconds_by_part": {
+    "draw and observe": 0.003907000000001659,
+    "pairs": 0.16296200000000027,
+    "occurrence fit": 0.06821000000000055,
+    "weights": 0.33650499999999894,
+    "cuts and links": 0.003032000000001034,
+    "magnitudes F": 0.25340799999999675,
+    "magnitudes O": 0.07037300000000002,
+    "magnitudes T": 0.034531999999998675
+   },
+   "counts": {
+    "events": 18895,
+    "events_from_day_0": 15090,
+    "kept": 15090,
+    "train": 3816,
+    "test": 9290,
+    "share_not_detected": 0.0,
+    "pairs": 4707696,
+    "cuts": {
+     "C0": {
+      "train": 3816,
+      "test": 9290
+     },
+     "C1": {
+      "train": 3801,
+      "test": 9258
+     },
+     "C2": {
+      "train": 3800,
+      "test": 9259
+     },
+     "C3a": {
+      "train": 3816,
+      "test": 9290
+     },
+     "C3b": {
+      "train": 3816,
+      "test": 9290
+     }
+    }
+   },
+   "evaluations": 33,
+   "pairs_reduced": 36269
+  },
+  {
+   "index": 903,
+   "world": "PA74",
+   "seconds": 0.9006190000000025,
+   "seconds_by_part": {
+    "draw and observe": 0.007532000000001204,
+    "pairs": 0.16116200000000092,
+    "occurrence fit": 0.05617600000000067,
+    "weights": 0.32231200000000015,
+    "cuts and links": 0.006758000000001374,
+    "magnitudes F": 0.24989300000000014,
+    "magnitudes O": 0.05638800000000188,
+    "magnitudes T": 0.03964400000000268
+   },
+   "counts": {
+    "events": 19425,
+    "events_from_day_0": 15566,
+    "kept": 15566,
+    "train": 3964,
+    "test": 9596,
+    "share_not_detected": 0.0,
+    "pairs": 4828133,
+    "cuts": {
+     "C0": {
+      "train": 3964,
+      "test": 9596
+     },
+     "C1": {
+      "train": 3944,
+      "test": 9538
+     },
+     "C2": {
+      "train": 3946,
+      "test": 9538
+     },
+     "C3a": {
+      "train": 3964,
+      "test": 9590
+     },
+     "C3b": {
+      "train": 3964,
+      "test": 9596
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 37063
+  },
+  {
+   "index": 903,
+   "world": "PR39",
+   "seconds": 0.8591039999999985,
+   "seconds_by_part": {
+    "draw and observe": 0.0048779999999979395,
+    "pairs": 0.1660560000000011,
+    "occurrence fit": 0.05241299999999782,
+    "weights": 0.3071719999999978,
+    "cuts and links": 0.003164000000001721,
+    "magnitudes F": 0.2506660000000025,
+    "magnitudes O": 0.045171999999997325,
+    "magnitudes T": 0.0291300000000021
+   },
+   "counts": {
+    "events": 19466,
+    "events_from_day_0": 15087,
+    "kept": 15087,
+    "train": 3797,
+    "test": 9051,
+    "share_not_detected": 0.0,
+    "pairs": 4510332,
+    "cuts": {
+     "C0": {
+      "train": 3797,
+      "test": 9051
+     },
+     "C1": {
+      "train": 3759,
+      "test": 8877
+     },
+     "C2": {
+      "train": 3750,
+      "test": 8860
+     },
+     "C3a": {
+      "train": 3786,
+      "test": 8936
+     },
+     "C3b": {
+      "train": 3791,
+      "test": 8950
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 24817
+  },
+  {
+   "index": 903,
+   "world": "PR39a",
+   "seconds": 0.7142680000000006,
+   "seconds_by_part": {
+    "draw and observe": 0.001421999999998036,
+    "pairs": 0.1659790000000001,
+    "occurrence fit": 0.07794000000000167,
+    "weights": 0.15918200000000127,
+    "cuts and links": 0.00430899999999923,
+    "magnitudes F": 0.27280500000000174,
+    "magnitudes T": 0.032092999999999705
+   },
+   "counts": {
+    "events": 19466,
+    "events_from_day_0": 15087,
+    "kept": 14940,
+    "train": 3783,
+    "test": 8950,
+    "share_not_detected": 0.009743487770928594,
+    "pairs": 4363391,
+    "cuts": {
+     "C0": {
+      "train": 3783,
+      "test": 8950
+     },
+     "C1": {
+      "train": 3759,
+      "test": 8877
+     },
+     "C2": {
+      "train": 3746,
+      "test": 8846
+     },
+     "C3a": {
+      "train": 3777,
+      "test": 8911
+     },
+     "C3b": {
+      "train": 3780,
+      "test": 8922
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 24133
+  },
+  {
+   "index": 903,
+   "world": "PR39b",
+   "seconds": 0.7847909999999985,
+   "seconds_by_part": {
+    "draw and observe": 0.005251000000001227,
+    "pairs": 0.2124200000000016,
+    "occurrence fit": 0.08307800000000043,
+    "weights": 0.17221699999999984,
+    "cuts and links": 0.006059999999997956,
+    "magnitudes F": 0.28528100000000123,
+    "magnitudes T": 0.019946999999998383
+   },
+   "counts": {
+    "events": 19466,
+    "events_from_day_0": 15087,
+    "kept": 14702,
+    "train": 3734,
+    "test": 8810,
+    "share_not_detected": 0.025518658447670206,
+    "pairs": 4195703,
+    "cuts": {
+     "C0": {
+      "train": 3734,
+      "test": 8810
+     },
+     "C1": {
+      "train": 3729,
+      "test": 8790
+     },
+     "C2": {
+      "train": 3715,
+      "test": 8762
+     },
+     "C3a": {
+      "train": 3734,
+      "test": 8804
+     },
+     "C3b": {
+      "train": 3734,
+      "test": 8810
+     }
+    }
+   },
+   "evaluations": 16,
+   "pairs_reduced": 22406
+  },
+  {
+   "index": 903,
+   "world": "PR74b",
+   "seconds": 0.7761029999999991,
+   "seconds_by_part": {
+    "draw and observe": 0.005615999999999843,
+    "pairs": 0.23327000000000098,
+    "occurrence fit": 0.06211199999999906,
+    "weights": 0.18465100000000234,
+    "cuts and links": 0.0031940000000005853,
+    "magnitudes F": 0.25700299999999743,
+    "magnitudes T": 0.02960700000000216
+   },
+   "counts": {
+    "events": 19121,
+    "events_from_day_0": 15245,
+    "kept": 15078,
+    "train": 3754,
+    "test": 9370,
+    "share_not_detected": 0.010954411282387722,
+    "pairs": 4613093,
+    "cuts": {
+     "C0": {
+      "train": 3754,
+      "test": 9370
+     },
+     "C1": {
+      "train": 3752,
+      "test": 9366
+     },
+     "C2": {
+      "train": 3751,
+      "test": 9342
+     },
+     "C3a": {
+      "train": 3754,
+      "test": 9370
+     },
+     "C3b": {
+      "train": 3754,
+      "test": 9370
+     }
+    }
+   },
+   "evaluations": 17,
+   "pairs_reduced": 9190
+  }
+ ],
+ "seconds": 85.550229
+}

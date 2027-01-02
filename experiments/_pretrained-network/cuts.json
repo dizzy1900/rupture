@@ -1,0 +1,41 @@
+{
+ "catalogues": {
+  "125": 100,
+  "250": 100,
+  "500": 100,
+  "1000": 100,
+  "2000": 100,
+  "8000": 50
+ },
+ "left_out": {
+  "125": [
+   "etas-prior-still",
+   "form-prior-still"
+  ],
+  "250": [
+   "etas-prior-still",
+   "form-prior-still",
+   "pretrained-fit"
+  ],
+  "500": [
+   "etas-prior-still",
+   "form-prior-still"
+  ],
+  "1000": [
+   "etas-prior-still",
+   "form-prior-still",
+   "pretrained-fit"
+  ],
+  "2000": [
+   "etas-prior-still",
+   "form-prior-still",
+   "pretrained-fit"
+  ],
+  "8000": [
+   "etas-prior-still",
+   "form-prior-still",
+   "pretrained-fit",
+   "learned"
+  ]
+ }
+}

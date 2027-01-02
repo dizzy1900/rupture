@@ -1,6 +1,6 @@
 """EEPAS, its map and the lagged ETAS against the slow reference and against closed forms.
 
-SYNTHETIC catalogues only (ADR-0108, proposed).
+SYNTHETIC catalogues only (ADR-0108).
 """
 
 from __future__ import annotations

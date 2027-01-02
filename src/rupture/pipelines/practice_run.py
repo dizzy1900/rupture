@@ -1,7 +1,7 @@
 """The experiment on the practice worlds: marks, reference, settings and the judged run. SYNTHETIC.
 
 ``experiments/_practice-worlds/plan.md`` declared sizes, seeds, marks and verdicts before this code
-(ADR-0111, proposed); the constants repeat it::
+(ADR-0111); the constants repeat it::
 
     python -m rupture.pipelines.practice_run best            # etas-best, worlds by sizes
     python -m rupture.pipelines.practice_run tune            # the network's settings

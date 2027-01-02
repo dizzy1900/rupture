@@ -1,6 +1,6 @@
 # The predictability budget: can it be measured?
 
-**Status: proposed with [ADR-0105](adr/0105-predictability-budget.md). Everything here is SYNTHETIC**: catalogues drawn from laws we chose. No real
+**Status: accepted 2027-01-02 with [ADR-0105](adr/0105-predictability-budget.md). Everything here is SYNTHETIC**: catalogues drawn from laws we chose. No real
 earthquake was read, fitted or scored. Intervals are spreads over simulated catalogues. None is a calibrated interval for real data ([ADR-0082](adr/0082-inference-under-clustering.md)).
 
 ## For the owner: one page
@@ -39,8 +39,8 @@ who did not write this tried to break it. One recounted the main figures with it
 **What you have to decide.**
 
 - **Drop "share of what is left" from the roadmap?** We advise yes, and to report only the difference between two forecasts. Three things would go: the fourth layer of the evaluation plan ([ROADMAP](ROADMAP.md) § 10.1), the same share
-  in track T3, and T3's promised table of budgets for 5 to 10 regions.
-- **Keep the code as a description of a model?** We advise yes. It costs nothing.
+  in track T3, and T3's promised table of budgets for 5 to 10 regions. **Decided 2027-01-02: yes.**
+- **Keep the code as a description of a model?** We advise yes. It costs nothing. **Decided 2027-01-02: yes.**
 - **No run on real earthquakes is proposed**, so there is no draft to approve. Its number would be about ETAS, not about the Earth.
 
 ---

@@ -1,7 +1,8 @@
 # ADR-0107: Counting only events larger than the last one needs no curve, but is left out of the first fit
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-31 (UTC)
+- **Decided by:** the owner, 2027-01-02 (UTC), who was asked to "mark proposals 0105, 0107, 0108, 0110, 0111 and 0112 as accepted, in one pull request" and answered "Accept all six". No outside expert has read this record, and accepting it allows no run on real earthquakes. Whether somebody opens the paper in a browser stays open
 - **For:** the first fit to real rows ([ADR-0097](0097-first-fit-protocol.md)), and the question whether ETAS-positive is a sounder fit than ETAS-I
 - **Uses:** the score of [ADR-0078](0078-recorded-event-log-score.md), the starts and bounds of ADR-0097, the two kinds of plain ETAS of [ADR-0103](0103-fitted-etas-i-and-missing-events.md)
 - **Code:** `src/rupture/domain/positive_events.py`, `src/rupture/scoring/positive_events.py`, `src/rupture/pipelines/etas_positive*.py`
@@ -25,7 +26,7 @@ Three worlds, 30 catalogues each, 14 to 37 % of events missing. All five marks o
 6. **Against plain ETAS not told any curve** (N, ADR-0103's E0c): less biased in two worlds, mixed in one, forecasts better by 0.014 to 0.058 (P2: 0.008 to 0.045), beyond 0.02 for certain in one. N takes the catalogue as complete; common practice raises the magnitude cut, which was not tried.
 7. **Detection that differs from place to place** moved the fit, by more than 3 standard errors. The method assumes it does not.
 
-## Decision (proposed)
+## Decision
 
 1. **No positive fit in the first fit to real rows.** By the plan's rule both readings, P1 and P2, are *dropped in favour of E1* as estimators: they should neither replace it nor stand beside it. This does not argue for E1 over E0, where ADR-0103 stands.
 2. **The positive targets are kept as a yardstick that needs no curve.** A score on them may be *described* beside a declared one. It decides nothing, and it assumes detection that does not differ from place to place.

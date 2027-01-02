@@ -1,0 +1,7 @@
+# Readings settled before any judged result was read
+
+2027-01-01, while the judged run waited for its turn: no result file existed yet. This is not an amendment of the plan (it changes no world, seed, size or mark, and the run's stamp does not cover it). It records how two sentences are read by the judge and by the recount, which were written by different agents and must agree.
+
+1. **"No number" against "not resolved here"** (plan.md § 6). The plan says "not resolved here" where the planted mean is not above the null's by three standard errors, and "no number" only if the null's mean per event is at or above the planted one. On development catalogues a difference of −0.35 ± 2.61 nats, which is noise, came out as "no number". **Read now:** "no number" needs the null's mean per event at or above the planted one **and** the difference in total gain below zero by three of its standard errors. Anything between is "not resolved here". This is the weaker statement wherever the two differ.
+2. **The verdict once the recount passes.** The judge writes "only if K5 passes". The recount, if every table it recounts agrees, changes that to "yes" and changes nothing else. A verdict that begins with "no" stays.
+3. **What the recount covers** (mark K5). Every table and the marks computed from the run; not the sentences, and not the numbers copied into them. Its writer read the judge's table functions to find the layout before writing its own arithmetic, so it is a second program and not a blind second reading of the plan. The results page must say both.
