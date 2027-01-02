@@ -1,0 +1,229 @@
+{
+ "synthetic": true,
+ "mark": "K5",
+ "passed": true,
+ "passes for": "the tables named, and no others",
+ "evidence": "magnitude_dependence_null.json",
+ "evidence_sha256": "2f26790a87768d3e2f9d5f9fcfad0e33b952541a049e39561d27e32926a23ab5",
+ "program_sha256": "4b36d3e31b727fe8cec22b2305b912b1c21118aa6055d1baf47ad4b384613cf7",
+ "tolerance": "1e-09, absolute or relative, the looser; counts, shares and words exactly; per_catalogue to its own rounding",
+ "readings the plan does not fix": [
+  "standard deviations and variances over catalogues use n - 1",
+  "percentiles are interpolated linearly between order statistics, position (n - 1) q",
+  "a mean per event is the mean of each catalogue's ratio, not a ratio of means",
+  "components for each event are the mean of each catalogue's ratio",
+  "the share a cut removes is taken over the C0 targets of the same catalogue",
+  "the variance fit of section 6 is plain least squares over the sixteen k, unweighted, with N_k the mean over catalogues of the targets in the first k quarters",
+  "N_sim in the variance is each world's own mean number of targets",
+  "'three standard errors' between planted and null uses the total gains, with the two errors added in squares; 'no number' needs the null's mean per event at or above the planted one and the total difference below zero by three errors (readings-before-judging.md)",
+  "the null mean that grows, or is subtracted from the printed gains, needs its own mean above three of its own errors, by total in the first case and per event in the second",
+  "the printed scatter's row for the swarm cell subtracts the C0 mean, and the row for the cap takes the primary's 9,568 targets as the most the cap can leave",
+  "the share that fails or is on an edge silences a world before an idle cap does, and both before the number of catalogues; a failed catalogue is left out of its own world only",
+  "a share of nothing has no value and the limits 0 and 1",
+  "K7 pools the fits of all worlds",
+  "the sizes of a paired difference are the catalogues both worlds have"
+ ],
+ "tables": {
+  "run": {
+   "result": "PASS",
+   "compared": 329,
+   "largest difference": 1.1102230246251565e-15,
+   "failures": 0,
+   "first failures": []
+  },
+  "published": {
+   "result": "PASS",
+   "compared": 34,
+   "largest difference": 0.0,
+   "failures": 0,
+   "first failures": []
+  },
+  "failed_and_without_words": {
+   "result": "PASS",
+   "compared": 102,
+   "largest difference": 0.0,
+   "failures": 0,
+   "first failures": []
+  },
+  "gains": {
+   "result": "PASS",
+   "compared": 3920,
+   "largest difference": 1.4210854715202004e-14,
+   "failures": 0,
+   "first failures": []
+  },
+  "figures": {
+   "result": "PASS",
+   "compared": 3136,
+   "largest difference": 3.9968028886505635e-15,
+   "failures": 0,
+   "first failures": []
+  },
+  "forward": {
+   "result": "PASS",
+   "compared": 1232,
+   "largest difference": 7.105427357601002e-15,
+   "failures": 0,
+   "first failures": []
+  },
+  "authors_nulls": {
+   "result": "PASS",
+   "compared": 35,
+   "largest difference": 2.220446049250313e-16,
+   "failures": 0,
+   "first failures": []
+  },
+  "exposure": {
+   "result": "PASS",
+   "compared": 672,
+   "largest difference": 6.938893903907228e-18,
+   "failures": 0,
+   "first failures": []
+  },
+  "where_the_gain_sits": {
+   "result": "PASS",
+   "compared": 576,
+   "largest difference": 3.552713678800501e-15,
+   "failures": 0,
+   "first failures": []
+  },
+  "claimed": {
+   "result": "PASS",
+   "compared": 3296,
+   "largest difference": 3.3306690738754696e-16,
+   "failures": 0,
+   "first failures": []
+  },
+  "printed_error": {
+   "result": "PASS",
+   "compared": 1121,
+   "largest difference": 3.552713678800501e-15,
+   "failures": 0,
+   "first failures": []
+  },
+  "fault_adds": {
+   "result": "PASS",
+   "compared": 1448,
+   "largest difference": 3.552713678800501e-15,
+   "failures": 0,
+   "first failures": []
+  },
+  "planted": {
+   "result": "PASS",
+   "compared": 1014,
+   "largest difference": 2.7755575615628914e-16,
+   "failures": 0,
+   "first failures": []
+  },
+  "contrast": {
+   "result": "PASS",
+   "compared": 2720,
+   "largest difference": 3.552713678800501e-15,
+   "failures": 0,
+   "first failures": []
+  },
+  "arms": {
+   "result": "PASS",
+   "compared": 2561,
+   "largest difference": 2.842170943040401e-14,
+   "failures": 0,
+   "first failures": []
+  },
+  "variants": {
+   "result": "PASS",
+   "compared": 7128,
+   "largest difference": 1.4210854715202004e-14,
+   "failures": 0,
+   "first failures": []
+  },
+  "power.simulated": {
+   "result": "PASS",
+   "compared": 36,
+   "largest difference": 1.1102230246251565e-16,
+   "failures": 0,
+   "first failures": []
+  },
+  "power.extrapolation": {
+   "result": "PASS",
+   "compared": 135,
+   "largest difference": 2.6645352591003757e-14,
+   "failures": 0,
+   "first failures": []
+  },
+  "power.printed scatter": {
+   "result": "PASS",
+   "compared": 46,
+   "largest difference": 7.275957614183426e-12,
+   "failures": 0,
+   "first failures": []
+  },
+  "marks.K3": {
+   "result": "PASS",
+   "compared": 46,
+   "largest difference": 4.440892098500626e-16,
+   "failures": 0,
+   "first failures": []
+  },
+  "marks.K4": {
+   "result": "PASS",
+   "compared": 16,
+   "largest difference": 8.673617379884035e-19,
+   "failures": 0,
+   "first failures": []
+  },
+  "marks.K6, judged part": {
+   "result": "PASS",
+   "compared": 16,
+   "largest difference": 0.0,
+   "failures": 0,
+   "first failures": []
+  },
+  "marks.K7, judged part": {
+   "result": "PASS",
+   "compared": 7,
+   "largest difference": 0.0,
+   "failures": 0,
+   "first failures": []
+  },
+  "marks.K8": {
+   "result": "PASS",
+   "compared": 2,
+   "largest difference": 0.0,
+   "failures": 0,
+   "first failures": []
+  },
+  "marks.K9": {
+   "result": "PASS",
+   "compared": 13,
+   "largest difference": 0.0,
+   "failures": 0,
+   "first failures": []
+  },
+  "verdict": {
+   "result": "PASS",
+   "compared": 3,
+   "largest difference": 0.0,
+   "failures": 0,
+   "first failures": []
+  },
+  "per_catalogue": {
+   "result": "PASS",
+   "compared": 729176,
+   "largest difference": 4.999996099375181e-07,
+   "failures": 0,
+   "first failures": []
+  }
+ },
+ "not recounted": {
+  "words": "sentences chosen by the rules of section 9, and copies of cells of the tables; the word beside each share is recounted in figures and variants",
+  "definitions": "text",
+  "what, plan, synthetic": "text and a label",
+  "run.sha256, run.dev marks made with the same stamp": "hashes of inputs that are not result files",
+  "marks.K1, marks.K2": "made on check cases and development catalogues, not on the run",
+  "marks.K5": "this recount",
+  "marks.K6: the 18 far starts": "made on development catalogues; the judged part is recounted",
+  "marks.K7: the check cases": "made on the check cases; the judged part is recounted"
+ },
+ "catalogues": 256,
+ "development": false
+}
