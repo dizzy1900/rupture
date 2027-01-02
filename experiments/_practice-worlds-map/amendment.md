@@ -1,8 +1,6 @@
-# DRAFT of the one amendment (SYNTHETIC)
+# The one amendment: what was cut and changed (SYNTHETIC)
 
-**Not in force: the marks are not finished.** When they are, fill them in, add the code's hash and save it as `amendment.md`.
-
-Written after the code, its reviews, a rehearsal and [to come] the marks, **before any judged seed was drawn**. The program refuses judged seeds until this file is committed and names the hash of the code that runs (`practice_map_run.code_hash()`).
+Written after the code, its reviews, a rehearsal and the marks, **before any judged seed was drawn**. The program refuses judged seeds until this file is committed and names the code that runs: `97d3d5b7a936401fffe3ad26f2149639c478e58d075bb8a0df1d6fbdafb038db`.
 
 ## Cut, for time, in the plan's order
 
@@ -28,7 +26,14 @@ If the time runs out first, the run stops by itself and is judged at the same nu
 
 ## Marks
 
-To come.
+**All passed, at the first try; none was repeated.** 70 pieces, 200 catalogues a world for M1 and M2.
+
+- **M1, M2:** the true law's mean integral lies between 0.9885 and 1.0116 in the five worlds, errors 0.0041 to 0.0046. Forgetting the edge gives 1.085 to 1.101, 17 errors or more away.
+- **Three figures came close to the limit of 3 errors, and the limit was not moved:** the integral in *stretched* (0.9885, 2.7 errors), in *moving* (1.0116, 2.5) and the share of events in the outer rows in *blurred* (0.0051 too many, 2.98). New catalogues, from debugging seeds, took each back to where it belongs: *stretched* 0.9975 ± 0.0020 (1,000), then 1.0009 ± 0.0010 (4,000); *moving* 1.0008 ± 0.0014 (2,000); *blurred* −0.0002 ± 0.0009 (900). Also 2,000 each: *blurred* 0.9977, *steps* 1.0016, *nothing* 1.0010, all ± 0.0014. A fault of the size first seen in *stretched* would have shown at 11 errors. **So: chance, as far as this can tell.**
+- **M3:** known answers met within 1.5 errors. Every wrong law tried, 22 to 26 a world, was clearly below the true one. Slots cost at most 0.0006.
+- **M4:** a second program agrees within 3 × 10⁻⁸ an event on two catalogues a world. On 60 catalogues a world that it drew itself, days, waits, distances and our scores agree within 1.5 errors; *blurred* was left out there, because its author read the plan differently.
+- **M5** 2 × 10⁻¹⁵, no look ahead. **M6** the cheap fit loses 0.0001 at most. **M7** a look-up is refused. **M9** 5 × 10⁻⁹.
+- **M8, no bar:** in a larger square of which only the middle is shown, 74 % of events lie outside, and the true law that is not told of them loses **0.123 ± 0.010** nats an event. That is as much as the patterns are worth, and our worlds leave it out.
 
 ## What would be missed
 
@@ -47,4 +52,4 @@ The smallest mean gain over `etas-best` called "clearly" in 80 % of runs, 0.45 o
 | *blurred* | 250 | 0.005 | 0.004 | 0.002 | 0.004 | 0.003 | 0.011 |
 | *blurred* | 1,000 | 0.002 | 0.004 | 0.001 | 0.005 | 0.004 | 0.002 |
 
-**The record.** The work paused twice for some minutes under 5 GB of free disk, and stopped on 2027-01-02 at 02:49 under 4 GB. No judged seed had been drawn.
+**The record.** The work paused three times for some minutes under 5 GB of free disk and stopped once under 4 GB, on 2027-01-02; each time it went on by the coordinating session's rule. No judged seed had been drawn. 1.4 of the 5 processor hours were used.
