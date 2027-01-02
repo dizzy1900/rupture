@@ -10,8 +10,8 @@
     "case": "california",
     "claim": {
       "evidence": {
-        "smoothed": -6.788642759262411,
-        "smoothed-tempered": -7.411846205044652
+        "smoothed": -7.118919840062457,
+        "smoothed-tempered": -7.7421232858447
       },
       "id": "etas-beats-smoothed",
       "units": [
@@ -20,8 +20,8 @@
           123,
           true,
           {
-            "smoothed": -2.0865731143472095,
-            "smoothed-tempered": -2.1941794564431407
+            "smoothed": -2.0904297198928625,
+            "smoothed-tempered": -2.1980360619887938
           }
         ],
         [
@@ -29,8 +29,8 @@
           2,
           true,
           {
-            "smoothed": 1.3681484194384632,
-            "smoothed-tempered": 1.555804258500617
+            "smoothed": 1.4391217926408484,
+            "smoothed-tempered": 1.6267776317030025
           }
         ],
         [
@@ -38,8 +38,8 @@
           1,
           true,
           {
-            "smoothed": -4.325112340615631,
-            "smoothed-tempered": -4.67406011859204
+            "smoothed": -4.478808284605805,
+            "smoothed-tempered": -4.827756062582215
           }
         ],
         [
@@ -56,8 +56,8 @@
           1,
           true,
           {
-            "smoothed": -1.0523013007438489,
-            "smoothed-tempered": -1.3791796926296516
+            "smoothed": -1.202184470381844,
+            "smoothed-tempered": -1.5290628622676468
           }
         ],
         [
@@ -65,8 +65,8 @@
           2,
           true,
           {
-            "smoothed": 1.3071955770058155,
-            "smoothed-tempered": 1.279768804119563
+            "smoothed": 1.2133808421772057,
+            "smoothed-tempered": 1.1859540692909532
           }
         ]
       ],
@@ -80,22 +80,22 @@
       3
     ],
     "label": "DRY RUN on past data; not a prospective result",
-    "ledger_bytes": 827826,
+    "ledger_bytes": 854473,
     "problems": [],
     "seconds_per_issue": [
-      8.63,
-      18.89,
-      18.26,
-      18.25,
-      11.26
+      10.48,
+      18.67,
+      18.45,
+      17.62,
+      20.23
     ],
-    "seconds_score_and_reproduce_all": 49.3,
+    "seconds_score_and_reproduce_all": 94.19,
     "simulations": 100
   },
   "made_by": {
-    "code_commit": "085ab15285d554dba6a2286ca3c4a6cdf2c891d9",
+    "code_commit": "e78108ab7b35b1171a659143bc66b7646b922591",
     "command": "python -m rupture.prospective evidence",
-    "verifier_sha256": "b69034ccab1f7eb1a6cf9ab1000df1572229b4936cf1d5ce848c2f3911a734cf"
+    "verifier_sha256": "8bfbf4b80f066854930678a4f358bf376151cc36ee4898b4c18446e79016844a"
   },
   "turkiye": {
     "bytes_per_issue": [
@@ -138,7 +138,7 @@
     "case": "turkiye",
     "claim": {
       "evidence": {
-        "broad": 16.01480255731652,
+        "broad": 16.014802557316525,
         "broad-tempered": 16.21748704823118
       },
       "id": "smoothed-beats-broad",
@@ -148,8 +148,8 @@
           2,
           true,
           {
-            "broad": 2.002627380642472,
-            "broad-tempered": 2.0123478506510346
+            "broad": 2.0026273806424717,
+            "broad-tempered": 2.012347850651035
           }
         ],
         [
@@ -166,7 +166,7 @@
           2,
           true,
           {
-            "broad": 2.465113303612954,
+            "broad": 2.4651133036129544,
             "broad-tempered": 2.511637901894585
           }
         ],
@@ -184,7 +184,7 @@
           2,
           true,
           {
-            "broad": 1.6123058756839028,
+            "broad": 1.6123058756839024,
             "broad-tempered": 1.6556858403671915
           }
         ],
@@ -193,8 +193,8 @@
           4,
           true,
           {
-            "broad": 1.4273600411287606,
-            "broad-tempered": 1.448124103223385
+            "broad": 1.4273600411287608,
+            "broad-tempered": 1.4481241032233856
           }
         ],
         [
@@ -202,7 +202,7 @@
           1,
           true,
           {
-            "broad": 1.7811743326031688,
+            "broad": 1.7811743326031697,
             "broad-tempered": 1.8252463684178657
           }
         ],
@@ -229,8 +229,8 @@
           1,
           true,
           {
-            "broad": 1.3249813556108516,
-            "broad-tempered": 1.2848879962717858
+            "broad": 1.3249813556108525,
+            "broad-tempered": 1.2848879962717867
           }
         ],
         [
@@ -238,7 +238,7 @@
           1,
           true,
           {
-            "broad": 0.5870743790249442,
+            "broad": 0.5870743790249433,
             "broad-tempered": 0.6034328643033753
           }
         ],
@@ -256,7 +256,7 @@
           1,
           true,
           {
-            "broad": 1.9184826758799585,
+            "broad": 1.9184826758799594,
             "broad-tempered": 1.9621726345589974
           }
         ],
@@ -265,7 +265,7 @@
           2,
           true,
           {
-            "broad": 0.43925467475823804,
+            "broad": 0.4392546747582385,
             "broad-tempered": 0.4594359912184321
           }
         ],
@@ -274,8 +274,8 @@
           1,
           true,
           {
-            "broad": 0.9588827504738755,
-            "broad-tempered": 0.9982934727796873
+            "broad": 0.9588827504738773,
+            "broad-tempered": 0.9982934727796882
           }
         ]
       ],
@@ -289,46 +289,46 @@
       3
     ],
     "label": "DRY RUN on past data; not a prospective result",
-    "ledger_bytes": 1076081,
+    "ledger_bytes": 1102489,
     "problems": [],
     "seconds_per_issue": [
-      0.33,
-      0.19,
-      0.28,
-      0.34,
-      0.28,
-      0.17,
-      0.2,
-      0.13,
-      0.19,
-      0.24,
-      0.24,
-      0.4,
-      0.43,
-      0.24,
-      0.19,
-      0.22,
-      0.24,
-      0.26,
-      0.41,
-      0.44,
-      0.35,
-      0.24,
+      0.21,
       0.18,
       0.19,
+      0.17,
+      0.16,
+      0.22,
+      0.17,
+      0.19,
       0.2,
-      0.39,
-      0.32,
-      0.4,
+      0.19,
+      0.22,
+      0.23,
+      0.2,
+      0.22,
+      0.2,
+      0.23,
+      0.19,
+      0.26,
+      0.25,
+      0.2,
+      0.19,
+      0.19,
+      0.26,
+      0.2,
+      0.2,
       0.25,
       0.22,
+      0.25,
       0.22,
-      0.26,
-      0.34,
-      0.26,
-      0.41
+      0.2,
+      0.22,
+      0.24,
+      0.22,
+      0.25,
+      0.34
     ],
-    "seconds_score_and_reproduce_all": 13.11,
+    "seconds_score_and_reproduce_all": 10.39,
     "simulations": 0
   }
 }

@@ -20,14 +20,15 @@ ADR-0081 named two faults to be settled before any launch. Both were first writt
 1. **Disclosed means: in the unbroken run from entry 1, without a fault of form.** A logged entry that is not disclosed voids every reading, shortened ones too. Other files in `chain/` are named, whether logged or not; exact copies of an entry and hidden files of other programs are harmless.
 2. **A shortened page says what it is not:** the entries left out by kind, the stray files, how the whole ledger reads and each verdict there. A left-out second forecast costs its month, and a scoring that goes on in the left-out part is not called stopped.
 3. **A void hides no loss.** The void page names a claim that had been lost before the fault, or says that the files no longer show it. It says nothing of a claim that had been won.
-4. **Entries have a closed list of fields,** and forecasts only for registered regions and models.
+4. **Entries have a closed list of fields, with checked values,** and forecasts only for registered regions and models. Free texts stay free.
 5. **The score is space only:** the log ratio of the two normalised forecasts summed over all magnitudes, in the cells of the target events. The score with magnitude bins is still printed, and decides nothing.
 6. **New constants of the rule:** cells of 0.1 degrees; under the `strict` magnitude policy a floor of at least 4.08, the lowest Mw to which both mb and Ms are converted; at most 108 region-months in a claim; a month is won only above 0.00001 nats. The even share of every cell, a constant already, is now checked.
 7. **A score without a proof of time loses its month** once the log holds it or it is overdue. Before, taking one token away turned a printed loss into "undecided".
-8. **A registration may state `stop_before_look`:** `"undecided"`, which is the default and today's reading, or `"not supported"`. It covers closing, replacing and falling silent. The page prints the choice and what it means. **Advised: make "not supported" the only reading. The owner decides.**
-9. **A claim that fails only because the checker brought no certificate or no listing** reads "not checked", not "not supported".
+8. **A registration may state `stop_before_look`:** `"undecided"`, which is the default and today's reading, or `"not supported"`. It covers closing, replacing and falling silent, also when the empty months are scored afterwards and the count is not reached. A cohort that issued its last forecast, or reported its failure before leaving, has not stopped. The page prints the choice and what it means. **Advised: make "not supported" the only reading. The owner decides.**
+9. **A claim that fails only because the checker brought no certificate or no listing** reads "not checked", not "not supported". One that waits only for a token not yet overdue reads "not judged yet".
+10. **Nothing found in the ledger's directory hangs or crashes the verifier,** and limits keep a registration from making it endless: 600 slots, 100 claims, no region twice in a claim.
 
-The rule at this commit has sha256 `@@HASH@@`.
+The rule at this commit has sha256 `8bfbf4b80f066854930678a4f358bf376151cc36ee4898b4c18446e79016844a`.
 
 ## Why space only, and not fixed bins with a control
 

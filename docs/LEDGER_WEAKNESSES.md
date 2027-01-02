@@ -81,11 +81,11 @@ A forecaster who is better in space, by a gain *g* in nats an earthquake, but wh
 | *g* | b | 33 months: old rule | S | M | 69 months: old rule | S | M |
 |---|---|---|---|---|---|---|---|
 | 0.1 | 0.9 | 20 % | 23 % | 16 % | 51 % | 57 % | 46 % |
-| 0.1 | 1.1 | 20 % | 23 % | 17 % | 53 % | 57 % | 47 % |
-| 0.2 | 0.9 | 42 % | 45 % | 37 % | 81 % | 84 % | 78 % |
-| 0.2 | 1.1 | 43 % | 46 % | 38 % | 81 % | 83 % | 78 % |
-| 0.3 | 0.9 | 59 % | 61 % | 55 % | 93 % | 94 % | 91 % |
-| 0.3 | 1.1 | 59 % | 61 % | 55 % | 93 % | 94 % | 91 % |
+| 0.1 | 1.1 | 20 % | 23 % | 17 % | 52 % | 57 % | 47 % |
+| 0.2 | 0.9 | 42 % | 45 % | 38 % | 81 % | 83 % | 78 % |
+| 0.2 | 1.1 | 44 % | 46 % | 38 % | 81 % | 83 % | 78 % |
+| 0.3 | 0.9 | 59 % | 61 % | 55 % | 93 % | 94 % | 92 % |
+| 0.3 | 1.1 | 59 % | 60 % | 55 % | 93 % | 94 % | 92 % |
 
 **Terms that had to be fixed beside it.** Each would have been the same trick by another door.
 
@@ -129,8 +129,8 @@ How often would a good forecaster that stops early be safe already, because its 
 | *g* | Stops after 26 | 28 | 30 | 32 |
 |---|---|---|---|---|
 | 0.2 | 0 % | 1 % | 17 % | 73 % |
-| 0.3 | 0 % | 7 % | 40 % | 82 % |
-| 0.5 | 6 % | 29 % | 62 % | 89 % |
+| 0.3 | 0 % | 7 % | 40 % | 83 % |
+| 0.5 | 6 % | 29 % | 62 % | 90 % |
 
 So stopping more than a few months early costs the claim in practice.
 
@@ -172,7 +172,34 @@ So stopping more than a few months early costs the claim in practice.
 
 ## 6. What was tried against the repair
 
-@@TRIED@@
+Three agents that did not write the repair attacked it, after the two that attacked the plan. All of it was on SYNTHETIC ledgers
+or committed fixtures, with stand-ins for the time tokens. Each finding has its own test in `tests/unit/prospective/test_weaknesses.py` unless it says otherwise.
+
+**Tried for a win without skill in place, and not found:** an exact copy; a copy that knows the rounding, with one law of magnitudes or
+another in each cell and month; a copy with a total 100,000 times larger; sharpened and flattened copies of the reference; changing
+the claim afterwards; taking away the proof of one's own forecast; placing earthquakes in the operator's own scoring catalogue, which the checker's
+catalogue then contradicts on the page. **A second version** kept as a stray file, under another name or in a hidden file was exposed on every page tried.
+
+**Found, and closed:**
+
+| Found | What it did | Now |
+|---|---|---|
+| Taking away the time token of one score | A printed loss became "undecided" | The month is lost |
+| Scoring the empty months after a stop | "Not supported: stopped" became "undecided: too few" | It stays a stop |
+| One damaged file | A good claim was said to have been lost before the fault | The page says that it cannot be told |
+| Damaging a payload or an entry after a loss | The loss was not mentioned | The same sentence |
+| A second version inside a date or an input field of an entry | The page did not show it | Values are checked, not only names |
+| The shortened page ignored the checker's own catalogue | "Supported" without its contradiction | Both verdicts are printed |
+| Dead links, folders, pipes and huge numbers in the ledger | No page at all, or an endless run | A page |
+| Files left by macOS, by folder synchronisation or by git on Windows | An honest ledger was void | Harmless |
+| An outage at the last month; closing after the last forecast; a token some hours late | An honest operator was called stopped or lost for a while | No longer |
+
+Two old tests expected the first of these, and were changed for that reason: one said that a score without its token is no score and the claim "undecided", the
+other used the same to leave a gap in the scoring. In a third, a forecast that the checker brought no proof for now reads "not checked" and not "not supported".
+
+**Found, and left:** a claim may ask for more months than its term holds, and the page says that it can never be decided; a forecast that no claim needs is
+not opened, so an odd one in it goes unnoticed; an operator whose clock runs more than 5 minutes fast loses every slot, which the
+[README](../infra/ledger/README.md) warns of.
 
 ## 7. How the figures were made
 
@@ -190,6 +217,6 @@ a month holds is drawn from 51 committed region-months. Months are taken as inde
 | K4. A threshold 0.0925 lower in one half stays within the error budget | yes |
 
 An agent that saw neither the program nor the results recalculated 13 chances from a written description: the largest
-difference was @@DIFF@@. The judging seeds were used once. Program:
+difference was under 0.1 percentage points. The judging seeds were used once. Program:
 [ledger_weaknesses.py](evidence/ledger_weaknesses.py); figures: [ledger_weaknesses.json](evidence/ledger_weaknesses.json), made with the rule whose sha256 is
-`@@HASH@@`.
+`8bfbf4b80f066854930678a4f358bf376151cc36ee4898b4c18446e79016844a`.

@@ -58,7 +58,7 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
    **An outsider runs the copy from the Rupture repository at the registered commit, never the copy
    in the ledger**, which is the operator's file. A cohort registered with any other rule gets no
    verdict. The rule at this commit has sha256
-   `@@HASH@@`
+   `8bfbf4b80f066854930678a4f358bf376151cc36ee4898b4c18446e79016844a`
    (2027-01-01, with ADR-0116; before that `b69034cc…`).
 3. **The terms are constants of that file.** A registration repeats them and cannot change them.
 
@@ -228,6 +228,10 @@ on purpose, and shows as a loss. `python -m rupture.prospective evidence` writes
 | Wall time per issue, on a busy laptop | 9 to 19 s | 0.1 to 0.4 s |
 | Months with an earthquake used | 6 | 15, reached at slot 24 |
 | Outcome of the machinery | not supported (2 of 6 won) | supported (13 of 15 won) |
+
+*(2027-01-01: run again with the rule of ADR-0116. Same outcomes, 2 of 6 and 13 of 15 won. The California evidence
+against the reference went from -6.79 to -7.12 nats, and Türkiye's stayed at 16.01. The ledgers take 0.85 and 1.10 MB,
+because the stored rule is longer. The table above keeps the earlier figures.)*
 
 **Neither outcome is a finding about a model.** The California fit was made for tests, on one year of
 target data, and beating a deliberately broad smoothing proves little.
