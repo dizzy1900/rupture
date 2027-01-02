@@ -422,6 +422,10 @@ def test_the_first_page_counts_after_the_cuts_are_the_evidence() -> None:
     caps = max(h["count"] for (_, which), h in words.items() if which != "forward")
     later = max(h["count"] for (_, which), h in words.items() if which == "forward")
     assert f"in up to {caps} of 256 null catalogues" in first
+    assert f"in {count(figure('PA39', 'C2'))} and {count(figure('PR39', 'C2'))}" in first
+    both_caps = f"in {figure('PR39', 'C3a')['count']} and {count(figure('PR39', 'C3b'))}"
+    assert f"(7.55 and 8.25 nats) came out without any dependence in up to {caps} of 256" in first
+    assert f"{both_caps} with it planted" in first
     assert f"in up to {later} of 256" in first
     carrying = [
         (world, which)
@@ -487,6 +491,47 @@ def test_the_first_page_test_rates_are_the_evidence() -> None:
     assert f"{min(rich):.1f} to {max(rich):.1f} in three sequence-rich ones" in first
     above = max(HELD["claimed"][w]["C0"]["above 8.12 nats"]["count"] for w in NULLS)
     assert f"other null worlds did, up to {above} of 256" in first
+
+
+NOTES = (
+    "docs/adr/0115-magnitude-dependence-null.md",
+    "docs/HANDOVER.md",
+    "docs/ROADMAP.md",
+    "docs/PROGRAMME_REVIEW.md",
+)
+
+
+def note(path: str) -> str:
+    """The lines of a document that name this study, or the whole of its own record."""
+    text = (ROOT / path).read_text(encoding="utf-8").replace("\u2212", "-")
+    if path.endswith("0115-magnitude-dependence-null.md"):
+        return text
+    return "\n".join(line for line in text.split("\n") if "adr/0115-" in line or "ADR-0115" in line)
+
+
+@pytest.mark.parametrize("path", NOTES)
+def test_the_record_and_the_notes_carry_the_same_counts(path: str) -> None:
+    text = note(path)
+    assert "no verdict" in text.lower()
+    assert "SYNTHETIC" in text
+    assert "not the authors'" in text
+    assert f"in {listed(counts(RICH, 'C0'))} of about 256" in text
+    assert count(figure("PA39", "C0")) in text
+    assert f"{count(figure('PA39', 'C1'))} and {count(figure('PR39', 'C1'))}" in text
+    assert f"{figure('PR39', 'C3a')['count']} and {count(figure('PR39', 'C3b'))}" in text
+    assert "11 of 256 where the cap acts" in text or "null catalogues where the cap acts" in text
+    assert "1,536" not in text
+    assert "1,019" not in text
+
+
+def test_the_ledger_says_what_ran_and_what_did_not() -> None:
+    text = (ROOT / "RELEASE_STATUS.md").read_text(encoding="utf-8")
+    held = next(line for line in text.split("\n") if "ADR-0115" in line)
+    assert "no verdict" in held
+    assert "SYNTHETIC" in held
+    assert "not the authors'" in held
+    assert "Did not run" in held
+    assert f"{HELD['run']['processor_hours']:.2f} processor hours" in held
 
 
 def test_the_look_afterwards_is_kept_apart_and_its_residual_is_said() -> None:
