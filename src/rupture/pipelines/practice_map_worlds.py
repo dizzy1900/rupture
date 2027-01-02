@@ -541,10 +541,10 @@ def point_rates(  # noqa: PLR0917 - a law and the columns of a catalogue
 ) -> tuple[FloatArray, FloatArray]:
     """At some events: the aftershock rate a km² just before, and its integral over the square
     since the event before."""
-    inside = law.zones.hits(x, y, b, np.zeros(0, np.int64), np.zeros(0, np.int64))[0]
-    last = events.stop
+    none, last = np.zeros(0, np.int64), events.stop
+    inside = law.zones.hits(x[:last], y[:last], b[:last], none, none)[0]
     rate, whole = np.empty(len(events)), np.empty(len(events))
-    amount = law.each[b] * inside
+    amount = law.each[b[:last]] * inside
     for q, i in enumerate(events):
         if i == 0:
             rate[q] = whole[q] = 0.0
@@ -555,7 +555,6 @@ def point_rates(  # noqa: PLR0917 - a law and the columns of a catalogue
         whole[q] = amount[:i] @ (before - left)
         now = (law.power - 1.0) * left / (law.delay + age)
         rate[q] = (law.each[b[:i]] * now) @ law.zones.density(x[i] - x[:i], y[i] - y[:i], b[:i])
-    assert last <= t.size
     return rate, whole
 
 
@@ -615,7 +614,7 @@ def _limit_moving(catalogue: MapCatalogue) -> FloatArray:
     return score_law(law, catalogue, share)[0]
 
 
-FORGOTTEN = 1e-12
+FORGOTTEN = 1e-7
 """A direction less likely than this is followed no further."""
 
 
@@ -632,7 +631,7 @@ def true_density(catalogue: MapCatalogue) -> FloatArray:
     return np.asarray(EVEN_SHARE / SIDE**2 + (1.0 - EVEN_SHARE) * clouds / h.centres.shape[0])
 
 
-def _limit_stretched(catalogue: MapCatalogue, block: int = 50) -> FloatArray:
+def _limit_stretched(catalogue: MapCatalogue, block: int = 20) -> FloatArray:
     n, t = catalogue.training, catalogue.times
     map_here, share = true_density(catalogue), _true_share(catalogue)
     gap = np.diff(t, prepend=0.0)
@@ -641,22 +640,22 @@ def _limit_stretched(catalogue: MapCatalogue, block: int = 50) -> FloatArray:
     for start in range(0, t.size, block):
         some = range(start, min(start + block, t.size))
         gain = np.full((len(some), DIRECTIONS), -np.inf)
-        for k in alive:
-            law = true_law(catalogue.world, k)
-            rate, whole = point_rates(law, t, catalogue.bins, catalogue.x, catalogue.y, some)
-            gain[:, k] = np.log(BACKGROUND * map_here[some] + rate) - BACKGROUND * gap[some] - whole
+        if len(alive) == 1:  # the direction is known
+            gain[:, alive[0]] = 0.0
+        else:
+            for k in alive:
+                law = true_law(catalogue.world, k)
+                rate, due = point_rates(law, t, catalogue.bins, catalogue.x, catalogue.y, some)
+                here = np.log(BACKGROUND * map_here[some] + rate)
+                gain[:, k] = here - BACKGROUND * gap[some] - due
         log[start + 1 : some.stop + 1] = log[start] + np.cumsum(gain, axis=0)
-        if start < n:  # once scoring has begun nothing is dropped
-            best = log[some.stop].max()
-            alive = [k for k in alive if log[some.stop, k] - best > math.log(FORGOTTEN)]
-            if len(alive) == 1:  # the direction is known: the rest is the true law
-                return score_law(true_law(catalogue.world, alive[0]), catalogue, share)[0]
-    weight = log[n:-1] - log[n:-1].max(axis=1, keepdims=True)
-    parts = np.full((t.size - n, DIRECTIONS, 2), -1e9)
-    for k in alive:
-        parts[:, k] = score_law(true_law(catalogue.world, k), catalogue, share)[0]
-    chance = np.exp(weight)
+        last = log[some.stop]
+        alive = [k for k in alive if last[k] - last.max() > math.log(FORGOTTEN)]
+    chance = np.exp(log[n:-1] - log[n:-1].max(axis=1, keepdims=True))
     chance /= chance.sum(axis=1, keepdims=True)
+    parts = np.full((t.size - n, DIRECTIONS, 2), -1e9)
+    for k in np.flatnonzero(chance.max(axis=0) > FORGOTTEN).tolist():
+        parts[:, k] = score_law(true_law(catalogue.world, k), catalogue, share)[0]
     when = np.log((chance * np.exp(parts[:, :, 0])).sum(axis=1))
     total = np.log((chance * np.exp(parts.sum(axis=2))).sum(axis=1))
     return np.column_stack((when, total - when))

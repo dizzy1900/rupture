@@ -910,24 +910,25 @@ class MapNetwork:
         out = np.empty((slot.size, 2))
         for i in range(slot.size):
             past, s = n + i, int(slot[i])
-            left = (1.0 + (t[past - 1] - t[:past, None, None] + EDGES[: s + 2])
-                    / law.delays[:, None]) ** (1.0 - law.power)  # fmt: skip
-            mean = (left[..., :-1] - left[..., 1:]) / WIDTHS[: s + 1]
-            rate = law.background * total + np.einsum("na,nas->s", inside[:past], mean)
+            # Left over now and at the two ends of the slot: whole slots before it add up.
+            ends = np.array([0.0, EDGES[s], EDGES[s + 1]])
+            left = (1.0 + (t[past - 1] - t[:past, None, None] + ends) / law.delays[:, None]) ** (
+                1.0 - law.power
+            )
+            mean = (left[..., 1] - left[..., 2]) / WIDTHS[s]
+            rate = law.background * total + float((inside[:past] * mean).sum())
+            due = float((inside[:past] * (left[..., 0] - left[..., 1])).sum())
+            due += law.background * total * EDGES[s] + rate * spent[i, s]
             low = (LINES[column[i]] - x[:past], LINES[row[i]] - y[:past])
             high = (LINES[column[i] + 1] - x[:past], LINES[row[i] + 1] - y[:past])
-            there = np.einsum(
-                "nas,ns->na", law.amount[b[:past]], power_cells(low, high, law.scales)
-            )
-            near = law.background * share[i] + float((there * mean[:, :, s]).sum())
-            out[i] = (
-                math.log(rate[s]) - float(rate @ spent[i, : s + 1]),
-                math.log(near / rate[s]),
-            )
+            shares = power_cells(low, high, law.scales)
+            there = np.einsum("nas,ns->na", law.amount[b[:past]], shares)
+            near = law.background * share[i] + float((there * mean).sum())
+            out[i] = math.log(rate) - due, math.log(near / rate)
         return out
 
 
-CHOSEN_MAP = NTPPConfig(hidden=16, weight_decay=0.0)
+CHOSEN_MAP = NTPPConfig(hidden=16, weight_decay=1e-3)
 """Chosen on tuning catalogues alone (``practice_map_run tune``)."""
 
 

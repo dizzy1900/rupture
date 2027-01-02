@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import subprocess
 import sys
 import time
 from collections.abc import Callable, Sequence
@@ -110,6 +111,7 @@ REFERENCE_CATALOGUES = 40
 CEILING_SECONDS = 2.25 * 3600.0
 CLEARLY, RESAMPLES, MARGIN = 1e-3, 100_000, 0.005
 SMALL_HARM = 0.005
+AMENDMENT = "experiments/_practice-worlds-map/amendment.md"
 JUDGED = ("learned+map", "learned", *PLAIN)
 HALF = TEST_EVENTS // 2
 Row = dict[str, Any]
@@ -877,6 +879,23 @@ def read_marks(work: Path) -> Row:
     return out
 
 
+def _git(*args: str) -> str:
+    root = Path(__file__).resolve().parents[3]
+    return subprocess.run(
+        ["git", "-C", str(root), *args], capture_output=True, text=True, check=True
+    ).stdout
+
+
+def may_judge() -> None:
+    """The judged seeds are drawn only from a clean tree whose amendment names this code."""
+    if _git("status", "--porcelain", "--", "src", "experiments").strip():
+        msg = "commit the code and the amendment first"
+        raise RuntimeError(msg)
+    if code_hash() not in _git("show", f"HEAD:{AMENDMENT}"):
+        msg = "the amendment does not name this code"
+        raise RuntimeError(msg)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -892,6 +911,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.judging and args.catalogues != CATALOGUES:
         parser.error("the number of judged catalogues is declared")
     if args.verb == "run":
+        if args.judging:
+            may_judge()
         pieces = run_pieces(purpose, args.catalogues)
         return pieces_done(args.work, pieces, args.seconds, CEILING_SECONDS)
     if args.verb == "marks":
