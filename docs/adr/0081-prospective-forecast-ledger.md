@@ -4,6 +4,8 @@
   offline on past data. No job is scheduled, no account exists, nothing was published, and the live
   paths (fetching ComCat, requesting a real token, the example job) have never run.
 - **Date:** 2026-12-24 (UTC), shortened and corrected 2026-12-26
+- **Amended by:** [ADR-0116](0116-ledger-weaknesses.md) (proposed, 2027-01-01), which closes the first two points
+  of "What is still weak", scores space only and changes the hash of the rule. Notes dated 2027-01-01 below mark the places
 - **Smaller alternative to:** [ADR-0057](0057-prospective-open-benchmark.md) (the public board)
 - **Related:** [ADR-0054](0054-latency-aware-observation-sources.md),
   [ADR-0056](0056-preregistration-by-git-ancestry.md),
@@ -56,7 +58,8 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
    **An outsider runs the copy from the Rupture repository at the registered commit, never the copy
    in the ledger**, which is the operator's file. A cohort registered with any other rule gets no
    verdict. The rule at this commit has sha256
-   `b69034ccab1f7eb1a6cf9ab1000df1572229b4936cf1d5ce848c2f3911a734cf`.
+   `@@HASH@@`
+   (2027-01-01, with ADR-0116; before that `b69034cc…`).
 3. **The terms are constants of that file.** A registration repeats them and cannot change them.
 
    | Term | Value |
@@ -117,6 +120,8 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
     missing notice as damage.
 
 ### The score
+
+*(2027-01-01: since ADR-0116 a and b are summed over all magnitudes of a cell, so only place counts.)*
 
 For models A and B on one grid, take the average over the target events of a region-month of ln(a/b),
 where a and b are the two forecasts divided by their own totals. A wins the month if this is above
@@ -246,7 +251,8 @@ target data, and beating a deliberately broad smoothing proves little.
 
 ## What is still weak
 
-The first two must be settled before any launch.
+The first two must be settled before any launch. *(2027-01-01: ADR-0116 settles them as far as its attacks went, and
+offers a choice on quitting. The text below is as it was written.)*
 
 - **A shortened reading can hide a second version of a forecast.** The verifier counts every file in
   `chain/` as disclosed, valid or not. An operator who logged two versions and hid one can drop the hidden

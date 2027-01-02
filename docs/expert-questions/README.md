@@ -47,7 +47,7 @@ We went through HANDOVER, ROADMAP, PROGRAMME_REVIEW, INFERENCE_DESIGN, both fore
 | Question | Our suggestion |
 |---|---|
 | What does "doubled clustering" mean for a full ETAS law? (HANDOVER item 12) | It names an alternative for a test, so no fact about the Earth decides it. Take the definition by effect that INFERENCE_DESIGN § 7 proposes, call it "doubled excess dispersion", and print the factor (1.24 and 1.29) |
-| Does a forecaster who quits the ledger early count as having lost? Are 8 wins of 9 too strict? (ADR-0081) | Quitting cannot create a false claim, but "undecided" hides a likely loss. Print "stopped by the operator before the look; counts as not supported". At even odds 8 or more of 9 has a chance of 2.0 % and 7 or more 9.0 %, so with a budget of 3.04 % eight is forced |
+| Does a forecaster who quits the ledger early count as having lost? Are 8 wins of 9 too strict? (ADR-0081) | Quitting cannot create a false claim, but "undecided" hides a likely loss. Print "stopped by the operator before the look; counts as not supported"; built as a choice in ADR-0116. At even odds 8 or more of 9 has a chance of 2.0 % and 7 or more 9.0 %, so with a budget of 3.04 % eight is forced |
 | Which background law? | Decided on 2026-12-31 |
 
 ### Real questions, but too early

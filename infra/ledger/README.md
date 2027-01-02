@@ -56,7 +56,8 @@ tokens.
    (`src/rupture/prospective/ledger.py`). `dryrun.py` shows two complete ones. Say with
    `stop_before_look` what quitting reads as: `"undecided"` (the default, which can hide a loss) or
    `"not supported"`. The page prints the choice.
-3. Run three slots with `mode="dry-run"` on live snapshots and check that `reproduce` passes in the
+3. Set the machine's clock by a time server. If it runs more than 5 minutes ahead of the authority's, every
+   slot is lost, and nothing warns you. Put `* -text` into the ledger's `.gitattributes`. Run three slots with `mode="dry-run"` on live snapshots and check that `reproduce` passes in the
    container that will be registered.
 4. Have somebody else start watching the public log for this workflow's identity, and show on a
    throwaway entry that their listing is complete and carries the log's signed time. Nobody has done
@@ -97,6 +98,9 @@ chain names, and never edit or delete a chain entry.
   months in a row usually mean this.
 - Never attest anything else under this workflow, and never log an entry that was not pushed. One
   logged digest that the ledger does not hold voids every verdict for good.
-- A score has 30 days after its due date to be sealed and logged. Later than that, the slot is lost.
+- A score has 30 days after its due date to be sealed and logged. Later than that, the slot is lost. So is
+  a logged score without its token, so keep the files in `witness/`.
+- If the last forecast of a cohort fails, record its gap before you register the next cohort. Otherwise the
+  page calls the old one abandoned until its scores are complete.
 - A cohort that has been replaced is still scored to its end by the same `score` command.
 - To stop, run `Ledger("ledger").close("reason", clock)` and push. Going quiet is also visible.
