@@ -32,7 +32,7 @@ python3 src/rupture/prospective/verifier.py LEDGER \
 - `listing.jsonl`: every entry logged under the registered identity, from your own watch of the log
   since before the registration. One `{"digest": ..., "logged_at": ...}` per line, with the log's
   signed `integratedTime`, as Unix seconds or as an ISO time with its zone. Any digest in it that the ledger does not hold voids every verdict.
-  A page made with `--before N` can miss one (ADR-0081, § What is still weak), so read it only next to the full page.
+  A file that lies in `chain/` without following validly there counts as not held, also with `--before N` (ADR-0116).
 - `comcat.geojson`: your own query over every scored window. The page prints the box and the magnitude
   that it must cover; the box can be wider than the region's polygon. Repeat the option for more files.
 
@@ -41,7 +41,9 @@ cannot be used. The verdict is on the page, not in the status.
 
 **`INTEGRITY FAILED` means failed, not untested.** The operator can cause it at any time, for example by
 appending one bad entry after losing a claim. First rule out a bad copy by fetching the ledger again. The
-page names the first entry at fault; `--before N` shows how the ledger stood before entry N.
+page names the first entry at fault, and says so if a claim had already been lost before it. `--before N`
+shows how the ledger stood before entry N, what it leaves out and how the whole ledger reads. Without your
+own listing of the log, no page can show that there is no second version.
 
 On a Mac install OpenSSL and name it with `--openssl`; the system one is LibreSSL and refuses valid
 tokens.
@@ -51,7 +53,9 @@ tokens.
 1. Refit every model on ComCat-only history and re-estimate completeness for that definition. The
    committed Nepal and Türkiye fits were made on a merged catalogue with different magnitudes.
 2. Decide the models, claims, controls and number of region-months, and write them as a `Plan`
-   (`src/rupture/prospective/ledger.py`). `dryrun.py` shows two complete ones.
+   (`src/rupture/prospective/ledger.py`). `dryrun.py` shows two complete ones. Say with
+   `stop_before_look` what quitting reads as: `"undecided"` (the default, which can hide a loss) or
+   `"not supported"`. The page prints the choice.
 3. Run three slots with `mode="dry-run"` on live snapshots and check that `reproduce` passes in the
    container that will be registered.
 4. Have somebody else start watching the public log for this workflow's identity, and show on a
