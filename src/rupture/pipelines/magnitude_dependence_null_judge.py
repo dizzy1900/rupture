@@ -811,8 +811,15 @@ def extrapolate(w: World, base: World) -> Row:
         out["null mean grows in proportion"] = (
             "not given: the null's mean is not above zero by three standard errors"
         )
+    # "no number" only where the null is at or above the planted world beyond noise (the reading
+    # of readings-before-judging.md); a difference inside three errors is "not resolved here"
+    far_below = (
+        gap["difference"] is not None
+        and gap["se"] is not None
+        and gap["difference"] <= -3.0 * gap["se"]
+    )
     for key, design in both.items():
-        if per_event[1] >= per_event[0]:
+        if per_event[1] >= per_event[0] and far_below:
             out[key] = {"events": None, "answer": "no number"}
         elif not gap["above zero by three errors"]:
             out[key] = {"events": None, "answer": "not resolved here"}

@@ -95,8 +95,8 @@ READINGS = [
     "N_k the mean over catalogues of the targets in the first k quarters",
     "N_sim in the variance is each world's own mean number of targets",
     "'three standard errors' between planted and null uses the total gains, with the two errors "
-    "added in squares; 'no number' compares the means per event and is asked first, or the plan's "
-    "'not resolved here' would leave it no case",
+    "added in squares; 'no number' needs the null's mean per event at or above the planted one and "
+    "the total difference below zero by three errors (readings-before-judging.md)",
     "the null mean that grows, or is subtracted from the printed gains, needs its own mean above "
     "three of its own errors, by total in the first case and per event in the second",
     "the printed scatter's row for the swarm cell subtracts the C0 mean, and the row for the cap "
@@ -754,7 +754,12 @@ def extrapolation(w: World, base: World) -> Row:
     true, null = growth(w), growth(base)
     gap = less(w.gain(place), base.gain(place), paired=False)
     out: Row = {"label": TEXT, "planted": true, "null": null, "planted less null": gap}
-    hopeless = mean(finite(base.gain(place, each=True))) >= mean(finite(w.gain(place, each=True)))
+    hopeless = (
+        mean(finite(base.gain(place, each=True))) >= mean(finite(w.gain(place, each=True)))
+        and gap["difference"] is not None
+        and gap["se"] is not None
+        and gap["difference"] <= -3.0 * gap["se"]
+    )
     for key, grows in (("null mean stays", False), ("null mean grows in proportion", True)):
         if grows and not beyond(*centre(base.gain(place))):
             out[key] = TEXT
