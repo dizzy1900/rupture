@@ -28,7 +28,7 @@ ADR-0081 named two faults to be settled before any launch. Both were first writt
 9. **A claim that fails only because the checker brought no certificate or no listing** reads "not checked", not "not supported". One that waits only for a token not yet overdue reads "not judged yet".
 10. **The contents of the ledger's directory that were tried no longer hang or crash the verifier:** dead links, folders, pipes, ill-typed fields. Limits keep a registration from making it endless: 600 slots, 100 claims, 100 models, 20 regions, 500,000 cells, no region twice in a claim. A large payload can still need much memory.
 
-The rule at this commit has sha256 `8bfbf4b80f066854930678a4f358bf376151cc36ee4898b4c18446e79016844a`.
+The rule at this commit has sha256 `6da7dd8df214704189ab565eb9ca2c6b466dc04db41434f222b2f39b4dc68835`.
 
 ## Why space only, and not fixed bins with a control
 
