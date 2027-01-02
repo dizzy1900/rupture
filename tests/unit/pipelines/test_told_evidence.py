@@ -406,3 +406,63 @@ def test_the_simplest_rival(evidence: dict[str, Any]) -> None:
     assert "0.013 of its 0.015 where ETAS is right" in FIRST
     assert "got 0.027, 0.011 and 0.008 of the model's 0.030, 0.021 and 0.014" in FIRST
     assert "stayed 0.006 to 0.009 ahead of that rival in *home*" in FIRST
+
+
+def test_what_the_last_review_added(evidence: dict[str, Any]) -> None:
+    cells = evidence["cells"]
+    wide = [_less(evidence, f"home-{n}", "etas-wide", "etas").mean() for n in (125, 250, 500)]
+    told = [_less(evidence, f"home-{n}", "told", "etas").mean() for n in (125, 250, 500)]
+    assert [round(float(v), 3) for v in wide] == [0.024, 0.013, 0.006]
+    assert [round(float(v), 3) for v in told] == [0.030, 0.021, 0.014]
+    assert wide[0] > told[0] / 2
+    assert wide[1] > told[1] / 2
+    assert wide[2] < told[2] / 2
+    assert (
+        "`etas-wide` alone gains 0.024 of the model's 0.030 at 125 events, 0.013 of 0.021 at 250 "
+        "and 0.006 of 0.014 at 500: most of it with 125 and 250 events, less than half from 500 on"
+    ) in FIRST
+    leads = {
+        world: [
+            cells[f"{world}-{n}"]["compare"]["told less etas-wide"]["clipped_mean"]
+            for n in (125, 250, 500)
+        ]
+        for world in ("blind", "sealed-a")
+    }
+    assert (round(min(leads["blind"]), 3), round(max(leads["blind"]), 3)) == (0.002, 0.005)
+    assert (round(min(leads["sealed-a"]), 3), round(max(leads["sealed-a"]), 3)) == (0.041, 0.049)
+    assert "by 0.002 to 0.005 in the blind world of ADR-0113, and by 0.041 to 0.049" in FIRST
+    far = evidence["answers"]["2 nothing lost when told wrong"]["cells"]["far-250"]["etas"]
+    assert far["outcome"] == "not settled"
+    assert round(far["loss_not_excluded"], 4) == 0.0034
+    assert "a loss of up to 0.0034 is not excluded" in FIRST
+    generic = {
+        n: sum(
+            cells[f"{w}-{n}"]["compare"]["etas-wide less etas"]["verdict"] == "better"
+            for w in (*RIGHT, *WRONG)
+        )
+        for n in (125, 250)
+    }
+    assert generic == {125: 10, 250: 8}
+    assert "better in 10 of 11 worlds with 125 events and 8 of 11 with 250" in FIRST
+    assert cells["sealed-a-500"]["warned"] == 11
+    assert "had handed over in 11 of 40 catalogues" in FIRST
+    rival = json.loads((ROOT / "docs/evidence/told_simplest_rival.json").read_text("utf-8"))
+    refit = np.array(rival["scores"]["etas-refit"]["home-125"])
+    lead = np.clip(np.array(evidence["scores"]["home-125"]["told"][:40]) - refit, -0.1, 0.1)
+    assert (round(float(lead.mean()), 3), round(float(stats.sem(lead)), 3)) == (0.017, 0.004)
+    assert int((lead > 0).sum()) == 33
+    assert "0.017 ± 0.004 ahead of it in *home* (in 33 of 40 catalogues)" in FIRST
+    handed = [
+        (a < b)
+        for world in ("blind", "sealed-a")
+        for n in (125, 250, 500)
+        for a, b, flag in zip(
+            evidence["scores"][f"{world}-{n}"]["told"],
+            evidence["scores"][f"{world}-{n}"]["told-soft"],
+            evidence["scores"][f"{world}-{n}"]["warned"],
+            strict=True,
+        )
+        if flag
+    ]
+    assert (sum(handed), len(handed)) == (74, 83)
+    assert "in 74 of the 83 catalogues where it handed over" in FIRST
