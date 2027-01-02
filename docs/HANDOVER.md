@@ -19,6 +19,7 @@ a dated ledger, so an older paragraph in it describes the day it was written.
 - What each other piece still needs is under "What to do next".
 - No model has been shown to beat ETAS here.
 - **A review of every track by what it could detect (2026-12-31, proposed)** finds no experiment on real earthquakes that is a go today: [PROGRAMME_REVIEW](PROGRAMME_REVIEW.md), first page. The order of work below follows it; the owner decides (decision 19).
+- **A second search, built the other way (2027-01-02, proposed)**, asked where there are enough independent cases and a test that can be trusted, whoever's idea it is. It found no go either: all six on its short list lack a printed count of independent cases, among other things, and the search was not allowed to count. [WHERE_IT_CAN_BE_SEEN](WHERE_IT_CAN_BE_SEEN.md), first page; decision 31.
 - The significance tests stay suspended. Both calibration stages have run, on synthetic catalogues. No preference
   rule passed. One cautious bound is not ruled out. The new rank tests hold for schedules fixed in advance, but several of them reject a
   correct model far too often on a schedule known to hold a very large earthquake (Türkiye exponents; Nepal had too few cases).
@@ -110,47 +111,36 @@ that the published figures and the registrations used.
 | 73 | **Does training a network beforehand on made-up catalogues cut the events it needs, beyond telling an ordinary model the same?** ([ADR-0113](adr/0113-pretrained-network.md), [first page](PRETRAINED_NETWORK.md)) | SYNTHETIC, time only. It finds both patterns of row 69 from 125 events, **but plain models told the same beforehand do as well or better**: for the one that row 69's network missed, only the model a reviewer added after the judged run. It keeps a lead only where small events are missing, which no plain model tried can say. Where ETAS's numbers lie outside what it practised it loses 0.004 to 0.006, and in a world sealed beforehand it was far behind our present network |
 | 74 | **Do independent magnitudes show a "dependence on the parent"?** (ADR-0115) | SYNTHETIC, **no verdict**: one of nine marks failed (a fitted slope of +0.01 where the plan asked for 0), and our version of the procedure or of the worlds is not the authors' (with a dependence planted and few sequences, 235 of 256 catalogues pass their yardstick where they report 64 of 64). As description, in invented worlds: the published 24.84 nats came out in 0 of 256 catalogues in each of six worlds with few aftershock sequences (12 of 256 with the dependence planted), and in 3, 4, 0 and 1 of about 256 with large ones, as seldom as with it planted; no catalogue without a dependence gave the published contrast. After the dynamic cut 16.00 came out in 0 of 256 and in 2 to 6 of about 256 (planted: 111 of 256 and 10 of 255); the 7.55 and 8.25 nats published after the rate caps in up to 11 of 256 where the cap acts, against 125 and 110 of 255 planted. The printed error is too small by 1.5 to 3.8 times when nothing is there. By extrapolation and without a cut, a fair test needs about 3,400 scored earthquakes in a world with few sequences and from about 29,000 to about 210,000 in ours with large ones. Missing early aftershocks: not tested at a realistic exposure. Nothing on real data; nothing registered |
 | 75 | **The two known faults of the forecast ledger** (ADR-0116) | SYNTHETIC; the ledger stays off. Both closed as far as was tried: a second version can no longer hide behind a shortened page, and a claim is judged on place only. A copy that knew only how magnitudes are rounded used to win practically always with fine steps and, where magnitudes are mb, 3.6 % of the time with the usual ones. Still open: a threshold, a depth range or a scale that works differently from place to place. Claims about magnitudes can no longer be tested ([LEDGER_WEAKNESSES](LEDGER_WEAKNESSES.md)) |
+| 78 | **Where could a clear yes or no about predictability be seen?** A search by cases and not by ideas ([ADR-0118](adr/0118-search-by-cases.md), [first page](WHERE_IT_CAN_BE_SEEN.md)) | A reading, and arithmetic on published values; no earthquake read or counted. **None found.** Of 29 candidates from six searches, six were argued over; none meets the seven conditions fixed beforehand and none is one change away. The same thing is missing in all six: a printed count of independent cases. Nearest by the judge's scores: whether the standard aftershock table gives the right chance of an equal or larger earthquake after a first M ≥ 6; after the attack four of its seven conditions are open, and the table is probably low by its own selection rule, by an amount that is not known (1.16 to 1.49 by arithmetic on its model, which depends on where its range is cut off). One mark failed: a second program found three wrong figures in ours, since corrected |
 
-Every ADR in rows 37 to 75 is proposed, except ADR-0096 and, since 2027-01-02, ADR-0105, 0107, 0108, 0110, 0111 and 0112, which are accepted.
+Every ADR in rows 37 to 78 is proposed, except ADR-0096 and, since 2027-01-02, ADR-0105, 0107, 0108, 0110, 0111 and 0112, which are accepted.
 
 ## What to do next
 
-**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2027-01-01 the next free ADR number was 0117: 0113 to 0115 were taken by work under way.
+**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2027-01-02 the next free ADR number was 0122 (0117 and 0119 to 0121 were taken by work under way), and the next free decision number was 35 (30 and 32 to 34 were taken by work under way).
 
-**Needs nobody's yes** (engineering, synthetic data or design; no new score on test data). The order is the one proposed, not decided, in [ADR-0104](adr/0104-programme-order-by-power.md):
+**Two searches have found no experiment on real earthquakes that is a go**: one from this project's own lines of work ([PROGRAMME_REVIEW](PROGRAMME_REVIEW.md), 2026-12-31) and one from where independent cases are many ([WHERE_IT_CAN_BE_SEEN](WHERE_IT_CAN_BE_SEEN.md), 2027-01-02). What was closed before the second, and what would reopen each row, is in [closed.md](../experiments/_where-it-can-be-seen/closed.md); what the second set aside, and what would bring each back, is in § 5 of its page. Do not bring a closed row back under a new name.
 
-- **The 45-minute waveform index: the reading is done and stops at the supplement** (2027-01-01, [WAVEFORM_INDEX](WAVEFORM_INDEX.md), [ADR-0110](adr/0110-waveform-index-reading-and-null.md), accepted 2027-01-02). We could not repeat the index from the paper's main text, the earlier papers we could open and its code. What is left needs a yes: the supplement and one later paper (decisions 19 and 25), then the count. Do not open either without it.
+**Needs nobody's yes** (SYNTHETIC data, reading or design; no earthquake read or counted):
+
+- **Would the check of the standard aftershock table mislead?** ([WHERE_IT_CAN_BE_SEEN](WHERE_IT_CAN_BE_SEEN.md) § 4, steps 1 and 2.) Fix which reading of the table is the reference, read Page et al. (2016) and Felzer et al. (2004) in full, then build the null on SYNTHETIC catalogues with productivity tied to zone and the table's own selection rule. It may end the candidate. *Under way since 2027-01-02 (branch `claude/larger-aftershock-chance`).* **Count no earthquake**: the count is step 4 and needs decision 31.
+- **Do aftershocks fall where earthquakes fell before, and would that forecast *where* better?** (K6 of the same search; SYNTHETIC only.) *Under way since 2027-01-02 (branch `claude/old-map-aftershocks`).*
 - **Smaller tasks in [CONTRIBUTING](../CONTRIBUTING.md) that score nothing new**, by their names there: "Write a null, not an opinion" (a null *model* for a published claim).
 
 **Needs the owner's yes first.** "Decision" means the number under "Waiting for the owner":
 
-- **The first fit of E0, E1 and E2 to real rows (pull requests 23 and 52; decision 18).** The protocol ([ADR-0097](adr/0097-first-fit-protocol.md), proposed) and its runner are built. It shows whether
-  the fits work on real rows, and nothing about skill or which model is better.
+- **A blind count for the nearest candidate (decision 31)**, as [ADR-0118](adr/0118-search-by-cases.md) describes it, and only after the null above has passed and a use is written down.
+- **The sources that were left closed (decisions 19, 25 and 27)**: the supplement of the 45-minute waveform index, one later paper that computes it, and the two sources of the traffic light. Do not open any of them without a yes.
+- **The first fit of E0, E1 and E2 to real rows (decision 18)**, by the protocol of [ADR-0097](adr/0097-first-fit-protocol.md) (proposed). It shows whether the fits work on real rows, and nothing about skill.
   - Get the rows with `uv run rupture catalog fetch-earthquakenpp SCEDC_20` (12 MB). Never commit them.
-  - **Read rows only through `rupture.pipelines.recorded_event_data.load_before_cut`, which stops at 1998-01-01.**
-    This fit cuts at 1990-01-01, and 1990 to 1998 stays unread (decision 23). The years 1998 to 2006 are the validation period, read once and later. Compare no models.
-  - The engine may import only `rupture.domain`, numpy, scipy and pydantic; a test checks it. Another dependency is a decision
-    for an ADR.
-- **The second version of the repaired baselines (pull requests 26, 40 and 43; decision 16).** `era-aligned-v2` ([ADR-0090](adr/0090-era-aligned-v2.md), proposed) keeps the early years in the background map and changes nothing else.
-  The code is `src/rupture/pipelines/repaired_v2.py`, the runner `rupture evaluate recipes` ([ADR-0094](adr/0094-recipe-comparison-runner.md), proposed). Both have run on SYNTHETIC catalogues only; the real run needs the private catalogues.
-- **ETAS-I against ETAS on real data, and the vintage replays after a mainshock (decisions 14 and 17).** This page used to call it the best experiment on real data; the review advises waiting with the first and stopping the replays as evidence (decision 19). Drafts and the
-  two ETAS-I fits are in [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md), whose README lists the open fields. The runners, `rupture evaluate etas-i` and `rupture evaluate replay`,
-  use the calculated counts ([ADR-0089](adr/0089-calculated-comparison-runs.md), proposed) and have run on SYNTHETIC catalogues only. At a ceiling of 1.0 on the branching ratio both Türkiye drafts are refused as
-  they stand; a declared maximum magnitude (decision 17) would bring the ETAS-I comparison's 2022 fits below 1, but not the replay's, which also needs a higher ceiling. The ETAS-I ones need the private catalogues.
-- **Calculated counts in the aftershock service and the challengers' ETAS part.** `rupture forecast issue` has them since
-  2026-12-31 ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)). The service's committed checks would have to be run again, and an
-  ensemble has to carry the background law in its `id` first.
-- **Connect the batched simulator (25) to a forecast**, once its magnitude tail is settled (decision 11).
-- **Design stage 3 of the inference work (32)**: check the rank tests with the real simulator. It waits for decision 12
-  ([INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 16). Its first step is to settle whether the simulator and the issued grid place
-  background events by the same density. They do not by default; [ADR-0087](adr/0087-one-background-law.md) built the
-  choice that makes them, and new forecasts use it since 2026-12-31.
+  - **Read rows only through `rupture.pipelines.recorded_event_data.load_before_cut`, which stops at 1998-01-01.** This fit cuts at 1990-01-01, and 1990 to 1998 stays unread (decision 23). Compare no models.
+  - The engine may import only `rupture.domain`, numpy, scipy and pydantic; a test checks it.
+- **The second version of the repaired baselines (decision 16)**: `era-aligned-v2` ([ADR-0090](adr/0090-era-aligned-v2.md)) and its runner `rupture evaluate recipes` ([ADR-0094](adr/0094-recipe-comparison-runner.md)) have run on SYNTHETIC catalogues only. The real run needs the private catalogues.
+- **ETAS-I against ETAS on real data, and the vintage replays (decisions 14 and 17).** The review advises waiting with the first and stopping the replays as evidence (decision 19). Drafts are in [experiments/_drafts/needs-expected-counts](../experiments/_drafts/needs-expected-counts/README.md), whose README lists the open fields, among them the ceiling on the branching ratio that refuses both Türkiye drafts as they stand.
+- **Calculated counts in the aftershock service and the challengers' ETAS part** ([ADR-0096](adr/0096-new-forecasts-calculated-one-law.md)): the service's committed checks would have to be run again, and an ensemble has to carry the background law in its `id` first.
+- **Connect the batched simulator to a forecast** (decision 11), and **stage 3 of the inference work** (decision 12; [INFERENCE_DESIGN](INFERENCE_DESIGN.md) § 16).
 - **Adding sequences to the one-neuron comparator, scheduling snapshots, registering with CSEP.**
-- **The forecast ledger (22) is off on purpose. Do not switch it on.** A launch would need the owner's
-  agreement, somebody to run it for about three years, an independent observer with a complete listing of
-  the public log, models refitted on ComCat-only history, and a live trial: no real fetch or timestamp has
-  ever been made ([infra/ledger/README.md](../infra/ledger/README.md)). Its two known faults were closed on
-  2027-01-01 as far as was tried ([LEDGER_WEAKNESSES](LEDGER_WEAKNESSES.md)); § 5 there lists what is still weak.
+- **The forecast ledger is off on purpose. Do not switch it on.** A launch needs the owner's agreement, somebody to run it for about three years, an independent observer with a complete listing of the public log, models refitted on ComCat-only history, and a live trial: no real fetch or timestamp has ever been made ([infra/ledger/README.md](../infra/ledger/README.md)). What is still weak is in [LEDGER_WEAKNESSES](LEDGER_WEAKNESSES.md) § 5.
 
 ## How work gets onto `main`
 
@@ -222,7 +212,7 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
    - *Advised for catalogues and fits:* Cloudflare R2, because it is free at this size, though it needs an account with a payment method. Keep it private until somebody confirms that ISC and GCMT rows may be passed on.
    - *Snapshots* need a private store of their own. Of two options, [SCHEDULER](SCHEDULER.md) calls a private S3 bucket the more dependable.
    - *If nothing is decided:* the exact catalogues exist only on the original machine and in one private copy made on 2027-01-01, which nothing keeps up to date (last section); a clone cannot fetch any, and no snapshots are taken.
-10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0104, 0106, 0109, 0113 to 0116. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0104, 0106, 0109, 0113 to 0116, 0118. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
     stay refused everywhere, since track T7 may want MAE for a duration.
     - *No general advice.* Several need a seismologist, a geodesist or a statistician. There is no record that one has read any of them, and no rights holder has been asked anything.
     - *If nothing is decided:* they stay proposals. New forecasts already use ADR-0077 and ADR-0087, through ADR-0096.
@@ -289,6 +279,9 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
 29. **Accept [ADR-0115](adr/0115-magnitude-dependence-null.md)** (SYNTHETIC, no verdict; [first page](MAGNITUDE_DEPENDENCE_NULL.md)), and is the study run again so that it has one (a new plan with the failed mark restated beforehand, new catalogues, about 1.5 processor hours), with or without a new world that loses as many early aftershocks as the published catalogue?
     - *Advised:* accept; run it again only if a verdict is wanted to quote outside the repository, and build the new world only together with that.
     - *If nothing is decided:* the row stays "wait", the published gain is quoted with what independent magnitudes gave and with "no verdict", and nothing is drafted for real data.
+31. **Accept [ADR-0118](adr/0118-search-by-cases.md)** (a reading; [first page](WHERE_IT_CAN_BE_SEEN.md)): a review counts independent cases first, and a *blind count*, which prints only "enough" or "not enough", becomes a defined step that needs a yes each time? And later, for the nearest candidate: one such count?
+    - *Advised:* accept. Let the null on invented catalogues be built first; it needs no yes and may end the candidate. Say yes to the count only after that null has passed, and only with one sentence: "if the standard aftershock table is low by a factor of 2 we change ..., and if not we ...". Without such a sentence, do not count.
+    - *If nothing is decided:* nothing runs on real earthquakes; the sequences keep accumulating and none is spent.
 
 **Not ripe yet; each will need a yes when somebody proposes it:** another default for the aftershock service's first day ([AFTERSHOCK](AFTERSHOCK.md) § 8), corrected completeness and `b` values for Nepal and Türkiye (RELEASE_STATUS § Regional inputs), money for T8's second stage,
 and the other decisions of [FORECASTER_DESIGN](FORECASTER_DESIGN.md) § 13, before that design is built.

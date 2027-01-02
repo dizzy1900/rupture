@@ -1337,6 +1337,12 @@ the N- and M-tests on the 116 windows, but not for S, L or CL.
 
 Stated rather than smoothed over.
 
+> **Added 2027-01-02** ([WHERE_IT_CAN_BE_SEEN](WHERE_IT_CAN_BE_SEEN.md), proposed; its § 8 says which of these the author read in the source). Four things a search by cases found in print, none of them tested here:
+> - **The USGS generic aftershock table** (Page et al. 2016, BSSA) rests on 2,100 sequences with a mainshock of M ≥ 6 from 1990 to 2014, and kept only mainshocks with no larger earthquake in the ten days after. No test of it on later sequences was found. Felzer, Abercrombie & Ekström (2004, BSSA 94:88) report that global rates of foreshocks and multiplets are consistent with the Gutenberg–Richter law with b = 1 and aftershock rates (abstract only; evidence status not established here).
+> - **GEAR1** (Bird et al. 2015): its first author's page prints informal yearly scores for 2014 to 2023, ahead of a smoothed-seismicity map of mid-2014 in each year. The published gain of 0.14 nats an event over smoothed seismicity (Bayona et al. 2021) [`single-study`] was refused to the author and read later in review (Table 3).
+> - **The world after a large earthquake**: more remote earthquakes (O'Malley et al. 2018), no change (Parsons & Velasco 2011), fewer (Zhang et al. 2024, read as its preprint arXiv 2310.02560; with more after M ≥ 8) [each `single-study`; together `contested`].
+> - **Injection sequences**: the plain magnitude law is rejected for a tapered one in 18 of 38 sequences, in-sample (Li, Im & Avouac 2026) [`single-study`].
+
 1. **Everything here is second-hand.** No paper cited in this document has been read in full by the
    author of this document; the source is a fourteen-dimension survey plus an adversarial audit that
    checked existence and metadata, not content. Verify before you build on any single number.
