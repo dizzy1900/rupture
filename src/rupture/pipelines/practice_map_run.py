@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
 import subprocess
 import sys
 import time
@@ -111,6 +112,8 @@ REFERENCE_CATALOGUES = 40
 CEILING_SECONDS = 2.25 * 3600.0
 CLEARLY, RESAMPLES, MARGIN = 1e-3, 100_000, 0.005
 SMALL_HARM = 0.005
+LEAST_FREE = 5e9
+"""Bytes of free disk under which no new piece is begun."""
 AMENDMENT = "experiments/_practice-worlds-map/amendment.md"
 JUDGED = ("learned+map", "learned", *PLAIN)
 HALF = TEST_EVENTS // 2
@@ -714,7 +717,7 @@ def pieces_done(
             continue
         if spent >= ceiling:
             return 4
-        if time.monotonic() - began > seconds:
+        if time.monotonic() - began > seconds or shutil.disk_usage(work).free < LEAST_FREE:
             return 3
         start = time.process_time()
         made = make()

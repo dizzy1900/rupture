@@ -433,17 +433,16 @@ def fit_classes(start: EtasStart) -> Found:
     return Found(loss.law(z), replace(start.map, mix=loss.split(z)[1]))
 
 
-def following(  # noqa: PLR0917 - places, then the events they follow
-    x: FloatArray, y: FloatArray, now: float, t: FloatArray, ex: FloatArray, ey: FloatArray,
-    chances: FloatArray,
-) -> FloatArray:  # fmt: skip
-    """The three maps that follow events, as densities a km² at places: ``(3, places)``."""
-    near = normal(x[:, None] - ex, y[:, None] - ey, FADING_WIDTH**2, FADING_WIDTH**2)
-    near /= mass_inside(ex, ey, FADING_WIDTH)
+def followed(t: FloatArray, x: FloatArray, y: FloatArray) -> FloatArray:
+    """What the three maps that follow events need: ``[map, 0 or 1, event, past event]``, the fading
+    of a past event up to the event before, and the same times its density at the event."""
+    near = normal(x[:, None] - x, y[:, None] - y, FADING_WIDTH**2, FADING_WIDTH**2)
+    near /= mass_inside(x, y, FADING_WIDTH)
+    now = np.append(0.0, t[:-1])
     out = []
     for days in FADING:
-        weight = chances * np.exp(-(now - t) / days)
-        out.append((near @ weight + 1.0 / SIDE**2) / (weight.sum() + 1.0))
+        fade = np.tril(np.exp(-np.maximum(now[:, None] - t, 0.0) / days), -1)
+        out.append(np.stack((fade, fade * near)))
     return np.stack(out)
 
 
@@ -453,13 +452,10 @@ def fit_recent(start: EtasStart) -> tuple[Found, FloatArray]:
     k = len(SMOOTHING) + 1
     z = np.concatenate((start.z[:k], np.zeros(len(FADING)), start.z[k:]))
     chances, held = start.chances, start.loss.maps
+    past = followed(t, loss.x, loss.y)
     for _ in range(8):  # with 3 it was still climbing
-        made = [
-            following(loss.x[i : i + 1], loss.y[i : i + 1], t[i - 1] if i else 0.0, t[:i],
-                      loss.x[:i], loss.y[:i], chances[:i])
-            for i in range(t.size)
-        ]  # fmt: skip
-        loss.maps = np.vstack((held, np.concatenate(made, axis=1)))
+        weight, near = np.moveaxis(past @ chances, 1, 0)
+        loss.maps = np.vstack((held, (near + 1.0 / SIDE**2) / (weight + 1.0)))
         z = loss.best(z, 40)
         chances = loss.terms(z)[2]
     mix = loss.split(z)[1]
