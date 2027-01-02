@@ -1,4 +1,4 @@
-# ADR-0113: A network trained beforehand on made-up catalogues does no better than a plain model told the same, and does not go to real earthquakes
+# ADR-0113: A network trained beforehand on made-up catalogues finds both planted patterns no better than plain models told the same, and does not go to real earthquakes
 
 - **Status:** proposed. It registers nothing and approves no reading of earthquakes
 - **Date:** 2027-01-01 (UTC)
@@ -19,10 +19,10 @@ In time only, 100 catalogues a cell (50 at 8,000 events), 125 to 8,000 training 
 1. **Events of very different productivity (*hidden*): found from 125 events on.** In the judged run the network was clearly above all four plain models told the same range beforehand, by 0.005 to 0.006 nats an event over the strongest, at every size. None of the four could give each event a productivity of its own. **After the result a reviewer wrote one that can. On the same catalogues it was level with the network at 125 events and 0.0028 ± 0.0005 above it at 1,000.** So the lead was a missing part in the plain models, and not something only a network does.
 2. **Delays that grow with size (*clock*): found from 125 events on, where the present network needs 250. A plain model told the same does slightly better**, by 0.002 to 0.006.
 3. **The same network fitted to one catalogue only did not find *hidden* at any size.** It was a poor fit, so the idea of a network that adapts is not refuted by this.
-4. **Where ETAS is right** it never scores above the truth, which would mean a leak. It costs 0.001 to 0.002 from 1,000 events on. With few events ETAS told the same gains more than the network.
+4. **Where ETAS is right** its mean score is never above the truth's, which would mean a leak. It costs 0.001 to 0.002 from 1,000 events on. With few events ETAS told the same gains more than the network.
 5. **Outside its range it loses:** 0.004 to 0.006 against fitted ETAS from 500 events on, and more events do not cure it. Whether it sees patterns that are not there, or only starts from wrong numbers, cannot be told from the score.
-6. **In the blind world it was no better than the best of the four plain models, and with 250 to 2,000 events worse than the present network** fitted to that one catalogue, by 0.018 to 0.040 (not run at 8,000). It did not see a law it had never practised.
-7. It learns gaps in a catalogue as readily as patterns (*missing*, from 500 events on).
+6. **In the blind world it was no better than the best of the four plain models, and with 250 to 2,000 events worse than the present network** fitted to that one catalogue, by 0.018 to 0.040 (not run at 8,000). It got little of a law it had never practised.
+7. It learns gaps in a catalogue as readily as patterns (*missing*, from 500 events on). There it stays 0.003 to 0.005 above every plain model, the fifth included at the one size tried: none of them can say that events are missing, and none that can was written.
 
 ## Decision proposed
 
@@ -50,4 +50,4 @@ The page lists them (§ 4). The heaviest: the authors of the training range knew
 ## Review
 
 Two agents attacked the plan before it was committed (20 findings, all taken). One attacked the code before the freeze; its main finding added the strongest plain model. 
-Three attacked the finished result. One repeated the main findings with their own simulator, score and seeds, confirmed the figures, and then broke the reading of the first one with the fifth plain model. One attacked the wording: the first version of the page said the network was better than ETAS told the same, called the loss outside the range "no false pattern", and left out the fixed middle law, which beats the network where ETAS is right. One recounted every figure: the number of training events was wrong (330 million, not 128).
+Three attacked the finished result. One repeated the main findings with their own simulator, score and seeds, confirmed the figures, and then broke the reading of the first one with the fifth plain model. One attacked the wording: the first version of the page said the network was better than ETAS told the same, called the loss outside the range "no false pattern", and left out the fixed middle law, which beats the network where ETAS is right. One recounted every figure: the number of training events was wrong (330 million, not 128). A fourth read the corrected version cold, found the fifth model sound, and found the new headline too wide: it holds for the two planted patterns, not for missing events.

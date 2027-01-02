@@ -6,16 +6,16 @@
 
 **The question.** A real region gives few earthquakes, too few to teach a network. So we let a network practise beforehand on about 330 million made-up events from very many made-up laws. Given a new catalogue it only *reads* it and is not fitted to it. Does it then find what our present network missed, and with fewer events? And is that more than telling an ordinary aftershock model (ETAS and its relatives) the same things beforehand?
 
-**The answer, on made-up catalogues and in time only: it found both planted patterns with fewer events than our present network. But plain models that are told the same beforehand do it as well or better (for the first pattern, this was shown only after the judged run). What helps is being told, not the network. And with a law it never practised, it cannot be trusted.**
+**The answer, on made-up catalogues and in time only: it found both planted patterns with fewer events than our present network. But plain models that are told the same beforehand do it as well or better (for the first pattern, this was shown only after the judged run). For these two patterns, what helps is being told, not the network. And with a law it never practised, it cannot be trusted.**
 
 | What was true in the made-up catalogues | What the network trained beforehand did |
 |---|---|
 | **Some events have seven times the aftershocks of others, and nobody is told which.** The pattern the present network missed at every size | **Found with 125 events**, and at every size. It got 38 % of what can be found at 125 events (27 % if it stops reading after those 125) and 68 % at 2,000. In the judged run it beat all four plain models told beforehand, by about 0.006 (0.6 % more probability for each event). **But none of the four could give each event a productivity of its own, as half of its practice laws did. A reviewer then wrote one that can: it was level with the network at 125 events and 0.003 better at 1,000** |
 | **The larger an event, the later its aftershocks start** | **Found with 125 events**; the present network needs 250. **A plain model told the same does it a little better** |
-| **Nothing:** ETAS is exactly right | It saw nothing that was not there, in the sense that it never scored above the truth. With 125 or 250 events it beat fitted ETAS; ETAS told the same did so by more. From 1,000 events on it was 0.001 to 0.002 worse than fitted ETAS |
+| **Nothing:** ETAS is exactly right | It did not seem to find anything: its mean score was never above the truth's. With 125 or 250 events it beat fitted ETAS; ETAS told the same did so by more. From 1,000 events on it was 0.001 to 0.002 worse than fitted ETAS |
 | **ETAS, with numbers outside what it practised** | **A loss** of 0.004 to 0.006 against fitted ETAS from 500 events on. More events did not cure it. ETAS told the same showed no clear loss |
 | **The blind world:** a law written by an agent who designed no model, sealed before training, opened after the network was frozen. Events below magnitude 3.5 have no aftershocks at all | **No harm against ETAS, and little use.** It was no better than the best of the four plain models, and **with 250 to 2,000 events far worse than our present network** fitted to that one catalogue, which got 32 to 62 % of what was there; this one 13 to 22 % |
-| **Small events missing** just after large ones | It learned the gap, from 500 events on. That is true of the catalogue and **not of the earthquakes**, and would look like a success |
+| **Small events missing** just after large ones | It learned the gap, from 500 events on. That is true of the catalogue and **not of the earthquakes**, and would look like a success. Here it kept a lead of 0.003 to 0.005 over every plain model, because none of them can say that events are missing. Nobody has written one that can |
 
 **How many fewer events?** Smallest size at which each was clearly better than fitted ETAS and the best ETAS. First pattern: this network 125, the reviewer's plain model 125, the best of the four plain models 500, the simple adapting model 2,000, the present network never. Second pattern: this network 125, a plain model told the same 125, the present network 250.
 
@@ -23,14 +23,14 @@
 
 - **Telling a model beforehand which laws are likely is what saves events.** Where ETAS is right, ETAS told beforehand gained 0.035 at 125 events over ETAS that is not (0.017 in a typical catalogue; a few very bad fits raise the mean). The network gained 0.031. A fixed law from the middle of the range, which reads nothing at all, gained 0.039: the range was chosen around worlds like this one.
 - **Being able to adapt was not enough.** The same network, fitted to one catalogue only, never found the first pattern, not even with 8,000 events. It was a poor fit throughout, so this says something about our training and not only about the idea.
-- **It knows what it practised.** It had practised on catalogues in which some events are more productive than others. It had never met a magnitude below which nothing follows, and it did not see that in 8,000 events. Our present network, which starts from nothing, saw it with 250.
+- **It knows what it practised.** It had practised on catalogues in which some events are more productive than others. It had never met a magnitude below which nothing follows, and it got only 11 to 22 % of what was there, no more with 8,000 events than with 250. Our present network, which starts from nothing, got 32 % with 250 and 62 % with 2,000.
 
 **What it does not mean.** *These are made-up catalogues. This says how a method behaves. It says nothing about real earthquakes or whether they can be predicted.* Nobody knows whether real earthquakes lie inside what it practised. If not, it may lose, and **nothing in it would tell us so**.
 
 **What you have to decide**
 
 1. **Accept [ADR-0113](adr/0113-pretrained-network.md)?** It says: no network trained beforehand goes to real earthquakes until the conditions in § 5 are met, and any such network is compared with the best plain model told the same beforehand. We advise yes.
-2. **Should somebody go on with this network?** We advise no. The plain models told beforehand do the same work, and they can be read and checked. If anything is carried on, still on made-up catalogues, it should be those.
+2. **Should somebody go on with this network?** We advise no. For both planted patterns plain models told beforehand do the same work, and they can be read and checked. If anything is carried on, still on made-up catalogues, it should be those.
 
 Nothing breaks if you do not answer. No real run is proposed.
 
@@ -218,7 +218,7 @@ In *nothing* `centre`, which reads nothing, does better than (b), so by the plan
 - No seismologist or statistician has read this.
 
 **What others found.** Nobody was found who compares a network trained beforehand on simulated catalogues with ETAS given the same prior, and scores forecasts.
-Nearest: [QuakeZero](https://eartharxiv.org/repository/view/16599/) (preprint, 2026), trained on real sequences of other regions; its lead over the strongest ETAS with a prior from the same regions, added after the fact, was 0.03 nats with an interval that includes zero; over weaker ones it was about 0.1. [FIM-PP](https://arxiv.org/abs/2509.24762) (ICLR 2026) trains on 72,000 simulated processes and compares with networks only. In theory such training imitates Bayes' rule under the simulator's prior ([Müller et al. 2022](https://arxiv.org/abs/2112.10510)), so it should at best tie a complete plain model told the same. That is what we saw.
+Nearest: [QuakeZero](https://eartharxiv.org/repository/view/16599/) (preprint, 2026), trained on real sequences of other regions; its lead over the strongest ETAS with a prior from the same regions, added after the fact, was 0.03 nats with an interval that includes zero; over weaker ones it was about 0.1. [FIM-PP](https://arxiv.org/abs/2509.24762) (ICLR 2026) trains on 72,000 simulated processes and compares with networks only. In theory such training imitates Bayes' rule under the simulator's prior ([Müller et al. 2022](https://arxiv.org/abs/2112.10510)), so it should at best tie a complete plain model told the same. For the two planted patterns that is what we saw.
 For other event processes, networks trained on simulations were about as good as slow likelihood methods ([Lambe et al.](https://arxiv.org/abs/2506.01258), [Kang et al.](https://arxiv.org/html/2610.27619), preprints). Outside the simulated range they can fail badly ([Cannon et al. 2022](https://arxiv.org/abs/2209.01845), [Schmitt et al. 2024](https://arxiv.org/html/2406.03154v2), preprints). Five networks trained on real catalogues did not beat ETAS ([EarthquakeNPP](https://arxiv.org/abs/2410.08226), 2026).
 
 ## 5. What would have to be true before anybody proposes this for real earthquakes
@@ -227,7 +227,7 @@ None of these holds today.
 
 1. **A check that says "this catalogue is outside what I practised"**, shown to work on several new sealed worlds. In *far* and *blind* nothing warned us.
 2. **No clear loss against fitted ETAS outside the range**, or a rule, fixed beforehand, that falls back to ETAS.
-3. **A clear lead over the best plain model told the same**, one that can express what the network practised. Here there was none. If a plain model does as well, use it: it can be read and checked.
+3. **A clear lead over the best plain model told the same**, one that can express what the network practised. Here there was none for the two planted patterns; for missing events no such plain model was tried. If a plain model does as well, use it: it can be read and checked.
 4. **Gains from gaps in the catalogue told apart from gains about earthquakes.** In *missing* (b) "gained" 0.003 to 0.005 over `reacting-prior` by learning the gap. Real catalogues have such gaps after every large earthquake.
 5. **A map, magnitude errors and a background that changes**, in the training range and in the worlds.
 6. **A range fixed from published values, without a look at the test region**, and the same range for ETAS.
