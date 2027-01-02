@@ -1,0 +1,221 @@
+{
+ "reference": [
+  {
+   "region": "ANSR-ABSLDEC",
+   "magnitude": 6.0,
+   "p": 0.08649178758490819,
+   "p_corrected": 0.11966104912938783
+  },
+  {
+   "region": "ANSR-ABSLOCB",
+   "magnitude": 6.0,
+   "p": 0.053928492601944246,
+   "p_corrected": 0.07801906657604019
+  },
+  {
+   "region": "ANSR-ABSLSHC",
+   "magnitude": 6.0,
+   "p": 0.051518845327411716,
+   "p_corrected": 0.0756661968074968
+  },
+  {
+   "region": "ANSR-DEEPCON",
+   "magnitude": 6.0,
+   "p": 0.08435948572521001,
+   "p_corrected": 0.10235080895924686
+  },
+  {
+   "region": "ANSR-HOTSPOT",
+   "magnitude": 6.0,
+   "p": 0.034444276104325065,
+   "p_corrected": 0.046252138893499925
+  },
+  {
+   "region": "ANSR-OCEANBD",
+   "magnitude": 6.0,
+   "p": 0.015296962330411865,
+   "p_corrected": 0.016894705206824855
+  },
+  {
+   "region": "ANSR-SHALCON",
+   "magnitude": 6.0,
+   "p": 0.0692851320885452,
+   "p_corrected": 0.09369500565391435
+  },
+  {
+   "region": "SCR-GENERIC",
+   "magnitude": 6.0,
+   "p": 0.04991078820367437,
+   "p_corrected": 0.07116141353045097
+  },
+  {
+   "region": "SOR-GENERIC",
+   "magnitude": 6.0,
+   "p": 0.026356727141864857,
+   "p_corrected": 0.03290075533242489
+  },
+  {
+   "region": "SZ-GENERIC",
+   "magnitude": 6.0,
+   "p": 0.06043618479875681,
+   "p_corrected": 0.07962715787773988
+  },
+  {
+   "region": "SZ-INLBACK",
+   "magnitude": 6.0,
+   "p": 0.06976807631598186,
+   "p_corrected": 0.0955054809239483
+  },
+  {
+   "region": "SZ-ONSHORE",
+   "magnitude": 6.0,
+   "p": 0.06800924713143416,
+   "p_corrected": 0.0877675798497739
+  },
+  {
+   "region": "SZ-OUTERTR",
+   "magnitude": 6.0,
+   "p": 0.06453167343525826,
+   "p_corrected": 0.0848631076691438
+  },
+  {
+   "region": "ANSR-ABSLDEC",
+   "magnitude": 7.0,
+   "p": 0.05958289690336046,
+   "p_corrected": 0.06818035601651044
+  },
+  {
+   "region": "ANSR-ABSLOCB",
+   "magnitude": 7.0,
+   "p": 0.01914985757683781,
+   "p_corrected": 0.020298868054580376
+  },
+  {
+   "region": "ANSR-ABSLSHC",
+   "magnitude": 7.0,
+   "p": 0.020143563181016733,
+   "p_corrected": 0.021314792087886454
+  },
+  {
+   "region": "ANSR-DEEPCON",
+   "magnitude": 7.0,
+   "p": 0.07709503738084242,
+   "p_corrected": 0.08907489516881717
+  },
+  {
+   "region": "ANSR-HOTSPOT",
+   "magnitude": 7.0,
+   "p": 0.014815928131795166,
+   "p_corrected": 0.015379202548471199
+  },
+  {
+   "region": "ANSR-OCEANBD",
+   "magnitude": 7.0,
+   "p": 0.00877634212212655,
+   "p_corrected": 0.008947053833048314
+  },
+  {
+   "region": "ANSR-SHALCON",
+   "magnitude": 7.0,
+   "p": 0.044495832198479454,
+   "p_corrected": 0.049448067044833593
+  },
+  {
+   "region": "SCR-GENERIC",
+   "magnitude": 7.0,
+   "p": 0.01758269996898523,
+   "p_corrected": 0.018527954557919536
+  },
+  {
+   "region": "SOR-GENERIC",
+   "magnitude": 7.0,
+   "p": 0.0115864602170328,
+   "p_corrected": 0.011920594984009445
+  },
+  {
+   "region": "SZ-GENERIC",
+   "magnitude": 7.0,
+   "p": 0.0377366410199784,
+   "p_corrected": 0.04126728960554872
+  },
+  {
+   "region": "SZ-INLBACK",
+   "magnitude": 7.0,
+   "p": 0.04151229926799456,
+   "p_corrected": 0.04601603929238675
+  },
+  {
+   "region": "SZ-ONSHORE",
+   "magnitude": 7.0,
+   "p": 0.047885563544595486,
+   "p_corrected": 0.053264685606114574
+  },
+  {
+   "region": "SZ-OUTERTR",
+   "magnitude": 7.0,
+   "p": 0.04252977133306653,
+   "p_corrected": 0.046953456786237406
+  },
+  {
+   "region": "SZ-GENERIC",
+   "magnitude": 6.5,
+   "p": 0.04345090189421421,
+   "p_corrected": 0.04999785496316528
+  },
+  {
+   "region": "SZ-GENERIC",
+   "magnitude": 8.0,
+   "p": 0.03541280953541559,
+   "p_corrected": 0.03798589621744666
+  },
+  {
+   "region": "SZ-GENERIC",
+   "magnitude": 9.0,
+   "p": 0.035182925067580854,
+   "p_corrected": 0.03766985772307676
+  },
+  {
+   "region": "ANSR-SHALCON",
+   "magnitude": 6.5,
+   "p": 0.05089922116504838,
+   "p_corrected": 0.05975397959127928
+  }
+ ],
+ "t1": [
+  {
+   "i": 1,
+   "n": 50,
+   "s": 4,
+   "upper": 0.30924410637005445,
+   "lower": 0.852659114514319
+  },
+  {
+   "i": 2,
+   "n": 100,
+   "s": 8,
+   "upper": 0.18592051025663928,
+   "lower": 0.9005601202815978
+  },
+  {
+   "i": 3,
+   "n": 150,
+   "s": 11,
+   "upper": 0.20967343640358582,
+   "lower": 0.8720936210344936
+  },
+  {
+   "i": 4,
+   "n": 200,
+   "s": 15,
+   "upper": 0.1379973411231118,
+   "lower": 0.9150746858400867
+  },
+  {
+   "i": 5,
+   "n": 250,
+   "s": 19,
+   "upper": 0.09746656528605914,
+   "lower": 0.9392531895591522
+  }
+ ]
+}

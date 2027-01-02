@@ -1,0 +1,4 @@
+independent zones, tie 0.5: 500 cases, 1000 repetitions, successes over expected 1.011, T3 too low 15 (1.5 %), too high 14 (1.4 %)
+0.4 by zone and 0.1 shared by the whole world: 500 cases, 1000 repetitions, successes over expected 1.000, T3 too low 100 (10.0 %), too high 98 (9.8 %)
+groups of five zones alike, tie 0.5: 500 cases, 1000 repetitions, successes over expected 1.004, T3 too low 104 (10.4 %), too high 81 (8.1 %)
+zones of one region alike, tie 0.5: 500 cases, 1000 repetitions, successes over expected 0.953, T3 too low 130 (13.0 %), too high 176 (17.6 %)

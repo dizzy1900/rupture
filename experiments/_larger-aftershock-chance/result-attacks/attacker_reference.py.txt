@@ -1,0 +1,21 @@
+import math,numpy as np
+from rupture.services.aftershock.generic import GENERIC_RJ as G
+g=np.arange(-450,-49)/100
+def I(r,e): 
+    q=1-r.p_value;c=r.c_value_days;return ((c+e)**q-c**q)/q
+def w(r,M):
+    s=math.sqrt(r.a_sigma0**2+r.a_sigma1**2/10**max(M,6)); x=np.exp(-.5*((g-r.a_mean)/s)**2);x/=x.sum()
+    o=np.argsort(x,kind='stable');c=np.cumsum(x[o]);x[o[c<=1e-4]]=0;return x/x.sum()
+def P(k,M,d=10,f=1,sel=False):
+    r=G[k];x=w(r,M);l=10**g*I(r,d)
+    if sel:x=x*np.exp(10**-.1*10**g*I(r,10));x/=x.sum()
+    return float((x*(1-np.exp(-f*l))).sum())
+r=G['SZ-GENERIC']
+print('mean a',1-math.exp(-10**r.a_mean*I(r,10)),'ml a',1-math.exp(-10**r.a_max_likelihood*I(r,10)))
+for k,M in [('SZ-GENERIC',6),('SZ-GENERIC',6.5),('SZ-GENERIC',7),('ANSR-SHALCON',6),('ANSR-OCEANBD',6)]: print(k,M,P(k,M),'sel',P(k,M,sel=True)/P(k,M))
+W=dict(zip("ANSR-ABSLDEC, ANSR-ABSLOCB, ANSR-ABSLSHC, ANSR-DEEPCON, ANSR-HOTSPOT, ANSR-OCEANBD, ANSR-SHALCON, SCR-GENERIC, SOR-GENERIC, SZ-GENERIC, SZ-INLBACK, SZ-ONSHORE, SZ-OUTERTR".split(', '),[40,31,9,86,3,74,40,5,3,935,29,225,142]))
+def mix(f,lo=60):
+    m=np.arange(lo,95)/10;q=10**-(m-6);q/=q.sum();t=sum(W.values())
+    return sum(v/t*sum(a*f(k,M) for a,M in zip(q,m)) for k,v in W.items())
+m=mix(P);print('mix10',m,'sel',mix(lambda k,M:P(k,M,sel=True))/m,'mean ratio',mix(lambda k,M:P(k,M,sel=True)/P(k,M)))
+print('wk',mix(lambda k,M:P(k,M,7)),'2d strict',mix(lambda k,M:P(k,M,2,10**-.1)),mix(lambda k,M:P(k,M,2,10**-.1),56))

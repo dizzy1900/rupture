@@ -1,0 +1,158 @@
+{
+ "label": "SYNTHETIC",
+ "what": "the first program on rehearsal seeds, 400 repetitions at 500 cases, for the comparison of plan section 8 step 2",
+ "units": {
+  "A": {
+   "world": "A",
+   "size": 500,
+   "seeds": "rehearsal",
+   "repetitions": 400,
+   "says": {
+    "T1": {
+     "printed": {
+      "too_low": 9,
+      "too_high": 4
+     }
+    },
+    "T2": {
+     "printed": {
+      "too_low": 5,
+      "too_high": 0
+     }
+    },
+    "T3": {
+     "printed": {
+      "too_low": 8,
+      "too_high": 1
+     }
+    },
+    "T4": {
+     "printed": {
+      "too_low": 0,
+      "too_high": 0
+     }
+    }
+   },
+   "mean_successes": 25.9675,
+   "mean_expected_successes": {
+    "printed": 25.73870348171299
+   },
+   "code_sha256": "34028198e552c657cc1bc247e7f72fbbd5ec6e1ad31d501e1293dd6715bf32a1",
+   "label": "SYNTHETIC"
+  },
+  "B50": {
+   "world": "B50",
+   "size": 500,
+   "seeds": "rehearsal",
+   "repetitions": 400,
+   "says": {
+    "T1": {
+     "printed": {
+      "too_low": 37,
+      "too_high": 20
+     }
+    },
+    "T2": {
+     "printed": {
+      "too_low": 5,
+      "too_high": 0
+     }
+    },
+    "T3": {
+     "printed": {
+      "too_low": 8,
+      "too_high": 3
+     }
+    },
+    "T4": {
+     "printed": {
+      "too_low": 3,
+      "too_high": 2
+     }
+    }
+   },
+   "mean_successes": 25.5625,
+   "mean_expected_successes": {
+    "printed": 25.742537492693845
+   },
+   "code_sha256": "34028198e552c657cc1bc247e7f72fbbd5ec6e1ad31d501e1293dd6715bf32a1",
+   "label": "SYNTHETIC"
+  },
+  "F2": {
+   "world": "F2",
+   "size": 500,
+   "seeds": "rehearsal",
+   "repetitions": 400,
+   "says": {
+    "T1": {
+     "printed": {
+      "too_low": 396,
+      "too_high": 0
+     }
+    },
+    "T2": {
+     "printed": {
+      "too_low": 100,
+      "too_high": 0
+     }
+    },
+    "T3": {
+     "printed": {
+      "too_low": 395,
+      "too_high": 0
+     }
+    },
+    "T4": {
+     "printed": {
+      "too_low": 294,
+      "too_high": 0
+     }
+    }
+   },
+   "mean_successes": 51.875,
+   "mean_expected_successes": {
+    "printed": 25.865851005760483
+   },
+   "code_sha256": "34028198e552c657cc1bc247e7f72fbbd5ec6e1ad31d501e1293dd6715bf32a1",
+   "label": "SYNTHETIC"
+  },
+  "G2": {
+   "world": "G2",
+   "size": 500,
+   "seeds": "rehearsal",
+   "repetitions": 400,
+   "says": {
+    "T1": {
+     "printed": {
+      "too_low": 381,
+      "too_high": 0
+     }
+    },
+    "T2": {
+     "printed": {
+      "too_low": 107,
+      "too_high": 0
+     }
+    },
+    "T3": {
+     "printed": {
+      "too_low": 341,
+      "too_high": 0
+     }
+    },
+    "T4": {
+     "printed": {
+      "too_low": 267,
+      "too_high": 0
+     }
+    }
+   },
+   "mean_successes": 52.4275,
+   "mean_expected_successes": {
+    "printed": 25.815004067768655
+   },
+   "code_sha256": "34028198e552c657cc1bc247e7f72fbbd5ec6e1ad31d501e1293dd6715bf32a1",
+   "label": "SYNTHETIC"
+  }
+ }
+}

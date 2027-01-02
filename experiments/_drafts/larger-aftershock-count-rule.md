@@ -5,14 +5,14 @@ Status: DRAFT
 **A draft with open fields. Not a registration, not accepted, nothing counted, no earthquake read.** Written 2027-01-02 because the [plan](../_larger-aftershock-chance/plan.md) said that a draft follows if a test passes on SYNTHETIC worlds, and one did ([LARGER_AFTERSHOCK_CHANCE](../../docs/LARGER_AFTERSHOCK_CHANCE.md)). A first version was written while the judged run was still going and before its outcome was known; it would have been deleted on any other outcome.
 **The advice on that page is not to run this.** The draft exists so that the owner can see exactly what a yes would start, and so that a later use, if one is named, does not begin from nothing.
 
-The count reads a list of real earthquakes, so it needs the owner's yes, and it needs this rule frozen in a commit first. It is step one of two. It settles only whether there are enough cases; it scores nothing. A test on what followed the cases would be a separate registration and a separate yes.
+The count reads a list of real earthquakes, so it needs the owner's yes. Before that it needs, in this order: the owner's sentence on the use, committed (who does what, at which factor); the open fields closed; and this rule frozen in a commit. It is step one of two. It settles only whether there are enough cases; it scores nothing. A test on what followed the cases would be a separate registration and a separate yes.
 
-Fields marked **OPEN** must be closed before that commit, by somebody who has not looked at what followed any earthquake on the list.
+Fields marked **OPEN** must be closed before that commit, by somebody who has not looked at what followed any earthquake on the list. Whoever knows earthquakes knows the well-known sequences of these years without looking. So the first day and the zones are to be closed by a rule written down before a seismologist is asked, such as a published regionalisation taken whole; otherwise the choice is not blind, and the frozen rule must say so.
 
 ## 1. What the count answers
 
-One word: **"enough"** or **"not enough"**. ADR-0118 (proposed) asks a blind count for four words: for a yes and for a no, with all cases and with the most pessimistic reading of independence. This program gives one, which is "not enough" if any of those it can answer would be; and under the most pessimistic reading, that all of the difference between sequences goes with the zone, no number of cases tried was enough, so that word is known without counting. "Enough" means: with the cases that exist, as they lie in zones, regions and magnitudes, the zone-robust test T3 of the plan would say "too low" in at least four of five made-up outcomes if the table's chance were low by a factor of 2, both when sequences are independent and when half of their productivity goes with the zone.
-It is worked out from the cases alone. **The program never works out whether anything followed a case.**
+One word: **"enough"** or **"not enough"**. ADR-0118 (proposed) asks a blind count for four words: for a yes and for a no, with all cases and with the most pessimistic reading of independence. This program gives one word for two readings, independent sequences and a tie of one half, and is "not enough" if either would be. It leaves out the most pessimistic reading, which the search's page spells out as one case a zone: that test found a factor of 2 about one time in four at every size tried, and if all of the difference between sequences goes with the zone no test that holds found it in more than 65.0 % of made-up worlds at up to 1,000 cases. So that word was "not enough" at every size tried, and by ADR-0118 any "not enough" stops the candidate. **So this program's "enough" is weaker than that record's.** "Enough" means: with the cases that exist, as they lie in zones, regions and magnitudes, the zone-robust test T3 of the plan would say "too low" in at least four of five made-up outcomes if the table's chance were low by a factor of 2, both when sequences are independent and when half of their productivity goes with the zone. **It also takes for granted that zones are independent of each other.** Where they are not, the test says "too low" in 8 to 16 % of made-up worlds in which the table is right, and no number of cases mends that (the results page, § 8).
+It is worked out from the cases alone. **The program never records, for a case, whether anything followed it, or how large that was.**
 
 ## 2. The list
 
@@ -36,7 +36,7 @@ A listed earthquake **opens a case** if all of these hold:
 
 **Its region** is that of its epicentre in `TectonicRegimeTable.dat` of `opensha/opensha-oaf` (CC0-1.0, commit `287978f775f757f43da83e3bc6b7e4b621189c74`, sha256 `0d000db92492359dc77767020103e4f0e7f0f067f660ce79f1df68ff8dc30de6`), nearest grid point. The table's two "above slab" stable regions read as their generic rows, whose numbers are the same. **Its chance** is the plan's `p(region, printed magnitude)`, with a magnitude above 9.4 read as 9.4.
 
-**Its zone. OPEN.** The worlds had 50 zones worth about 31 equal ones, and the test's pass holds only if zones are independent of each other. Proposed: the 50 seismic regions of Flinn and Engdahl, from an openly licensed file that has still to be found and checked. Until then the program uses squares of 15 degrees, **a stand-in that nobody should count with**: a sequence near an edge has its neighbours in another square.
+**Its zone. OPEN.** The worlds had 50 zones worth about 31 equal ones, and the test's pass holds only if zones are independent of each other. The number matters as much as the number of cases: with 10 zones and 1,000 cases the test found a factor of 2 in about a third of made-up worlds. Zones drawn twice too fine did little harm and four times too fine began to. Proposed: the 50 seismic regions of Flinn and Engdahl, from an openly licensed file that has still to be found and checked. Until then the program uses squares of 15 degrees, **a stand-in that nobody should count with**: a sequence near an edge has its neighbours in another square.
 
 ## 4. What the program may and may not do
 
@@ -44,11 +44,13 @@ It may read: origin time, latitude, longitude, depth, magnitude and magnitude ty
 
 It prints one line, `enough` or `not enough`, and for a made-up catalogue the word `SYNTHETIC` before it. Nothing else goes to the screen or to a file: no number of cases, no number set aside or left out, no yearly totals, no list. The plan's rule spoke of earthquakes "set aside and counted"; here nothing is counted. An error prints a fixed sentence and never its own words, which could hold the size of a list. A number of cases beside public yearly totals would say how many earthquakes were blocked, and blocked earthquakes include the followers.
 
-It refuses a file unless an approval is **committed** at `experiments/_larger-aftershock-chance/approval.json`, naming the approver, the date, the sha256 of this rule as committed and the sha256 of the file it is given, and unless both match. The approval also gives the retrieval time, which the program does not check against the rows. **This work creates no such file.** A made-up catalogue needs no approval and is drawn by the program itself from a seed.
+It refuses a file unless an approval is **committed** at `experiments/_larger-aftershock-chance/approval.json`, naming the approver, the date, the sha256 of this rule as committed, the sha256 of the file it is given and the sha256 of the program, and unless all three match. The approval also gives the retrieval time, which the program does not check against the rows.
 
-**While this file carries the line `Status: DRAFT`, the program refuses every real list**, before it looks for an approval.
+**The approval and the frozen rule must reach `main` through a pull request of the owner's before any run.** The program cannot check that: it sees only the head of whatever is checked out, and the approver's name is free text. Its locks guard against an accident, not against intent. They are on the command line only, and the functions behind it can be imported and called. **This work creates no such file.** A made-up catalogue needs no approval and is drawn by the program itself from a seed.
 
-**What still leaks.** The one word bounds the number of cases roughly: on made-up catalogues it turned somewhere between about 370 and 870 cases. How long the program runs grows with the number of cases, so whoever runs it on a real list must not time it, or the program must first be changed to run for a fixed time. A case is dropped if an earthquake in a reserved area followed it within ten days, and that reaches the word. And nothing but the need for a committed approval each time stops somebody from running variants of a list and comparing the words.
+**The program reads a real list only if the third line of this file says FROZEN in place of DRAFT, and no other line of the file names a status.** Any other spelling counts as a draft. It also refuses while the zones in its code are the stand-in of § 3, whatever is approved.
+
+**What still leaks.** The one word bounds the number of cases roughly: on made-up catalogues it turned somewhere between about 370 and 870 cases. How long the program runs grows with the number of cases, so whoever runs it on a real list must not time it, or the program must first be changed to run for a fixed time. A case is dropped if an earthquake in a reserved area followed it within ten days, and that reaches the word. A follower blocks whatever comes after it in its reach, so followers lower the number of cases and reach the word that way too. And nothing but the need for a committed approval each time stops somebody from running variants of a list and comparing the words.
 
 ## 5. How "enough" is worked out
 
@@ -67,6 +69,7 @@ With the cases' zones, regions and magnitudes fixed, 1,000 tables of made-up out
 - The rule selects earthquakes in places that were quiet at M 6 for 90 days or more, which is not the population the table was fitted to.
 - Great earthquakes, location errors and a second shock measured worse than the first were not in the worlds the test passed on.
 - The window is ten days from the origin, which no public forecast uses.
+- Whether zones are independent of each other. No rule here can show it, and the test fails without it.
 
 ## 8. Open fields, in one place
 

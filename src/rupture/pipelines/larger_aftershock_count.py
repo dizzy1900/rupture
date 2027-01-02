@@ -7,15 +7,22 @@ It prints one word, and nothing else anywhere::
 
 The first draws a SYNTHETIC catalogue in memory and prints ``SYNTHETIC: enough`` or ``SYNTHETIC:
 not enough``. The second is for a real list and prints ``enough`` or ``not enough``; it refuses
-every file (one line on stderr, exit 2) while the rule,
-``experiments/_drafts/larger-aftershock-count-rule.md``, is a draft, and after that every file
-without a committed approval that names it.
+every file (one line on stderr, exit 2) unless the rule,
+``experiments/_drafts/larger-aftershock-count-rule.md``, carries the one line ``Status: FROZEN``
+(today it says ``Status: DRAFT``), while the zones in this file are a stand-in (they are), and
+after that every file without a committed approval that names the rule, the file and this program.
 
-**It never works out whether anything followed a case.** :func:`open_cases` returns a zone, a region
-and a magnitude for each case and no more. It looks past a case in two places: for a listed
-earthquake inside a reserved area within ten days (its place only), and for one in the same second.
+**It never records, for a case, whether anything followed it, or how large that was.**
+:func:`open_cases` returns a zone, a region and a magnitude for each case and no more. It looks past
+a case in two places: for a listed earthquake inside a reserved area within ten days (its place
+only), and for one in the same second. Followers matter in one further way: they block later
+earthquakes, so they lower the number of cases and can reach the word.
 No number of cases is printed, logged or written, nor is any error that could hold one. How long a
 run takes does grow with the number of cases: whoever runs it on a real file should not time it.
+
+The refusals guard against an accident, not against intent: they are on the command line only, the
+functions below can be imported, and "committed" means at the HEAD of this checkout. The rule asks
+for the approval to reach ``main`` through a pull request of the owner's before any run.
 
 What the word means: with the cases as they lie, test T3 of ``experiments/_larger-aftershock-chance/
 plan.md`` says "too low" often enough in made-up outcomes of a table low by a factor of 2.
@@ -57,6 +64,7 @@ from rupture.pipelines.larger_aftershock_chance import (
     Cases,
     FloatArray,
     IntArray,
+    code,
     drawn_tests,
     kind_of,
     shift_of,
@@ -70,7 +78,15 @@ APPROVAL = "experiments/_larger-aftershock-chance/approval.json"
 REGIME = "data/reference/oaf_tectonic_regime"
 REGIME_FILE = "TectonicRegimeTable.dat"
 DRAFT_LINE = "Status: DRAFT"
-APPROVAL_KEYS = ("approved_by", "approved_on", "rule_sha256", "catalogue_sha256", "retrieved_at")
+FROZEN_LINE = "Status: FROZEN"
+APPROVAL_KEYS = (
+    "approved_by",
+    "approved_on",
+    "rule_sha256",
+    "catalogue_sha256",
+    "program_sha256",
+    "retrieved_at",
+)
 COLUMNS_READ = ("time", "latitude", "longitude", "depth", "mag", "magType")
 
 # ---------------------------------------------------------------- the rule
@@ -87,6 +103,8 @@ EARTH_KM = 6371.0
 LEAST_REACH_KM = 5.0
 RESERVED = ("california", "nepal-himalaya", "turkiye-eaf")
 ZONE_DEGREES = 15
+ZONES_ARE_A_STAND_IN = True
+"""Squares are not zones. While this is true no real list is read, whatever is approved."""
 ZONE_ROWS, ZONE_COLUMNS = 180 // ZONE_DEGREES, 360 // ZONE_DEGREES
 
 SECOND = 1_000_000
@@ -434,6 +452,12 @@ def committed(root: Path, path: str) -> bytes | None:
         return None
 
 
+def program() -> str:
+    """The sha256 of this module and of the two it draws its test from, as they are on disk."""
+    mine = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    return hashlib.sha256(f"{mine}{code()}".encode()).hexdigest()
+
+
 def on_disk(path: Path, otherwise: str) -> bytes:
     try:
         return path.read_bytes()
@@ -466,12 +490,19 @@ def approved_bytes(file: Path, root: Path = ROOT) -> tuple[bytes, int]:
     """The file's bytes and its retrieval time, if every condition holds. The bytes that are hashed
     are the bytes that are parsed."""
     rule = on_disk(root / RULE, "the rule cannot be read")
-    if DRAFT_LINE in (line.strip() for line in rule.decode("utf-8").splitlines()):
+    status = [line.strip() for line in rule.decode("utf-8").splitlines() if "Status:" in line]
+    if status != [FROZEN_LINE]:  # anything but that one line is a draft, however it is spelt
         msg = "the rule is a draft"
+        raise CountRefusedError(msg)
+    if ZONES_ARE_A_STAND_IN:
+        msg = "the zones in the program are a stand-in"
         raise CountRefusedError(msg)
     approval, retrieved = _approval(root)
     if committed(root, RULE) != rule or approval["rule_sha256"] != hashlib.sha256(rule).hexdigest():
         msg = "the rule is not the committed rule that was approved"
+        raise CountRefusedError(msg)
+    if approval["program_sha256"] != program():
+        msg = "the program is not the one that was approved"
         raise CountRefusedError(msg)
     raw = on_disk(file, "the file cannot be read")
     if approval["catalogue_sha256"] != hashlib.sha256(raw).hexdigest():

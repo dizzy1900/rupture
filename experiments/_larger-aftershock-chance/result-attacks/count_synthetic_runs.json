@@ -1,0 +1,11 @@
+{
+ "label": "SYNTHETIC",
+ "what": "the counting program on three made-up catalogues that it draws itself from a seed; run once by the author on 2027-01-02 after the program's gate was changed, and giving the same words as its builder's runs before",
+ "command": "python -m rupture.pipelines.larger_aftershock_count --synthetic SEED --about N",
+ "runs": [
+  {"seed": 1, "about": 1000, "printed": "SYNTHETIC: enough", "processor_seconds": 82},
+  {"seed": 2, "about": 400, "printed": "SYNTHETIC: not enough", "processor_seconds": 47},
+  {"seed": 3, "about": 2000, "printed": "SYNTHETIC: enough", "processor_seconds": 109}
+ ],
+ "note": "The times are of one shared machine and are given for their size only. No number of cases is printed by the program, and none is recorded here."
+}

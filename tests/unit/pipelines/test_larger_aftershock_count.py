@@ -214,6 +214,14 @@ def test_an_earthquake_after_a_case_leaves_the_cases_as_they_were(magnitude: flo
         assert same(alone, lac.open_cases(both, END, lac.places()))
 
 
+def test_a_follower_blocks_a_later_earthquake_and_so_reaches_the_number_of_cases() -> None:
+    """Found by the attack on the result: the program records nothing about what followed a case,
+    but a follower is an earlier earthquake for whatever comes next."""
+    two = lac.open_cases(synthetic(quake(0), quake(95)), END, lac.places())
+    one = lac.open_cases(synthetic(quake(0), quake(6), quake(95)), END, lac.places())
+    assert (len(two.zone), len(one.zone)) == (2, 1)
+
+
 def test_what_comes_later_than_ten_days_after_cannot_change_a_case() -> None:
     """On a whole SYNTHETIC catalogue: cut at any day, it opens the same cases up to there."""
     every = lac.synthetic_catalogue(7, 300)
@@ -387,6 +395,18 @@ def approve(root: Path, approval: dict[str, Any]) -> None:
     path.write_text(json.dumps(approval), encoding="utf-8")
 
 
+def made_up_tree(root: Path) -> Path:
+    """Copies of the files the program reads, in a folder of pytest's; returns the rule's place."""
+    shutil.copytree(lac.ROOT / lac.REGIME, root / lac.REGIME)
+    for region in lac.RESERVED:
+        folder = root / "data/regions" / region
+        folder.mkdir(parents=True)
+        shutil.copy(lac.ROOT / "data/regions" / region / "region.json", folder)
+    rule = root / lac.RULE
+    rule.parent.mkdir(parents=True)
+    return rule
+
+
 def test_a_file_needs_a_committed_approval_that_names_it(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
@@ -399,15 +419,16 @@ def test_a_file_needs_a_committed_approval_that_names_it(
         monkeypatch.delenv(name)
     root, file = tmp_path / "repository", tmp_path / "synthetic.csv"
     write_synthetic_csv(file, lac.synthetic_catalogue(4, 120))
-    shutil.copytree(lac.ROOT / lac.REGIME, root / lac.REGIME)
-    for region in lac.RESERVED:
-        folder = root / "data/regions" / region
-        folder.mkdir(parents=True)
-        shutil.copy(lac.ROOT / "data/regions" / region / "region.json", folder)
+    rule = made_up_tree(root)
     draft = (lac.ROOT / lac.RULE).read_text(encoding="utf-8")
-    rule = root / lac.RULE
-    rule.parent.mkdir(parents=True)
-    rule.write_text(draft.replace(f"{lac.DRAFT_LINE}\n", ""), encoding="utf-8")
+    assert draft.count("Status:") == 1
+    for spelt in ("Status:  DRAFT", "**Status: DRAFT**", "Status: draft", "- Status: FROZEN", ""):
+        rule.write_text(draft.replace(lac.DRAFT_LINE, spelt), encoding="utf-8")
+        assert refused(capsys, file, root) == "the rule is a draft"
+    rule.write_text(draft.replace(lac.DRAFT_LINE, lac.FROZEN_LINE), encoding="utf-8")
+    assert lac.ZONES_ARE_A_STAND_IN
+    assert refused(capsys, file, root) == "the zones in the program are a stand-in"
+    monkeypatch.setattr(lac, "ZONES_ARE_A_STAND_IN", False)  # only here, to reach the rest
     assert refused(capsys, file, root) == "no committed approval"  # not a repository yet
     git(root, "init", "-q")
     git(root, "config", "user.name", "nobody")
@@ -425,6 +446,7 @@ def test_a_file_needs_a_committed_approval_that_names_it(
         "approved_on": "2027-01-02",
         "rule_sha256": hashlib.sha256(rule.read_bytes()).hexdigest(),
         "catalogue_sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
+        "program_sha256": lac.program(),
         "retrieved_at": "2027-01-02T00:00:00Z",
     }
     approve(root, right)
@@ -440,6 +462,7 @@ def test_a_file_needs_a_committed_approval_that_names_it(
         (right | {"approved_by": " "}, incomplete),
         (right | {"retrieved_at": "2027-01-02T00:00:00"}, incomplete),
         (right | {"rule_sha256": "0" * 64}, another_rule),
+        (right | {"program_sha256": "0" * 64}, "the program is not the one that was approved"),
         (right | {"catalogue_sha256": "0" * 64}, "the file is not the one that was approved"),
     ):
         approve(root, wrong)

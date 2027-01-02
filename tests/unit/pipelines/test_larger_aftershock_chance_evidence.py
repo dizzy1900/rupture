@@ -262,8 +262,17 @@ def test_the_owners_sentences(evidence: Made, first: str, record: str) -> None:
         assert f"{share('G2full', 1000)} %" in text  # a full tie
         assert f"{share('C', 1000)} %" in text  # the table as its own rule would fit it
     assert f"{share('F2', 500)} %" in first
+    assert f"{share('F2', 250)} %" in first  # independent sequences need far fewer
     assert f"{share('E', 1000)} %" in first
+    assert f"{share('F141', 1000)} %" in first
+    assert f"{share('G141', 1000)} %" in first
+    assert f"up to {share('K', 1000)} %" in first  # right, and not among the plan's "right" worlds
+    assert f"{share('G2full', 1000, 'T4')} %" in first  # the best of the tests that hold
     assert f"±{error}" in first
+    held = [t for t in TESTS if all(_holds(evidence, t, size) for size in SIZES)]
+    assert max(
+        _said(evidence, "G2full", size, t, "printed", "too_low") for t in held for size in SIZES
+    ) == (_said(evidence, "G2full", 1000, "T4", "printed", "too_low"))
     assert share("G2", 500) == "79.6"
     assert 800 - 1000 * p < 3 * 1000 * math.sqrt(p * (1 - p) / near["repetitions"])
 
@@ -315,12 +324,98 @@ def test_one_decision_and_the_advice_fixed_beforehand(first: str, record: str) -
     assert "accepted" not in record.split("## Context", maxsplit=1)[0].lower()
 
 
+RECOUNT = ROOT / "experiments/_larger-aftershock-chance/recount"
+ATTACKS = ROOT / "experiments/_larger-aftershock-chance/result-attacks"
+
+
+def _read(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_the_second_program_agrees_as_the_plan_asked(page: str) -> None:
+    """Plan section 8, step 2: three marks, recomputed from the two programs' committed outputs."""
+    first, second = _read(RECOUNT / "first_fixed.json"), _read(RECOUNT / "second_fixed.json")
+    assert len(first["reference"]) == len(second["reference"]) == 30
+    rows = zip(first["reference"], second["reference"], strict=True)
+    widest = max(abs(a[key] - b[key]) for a, b in rows for key in ("p", "p_corrected"))
+    assert widest < 1e-9
+    lists = zip(first["t1"], second["t1"], strict=True)
+    tails = max(abs(a[key] - b[key]) for a, b in lists for key in ("upper", "lower"))
+    assert len(first["t1"]) == 5
+    assert tails < 1e-9
+    assert first == chance.fixed()  # the first program still prints what is kept here
+
+    ours, theirs = _read(RECOUNT / "first_rates_400.json"), _read(RECOUNT / "second_rates.json")
+    apart = {}
+    for world in ("A", "B50", "F2", "G2"):
+        a, b = ours["units"][world], theirs["worlds"][world]
+        assert a["size"] == theirs["cases"] == 500
+        assert a["repetitions"] == b["repetitions"] == 400
+        assert a["code_sha256"] == chance.code()
+        for test in TESTS:
+            x = a["says"][test]["printed"]["too_low"] / 400
+            y = b["too_low"][test] / 400
+            least = 1 / 400 * (1 - 1 / 400)
+            error = math.sqrt(max(x * (1 - x), least) / 400 + max(y * (1 - y), least) / 400)
+            apart[world, test] = abs(x - y) / error
+    assert max(apart.values()) < 3.0
+    assert max(apart, key=lambda k: apart[k]) == ("G2", "T3")
+    assert f"within {max(apart.values()):.1f} combined standard errors" in page
+    g2 = (
+        ours["units"]["G2"]["says"]["T3"]["printed"]["too_low"],
+        theirs["worlds"]["G2"]["too_low"]["T3"],
+    )
+    assert f"{percent(g2[0], 400)} % against {percent(g2[1], 400)} %" in page
+
+
+def test_the_worlds_that_break_the_passing_test_are_on_record(first: str, page: str) -> None:
+    """The attack on the result, and the author's own check of it. SYNTHETIC; read, not rerun."""
+    theirs = {}
+    for line in (ATTACKS / "attacker_worlds.out.txt").read_text(encoding="utf-8").splitlines():
+        name, rest = line.split(maxsplit=1)
+        theirs[name] = float(rest.split("T3 low ")[1].split("±")[0])
+    broken = [
+        "fives_tie0.5",
+        "zone0.4+world0.1",
+        "same_region_shares_tie0.5",
+        "fives_tie0.5_n1000",
+        "zone0.4+world0.1_n1000",
+        "region_shares_tie0.5_n1000",
+    ]
+    for name in broken:
+        assert f"{theirs[name]:.1f} %" in page
+    assert min(theirs[name] for name in broken) >= 8.0
+    assert max(theirs[name] for name in broken) <= 16.0
+    assert "8 to 16 %" in first
+    assert f"{theirs['POWER2_10zones_tie0.5_n1000']:.1f} %" in page
+    assert f"{theirs['POWER2_fives_tie0.5_n1000']:.1f} %" in page
+    sound = [n for n in theirs if n not in broken and not n.startswith("POWER2")]
+    unbroken = [n for n in sound if "fives" not in n and "world" not in n and "map4x" not in n]
+    assert max(theirs[n] for n in unbroken) <= 2.7  # with independent zones, or pairs, no break
+
+    ours = {}
+    for line in (ATTACKS / "own_check.out.txt").read_text(encoding="utf-8").splitlines():
+        ours[line.split(":")[0]] = float(line.split("too low ")[1].split("(")[1].split(" %")[0])
+    assert ours["independent zones, tie 0.5"] == 1.5
+    others = sorted(v for k, v in ours.items() if not k.startswith("independent"))
+    assert others == [10.0, 10.4, 13.0]
+    for value in ours.values():
+        assert f"{value:.1f} %" in page
+    assert "10 to 13 %" in first
+
+    runs = _read(ATTACKS / "count_synthetic_runs.json")
+    assert runs["label"] == "SYNTHETIC"
+    for run in runs["runs"]:
+        assert f"| `{run['printed']}` | {run['processor_seconds']} s |" in page
+
+
 def test_nothing_real_and_nothing_approved(evidence: Made, reference: Made) -> None:
     assert not (ROOT / "experiments/_larger-aftershock-chance/approval.json").exists()
     rule = (ROOT / "experiments/_drafts/larger-aftershock-count-rule.md").read_text(
         encoding="utf-8"
     )
     assert "\nStatus: DRAFT\n" in rule
+    assert rule.count("Status:") == 1
     for name in ("larger_aftershock_chance.json", "larger_aftershock_reference.json"):
         raw = (ROOT / "docs/evidence" / name).read_bytes()
         assert len(raw) < 2_000_000

@@ -1,0 +1,59 @@
+import sys,time,math,json,numpy as np
+from rupture.pipelines.larger_aftershock_chance import *
+import rupture.pipelines.larger_aftershock_chance as L
+from scipy.special import ndtri
+T=table('printed'); SZ=REGIONS.index('SZ-GENERIC'); OB=REGIONS.index('ANSR-OCEANBD')
+def world(rng,n,shares=None,group=None,tie=.5,gtie=0.,wtie=0.,reg=None,mag=None,hot=None,regional=False,factor=1.,split=1):
+    s=zone_shares() if shares is None else shares; Z=len(s)
+    zone=rng.choice(Z,n,p=s)
+    mix=np.array(list(REGION_WEIGHTS.values()),float);mix/=mix.sum()
+    zr=rng.choice(len(REGIONS),Z,p=mix) if reg is None else np.full(Z,reg)
+    region=zr[zone]; m=magnitudes(n,rng) if mag is None else np.full(n,mag)
+    k=kind_of(region,m)
+    if hot:          # zone hot w.p. h: u~U(1-h,1); cold: u~U(0,1-h): u is U(0,1) for each case
+        h=rng.random(Z)<hot; v=rng.random(n); u=np.where(h[zone],1-hot+hot*v,(1-hot)*v); z=ndtri(u)
+    else:
+        t=tie(rng,Z) if callable(tie) else np.full(Z,tie)
+        U=rng.standard_normal(Z)
+        if group: U=rng.standard_normal(Z)[np.arange(Z)//group]
+        if regional: U=rng.standard_normal(len(REGIONS))[zr]
+        t=t[zone]
+        z=np.sqrt(t)*U[zone]+math.sqrt(wtie)*rng.standard_normal()
+        if gtie: z=z+math.sqrt(gtie)*rng.standard_normal(Z)[np.arange(Z)//5][zone]
+        z=z+np.sqrt(np.maximum(0,1-t-wtie-gtie))*rng.standard_normal(n)
+    rate=T.rate[k,T.index_of_a(k,z)]
+    if factor!=1: rate=rate*10**shift_of(factor)[k]
+    ok=rng.random(n)<-np.expm1(-rate)
+    if split>1: zone=zone*split+rng.integers(0,split,n)
+    return Cases(zone.astype(np.int64),region.astype(np.int64),m.astype(np.int64),ok)
+third=np.append(1/3,np.full(49,2/3/49))
+ten=np.full(10,.1)
+pick=lambda r,Z:r.choice([0.,1.],Z)
+unif=lambda r,Z:r.random(Z)
+S={
+'tie0.4':(500,dict(tie=.4)),'tie0.9':(500,dict(tie=.9)),
+'ties_0or1_by_zone':(500,dict(tie=pick)),'ties_uniform_by_zone':(500,dict(tie=unif)),
+'10zones_tie0.5':(500,dict(shares=ten,tie=.5)),'10zones_tie1':(500,dict(shares=ten,tie=1.)),
+'onezone_third_tie0.5':(500,dict(shares=third,tie=.5)),'onezone_third_tie1':(500,dict(shares=third,tie=1.)),
+'hot10pc':(500,dict(hot=.1)),'hot50pc':(500,dict(hot=.5)),
+'allM6_SZ_tie0.5':(500,dict(reg=SZ,mag=60)),'allM8_SZ_tie0':(500,dict(reg=SZ,mag=80,tie=0.)),'allOCEANBD_tie0':(500,dict(reg=OB,tie=0.)),
+'pairs_tie0.5':(500,dict(group=2)),'pairs_tie1':(500,dict(group=2,tie=1.)),
+'fives_tie0.5':(500,dict(group=5)),'fives_tie0.25':(500,dict(group=5,tie=.25)),'zone.25+fives.25':(500,dict(tie=.25,gtie=.25)),
+'zone0.4+world0.1':(500,dict(tie=.4,wtie=.1)),'zone0.45+world0.05':(500,dict(tie=.45,wtie=.05)),
+'same_region_shares_tie0.5':(500,dict(regional=True)),
+'map4x_too_fine_tie0.5':(500,dict(split=4)),
+'fives_tie0.5_n1000':(1000,dict(group=5)),'zone0.4+world0.1_n1000':(1000,dict(tie=.4,wtie=.1)),'region_shares_tie0.5_n1000':(1000,dict(regional=True)),
+'POWER2_10zones_tie0.5_n1000':(1000,dict(shares=ten,factor=2.)),'POWER2_fives_tie0.5_n1000':(1000,dict(group=5,factor=2.)),
+}
+names=sys.argv[2:] or list(S); reps=int(sys.argv[1]); 
+if __name__=='__main__':
+  for i,nm in enumerate(S):
+    if nm not in names: continue
+    n,kw=S[nm]; rng=np.random.default_rng([918273,i]); t0=time.process_time(); c=np.zeros(6);mr=0;cases=0
+    N=reps if n==500 else max(300,reps//2)
+    for _ in range(N):
+        x=world(rng,n,**kw); ch=x.chance('printed'); bt,tot=drawn_tests(x,'printed',rng); t1=coin_tails(ch,int(x.success.sum()))
+        c+=[t1[0]<=.025,t1[1]<=.025,max(v[0] for v in bt.values())<=.025,max(v[1] for v in bt.values())<=.025,tot[0]<=.025,tot[1]<=.025]
+        mr+=x.success.sum()/ch.sum()
+    f=c/N*100; se=lambda q:math.sqrt(max(q,100/N)*(100-q)/N)
+    print(f"{nm:32s} N={N} obs/exp={mr/N:.3f} T1 {f[0]:.1f}/{f[1]:.1f}  T3 low {f[2]:.2f}±{se(f[2]):.2f} high {f[3]:.2f}±{se(f[3]):.2f}  T4 {f[4]:.1f}/{f[5]:.1f}  {time.process_time()-t0:.0f}s",flush=True)
