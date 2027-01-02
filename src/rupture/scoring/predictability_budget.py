@@ -1,4 +1,4 @@
-"""The predictability budget of a known ETAS law, without simulation (ADR-0105, proposed).
+"""The predictability budget of a known ETAS law, without simulation (ADR-0105).
 
 The budget is the information gain of a law over the homogeneous Poisson process of the same mean
 rate: ``G = E[lambda ln(lambda / mean)] / mean`` nats an event. **It is the predictability of the

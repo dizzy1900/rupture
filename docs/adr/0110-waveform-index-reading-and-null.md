@@ -1,7 +1,8 @@
 # ADR-0110: The waveform index could not be repeated from its main text, earlier papers and code; a later test first repeats the authors' values and is judged against a plain count
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2027-01-01 (UTC)
+- **Decided by:** the owner, 2027-01-02 (UTC), who was asked to "mark proposals 0105, 0107, 0108, 0110, 0111 and 0112 as accepted, in one pull request" and answered "Accept all six". No outside expert has read this record, and accepting it allows no run on real earthquakes. It does not say who may read the supplement or the later paper, and it does not order a repeat of the invented study
 - **Related:** [ADR-0104](0104-programme-order-by-power.md) (the order of the programme; its experiment 2, step A, is the reading done here); [ADR-0083](0083-batched-etas-simulator.md) (the simulator used); [ADR-0082](0082-inference-under-clustering.md) (intervals suspended); [ADR-0108](0108-eepas-null.md) (the same kind of null, for EEPAS)
 - **Results:** [WAVEFORM_INDEX](../WAVEFORM_INDEX.md), whose first page is for the owner
 - **Plan and evidence:** [plan](../../experiments/_waveform-null/plan.md), committed before the code and attacked before the code; [the two blind recipes and their comparison](../../experiments/_waveform-null/reading/comparison.md); [evidence](../evidence/waveform_null.json)
@@ -23,7 +24,7 @@ Lippiello, Petrillo, Godano & Dal Zilio (2025, GRL, doi 10.1029/2025GL115466) [`
    - Selection alone can do as much: others drawn from the quietest world against foreshock cases from all four gave a count 0.021 without scatter and 0.29 at 0.71; others all of magnitude 6.5 or more gave a count 0.32 to 0.37 in one world without scatter, and the first earthquake's magnitude alone 0.09 to 0.65 in every world without scatter. Others from the busiest world lower the chance instead, to 0.002 or less.
    - A test on 8 new cases and 80 comparisons would show a hit share of 10 in 11 to be above what a count reaches through clustering with a power of 0.98 without scatter, 0.65 at 0.35, 0.44 at 0.5 and 0.03 at 0.71, taking the count's hit share at the upper limit of its largest simulated value, as the plan fixed; at its middle value over worlds the last three are 0.81, 0.58 and 0.17. The test is unpaired; the paired one has not been simulated.
 
-## Decision proposed
+## Decision
 
 1. **Nothing in Rupture is called Q, and nothing is scored as Q, until the authors' own values have been repeated** from the supplement's recipe, on their own earthquakes, by someone who afterwards chooses no rule for that index. Until then an index of ours is a named stand-in. This is step 0 of the drafted test.
 2. **A later test is judged against a plain count of early aftershocks from the same records**, matched on size and on distance to the station, and not against chance alone. In our invented worlds the count `n3` alone caught 31 to 37 % of foreshock cases at a scatter of 0.35 and 59 to 65 % at 0.71, at a false-alarm share of 7 in 64.
@@ -35,7 +36,7 @@ Lippiello, Petrillo, Godano & Dal Zilio (2025, GRL, doi 10.1029/2025GL115466) [`
 ## Consequences
 
 - The programme review, the research landscape, the roadmap, the ledger and the handover get dated notes: step A is done and stops at the supplement; one later paper applies the index and is unread; the order of authors is corrected.
-- The owner is asked two things beyond decision 19: whether the later paper may be read and by whom, and whether to accept this ADR.
+- The owner is asked two things beyond decision 19: whether the later paper may be read and by whom, and whether to accept this ADR (accepted 2027-01-02; the other question is open).
 - The failed mark is not repaired. It failed on two draws in the tail, as far as the closed form, our own fresh cases and two reviewers' rebuilds of that world (not committed) can tell. A repeat on new seeds, with a mark that allows for 24 comparisons and stand-ins at more than one noise level, would take minutes of computing. Two tail draws in one run are a reason for it; the main figures would be expected to change little, those of world PG at 0.71 to fall by a third to a half, and a verdict on stand-ins would still say nothing about Q. The owner decides.
 
 ## Not covered

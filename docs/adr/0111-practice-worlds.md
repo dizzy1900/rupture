@@ -1,7 +1,8 @@
 # ADR-0111: Practice worlds are an optional first step for a new model; on them the repository's network finds one planted pattern of two
 
-- **Status:** proposed. It registers nothing and approves no reading of earthquakes
+- **Status:** accepted. It registers nothing and approves no reading of earthquakes
 - **Date:** 2027-01-01 (UTC)
+- **Decided by:** the owner, 2027-01-02 (UTC), who was asked to "mark proposals 0105, 0107, 0108, 0110, 0111 and 0112 as accepted, in one pull request" and answered "Accept all six". No outside expert has read this record, and accepting it allows no run on real earthquakes. Item 2 is a habit and not a gate
 - **Related:** [ADR-0105](0105-predictability-budget.md) (what is left beyond ETAS cannot be measured), [ADR-0101](0101-gate-chain-and-adaptive-comparators.md) (comparator C2), [ADR-0056](0056-preregistration-by-git-ancestry.md) (untouched)
 - **Results and how to use it:** [PRACTICE_WORLDS](../PRACTICE_WORLDS.md), whose first page is for the owner
 - **Plan and evidence:** [plan](../../experiments/_practice-worlds/plan.md), committed before the code; [amendment](../../experiments/_practice-worlds/amendment-sizes.md), before the first judged seed; [`practice_worlds.json`](../evidence/practice_worlds.json); [the second calculation](../evidence/practice_worlds_ceiling.json)
@@ -27,7 +28,7 @@ In time only, 200 catalogues a cell, 125 to 8,000 training events, 500 test even
 5. **A leak looks like a small gain.** Fitted on the test events as well, the network "gained" 0.005 over ETAS at 1,000 events where nothing was to be found. The check against the true law noticed it at 125 and 250 events only.
 6. Of the 0.10 nats in ADR-0105's world with a map, a filter that knows the law gets about a tenth from the catalogue.
 
-## Decision proposed
+## Decision
 
 1. Keep `rupture practice` as an **optional first step** for anybody with a new model. It is not a gate, not evidence for a claim, and not a substitute for a registration.
 2. As a habit, somebody who proposes a learned model for real data first shows here that it finds a planted pattern of the kind it claims, and shows nothing where there is nothing. If no world plants that kind, they add one.

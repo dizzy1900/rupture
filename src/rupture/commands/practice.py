@@ -1,7 +1,7 @@
 """`rupture practice ...` — score a model of your own on made-up catalogues. SYNTHETIC.
 
 Nothing here reads a catalogue, and no option takes one: the worlds are drawn on the spot
-(``docs/PRACTICE_WORLDS.md``, ADR-0111, proposed). What is printed says how a method behaves. It
+(``docs/PRACTICE_WORLDS.md``, ADR-0111). What is printed says how a method behaves. It
 says nothing about real earthquakes.
 """
 
