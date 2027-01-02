@@ -5,7 +5,8 @@
   paths (fetching ComCat, requesting a real token, the example job) have never run.
 - **Date:** 2026-12-24 (UTC), shortened and corrected 2026-12-26
 - **Amended by:** [ADR-0116](0116-ledger-weaknesses.md) (proposed, 2027-01-01), which closes the first two points
-  of "What is still weak", scores space only and changes the hash of the rule. Notes dated 2027-01-01 below mark the places
+  of "What is still weak", scores space only and changes the hash of the rule. Its items
+  amend decision items 2, 3, 7, 8, 11 and 13; notes dated 2027-01-01 stand where a figure or the hash changed
 - **Smaller alternative to:** [ADR-0057](0057-prospective-open-benchmark.md) (the public board)
 - **Related:** [ADR-0054](0054-latency-aware-observation-sources.md),
   [ADR-0056](0056-preregistration-by-git-ancestry.md),
@@ -190,7 +191,8 @@ A charge cannot create a false claim, because it only ever lowers the evidence.
 
 Cohort 1, one claim: alpha is 0.0304 and the evidence needed 3.49. The chance of a supported claim
 assumes that the future looks like the ensemble's committed months against ETAS, drawn independently,
-with no missed slot. That is optimistic, and those months are not ComCat alone.
+with no missed slot. That is optimistic, and those months are not ComCat alone. *(2027-01-01: this section and its
+disclosure used the score with magnitude bins. They were not worked out again for the space-only score.)*
 
 | Region-months registered | Wins needed | Win rate for 80 % power (wins only) | Supported, once that many are reached |
 |---|---|---|---|

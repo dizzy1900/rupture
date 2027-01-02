@@ -759,8 +759,9 @@ nothing was published, and nobody has agreed to operate it. The numbers behind e
   words. Every way they found is refused now and has its own test; others may exist.
 - **Two known faults closed on 2027-01-01, as far as was tried** (ADR-0116, proposed; SYNTHETIC): a
   shortened page can no longer hide a second version, and a claim is judged on place only. Agents who then
-  attacked it found no win without skill but other ways to cheat, closed in turn. **Not shown to be safe:** a
-  magnitude threshold that differs by place can still be exploited (`docs/LEDGER_WEAKNESSES.md` § 5).
+  attacked it found other ways to cheat, most of them closed in turn. **Not shown to be safe:** a threshold, a
+  depth range or a magnitude scale that works differently from place to place can still be exploited, and no
+  claim about magnitudes can be tested any more (`docs/LEDGER_WEAKNESSES.md` §§ 2 and 5).
 - **An operator can avoid a printed defeat** by stopping before the look, unless the registration says that
   this counts as not supported, or by spoiling the ledger, which the page reads as failed.
 - **Never run:** the live ComCat fetch, a real timestamp request and the example scheduled job. ETAS at
@@ -771,7 +772,8 @@ nothing was published, and nobody has agreed to operate it. The numbers behind e
 - **Slow by nature:** a challenger without a California fit, which is all of them, has a 23 to 38 % chance
   of a supported claim in a term of about three years if it registers 20 to 33 region-months (12 to
   26 % at 36), with no missed slot and if the future resembles the
-  ensemble's committed months. Missed slots lower it sharply.
+  ensemble's committed months. Missed slots lower it sharply. Worked out with the former score, magnitude bins
+  included, like the next point but one; not worked out again.
 - **Limit of the error budget:** it covers only a reference that is exactly right, or wins that come no
   more often than half. In SYNTHETIC trials with a wrong reference, a challenger that was worse on average
   was supported up to 30 % of the time. A sharpened reference as a control stopped that case; it is

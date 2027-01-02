@@ -75,7 +75,16 @@ def test_what_a_wrong_b_costs(gain, b):
     assert row(gain, b, *cells) in PAGE
 
 
-def test_skill_in_magnitude_only_never_won_much():
+@pytest.mark.parametrize("b", ["0.8", "1.2", "1.5"])
+def test_skill_in_magnitude_only_is_the_price(b):
+    """Calculated after the judging run; the first is also in it."""
+    got = json.loads((REPO / "docs/evidence/ledger_weaknesses_after.json").read_bytes())[b]
+    assert row(b, *upper(got["before"])) in PAGE
+    if b == "0.8":
+        assert got["before"] == DATA["better_in_magnitude_only"]["before"]
+
+
+def test_skill_in_magnitude_only_as_planned():
     got = DATA["better_in_magnitude_only"]
     assert max(hi for _, hi in got["before"].values()) < 0.004
     assert got["for_half"] is None

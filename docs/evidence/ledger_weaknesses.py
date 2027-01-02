@@ -473,10 +473,29 @@ def scoring_sha256() -> str:
     return v.sha256(text.encode())
 
 
+def after_review() -> dict[str, Any]:
+    """Calculated after the judging run, because a reviewer asked: other skill in magnitude only."""
+    out: dict[str, Any] = {
+        "label": "SYNTHETIC. Calculated after the judging run, at a reviewer's request; no seed",
+        "what": "old rule, 0.1 bins: truth and challenger have this b, the reference 1.0",
+    }
+    for b in (0.8, 1.2, 1.5):
+        law = richter(0.1, b)
+        x = scores(law, richter(0.1))
+        out[str(b)] = {"gain_an_event": float(np.dot(x, law)), "before": row(from_events(x, law))}
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--judge", action="store_true")
-    judge = ap.parse_args().judge
+    ap.add_argument("--after", action="store_true", help="write ledger_weaknesses_after.json")
+    args = ap.parse_args()
+    if args.after:
+        path = Path(__file__).with_name("ledger_weaknesses_after.json")
+        path.write_text(json.dumps(after_review(), indent=1) + "\n", encoding="utf-8")
+        return
+    judge = args.judge
     out = everything((20270102, 20270103) if judge else (11, 12))
     spent = time.process_time()
     assert spent < CEILING

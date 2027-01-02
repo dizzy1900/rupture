@@ -93,7 +93,9 @@ TERMS: dict[str, float] = {
     "win_margin": 1e-5,  # nats; less than this is the rounding of the sealed digits
 }
 MOST_SLOTS = 600  # almost fifty years
-MOST_CLAIMS = 100
+MOST_CLAIMS = 100  # and models
+MOST_REGIONS = 20
+MOST_CELLS = 500_000  # all of Asia has fewer
 # What a stop before the registered look reads as. The registration chooses; the first is the rule
 # when it says nothing.
 STOPS = ("undecided", "not supported")
@@ -120,6 +122,10 @@ STALE = "stale_snapshot"
 INCONSISTENT = "inconsistent_times"
 UNREGISTERED = "registered_too_late"
 COUNTED = (ON_TIME, DRY_RUN)
+CANNOT_TELL = (
+    "Whether a claim had been lost before the fault cannot be told from these files. Compare an "
+    "earlier copy of the ledger."
+)
 NO_PROOF = "the score has no proof of time"
 NO_FORECAST = "no forecast was sealed for this slot"
 
@@ -151,7 +157,7 @@ def load_json(data: str | bytes) -> Any:
 
 
 _TIME = re.compile(
-    r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d(\.\d{3}|\.\d{6})?)?([Zz]|[+-]\d\d:\d\d)?", re.ASCII
+    r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d(\.\d{1,9})?)?([Zz]|[+-]\d\d:\d\d)?", re.ASCII
 )
 
 
@@ -160,6 +166,7 @@ def when(text: str) -> datetime:
     if not isinstance(text, str) or _TIME.fullmatch(text) is None:
         msg = f"not a time with its zone: {one_line(text, 60)}"
         raise LedgerError(msg)
+    text = re.sub(r"\.\d+", lambda m: f"{m[0]:0<7}"[:7], text)  # microseconds, cut off
     t = datetime.fromisoformat(text[:-1] + "+00:00" if text[-1:] in ("Z", "z") else text)
     if t.tzinfo is None:
         msg = f"timestamp without a timezone: {text}"
@@ -413,9 +420,12 @@ class Slot:
 def size_fault(reg: Mapping[str, Any]) -> str | None:
     """Checked before anything is laid out, which a huge number would make endless."""
     for c in reg["claims"]:
-        names = [*c["regions"], "", *c["controls"]]
-        if len(set(names)) != len(names):
-            return "a claim names a region or a control twice"
+        for what, names in (("region", c["regions"]), ("control", c["controls"])):
+            if len(set(names)) != len(names):
+                return f"a claim names a {what} twice"
+    for what, most in (("regions", MOST_REGIONS), ("models", MOST_CLAIMS)):
+        if len(reg[what]) > most:
+            return f"it has more than {most} {what}"
     if len(reg["claims"]) > MOST_CLAIMS:
         return f"it has more than {MOST_CLAIMS} claims"
     if reg["step_days"] != TERMS["step_days"]:
@@ -1102,6 +1112,7 @@ class Verifier:
         self.entries: list[Entry] = []
         self._grids: dict[tuple[str, str, int, str, int], Grid | None] = {}
         self._own: dict[tuple[int, str], list[Quake]] = {}
+        self._cell_lists: dict[tuple[str, str, str], list[tuple[float, float]]] = {}
 
     # ----------------------------------------------------------------- top level
     def run(self) -> Report:
@@ -1130,6 +1141,7 @@ class Verifier:
                         AttributeError,
                         ArithmeticError,
                         RecursionError,
+                        MemoryError,
                     ) as exc:
                         self.problems.append(
                             f"cohort {e.body['cohort']} cannot be read: {type(exc).__name__}: {exc}"
@@ -1193,23 +1205,21 @@ class Verifier:
         then = self._again(end, probe=True)
         if self.public_log is not None:  # the undisclosed entries are the fault, not the past
             then.public_log = [(d, t) for d, t in self.public_log if d in self.known]
+        states = [(c.cohort, x) for c in then.run().cohorts for x in c.claims]
+        lost = [(k, x) for k, x in states if "not supported" in x.verdict]
         # a score that only seems to be overdue may be what was damaged, so it proves no loss
+        sure = [(k, x) for k, x in lost if "scoring stopped" not in x.verdict]
         return [
-            f"Cohort {c.cohort}, claim {code(x.id)}, had been lost before the fault: {x.verdict}."
-            for c in then.run().cohorts
-            for x in c.claims
-            if "not supported" in x.verdict and "scoring stopped" not in x.verdict
-        ]
+            f"Cohort {k}, claim {code(x.id)}, had been lost before the fault: {x.verdict}."
+            for k, x in sure
+        ] or ([CANNOT_TELL] if lost else [])
 
     def _unknown(self, fault: int | None) -> list[str]:
         """A file may be damaged long after its entry, so what was judged in between is gone."""
         later = any(e.kind == "score" and e.seq >= (fault or 0) for e in self.entries)
         if fault is None or not (later or self.strays):
             return []
-        return [
-            "Whether a claim had been lost before the fault cannot be told from these files. "
-            "Compare an earlier copy of the ledger."
-        ]
+        return [CANNOT_TELL]
 
     def _first_fault(self) -> int | None:
         """The entry N such that the ledger is whole before it and is not whole with it.
@@ -1460,7 +1470,7 @@ class Verifier:
         ctx = Cohort(
             reg, slots, statuses, issued, scores, lost, closed,
             cohort + 1 if cohort < n_cohorts else None, overdue[0] if overdue else None,
-            self._left_at(cohort, mine, slots, statuses),
+            self._left_at(slots, statuses, issued),
             any(k not in scores for k in more)
             or bool(self.before is not None and self.strays and overdue),
         )  # fmt: skip
@@ -1475,35 +1485,24 @@ class Verifier:
         )  # fmt: skip
 
     def _left_at(
-        self, cohort: int, mine: Sequence[Entry], slots: Sequence[Slot],
-        statuses: Mapping[int, tuple[str, str]],
-    ) -> int | None:  # fmt: skip
-        """The last slot with a forecast, if the operator left before the last slot of all.
+        self, slots: Sequence[Slot], statuses: Mapping[int, tuple[str, str]], issued: Iterable[int]
+    ) -> int | None:
+        """The last slot with a forecast, when at least the last two slots have none.
 
-        A forecast sealed long before its window does not show that the cohort went on. A gap
-        reported for the last slot after it opened, and before the operator closed or replaced the
-        cohort, does: that slot is a loss, and no departure.
+        A forecast sealed long before its window does not show that the cohort went on. One missed
+        month at the end is a loss like any other and no departure, whoever closes or replaces the
+        cohort; nobody can tell an outage of two from a departure.
         """
         last, reach = len(slots) - 1, timedelta(hours=float(TERMS["max_snapshot_age_hours"]))
-        ends = [x.seq for x in mine if x.kind == "closure"]
-        ends += [
-            x.seq
-            for x in self.entries
-            if x.kind == "registration" and x.body["cohort"] == cohort + 1
-        ]
-        gap = [x.seq for x in mine if x.kind == "gap" and x.body["slot"] == last]
-        if gap and slots[last].start <= self.now and min(gap) < min(ends, default=min(gap) + 1):
-            return None
         made = [
-            int(x.body["slot"])
-            for x in mine
-            if x.kind == "issue"
-            and 0 <= x.body["slot"] <= last
-            and statuses[x.body["slot"]][0] not in (STALE, INCONSISTENT)
-            and slots[x.body["slot"]].start <= self.now + reach
+            k
+            for k in issued
+            if 0 <= k <= last
+            and statuses[k][0] not in (STALE, INCONSISTENT)
+            and slots[k].start <= self.now + reach
         ]
         at = max(made, default=-1)
-        return at if at < last else None
+        return at if at < last - 1 or at < 0 else None
 
     def _registered_in_time(self, e: Entry) -> bool:
         reg = e.body
@@ -1716,10 +1715,17 @@ class Verifier:
                 )
 
     def _cells(self, region: str, spec: Mapping[str, Any]) -> list[tuple[float, float]]:
-        rows = read_payload(self.root, spec["cells"]).decode().split()
-        cells = [(float(a), float(b)) for a, b in (x.split(",") for x in rows)]
+        key = (str(spec["cells"]["path"]), str(spec["cells"]["sha256"]), str(spec["cells_sha256"]))
+        if key in self._cell_lists:
+            return self._cell_lists[key]
+        raw = read_payload(self.root, spec["cells"])
+        if raw.count(b"\n") > MOST_CELLS:
+            msg = f"{region}: more than {MOST_CELLS} cells are registered"
+            raise LedgerError(msg)
+        cells = [(float(a), float(b)) for a, b in (x.split(",") for x in raw.decode().split())]
         if cells_sha256(cells) != spec["cells_sha256"]:
             self.problems.append(f"{region}: the registered cells do not match their hash")
+        self._cell_lists[key] = cells
         return cells
 
     # ----------------------------------------------------------------- one claim
@@ -1794,7 +1800,8 @@ class Verifier:
 
         One replaced or closed after it is an ordinary end and goes on being scored. A stop reads as
         registered, also when the empty slots are scored and hold too few earthquakes. Too few in a
-        term that was issued to its end is no stop: no operator decides that.
+        term that was issued to its end is no stop: no operator decides that. ``_left_at`` has what
+        counts as its end.
         """
         if len(state.units) >= state.needed_units:
             won = all(
@@ -1810,6 +1817,8 @@ class Verifier:
         elif c.left is not None and c.superseded is not None:
             last = f"after slot {c.left}" if c.left >= 0 else "before its first forecast"
             why = f"abandoned {last}, replaced by cohort {c.superseded}"
+        elif c.left is not None and state.final:
+            why = f"no forecast after slot {c.left}" if c.left >= 0 else "no forecast at all"
         elif state.final:
             return "undecided: too few region-months with an earthquake"
         elif c.overdue is not None:

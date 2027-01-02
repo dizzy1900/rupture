@@ -31,7 +31,7 @@ python3 src/rupture/prospective/verifier.py LEDGER \
 - `cacert.pem`: from the authority's own site. Compare its sha256 with the one published there.
 - `listing.jsonl`: every entry logged under the registered identity, from your own watch of the log
   since before the registration. One `{"digest": ..., "logged_at": ...}` per line, with the log's
-  signed `integratedTime`, as Unix seconds or as an ISO time with its zone. Any digest in it that the ledger does not hold voids every verdict.
+  signed `integratedTime`, as Unix seconds or as an ISO time with its zone (`2027-01-01T00:00:00Z`). Any digest in it that the ledger does not hold voids every verdict.
   A file that lies in `chain/` without following validly there counts as not held, also with `--before N` (ADR-0116).
 - `comcat.geojson`: your own query over every scored window. The page prints the box and the magnitude
   that it must cover; the box can be wider than the region's polygon. Repeat the option for more files.
@@ -100,7 +100,6 @@ chain names, and never edit or delete a chain entry.
   logged digest that the ledger does not hold voids every verdict for good.
 - A score has 30 days after its due date to be sealed and logged. Later than that, the slot is lost. So is
   a logged score without its token, so keep the files in `witness/`.
-- If the last forecast of a cohort fails, record its gap before you register the next cohort. Otherwise the
-  page calls the old one abandoned until its scores are complete.
+- A cohort whose last two forecasts or more are missing counts as stopped. One missing at the end is a loss and no stop.
 - A cohort that has been replaced is still scored to its end by the same `score` command.
 - To stop, run `Ledger("ledger").close("reason", clock)` and push. Going quiet is also visible.

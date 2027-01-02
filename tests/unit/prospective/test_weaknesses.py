@@ -430,18 +430,40 @@ def test_what_file_programs_leave_behind_is_harmless(finished):
     assert any("conflicted copy" in p for p in v.Verifier(finished).run().problems)
 
 
-def test_an_outage_at_the_last_slot_is_not_a_departure(raw, tmp_path):
+@pytest.mark.parametrize("how", ["close", "replace"])
+@pytest.mark.parametrize(("issued", "stopped"), [(5, False), (4, True)])
+def test_one_missed_month_at_the_end_is_not_a_departure(raw, tmp_path, how, issued, stopped):
+    """Whether its gap is recorded, and when, makes no difference."""
     led = Ledger(tmp_path / "x")
-    led.register(plan(raw, stop_before_look="not supported"), T0 - timedelta(days=14))
-    last = v.calendar(led.registration())[-1]
-    led.append("gap", {"cohort": 1, "slot": last.index, "reason": "outage"}, last.start)
-    led.register(plan(raw, t0=last.end + timedelta(days=30), claims=[]), last.end)
-    for now, left in (
-        (last.end, False),
-        (T0, True),
-    ):  # a gap reported in advance counts for nothing
+    claim = replace(plan(raw).claims[0], n_units=7)  # so its look is never reached
+    led.register(
+        plan(raw, stop_before_look="not supported", claims=[claim]), T0 - timedelta(days=14)
+    )
+    slots = v.calendar(led.registration())
+    for s in slots[:issued]:
+        at = s.start - timedelta(hours=6)
+        led.issue(snapshot(raw, at), at)
+    if how == "close":
+        led.close("the term is over", slots[-1].end)
+    else:
+        led.register(plan(raw, t0=LATE, claims=[]), slots[-1].end)
+    for now in (slots[-1].end, LATE):
         verdict = v.Verifier(led.root, now=now).run().cohorts[0].claims[0].verdict
-        assert ("abandoned before its first forecast" in verdict) == left
+        assert ("the operator stopped" in verdict or "abandoned after" in verdict) == stopped
+
+
+def test_falling_silent_and_scoring_on_is_a_stop_too(raw, tmp_path):
+    claim = replace(plan(raw).claims[0], n_units=7)
+    led = Ledger(tmp_path / "x")
+    led.register(
+        plan(raw, stop_before_look="not supported", claims=[claim]), T0 - timedelta(days=14)
+    )
+    at = T0 - timedelta(hours=6)
+    led.issue(snapshot(raw, at), at)
+    for s in v.calendar(led.registration()):
+        led.score(s.index, scoring(raw, s), LATE)
+    verdict = v.Verifier(led.root).run().cohorts[0].claims[0].verdict
+    assert verdict.endswith("not supported: no forecast after slot 0")
 
 
 @pytest.mark.parametrize("change", [{"step_days": 0, "n_slots": 10**12}, {"n_slots": 10**12}])
@@ -617,12 +639,17 @@ def test_one_payload_named_a_thousand_times_is_read_once(finished, monkeypatch):
     assert seen.count(ref["path"]) < 5
 
 
-@pytest.mark.parametrize(
-    "text", ["2019-07-01T00+0000", "2019-07-01T00:00:00.0+00:00", "20190701", 5]
-)
+@pytest.mark.parametrize("text", ["2019-07-01T00+0000", "2019-07-01", "20190701", 5])
 def test_a_time_that_only_some_pythons_read_is_refused(text):
     with pytest.raises(v.LedgerError, match="not a time"):
         v.when(text)
+
+
+@pytest.mark.parametrize("fraction", [".5", ".50", ".500000", ".500000999"])
+def test_a_fraction_of_a_second_is_read_alike_everywhere(fraction):
+    assert v.iso(v.when(f"2019-07-01T00:00:00{fraction}Z")) == v.iso(
+        T0.replace(year=2019, month=7, day=1, hour=0, minute=0, second=0, microsecond=500000)
+    )
 
 
 def test_a_claim_may_not_repeat_a_region(finished):
@@ -632,3 +659,44 @@ def test_a_claim_may_not_repeat_a_region(finished):
 
     rechain(finished, edit)
     assert any("twice" in p for p in v.Verifier(finished).run().problems)
+
+
+def test_a_region_and_a_control_may_share_a_name():
+    claim = {"regions": ["california"], "controls": ["california"]}
+    reg = {"claims": [claim], "regions": {}, "models": {}, "step_days": 30, "n_slots": 6}
+    assert v.size_fault(reg) is None
+    assert "regions" in str(v.size_fault(reg | {"regions": dict.fromkeys(range(21))}))
+
+
+def test_a_huge_table_of_cells_is_not_laid_out(finished, monkeypatch):
+    monkeypatch.setattr(v, "MOST_CELLS", 3)
+    assert any("more than 3 cells" in p for p in v.Verifier(finished).run().problems)
+
+
+def test_a_void_after_scoring_had_stopped_says_that_it_cannot_tell(raw, tmp_path):
+    quitter(raw, tmp_path / "x", "fall silent", stop_before_look="not supported")
+    (tmp_path / "x/payloads/another.gz").write_bytes(b"x")
+    page = v.render(v.Verifier(tmp_path / "x", now=LATE).run())
+    assert "Whether a claim had been lost before the fault cannot be told" in page
+
+
+@pytest.mark.parametrize("hidden", ["depth", "scale"])
+def test_still_open_a_rule_of_the_catalogue_that_differs_by_place_wins(
+    tmp_path, monkeypatch, hidden
+):
+    """NOT closed (docs/LEDGER_WEAKNESSES.md section 5). Both halves are equally active, but the
+    western earthquakes do not count, being too deep or on a scale without a conversion."""
+
+    def copy(_slot, cells, edges):
+        return [[x * (0.01 if i < 10 else 1) for x in richter(edges)] for i in range(cells)]
+
+    quakes = []
+    for k in range(20):
+        t = T0 + timedelta(days=30 * k + 5)
+        west = quake(2 * k, t, (30.05, 38.25), 5.2, "ml" if hidden == "scale" else "mw")
+        if hidden == "depth":
+            west["geometry"]["coordinates"][2] = 33.0
+        quakes += [west, quake(2 * k + 1, t, (30.45, 38.25), 5.2, "mw")]
+    forecasts = {"copy": copy, "old": even}
+    got = term_of(tmp_path / "x", box(), forecasts, quakes, n_units=20, n_slots=20)
+    assert judged(got, monkeypatch).cohorts[0].claims[0].verdict == "supported"
