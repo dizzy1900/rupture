@@ -1,0 +1,234 @@
+{
+  "synthetic": true,
+  "what": "after the review, not judged, not in the plan: from the per-catalogue figures",
+  "resampling": {
+    "draws": 2000,
+    "seed": [
+      20270101,
+      115,
+      9
+    ],
+    "of": "whole catalogues, with replacement"
+  },
+  "same draws": {
+    "A": [
+      "A1",
+      "A2",
+      "A3",
+      "A6"
+    ],
+    "R": [
+      "R1",
+      "R2a",
+      "R2b"
+    ]
+  },
+  "reaching a published figure": {
+    "C0": {
+      "figure": 24.84,
+      "indices": {
+        "A1": [],
+        "A2": [],
+        "A3": [],
+        "A4": [],
+        "A6": [],
+        "A7": [],
+        "R1": [
+          9,
+          52,
+          188
+        ],
+        "R2a": [
+          9,
+          16,
+          52,
+          188
+        ],
+        "R2b": [],
+        "R5": [
+          24
+        ]
+      },
+      "distinct draws of the R process (R1, R2a, R2b)": 4,
+      "catalogues of R5": 1
+    },
+    "C1": {
+      "figure": 16.0,
+      "indices": {
+        "A1": [],
+        "A2": [],
+        "A3": [],
+        "A4": [],
+        "A6": [],
+        "A7": [],
+        "R1": [
+          52,
+          188
+        ],
+        "R2a": [
+          9,
+          52,
+          188
+        ],
+        "R2b": [
+          52,
+          122
+        ],
+        "R5": [
+          14,
+          24,
+          70,
+          157,
+          199,
+          223
+        ]
+      },
+      "distinct draws of the R process (R1, R2a, R2b)": 4,
+      "catalogues of R5": 6
+    },
+    "C2": {
+      "figure": 14.87,
+      "indices": {
+        "A1": [],
+        "A2": [],
+        "A3": [],
+        "A4": [],
+        "A6": [],
+        "A7": [],
+        "R1": [
+          9,
+          52,
+          188
+        ],
+        "R2a": [
+          9,
+          52
+        ],
+        "R2b": [
+          122
+        ],
+        "R5": [
+          24,
+          58,
+          70,
+          154,
+          199
+        ]
+      },
+      "distinct draws of the R process (R1, R2a, R2b)": 4,
+      "catalogues of R5": 5
+    }
+  },
+  "found above the matched null": {
+    "C0": {
+      "PA39": {
+        "matched null": "A1",
+        "found": 251,
+        "of": 256,
+        "share, 5th to 95th percentile of the resampling": [
+          0.96484375,
+          0.99609375
+        ]
+      },
+      "PR39": {
+        "matched null": "R1",
+        "found": 76,
+        "of": 255,
+        "share, 5th to 95th percentile of the resampling": [
+          0.03529411764705882,
+          0.6237254901960783
+        ]
+      },
+      "PR39a": {
+        "matched null": "R2a",
+        "found": 41,
+        "of": 256,
+        "share, 5th to 95th percentile of the resampling": [
+          0.0234375,
+          0.40625
+        ]
+      },
+      "PR39b": {
+        "matched null": "R2b",
+        "found": 130,
+        "of": 256,
+        "share, 5th to 95th percentile of the resampling": [
+          0.203125,
+          0.7033203124999998
+        ]
+      }
+    },
+    "C1": {
+      "PA39": {
+        "matched null": "A1",
+        "found": 253,
+        "of": 256,
+        "share, 5th to 95th percentile of the resampling": [
+          0.97265625,
+          1.0
+        ]
+      },
+      "PR39": {
+        "matched null": "R1",
+        "found": 148,
+        "of": 255,
+        "share, 5th to 95th percentile of the resampling": [
+          0.2782352941176471,
+          0.7609803921568625
+        ]
+      },
+      "PR39a": {
+        "matched null": "R2a",
+        "found": 119,
+        "of": 256,
+        "share, 5th to 95th percentile of the resampling": [
+          0.22265625,
+          0.6759765624999998
+        ]
+      },
+      "PR39b": {
+        "matched null": "R2b",
+        "found": 176,
+        "of": 256,
+        "share, 5th to 95th percentile of the resampling": [
+          0.4138671875,
+          0.8046875
+        ]
+      }
+    }
+  },
+  "events for 80 % power, no cut": {
+    "PA39": {
+      "matched null": "A1",
+      "events": 3365,
+      "5th to 95th percentile of the resampling": [
+        2909,
+        4164
+      ]
+    },
+    "PR39": {
+      "matched null": "R1",
+      "events": 28699,
+      "5th to 95th percentile of the resampling": [
+        20723,
+        40662
+      ]
+    },
+    "PR39a": {
+      "matched null": "R2a",
+      "events": 210226,
+      "5th to 95th percentile of the resampling": [
+        64235,
+        653201
+      ]
+    },
+    "PR39b": {
+      "matched null": "R2b",
+      "events": 35655,
+      "5th to 95th percentile of the resampling": [
+        19885,
+        64731
+      ]
+    }
+  }
+}

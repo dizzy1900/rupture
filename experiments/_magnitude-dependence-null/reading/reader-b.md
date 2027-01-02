@@ -2,6 +2,8 @@
 
 Written 2027-01-01 by a second AI agent that did not see reader A's record. It was given the search agent's reading list ([sources.md](sources.md)) and the same rules: only what is lawfully open, no dataset, at most 15 words quoted from any one source. Its record is kept as it was returned; nothing in it was checked by the lead session except where [comparison.md](comparison.md) says so.
 
+*Changed 2027-01-01 after a reviewer counted the quoted words:* eight section headings and labels of the preprint that stood in quotation marks are now described in our words, so that 12 words of it remain quoted. Nothing else in this record was changed; git keeps it as it was returned.
+
 **The 2026 preprint was opened and read in full** (arXiv HTML v1: main text, End Matter, Supplement S1–S10, both tables, all figure captions; the PDF was also searched for data/code statements). Figures themselves were not seen, so values that exist only as plotted curves are missing.
 
 **Evidence marks.** [D] = I read the source's own text. [F] = full text read through a summarising fetch tool, so numbers need checking. [A] = abstract only. [S] = search summary only. Within the recipe: STATES (with location), INFERRED (mine), SILENT → OPEN.
@@ -12,11 +14,11 @@ Written 2027-01-01 by a second AI agent that did not see reader A's record. It w
 
 ### A. Data
 
-1. **Catalogue.** Hauksson–Yang–Shearer waveform-relocated Southern California catalogue, 1981–2025 release. STATES (End Matter, "Data and implementation").
+1. **Catalogue.** Hauksson–Yang–Shearer waveform-relocated Southern California catalogue, 1981–2025 release. STATES (End Matter, the paragraph on the data and how it was implemented).
 2. **Region.** Rectangle 33°–35.5°N, 115.5°–119.5°W. STATES (same place). Depth limit: SILENT.
-3. **Location quality.** Keep GrowClust relocations with horizontal error < 1 km; for other location methods require horizontal error < 2 km and travel-time residual < 0.4 s. STATES (S9, "Data selection").
-4. **Magnitude.** Local magnitude M_L ≥ 1.5, reported to 0.01; lower edge m* = 1.495. STATES (Eq. 1–2 text; "Data").
-   - What happens to events whose magnitude is not typed M_L: SILENT. S9 ("Frozen replication") mentions an unchanged magnitude harmonisation that is defined nowhere. OPEN: drop them; keep the catalogue value; link to network M_L.
+3. **Location quality.** Keep GrowClust relocations with horizontal error < 1 km; for other location methods require horizontal error < 2 km and travel-time residual < 0.4 s. STATES (S9, where the data are selected).
+4. **Magnitude.** Local magnitude M_L ≥ 1.5, reported to 0.01; lower edge m* = 1.495. STATES (Eq. 1–2 text; the data paragraph).
+   - What happens to events whose magnitude is not typed M_L: SILENT. S9 (on the replication with frozen fits) mentions an unchanged magnitude harmonisation that is defined nowhere. OPEN: drop them; keep the catalogue value; link to network M_L.
 5. **Periods.** STATES (End Matter; S9):
    - Development 2016–2022; first 300 days are history only.
    - All parameters estimated on events before 1 Jan 2019.
@@ -33,7 +35,7 @@ Written 2027-01-01 by a second AI agent that did not see reader A's record. It w
 
 ### B. Parents
 
-1. **No mother is assigned.** Every strictly earlier event is a candidate mother with a soft weight; the target's predictive magnitude law is a mixture. STATES (Eq. 4–5; "Open questions" says the test does not identify individual pairs).
+1. **No mother is assigned.** Every strictly earlier event is a candidate mother with a soft weight; the target's predictive magnitude law is a mixture. STATES (Eq. 4–5; the closing section on what stays open says the test does not identify individual pairs).
    - w_ij = q_ij / (μ_j + Σ_k q_kj); background weight w_0j = μ_j / (μ_j + Σ_k q_kj). Weights never use the target's magnitude.
 2. **Triggering rate.** STATES (End Matter):
    - q_ij = K·exp[α(M_i − 1.5)]·h(t_j − t_i)·k_i(x_j − x_i).
@@ -60,7 +62,7 @@ All densities are for u ≥ m*, with a = M − m*. β values are natural-log exp
    - Relative to GR with β_a it is a symmetric tent c(a) − δ|u − M| (Eq. 3).
    - A mother below m* would give a pure β₊ exponential (Eq. S4); not used in the primary run.
 2. **Local exponents.** β̃_c is estimated per 0.5° cell from training magnitudes with a regional regularisation. STATES (End Matter). Estimator and regularisation strength: SILENT. Whether the cell is the target's or the mother's: SILENT → OPEN.
-3. **Parameters of the two-branch model (three).** STATES (S9, "Additional magnitude controls"):
+3. **Parameters of the two-branch model (three).** STATES (S9, on further magnitude controls):
    - Background exponent β_b = e^(η_b)·β̃_c, η_b = 0.0194.
    - Offspring central exponent β_a = e^(η_a)·β̃_c, η_a = −0.0560.
    - Common δ = 0.389, 95% training-block interval 0.166–0.578.
@@ -115,7 +117,7 @@ All densities are for u ≥ m*, with a = M − m*. β values are natural-log exp
    - No p-value is printed for the development total. My arithmetic: 24.84/10.46 = 2.37, one-sided ≈ 0.009.
 4. **Kink-shift placebo.** Moving every kink by −0.25 or +0.25 costs 14.5 or 15.8 nats in 2019–2022 and 5.14 or 8.89 in 2023–2025; zero shift is best of five positions in all periods. Other shift values are figure-only.
 5. **Free anchor.** Training fit ŝ = −0.185 [−0.85, 0.79], b̂ = 1.094 [0.71, 1.50], the latter hitting the search bound (search −4 ≤ s ≤ 1, 0 ≤ b ≤ 1.5). Out of sample it adds only 2.00 nats (26.84).
-6. **Synthetic nulls with independent magnitudes and incompleteness: yes, run** (S9, "Observational calibration").
+6. **Synthetic nulls with independent magnitudes and incompleteness: yes, run** (S9, on calibration against observation).
    - 384 seven-year synthetic catalogues, each fitted separately with the same chronology; weights estimated without the simulated genealogy.
    - Null 1 (128 catalogues): local detection, short-term magnitude-dependent losses, and a 10-second blind time after equal or larger nearby events.
    - Null 2 (128 catalogues): each spatial cell switches between two reporting states, mean residence seven days, scaling the magnitude excess above 1.5 by 0.8 or 1.2.
@@ -312,7 +314,7 @@ All densities are for u ≥ m*, with a = M − m*. β values are natural-log exp
 ## List 2. Reserved earthquakes seen (values withheld here)
 
 **California, 1998 onward.**
-- Sornette & Petrillo: aggregate results for Southern California 2008–2015, 2019–2022 and 2023–2025, with fits on 2016–2018. Named: the Westmorland and Calipatria swarms (called the 2020 and 2021 Brawley swarms), the Brawley spatial cell ("cell 7"), and cell 7 in calendar 2012. First-hour and first-day windows after M_L ≥ 4 events were also seen in aggregate.
+- Sornette & Petrillo: aggregate results for Southern California 2008–2015, 2019–2022 and 2023–2025, with fits on 2016–2018. Named: the Westmorland and Calipatria swarms (called the 2020 and 2021 Brawley swarms), the Brawley spatial cell (the seventh), and that cell in calendar 2012. First-hour and first-day windows after M_L ≥ 4 events were also seen in aggregate.
 - Third-party pilot: aggregate results for Southern California 2019–2022, including windows near M ≥ 4 events.
 - Berman et al.: Ridgecrest 2019 foreshock and mainshock results, and the post-mainshock period; aggregate Southern California test results 2016–2019. Hector Mine 1999 and Baja California 2010 are named in a table without individual results.
 - Lippiello et al. 2024: aggregate Southern California to March 2022 and Northern California to 2021.

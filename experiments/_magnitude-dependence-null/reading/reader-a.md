@@ -2,6 +2,8 @@
 
 Written 2027-01-01 by the session that leads this work, before it had seen reader B's record. Nothing was computed. No earthquake row, catalogue or data file was opened. Papers are paraphrased; at most 15 words are quoted from any one source.
 
+*Changed 2027-01-01 after a reviewer counted the quoted words:* two quoted phrases of the preprint (seven words) are now paraphrased, so that nine words of it remain quoted.
+
 **SP2026** is Sornette & Petrillo (30 Nov 2026), "Earthquake magnitude dependence: Scale invariance through local broken scaling", arXiv:2611.41350v1 [`single-study`, `preprint`, `contested`].
 
 ## A. What I could open, and how
@@ -40,7 +42,7 @@ Write `a = M − m*` with `m*` = 1.495, and `β₋ = β_a − δ`, `β₊ = β_a
 10. *Printed.* **Two-branch law** for an offspring of a mother of magnitude `M`: density `exp(−β₋ (u − m*) − 2δ (u − M)₊) / Z(a)` for `u ≥ m*`, with `Z(a) = (1 − exp(−β₋ a))/β₋ + exp(−β₋ a)/β₊`. The slope is `β₋` below the mother's magnitude and `β₊` above. `δ` = 0 is the plain law. Against the plain law with exponent `β_a` its log-ratio is a tent with its top at `u = M`.
 11. *Printed.* Exponents: a local exponent `β̃_c` for each cell, regularised toward the region; offspring `β_a = exp(η_a) β̃_c`, background `β_b = exp(η_b) β̃_c`. Fitted `δ` = 0.389 (interval over training blocks 0.166 to 0.578), `η_a` = −0.0560, `η_b` = 0.0194. Regional b = 0.959. *Silent:* the regularisation.
 12. *Printed.* **Smooth law**, the main comparison: an offspring exponent `exp(η_a) β̃_c exp(g (M_i − 2.5))` with `g` = −0.1268, so three magnitude parameters as well. *Inferred:* a plain exponential above `m*` with that exponent. *Silent:* whether `η_a` and `η_b` are fitted again for each law.
-13. *Printed.* Other comparisons: one local exponent; separate background and offspring exponents; a kink at one fitted magnitude for all mothers ("fixed kink"); a kink at `s + b M_i` (fitted `s` = −0.185, `b` = 1.094; it adds 2.00 nats); unequal contrasts below and above (0.555 and 0.219).
+13. *Printed.* Other comparisons: one local exponent; separate background and offspring exponents; a kink at one fitted magnitude for all mothers; a kink at `s + b M_i` (fitted `s` = −0.185, `b` = 1.094; it adds 2.00 nats); unequal contrasts below and above (0.555 and 0.219).
 14. *Printed.* The forecast for target `j` is the mixture `w_0j f_b(m) + Σ_i w_ij f_a(m | M_i)`; the score is the probability of the target's bin, renormalised above the scoring threshold `C`.
 15. *Silent:* the fitting objective for the magnitude parameters. *Inferred:* the training log score of that mixture.
 
@@ -102,7 +104,7 @@ Gains of the two-branch law in nats, 2019 to 2022, ± one sequence-clustered sta
 1. The occurrence fit: objective, optimiser, how the background rate of a cell is estimated and smoothed.
 2. The regularisation of the local exponent.
 3. Whether `η_a` and `η_b` are refitted for each law; the objective of the magnitude fit.
-4. The rate caps: reach, drop or raise, what "rate of the ten preceding" is.
+4. The rate caps: reach, drop or raise, what the rate of the preceding ten earthquakes is taken to be.
 5. Whether a cut refits the occurrence parameters too, or only the magnitude ones.
 6. How a target with no candidate mother is scored (four such targets are mentioned).
 7. For a null: every constant of the detection law, and the generator's occurrence parameters.
