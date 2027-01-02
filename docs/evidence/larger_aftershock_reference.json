@@ -1,0 +1,279 @@
+{
+ "label": "computed from a published table; no earthquake is read",
+ "plan": "experiments/_larger-aftershock-chance/plan.md, section 2",
+ "three_readings": [
+  {
+   "region": "SZ-GENERIC",
+   "magnitude": 6.0,
+   "at_mean_a": 0.01960083809053646,
+   "at_most_likely_a": 0.046376227996654196,
+   "as_the_software_averages": 0.060436184798756794,
+   "over_mean_a": 3.083346973206017,
+   "over_most_likely_a": 1.3031716336032537
+  },
+  {
+   "region": "SZ-GENERIC",
+   "magnitude": 7.0,
+   "at_mean_a": 0.01960083809053646,
+   "at_most_likely_a": 0.046376227996654196,
+   "as_the_software_averages": 0.03773664101997841,
+   "over_mean_a": 1.925256504118472,
+   "over_most_likely_a": 0.8137065615319321
+  },
+  {
+   "region": "ANSR-SHALCON",
+   "magnitude": 6.0,
+   "at_mean_a": 0.02336493234103552,
+   "at_most_likely_a": 0.042109461719371445,
+   "as_the_software_averages": 0.06928513208854518,
+   "over_mean_a": 2.9653470028184343,
+   "over_most_likely_a": 1.6453578188740472
+  },
+  {
+   "region": "ANSR-OCEANBD",
+   "magnitude": 6.0,
+   "at_mean_a": 0.004408145586985593,
+   "at_most_likely_a": 0.013873459303865228,
+   "as_the_software_averages": 0.015296962330411867,
+   "over_mean_a": 3.470158148944517,
+   "over_most_likely_a": 1.10260620623654
+  }
+ ],
+ "mix_mean_chance": {
+  "ten_days_from_the_origin": 0.05153716825351071,
+  "a_week_from_the_origin": 0.047988757528855,
+  "a_week_from_thirty_minutes": 0.043907744143823466
+ },
+ "known_answers": {
+  "published": "Page et al. (2016), Table 2",
+  "rows": [
+   {
+    "region": "ANSR-ABSLDEC",
+    "most_likely_a": {
+     "published": 1.11,
+     "ours": 1.0761949276835654
+    },
+    "distribution_of_a": {
+     "published": 1.32,
+     "ours": 1.2734203977735046
+    },
+    "ours_at_mean_a": 1.3261949276835654
+   },
+   {
+    "region": "ANSR-ABSLOCB",
+    "most_likely_a": {
+     "published": 1.12,
+     "ours": 1.0839144453361267
+    },
+    "distribution_of_a": {
+     "published": 1.82,
+     "ours": 1.8418142056705806
+    },
+    "ours_at_mean_a": 1.9039144453361265
+   },
+   {
+    "region": "ANSR-ABSLSHC",
+    "most_likely_a": {
+     "published": 1.47,
+     "ours": 1.4550682267174333
+    },
+    "distribution_of_a": {
+     "published": 1.81,
+     "ours": 1.8053775816778674
+    },
+    "ours_at_mean_a": 1.8650682267174334
+   },
+   {
+    "region": "ANSR-DEEPCON",
+    "most_likely_a": {
+     "published": 1.09,
+     "ours": 1.0571372049999757
+    },
+    "distribution_of_a": {
+     "published": 1.17,
+     "ours": 1.1324008646972177
+    },
+    "ours_at_mean_a": 1.1771372049999758
+   },
+   {
+    "region": "ANSR-HOTSPOT",
+    "most_likely_a": {
+     "published": 1.83,
+     "ours": 1.8249858002722745
+    },
+    "distribution_of_a": {
+     "published": 1.93,
+     "ours": 1.9291179372631957
+    },
+    "ours_at_mean_a": 1.9849858002722747
+   },
+   {
+    "region": "ANSR-OCEANBD",
+    "most_likely_a": {
+     "published": 1.71,
+     "ours": 1.695610552140975
+    },
+    "distribution_of_a": {
+     "published": 2.13,
+     "ours": 2.144852395121813
+    },
+    "ours_at_mean_a": 2.195610552140975
+   },
+   {
+    "region": "ANSR-SHALCON",
+    "most_likely_a": {
+     "published": 1.23,
+     "ours": 1.207137204999976
+    },
+    "distribution_of_a": {
+     "published": 1.45,
+     "ours": 1.414362675089915
+    },
+    "ours_at_mean_a": 1.4671372049999758
+   },
+   {
+    "region": "SCR-GENERIC",
+    "most_likely_a": {
+     "published": 1.38,
+     "ours": 1.3689233213650998
+    },
+    "distribution_of_a": {
+     "published": 1.86,
+     "ours": 1.877757168672314
+    },
+    "ours_at_mean_a": 1.9389233213650998
+   },
+   {
+    "region": "SOR-GENERIC",
+    "most_likely_a": {
+     "published": 2.03,
+     "ours": 2.0304955007641072
+    },
+    "distribution_of_a": {
+     "published": 2.03,
+     "ours": 2.035220766840658
+    },
+    "ours_at_mean_a": 2.0904955007641073
+   },
+   {
+    "region": "SZ-GENERIC",
+    "most_likely_a": {
+     "published": 1.2,
+     "ours": 1.1642593763774582
+    },
+    "distribution_of_a": {
+     "published": 1.52,
+     "ours": 1.4914848464673978
+    },
+    "ours_at_mean_a": 1.5442593763774586
+   },
+   {
+    "region": "SZ-INLBACK",
+    "most_likely_a": {
+     "published": 1.2,
+     "ours": 1.1679801733716424
+    },
+    "distribution_of_a": {
+     "published": 1.48,
+     "ours": 1.4533110809801748
+    },
+    "ours_at_mean_a": 1.5079801733716425
+   },
+   {
+    "region": "SZ-ONSHORE",
+    "most_likely_a": {
+     "published": 1.13,
+     "ours": 1.1048617527840008
+    },
+    "distribution_of_a": {
+     "published": 1.42,
+     "ours": 1.3741035957648386
+    },
+    "ours_at_mean_a": 1.4248617527840006
+   },
+   {
+    "region": "SZ-OUTERTR",
+    "most_likely_a": {
+     "published": 1.07,
+     "ours": 1.0351262695444312
+    },
+    "distribution_of_a": {
+     "published": 1.48,
+     "ours": 1.4317070229042217
+    },
+    "ours_at_mean_a": 1.4851262695444312
+   }
+  ],
+  "largest_difference": {
+   "most_likely_a": 0.03608555466387342,
+   "distribution_of_a": 0.04829297709577829,
+   "mean_a_against_their_distribution": 0.08391444533612646
+  },
+  "mean_difference": {
+   "most_likely_a": -0.02294655720330259,
+   "distribution_of_a": -0.016543804698177008,
+   "mean_a_against_their_distribution": 0.037822673565928215
+  }
+ },
+ "felzer_2004_window": {
+  "published_share": 0.0238,
+  "two_days_strictly_larger_from_M6.0": 0.02934738335471415,
+  "two_days_strictly_larger_from_M5.6": 0.03320518951900197
+ },
+ "selection": {
+  "larger": [
+   {
+    "cut": -0.5,
+    "over_the_mix": 1.2234357002706386,
+    "subduction_M6": 1.31754110791219
+   },
+   {
+    "cut": -0.8,
+    "over_the_mix": 1.139161154759967,
+    "subduction_M6": 1.1784876508220812
+   },
+   {
+    "cut": -1.0,
+    "over_the_mix": 1.0975262623147704,
+    "subduction_M6": 1.118485663745333
+   }
+  ],
+  "equal_or_larger": [
+   {
+    "cut": -0.5,
+    "over_the_mix": 1.307759234829895,
+    "subduction_M6": 1.4413971211923866
+   },
+   {
+    "cut": -0.8,
+    "over_the_mix": 1.1829221023100773,
+    "subduction_M6": 1.235306210069527
+   },
+   {
+    "cut": -1.0,
+    "over_the_mix": 1.1260561028340859,
+    "subduction_M6": 1.153351948532413
+   }
+  ],
+  "larger_with_the_softwares_dropping": {
+   "over_the_mix": 1.2231059556680188,
+   "subduction_M6": 1.3175411079121904
+  }
+ },
+ "stack_bound": {
+  "subduction_M6_stacked_mean_number": 0.047486054286982715,
+  "subduction_M6_chance": 0.060436184798756794,
+  "subduction_M6_share_from_a_above_minus_1.5": 0.5287040542131202,
+  "mix_stacked_mean_number": 0.049068482631104866,
+  "mix_chance": 0.05153716825351071
+ },
+ "region_of_a_place": {
+  "file": "TectonicRegimeTable.dat, opensha/opensha-oaf, CC0-1.0, not committed here",
+  "sha256": "0d000db92492359dc77767020103e4f0e7f0f067f660ce79f1df68ff8dc30de6",
+  "bytes": 658260,
+  "points": 37,
+  "returned_as_expected": 37,
+  "wrong": []
+ },
+ "code_sha256": "34028198e552c657cc1bc247e7f72fbbd5ec6e1ad31d501e1293dd6715bf32a1"
+}
