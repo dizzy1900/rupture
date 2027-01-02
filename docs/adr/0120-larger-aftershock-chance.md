@@ -36,7 +36,7 @@ The second search for an experiment that can be seen (ADR-0118) found none. Its 
 
 - K4(a) joins the candidates that wait for a use. The search of ADR-0118 has no candidate under way. K4(b), the split between regions, was not looked at.
 - AFTERSHOCK § 8 gains the three readings and the note on Nepal. The service is unchanged.
-- A later candidate whose cases are sequences can start from these worlds and this test.
+- A later candidate whose cases are sequences can start from these worlds and this test, and from the worlds in which the test fails.
 
 ## Alternatives
 
