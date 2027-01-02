@@ -43,7 +43,7 @@ def test_the_example_of_the_command_scores_and_every_line_is_labelled(tmp_path: 
 
 def test_nothing_in_the_command_takes_data() -> None:
     command = typer.main.get_command(app).commands["practice"].commands["score"]  # type: ignore[attr-defined]
-    names = "model world training catalogues minutes fresh repeat out"
+    names = "model world training catalogues minutes fresh repeat out with_map"
     assert {p.name for p in command.params} == set(names.split())
     assert call("score", "--world", "california")[0] == 2
 

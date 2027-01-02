@@ -48,6 +48,7 @@ from rupture.pipelines.practice_map_entrants import (
     MapNetworkSums,
     PairLoss,
     Smoothed,
+    best_etas_map,
     fit_etas_map,
 )
 from rupture.pipelines.practice_map_worlds import (
@@ -628,11 +629,6 @@ def halves(score: FloatArray) -> list[float]:
     return [round(float(part.mean()), 5) for part in parts]
 
 
-def best_numbers(label: str, name: str, training: int) -> entrants.Numbers:
-    near = min(SIZES, key=lambda n: abs(math.log(n / training)))
-    return entrants.Numbers(tuple(entrants.best_map()[label][name][str(near)]))
-
-
 def one(name: str, training: int, purpose: int, index: int) -> Row:
     """Every entrant on one catalogue."""
     made = draw_map(map_generator(purpose, name, training, index), name, training)
@@ -647,8 +643,8 @@ def score_all(made: MapCatalogue, name: str) -> Row:
         "ceiling": halves(map_ceiling(made)),
         "limit": halves(map_limit(made)),
         "etas": halves(Fitted(start.found).quick(made)),
-        "etas-best": halves(best_numbers("etas-best", name, n).quick(made, cells)),
-        "etas-told": halves(best_numbers("etas-told", name, n).quick(made, true_map(made))),
+        "etas-best": halves(best_etas_map(name, n).quick(made, cells)),
+        "etas-told": halves(best_etas_map(name, n, "etas-told").quick(made, true_map(made))),
         "smoothed": halves(Smoothed(start).quick(made)),
     }
     fits: Row = {"etas": numbers(start.found)}

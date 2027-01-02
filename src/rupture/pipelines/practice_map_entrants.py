@@ -31,6 +31,7 @@ from rupture.pipelines.practice_map_worlds import (
     EVEN,
     LINES,
     SIDE,
+    SIZES,
     WIDTHS,
     Follower,
     Law,
@@ -675,9 +676,9 @@ class Error(Fitted):
 PLAIN: dict[str, type[Fitted]] = {
     "line": Line, "classes": Classes, "recent": Recent, "spot": Spot, "error": Error,
 }  # fmt: skip
-RIVAL = {"nothing": "classes", "stretched": "line", "steps": "classes", "moving": "spot",
+RIVAL = {"stretched": "line", "steps": "classes", "moving": "spot",
          "blurred": "error"}  # fmt: skip
-"""The plain relative shown beside a model in each world. In *nothing* there is none to speak of."""
+"""The plain relative shown beside a model in each world."""
 
 
 BEST_FILE = Path(__file__).with_name("practice_map_best.json")
@@ -705,6 +706,12 @@ class Numbers:
 
     def quick(self, catalogue: MapCatalogue, cells: FloatArray) -> FloatArray:
         return score_law(self.law, catalogue, still(catalogue, cells))[0]
+
+
+def best_etas_map(world: str, training: int, label: str = "etas-best") -> Numbers:
+    """The numbers of ``practice_map_best.json`` for the nearest size."""
+    near = min(SIZES, key=lambda n: abs(math.log(n / training)))
+    return Numbers(tuple(best_map()[label][world][str(near)]))
 
 
 # ---------------------------------------------------------------------------------- the network
@@ -946,5 +953,6 @@ __all__ = [
     "Found",
     "MapNetwork",
     "Numbers",
+    "best_etas_map",
     "fit_etas_map",
 ]

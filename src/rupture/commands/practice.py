@@ -1,7 +1,8 @@
 """`rupture practice ...` — score a model of your own on made-up catalogues. SYNTHETIC.
 
 Nothing here reads a catalogue, and no option takes one: the worlds are drawn on the spot
-(``docs/PRACTICE_WORLDS.md``, ADR-0111). What is printed says how a method behaves. It
+(``docs/PRACTICE_WORLDS.md``, ADR-0111; with ``--map``, ``docs/PRACTICE_WORLDS_MAP.md``, ADR-0119,
+proposed). What is printed says how a method behaves. It
 says nothing about real earthquakes.
 """
 
@@ -14,10 +15,10 @@ import math
 import secrets
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from functools import partial
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, cast
 
 import numpy as np
 import typer
@@ -89,36 +90,60 @@ def _say(text: str = "") -> None:
     typer.echo(f"{LABEL}  {text}".rstrip())
 
 
+WithMap = Annotated[bool, typer.Option("--map", help="The worlds where a model also says where.")]
+
+
 @app.command("worlds")
-def worlds() -> None:
+def worlds(with_map: WithMap = False) -> None:
     """List the made-up worlds and what is true in each."""
     _say(STATEMENT)
+    if with_map:
+        from rupture.commands import practice_map  # noqa: PLC0415 - torch takes seconds
+
+        for place in practice_map.MAP_WORLDS.values():
+            _say(f"{place.name:9} {place.says}")
+        return
     for world in WORLDS.values():
         _say(f"{world.name:8} {world.says}")
 
 
 @app.command("example")
-def example() -> None:
+def example(with_map: WithMap = False) -> None:
     """Print a small model to start from: `rupture practice example > my_model.py`."""
+    if with_map:
+        from rupture.commands import practice_map  # noqa: PLC0415 - torch takes seconds
+
+        typer.echo(practice_map.EXAMPLE_MAP, nl=False)
+        return
     typer.echo(EXAMPLE, nl=False)
 
 
 def _maker(model: str) -> Callable[[], Model]:
     """What makes a fresh model for each catalogue."""
+    return cast(Callable[[], Model], made_from(model, _built_in(), EXAMPLE))
+
+
+def _built_in() -> dict[str, Callable[[], Model]]:
     from rupture.pipelines import etas_prior, pretrained_network  # noqa: PLC0415 - seconds
     from rupture.pipelines import practice_entrants as own  # noqa: PLC0415 - torch takes seconds
 
-    built_in: dict[str, Callable[[], Model]] = {
+    return {
         "learned": partial(own.Network, own.CHOSEN), "adaptive": own.Adaptive, "etas": own.Etas,
         "pretrained": lambda: pretrained_network.Reader(pretrained_network.pretrained()),
         "reacting-prior": etas_prior.ReactingPrior,
     }  # fmt: skip
+
+
+def made_from(
+    model: str, built_in: Mapping[str, Callable[[], Any]], example: str
+) -> Callable[[], Any]:
+    """A built-in model, the example, or a class from a file."""
     if model in built_in:
         return built_in[model]
     space: dict[str, Any] = {}
     if model == "example":
-        exec(compile(EXAMPLE, "example", "exec"), space)
-        made: Callable[[], Model] = space["MyModel"]
+        exec(compile(example, "example", "exec"), space)
+        made: Callable[[], Any] = space["MyModel"]
         return made
     path, _, name = model.rpartition(":")
     if not path or not name.isidentifier():
@@ -214,19 +239,43 @@ class _Table:
         return result
 
 
+class _Arena:
+    """The worlds without places, and what scores a model there."""
+
+    worlds, sizes, table = tuple(WORLDS), SIZES, _Table
+
+    @staticmethod
+    def maker(model: str) -> Callable[[], Model]:
+        return _maker(model)
+
+    @staticmethod
+    def catalogue(name: str, training: int, index: int, number: int | None) -> Catalogue:
+        """From the public seeds, or from those of a ``--fresh`` run."""
+        rng = generator(PRACTICE, name, training, index)
+        if number is not None:
+            rng = np.random.default_rng([SEED, number, 2**40, list(WORLDS).index(name), index])
+        return draw(rng, name, training)
+
+
 @app.command("score")
 def score(  # noqa: PLR0917 - one option each
     model: Annotated[
         str,
         typer.Argument(
-            help="FILE.py:CLASS, or one of example, learned, adaptive, pretrained, reacting-prior."
+            help="FILE.py:CLASS, or one of example, learned, adaptive, pretrained, reacting-prior; "
+            "with --map: example, learned, learned-own-map, etas, line, classes, recent, spot, "
+            "error."
         ),
     ] = "example",
     world: Annotated[
         list[str] | None, typer.Option("--world", help="Only this world (may be repeated).")
     ] = None,
     training: Annotated[
-        int, typer.Option("--training", help="Training events a catalogue: 125, 250, ... 8000.")
+        int,
+        typer.Option(
+            "--training",
+            help="Training events a catalogue: 125, ... 8000; with --map 250, 500, 1000.",
+        ),
     ] = 1000,
     catalogues: Annotated[
         int, typer.Option("--catalogues", min=2, max=1000, help="Catalogues a world.")
@@ -246,13 +295,22 @@ def score(  # noqa: PLR0917 - one option each
     out: Annotated[
         Path | None, typer.Option("--out", help="Also write the scores to this JSON file.")
     ] = None,
+    with_map: WithMap = False,
 ) -> None:
     """Fit and score a model in made-up worlds, beside fitted ETAS and the best possible score."""
     began = time.monotonic()
-    names = list(dict.fromkeys(world or WORLDS))
+    arena: Any = _Arena
+    if with_map:
+        from rupture.commands import practice_map  # noqa: PLC0415 - torch takes seconds
+
+        arena = practice_map.MapArena
+    names = list(dict.fromkeys(world or arena.worlds))
     for wrong, msg in (
-        (set(names) - set(WORLDS), f"the worlds are {', '.join(WORLDS)}"),
-        (training not in SIZES, f"--training must be one of {', '.join(map(str, SIZES))}"),
+        (set(names) - set(arena.worlds), f"the worlds are {', '.join(arena.worlds)}"),
+        (
+            training not in arena.sizes,
+            f"--training must be one of {', '.join(map(str, arena.sizes))}",
+        ),
         (not minutes >= 0.0, "--minutes must be 0 or more"),
         (fresh and repeat is not None, "--fresh draws new seeds and --repeat old ones; give one"),
         (
@@ -262,20 +320,17 @@ def score(  # noqa: PLR0917 - one option each
     ):
         if wrong:
             raise typer.BadParameter(msg)
-    make = _maker(model)
+    make = arena.maker(model)
     number = secrets.randbits(40) if fresh else repeat
     _say(STATEMENT)
     seeds = "public practice seeds" if number is None else f"seeds of --repeat {number}"
     _say(f"model {model}; {training} training, {TEST_EVENTS} test events a catalogue; {seeds}")
-    table = _Table(names)
+    table = arena.table(names)
     try:
         for index, name in itertools.product(range(catalogues), names):
             if index > 1 and time.monotonic() - began > 60.0 * minutes:
                 break
-            rng = generator(PRACTICE, name, training, index)
-            if number is not None:
-                rng = np.random.default_rng([SEED, number, 2**40, list(WORLDS).index(name), index])
-            table.add(make, name, draw(rng, name, training))
+            table.add(make, name, arena.catalogue(name, training, index, number))
             if name == names[-1]:
                 typer.echo(f"{LABEL}  {index + 1} of {catalogues} catalogues a world, "
                            f"{time.monotonic() - began:.0f} s", err=True)  # fmt: skip
@@ -289,6 +344,8 @@ def score(  # noqa: PLR0917 - one option each
     if out:
         body = {"data": LABEL, "statement": STATEMENT, "model": model, "training": training,
                 "repeat": number, "worlds": result}  # fmt: skip
+        if with_map:
+            body["map"] = True
         out.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8")
     if any(r["verdict"] for r in result.values()):
         raise typer.Exit(1)
