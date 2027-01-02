@@ -1,0 +1,46 @@
+# The attacks on the result, and what was changed
+
+**SYNTHETIC worlds only; no earthquake was read.** Written 2027-01-02, after the judged run and after the first version of [the results page](../../docs/LARGER_AFTERSHOCK_CHANCE.md) was committed (`ed12616`). Three agents that had not written any of it attacked it: one the judgement and the wording (F), one the main claims and the counting program, with a script and worlds of its own (A, B, C), and one the figures, links, hashes and labels (S). They were read-only and changed nothing.
+29 findings: none called fatal, 11 major, 14 minor, 4 notes. All were taken, three of them in part. The plan and the attacks on the plan are not edited.
+
+## What the attackers found sound
+
+- The plan's marks, applied again from the 60 units by two of them, give the same outcome for all four tests; the 80 % mark was applied strictly against the result at 500 cases.
+- The plan was committed once, before code and evidence, and never edited. The forecasts are reported as they were, the two wrong ones included.
+- The reference figures were reproduced to every printed digit from a script that imports only the committed table ([attacker_reference.py.txt](result-attacks/attacker_reference.py.txt)).
+- All 528 cells of the two full tables match the evidence. Hashes, sizes, the licence and the numbering in HANDOVER are right.
+- Test T3 was **not** broken in any world of the attacker's in which zones are independent: other ties, ties that differ by zone, ten zones, one zone with a third of the cases, zones either hot or cold, one magnitude, one region ([attacker_worlds.out.txt](result-attacks/attacker_worlds.out.txt)).
+- The counting program refused every real-looking file in every way tried, and let no number out.
+
+## The findings
+
+| | Severity | What it said | Answer |
+|---|---|---|---|
+| B-1 | major | T3 holds only if zones are independent of each other. The plan says so; the page, the ADR, HANDOVER and RELEASE_STATUS did not. In worlds where every case alone has the table's chance but zones are alike in groups of five, or by region, or share a tenth worldwide, T3 says "too low" in 8 to 16 %, at 1,000 cases as at 500 | **Taken, and it changes the first sentence of the page.** Checked by the author with a world written separately and other seeds: 10.4 %, 10.0 % and 13.0 % against 1.5 % with independent zones ([own_check.out.txt](result-attacks/own_check.out.txt)). Now in the page's "In short", point 2, § 8, the ADR's findings and decision 4, HANDOVER, RELEASE_STATUS, ROADMAP and the draft |
+| B-2 | major | "About 1,000 sequences" belongs to the made-up 50 zones. With 10 zones and 1,000 cases T3 finds a factor of 2 in 31.8 % | Taken: the condition is in point 3, § 8, the ADR and the draft |
+| F1 | major | "At most 2.6 % of any world where the table is right" leaves out D, K, K50, Z50 and Z100, where the table is also right and T3 reaches 4.8 %, rising with the number of cases | Taken: "the six worlds the plan calls right", with the 4.8 % and the mark of 10 % beside it, on page 1, in § 5, the ADR, HANDOVER and RELEASE_STATUS |
+| F2, S3 | major | "A 'too low' would say low by more than about 1.2" does not follow. The test says "too low" in a third of worlds at 1.22, so a "too low" is compatible with 1.2 and with less | Taken: a "too low" says "higher than printed" and does not say by how much. The ADR's decision 4 is rewritten |
+| F3 | major | "Known without counting" under a full tie is a "cannot" that was not proved, and the consequence under ADR-0118 was not drawn: by that record any "not enough" stops the candidate | Taken: "no test that holds found it in more than 65.0 % at up to 1,000 cases; more cases and other zones were not tried". Page 1, § 6, the draft and the ADR's decision 5 now say that this program's "enough" is weaker than ADR-0118's |
+| F4 | major | Page 1, HANDOVER and the draft described three different things a yes would start | Taken: one order in all three. The use first, then the seven fields (three with a seismologist, the window with the use), then the frozen rule, the program's zones and the approval on `main` |
+| F5 | major | "Nothing this repository issues uses this chance" is too flat: the service has a second rate model whose level is this table, and AFTERSHOCK § 8 proposes it for the first day after a test on new sequences. The best case for yes was missing | Taken: the reason is reworded and the case is under "What speaks for yes". The author's view stays that no action there is tied to a factor of this chance |
+| F6, S5 | major, minor | The second program, its output and the recount had no record in the repository | Taken: [recount](recount/README.md) holds the second program and both outputs, and the evidence test recomputes the plan's three marks from them. The made-up runs of the counting program were run again by the author and recorded. The recount agent's report and the "1 part in 100,000" are marked as reports |
+| F7, S2 | minor, major | "About 1,000" is the next point of a grid of three sizes. At 500 the mark was missed by 8 repetitions of 2,000. "Four times 234" compares a sizing for independent cases with a result under a tie | Taken: "more than 500 and at most 1,000, if half goes with the zone and there are about 50 independent zones; 250 if sequences are independent"; "two to four times, and that is the price of the tie" |
+| F8 | minor | Four faults in the wording of the published count: the years overlap the table's own; the two quantities run in opposite directions and no reason was given why they compare; "0.7 to 0.8" is not an error range; and the direction was never drawn | Taken, all four: § 3 and point 7. The caption of the paper's Figure 2 was read again for what its 102 counts |
+| F9 | minor | Only "low by 2" was simulated, and only as one shift of every productivity | Taken: said in the question on page 1 and in § 8 |
+| F10, S1 | minor, major | "1.2 and 1.5 cannot be told apart" rests on arithmetic in the plan that is off by two | Taken: the sentence is replaced by figures from worlds that were run, and the slip is recorded in § 9, since the plan is not edited |
+| F11 | minor | ADR-0114 is cited as a standard though it is proposed and is about T5; a "no" was bundled with accepting ADR-0120, two of whose rules reach further | **In part.** The page says "proposed and not yet accepted" and HANDOVER asks the two separately. ADR-0120 still builds on proposed records, and says of each that it is proposed |
+| F12 | minor | "Before any simulation ran" is not so: the plan's attacker had simulated both versions of T3 | Taken on page 1 and in the ADR. § 7 adds that every earlier look at the deciding cell was higher than the judged one |
+| F13 | minor | "About 900" hides a known direction: the draft rule is stricter in nearly every respect | Taken: "at most about 900 by the paper's rule; fewer by the draft's, by an amount nobody knows" |
+| F14, C-4 | minor, note | The approval is any committed file at a local head; the library functions are not gated; the people who would close the fields know the period's sequences; page 1 was looser than the draft about what the program looks at | **In part.** The draft now asks for the approval on `main` by the owner's pull request, and says that the program cannot check that, that its locks guard against an accident, that the functions can be imported, and that zones and first day are to be closed by rules written first. The program itself does not verify who approved |
+| F15 | note | Loose ends: a link to this file before it existed; a placeholder; the reference file's "not committed here"; a HANDOVER line still saying "under way"; decision 32 missing; no pointer from the search's 1.44 | **In part.** The first four are mended or explained (§ 9 of the page). Decision 32 is another session's, as HANDOVER says. A dated note is added to WHERE_IT_CAN_BE_SEEN; ADR-0118 itself is not edited, and ADR-0120 records the recalculation |
+| S4 | minor | "Says 'wrong' up to seven times too often": seven is for "too low" | Taken |
+| S6 | minor | Placeholder and broken link | Taken |
+| S7 | note | ADR-0120 and attacks.md do not say SYNTHETIC at the top | Taken for the ADR. attacks.md belongs to the plan's commit and is left |
+| B-3 | note | With the tester's map four times too fine, "too low" was 4.8 % | Taken: in § 8 and the draft |
+| C-1 | minor | "Never works out whether anything followed" is too strong: followers block later earthquakes and so reach the number of cases and the word | Taken: the wording in the program, the page and the draft, and a unit test that shows it |
+| C-2 | minor | The approval bound the rule and the file but not the program, whose open fields are constants | Taken in code: the approval must name the program's hash, and the program refuses every real list while its zones are a stand-in |
+| C-3 | minor | The draft check failed open: any other spelling counted as not a draft | Taken in code: only the one line `Status: FROZEN` passes |
+
+## What the attackers did not check
+
+None of them opened the two papers or the USGS source. The simulation's code was read in parts and not proved. The attacker's worlds are its own script, run once; the author's check covers three of them at one size.

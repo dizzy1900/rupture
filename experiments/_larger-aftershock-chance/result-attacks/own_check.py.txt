@@ -1,0 +1,60 @@
+"""SYNTHETIC. The author's own check of the result attack's finding B-1, on the author's seeds and
+with a world written separately from the attacker's: the table is exactly right for each case
+alone, but zones are not independent of each other. Prints T3's "too low" and "too high" rates."""
+import math
+import sys
+
+import numpy as np
+
+from rupture.pipelines import larger_aftershock_chance as c
+
+t = c.table("printed")
+shares = c.zone_shares()
+mix = np.array(list(c.REGION_WEIGHTS.values()), dtype=float)
+mix /= mix.sum()
+
+
+def world(rng, n, kind):
+    zone = np.searchsorted(np.cumsum(shares)[:-1], rng.random(n), side="right")
+    region_of_zone = rng.choice(len(c.REGIONS), c.ZONES, p=mix)
+    region = region_of_zone[zone]
+    tenths = c.magnitudes(n, rng)
+    own = rng.standard_normal(n)
+    by_zone = rng.standard_normal(c.ZONES)
+    if kind == "independent zones, tie 0.5":
+        z = math.sqrt(0.5) * by_zone[zone] + math.sqrt(0.5) * own
+    elif kind == "0.4 by zone and 0.1 shared by the whole world":
+        z = math.sqrt(0.4) * by_zone[zone] + math.sqrt(0.1) * rng.standard_normal() + math.sqrt(0.5) * own
+    elif kind == "groups of five zones alike, tie 0.5":
+        by_group = rng.standard_normal(c.ZONES // 5)
+        z = math.sqrt(0.5) * by_group[zone // 5] + math.sqrt(0.5) * own
+    elif kind == "zones of one region alike, tie 0.5":
+        by_region = rng.standard_normal(len(c.REGIONS))
+        z = math.sqrt(0.5) * by_region[region] + math.sqrt(0.5) * own
+    else:
+        raise ValueError(kind)
+    k = c.kind_of(region, tenths)
+    rate = t.rate[k, t.index_of_a(k, z)]
+    return c.Cases(zone.astype(np.int64), region.astype(np.int64), tenths, rng.random(n) < -np.expm1(-rate))
+
+
+reps, n = int(sys.argv[1]), int(sys.argv[2])
+for i, kind in enumerate(
+    (
+        "independent zones, tie 0.5",
+        "0.4 by zone and 0.1 shared by the whole world",
+        "groups of five zones alike, tie 0.5",
+        "zones of one region alike, tie 0.5",
+    )
+):
+    rng = np.random.default_rng([20270102, 991, i])
+    low = high = 0
+    ratio = 0.0
+    for _ in range(reps):
+        x = world(rng, n, kind)
+        by_tie, _ = c.drawn_tests(x, "printed", rng)
+        low += max(v[0] for v in by_tie.values()) <= c.LEVEL
+        high += max(v[1] for v in by_tie.values()) <= c.LEVEL
+        ratio += x.success.sum() / x.chance("printed").sum()
+    print(f"{kind}: {n} cases, {reps} repetitions, successes over expected {ratio / reps:.3f}, "
+          f"T3 too low {low} ({100 * low / reps:.1f} %), too high {high} ({100 * high / reps:.1f} %)", flush=True)

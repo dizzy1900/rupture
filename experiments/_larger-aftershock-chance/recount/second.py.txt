@@ -1,0 +1,354 @@
+"""Second, plain program, written from plan.md alone. SYNTHETIC worlds only; no earthquake data.
+
+second.py fixed          -> fixed.json
+second.py check          -> self-checks, printed
+second.py time           -> seconds for one repetition of each world
+second.py rates [REPS]   -> rates.json
+"""
+import sys
+
+sys.dont_write_bytecode = True  # the repository is read-only for this program
+
+import json
+import math
+import os
+import time
+
+import numpy as np
+from scipy.special import ndtr  # the standard normal distribution function, Phi
+
+from rupture.services.aftershock.generic import GENERIC_RJ
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REGIONS = ["ANSR-ABSLDEC", "ANSR-ABSLOCB", "ANSR-ABSLSHC", "ANSR-DEEPCON", "ANSR-HOTSPOT",
+           "ANSR-OCEANBD", "ANSR-SHALCON", "SCR-GENERIC", "SOR-GENERIC", "SZ-GENERIC",
+           "SZ-INLBACK", "SZ-ONSHORE", "SZ-OUTERTR"]
+REGION_WEIGHTS = [40, 31, 9, 86, 3, 74, 40, 5, 3, 935, 29, 225, 142]
+MAGNITUDES = [round(6.0 + 0.1 * i, 1) for i in range(35)]  # 6.0 ... 9.4
+DAYS = 10.0
+DRAWS = 999
+RHOS = [0.0, 0.25, 0.5, 0.75, 1.0]
+WORLDS = ["A", "B50", "F2", "G2"]
+SEED = 86420975  # the generator of repetition r of world number w is default_rng([SEED, w, r])
+
+
+# ---------------------------------------------------------------- the reference (section 2)
+def omori(p, c):
+    if p == 1:
+        return math.log((c + DAYS) / c)
+    return ((c + DAYS) ** (1 - p) - c ** (1 - p)) / (1 - p)
+
+
+def weights_of(region, magnitude, grid=None):
+    """The kept values of a and their weights, after the software's dropping."""
+    row = GENERIC_RJ[region]
+    sigma = math.sqrt(row.a_sigma0**2 + row.a_sigma1**2 / 10 ** max(magnitude, 6.0))
+    if grid is None:
+        grid = [(i - 450) / 100 for i in range(401)]
+    w = [math.exp(-0.5 * ((a - row.a_mean) / sigma) ** 2) for a in grid]
+    total = sum(w)
+    w = [x / total for x in w]
+    s = sorted(w)
+    tail_weight = s[0]
+    max_tail = 0.0
+    k = 1
+    while k < 401 and tail_weight <= 0.0001:
+        if s[k] > s[k - 1]:
+            max_tail = s[k - 1]
+        tail_weight += s[k]
+        k += 1
+    kept_a = [a for a, x in zip(grid, w) if x > max_tail]
+    kept_w = [x for x in w if x > max_tail]
+    total = sum(kept_w)
+    return kept_a, [x / total for x in kept_w]
+
+
+def rate(region, a):
+    row = GENERIC_RJ[region]
+    return 10**a * omori(row.p_value, row.c_value_days)
+
+
+def mean_chance(region, a_values, w, shift=0.0):
+    return sum(x * -math.expm1(-rate(region, a + shift)) for a, x in zip(a_values, w))
+
+
+def reference(region, magnitude):
+    a_values, w = weights_of(region, magnitude)
+    return mean_chance(region, a_values, w)
+
+
+def corrected(region, magnitude):
+    a_values, w = weights_of(region, magnitude)
+    v = [x * math.exp(10**-0.1 * rate(region, a)) for a, x in zip(a_values, w)]
+    total = sum(v)
+    return mean_chance(region, a_values, [x / total for x in v])
+
+
+def shift_for(region, magnitude, factor):
+    a_values, w = weights_of(region, magnitude)
+    target = factor * mean_chance(region, a_values, w)
+    low, high = 0.0, 5.0
+    for _ in range(60):
+        middle = (low + high) / 2
+        if mean_chance(region, a_values, w, middle) < target:
+            low = middle
+        else:
+            high = middle
+    return (low + high) / 2
+
+
+# ---------------------------------------------------------------- the four tests (section 5)
+def coin_distribution(chances):
+    """Exact distribution of the number of successes: add one coin at a time."""
+    pmf = np.zeros(len(chances) + 1)
+    pmf[0] = 1.0
+    for p in chances:
+        new = pmf * (1 - p)
+        new[1:] += pmf[:-1] * p
+        pmf = new
+    return pmf
+
+
+def t1_tails(chances, s):
+    pmf = coin_distribution(chances)
+    return float(math.fsum(pmf[s:])), float(math.fsum(pmf[: s + 1]))
+
+
+def says(p_low, p_high):
+    return p_low <= 0.025, p_high <= 0.025  # ("too low", "too high")
+
+
+def t3_statistic(successes_by_zone, expected_by_zone):
+    """Zones with a case are the rows; works for one table or for a column per draw."""
+    top = 0.0
+    bottom = 0.0
+    for z in range(len(expected_by_zone)):
+        d = successes_by_zone[z] - expected_by_zone[z]
+        top = top + d
+        bottom = bottom + d * d
+    return top / np.sqrt(bottom)
+
+
+def draw_tables(rng, cases_by_zone, table, rho):
+    """999 tables of successes at tie rho; successes by zone, one column a draw."""
+    out = np.zeros((len(cases_by_zone), DRAWS))
+    for z, cases in enumerate(cases_by_zone):
+        u_zone = rng.standard_normal(DRAWS)
+        for key in cases:
+            cumulative, chance = table[key]
+            e_case = rng.standard_normal(DRAWS)
+            normal = math.sqrt(rho) * u_zone + math.sqrt(1 - rho) * e_case
+            which = np.searchsorted(cumulative, ndtr(normal), side="left")
+            out[z] += rng.random(DRAWS) < chance[which]
+    return out
+
+
+def four_tests(rng, zone, key, success, p, table):
+    n = len(zone)
+    s = sum(success)
+    answers = {"T1": says(*t1_tails([p[k] for k in key], s))}
+
+    first_seen = set()
+    first = []
+    for j in range(n):
+        if zone[j] not in first_seen:
+            first_seen.add(zone[j])
+            first.append(j)
+    answers["T2"] = says(*t1_tails([p[key[j]] for j in first], sum(success[j] for j in first)))
+
+    used = sorted(first_seen)
+    cases_by_zone = [[key[j] for j in range(n) if zone[j] == z] for z in used]
+    expected = [sum(p[k] for k in cases) for cases in cases_by_zone]
+    observed = [float(sum(success[j] for j in range(n) if zone[j] == z)) for z in used]
+    t = t3_statistic(observed, expected)
+    largest_low = largest_high = 0.0
+    for rho in RHOS:
+        tables = draw_tables(rng, cases_by_zone, table, rho)
+        t_draws = t3_statistic(tables, expected)
+        largest_low = max(largest_low, (1 + int(np.sum(t_draws >= t))) / (DRAWS + 1))
+        largest_high = max(largest_high, (1 + int(np.sum(t_draws <= t))) / (DRAWS + 1))
+        if rho == 1.0:
+            s_draws = tables.sum(axis=0)
+            answers["T4"] = says((1 + int(np.sum(s_draws >= s))) / (DRAWS + 1),
+                                 (1 + int(np.sum(s_draws <= s))) / (DRAWS + 1))
+    answers["T3"] = says(largest_low, largest_high)
+    return answers
+
+
+# ---------------------------------------------------------------- the worlds (section 4)
+def prepare():
+    p, table, table_shifted = {}, {}, {}
+    for region in REGIONS:
+        for m in MAGNITUDES:
+            a_values, w = weights_of(region, m)
+            cumulative = np.cumsum(w)
+            cumulative[-1] = 1.0
+            shift = shift_for(region, m, 2.0)
+            p[region, m] = mean_chance(region, a_values, w)
+            table[region, m] = (
+                cumulative, np.array([-math.expm1(-rate(region, a)) for a in a_values]))
+            table_shifted[region, m] = (
+                cumulative, np.array([-math.expm1(-rate(region, a + shift)) for a in a_values]))
+    return p, table, table_shifted
+
+
+def repetition(rng, world, n, p, table, table_shifted):
+    zone_share = np.array([1 / (k + 4) for k in range(1, 51)])
+    zone_share /= zone_share.sum()
+    region_share = np.array(REGION_WEIGHTS) / sum(REGION_WEIGHTS)
+    m_share = np.array([10**-m for m in MAGNITUDES])
+    m_share /= m_share.sum()
+
+    region_of_zone = [REGIONS[i] for i in rng.choice(13, size=50, p=region_share)]
+    zone = [int(z) for z in rng.choice(50, size=n, p=zone_share)]
+    magnitude = [MAGNITUDES[i] for i in rng.choice(35, size=n, p=m_share)]
+    key = [(region_of_zone[zone[j]], magnitude[j]) for j in range(n)]
+
+    truth = table_shifted if world in ("F2", "G2") else table
+    rho = 0.5 if world in ("B50", "G2") else 0.0
+    u_zone = rng.standard_normal(50)
+    success = []
+    for j in range(n):
+        cumulative, chance = truth[key[j]]
+        if rho == 0.0:
+            quantile = rng.random()  # an independent draw from the weights
+        else:
+            quantile = ndtr(math.sqrt(rho) * u_zone[zone[j]]
+                            + math.sqrt(1 - rho) * rng.standard_normal())
+        which = int(np.searchsorted(cumulative, quantile, side="left"))
+        success.append(int(rng.random() < chance[which]))
+    answers = four_tests(rng, zone, key, success, p, table)
+    return answers, sum(success), sum(p[k] for k in key)
+
+
+# ---------------------------------------------------------------- the commands
+def fixed():
+    rows = [(r, 6.0) for r in REGIONS] + [(r, 7.0) for r in REGIONS]
+    rows += [("SZ-GENERIC", 6.5), ("SZ-GENERIC", 8.0), ("SZ-GENERIC", 9.0), ("ANSR-SHALCON", 6.5)]
+    out = {"reference": [{"region": r, "magnitude": m, "p": reference(r, m),
+                          "p_corrected": corrected(r, m)} for r, m in rows], "t1": []}
+    for i in range(1, 6):
+        n = 50 * i
+        chances = [0.01 + 0.009 * ((7 * j) % 11) for j in range(1, n + 1)]
+        s = round(sum(chances)) + i
+        upper, lower = t1_tails(chances, s)
+        out["t1"].append({"i": i, "n": n, "s": s, "upper": upper, "lower": lower})
+    with open(os.path.join(HERE, "fixed.json"), "w") as f:
+        json.dump(out, f, indent=1)
+    print(json.dumps(out, indent=1))
+
+
+def check():
+    from fractions import Fraction
+    from itertools import product
+
+    print("plan's table, percent (6.04 3.77 6.93 1.53):",
+          [round(100 * reference(r, m), 3) for r, m in
+           [("SZ-GENERIC", 6.0), ("SZ-GENERIC", 7.0), ("ANSR-SHALCON", 6.0), ("ANSR-OCEANBD", 6.0)]])
+    # The plan's mix: 5.15 % over regions and magnitudes, corrected/printed 1.22 on average
+    ms = [10**-m for m in MAGNITUDES]
+    tp = tc = 0.0
+    for r, rw in zip(REGIONS, REGION_WEIGHTS):
+        for m, mw in zip(MAGNITUDES, ms):
+            share = rw / sum(REGION_WEIGHTS) * mw / sum(ms)
+            tp += share * reference(r, m)
+            tc += share * corrected(r, m)
+    print("mix: p", tp, "corrected/p", tc / tp, "(plan 5.15 %, 1.22)")
+    # coins: against full enumeration, and with exact fractions on the five lists
+    ps = [0.1, 0.35, 0.02, 0.8, 0.5, 0.07]
+    worst = 0.0
+    for s in range(7):
+        up = 0.0
+        for outcome in product([0, 1], repeat=6):
+            if sum(outcome) >= s:
+                up += math.prod(q if o else 1 - q for o, q in zip(outcome, ps))
+        worst = max(worst, abs(up - t1_tails(ps, s)[0]))
+    print("coins against enumeration, worst difference", worst)
+    worst = 0.0
+    for i in range(1, 6):
+        qs = [Fraction(10 + 9 * ((7 * j) % 11), 1000) for j in range(1, 50 * i + 1)]
+        s = round(sum(qs)) + i
+        pmf = [Fraction(1)]
+        for q in qs:
+            pmf = [(pmf[k] if k < len(pmf) else 0) * (1 - q) + (pmf[k - 1] * q if k else 0)
+                   for k in range(len(pmf) + 1)]
+        up, lo = t1_tails([float(q) for q in qs], s)
+        worst = max(worst, abs(up - float(sum(pmf[s:]))), abs(lo - float(sum(pmf[:s + 1]))))
+        print("  list", i, "exact sum of chances", float(sum(qs)), "s", s)
+    print("coins against exact fractions, worst difference", worst)
+    # Does the cut depend on how the grid is rounded? (ties between the two flanks)
+    other = [-4.5 + 0.01 * i for i in range(401)]
+    third = [-4.5]
+    for _ in range(400):
+        third.append(third[-1] + 0.01)
+    worst, where = 0.0, []
+    for r in REGIONS:
+        for m in MAGNITUDES:
+            base = weights_of(r, m)
+            p0 = mean_chance(r, *base)
+            for name, g in (("-4.5+0.01*i", other), ("running sum", third)):
+                alt = weights_of(r, m, g)
+                d = abs(mean_chance(r, *alt) - p0)
+                worst = max(worst, d)
+                if [round(100 * a) for a in alt[0]] != [round(100 * a) for a in base[0]]:
+                    where.append((r, m, name, (round(base[0][0], 2), round(base[0][-1], 2)),
+                                  (round(alt[0][0], 2), round(alt[0][-1], 2)), d))
+    print("largest change of p from grid rounding", worst, "rows whose cut changed", len(where))
+    print("   the same, among the magnitudes of the fixed rows (6.0, 6.5, 7.0, 8.0, 9.0):")
+    for row in where:
+        if row[1] in (6.0, 6.5, 7.0, 8.0, 9.0):
+            print("   ", row)
+    p, table, shifted = prepare()
+    worst = 0.0
+    for k in p:
+        w = np.diff(table[k][0], prepend=0.0)
+        worst = max(worst, abs(float(w @ shifted[k][1]) / p[k] - 2))
+    print("shifted mean chance over p, worst distance from 2:", worst)
+    rng = np.random.default_rng(5)
+    k = ("SZ-GENERIC", 6.0)
+    for rho in RHOS:
+        # one zone of 20 like cases, 999 draws, 200 times: each case alone must have chance p
+        x = np.array([draw_tables(rng, [[k] * 20], table, rho)[0] for _ in range(200)]) / 20
+        print("tie", rho, "mean chance of drawn cases", x.mean(), "+-", x.std() / x.size**0.5,
+              "p", p[k])
+
+
+def rates(reps, save):
+    started, cpu = time.time(), time.process_time()
+    p, table, shifted = prepare()
+    print("prepared", round(time.process_time() - cpu, 1), "s", flush=True)
+    out = {"seed": SEED, "cases": 500, "worlds": {}}
+    for w, world in enumerate(WORLDS):
+        t0 = time.process_time()
+        low = {t: 0 for t in ("T1", "T2", "T3", "T4")}
+        high = dict(low)
+        successes = expected = 0.0
+        for r in range(reps):
+            rng = np.random.default_rng([SEED, w, r])
+            answers, s, e = repetition(rng, world, 500, p, table, shifted)
+            successes += s
+            expected += e
+            for t in low:
+                low[t] += int(answers[t][0])
+                high[t] += int(answers[t][1])
+        out["worlds"][world] = {
+            "repetitions": reps, "too_low": low, "too_high": high,
+            "mean_successes": successes / reps, "mean_expected": expected / reps,
+            "cpu_seconds": time.process_time() - t0}
+        print(world, json.dumps(out["worlds"][world]), flush=True)
+        if save:
+            with open(os.path.join(HERE, "rates.json"), "w") as f:
+                json.dump(out, f, indent=1)
+    print("cpu", time.process_time() - cpu, "wall", time.time() - started)
+
+
+if __name__ == "__main__":
+    command = sys.argv[1]
+    if command == "fixed":
+        fixed()
+    elif command == "check":
+        check()
+    elif command == "time":
+        rates(1, save=False)
+    elif command == "rates":
+        rates(int(sys.argv[2]) if len(sys.argv) > 2 else 400, save=True)

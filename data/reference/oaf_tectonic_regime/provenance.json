@@ -1,0 +1,25 @@
+{
+  "source": "opensha/opensha-oaf (USGS operational aftershock forecasting code)",
+  "licence": "CC0-1.0",
+  "adapter_version": null,
+  "rule": "vendored verbatim and never edited by hand; to change it, fetch the file again at a named commit and re-record this provenance",
+  "holds": "one of 15 tectonic regions for every point of a 0.05-degree grid of the globe; no earthquake",
+  "commit": "287978f775f757f43da83e3bc6b7e4b621189c74",
+  "files": {
+    "TectonicRegimeTable.dat": {
+      "source_url": "https://raw.githubusercontent.com/opensha/opensha-oaf/287978f775f757f43da83e3bc6b7e4b621189c74/src/main/resources/org/opensha/oaf/rj/TectonicRegimeTable.dat",
+      "retrieved_at": "2027-01-02T09:57:46+00:00",
+      "sha256": "0d000db92492359dc77767020103e4f0e7f0f067f660ce79f1df68ff8dc30de6",
+      "size": 658260,
+      "git_blob_sha1": "9f772e5cff4042f98c257737d3becf0baaa5ac77"
+    },
+    "LICENSE.opensha-oaf.txt": {
+      "source_url": "https://raw.githubusercontent.com/opensha/opensha-oaf/287978f775f757f43da83e3bc6b7e4b621189c74/LICENSE",
+      "retrieved_at": "2027-01-02T09:52:39+00:00",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "size": 7048,
+      "renamed_from": "LICENSE"
+    }
+  },
+  "notes": "The format is described in src/main/java/org/opensha/oaf/rj/TectonicRegimeTable.java of the same commit: 15 point counts, then for each of 3601 rows of latitude the number of runs, the column where each starts, and the region of each. The software lays four Californian regions over this table from a second file, which is not here. Read by src/rupture/pipelines/larger_aftershock_count.py; a reader written from that description returns the region the software's own unit test (deployment/unittest/configs/rj01.txt) gives for all 37 of its lines outside California."
+}

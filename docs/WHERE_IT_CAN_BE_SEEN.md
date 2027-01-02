@@ -111,6 +111,8 @@ The checks changed several records before the judging ([checks.md](../experiment
 
 At these values a threshold of 2 against the table as printed is only about 1.4 against a fair reference (1.7 at oceanic boundaries). A factor of 1.41 above the uncorrected table is hard to see: it would need 1,859, 1,084 or 763 sequences †. Against the corrected, higher chance fewer are needed, about 1,400, 820 or 560 (recalculated in review), so whether the test can see it depends on how the sequences are spread over the regions. An earlier version of this page said that it cannot.
 
+> **Note, 2027-01-02** ([LARGER_AFTERSHOCK_CHANCE](LARGER_AFTERSHOCK_CHANCE.md), [ADR-0120](adr/0120-larger-aftershock-chance.md), proposed; SYNTHETIC, no earthquake read or counted). Steps 1 and 2 below have been worked through. The factors 1.44, 1.49 and 1.16 count an equal earthquake as left out of the table; the paper's rule left out only a larger one, which gives 1.32 for a subduction M 6.0 and 1.22 over the mix of regions. One test passed the marks of that work, and fails in made-up worlds where zones are not independent of each other. With half of productivity tied to the zone it needs two to four times the 234 sequences of § 3. Secondary aftershocks and early missing earthquakes were not simulated, and no upper limit was computed. The advice there is not to ask for step 4.
+
 **So the order of steps matters**, and the count comes last:
 
 1. **Fix the reading of the reference** and read Page et al. (2016) and Felzer et al. (2004) in full. No yes is needed.

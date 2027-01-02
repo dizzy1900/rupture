@@ -1,0 +1,78 @@
+{
+ "seed": 86420975,
+ "cases": 500,
+ "worlds": {
+  "A": {
+   "repetitions": 400,
+   "too_low": {
+    "T1": 10,
+    "T2": 4,
+    "T3": 11,
+    "T4": 0
+   },
+   "too_high": {
+    "T1": 6,
+    "T2": 0,
+    "T3": 2,
+    "T4": 0
+   },
+   "mean_successes": 25.9325,
+   "mean_expected": 25.89311668197747,
+   "cpu_seconds": 79.74611700000001
+  },
+  "B50": {
+   "repetitions": 400,
+   "too_low": {
+    "T1": 32,
+    "T2": 7,
+    "T3": 6,
+    "T4": 2
+   },
+   "too_high": {
+    "T1": 31,
+    "T2": 0,
+    "T3": 7,
+    "T4": 4
+   },
+   "mean_successes": 25.9825,
+   "mean_expected": 25.76100066995316,
+   "cpu_seconds": 81.106617
+  },
+  "F2": {
+   "repetitions": 400,
+   "too_low": {
+    "T1": 396,
+    "T2": 93,
+    "T3": 397,
+    "T4": 274
+   },
+   "too_high": {
+    "T1": 0,
+    "T2": 0,
+    "T3": 0,
+    "T4": 0
+   },
+   "mean_successes": 51.4725,
+   "mean_expected": 25.81299390959953,
+   "cpu_seconds": 86.14999699999998
+  },
+  "G2": {
+   "repetitions": 400,
+   "too_low": {
+    "T1": 378,
+    "T2": 85,
+    "T3": 321,
+    "T4": 249
+   },
+   "too_high": {
+    "T1": 0,
+    "T2": 0,
+    "T3": 0,
+    "T4": 0
+   },
+   "mean_successes": 52.0625,
+   "mean_expected": 25.866867348044597,
+   "cpu_seconds": 89.62952000000001
+  }
+ }
+}

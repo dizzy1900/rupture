@@ -1422,6 +1422,8 @@ state it, with the observation that would confirm it. This section is not a form
 these is right, the correct response is to stop.
 
 > **Added 2027-01-02** ([WHERE_IT_CAN_BE_SEEN](WHERE_IT_CAN_BE_SEEN.md), [ADR-0118](adr/0118-search-by-cases.md), proposed; a reading, no earthquake read or counted). A search for where a clear yes or no could be seen, by independent cases and whoever's idea it is, found no experiment that could be a go among 29 candidates. That is not evidence for objection 1: for the six on the short list every count of independent cases came back "missing", not "too few", because the search was not allowed to count. The nearest candidate checks a published aftershock probability and would not, by itself, show that earthquakes can be foreseen.
+>
+> **Note, 2027-01-02** ([LARGER_AFTERSHOCK_CHANCE](LARGER_AFTERSHOCK_CHANCE.md), [ADR-0120](adr/0120-larger-aftershock-chance.md), proposed; SYNTHETIC, no earthquake read or counted). What could end that candidate before a count was worked through. One test of four passed the marks fixed beforehand: it finds a table low by 2 with more than 500 and at most 1,000 sequences in about 50 zones, for ties up to one half; at most about 900 may exist, and nobody has counted. A reviewer then found made-up worlds in which the table is right and that test says "too low" in 8 to 16 %: it needs zones that are independent of each other. The advice is not to ask for the blind count: no use is named, and a published count for 1976 to 2001 stood at about 0.7 of the table.
 
 **Objection 1 — the ceiling is where the field says it is, and this is a well-instrumented way of
 finding nothing.** The null hypothesis that predictability beyond clustering is negligible is

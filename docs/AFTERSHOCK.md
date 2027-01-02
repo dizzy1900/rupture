@@ -554,6 +554,12 @@ Raising it by 0.3, to the target magnitude, moves the day-one counts a lot:
 value looks better on the same two sequences it would be judged on. A pre-registered test should fix
 an Mc and b estimated before each mainshock.
 
+> **Note, 2027-01-02 ([ADR-0120](adr/0120-larger-aftershock-chance.md), proposed; [LARGER_AFTERSHOCK_CHANCE](LARGER_AFTERSHOCK_CHANCE.md)). Nothing in the service is changed by it.**
+>
+> - *Three readings of one table.* The chance of at least one aftershock at or above a magnitude can be read from the table at its mean `a`, at its most likely `a`, or averaged over its spread of `a`. For a subduction M 6.0 and an equal or larger earthquake within ten days of the origin they give 1.96 %, 4.64 % and 6.04 %. The USGS software (`opensha-oaf`, read and not run) issues the third, with a spread that depends on the mainshock's magnitude and for windows of a day, a week, a month and a year from the time of the forecast. Quote the reading with the figure.
+> - *Central Nepal.* The software's own map of tectonic regions, now kept in `data/reference/oaf_tectonic_regime/`, gives "ACR (deep)" (`ANSR-DEEPCON`, mean `a` −2.13) for the point 28.2305° N, 84.7314° E of its unit test. This service chooses `ANSR-SHALCON` (−2.42) for collision settings by judgement. Seen and **not acted on**: the figures of this section were made with the service's choice, and a change would be a decision of its own.
+> - *What it says about the test asked for below.* One way to test the table on new sequences, by its chance of an equal or larger earthquake, was tried on SYNTHETIC worlds. The test that is exact for independent sequences says "too low" in up to 17.4 % of worlds where the table is right. A test that compares zones passed the marks fixed beforehand, and fails where zones are not independent of each other. A test of this table on sequences not used here has that to answer first. No earthquake was read or counted.
+
 ### Should it be the default? Proposal, not a decision
 
 **Yes for the first day of a sequence, but only after a pre-registered test on sequences not used

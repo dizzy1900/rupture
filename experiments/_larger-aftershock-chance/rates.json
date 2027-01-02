@@ -1,0 +1,63 @@
+{
+ "label": "SYNTHETIC",
+ "what": "total rate of spontaneous earthquakes of M 6.0 or more in world K, a day, that gives the wanted mean number of cases; K50 and K2 use it too",
+ "seeds": "rehearsal",
+ "catalogues_a_round": 200,
+ "sizes": {
+  "250": {
+   "spontaneous_a_day": 0.07413525452855778,
+   "mean_cases": 251.62,
+   "tried": [
+    {
+     "spontaneous_a_day": 0.07338264647176236,
+     "mean_cases": 249.155
+    },
+    {
+     "spontaneous_a_day": 0.07363152101278557,
+     "mean_cases": 249.78
+    },
+    {
+     "spontaneous_a_day": 0.07369637382174872,
+     "mean_cases": 248.52
+    }
+   ]
+  },
+  "500": {
+   "spontaneous_a_day": 0.15047033595031153,
+   "mean_cases": 504.605,
+   "tried": [
+    {
+     "spontaneous_a_day": 0.14676529294352472,
+     "mean_cases": 493.165
+    },
+    {
+     "spontaneous_a_day": 0.14879938047461266,
+     "mean_cases": 493.85
+    },
+    {
+     "spontaneous_a_day": 0.15065240505681143,
+     "mean_cases": 500.605
+    }
+   ]
+  },
+  "1000": {
+   "spontaneous_a_day": 0.3044050250715577,
+   "mean_cases": 1001.035,
+   "tried": [
+    {
+     "spontaneous_a_day": 0.29353058588704944,
+     "mean_cases": 964.295
+    },
+    {
+     "spontaneous_a_day": 0.3043991578169019,
+     "mean_cases": 997.925
+    },
+    {
+     "spontaneous_a_day": 0.3050320994232051,
+     "mean_cases": 1002.06
+    }
+   ]
+  }
+ },
+ "code_sha256": "34028198e552c657cc1bc247e7f72fbbd5ec6e1ad31d501e1293dd6715bf32a1"
+}
