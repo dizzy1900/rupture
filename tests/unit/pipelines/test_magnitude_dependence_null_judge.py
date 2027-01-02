@@ -257,7 +257,7 @@ def test_no_world_reached_and_a_rare_one_is_said_inside(tmp_path: Path) -> None:
     assert first["headline"]
     assert "The most was 1 of 96 in A3" in first["text"]
     assert "magnitude error and rounding (A3) gave the figure primary in 1 of 96" in first["text"]
-    assert "Ninety-six catalogues cannot tell" in first["text"]
+    assert "a true share of 1 % is called" in first["text"]
     row = result["figures"]["A3"]["C0"]["total"]
     assert row["a gain of that size"]["word"] == "rare"
     assert row["the published result"]["word"] == "not found in 96 tried"  # no contrast

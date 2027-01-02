@@ -1137,11 +1137,15 @@ class Speaker:
         return self._say(rule, text, {"world": world, "figure": key, **why})
 
     def caution(self) -> str:
+        """What this many catalogues can tell apart (amendment 2 replaces the plan's fixed line)."""
         n = max(self.size(w, "C0")["of"] for w in self.nulls)
-        number = "Ninety-six" if n == 96 else str(n)
+        seldom = [k for k in range(n + 1) if word(k, n) in ("rare", f"not found in {n} tried")]
+        most = max(seldom) if seldom else -1
+        one, four = (float(stats.binom.cdf(most, n, p)) for p in (0.01, 0.04))
         return (
-            f" {number} catalogues cannot tell a share of 1 % from one of 4 %, and the authors' "
-            "own nulls put figures near 8 nats at about 1 %."
+            f' With {n} catalogues a true share of 1 % is called "rare" or "not found" with '
+            f"probability {one:.2f} and a true share of 4 % with probability {four:.2f}; the "
+            "authors' own nulls put figures near 8 nats at about 1 %."
         )
 
     # ---- the outcomes, in the plan's order
