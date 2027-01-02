@@ -1,0 +1,19 @@
+"""M4, second half: the second program's own catalogues against ours. SYNTHETIC"""
+import sys,os,json,numpy as np
+sys.path.insert(0,os.environ['SLOW'])
+import slow_map as S
+from rupture.pipelines import practice_map_worlds as W
+K,n,m=60,150,150
+def figures(c):
+    return c.times[-1],float(np.log(np.diff(c.times)+1e-4).mean()),float(np.hypot(np.diff(c.x),np.diff(c.y)).mean()),*W.map_ceiling(c).mean(0)
+out={}
+for w in ("nothing","stretched","steps","moving"):
+    a,b=[],[]
+    for i in range(K):
+        a.append(figures(W.draw_map(W.map_generator(W.MARKS,w,n,2000+i),w,n,m)))
+        d=S.draw(w,n+m,np.random.default_rng([20270119,5,99,i]),n);f=lambda k:np.array(d[k],float)
+        h=W.Hidden(f("true_x"),f("true_y"),f("centres"),d["direction"],f("jumps"),f("spots"))
+        b.append(figures(W.MapCatalogue(W.MAP_WORLDS[w],n,f("times"),np.array(d["bins"],np.int64),f("x"),f("y"),h)))
+    a,b=np.array(a),np.array(b);z=(a.mean(0)-b.mean(0))/np.sqrt(a.var(0,ddof=1)/K+b.var(0,ddof=1)/K)
+    out[w]=dict(zip(("days","log wait","distance between neighbours in time","when","where"),[[float(p),float(q),float(r)] for p,q,r in zip(a.mean(0),b.mean(0),z)]));print(w,z.round(2),a.mean(0).round(3),b.mean(0).round(3),flush=True)
+json.dump(out,open(sys.argv[1],'w'))
