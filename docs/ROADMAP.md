@@ -95,7 +95,7 @@ to the field than another parity claim.
 
 > **Added 2027-01-01** ([PRACTICE_WORLDS](PRACTICE_WORLDS.md), [ADR-0111](adr/0111-practice-worlds.md), proposed, SYNTHETIC, in time only). A null from one network would not close the line. On made-up catalogues this repository's network found one planted pattern (from 250 training events, with 100,000 test events to judge by) and not the other, at up to 8,000, because its form
 > has no way to express it; a much simpler model that adapts found a quarter to a third of the second, from 2,000 events, and none of the first. Where nothing was planted it showed no false gain. So a null has to say what the models tried could have expressed. This says nothing about real earthquakes.
-> **Same day, next step** ([PRETRAINED_NETWORK](PRETRAINED_NETWORK.md), [ADR-0113](adr/0113-pretrained-network.md), proposed, SYNTHETIC): a network trained beforehand on made-up catalogues and then only reading the new one found the second pattern from 125 events, and more of it than ETAS told the same range beforehand. It lost outside that range and nothing warned of it, so it is not proposed for real data.
+> **Next step, same day** ([PRETRAINED_NETWORK](PRETRAINED_NETWORK.md), [ADR-0113](adr/0113-pretrained-network.md), proposed, SYNTHETIC): a network trained beforehand on made-up catalogues, which then only reads the new one, found both patterns from 125 events. Plain models told the same beforehand did as well or better, so what helps is being told and not the network. It lost outside what it practised. Not proposed for real data.
 
 **Proposition 3 — the actual bet.** There exists at least one natural fault system where a
 continuously observed, below-catalogue quantity carries information about the fault's *future*

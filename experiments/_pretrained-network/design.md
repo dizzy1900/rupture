@@ -6,7 +6,7 @@ Everything here was looked at on catalogues of the training range only. No netwo
 Designs 1 to 3 lost 0.014 to 0.020 nats to the truth on plain laws with 500 to 1,100 events, where fitted ETAS lost about 0.005 in the two dozen looked at. Design 4 lost 0.010 after three minutes of training.
 **So the network holds the form of ETAS, and of laws like *clock*, in its make.** The plan's short description (§ 2) did not say so. It has 172,805 numbers, not about 50,000.
 
-**Training: one run**, 10,000 steps, 128 million events, 1.3 processor hours. Nothing was chosen after it but the settings of (a) and (c).
+**Training: one run**, 10,000 steps, 328 million events (corrected after the result: this said 128), 1.3 processor hours. Nothing was chosen after it but the settings of (a) and (c).
 
 **The plain models:** sizes of the mixtures by the density of 100 further laws; number of draws by speed at equal score. **One departure from the plan, before the freeze:** `adaptive-prior` stands on the average law of `form-prior`, not on the most probable one, because that scored higher with few events (+0.003 ± 0.001 at 125). It makes the opponent stronger.
 
@@ -22,7 +22,7 @@ Designs 1 to 3 lost 0.014 to 0.020 nats to the truth on plain laws with 500 to 1
 
 So inside the range, where the plain models cannot say all that is true, (b) was ahead of all three before any judged world was seen; and where ETAS is true it pays 0.001 to 0.002.
 
-**Settings of (a) and (c)** ([settings.json](settings.json)): six for each, 12 validation catalogues at 125, 500 and 2,000 events. The penalty made no difference. (c) was best with the smallest steps at every size. (a) was best with the smallest at 125 and 500 and the largest at 2,000, so it is given the best for each size.
+**Settings of (a) and (c)** ([settings.json](settings.json)): six for each, 12 validation catalogues at 125, 500 and 2,000 events. The penalty made no difference to the choice. (c) was best with the smallest steps at every size. (a) was best with the smallest at 125 and 500 and the largest at 2,000, so it is given the best for each size.
 **(a) is a poor fit all the same:** 0.015, 0.019 and 0.003 nats *below* fitted ETAS there. Steps of 0.01, or up to 80 steps, did not help at 2,000; smaller steps (0.0001, 0.00003) were much worse at 125 and 500. It is a weak yardstick, which is why "earlier" also has to beat `learned` and `adaptive`.
 
 ## The attack on the code, before the freeze

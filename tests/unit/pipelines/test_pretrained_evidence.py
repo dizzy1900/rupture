@@ -119,6 +119,42 @@ def test_the_first_page(evidence: dict[str, Any]) -> None:
     assert round(500 * (3.93 * x.std(ddof=1) / x.mean()) ** 2, -3) == 10_000
 
 
+def test_the_fifth_plain_model(evidence: dict[str, Any]) -> None:
+    text = (ROOT / "docs/evidence/pretrained_fifth_model.json").read_text(encoding="utf-8")
+    fifth = json.loads(text)
+    assert fifth["data"] == "SYNTHETIC"
+    assert fifth["when"].startswith("after the result")
+    rows = _rows("### The fifth plain model")
+    assert len(rows) == len(fifth["cells"]) == 10
+    for world, size, count, *shown in rows:
+        cell = f"{world}-{size.replace(',', '')}"
+        mine = np.array(fifth["cells"][cell]["scores"])
+        assert mine.size == int(count)
+        for text, less in zip(shown, ("pretrained", "reacting-prior", "etas-best"), strict=True):
+            x = mine - np.array(evidence["scores"][cell][less])[: mine.size].mean(axis=1)
+            mean, error = (float(v) for v in text.split(" ± "))
+            assert mean == pytest.approx(x.mean(), abs=7e-5), cell
+            assert error == pytest.approx(stats.sem(x), abs=7e-5), cell
+            if cell == "hidden-125" and less == "etas-best":
+                assert _clear(x)  # so a plain model told the same finds it there too
+            if cell == "hidden-1000" and less == "pretrained":
+                assert _clear(x)
+
+
+def test_the_held_still_shares_and_the_middle_law(evidence: dict[str, Any]) -> None:
+    def share(world: str, n: int, model: str, top: str) -> int:
+        room = _gain(evidence, f"{world}-{n}", top, "etas-best").mean()
+        return round(100 * _gain(evidence, f"{world}-{n}", model, "etas-best").mean() / room)
+
+    still = [share("hidden", n, "pretrained-still", "filter") for n in SIZES[:2]]
+    assert still + [share("clock", n, "pretrained-still", "truth") for n in SIZES[:2]] == [
+        27, 31, 32, 49,
+    ]  # fmt: skip
+    middle = _gain(evidence, "nothing-125", "centre", "etas")
+    typical = np.median(_gain(evidence, "nothing-125", "etas-prior", "etas"))
+    assert (round(middle.mean(), 3), round(float(typical), 3)) == (0.039, 0.017)
+
+
 def test_what_was_judged_is_what_was_frozen_and_sealed(evidence: dict[str, Any]) -> None:
     frozen = json.loads((FOLDER / "freeze.json").read_text(encoding="utf-8"))
     assert evidence["code"]["A"] == frozen["A"]["hash"]

@@ -218,7 +218,9 @@ class _Table:
 def score(  # noqa: PLR0917 - one option each
     model: Annotated[
         str,
-        typer.Argument(help="FILE.py:CLASS, or one of example, learned, adaptive, pretrained."),
+        typer.Argument(
+            help="FILE.py:CLASS, or one of example, learned, adaptive, pretrained, reacting-prior."
+        ),
     ] = "example",
     world: Annotated[
         list[str] | None, typer.Option("--world", help="Only this world (may be repeated).")
