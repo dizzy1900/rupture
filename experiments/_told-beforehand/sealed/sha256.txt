@@ -1,0 +1,11 @@
+# Three sealed worlds and their author's notes (SYNTHETIC). sha256 of each plain file and of its
+# encrypted copy, as the author reported them. Pushed before any code of the model (plan § 6).
+# The plain files are opened and committed only after the freeze is pushed.
+30089e0458ad88efda241a2cf72da534f19fdb3dc7621547513be6dde05bc5fa  world-a.py
+efe31282f25371fa401d936f0c6ce5e305746331ba13daca0ab6d9c66e8d5ec5  world-a.py.enc
+be0f78bb4f95672a275f7882261f774aee4a98f77fd5022b6be3bfa06bcf27be  world-b.py
+8e59faeb6c2ebef8cb68165cfbccd3a1d651ede24696ce207d49c1eadfff8f58  world-b.py.enc
+ce8a2fe7c0f48222438a59c0bef5b70510104fa1a77dfb09d762212805c7fd63  world-c.py
+30561c59f0eb8829974a21dce821f708322e1d407204a49c5c4b17bb80ce775c  world-c.py.enc
+17710f2cc29c09f62ec096754d897057ec0a2ef21db89bc139f46e0c71f0d010  notes.md
+6180345b6daa25059c123d0d0e1723be5fb02fad4b531ff0b3359e7dbbe2cbd6  notes.md.enc
