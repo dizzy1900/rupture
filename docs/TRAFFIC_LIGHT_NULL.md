@@ -1,6 +1,6 @@
 # The foreshock traffic light: what does the procedure say when nothing is there?
 
-**Status: proposed with [ADR-0112](adr/0112-traffic-light-null.md).** Written 2027-01-01. Two parts.
+**Status: accepted 2027-01-02 with [ADR-0112](adr/0112-traffic-light-null.md).** Written 2027-01-01. Two parts.
 Part 1 is a reading of the published procedure by two readers apart. Nothing was run and no earthquake catalogue was opened.
 Part 2 is **SYNTHETIC**: 170,000 invented sequences drawn from published parameter values, in which the b-value never changes. No real earthquake row was read, fitted or scored. Its limits are spreads over invented cases, not calibrated intervals for real data ([ADR-0082](adr/0082-inference-under-clustering.md)). Nothing here says whether the traffic light works.
 
@@ -41,7 +41,7 @@ The rest of this page gives the figures behind those five lines.
 
 **What you have to decide.**
 
-- **Accept [ADR-0112](adr/0112-traffic-light-null.md)?** It proposes that Rupture never quotes "95 %" for this method without "20 of 21, one row ahead of knowing nothing"; that a later test fixes the value rule, the blind time and the cut beforehand, uses placebos, and is judged by balanced accuracy with yellow counted and against odds of at least 3; and that nobody who took part here chooses its rules. Advised: yes.
+- **Accept [ADR-0112](adr/0112-traffic-light-null.md)?** It proposes that Rupture never quotes "95 %" for this method without "20 of 21, one row ahead of knowing nothing"; that a later test fixes the value rule, the blind time and the cut beforehand, uses placebos, and is judged by balanced accuracy with yellow counted and against odds of at least 3; and that nobody who took part here chooses its rules. Advised: yes. **Decided 2027-01-02: yes.**
 - **Ask the authors two questions?** How were the values of the 25 single mainshocks computed, and how many earthquakes does each sequence have? The answers decide which line of finding 3 applies. Nobody has been contacted. Advised: yes, when the owner is ready to write.
 - **Who may open the unread sources?** The 2018 supplement and the 2019 source-data files may answer the same questions. They also show earthquakes of our reserved periods, so whoever reads them may not later choose rules for a real test. Both readers and the reviewers here have already seen the method's results for six such earthquakes, and some of those results stand in words in files of this repository (§ 2.5).
 - **Is a real test wanted at all?** Nothing is drafted or registered. § 9 lists what a registration would need.

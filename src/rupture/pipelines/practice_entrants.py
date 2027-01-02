@@ -1,6 +1,6 @@
 """The entrants of the practice worlds: fitted ETAS, an adaptive one, and the network. SYNTHETIC.
 
-``experiments/_practice-worlds/plan.md`` section 4 declares them (ADR-0111, proposed). Each has the
+``experiments/_practice-worlds/plan.md`` section 4 declares them (ADR-0111). Each has the
 two methods of :class:`rupture.pipelines.practice_worlds.Model` and is scored like anybody's.
 """
 

@@ -1,0 +1,518 @@
+{
+ "P1": {
+  "factors": {
+   "direct_aftershocks": [
+    0.704641,
+    0.003219
+   ],
+   "exponential_p": 0.226231,
+   "mean_integral": [
+    0.996724,
+    0.002278
+   ],
+   "passed": true,
+   "smallest_bin": [
+    0.20454,
+    0.000889
+   ]
+  },
+  "far": {
+   "direct_aftershocks": [
+    0.599375,
+    0.000929
+   ],
+   "exponential_p": 0.256857,
+   "mean_integral": [
+    0.998978,
+    0.002211
+   ],
+   "passed": true,
+   "smallest_bin": [
+    0.206285,
+    0.000892
+   ]
+  },
+  "nothing": {
+   "direct_aftershocks": [
+    0.702858,
+    0.00215
+   ],
+   "exponential_p": 0.817363,
+   "mean_integral": [
+    1.000332,
+    0.002129
+   ],
+   "passed": true,
+   "smallest_bin": [
+    0.205145,
+    0.000923
+   ]
+  },
+  "slope": {
+   "direct_aftershocks": [
+    0.699244,
+    0.002128
+   ],
+   "exponential_p": 0.442237,
+   "mean_integral": [
+    0.996231,
+    0.002218
+   ],
+   "passed": true,
+   "smallest_bin": [
+    0.20474,
+    0.000916
+   ]
+  }
+ },
+ "P2": {
+  "passed": true,
+  "rates_apart": 1.648119725139452e-06,
+  "slots_cost": -8.773e-05
+ },
+ "P3": {
+  "in_a_fresh_program": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "in_reverse": [
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "later_events_changed": true,
+  "passed": true,
+  "weights_kept": true
+ },
+ "P4": {
+  "note": "(a) and (c) on the first 30 of 200 catalogues",
+  "passed": true,
+  "ranks": {
+   "p": {
+    "etas-125": [
+     0.038726,
+     0.418621,
+     0.334534,
+     0.80932,
+     0.997403
+    ],
+    "etas-2000": [
+     0.134312,
+     0.961095,
+     0.499086,
+     0.949988,
+     0.58
+    ],
+    "etas-500": [
+     0.852579,
+     0.920517,
+     0.746591,
+     0.851972,
+     0.822225
+    ],
+    "form-125": [
+     0.965491,
+     0.787891,
+     0.822225,
+     0.016268,
+     0.772756,
+     0.577837
+    ],
+    "form-2000": [
+     0.508795,
+     0.600225,
+     0.964076,
+     0.424156,
+     0.166724,
+     0.098943
+    ],
+    "form-500": [
+     0.810115,
+     0.632577,
+     0.929203,
+     0.893272,
+     0.639079,
+     0.992527
+    ]
+   },
+   "passed": true
+  },
+  "scores": {
+   "passed": true,
+   "plain-1000": {
+    "adaptive-prior": {
+     "error": 0.00019,
+     "mean": 0.000365,
+     "scatter": 0.002688,
+     "skewness": 2.477149,
+     "upper_95": 0.000679
+    },
+    "clearly_below_etas": [],
+    "etas-prior": {
+     "error": 0.000229,
+     "mean": 0.001298,
+     "scatter": 0.003245,
+     "skewness": 2.784724,
+     "upper_95": 0.001678
+    },
+    "etas_prior_clearly_over_etas": "yes",
+    "form-prior": {
+     "error": 0.000241,
+     "mean": 0.001174,
+     "scatter": 0.003405,
+     "skewness": 2.540667,
+     "upper_95": 0.001572
+    },
+    "networks_clearly_above_etas_prior": [],
+    "pretrained": {
+     "error": 0.000313,
+     "mean": -0.000267,
+     "scatter": 0.004428,
+     "skewness": 0.720875,
+     "upper_95": 0.00025
+    },
+    "pretrained less etas-prior": {
+     "error": 0.000191,
+     "mean": -0.001566,
+     "scatter": 0.002703,
+     "skewness": -1.175962,
+     "upper_95": -0.00125
+    },
+    "pretrained-fit": {
+     "error": 0.000992,
+     "mean": -0.002078,
+     "scatter": 0.005435,
+     "skewness": -0.353794,
+     "upper_95": -0.000392
+    },
+    "reacting-prior": {
+     "error": 0.000258,
+     "mean": 0.001049,
+     "scatter": 0.003653,
+     "skewness": 2.460326,
+     "upper_95": 0.001476
+    },
+    "single": {
+     "error": 0.004506,
+     "mean": -0.022399,
+     "scatter": 0.024681,
+     "skewness": -1.440179,
+     "upper_95": -0.014743
+    }
+   },
+   "plain-125": {
+    "adaptive-prior": {
+     "error": 0.003774,
+     "mean": 0.017704,
+     "scatter": 0.053371,
+     "skewness": 4.722817,
+     "upper_95": 0.02394
+    },
+    "clearly_below_etas": [],
+    "etas-prior": {
+     "error": 0.004678,
+     "mean": 0.03635,
+     "scatter": 0.06615,
+     "skewness": 4.189189,
+     "upper_95": 0.044079
+    },
+    "etas_prior_clearly_over_etas": "yes",
+    "form-prior": {
+     "error": 0.004672,
+     "mean": 0.035728,
+     "scatter": 0.066072,
+     "skewness": 4.204822,
+     "upper_95": 0.043449
+    },
+    "networks_clearly_above_etas_prior": [],
+    "pretrained": {
+     "error": 0.004661,
+     "mean": 0.03419,
+     "scatter": 0.065917,
+     "skewness": 4.209705,
+     "upper_95": 0.041892
+    },
+    "pretrained less etas-prior": {
+     "error": 0.000256,
+     "mean": -0.00216,
+     "scatter": 0.00362,
+     "skewness": -1.240788,
+     "upper_95": -0.001737
+    },
+    "pretrained-fit": {
+     "error": 0.00741,
+     "mean": 0.037359,
+     "scatter": 0.040587,
+     "skewness": 1.07064,
+     "upper_95": 0.04995
+    },
+    "reacting-prior": {
+     "error": 0.004666,
+     "mean": 0.03526,
+     "scatter": 0.065993,
+     "skewness": 4.222732,
+     "upper_95": 0.042971
+    },
+    "single": {
+     "error": 0.021965,
+     "mean": -0.029642,
+     "scatter": 0.120309,
+     "skewness": -1.383555,
+     "upper_95": 0.00768
+    }
+   },
+   "plain-2000": {
+    "adaptive-prior": {
+     "error": 9.9e-05,
+     "mean": -8.5e-05,
+     "scatter": 0.001395,
+     "skewness": 0.189803,
+     "upper_95": 7.8e-05
+    },
+    "clearly_below_etas": [],
+    "etas-prior": {
+     "error": 9e-05,
+     "mean": 0.000257,
+     "scatter": 0.001269,
+     "skewness": 1.751365,
+     "upper_95": 0.000406
+    },
+    "etas_prior_clearly_over_etas": "unclear",
+    "form-prior": {
+     "error": 0.0001,
+     "mean": 0.000155,
+     "scatter": 0.00142,
+     "skewness": 1.621365,
+     "upper_95": 0.000321
+    },
+    "networks_clearly_above_etas_prior": [],
+    "pretrained": {
+     "error": 0.000212,
+     "mean": -0.00123,
+     "scatter": 0.003002,
+     "skewness": -0.761773,
+     "upper_95": -0.000879
+    },
+    "pretrained less etas-prior": {
+     "error": 0.000192,
+     "mean": -0.001487,
+     "scatter": 0.002708,
+     "skewness": -1.483246,
+     "upper_95": -0.001171
+    },
+    "pretrained-fit": {
+     "error": 0.001058,
+     "mean": -0.003034,
+     "scatter": 0.005797,
+     "skewness": -0.611906,
+     "upper_95": -0.001236
+    },
+    "reacting-prior": {
+     "error": 0.000109,
+     "mean": 5.9e-05,
+     "scatter": 0.001543,
+     "skewness": 1.295227,
+     "upper_95": 0.000239
+    },
+    "single": {
+     "error": 0.025591,
+     "mean": -0.037758,
+     "scatter": 0.14017,
+     "skewness": -5.086825,
+     "upper_95": 0.005725
+    }
+   },
+   "plain-250": {
+    "adaptive-prior": {
+     "error": 0.002113,
+     "mean": 0.006667,
+     "scatter": 0.029888,
+     "skewness": 8.530588,
+     "upper_95": 0.01016
+    },
+    "clearly_below_etas": [],
+    "etas-prior": {
+     "error": 0.002513,
+     "mean": 0.013808,
+     "scatter": 0.035539,
+     "skewness": 8.99136,
+     "upper_95": 0.017961
+    },
+    "etas_prior_clearly_over_etas": "yes",
+    "form-prior": {
+     "error": 0.002498,
+     "mean": 0.01335,
+     "scatter": 0.035324,
+     "skewness": 8.860575,
+     "upper_95": 0.017478
+    },
+    "networks_clearly_above_etas_prior": [],
+    "pretrained": {
+     "error": 0.0025,
+     "mean": 0.011834,
+     "scatter": 0.035362,
+     "skewness": 8.771209,
+     "upper_95": 0.015966
+    },
+    "pretrained less etas-prior": {
+     "error": 0.000258,
+     "mean": -0.001974,
+     "scatter": 0.003643,
+     "skewness": -0.661579,
+     "upper_95": -0.001549
+    },
+    "pretrained-fit": {
+     "error": 0.003166,
+     "mean": 0.005622,
+     "scatter": 0.017341,
+     "skewness": 2.953806,
+     "upper_95": 0.011001
+    },
+    "reacting-prior": {
+     "error": 0.002488,
+     "mean": 0.013019,
+     "scatter": 0.03519,
+     "skewness": 8.969558,
+     "upper_95": 0.017131
+    },
+    "single": {
+     "error": 0.010268,
+     "mean": -0.036215,
+     "scatter": 0.056238,
+     "skewness": -1.424234,
+     "upper_95": -0.018769
+    }
+   },
+   "plain-500": {
+    "adaptive-prior": {
+     "error": 0.000317,
+     "mean": 0.000455,
+     "scatter": 0.004489,
+     "skewness": -1.689233,
+     "upper_95": 0.00098
+    },
+    "clearly_below_etas": [],
+    "etas-prior": {
+     "error": 0.000499,
+     "mean": 0.003057,
+     "scatter": 0.007054,
+     "skewness": 4.891102,
+     "upper_95": 0.003882
+    },
+    "etas_prior_clearly_over_etas": "yes",
+    "form-prior": {
+     "error": 0.000507,
+     "mean": 0.002731,
+     "scatter": 0.007176,
+     "skewness": 4.971452,
+     "upper_95": 0.003569
+    },
+    "networks_clearly_above_etas_prior": [],
+    "pretrained": {
+     "error": 0.000584,
+     "mean": 0.001168,
+     "scatter": 0.008256,
+     "skewness": 3.710728,
+     "upper_95": 0.002133
+    },
+    "pretrained less etas-prior": {
+     "error": 0.000226,
+     "mean": -0.001889,
+     "scatter": 0.003194,
+     "skewness": -1.44712,
+     "upper_95": -0.001516
+    },
+    "pretrained-fit": {
+     "error": 0.00142,
+     "mean": -0.001391,
+     "scatter": 0.007779,
+     "skewness": 0.805422,
+     "upper_95": 0.001022
+    },
+    "reacting-prior": {
+     "error": 0.00051,
+     "mean": 0.002423,
+     "scatter": 0.00721,
+     "skewness": 4.776702,
+     "upper_95": 0.003266
+    },
+    "single": {
+     "error": 0.005517,
+     "mean": -0.027791,
+     "scatter": 0.030216,
+     "skewness": -1.023485,
+     "upper_95": -0.018418
+    }
+   },
+   "whole-2000": {
+    "adaptive-prior": {
+     "error": 0.002621,
+     "mean": 0.009848,
+     "scatter": 0.037064,
+     "skewness": 11.378399,
+     "upper_95": 0.014179
+    },
+    "clearly_below_etas": [],
+    "etas-prior": {
+     "error": 0.001067,
+     "mean": 0.00222,
+     "scatter": 0.015097,
+     "skewness": 13.070927,
+     "upper_95": 0.003984
+    },
+    "etas_prior_clearly_over_etas": "unclear",
+    "form-prior": {
+     "error": 0.001266,
+     "mean": 0.006625,
+     "scatter": 0.017905,
+     "skewness": 8.840401,
+     "upper_95": 0.008717
+    },
+    "pretrained": {
+     "error": 0.003325,
+     "mean": 0.014718,
+     "scatter": 0.047025,
+     "skewness": 10.855504,
+     "upper_95": 0.020213
+    },
+    "pretrained less etas-prior": {
+     "error": 0.00234,
+     "mean": 0.012498,
+     "scatter": 0.033096,
+     "skewness": 9.050921,
+     "upper_95": 0.016366
+    },
+    "reacting-prior": {
+     "error": 0.002742,
+     "mean": 0.011044,
+     "scatter": 0.038773,
+     "skewness": 11.467784,
+     "upper_95": 0.015575
+    }
+   }
+  },
+  "tries": 1
+ },
+ "P5": {
+  "note": "the same weights to the bit, on one Mac",
+  "passed": true,
+  "remade": {
+   "steps 0 to 1000": [
+    "c519dc1954270354fc5c2fb9dda1f6aef39e23bf9f16d01d88f0118ce2a3e929",
+    "c519dc1954270354fc5c2fb9dda1f6aef39e23bf9f16d01d88f0118ce2a3e929"
+   ],
+   "steps 9000 to 10000": [
+    "cfa0c6e22148a3ec3ad60741ea3dafda909f8281f48226f88586cef6cc4df1ba",
+    "cfa0c6e22148a3ec3ad60741ea3dafda909f8281f48226f88586cef6cc4df1ba"
+   ]
+  }
+ },
+ "data": "SYNTHETIC",
+ "statement": "Made-up catalogues. This says how a method behaves. It says nothing about real earthquakes or whether they can be predicted.",
+ "when": "before the freeze, on catalogues of the training range and of laws of the simulator"
+}
