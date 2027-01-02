@@ -107,12 +107,13 @@ that the published figures and the registrations used.
 | 69 | One command scores anybody's model on made-up catalogues. **Could a learned model find something beyond ETAS if it were there?** (ADR-0111) | SYNTHETIC. In time only, 100,000 test events a size: our network found one of two planted patterns (from 250 training events), the one its form can hold, and no false gain |
 | 71 | **What does the foreshock traffic light say when b never changes?** (ADR-0112) | A reading, and a SYNTHETIC study with all marks met. The published "95 %" is 20 of 21, one row ahead of "every sequence is a mainshock". With a constant b a first earthquake is red for 6 to 7 in 100 in a perfect catalogue, and for 41 to 55 in 100 when early aftershocks are missing and the light is read after an hour, whether or not a larger one followed. Green after a mainshock turns on a value rule and on the length of the sequence, and the sources print neither: with the largest window of the authors' program 50 to 58 in 100 for sequences of 400 to 1,999 earthquakes and 79 to 87 in 100 for longer ones, with the mean 8 to 9. Nothing on real data; nothing registered |
 | 74 | **Do independent magnitudes show a "dependence on the parent"?** (ADR-0115) | SYNTHETIC, **no verdict**: one of nine marks failed (a fitted slope of +0.01 where the plan asked for 0), and our version of the procedure or of the worlds is not the authors' (with a dependence planted and few sequences, 235 of 256 catalogues pass their yardstick where they report 64 of 64). As description, in invented worlds: the published 24.84 nats came out in 0 of 256 catalogues in each of six worlds with few aftershock sequences (12 of 256 with the dependence planted), and in 3, 4, 0 and 1 of about 256 with large ones, as seldom as with it planted; no catalogue without a dependence gave the published contrast. After the dynamic cut 16.00 came out in 0 of 256 and in 2 to 6 of about 256 (planted: 111 of 256 and 10 of 255); the 7.55 and 8.25 nats published after the rate caps in up to 11 of 256 where the cap acts, against 125 and 110 of 255 planted. The printed error is too small by 1.5 to 3.8 times when nothing is there. By extrapolation and without a cut, a fair test needs about 3,400 scored earthquakes in a world with few sequences and from about 29,000 to about 210,000 in ours with large ones. Missing early aftershocks: not tested at a realistic exposure. Nothing on real data; nothing registered |
+| 75 | **The two known faults of the forecast ledger** (ADR-0116) | SYNTHETIC; the ledger stays off. Both closed as far as was tried: a second version can no longer hide behind a shortened page, and a claim is judged on place only. A copy that knew only how magnitudes are rounded used to win practically always with fine steps and, where magnitudes are mb, 3.6 % of the time with the usual ones. Still open: a threshold, a depth range or a scale that works differently from place to place. Claims about magnitudes can no longer be tested ([LEDGER_WEAKNESSES](LEDGER_WEAKNESSES.md)) |
 
-Every ADR in rows 37 to 74 is proposed, except ADR-0096, which is accepted.
+Every ADR in rows 37 to 75 is proposed, except ADR-0096, which is accepted.
 
 ## What to do next
 
-**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2027-01-01 the next free ADR number was 0116: 0113 to 0115 were taken by work under way.
+**First see what is under way**, so as not to do it twice: `gh pr list` and `git branch -r --no-merged origin/main`. On 2027-01-01 the next free ADR number was 0117: 0113 to 0115 were taken by work under way.
 
 **Needs nobody's yes** (engineering, synthetic data or design; no new score on test data). The order is the one proposed, not decided, in [ADR-0104](adr/0104-programme-order-by-power.md):
 
@@ -148,9 +149,8 @@ Every ADR in rows 37 to 74 is proposed, except ADR-0096, which is accepted.
 - **The forecast ledger (22) is off on purpose. Do not switch it on.** A launch would need the owner's
   agreement, somebody to run it for about three years, an independent observer with a complete listing of
   the public log, models refitted on ComCat-only history, and a live trial: no real fetch or timestamp has
-  ever been made ([infra/ledger/README.md](../infra/ledger/README.md)). It would also need two known
-  weaknesses fixed (ADR-0081 § What is still weak): a shortened reading that can hide a
-  second version of a forecast, and claims that can be won on magnitude rounding alone.
+  ever been made ([infra/ledger/README.md](../infra/ledger/README.md)). Its two known faults were closed on
+  2027-01-01 as far as was tried ([LEDGER_WEAKNESSES](LEDGER_WEAKNESSES.md)); § 5 there lists what is still weak.
 
 ## How work gets onto `main`
 
@@ -211,8 +211,8 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
    - *Advised:* add both, because a nominal 1 % test really ran at 0.2 % or 6.7 %. Do not run the test on the events in hand ([GNSS_PRECURSOR_PROTOCOL](GNSS_PRECURSOR_PROTOCOL.md) § 5).
    - *If nothing is decided:* the criterion stays as written. The track does not start without a geodesist anyway.
 7. **Does anybody run the forecast ledger, for about three years?** The seven questions are at the top of [ADR-0081](adr/0081-prospective-forecast-ledger.md). Two points of its rule come first. Quitting is cheaper than losing: an operator who stops before
-   the look gets "undecided", not "not supported". And 9 region-months need 8 wins, so a short claim has almost no room for a loss.
-   - *Advised:* leave it off until the conditions under "What to do next" are met. Count a stop as "not supported", and keep the 8 wins, which the error budget forces ([expert-questions](expert-questions/README.md)).
+   the look gets "undecided". Since [ADR-0116](adr/0116-ledger-weaknesses.md) a registration can say "not supported" instead. And 9 region-months need 8 wins, so a short claim has almost no room for a loss.
+   - *Advised:* leave it off until the conditions under "What to do next" are met. Count a stop as "not supported", for everybody and not by choice, and keep the 8 wins, which the error budget forces ([expert-questions](expert-questions/README.md)).
    - *Also open, no advice:* the public board of ADR-0057 has no track, so two of the project's own failure tests cannot fire. Write a track or reword them ([ROADMAP](ROADMAP.md) § 13 item 11).
    - *If nothing is decided:* it stays off and costs nothing. Months not recorded cannot be recovered later.
 8. **Keep or replace rows that were public before the sharing rule was settled?** They are three older California fixtures, and other agencies' solutions repeated in ComCat rows (ADR-0072).
@@ -222,7 +222,7 @@ The owner holds the GitHub account `dizzy1900`. Other pages cite these numbers, 
    - *Advised for catalogues and fits:* Cloudflare R2, because it is free at this size, though it needs an account with a payment method. Keep it private until somebody confirms that ISC and GCMT rows may be passed on.
    - *Snapshots* need a private store of their own. Of two options, [SCHEDULER](SCHEDULER.md) calls a private S3 bucket the more dependable.
    - *If nothing is decided:* the exact catalogues exist only on the original machine and in one private copy made on 2027-01-01, which nothing keeps up to date (last section); a clone cannot fetch any, and no snapshots are taken.
-10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0112. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
+10. **Acceptance of the proposed ADRs**: 0057, 0073, 0075 to 0095, 0097 to 0112, 0116. Many have a question of their own in this list. One open point in ADR-0095 is whether RMSE and MAE
     stay refused everywhere, since track T7 may want MAE for a duration.
     - *No general advice.* Several need a seismologist, a geodesist or a statistician. There is no record that one has read any of them, and no rights holder has been asked anything.
     - *If nothing is decided:* they stay proposals. New forecasts already use ADR-0077 and ADR-0087, through ADR-0096.

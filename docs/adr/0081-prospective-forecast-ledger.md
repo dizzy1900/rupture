@@ -4,6 +4,9 @@
   offline on past data. No job is scheduled, no account exists, nothing was published, and the live
   paths (fetching ComCat, requesting a real token, the example job) have never run.
 - **Date:** 2026-12-24 (UTC), shortened and corrected 2026-12-26
+- **Amended by:** [ADR-0116](0116-ledger-weaknesses.md) (proposed, 2027-01-01), which closes the first two points
+  of "What is still weak", scores space only and changes the hash of the rule. Its items
+  amend decision items 2, 3, 7, 8, 11 and 13; notes dated 2027-01-01 stand where a figure or the hash changed
 - **Smaller alternative to:** [ADR-0057](0057-prospective-open-benchmark.md) (the public board)
 - **Related:** [ADR-0054](0054-latency-aware-observation-sources.md),
   [ADR-0056](0056-preregistration-by-git-ancestry.md),
@@ -56,7 +59,8 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
    **An outsider runs the copy from the Rupture repository at the registered commit, never the copy
    in the ledger**, which is the operator's file. A cohort registered with any other rule gets no
    verdict. The rule at this commit has sha256
-   `b69034ccab1f7eb1a6cf9ab1000df1572229b4936cf1d5ce848c2f3911a734cf`.
+   `683f2fd732bbdeb0d3848c3edc8f1adc3d06f1c6aa993b592e3972ecb445c38c`
+   (2027-01-01, with ADR-0116; before that `b69034cc…`).
 3. **The terms are constants of that file.** A registration repeats them and cannot change them.
 
    | Term | Value |
@@ -117,6 +121,8 @@ If the owner agrees, Rupture runs the ledger in `src/rupture/prospective/` under
     missing notice as damage.
 
 ### The score
+
+*(2027-01-01: since ADR-0116 a and b are summed over all magnitudes of a cell, so only place counts.)*
 
 For models A and B on one grid, take the average over the target events of a region-month of ln(a/b),
 where a and b are the two forecasts divided by their own totals. A wins the month if this is above
@@ -185,7 +191,8 @@ A charge cannot create a false claim, because it only ever lowers the evidence.
 
 Cohort 1, one claim: alpha is 0.0304 and the evidence needed 3.49. The chance of a supported claim
 assumes that the future looks like the ensemble's committed months against ETAS, drawn independently,
-with no missed slot. That is optimistic, and those months are not ComCat alone.
+with no missed slot. That is optimistic, and those months are not ComCat alone. *(2027-01-01: this section and its
+disclosure used the score with magnitude bins. They were not worked out again for the space-only score.)*
 
 | Region-months registered | Wins needed | Win rate for 80 % power (wins only) | Supported, once that many are reached |
 |---|---|---|---|
@@ -224,6 +231,10 @@ on purpose, and shows as a loss. `python -m rupture.prospective evidence` writes
 | Months with an earthquake used | 6 | 15, reached at slot 24 |
 | Outcome of the machinery | not supported (2 of 6 won) | supported (13 of 15 won) |
 
+*(2027-01-01: run again with the rule of ADR-0116. Same outcomes, 2 of 6 and 13 of 15 won. The California evidence
+against the reference went from -6.79 to -7.12 nats, and Türkiye's stayed at 16.01. The ledgers take 0.85 and 1.10 MB,
+because the stored rule is longer. The table above keeps the earlier figures.)*
+
 **Neither outcome is a finding about a model.** The California fit was made for tests, on one year of
 target data, and beating a deliberately broad smoothing proves little.
 
@@ -246,7 +257,8 @@ target data, and beating a deliberately broad smoothing proves little.
 
 ## What is still weak
 
-The first two must be settled before any launch.
+The first two must be settled before any launch. *(2027-01-01: ADR-0116 settles them as far as its attacks went, and
+offers a choice on quitting. The text below is as it was written.)*
 
 - **A shortened reading can hide a second version of a forecast.** The verifier counts every file in
   `chain/` as disclosed, valid or not. An operator who logged two versions and hid one can drop the hidden

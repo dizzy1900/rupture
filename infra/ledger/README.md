@@ -31,8 +31,8 @@ python3 src/rupture/prospective/verifier.py LEDGER \
 - `cacert.pem`: from the authority's own site. Compare its sha256 with the one published there.
 - `listing.jsonl`: every entry logged under the registered identity, from your own watch of the log
   since before the registration. One `{"digest": ..., "logged_at": ...}` per line, with the log's
-  signed `integratedTime`, as Unix seconds or as an ISO time with its zone. Any digest in it that the ledger does not hold voids every verdict.
-  A page made with `--before N` can miss one (ADR-0081, § What is still weak), so read it only next to the full page.
+  signed `integratedTime`, as Unix seconds or as an ISO time with its zone (`2027-01-01T00:00:00Z`). Any digest in it that the ledger does not hold voids every verdict.
+  A file that lies in `chain/` without following validly there counts as not held, also with `--before N` (ADR-0116).
 - `comcat.geojson`: your own query over every scored window. The page prints the box and the magnitude
   that it must cover; the box can be wider than the region's polygon. Repeat the option for more files.
 
@@ -41,7 +41,9 @@ cannot be used. The verdict is on the page, not in the status.
 
 **`INTEGRITY FAILED` means failed, not untested.** The operator can cause it at any time, for example by
 appending one bad entry after losing a claim. First rule out a bad copy by fetching the ledger again. The
-page names the first entry at fault; `--before N` shows how the ledger stood before entry N.
+page names the first entry at fault, and says so if a claim had already been lost before it. `--before N`
+shows how the ledger stood before entry N, what it leaves out and how the whole ledger reads. Without your
+own listing of the log, no page can show that there is no second version.
 
 On a Mac install OpenSSL and name it with `--openssl`; the system one is LibreSSL and refuses valid
 tokens.
@@ -51,8 +53,11 @@ tokens.
 1. Refit every model on ComCat-only history and re-estimate completeness for that definition. The
    committed Nepal and Türkiye fits were made on a merged catalogue with different magnitudes.
 2. Decide the models, claims, controls and number of region-months, and write them as a `Plan`
-   (`src/rupture/prospective/ledger.py`). `dryrun.py` shows two complete ones.
-3. Run three slots with `mode="dry-run"` on live snapshots and check that `reproduce` passes in the
+   (`src/rupture/prospective/ledger.py`). `dryrun.py` shows two complete ones. Say with
+   `stop_before_look` what quitting reads as: `"undecided"` (the default, which can hide a loss) or
+   `"not supported"`. The page prints the choice.
+3. Set the machine's clock by a time server. If it runs more than 5 minutes ahead of the authority's, every
+   slot is lost, and nothing warns you. Put `* -text` into the ledger's `.gitattributes`. Run three slots with `mode="dry-run"` on live snapshots and check that `reproduce` passes in the
    container that will be registered.
 4. Have somebody else start watching the public log for this workflow's identity, and show on a
    throwaway entry that their listing is complete and carries the log's signed time. Nobody has done
@@ -93,6 +98,8 @@ chain names, and never edit or delete a chain entry.
   months in a row usually mean this.
 - Never attest anything else under this workflow, and never log an entry that was not pushed. One
   logged digest that the ledger does not hold voids every verdict for good.
-- A score has 30 days after its due date to be sealed and logged. Later than that, the slot is lost.
+- A score has 30 days after its due date to be sealed and logged. Later than that, the slot is lost. So is
+  a logged score without its token, so keep the files in `witness/`.
+- A cohort whose last two forecasts or more are missing counts as stopped. One missing at the end is a loss and no stop.
 - A cohort that has been replaced is still scored to its end by the same `score` command.
 - To stop, run `Ledger("ledger").close("reason", clock)` and push. Going quiet is also visible.

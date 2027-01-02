@@ -742,7 +742,7 @@ What it did not do:
   it, and no gate checks for it. ADR-0059's requirement for spatial claims is available, not
   enforced.
 
-## Prospective forecast ledger (2026-12-24, revised 2026-12-26)
+## Prospective forecast ledger (2026-12-24, revised 2026-12-26 and 2027-01-01)
 
 **NOT operating (ADR-0081, proposed).** `src/rupture/prospective/` can issue, seal, verify and score
 30-day forecasts, and one standard-library file lets an outsider check a ledger. It has been built and
@@ -750,7 +750,7 @@ rehearsed offline. No prospective forecast has been issued, no job is scheduled,
 nothing was published, and nobody has agreed to operate it. The numbers behind each line are in the ADR.
 
 - **Rule file:** `src/rupture/prospective/verifier.py`, sha256
-  `b69034ccab1f7eb1a6cf9ab1000df1572229b4936cf1d5ce848c2f3911a734cf`. Checkers run this copy, never
+  `683f2fd732bbdeb0d3848c3edc8f1adc3d06f1c6aa993b592e3972ecb445c38c`. Checkers run this copy, never
   the one inside a ledger. No release has been tagged with it yet.
 - **Rehearsed on past data only:** the California fixture box (6 slots, an ETAS test fit at 100
   simulations) and Türkiye (36 slots, two smoothed models), on catalogues downloaded in 2026. Neither is
@@ -759,8 +759,13 @@ nothing was published, and nobody has agreed to operate it. The numbers behind e
   forecasts. The tests check the rule, not any model. Two independent
   reviews then found ways to make the page say "supported" for a copy of the reference, or forge the
   words. Every way they found is refused now and has its own test; others may exist.
-- **An operator can avoid a printed defeat** by stopping before the look or by spoiling the ledger. The
-  page says to read a spoiled ledger as failed, but nothing can prevent it.
+- **Two known faults closed on 2027-01-01, as far as was tried** (ADR-0116, proposed; SYNTHETIC): a
+  shortened page can no longer hide a second version, and a claim is judged on place only. Agents who then
+  attacked it found other ways to cheat, most of them closed in turn. **Not shown to be safe:** a threshold, a
+  depth range or a magnitude scale that works differently from place to place can still be exploited, and no
+  claim about magnitudes can be tested any more (`docs/LEDGER_WEAKNESSES.md` §§ 2 and 5).
+- **An operator can avoid a printed defeat** by stopping before the look, unless the registration says that
+  this counts as not supported, or by spoiling the ledger, which the page reads as failed.
 - **Never run:** the live ComCat fetch, a real timestamp request and the example scheduled job. ETAS at
   1,000 simulations was not timed.
 - **Blocks any launch:** nobody has produced the independent, complete public-log listing that an on-time
@@ -769,7 +774,8 @@ nothing was published, and nobody has agreed to operate it. The numbers behind e
 - **Slow by nature:** a challenger without a California fit, which is all of them, has a 23 to 38 % chance
   of a supported claim in a term of about three years if it registers 20 to 33 region-months (12 to
   26 % at 36), with no missed slot and if the future resembles the
-  ensemble's committed months. Missed slots lower it sharply.
+  ensemble's committed months. Missed slots lower it sharply. Worked out with the former score, magnitude bins
+  included, like the next point but one; not worked out again.
 - **Limit of the error budget:** it covers only a reference that is exactly right, or wins that come no
   more often than half. In SYNTHETIC trials with a wrong reference, a challenger that was worse on average
   was supported up to 30 % of the time. A sharpened reference as a control stopped that case; it is
